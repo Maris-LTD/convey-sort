@@ -19,7 +19,7 @@ namespace VcGame.Gameplay.Board
 
         private PathTrack GetPathTrack()
         {
-            return null;
+            return Instantiate(pathTrackPrefab, transform);
         }
     }
 }
