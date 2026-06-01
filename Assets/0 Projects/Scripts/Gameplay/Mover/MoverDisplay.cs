@@ -1,0 +1,17 @@
+using UnityEngine;
+using VcGame.GameData;
+
+namespace VcGame.Gameplay
+{
+    public class MoverDisplay : MonoBehaviour
+    {
+        [SerializeField] private SpriteRenderer spriteRenderer;
+        [SerializeField] private ColorConfigDb colorConfigDb;
+        
+        public void SetUp(MoverData data)
+        {
+            var color = colorConfigDb.GetColor(data.colorId);
+            spriteRenderer.color = color;
+        }
+    }
+}

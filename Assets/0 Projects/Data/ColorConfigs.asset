@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32718e3200aa40ba8a250b803e643a39, type: 3}
+  m_Name: ColorConfigs
+  m_EditorClassIdentifier: Assembly-CSharp::VcGame.GameData.ColorConfigDb
+  colorConfigs:
+  - colorId: 0
+    mainColor: {r: 1, g: 0, b: 0, a: 1}
+  - colorId: 1
+    mainColor: {r: 0, g: 1, b: 0, a: 1}
+  - colorId: 2
+    mainColor: {r: 0, g: 0, b: 1, a: 1}
+  - colorId: 3
+    mainColor: {r: 1, g: 1, b: 0, a: 1}
+  - colorId: 4
+    mainColor: {r: 0, g: 1, b: 1, a: 1}
+  - colorId: 5
+    mainColor: {r: 0.3490566, g: 0.3210662, b: 0.3490566, a: 1}
+  - colorId: 6
+    mainColor: {r: 1, g: 0.53333336, b: 0, a: 1}
+  - colorId: 7
+    mainColor: {r: 0.38470095, g: 0.6210629, b: 0.8962264, a: 1}
+  - colorId: 8
+    mainColor: {r: 0.11353213, g: 0.3962264, b: 0.06915272, a: 1}

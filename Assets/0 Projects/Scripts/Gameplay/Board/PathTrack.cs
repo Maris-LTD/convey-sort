@@ -1,0 +1,71 @@
+using System.Collections.Generic;
+using Dreamteck.Splines;
+using UnityEngine;
+using VcGame.GameData;
+
+namespace VcGame.Gameplay.Board
+{
+    public class PathTrack : MonoBehaviour
+    {
+        [SerializeField] private GameObject startPoint;
+        [SerializeField] private GameObject endPoint;
+        [SerializeField] private SplineComputer splineComputer;
+        [SerializeField] private PathGenerator pathGenerator;
+
+        public void Setup(List<NodeOnPathData> points, bool isClosed)
+        {
+            startPoint.transform.localPosition = new Vector3(points[0].position.x, points[0].position.y, points[0].position.z);
+            endPoint.transform.localPosition = new Vector3(points[^1].position.x, points[^1].position.y, points[^1].position.z);
+            
+            int k = points.Count;
+            
+            SplinePoint[] pathPoints = new SplinePoint[k];
+
+            for (int i = 0; i < k; i++)
+            {
+                pathPoints[i] = new SplinePoint();
+                pathPoints[i].position = new Vector3(points[i].position.x, points[i].position.y, points[i].position.z);
+                pathPoints[i].tangent = new Vector3(points[i].tangent1.x, points[i].tangent1.y, points[i].tangent1.z);
+                pathPoints[i].tangent2 = new Vector3(points[i].tangent2.x, points[i].tangent2.y, points[i].tangent2.z);
+                
+                pathPoints[i].size = 1f;
+                pathPoints[i].color = Color.white;
+                pathPoints[i].normal = - Vector3.forward;
+                pathPoints[i].type = SplinePoint.Type.Broken;
+            }
+            
+            splineComputer.SetPoints(pathPoints);
+            
+            if (isClosed)
+            {
+                splineComputer.Close();
+                startPoint.gameObject.SetActive(false);
+                endPoint.gameObject.SetActive(false);
+            }
+            else
+            {
+                splineComputer.Break();
+                startPoint.gameObject.SetActive(true);
+                endPoint.gameObject.SetActive(true);
+            }
+
+            splineComputer.RebuildImmediate();
+            pathGenerator.RebuildImmediate();
+        }
+
+
+        #region  Testing
+
+        [Header("Testing")]
+        [SerializeField] private List<NodeOnPathData> nodes = new List<NodeOnPathData>();
+        [SerializeField] private bool testClosed;
+        
+        [ContextMenu("Setup")]
+        public void Setup()
+        {
+            Setup(nodes, testClosed);
+        }
+
+        #endregion
+    }
+}

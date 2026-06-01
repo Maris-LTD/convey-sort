@@ -1,0 +1,1438 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2662988177352643212
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9211888474451886834}
+  - component: {fileID: 4964038106650397561}
+  m_Layer: 0
+  m_Name: End
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9211888474451886834
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2662988177352643212}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -1.67}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7918214197405185870}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &4964038106650397561
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2662988177352643212}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
+  m_Color: {r: 0.7075472, g: 0.42386082, b: 0.42386082, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+--- !u!1 &3788248154885314227
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2540860294106599593}
+  - component: {fileID: 1608108622168270962}
+  m_Layer: 0
+  m_Name: Start
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2540860294106599593
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3788248154885314227}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -1.67}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7918214197405185870}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &1608108622168270962
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3788248154885314227}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
+  m_Color: {r: 0.7075472, g: 0.42386082, b: 0.42386082, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+--- !u!1 &4469270192232159932
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7918214197405185870}
+  - component: {fileID: 2670152760112516974}
+  m_Layer: 0
+  m_Name: PathTrack
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7918214197405185870
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4469270192232159932}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1238252016793270418}
+  - {fileID: 2540860294106599593}
+  - {fileID: 9211888474451886834}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2670152760112516974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4469270192232159932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd30893c71e948ddaa04d637c5a1e0db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.Board.PathTrack
+  startPoint: {fileID: 3788248154885314227}
+  endPoint: {fileID: 2662988177352643212}
+  splineComputer: {fileID: 3287862959730633562}
+  pathGenerator: {fileID: 4396856125139961799}
+  nodes: []
+  testClosed: 0
+--- !u!1 &4517143575996690105
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1238252016793270418}
+  - component: {fileID: 3287862959730633562}
+  - component: {fileID: 4616941641836986446}
+  - component: {fileID: 415271449622515383}
+  - component: {fileID: 4396856125139961799}
+  m_Layer: 0
+  m_Name: Spline
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1238252016793270418
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4517143575996690105}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7918214197405185870}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3287862959730633562
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4517143575996690105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 598e68924c9f6324bbfd049d3bae754c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dreamteck.Splines::Dreamteck.Splines.SplineComputer
+  editorDrawPivot: 1
+  editorPathColor: {r: 1, g: 1, b: 1, a: 1}
+  editorAlwaysDraw: 0
+  editorDrawThickness: 0
+  editorBillboardThickness: 1
+  isNewlyCreated: 0
+  editorUpdateMode: 0
+  multithreaded: 0
+  updateMode: 0
+  triggerGroups: []
+  _spline:
+    points:
+    - _type: 0
+      position: {x: -4, y: 7, z: -0.003643036}
+      color: {r: 1, g: 1, b: 1, a: 1}
+      normal: {x: 0, y: 0, z: -1}
+      size: 1
+      tangent: {x: -4, y: 6.5, z: -0.003642782}
+      tangent2: {x: -4, y: 7.5, z: -0.0036432897}
+    - _type: 0
+      position: {x: 4, y: 7, z: -0.00000019518933}
+      color: {r: 1, g: 1, b: 1, a: 1}
+      normal: {x: 0, y: 0, z: -1}
+      size: 1
+      tangent: {x: 4, y: 7.5, z: -0.0000002243906}
+      tangent2: {x: 4, y: 6.5, z: -0.00000016598806}
+    - _type: 0
+      position: {x: 4, y: -5, z: -0.0000000786344}
+      color: {r: 1, g: 1, b: 1, a: 1}
+      normal: {x: 0, y: 0, z: -1}
+      size: 1
+      tangent: {x: 4, y: -4.5, z: -0.0000001572688}
+      tangent2: {x: 4, y: -5.5, z: 0}
+    - _type: 0
+      position: {x: -4, y: -5.0000033, z: 0}
+      color: {r: 1, g: 1, b: 1, a: 1}
+      normal: {x: 0, y: 0, z: -1}
+      size: 1
+      tangent: {x: -4, y: -5.5000067, z: 0}
+      tangent2: {x: -4, y: -4.5, z: 0}
+    type: 2
+    linearAverageDirection: 1
+    customValueInterpolation:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    customNormalInterpolation:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    sampleRate: 40
+    closed: 1
+    _knotParametrization: 0
+  _originalSamplePercents: []
+  _is2D: 0
+  hasSamples: 1
+  _optimizeAngleThreshold: 0.5
+  _space: 1
+  _sampleMode: 0
+  _subscribers:
+  - {fileID: 4396856125139961799}
+  _rawSamples:
+  - position: {x: -4, y: 7, z: -0.003643036}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.0000005078812}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0
+  - position: {x: -3.9844904, y: 7.037475, z: -0.0036359923}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.6443969, y: 0.7646912, z: 0.0002930592}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.00641025641025641
+  - position: {x: -3.9390414, y: 7.0729785, z: -0.0036153134}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.86636806, y: 0.49940583, z: 0.00039427515}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.01282051282051282
+  - position: {x: -3.865271, y: 7.1065087, z: -0.0035817367}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.93712896, y: 0.348983, z: 0.00042657464}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.019230769230769232
+  - position: {x: -3.7647972, y: 7.1380672, z: -0.0035359988}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.96546143, y: 0.26054552, z: 0.00043952098}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.02564102564102564
+  - position: {x: -3.6392388, y: 7.167653, z: -0.003478837}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.97906405, y: 0.20355171, z: 0.00044574405}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.03205128205128205
+  - position: {x: -3.490214, y: 7.1952662, z: -0.0034109878}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9864695, y: 0.16394441, z: 0.00044913584}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.038461538461538464
+  - position: {x: -3.3193414, y: 7.220907, z: -0.0033331888}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9908754, y: 0.13478008, z: 0.00045115652}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.04487179487179487
+  - position: {x: -3.1282394, y: 7.2445765, z: -0.003246177}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.99367267, y: 0.112314105, z: 0.0004524412}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.05128205128205128
+  - position: {x: -2.9185255, y: 7.2662725, z: -0.0031506885}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9955372, y: 0.094368644, z: 0.00045329877}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.057692307692307696
+  - position: {x: -2.691819, y: 7.285997, z: -0.0030474614}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9968271, y: 0.0795958, z: 0.00045389304}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.0641025641025641
+  - position: {x: -2.4497375, y: 7.3037467, z: -0.0029372317}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.99774504, y: 0.06711697, z: 0.0004543167}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.07051282051282051
+  - position: {x: -2.1939008, y: 7.3195276, z: -0.0028207377}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9984119, y: 0.05633403, z: 0.00045462511}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.07692307692307693
+  - position: {x: -1.9259256, y: 7.3333325, z: -0.0026987146}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9989031, y: 0.046823546, z: 0.0004548529}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.08333333333333333
+  - position: {x: -1.647432, y: 7.345168, z: -0.0025719018}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.99926716, y: 0.03827545, z: 0.00045502215}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.08974358974358974
+  - position: {x: -1.3600363, y: 7.355029, z: -0.0024410337}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.99953604, y: 0.030454624, z: 0.00045514767}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.09615384615384616
+  - position: {x: -1.0653586, y: 7.36292, z: -0.0023068495}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9997313, y: 0.023176562, z: 0.00045523926}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.10256410256410256
+  - position: {x: -0.765016, y: 7.3688354, z: -0.0021700843}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9998672, y: 0.016291266, z: 0.00045530358}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.10897435897435898
+  - position: {x: -0.46062818, y: 7.3727818, z: -0.0020314772}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.99995315, y: 0.009672082, z: 0.00045534488}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.11538461538461539
+  - position: {x: -0.15381226, y: 7.374753, z: -0.0018917627}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.99999475, y: 0.0032071928, z: 0.0004553658}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.12179487179487179
+  - position: {x: 0.15381289, y: 7.3747535, z: -0.00175168}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.99999475, y: -0.0032071527, z: 0.0004553676}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.1282051282051282
+  - position: {x: 0.46062845, y: 7.3727813, z: -0.001611965}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.99995315, y: -0.009672083, z: 0.0004553503}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.1346153846153846
+  - position: {x: 0.76501656, y: 7.3688364, z: -0.0014733551}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9998672, y: -0.016291266, z: 0.0004553128}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.14102564102564102
+  - position: {x: 1.0653589, y: 7.362919, z: -0.001336587}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9997313, y: -0.023176564, z: 0.0004552524}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.14743589743589744
+  - position: {x: 1.3600366, y: 7.3550296, z: -0.001202398}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.99953604, y: -0.030454645, z: 0.00045516487}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.15384615384615385
+  - position: {x: 1.647432, y: 7.3451676, z: -0.0010715249}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.99926716, y: -0.038275562, z: 0.0004550438}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.16025641025641027
+  - position: {x: 1.9259262, y: 7.3333335, z: -0.0009447047}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9989031, y: -0.046823498, z: 0.00045487937}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.16666666666666666
+  - position: {x: 2.1939008, y: 7.3195267, z: -0.0008226745}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9984119, y: -0.056333944, z: 0.00045465698}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.17307692307692307
+  - position: {x: 2.449738, y: 7.303747, z: -0.00070617103}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.99774504, y: -0.067117035, z: 0.0004543547}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.1794871794871795
+  - position: {x: 2.691819, y: 7.285996, z: -0.0005959318}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9968271, y: -0.079595886, z: 0.00045393812}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.1858974358974359
+  - position: {x: 2.9185255, y: 7.2662725, z: -0.0004926933}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9955372, y: -0.09436855, z: 0.00045335223}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.19230769230769232
+  - position: {x: 3.1282392, y: 7.2445765, z: -0.00039719287}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.99367267, y: -0.11231413, z: 0.00045250476}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.1987179487179487
+  - position: {x: 3.3193414, y: 7.220907, z: -0.00031016732}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9908754, y: -0.13478006, z: 0.00045123286}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.20512820512820512
+  - position: {x: 3.4902139, y: 7.195266, z: -0.00023235376}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9864695, y: -0.1639444, z: 0.00044922865}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.21153846153846154
+  - position: {x: 3.6392388, y: 7.167653, z: -0.00016448912}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.97906405, y: -0.20355183, z: 0.00044585913}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.21794871794871795
+  - position: {x: 3.764797, y: 7.1380672, z: -0.000107310436}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.96546143, y: -0.26054543, z: 0.00043966854}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.22435897435897437
+  - position: {x: 3.8652709, y: 7.1065087, z: -0.000061554696}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.9371291, y: -0.34898275, z: 0.0004267721}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.23076923076923078
+  - position: {x: 3.9390416, y: 7.0729785, z: -0.000027958913}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.866368, y: -0.49940592, z: 0.00039455784}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.23717948717948717
+  - position: {x: 3.9844906, y: 7.037475, z: -0.0000072600765}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.6443969, y: -0.7646912, z: 0.00029349187}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.24358974358974358
+  - position: {x: 4, y: 7, z: -0.00000019518933}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.00000005840256}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.25
+  - position: {x: 4, y: 6.9411817, z: -0.00000019298193}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000007271304, y: -1, z: 0.000000027531556}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.2564102564102564
+  - position: {x: 4, y: 6.843069, z: -0.00000019084622}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.0000000065283103, y: -1, z: 0.000000017965656}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.26282051282051283
+  - position: {x: 4, y: 6.707783, z: -0.00000018877303}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.0000000024945972, y: -1, z: 0.0000000133518006}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.2692307692307692
+  - position: {x: 4, y: 6.53745, z: -0.00000018675317}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.000000016332686, y: -1, z: 0.00000001066642}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.27564102564102566
+  - position: {x: 4.0000005, y: 6.334193, z: -0.00000018477755}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.000000008933628}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.28205128205128205
+  - position: {x: 4.0000005, y: 6.1001368, z: -0.000000182837}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000006144059, y: -1, z: 0.000000007742979}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.28846153846153844
+  - position: {x: 4, y: 5.8374047, z: -0.00000018092241}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000005530159, y: -1, z: 0.000000006892015}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.2948717948717949
+  - position: {x: 4.0000005, y: 5.5481215, z: -0.00000017902458}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.000000006269543}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.30128205128205127
+  - position: {x: 4.0000005, y: 5.2344112, z: -0.00000017713442}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.00000000469941, y: -1, z: 0.0000000058096457}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.3076923076923077
+  - position: {x: 4.0000005, y: 4.8983974, z: -0.00000017524276}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.00000000547097}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.3141025641025641
+  - position: {x: 3.9999995, y: 4.542203, z: -0.00000017334044}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.0000000041806114, y: -1, z: 0.0000000052264815}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.32051282051282054
+  - position: {x: 4, y: 4.167957, z: -0.00000017141838}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.000000015979671, y: -1, z: 0.0000000050579896}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.3269230769230769
+  - position: {x: 3.9999995, y: 3.7777774, z: -0.00000016946734}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000007690923, y: -1, z: 0.0000000049530433}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.3333333333333333
+  - position: {x: 4.0000005, y: 3.3737931, z: -0.0000001674783}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.000000014903915, y: -1, z: 0.0000000049031006}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.33974358974358976
+  - position: {x: 3.9999998, y: 2.9581244, z: -0.00000016544196}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.0000000072638793, y: -1, z: 0.000000004902413}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.34615384615384615
+  - position: {x: 4.0000005, y: 2.5328984, z: -0.00000016334937}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.000000004947312}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.3525641025641026
+  - position: {x: 3.9999995, y: 2.1002371, z: -0.00000016119118}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.0000000050357847}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.358974358974359
+  - position: {x: 4, y: 1.6622673, z: -0.00000015895844}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000013896442, y: -1, z: 0.000000005167221}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.36538461538461536
+  - position: {x: 3.9999998, y: 1.2211092, z: -0.00000015664183}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.00000001382967, y: -1, z: 0.000000005342276}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.3717948717948718
+  - position: {x: 4, y: 0.7788898, z: -0.00000015423234}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000027659338, y: -1, z: 0.000000005562847}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.3782051282051282
+  - position: {x: 4, y: 0.33773267, z: -0.00000015172077}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000013896446, y: -1, z: 0.000000005832127}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.38461538461538464
+  - position: {x: 4, y: -0.100238204, z: -0.00000014909799}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.000000014031948, y: -1, z: 0.0000000061547647}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.391025641025641
+  - position: {x: 4, y: -0.5328989, z: -0.00000014635484}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.0000000065371366}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.3974358974358974
+  - position: {x: 4, y: -0.9581251, z: -0.00000014348218}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.00000000698775}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.40384615384615385
+  - position: {x: 4, y: -1.3737929, z: -0.00000014047089}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000029807836, y: -1, z: 0.000000007517839}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.41025641025641024
+  - position: {x: 4, y: -1.777778, z: -0.00000013731179}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.00000003076369, y: -1, z: 0.000000008142278}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.4166666666666667
+  - position: {x: 4, y: -2.1679564, z: -0.00000013399577}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.000000031959345, y: -1, z: 0.000000008880896}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.4230769230769231
+  - position: {x: 4, y: -2.5422044, z: -0.00000013051367}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.0000000097605035}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.42948717948717946
+  - position: {x: 4, y: -2.898397, z: -0.00000012685635}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000035290338, y: -1, z: 0.000000010818021}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.4358974358974359
+  - position: {x: 4, y: -3.2344108, z: -0.00000012301466}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.000000037595278, y: -1, z: 0.000000012105539}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.4423076923076923
+  - position: {x: 4, y: -3.5481215, z: -0.00000011897947}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.00000004050539, y: -1, z: 0.0000000136987985}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.44871794871794873
+  - position: {x: 4, y: -3.8374047, z: -0.000000114741624}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.00000001571209}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.4551282051282051
+  - position: {x: 4, y: -4.1001368, z: -0.00000011029198}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.000000018326105}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.46153846153846156
+  - position: {x: 4, y: -4.334193, z: -0.000000105621396}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.000000021844116}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.46794871794871795
+  - position: {x: 4, y: -4.53745, z: -0.000000100720726}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.000000026816856}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.47435897435897434
+  - position: {x: 4, y: -4.7077837, z: -0.000000095580845}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.00000003435904}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.4807692307692308
+  - position: {x: 4, y: -4.843069, z: -0.00000009019259}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.000000047119357}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.48717948717948717
+  - position: {x: 4, y: -4.941182, z: -0.00000008454682}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.000000073301216}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.4935897435897436
+  - position: {x: 4, y: -5, z: -0.0000000786344}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: -1, z: 0.0000001572688}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5
+  - position: {x: 3.9844904, y: -5.0374756, z: -0.00000007273937}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.64439666, y: -0.7646914, z: 0.00000012034538}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5064102564102564
+  - position: {x: 3.9390414, y: -5.0729785, z: -0.00000006714659}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.866368, y: -0.49940625, z: 0.00000007877106}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5128205128205128
+  - position: {x: 3.865271, y: -5.1065097, z: -0.000000061848084}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.93712884, y: -0.34898368, z: 0.000000055267922}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5192307692307693
+  - position: {x: 3.7647972, y: -5.138067, z: -0.00000005683592}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.96546143, y: -0.2605461, z: 0.00000004151792}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5256410256410257
+  - position: {x: 3.6392388, y: -5.1676536, z: -0.000000052102134}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.97906405, y: -0.20355251, z: 0.000000032719946}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.532051282051282
+  - position: {x: 3.490214, y: -5.1952667, z: -0.000000047638775}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.98646945, y: -0.16394523, z: 0.000000026664836}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5384615384615384
+  - position: {x: 3.3193414, y: -5.2209086, z: -0.00000004343789}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9908754, y: -0.13478081, z: 0.00000002226197}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5448717948717948
+  - position: {x: 3.1282394, y: -5.244577, z: -0.00000003949152}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99367267, y: -0.1123148, z: 0.00000001892377}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5512820512820513
+  - position: {x: 2.9185255, y: -5.266273, z: -0.000000035791718}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9955372, y: -0.09436938, z: 0.000000016309057}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5576923076923077
+  - position: {x: 2.691819, y: -5.285998, z: -0.000000032330526}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9968271, y: -0.07959655, z: 0.000000014207265}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5641025641025641
+  - position: {x: 2.4497375, y: -5.3037486, z: -0.000000029099985}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9977451, y: -0.0671178, z: 0.000000012481809}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5705128205128205
+  - position: {x: 2.1939008, y: -5.3195286, z: -0.000000026092163}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9984119, y: -0.05633474, z: 0.0000000110404015}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5769230769230769
+  - position: {x: 1.9259256, y: -5.3333344, z: -0.000000023299076}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9989031, y: -0.046824295, z: 0.000000009818518}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5833333333333334
+  - position: {x: 1.647432, y: -5.3451695, z: -0.000000020712802}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9992672, y: -0.038276188, z: 0.000000008769731}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5897435897435898
+  - position: {x: 1.3600363, y: -5.355031, z: -0.000000018325355}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9995361, y: -0.030455276, z: 0.000000007859791}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5961538461538461
+  - position: {x: 1.0653586, y: -5.3629217, z: -0.00000001612881}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99973136, y: -0.023177199, z: 0.0000000070629116}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6025641025641025
+  - position: {x: 0.765016, y: -5.3688383, z: -0.00000001411519}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99986726, y: -0.016291995, z: 0.000000006359291}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6089743589743589
+  - position: {x: 0.46062818, y: -5.3727846, z: -0.000000012276561}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9999532, y: -0.009672762, z: 0.00000000573349}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6153846153846154
+  - position: {x: 0.15381226, y: -5.374756, z: -0.000000010604951}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9999948, y: -0.0032078293, z: 0.0000000051732894}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6217948717948718
+  - position: {x: -0.15381289, y: -5.3747563, z: -0.000000009092419}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9999948, y: 0.0032065366, z: 0.000000004668893}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6282051282051282
+  - position: {x: -0.46062845, y: -5.372784, z: -0.000000007731009}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9999532, y: 0.009671524, z: 0.0000000042123594}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6346153846153846
+  - position: {x: -0.76501656, y: -5.3688397, z: -0.000000006512766}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99986726, y: 0.016290702, z: 0.0000000037971795}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6410256410256411
+  - position: {x: -1.0653589, y: -5.3629227, z: -0.0000000054297353}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99973136, y: 0.02317595, z: 0.0000000034179684}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6474358974358975
+  - position: {x: -1.3600366, y: -5.355033, z: -0.0000000044739634}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99953616, y: 0.030454105, z: 0.000000003070231}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6538461538461539
+  - position: {x: -1.647432, y: -5.345172, z: -0.000000003637498}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9992672, y: 0.038275003, z: 0.0000000027501874}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6602564102564102
+  - position: {x: -1.9259262, y: -5.3333373, z: -0.0000000029123846}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9989032, y: 0.046823278, z: 0.0000000024546296}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6666666666666666
+  - position: {x: -2.1939008, y: -5.3195305, z: -0.0000000022906694}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.998412, y: 0.05633367, z: 0.00000000218082}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6730769230769231
+  - position: {x: -2.449738, y: -5.303752, z: -0.0000000017643987}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9977451, y: 0.067116655, z: 0.0000000019264017}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6794871794871795
+  - position: {x: -2.691819, y: -5.2860003, z: -0.0000000013256188}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99682724, y: 0.07959558, z: 0.00000000168933}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6858974358974359
+  - position: {x: -2.9185255, y: -5.2662764, z: -9.663761e-10}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99553734, y: 0.094368555, z: 0.000000001467815}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6923076923076923
+  - position: {x: -3.1282392, y: -5.2445803, z: -6.787169e-10}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9936727, y: 0.112314016, z: 0.0000000012602718}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6987179487179487
+  - position: {x: -3.3193414, y: -5.2209115, z: -4.5468726e-10}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9908755, y: 0.13478021, z: 0.0000000010652702}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7051282051282052
+  - position: {x: -3.4902139, y: -5.1952705, z: -2.8633368e-10}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9864695, y: 0.16394486, z: 8.814822e-10}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7115384615384616
+  - position: {x: -3.6392388, y: -5.167657, z: -1.6570235e-10}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.97906405, y: 0.20355235, z: 7.0761136e-10}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.717948717948718
+  - position: {x: -3.764797, y: -5.138071, z: -8.4839615e-11}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9654614, y: 0.26054645, z: 5.422747e-10}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7243589743589743
+  - position: {x: -3.8652709, y: -5.106513, z: -3.579171e-11}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.93712854, y: 0.3489844, z: 3.838049e-10}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7307692307692307
+  - position: {x: -3.9390416, y: -5.0729823, z: -1.0604952e-11}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.86636716, y: 0.49940756, z: 2.3015621e-10}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7371794871794872
+  - position: {x: -3.9844906, y: -5.037479, z: -1.325619e-12}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.64439464, y: 0.76469314, z: 8.334141e-11}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7435897435897436
+  - position: {x: -4, y: -5.0000033, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.75
+  - position: {x: -4, y: -4.941186, z: -0.000007062159}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.000000007271283, y: 1, z: -0.00017763927}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7564102564102564
+  - position: {x: -4, y: -4.8430715, z: -0.000027757373}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.0000000065282992, y: 1, z: -0.00023293658}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7628205128205128
+  - position: {x: -4, y: -4.707786, z: -0.00006134875}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.0000000024945939, y: 1, z: -0.00025981248}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7692307692307693
+  - position: {x: -4, y: -4.537452, z: -0.00010709938}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000016332669, y: 0.99999994, z: -0.00027563356}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7756410256410257
+  - position: {x: -4.0000005, y: -4.3341956, z: -0.00016427241}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.00028600649}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.782051282051282
+  - position: {x: -4.0000005, y: -4.1001387, z: -0.0002321309}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.0000000061440546, y: 1, z: -0.00029329062}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7884615384615384
+  - position: {x: -4, y: -3.8374064, z: -0.00030993795}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.0000000055301546, y: 0.99999994, z: -0.00029865088}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7948717948717948
+  - position: {x: -4.0000005, y: -3.548123, z: -0.0003969567}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 0.99999994, z: -0.0003027285}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8012820512820513
+  - position: {x: -4.0000005, y: -3.2344124, z: -0.00049245026}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.0000000046994075, y: 0.99999994, z: -0.00030590495}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8076923076923077
+  - position: {x: -4.0000005, y: -2.8983986, z: -0.0005956817}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 0.99999994, z: -0.00030842097}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8141025641025641
+  - position: {x: -3.9999995, y: -2.5422046, z: -0.00070591416}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.00000000418061, y: 0.99999994, z: -0.00031043554}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8205128205128205
+  - position: {x: -4, y: -2.1679575, z: -0.00082241074}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000015979664, y: 0.99999994, z: -0.00031205744}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8269230769230769
+  - position: {x: -3.9999995, y: -1.7777784, z: -0.00094443443}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.00000000769092, y: 0.99999994, z: -0.00031336295}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8333333333333334
+  - position: {x: -4.0000005, y: -1.3737938, z: -0.0010712486}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000014903911, y: 0.99999994, z: -0.00031440682}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8397435897435898
+  - position: {x: -3.9999998, y: -0.95812523, z: -0.0012021158}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.0000000072638784, y: 1, z: -0.0003152286}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8461538461538461
+  - position: {x: -4.0000005, y: -0.53289914, z: -0.0013363}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.000315857}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8525641025641025
+  - position: {x: -3.9999995, y: -0.100238085, z: -0.0014730636}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.00031631245}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8589743589743589
+  - position: {x: -4, y: 0.3377328, z: -0.0016116701}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.00000001389644, y: 1, z: -0.0003166092}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8653846153846154
+  - position: {x: -3.9999998, y: 0.7788901, z: -0.0017513821}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.000000013829669, y: 1, z: -0.000316756}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8717948717948718
+  - position: {x: -4, y: 1.2211099, z: -0.0018914635}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.000000027659334, y: 1, z: -0.0003167571}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8782051282051282
+  - position: {x: -4, y: 1.6622669, z: -0.0020311768}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.000000013896442, y: 1, z: -0.0003166126}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8846153846153846
+  - position: {x: -4, y: 2.1002378, z: -0.002169785}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000014031946, y: 1, z: -0.0003163182}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8910256410256411
+  - position: {x: -4, y: 2.5328984, z: -0.002306552}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.00031586524}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8974358974358975
+  - position: {x: -4, y: 2.9581246, z: -0.00244074}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.00031523936}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9038461538461539
+  - position: {x: -4, y: 3.3737926, z: -0.0025716124}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.00000002980783, y: 0.99999994, z: -0.00031442026}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9102564102564102
+  - position: {x: -4, y: 3.777778, z: -0.0026984324}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000030763687, y: 0.99999994, z: -0.0003133794}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9166666666666666
+  - position: {x: -4, y: 4.1679564, z: -0.002820463}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.00000003195934, y: 0.99999994, z: -0.00031207714}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9230769230769231
+  - position: {x: -4, y: 4.5422044, z: -0.0029369676}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 0.99999994, z: -0.00031045894}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9294871794871795
+  - position: {x: -4, y: 4.898397, z: -0.0030472092}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.00000003529033, y: 0.99999994, z: -0.00030844854}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9358974358974359
+  - position: {x: -4, y: 5.234411, z: -0.0031504505}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.000000037595278, y: 0.99999994, z: -0.0003059374}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9423076923076923
+  - position: {x: -4, y: 5.5481215, z: -0.0032459553}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0.00000004050539, y: 0.99999994, z: -0.0003027668}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9487179487179487
+  - position: {x: -4, y: 5.8374047, z: -0.0033329858}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 0.99999994, z: -0.00029869637}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9551282051282052
+  - position: {x: -4, y: 6.1001363, z: -0.003410806}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.00029334522}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9615384615384616
+  - position: {x: -4, y: 6.334193, z: -0.0034786784}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.000286073}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.967948717948718
+  - position: {x: -4, y: 6.53745, z: -0.0035358663}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 0.99999994, z: -0.00027571668}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9743589743589743
+  - position: {x: -4, y: 6.707783, z: -0.003581633}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.00025992075}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9807692307692307
+  - position: {x: -4, y: 6.843069, z: -0.0036152415}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.00023308657}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9871794871794872
+  - position: {x: -4, y: 6.941182, z: -0.0036359548}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.00017787452}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9935897435897436
+  - position: {x: -4, y: 7, z: -0.003643036}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.0000005078812}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 1
+  _nodes: []
+--- !u!33 &4616941641836986446
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4517143575996690105}
+  m_Mesh: {fileID: 0}
+--- !u!23 &415271449622515383
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4517143575996690105}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 10306, guid: 0000000000000000f000000000000000, type: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &4396856125139961799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4517143575996690105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e1690bb01d509a439fc991a10f8278f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dreamteck.Splines::Dreamteck.Splines.PathGenerator
+  updateMethod: 0
+  _spline: {fileID: 3287862959730633562}
+  _autoUpdate: 1
+  _rotationModifier:
+    blend: 1
+    useClippedPercent: 0
+    keys: []
+  _offsetModifier:
+    blend: 1
+    useClippedPercent: 0
+    keys: []
+  _colorModifier:
+    blend: 1
+    useClippedPercent: 0
+    keys: []
+  _sizeModifier:
+    blend: 1
+    useClippedPercent: 0
+    keys: []
+  _clipFromSample:
+    position: {x: -4, y: 7, z: -0.003643036}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.0000005078812}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0
+  _clipToSample:
+    position: {x: -4, y: 7, z: -0.003643036}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: 0, y: 1, z: -0.0000005078812}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 1
+  _loopSamples: 0
+  _clipFrom: 0
+  _clipTo: 1
+  animClipFrom: 0
+  animClipTo: 1
+  multithreaded: 0
+  buildOnAwake: 1
+  buildOnEnable: 0
+  _baked: 0
+  _markDynamic: 1
+  _size: 1
+  _color: {r: 1, g: 1, b: 1, a: 1}
+  _offset: {x: 0, y: 0, z: 0}
+  _normalMethod: 1
+  _calculateTangents: 1
+  _useSplineSize: 1
+  _useSplineColor: 1
+  _rotation: 0
+  _flipFaces: 0
+  _doubleSided: 0
+  _uvMode: 0
+  _uvScale: {x: 1, y: 1}
+  _uvOffset: {x: 0, y: 0}
+  _uvRotation: 0
+  _meshIndexFormat: 0
+  _bakedMesh: {fileID: 0}
+  colliderUpdateRate: 0.2
+  _slices: 1
+  _compensateCorners: 0
+  _useShapeCurve: 0
+  _shape:
+    serializedVersion: 2
+    m_Curve: []
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _lastShape:
+    serializedVersion: 2
+    m_Curve: []
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _shapeExposure: 1
