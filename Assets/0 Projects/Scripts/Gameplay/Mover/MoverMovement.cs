@@ -42,6 +42,10 @@ namespace VcGame.Gameplay
         public void StopMoving()
         {
             TransitionTo(MovementType.InHolder);
+            if (HolderManager.Instance != null)
+            {
+                HolderManager.Instance.CheckWinCondition();
+            }
         }
         
         private void TransitionTo(MovementType movementType)

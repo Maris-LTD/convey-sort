@@ -60,6 +60,11 @@ namespace VcGame.Gameplay
                 }
             }
 
+            if (IsCompleted())
+            {
+                return;
+            }
+
             // Then, enable interaction on the head of each lane (Lane 0: even, Lane 1: odd).
             int head0 = FindHeadIndex(0);
             if (head0 >= 0 && head0 < _movers.Count)
@@ -192,6 +197,31 @@ namespace VcGame.Gameplay
                 }
             }
             return -1;
+        }
+
+        public bool IsCompleted()
+        {
+            foreach (var m in _movers)
+            {
+                if (m == null) return false;
+            }
+
+            int firstColor = _movers[0].Data.colorId;
+            foreach (var m in _movers)
+            {
+                if (m.Data.colorId != firstColor) return false;
+            }
+
+            return true;
+        }
+
+        public bool IsEmpty()
+        {
+            foreach (var m in _movers)
+            {
+                if (m != null) return false;
+            }
+            return true;
         }
     }
 }
