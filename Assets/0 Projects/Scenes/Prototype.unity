@@ -316,7 +316,7 @@ MonoBehaviour:
           z: 0
       isClosed: 1
     lightData:
-      number: 8
+      number: 32
       position: {x: 0, y: 0, z: 0}
   holderManager: {fileID: 1016926809}
   boardController: {fileID: 1354691811}
@@ -755,6 +755,52 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d7505b7db5944de974b13598105c1f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.GameFlow.InGameManager
+  gameStatusService: {fileID: 1296151449}
+--- !u!1 &1296151447
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1296151448}
+  - component: {fileID: 1296151449}
+  m_Layer: 0
+  m_Name: GameStatusCheck
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1296151448
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296151447}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.26582, y: 3.71815, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1296151449
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296151447}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9558b094f1d0f4c4c9512de17e3ad427, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.Services.GameStatusService
+  holderManager: {fileID: 1016926809}
 --- !u!114 &1354691811 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6726431873879805764, guid: 573dcc77642192047854e3fa93590fc4, type: 3}
@@ -914,3 +960,4 @@ SceneRoots:
   - {fileID: 1016926808}
   - {fileID: 2055927919}
   - {fileID: 1246244933}
+  - {fileID: 1296151448}

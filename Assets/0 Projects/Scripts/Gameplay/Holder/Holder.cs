@@ -14,6 +14,7 @@ namespace VcGame.Gameplay
 
         public event Action<int, float> OnMoverReleased;
         public event Action<int, Mover> OnMoverReceived;
+        public Func<int> GetAllowedReleaseCount;
 
         public Holder(HolderData data)
         {
@@ -126,21 +127,16 @@ namespace VcGame.Gameplay
                 }
             }
 
-            if (HolderManager.Instance != null)
+            int allowedToRelease = GetAllowedReleaseCount?.Invoke() ?? int.MaxValue;
+
+            if (allowedToRelease <= 0)
             {
-                int maxOnSplines = HolderManager.Instance.MaxMoversOnSplines;
-                int currentOnSplines = HolderManager.Instance.GetActiveMoversOnSplinesCount();
-                int allowedToRelease = maxOnSplines - currentOnSplines;
+                return;
+            }
 
-                if (allowedToRelease <= 0)
-                {
-                    return;
-                }
-
-                if (indicesToRelease.Count > allowedToRelease)
-                {
-                    indicesToRelease = indicesToRelease.GetRange(0, allowedToRelease);
-                }
+            if (indicesToRelease.Count > allowedToRelease)
+            {
+                indicesToRelease = indicesToRelease.GetRange(0, allowedToRelease);
             }
 
             // Release matching movers with staggered delays
@@ -163,11 +159,6 @@ namespace VcGame.Gameplay
 
             // Recalculate clickability for remaining movers
             UpdateClickableMovers();
-
-            if (HolderManager.Instance != null)
-            {
-                HolderManager.Instance.CheckGameStatus();
-            }
         }
 
         public bool CanReceiveMover(Mover mover, out int targetSlotIndex)

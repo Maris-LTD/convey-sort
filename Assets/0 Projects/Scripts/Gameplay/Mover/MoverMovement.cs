@@ -16,6 +16,8 @@ namespace VcGame.Gameplay
         [SerializeField] private MoverMovementData movementData;
         public MoverMovementData MovementData => movementData;
 
+        public static event System.Action<MoverMovement> OnMoverArrival;
+
         private readonly Dictionary<MovementType, AbaseMovement> _movements = new ();
         private MovementType _currentMovementType;
         private MovementContext _movementContext;
@@ -42,10 +44,7 @@ namespace VcGame.Gameplay
         public void StopMoving()
         {
             TransitionTo(MovementType.InHolder);
-            if (HolderManager.Instance != null)
-            {
-                HolderManager.Instance.CheckGameStatus();
-            }
+            OnMoverArrival?.Invoke(this);
         }
         
         private void TransitionTo(MovementType movementType)
@@ -190,9 +189,10 @@ namespace VcGame.Gameplay
         private void UpdateTrackHolders()
         {
             _currentTrackHolders.Clear();
-            if (HolderManager.Instance != null && HolderManager.Instance.Holders != null && _currentPath != null && _currentPath.SplineComputer != null)
+            var holderManager = Object.FindFirstObjectByType<HolderManager>();
+            if (holderManager != null && holderManager.Holders != null && _currentPath != null && _currentPath.SplineComputer != null)
             {
-                foreach (var h in HolderManager.Instance.Holders)
+                foreach (var h in holderManager.Holders)
                 {
                     if (h != null && h.Data != null && h.Data.linkedTrack == _currentTrackId)
                     {

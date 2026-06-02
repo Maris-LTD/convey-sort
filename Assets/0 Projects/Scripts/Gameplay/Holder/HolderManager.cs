@@ -11,44 +11,30 @@ namespace VcGame.Gameplay
         private readonly List<Holder> _holders = new();
         private readonly List<HolderView> _views = new();
 
-        public static HolderManager Instance { get; private set; }
         public List<Holder> Holders => _holders;
-
-        private void Awake()
-        {
-            if (Instance == null)
-            {
-                Instance = this;
-            }
-            else
-            {
-                Destroy(gameObject);
-            }
-        }
 
         private void OnDestroy()
         {
-            if (Instance == this)
-            {
-                Instance = null;
-            }
+            ClearAndDisposeHolders();
         }
 
+        public event System.Action OnMoverReleasedFromHolder;
+        public event System.Action OnMoverArrivedInHolder;
+        public event System.Action OnLevelSetUp;
+
         private int _totalMoversCount;
-        private bool _isGameOver;
         
         public int MaxMoversOnSplines { get; private set; }
-        public bool IsGameOver => _isGameOver;
+        public int TotalMoversCount => _totalMoversCount;
 
         private readonly List<Mover> _allMovers = new();
 
         public void SetUp(LevelData levelData)
         {
-            _holders.Clear();
+            ClearAndDisposeHolders();
             _views.Clear();
             _allMovers.Clear();
             _totalMoversCount = 0;
-            _isGameOver = false;
 
             if (levelData == null) return;
 
@@ -58,6 +44,10 @@ namespace VcGame.Gameplay
             {
                 var holder = GetHolder(data);
                 _holders.Add(holder);
+
+                holder.GetAllowedReleaseCount = () => MaxMoversOnSplines - GetActiveMoversOnSplinesCount();
+                holder.OnMoverReleased += HandleHolderMoverReleased;
+                holder.OnMoverReceived += HandleHolderMoverReceived;
 
                 foreach (var mover in holder.Movers)
                 {
@@ -77,6 +67,8 @@ namespace VcGame.Gameplay
             {
                 holder.StartLevel();
             }
+
+            OnLevelSetUp?.Invoke();
         }
 
         private Holder GetHolder(HolderData data)
@@ -130,68 +122,26 @@ namespace VcGame.Gameplay
             return false;
         }
 
-        public void CheckGameStatus()
+        private void ClearAndDisposeHolders()
         {
-            if (_isGameOver) return;
-
-            // 1. Check Win Condition
-            int activeMoversInHolders = 0;
             foreach (var holder in _holders)
             {
-                foreach (var m in holder.Movers)
-                {
-                    if (m != null)
-                    {
-                        activeMoversInHolders++;
-                    }
-                }
+                holder.GetAllowedReleaseCount = null;
+                holder.OnMoverReleased -= HandleHolderMoverReleased;
+                holder.OnMoverReceived -= HandleHolderMoverReceived;
+                holder.Dispose();
             }
+            _holders.Clear();
+        }
 
-            if (activeMoversInHolders == _totalMoversCount)
-            {
-                bool allFinished = true;
-                foreach (var holder in _holders)
-                {
-                    if (!holder.IsCompleted() && !holder.IsEmpty())
-                    {
-                        allFinished = false;
-                        break;
-                    }
-                }
+        private void HandleHolderMoverReleased(int index, float delay)
+        {
+            OnMoverReleasedFromHolder?.Invoke();
+        }
 
-                if (allFinished)
-                {
-                    _isGameOver = true;
-                    Debug.Log("LEVEL WON! All holders are either completed or empty.");
-                    return;
-                }
-            }
-
-            // 2. Check Loss Condition
-            int currentOnSplines = _totalMoversCount - activeMoversInHolders;
-            if (currentOnSplines >= MaxMoversOnSplines)
-            {
-                bool canEnter = false;
-                var moversOnSplines = GetMoversOnSplines();
-                foreach (var mover in moversOnSplines)
-                {
-                    foreach (var holder in _holders)
-                    {
-                        if (holder.CanReceiveMover(mover, out _))
-                        {
-                            canEnter = true;
-                            break;
-                        }
-                    }
-                    if (canEnter) break;
-                }
-
-                if (!canEnter)
-                {
-                    _isGameOver = true;
-                    Debug.Log("LEVEL LOST! Splines are full and no movers can enter any holder.");
-                }
-            }
+        private void HandleHolderMoverReceived(int index, Mover mover)
+        {
+            OnMoverArrivedInHolder?.Invoke();
         }
     }
 }

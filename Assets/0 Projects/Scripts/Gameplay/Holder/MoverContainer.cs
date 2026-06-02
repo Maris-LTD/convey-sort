@@ -8,20 +8,18 @@ namespace VcGame.Gameplay
         [SerializeField] private HolderView holderView;
         [SerializeField] private MoverMovementData movementData;
 
-        private float _duration = 0.3f;
-        
         public void ReleaseMover(int index, MoverView moverView, float delay = 0f)
         {
-            
             var seq = DOTween.Sequence();
-            if (delay > 0f)
-            {
-                seq.AppendInterval(delay);
-            }
-
+            
             if (index > 1)
             {
                 seq.Append(TweenMoverForward(index, moverView));
+            }
+
+            if (delay > 0f)
+            {
+                seq.AppendInterval(delay);
             }
 
             seq.Append(TweenMoverOutOfHolder(moverView));
@@ -52,14 +50,16 @@ namespace VcGame.Gameplay
 
             var targetPosition = holderView.GetSlot(targetIndex).position;
 
-            return moverView.transform.DOMove(targetPosition, _duration).SetEase(Ease.Linear);
+            float duration = movementData != null ? movementData.toHolderDuration : 0.2f;
+            return moverView.transform.DOMove(targetPosition, duration).SetEase(Ease.Linear);
         }
 
         private Tween TweenMoverOutOfHolder(MoverView moverView)
         {
             //TODO: Use bezier path to this.
             var targetPosition = holderView.transform.position;
-            return moverView.transform.DOMove(targetPosition, _duration).SetEase(Ease.Linear);
+            float duration = movementData != null ? movementData.outOfHolderDuration : 0.3f;
+            return moverView.transform.DOMove(targetPosition, duration).SetEase(Ease.Linear);
         }
 
         private Tween TweenMoverForward(int fromIndex, MoverView moverView)
@@ -74,7 +74,8 @@ namespace VcGame.Gameplay
             var targetPosition = holderView.GetSlot(targetIndex).position;
 
             //TODO: manage duration of this
-            return moverView.transform.DOMove(targetPosition, _duration).SetEase(Ease.Linear);
+            float duration = movementData != null ? movementData.forwardDuration : 0.3f;
+            return moverView.transform.DOMove(targetPosition, duration).SetEase(Ease.Linear);
         }
 
         private Tween TweenMoverBackward(int toIndex, MoverView moverView)
@@ -82,7 +83,8 @@ namespace VcGame.Gameplay
             var targetPosition = holderView.GetSlot(toIndex).position;
 
             //TODO: manage duration of this
-            return moverView.transform.DOMove(targetPosition, _duration).SetEase(Ease.Linear);
+            float duration = movementData != null ? movementData.backwardDuration : 0.3f;
+            return moverView.transform.DOMove(targetPosition, duration).SetEase(Ease.Linear);
         }
 
         #region Testing
