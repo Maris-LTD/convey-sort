@@ -11,6 +11,29 @@ namespace VcGame.Gameplay
         private readonly List<Holder> _holders = new();
         private readonly List<HolderView> _views = new();
 
+        public static HolderManager Instance { get; private set; }
+        public List<Holder> Holders => _holders;
+
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
         public void SetUp(List<HolderData> holdersData)
         {
             _holders.Clear();

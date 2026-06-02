@@ -176,8 +176,28 @@ namespace VcGame.Gameplay
         private Quaternion _startRotation;
         private float _blendTimer;
 
+        private float _preventEntryTimer;
+        private readonly Dictionary<Holder, double> _currentTrackHolders = new();
+
         public MovingSpline(MovementContext movementContext) : base(movementContext)
         {
+        }
+
+        private void UpdateTrackHolders()
+        {
+            _currentTrackHolders.Clear();
+            if (HolderManager.Instance != null && HolderManager.Instance.Holders != null && _currentPath != null && _currentPath.SplineComputer != null)
+            {
+                foreach (var h in HolderManager.Instance.Holders)
+                {
+                    if (h != null && h.Data != null && h.Data.linkedTrack == _currentTrackId)
+                    {
+                        Vector3 holderPos = new Vector3(h.Data.position.x, h.Data.position.y, h.Data.position.z);
+                        var sample = _currentPath.SplineComputer.Project(holderPos);
+                        _currentTrackHolders.TryAdd(h, sample.percent);
+                    }
+                }
+            }
         }
 
         public override void Enter()
@@ -216,7 +236,9 @@ namespace VcGame.Gameplay
             _startPosition = movementContext.movement.transform.position;
             _startRotation = movementContext.movement.transform.rotation;
             _blendTimer = 0f;
+            _preventEntryTimer = 1.5f; // 1.5s entry cooldown when released
 
+            UpdateTrackHolders();
             UpdatePosition();
         }
 
@@ -228,6 +250,11 @@ namespace VcGame.Gameplay
         public override void Update()
         {
             if (!_isMoving || _currentPath == null) return;
+
+            if (_preventEntryTimer > 0f)
+            {
+                _preventEntryTimer -= Time.deltaTime;
+            }
 
             float speed = (movementContext.movement.MovementData != null)
                 ? movementContext.movement.MovementData.speed
@@ -246,6 +273,33 @@ namespace VcGame.Gameplay
                 double currentDistance = _currentPercent * currentLength;
                 double newDistance = currentDistance + remainingDistance;
 
+                // Check entry crossing
+                if (_preventEntryTimer <= 0f)
+                {
+                    foreach (var pair in _currentTrackHolders)
+                    {
+                        var h = pair.Key;
+                        double holderPercent = pair.Value;
+                        double holderDist = holderPercent * currentLength;
+
+                        double segmentEnd = newDistance;
+                        if (newDistance >= currentLength)
+                        {
+                            segmentEnd = currentLength;
+                        }
+
+                        if (holderDist >= currentDistance && holderDist <= segmentEnd)
+                        {
+                            if (h.CanReceiveMover(movementContext.mover, out int targetSlotIndex))
+                            {
+                                h.ReceiveMover(movementContext.mover, targetSlotIndex);
+                                movementContext.movement.StopMoving();
+                                return; // stop all spline updating
+                            }
+                        }
+                    }
+                }
+
                 if (newDistance >= currentLength)
                 {
                     remainingDistance -= (currentLength - (float)currentDistance);
@@ -260,6 +314,7 @@ namespace VcGame.Gameplay
                     _currentTrackId = movementContext.boardController.GetPathId(nextPath);
                     _currentPath = nextPath;
                     _currentPercent = 0.0;
+                    UpdateTrackHolders();
                 }
                 else
                 {

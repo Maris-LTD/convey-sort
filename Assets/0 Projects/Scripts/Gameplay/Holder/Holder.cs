@@ -13,6 +13,7 @@ namespace VcGame.Gameplay
         public List<Mover> Movers => _movers;
 
         public event Action<int, float> OnMoverReleased;
+        public event Action<int, Mover> OnMoverReceived;
 
         public Holder(HolderData data)
         {
@@ -140,6 +141,57 @@ namespace VcGame.Gameplay
 
             // Recalculate clickability for remaining movers
             UpdateClickableMovers();
+        }
+
+        public bool CanReceiveMover(Mover mover, out int targetSlotIndex)
+        {
+            targetSlotIndex = -1;
+
+            // 1. Find the first non-null mover in the holder to check color match.
+            Mover firstMover = null;
+            foreach (var m in _movers)
+            {
+                if (m != null)
+                {
+                    firstMover = m;
+                    break;
+                }
+            }
+
+            // 2. If the holder is not empty, check if color matches.
+            if (firstMover != null && firstMover.Data.colorId != mover.Data.colorId)
+            {
+                return false;
+            }
+
+            // 3. Find the last empty slot (largest index that is null)
+            targetSlotIndex = FindLargestEmptyIndex();
+            return targetSlotIndex != -1;
+        }
+
+        public void ReceiveMover(Mover mover, int slotIndex)
+        {
+            if (slotIndex >= 0 && slotIndex < _movers.Count)
+            {
+                _movers[slotIndex] = mover;
+                mover.LinkedTrack = Data.linkedTrack;
+                mover.OnMoverClicked += OnMoverClicked;
+
+                OnMoverReceived?.Invoke(slotIndex, mover);
+                UpdateClickableMovers();
+            }
+        }
+
+        private int FindLargestEmptyIndex()
+        {
+            for (int i = _movers.Count - 1; i >= 0; i--)
+            {
+                if (_movers[i] == null)
+                {
+                    return i;
+                }
+            }
+            return -1;
         }
     }
 }

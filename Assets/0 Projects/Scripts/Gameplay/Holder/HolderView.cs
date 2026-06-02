@@ -33,6 +33,7 @@ namespace VcGame.Gameplay
         {
             _holder = holder;
             _holder.OnMoverReleased += HandleMoverReleased;
+            _holder.OnMoverReceived += HandleMoverReceived;
 
             var posData = holder.Data.position;
             transform.position = new Vector3(posData.x, posData.y, posData.z);
@@ -73,11 +74,46 @@ namespace VcGame.Gameplay
             }
         }
 
+        private void HandleMoverReceived(int index, Mover mover)
+        {
+            var moverView = FindMoverView(mover);
+            if (moverView != null)
+            {
+                if (index >= 0 && index < _movers.Count)
+                {
+                    _movers[index] = moverView;
+                    moverView.transform.SetParent(GetSlot(index));
+                    if (_moverContainer != null)
+                    {
+                        _moverContainer.ReceiveMover(index, moverView);
+                    }
+                    else
+                    {
+                        moverView.movement.StopMoving();
+                    }
+                }
+            }
+        }
+
+        private MoverView FindMoverView(Mover mover)
+        {
+            var allViews = FindObjectsByType<MoverView>(FindObjectsSortMode.None);
+            foreach (var view in allViews)
+            {
+                if (view.Mover == mover)
+                {
+                    return view;
+                }
+            }
+            return null;
+        }
+
         private void OnDestroy()
         {
             if (_holder != null)
             {
                 _holder.OnMoverReleased -= HandleMoverReleased;
+                _holder.OnMoverReceived -= HandleMoverReceived;
             }
         }
 

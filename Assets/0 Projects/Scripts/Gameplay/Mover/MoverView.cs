@@ -10,6 +10,7 @@ namespace VcGame.Gameplay
         public MoverMovement movement;
 
         private Mover _mover;
+        public Mover Mover => _mover;
         private bool _canInteract;
 
         public void Bind(Mover mover)
