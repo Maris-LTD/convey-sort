@@ -19,9 +19,9 @@ namespace VCGame.Gameplay.Testing
                 return;
             }
 
-            if (holderManager != null && levelData.holders != null)
+            if (holderManager != null && levelData != null)
             {
-                holderManager.SetUp(levelData.holders);
+                holderManager.SetUp(levelData);
             }
             else
             {

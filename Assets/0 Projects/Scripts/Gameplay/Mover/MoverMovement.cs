@@ -44,7 +44,7 @@ namespace VcGame.Gameplay
             TransitionTo(MovementType.InHolder);
             if (HolderManager.Instance != null)
             {
-                HolderManager.Instance.CheckWinCondition();
+                HolderManager.Instance.CheckGameStatus();
             }
         }
         

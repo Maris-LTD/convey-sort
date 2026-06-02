@@ -126,6 +126,23 @@ namespace VcGame.Gameplay
                 }
             }
 
+            if (HolderManager.Instance != null)
+            {
+                int maxOnSplines = HolderManager.Instance.MaxMoversOnSplines;
+                int currentOnSplines = HolderManager.Instance.GetActiveMoversOnSplinesCount();
+                int allowedToRelease = maxOnSplines - currentOnSplines;
+
+                if (allowedToRelease <= 0)
+                {
+                    return;
+                }
+
+                if (indicesToRelease.Count > allowedToRelease)
+                {
+                    indicesToRelease = indicesToRelease.GetRange(0, allowedToRelease);
+                }
+            }
+
             // Release matching movers with staggered delays
             float delay = 0f;
             float staggerTime = 0.25f;
@@ -146,6 +163,11 @@ namespace VcGame.Gameplay
 
             // Recalculate clickability for remaining movers
             UpdateClickableMovers();
+
+            if (HolderManager.Instance != null)
+            {
+                HolderManager.Instance.CheckGameStatus();
+            }
         }
 
         public bool CanReceiveMover(Mover mover, out int targetSlotIndex)
