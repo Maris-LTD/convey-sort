@@ -240,7 +240,7 @@ namespace VcGame.Gameplay
             _startPosition = movementContext.movement.transform.position;
             _startRotation = movementContext.movement.transform.rotation;
             _blendTimer = 0f;
-            _preventEntryTimer = 1.5f; // 1.5s entry cooldown when released
+            _preventEntryTimer = 0.2f;
 
             UpdateTrackHolders();
             UpdatePosition();
