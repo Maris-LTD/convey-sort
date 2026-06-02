@@ -24,9 +24,9 @@ namespace VcGame.Gameplay.Board
             for (int i = 0; i < k; i++)
             {
                 pathPoints[i] = new SplinePoint();
-                pathPoints[i].position = new Vector3(points[i].position.x, points[i].position.y, points[i].position.z);
-                pathPoints[i].tangent = new Vector3(points[i].tangent1.x, points[i].tangent1.y, points[i].tangent1.z);
-                pathPoints[i].tangent2 = new Vector3(points[i].tangent2.x, points[i].tangent2.y, points[i].tangent2.z);
+                pathPoints[i].position = new Vector3(points[i].position.x, points[i].position.y, 1);
+                pathPoints[i].tangent = new Vector3(points[i].tangent1.x, points[i].tangent1.y, 1);
+                pathPoints[i].tangent2 = new Vector3(points[i].tangent2.x, points[i].tangent2.y, 1);
                 
                 pathPoints[i].size = 1f;
                 pathPoints[i].color = Color.white;

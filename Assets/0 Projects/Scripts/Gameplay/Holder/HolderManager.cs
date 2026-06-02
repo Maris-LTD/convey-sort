@@ -24,6 +24,11 @@ namespace VcGame.Gameplay
                 view.Bind(holder);
                 _views.Add(view);
             }
+
+            foreach (var holder in _holders)
+            {
+                holder.StartLevel();
+            }
         }
 
         private Holder GetHolder(HolderData data)
