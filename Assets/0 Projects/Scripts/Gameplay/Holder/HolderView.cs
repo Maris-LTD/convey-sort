@@ -10,22 +10,74 @@ namespace VcGame.Gameplay
         [SerializeField] private List<Transform> slots;
 
         private ISpawner _spawner;
+        private readonly List<MoverView> _movers = new ();
+        private Holder _holder;
+        private MoverContainer _moverContainer;
+
+        private void Awake()
+        {
+            _moverContainer = GetComponentInChildren<MoverContainer>();
+        }
 
         public Transform GetSlot(int i)
         {
             return slots[i];
         }
 
+        public MoverView GetMoverView(int i)
+        {
+            return _movers[i];
+        }
+
         public void Bind(Holder holder)
         {
+            _holder = holder;
+            _holder.OnMoverReleased += HandleMoverReleased;
+
             var posData = holder.Data.position;
             transform.position = new Vector3(posData.x, posData.y, posData.z);
             transform.rotation = Quaternion.Euler(0, 0, holder.Data.rotation);
 
             for (int i = 0; i < holder.Movers.Count; i++)
             {
+                var mover = holder.Movers[i];
+                if (mover == null)
+                {
+                    _movers.Add(null);
+                    continue;
+                }
+
                 var moverView = GetMoverViewInstance(i);
-                moverView.Bind(holder.Movers[i]);
+                moverView.Bind(mover);
+                _movers.Add(moverView);
+            }
+        }
+
+        private void HandleMoverReleased(int index, float delay)
+        {
+            if (index >= 0 && index < _movers.Count)
+            {
+                var moverView = _movers[index];
+                if (moverView != null)
+                {
+                    if (_moverContainer != null)
+                    {
+                        _moverContainer.ReleaseMover(index, moverView, delay);
+                    }
+                    else
+                    {
+                        moverView.movement.StartMoving();
+                    }
+                    _movers[index] = null;
+                }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_holder != null)
+            {
+                _holder.OnMoverReleased -= HandleMoverReleased;
             }
         }
 

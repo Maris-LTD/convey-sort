@@ -23,15 +23,16 @@ namespace VcGame.Gameplay.Board
 
             for (int i = 0; i < k; i++)
             {
-                pathPoints[i] = new SplinePoint();
-                pathPoints[i].position = new Vector3(points[i].position.x, points[i].position.y, 1);
-                pathPoints[i].tangent = new Vector3(points[i].tangent1.x, points[i].tangent1.y, 1);
-                pathPoints[i].tangent2 = new Vector3(points[i].tangent2.x, points[i].tangent2.y, 1);
-                
-                pathPoints[i].size = 1f;
-                pathPoints[i].color = Color.white;
-                pathPoints[i].normal = - Vector3.forward;
-                pathPoints[i].type = SplinePoint.Type.Broken;
+                pathPoints[i] = new SplinePoint
+                {
+                    position = new Vector3(points[i].position.x, points[i].position.y, points[i].position.z),
+                    tangent = new Vector3(points[i].tangent1.x, points[i].tangent1.y, points[i].tangent1.z),
+                    tangent2 = new Vector3(points[i].tangent2.x, points[i].tangent1.y, points[i].tangent1.z),
+                    size = 1f,
+                    color = Color.white,
+                    normal = - Vector3.forward,
+                    type = SplinePoint.Type.Broken
+                };
             }
             
             splineComputer.SetPoints(pathPoints);
@@ -52,6 +53,13 @@ namespace VcGame.Gameplay.Board
             splineComputer.RebuildImmediate();
             pathGenerator.RebuildImmediate();
         }
+
+        public float Length()
+        {
+            return splineComputer.CalculateLength();
+        }
+
+        public SplineComputer SplineComputer => splineComputer;
 
 
         #region  Testing

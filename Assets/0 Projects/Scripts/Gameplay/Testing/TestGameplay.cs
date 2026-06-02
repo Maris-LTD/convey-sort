@@ -30,7 +30,7 @@ namespace VCGame.Gameplay.Testing
 
             if (boardController != null && levelData.pathData != null)
             {
-                boardController.SetupPath(levelData.pathData);
+                boardController.SetupPath(levelData.pathData, levelData.lightData.number);
             }
             else
             {
