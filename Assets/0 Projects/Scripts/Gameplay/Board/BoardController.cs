@@ -89,7 +89,12 @@ namespace VcGame.Gameplay.Board
             }
             
             var totalLength = _pathTracks.Sum(x => x.Value.Length());
-            Segment = totalLength / totalSlots;
+            Segment = totalSlots > 0 ? totalLength / totalSlots : 0f;
+
+            if (movementData != null && movementData.movingPointVelocity > 0f)
+            {
+                movementData.outOfHolderDuration = Segment / movementData.movingPointVelocity;
+            }
 
             if (_pathTracks.Count > 0 && totalSlots > 0 && totalLength > 0f)
             {

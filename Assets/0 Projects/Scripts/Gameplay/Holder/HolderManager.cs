@@ -24,7 +24,7 @@ namespace VcGame.Gameplay
         private ISpawner _spawner;
 
         private LevelData _levelData;
-        private bool _continueHoldersSpawned;
+        private int _spawnedContinueHoldersCount;
 
         public List<Holder> Holders => _holders;
    
@@ -115,39 +115,37 @@ namespace VcGame.Gameplay
 
         public void SpawnContinueHolders()
         {
-            if (_continueHoldersSpawned) return;
-            if (_levelData == null || _levelData.continueHolders == null)
+            if (_levelData == null || _levelData.continueHolders == null) return;
+
+            int nextIndex = _spawnedContinueHoldersCount;
+            if (nextIndex >= _levelData.continueHolders.Count) return;
+
+            var data = _levelData.continueHolders[nextIndex];
+            var holder = GetHolder(data);
+            holder.IsContinue = true;
+            _holders.Add(holder);
+
+            holder.GetAllowedReleaseCount = () => MaxMoversOnSplines - GetActiveMoversOnSplinesCount();
+
+            foreach (var mover in holder.Movers)
             {
-                return;
-            }
-
-            foreach (var data in _levelData.continueHolders)
-            {
-                var holder = GetHolder(data);
-                _holders.Add(holder);
-
-                holder.GetAllowedReleaseCount = () => MaxMoversOnSplines - GetActiveMoversOnSplinesCount();
-
-                foreach (var mover in holder.Movers)
+                if (mover != null)
                 {
-                    if (mover != null)
-                    {
-                        _allMovers.Add(mover);
-                        _totalMoversCount++;
-                    }
+                    _allMovers.Add(mover);
+                    _totalMoversCount++;
                 }
-
-                var view = GetHolderView(true);
-                view.Bind(holder, _boardService, this, _registry, _spawner);
-                _views.Add(view);
-
-                holder.StartLevel();
-
-                // Publish the event that a new holder is spawned
-                GameplayEventBus.Publish(new HolderSpawnedEvent { Holder = holder });
             }
 
-            _continueHoldersSpawned = true;
+            var view = GetHolderView(true);
+            view.Bind(holder, _boardService, this, _registry, _spawner);
+            _views.Add(view);
+
+            holder.StartLevel();
+
+            // Publish the event that a new holder is spawned
+            GameplayEventBus.Publish(new HolderSpawnedEvent { Holder = holder });
+
+            _spawnedContinueHoldersCount++;
             
             GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = GetActiveMoversOnSplinesCount(), MaxCount = MaxMoversOnSplines });
         }
@@ -159,14 +157,14 @@ namespace VcGame.Gameplay
 
         private HolderView GetHolderView(bool isContinue = false)
         {
-            var prefab = isContinue ? continueHolderPrefab : holderPrefab;
+            var prefab = (isContinue && continueHolderPrefab != null) ? continueHolderPrefab : holderPrefab;
             
             if (_spawner != null)
             {
-                var go = _spawner.Spawn(holderPrefab.gameObject, transform.position, transform.rotation, transform);
+                var go = _spawner.Spawn(prefab.gameObject, transform.position, transform.rotation, transform);
                 return go.GetComponent<HolderView>();
             }
-            return Instantiate(holderPrefab, transform);
+            return Instantiate(prefab, transform);
         }
 
         public int GetActiveMoversOnSplinesCount()
@@ -212,7 +210,7 @@ namespace VcGame.Gameplay
 
         private void ClearAndDisposeHolders()
         {
-            _continueHoldersSpawned = false;
+            _spawnedContinueHoldersCount = 0;
             _levelData = null;
 
             if (_lightViewInstance != null)

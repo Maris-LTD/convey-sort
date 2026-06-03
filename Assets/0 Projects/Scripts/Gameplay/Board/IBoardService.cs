@@ -8,6 +8,7 @@ namespace VcGame.Gameplay.Board
     {
         float V { get; set; }
         bool IsForward { get; set; }
+        float Segment { get; }
         void SetupPath(List<TrackData> tracksData, int totalSlots);
         PathTrack GetPath(int pathId);
         PathTrack GetNextPath(int pathId);

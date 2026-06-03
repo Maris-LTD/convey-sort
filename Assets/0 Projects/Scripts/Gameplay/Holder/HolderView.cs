@@ -44,7 +44,7 @@ namespace VcGame.Gameplay
             IGameplayRegistry registry, ISpawner spawner)
         {
             var localPos = releasePivot.localPosition;
-            localPos.x = boardService.IsForward ? -1 : 1;
+            localPos.x = boardService.Segment * (boardService.IsForward ? -1 : 1);
             releasePivot.localPosition = localPos;
 
             _holder = holder;
