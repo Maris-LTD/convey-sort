@@ -23,7 +23,7 @@ namespace VcGame.Gameplay
         private ISpawner _spawner;
 
         public List<Holder> Holders => _holders;
-
+   
         private readonly List<IDisposable> _subscriptions = new();
 
         private void Start()

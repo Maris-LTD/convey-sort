@@ -191,10 +191,22 @@ namespace VcGame.Gameplay
                 int index = allSlots.IndexOf(slotPoint);
                 if (index != -1)
                 {
-                    int nextIndex = index - 1;
-                    if (nextIndex == -1)
+                    int nextIndex;
+                    if (_boardService != null && _boardService.V < 0f)
                     {
-                        nextIndex = allSlots.Count - 1;
+                        nextIndex = index + 1;
+                        if (nextIndex == allSlots.Count)
+                        {
+                            nextIndex = 0;
+                        }
+                    }
+                    else
+                    {
+                        nextIndex = index - 1;
+                        if (nextIndex == -1)
+                        {
+                            nextIndex = allSlots.Count - 1;
+                        }
                     }
 
                     Transform prevSlot = allSlots[nextIndex];

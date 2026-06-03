@@ -68,6 +68,16 @@ namespace VCGame.Gameplay.Testing
                 Debug.LogWarning("cameraController is null.", this);
             }
 
+            if (boardController != null && levelData.pathData != null)
+            {
+                boardController.IsForward = levelData.moveDir != -1;
+                boardController.SetupPath(levelData.pathData, levelData.lightData.number);
+            }
+            else
+            {
+                Debug.LogWarning("boardController or levelData.pathData is null.", this);
+            }
+            
             if (holderManager != null)
             {
                 holderManager.SetUp(levelData);
@@ -75,15 +85,6 @@ namespace VCGame.Gameplay.Testing
             else
             {
                 Debug.LogWarning("holderManager is null.", this);
-            }
-
-            if (boardController != null && levelData.pathData != null)
-            {
-                boardController.SetupPath(levelData.pathData, levelData.lightData.number);
-            }
-            else
-            {
-                Debug.LogWarning("boardController or levelData.pathData is null.", this);
             }
         }
 

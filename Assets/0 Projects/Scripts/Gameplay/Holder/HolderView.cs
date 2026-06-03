@@ -17,7 +17,7 @@ namespace VcGame.Gameplay
         private IHolderService _holderService;
         private IGameplayRegistry _registry;
 
-        private readonly List<MoverView> _movers = new ();
+        private readonly List<MoverView> _movers = new();
         private Holder _holder;
         public Holder Holder => _holder;
         private MoverContainer _moverContainer;
@@ -26,7 +26,7 @@ namespace VcGame.Gameplay
         {
             _moverContainer = GetComponentInChildren<MoverContainer>();
         }
-        
+
         public Transform ReleasePivot => releasePivot;
         public Transform ReceivePivot => receivePivot;
 
@@ -40,8 +40,13 @@ namespace VcGame.Gameplay
             return _movers[i];
         }
 
-        public void Bind(Holder holder, IBoardService boardService, IHolderService holderService, IGameplayRegistry registry, ISpawner spawner)
+        public void Bind(Holder holder, IBoardService boardService, IHolderService holderService,
+            IGameplayRegistry registry, ISpawner spawner)
         {
+            var localPos = releasePivot.localPosition;
+            localPos.x = boardService.IsForward ? -1 : 1;
+            releasePivot.localPosition = localPos;
+
             _holder = holder;
             _boardService = boardService;
             _holderService = holderService;
@@ -95,6 +100,7 @@ namespace VcGame.Gameplay
                     }
                 }
             }
+
             _movers.Clear();
         }
 
@@ -113,6 +119,7 @@ namespace VcGame.Gameplay
                     {
                         moverView.movement.StartMoving();
                     }
+
                     _movers[index] = null;
                 }
             }
@@ -163,7 +170,7 @@ namespace VcGame.Gameplay
                 return Instantiate(moverViewPrefab, slot.position, slot.rotation, slot);
             }
         }
-        
+
         #region Logging
 
         private void OnDrawGizmos()

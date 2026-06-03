@@ -89,8 +89,17 @@ namespace VcGame.Gameplay
                         double moverDist = board.GetCumulativeDistance(movementContext.movement.transform.position);
                         double targetDist = board.GetCumulativeDistance(target.position);
 
-                        double distanceForward = (moverDist - targetDist) % totalLength;
-                        if (distanceForward < 0) distanceForward += totalLength;
+                        double distanceForward;
+                        if (board.V >= 0f)
+                        {
+                            distanceForward = (moverDist - targetDist) % totalLength;
+                            if (distanceForward < 0) distanceForward += totalLength;
+                        }
+                        else
+                        {
+                            distanceForward = (targetDist - moverDist) % totalLength;
+                            if (distanceForward < 0) distanceForward += totalLength;
+                        }
 
                         if (distanceForward > 0.05f && distanceForward < totalLength * 0.5f)
                         {
@@ -104,11 +113,18 @@ namespace VcGame.Gameplay
                 if (isTargetBehind)
                 {
                     // Check track transitions
-                    var nextPath = movementContext.boardService.GetNextPath(_currentTrackId);
+                    var nextPath = (board != null && board.V < 0f) 
+                        ? board.GetPrevPath(_currentTrackId) 
+                        : board?.GetNextPath(_currentTrackId);
+
                     if (nextPath != null)
                     {
-                        var sampleCurrentEnd = _currentPath.SplineComputer.Evaluate(1.0);
-                        var sampleNextStart = nextPath.SplineComputer.Evaluate(0.0);
+                        var sampleCurrentEnd = (board != null && board.V < 0f)
+                            ? _currentPath.SplineComputer.Evaluate(0.0)
+                            : _currentPath.SplineComputer.Evaluate(1.0);
+                        var sampleNextStart = (board != null && board.V < 0f)
+                            ? nextPath.SplineComputer.Evaluate(1.0)
+                            : nextPath.SplineComputer.Evaluate(0.0);
                         float distToCurrentEnd = Vector3.Distance(movementContext.movement.transform.position,
                             sampleCurrentEnd.position);
                         float distToNextStart = Vector3.Distance(movementContext.movement.transform.position,

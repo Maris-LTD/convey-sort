@@ -7,9 +7,11 @@ namespace VcGame.Gameplay.Board
     public interface IBoardService
     {
         float V { get; set; }
+        bool IsForward { get; set; }
         void SetupPath(List<TrackData> tracksData, int totalSlots);
         PathTrack GetPath(int pathId);
         PathTrack GetNextPath(int pathId);
+        PathTrack GetPrevPath(int pathId);
         int GetPathId(PathTrack pathTrack);
         float GetTotalPathLength();
         double GetCumulativeDistance(Vector3 pos);

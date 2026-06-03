@@ -12,6 +12,7 @@ namespace VcGame.Gameplay.Board
         [SerializeField] private PathTrack pathTrackPrefab;
         [SerializeField] private GameObject slotPointPrefab;
         [SerializeField] private MoverMovementData movementData;
+        [SerializeField] private bool isForward = true;
         
         private readonly Dictionary<int, PathTrack> _pathTracks = new ();
         private ISpawner _spawner;
@@ -31,6 +32,12 @@ namespace VcGame.Gameplay.Board
         {
             get => _v;
             set => _v = value;
+        }
+
+        public bool IsForward
+        {
+            get => isForward;
+            set => isForward = value;
         }
 
         public void Initialize(ISpawner spawner)
@@ -123,7 +130,7 @@ namespace VcGame.Gameplay.Board
             float totalLength = orderedTracks.Sum(x => x.Length());
             if (totalLength <= 0f) return;
 
-            _v = movementData.movingPointVelocity;
+            _v = movementData.movingPointVelocity * (isForward ? 1f : -1f);
             
             foreach (var sp in _slotPoints)
             {
@@ -222,6 +229,27 @@ namespace VcGame.Gameplay.Board
                 return _pathTracks.First().Value;
             }
 
+            return null;
+        }
+
+        public PathTrack GetPrevPath(int pathId)
+        {
+            PathTrack prev = null;
+            foreach (var pathTrack in _pathTracks)
+            {
+                if (pathTrack.Key == pathId)
+                {
+                    if (prev != null)
+                    {
+                        return prev;
+                    }
+                    else
+                    {
+                        return _pathTracks.Last().Value;
+                    }
+                }
+                prev = pathTrack.Value;
+            }
             return null;
         }
         
