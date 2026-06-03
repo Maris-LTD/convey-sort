@@ -10,11 +10,16 @@ namespace VcGame.GameFlow
         public event System.Action OnGameWon;
         public event System.Action OnGameLost;
 
+        public void Initialize(GameStatusService gameStatusService)
+        {
+            this.gameStatusService = gameStatusService;
+        }
+
         private void Awake()
         {
             if (gameStatusService == null)
             {
-                gameStatusService = FindFirstObjectByType<GameStatusService>();
+                Debug.LogWarning("[InGameManager] gameStatusService is not assigned in the Inspector. It must be assigned or initialized.", this);
             }
         }
 

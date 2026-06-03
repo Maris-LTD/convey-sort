@@ -1,15 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
 using VcGame.GameData;
+using VCGame.Common.Pooling;
+using VcGame.Gameplay.Board;
 
 namespace VcGame.Gameplay
 {
-    public class HolderManager : MonoBehaviour
+    public class HolderManager : MonoBehaviour, IHolderService
     {
         [SerializeField] private HolderView holderPrefab;
 
         private readonly List<Holder> _holders = new();
         private readonly List<HolderView> _views = new();
+
+        private IBoardService _boardService;
+        private IGameplayRegistry _registry;
+        private ISpawner _spawner;
 
         public List<Holder> Holders => _holders;
 
@@ -28,6 +34,13 @@ namespace VcGame.Gameplay
         public int TotalMoversCount => _totalMoversCount;
 
         private readonly List<Mover> _allMovers = new();
+
+        public void Initialize(IBoardService boardService, IGameplayRegistry registry, ISpawner spawner)
+        {
+            _boardService = boardService;
+            _registry = registry;
+            _spawner = spawner;
+        }
 
         public void SetUp(LevelData levelData)
         {
@@ -59,7 +72,7 @@ namespace VcGame.Gameplay
                 }
 
                 var view = GetHolderView();
-                view.Bind(holder);
+                view.Bind(holder, _boardService, this, _registry, _spawner);
                 _views.Add(view);
             }
 
@@ -78,6 +91,11 @@ namespace VcGame.Gameplay
 
         private HolderView GetHolderView()
         {
+            if (_spawner != null)
+            {
+                var go = _spawner.Spawn(holderPrefab.gameObject, transform.position, transform.rotation, transform);
+                return go.GetComponent<HolderView>();
+            }
             return Instantiate(holderPrefab, transform);
         }
 
@@ -132,6 +150,33 @@ namespace VcGame.Gameplay
                 holder.Dispose();
             }
             _holders.Clear();
+
+            foreach (var view in _views)
+            {
+                if (view != null)
+                {
+                    view.UnbindAndReturnToPool();
+                    if (_spawner != null)
+                    {
+                        _spawner.Return(view.gameObject);
+                    }
+                }
+            }
+            _views.Clear();
+
+            if (_registry != null && _spawner != null)
+            {
+                var remainingMoverViews = _registry.GetAllMoverViews();
+                foreach (var moverView in remainingMoverViews)
+                {
+                    if (moverView != null)
+                    {
+                        moverView.Unbind(_registry);
+                        _spawner.Return(moverView.gameObject);
+                    }
+                }
+                _registry.Clear();
+            }
         }
 
         private void HandleHolderMoverReleased(int index, float delay)

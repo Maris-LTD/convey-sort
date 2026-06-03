@@ -13,7 +13,7 @@ namespace VcGame.Gameplay
         public Mover Mover => _mover;
         private bool _canInteract;
 
-        public void Bind(Mover mover)
+        public void Bind(Mover mover, IBoardService boardService, IHolderService holderService, IGameplayRegistry registry)
         {
             _mover = mover;
 
@@ -21,8 +21,27 @@ namespace VcGame.Gameplay
 
             _mover.OnClickableChanged += SetInteract;
 
-            movement.MovementContext.mover = mover;
-            movement.MovementContext.boardController = FindAnyObjectByType<BoardController>();
+            if (registry != null)
+            {
+                registry.RegisterMover(mover, this);
+                registry.RegisterMovement(movement);
+            }
+
+            movement.Initialize(mover, boardService, holderService);
+        }
+
+        public void Unbind(IGameplayRegistry registry)
+        {
+            if (_mover != null)
+            {
+                _mover.OnClickableChanged -= SetInteract;
+                if (registry != null)
+                {
+                    registry.UnregisterMover(_mover);
+                    registry.UnregisterMovement(movement);
+                }
+                _mover = null;
+            }
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -38,6 +57,14 @@ namespace VcGame.Gameplay
             _canInteract = canInteract;
 
             display.ChangeClickableVisual(canInteract);
+        }
+
+        private void OnDestroy()
+        {
+            if (_mover != null)
+            {
+                _mover.OnClickableChanged -= SetInteract;
+            }
         }
     }
 }

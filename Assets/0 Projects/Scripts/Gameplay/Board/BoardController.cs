@@ -3,17 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using VcGame.GameData;
-using Dreamteck.Splines;
+using VCGame.Common.Pooling;
 
 namespace VcGame.Gameplay.Board
 {
-    public class BoardController : MonoBehaviour
+    public class BoardController : MonoBehaviour, IBoardService
     {
         [SerializeField] private PathTrack pathTrackPrefab;
         [SerializeField] private float v = 5f;
         [SerializeField] private GameObject slotPointPrefab;
         
         private readonly Dictionary<int, PathTrack> _pathTracks = new ();
+        private ISpawner _spawner;
         
         private class MovingSlotPoint
         {
@@ -29,6 +30,11 @@ namespace VcGame.Gameplay.Board
             get => v;
             set => v = value;
         }
+
+        public void Initialize(ISpawner spawner)
+        {
+            _spawner = spawner;
+        }
         
         public void SetupPath(List<TrackData> tracksData, int totalSlots)
         {
@@ -37,7 +43,14 @@ namespace VcGame.Gameplay.Board
             {
                 if (sp.gameObject != null)
                 {
-                    Destroy(sp.gameObject);
+                    if (_spawner != null)
+                    {
+                        _spawner.Return(sp.gameObject);
+                    }
+                    else
+                    {
+                        Destroy(sp.gameObject);
+                    }
                 }
             }
             _slotPoints.Clear();
@@ -47,7 +60,14 @@ namespace VcGame.Gameplay.Board
             {
                 if (pair.Value != null)
                 {
-                    Destroy(pair.Value.gameObject);
+                    if (_spawner != null)
+                    {
+                        _spawner.Return(pair.Value.gameObject);
+                    }
+                    else
+                    {
+                        Destroy(pair.Value.gameObject);
+                    }
                 }
             }
             _pathTracks.Clear();
@@ -83,6 +103,10 @@ namespace VcGame.Gameplay.Board
             if (slotPointPrefab == null)
             {
                 throw new Exception("Slot point prefab is null");
+            }
+            if (_spawner != null)
+            {
+                return _spawner.Spawn(slotPointPrefab, transform.position, transform.rotation, transform);
             }
             return Instantiate(slotPointPrefab, transform);
         }
@@ -257,7 +281,35 @@ namespace VcGame.Gameplay.Board
 
         private PathTrack GetPathTrack()
         {
+            if (_spawner != null)
+            {
+                var go = _spawner.Spawn(pathTrackPrefab.gameObject, transform.position, transform.rotation, transform);
+                return go.GetComponent<PathTrack>();
+            }
             return Instantiate(pathTrackPrefab, transform);
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var sp in _slotPoints)
+            {
+                if (sp.gameObject != null)
+                {
+                    if (_spawner != null) _spawner.Return(sp.gameObject);
+                    else Destroy(sp.gameObject);
+                }
+            }
+            _slotPoints.Clear();
+
+            foreach (var pair in _pathTracks)
+            {
+                if (pair.Value != null)
+                {
+                    if (_spawner != null) _spawner.Return(pair.Value.gameObject);
+                    else Destroy(pair.Value.gameObject);
+                }
+            }
+            _pathTracks.Clear();
         }
 
         private void OnDrawGizmos()
@@ -268,7 +320,10 @@ namespace VcGame.Gameplay.Board
 
                 foreach (var sp in _slotPoints)
                 {
-                    Gizmos.DrawSphere(sp.gameObject.transform.position, 0.1f);
+                    if (sp.gameObject != null)
+                    {
+                        Gizmos.DrawSphere(sp.gameObject.transform.position, 0.1f);
+                    }
                 }
             }
         }

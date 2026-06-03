@@ -1,6 +1,7 @@
 using DG.Tweening;
 using System.Collections.Generic;
 using UnityEngine;
+using VcGame.Gameplay.Board;
 
 namespace VcGame.Gameplay
 {
@@ -8,6 +9,15 @@ namespace VcGame.Gameplay
     {
         [SerializeField] private HolderView holderView;
         [SerializeField] private MoverMovementData movementData;
+
+        private IBoardService _boardService;
+        private IGameplayRegistry _registry;
+
+        public void Initialize(IBoardService boardService, IGameplayRegistry registry)
+        {
+            _boardService = boardService;
+            _registry = registry;
+        }
 
         public void ReleaseMover(int index, MoverView moverView, float delay = 0f)
         {
@@ -24,7 +34,7 @@ namespace VcGame.Gameplay
             }
 
             seq.AppendCallback(() => {
-                var board = FindAnyObjectByType<Board.BoardController>();
+                var board = _boardService;
                 if (board != null)
                 {
                     var slots = board.GetSlotPointTransforms();
@@ -57,13 +67,9 @@ namespace VcGame.Gameplay
 
         private MoverMovement GetMoverAssignedToSlot(Transform slotPoint)
         {
-            var allMovements = FindObjectsByType<MoverMovement>(FindObjectsSortMode.None);
-            foreach (var mover in allMovements)
+            if (_registry != null)
             {
-                if (mover != null && mover.TargetObject == slotPoint)
-                {
-                    return mover;
-                }
+                return _registry.GetMoverMovementBySlot(slotPoint);
             }
             return null;
         }
@@ -107,7 +113,6 @@ namespace VcGame.Gameplay
 
         private Tween TweenMoverToHolder(int toIndex, MoverView moverView)
         {
-            //TODO: Use bezier path to this. 
             int targetIndex = 0;
 
             if (toIndex % 2 != 0)
@@ -123,7 +128,6 @@ namespace VcGame.Gameplay
 
         private Tween TweenMoverOutOfHolder(MoverView moverView)
         {
-            //TODO: Use bezier path to this.
             var targetPosition = holderView.transform.position;
             float duration = movementData != null ? movementData.outOfHolderDuration : 0.3f;
             return moverView.transform.DOMove(targetPosition, duration).SetEase(Ease.Linear);
@@ -140,7 +144,6 @@ namespace VcGame.Gameplay
 
             var targetPosition = holderView.GetSlot(targetIndex).position;
 
-            //TODO: manage duration of this
             float duration = movementData != null ? movementData.forwardDuration : 0.3f;
             return moverView.transform.DOMove(targetPosition, duration).SetEase(Ease.Linear);
         }
@@ -149,7 +152,6 @@ namespace VcGame.Gameplay
         {
             var targetPosition = holderView.GetSlot(toIndex).position;
 
-            //TODO: manage duration of this
             float duration = movementData != null ? movementData.backwardDuration : 0.3f;
             return moverView.transform.DOMove(targetPosition, duration).SetEase(Ease.Linear);
         }

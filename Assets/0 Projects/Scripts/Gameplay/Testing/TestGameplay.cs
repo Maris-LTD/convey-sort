@@ -2,14 +2,52 @@ using UnityEngine;
 using VcGame.GameData;
 using VcGame.Gameplay;
 using VcGame.Gameplay.Board;
+using VcGame.Gameplay.Services;
+using VcGame.GameFlow;
+using VCGame.Common.Pooling;
 
 namespace VCGame.Gameplay.Testing
 {
-    public class TestGameplay  : MonoBehaviour
+    public class TestGameplay : MonoBehaviour
     {
         [SerializeField] private LevelData levelData;
         [SerializeField] private HolderManager holderManager;
         [SerializeField] private BoardController boardController;
+        [SerializeField] private GameStatusService gameStatusService;
+        [SerializeField] private InGameManager inGameManager;
+        [SerializeField] private ObjectPooler pooler;
+
+        private void Awake()
+        {
+            var registry = new GameplayRegistry();
+
+            if (pooler != null)
+            {
+                if (boardController != null)
+                {
+                    boardController.Initialize(pooler);
+                }
+
+                if (holderManager != null)
+                {
+                    holderManager.Initialize(boardController, registry, pooler);
+                }
+            }
+            else
+            {
+                Debug.LogError("[TestGameplay] ObjectPooler is not assigned in the Inspector.", this);
+            }
+
+            if (gameStatusService != null && holderManager != null)
+            {
+                gameStatusService.Initialize(holderManager);
+            }
+
+            if (inGameManager != null && gameStatusService != null)
+            {
+                inGameManager.Initialize(gameStatusService);
+            }
+        }
 
         private void Start()
         {
@@ -19,13 +57,13 @@ namespace VCGame.Gameplay.Testing
                 return;
             }
 
-            if (holderManager != null && levelData != null)
+            if (holderManager != null)
             {
                 holderManager.SetUp(levelData);
             }
             else
             {
-                Debug.LogWarning("holderManager or levelData.holders is null.", this);
+                Debug.LogWarning("holderManager is null.", this);
             }
 
             if (boardController != null && levelData.pathData != null)
@@ -37,6 +75,5 @@ namespace VCGame.Gameplay.Testing
                 Debug.LogWarning("boardController or levelData.pathData is null.", this);
             }
         }
-        
     }
 }

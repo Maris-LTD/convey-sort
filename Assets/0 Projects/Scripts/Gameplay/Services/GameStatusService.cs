@@ -4,7 +4,7 @@ namespace VcGame.Gameplay.Services
 {
     public class GameStatusService : MonoBehaviour
     {
-        [SerializeField] private HolderManager holderManager;
+        private HolderManager _holderManager;
 
         public event System.Action OnGameWon;
         public event System.Action OnGameLost;
@@ -12,21 +12,26 @@ namespace VcGame.Gameplay.Services
         private bool _isGameOver;
         public bool IsGameOver => _isGameOver;
 
+        public void Initialize(HolderManager holderManager)
+        {
+            this._holderManager = holderManager;
+        }
+
         private void Awake()
         {
-            if (holderManager == null)
+            if (_holderManager == null)
             {
-                holderManager = FindFirstObjectByType<HolderManager>();
+                Debug.LogWarning("[GameStatusService] holderManager is not assigned in the Inspector. It must be assigned or initialized.", this);
             }
         }
 
         private void Start()
         {
-            if (holderManager != null)
+            if (_holderManager != null)
             {
-                holderManager.OnMoverReleasedFromHolder += HandleMoverReleased;
-                holderManager.OnMoverArrivedInHolder += HandleMoverArrived;
-                holderManager.OnLevelSetUp += ResetGameStatus;
+                _holderManager.OnMoverReleasedFromHolder += HandleMoverReleased;
+                _holderManager.OnMoverArrivedInHolder += HandleMoverArrived;
+                _holderManager.OnLevelSetUp += ResetGameStatus;
             }
             
             MoverMovement.OnMoverArrival += HandleMoverArrival;
@@ -34,11 +39,11 @@ namespace VcGame.Gameplay.Services
 
         private void OnDestroy()
         {
-            if (holderManager != null)
+            if (_holderManager != null)
             {
-                holderManager.OnMoverReleasedFromHolder -= HandleMoverReleased;
-                holderManager.OnMoverArrivedInHolder -= HandleMoverArrived;
-                holderManager.OnLevelSetUp -= ResetGameStatus;
+                _holderManager.OnMoverReleasedFromHolder -= HandleMoverReleased;
+                _holderManager.OnMoverArrivedInHolder -= HandleMoverArrived;
+                _holderManager.OnLevelSetUp -= ResetGameStatus;
             }
 
             MoverMovement.OnMoverArrival -= HandleMoverArrival;
@@ -67,11 +72,11 @@ namespace VcGame.Gameplay.Services
         private void CheckGameStatus()
         {
             if (_isGameOver) return;
-            if (holderManager == null) return;
+            if (_holderManager == null) return;
 
-            var holders = holderManager.Holders;
-            int totalMoversCount = holderManager.TotalMoversCount;
-            int maxMoversOnSplines = holderManager.MaxMoversOnSplines;
+            var holders = _holderManager.Holders;
+            int totalMoversCount = _holderManager.TotalMoversCount;
+            int maxMoversOnSplines = _holderManager.MaxMoversOnSplines;
 
             // 1. Check Win Condition
             int activeMoversInHolders = 0;
@@ -112,7 +117,7 @@ namespace VcGame.Gameplay.Services
             if (currentOnSplines >= maxMoversOnSplines)
             {
                 bool canEnter = false;
-                var moversOnSplines = holderManager.GetMoversOnSplines();
+                var moversOnSplines = _holderManager.GetMoversOnSplines();
                 foreach (var mover in moversOnSplines)
                 {
                     foreach (var holder in holders)

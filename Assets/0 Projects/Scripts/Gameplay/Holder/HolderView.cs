@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using VCGame.Common.Pooling;
+using VcGame.Gameplay.Board;
 
 namespace VcGame.Gameplay
 {
@@ -10,6 +11,10 @@ namespace VcGame.Gameplay
         [SerializeField] private List<Transform> slots;
 
         private ISpawner _spawner;
+        private IBoardService _boardService;
+        private IHolderService _holderService;
+        private IGameplayRegistry _registry;
+
         private readonly List<MoverView> _movers = new ();
         private Holder _holder;
         private MoverContainer _moverContainer;
@@ -29,9 +34,19 @@ namespace VcGame.Gameplay
             return _movers[i];
         }
 
-        public void Bind(Holder holder)
+        public void Bind(Holder holder, IBoardService boardService, IHolderService holderService, IGameplayRegistry registry, ISpawner spawner)
         {
             _holder = holder;
+            _boardService = boardService;
+            _holderService = holderService;
+            _registry = registry;
+            _spawner = spawner;
+
+            if (_moverContainer != null)
+            {
+                _moverContainer.Initialize(boardService, registry);
+            }
+
             _holder.OnMoverReleased += HandleMoverReleased;
             _holder.OnMoverReceived += HandleMoverReceived;
 
@@ -49,9 +64,32 @@ namespace VcGame.Gameplay
                 }
 
                 var moverView = GetMoverViewInstance(i);
-                moverView.Bind(mover);
+                moverView.Bind(mover, _boardService, _holderService, _registry);
                 _movers.Add(moverView);
             }
+        }
+
+        public void UnbindAndReturnToPool()
+        {
+            if (_holder != null)
+            {
+                _holder.OnMoverReleased -= HandleMoverReleased;
+                _holder.OnMoverReceived -= HandleMoverReceived;
+                _holder = null;
+            }
+
+            foreach (var moverView in _movers)
+            {
+                if (moverView != null)
+                {
+                    moverView.Unbind(_registry);
+                    if (_spawner != null)
+                    {
+                        _spawner.Return(moverView.gameObject);
+                    }
+                }
+            }
+            _movers.Clear();
         }
 
         private void HandleMoverReleased(int index, float delay)
@@ -76,7 +114,8 @@ namespace VcGame.Gameplay
 
         private void HandleMoverReceived(int index, Mover mover)
         {
-            var moverView = FindMoverView(mover);
+            if (_registry == null) return;
+            var moverView = _registry.GetMoverView(mover);
             if (moverView != null)
             {
                 if (index >= 0 && index < _movers.Count)
@@ -93,19 +132,6 @@ namespace VcGame.Gameplay
                     }
                 }
             }
-        }
-
-        private MoverView FindMoverView(Mover mover)
-        {
-            var allViews = FindObjectsByType<MoverView>(FindObjectsSortMode.None);
-            foreach (var view in allViews)
-            {
-                if (view.Mover == mover)
-                {
-                    return view;
-                }
-            }
-            return null;
         }
 
         private void OnDestroy()
