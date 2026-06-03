@@ -8,13 +8,14 @@ namespace VcGame.GameData
     {
         public int colorId;
         public Color mainColor;
+        public Material mainMaterial;
     }
 
     [CreateAssetMenu(fileName =  "ColorConfigs", menuName = "VcGame/Shared/ColorConfig", order = 0)]
     public class ColorConfigDb : ScriptableObject
     {
-        [SerializeField] private List<ColorConfig> colorConfigs = new List<ColorConfig>();
-        private readonly Dictionary<int, ColorConfig> _colorConfigDict = new Dictionary<int, ColorConfig>();
+        [SerializeField] private List<ColorConfig> colorConfigs = new ();
+        private readonly Dictionary<int, ColorConfig> _colorConfigDict = new ();
 
 
         private void BuildConfig()
@@ -33,6 +34,16 @@ namespace VcGame.GameData
                 BuildConfig();
             }
             return _colorConfigDict[id].mainColor;
+        }
+
+        public Material GetMainMaterial(int id)
+        {
+            if (!_colorConfigDict.ContainsKey(id))
+            {
+                BuildConfig();
+            }
+            
+            return _colorConfigDict[id].mainMaterial;
         }
     }
 }

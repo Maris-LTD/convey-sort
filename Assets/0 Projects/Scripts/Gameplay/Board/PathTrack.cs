@@ -10,7 +10,7 @@ namespace VcGame.Gameplay.Board
         [SerializeField] private GameObject startPoint;
         [SerializeField] private GameObject endPoint;
         [SerializeField] private SplineComputer splineComputer;
-        [SerializeField] private PathGenerator pathGenerator;
+        [SerializeField] private MeshGenerator pathGenerator;
 
         public void Setup(List<NodeOnPathData> points, bool isClosed)
         {
@@ -30,8 +30,8 @@ namespace VcGame.Gameplay.Board
                     tangent2 = new Vector3(points[i].tangent2.x, points[i].tangent1.y, points[i].tangent1.z),
                     size = 1f,
                     color = Color.white,
-                    normal = - Vector3.forward,
-                    type = SplinePoint.Type.Broken
+                    normal = Vector3.forward,
+                    type = SplinePoint.Type.SmoothMirrored
                 };
             }
             
@@ -75,5 +75,9 @@ namespace VcGame.Gameplay.Board
         }
 
         #endregion
+        
+        
+        
+        
     }
 }

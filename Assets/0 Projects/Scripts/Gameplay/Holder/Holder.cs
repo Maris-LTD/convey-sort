@@ -46,7 +46,7 @@ namespace VcGame.Gameplay
                     mover.OnMoverClicked -= OnMoverClicked;
                 }
             }
-            
+
             _movers.Clear();
         }
 
@@ -72,16 +72,38 @@ namespace VcGame.Gameplay
             }
 
             // Then, enable interaction on the head of each lane (Lane 0: even, Lane 1: odd).
-            int head0 = FindHeadIndex(0);
-            if (head0 >= 0 && head0 < _movers.Count)
-            {
-                _movers[head0].SetClickable(true);
-            }
+            // int head0 = FindHeadIndex(0);
+            // if (head0 >= 0 && head0 < _movers.Count)
+            // {
+            //     _movers[head0].SetClickable(true);
+            // }
+            //
+            // int head1 = FindHeadIndex(1);
+            // if (head1 >= 0 && head1 < _movers.Count)
+            // {
+            //     _movers[head1].SetClickable(true);
+            // }
 
-            int head1 = FindHeadIndex(1);
-            if (head1 >= 0 && head1 < _movers.Count)
+
+            //enable interaction of all same color mover 
+            int colorId = -1;
+            for (int i = 0; i < _movers.Count; i++)
             {
-                _movers[head1].SetClickable(true);
+                if (_movers[i] == null)
+                {
+                    continue;
+                }
+
+                if (colorId == -1)
+                {
+                    colorId = _movers[i].Data.colorId;
+                }
+                else if (colorId != _movers[i].Data.colorId)
+                {
+                    break;
+                }
+                
+                _movers[i].SetClickable(true);
             }
         }
 
@@ -94,6 +116,7 @@ namespace VcGame.Gameplay
                     return i;
                 }
             }
+
             return -1;
         }
 
@@ -103,6 +126,7 @@ namespace VcGame.Gameplay
             {
                 return null;
             }
+
             return new Mover(moverData);
         }
 
@@ -112,7 +136,7 @@ namespace VcGame.Gameplay
             {
                 return;
             }
-            
+
             int clickedIndex = _movers.IndexOf(mover);
             if (clickedIndex < 0) return;
 
@@ -120,13 +144,14 @@ namespace VcGame.Gameplay
 
             List<int> indicesToRelease = new List<int>();
 
-            for (int i = 0; i < _movers.Count;i ++)
+            for (int i = 0; i < _movers.Count; i++)
             {
                 var m = _movers[i];
                 if (m == null)
                 {
                     continue;
                 }
+
                 if (m.Data.colorId == colorId)
                 {
                     indicesToRelease.Add(i);
@@ -197,7 +222,7 @@ namespace VcGame.Gameplay
             {
                 return false;
             }
-            
+
             // 3. Find the last empty slot (largest index that is null)
             targetSlotIndex = FindLargestEmptyIndex();
             return targetSlotIndex != -1;
@@ -227,6 +252,7 @@ namespace VcGame.Gameplay
                     return i;
                 }
             }
+
             return -1;
         }
 
@@ -252,9 +278,10 @@ namespace VcGame.Gameplay
             {
                 if (m != null) return false;
             }
+
             return true;
         }
-        
+
         public int ReleaseCount { get; set; }
         public int ReceiveCount { get; set; }
     }
