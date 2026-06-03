@@ -6433,7 +6433,7 @@ MonoBehaviour:
       isClosed: 1
     lightData:
       number: 20
-      position: {x: 0, y: 0, z: 0}
+      position: {x: 0, y: 7.6, z: 0}
   holderManager: {fileID: 1016926809}
   boardController: {fileID: 1354691811}
   cameraController: {fileID: 330585548}
@@ -7674,6 +7674,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.HolderManager
   holderPrefab: {fileID: 3844786392588511175, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
+  lightViewPrefab: {fileID: 7486427301480837676, guid: 46bfa46731f00404d8bb9ea1276bf977, type: 3}
   movementData: {fileID: 11400000, guid: 799a2926dceb64046a766b134906937d, type: 2}
 --- !u!1 &1021073815
 GameObject:

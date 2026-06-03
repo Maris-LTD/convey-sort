@@ -9,10 +9,12 @@ namespace VcGame.Gameplay
     public class HolderManager : MonoBehaviour, IHolderService
     {
         [SerializeField] private HolderView holderPrefab;
+        [SerializeField] private LightView lightViewPrefab;
         [SerializeField] private MoverMovementData movementData;
 
         private readonly List<Holder> _holders = new();
         private readonly List<HolderView> _views = new();
+        private LightView _lightViewInstance;
 
         private IBoardService _boardService;
         private IGameplayRegistry _registry;
@@ -28,6 +30,7 @@ namespace VcGame.Gameplay
         public event System.Action OnMoverReleasedFromHolder;
         public event System.Action OnMoverArrivedInHolder;
         public event System.Action OnLevelSetUp;
+        public static event System.Action<int, int> OnMoversCountChanged;
 
         private int _totalMoversCount;
         
@@ -53,6 +56,19 @@ namespace VcGame.Gameplay
             if (levelData == null) return;
 
             MaxMoversOnSplines = levelData.lightData.number;
+
+            if (lightViewPrefab != null && levelData.lightData != null)
+            {
+                if (_spawner != null)
+                {
+                    var go = _spawner.Spawn(lightViewPrefab.gameObject, levelData.lightData.position, Quaternion.identity, transform);
+                    _lightViewInstance = go.GetComponent<LightView>();
+                }
+                else
+                {
+                    _lightViewInstance = Instantiate(lightViewPrefab, levelData.lightData.position, Quaternion.identity, transform);
+                }
+            }
 
             foreach (var data in levelData.holders)
             {
@@ -83,6 +99,7 @@ namespace VcGame.Gameplay
             }
 
             OnLevelSetUp?.Invoke();
+            OnMoversCountChanged?.Invoke(GetActiveMoversOnSplinesCount(), MaxMoversOnSplines);
         }
 
         private Holder GetHolder(HolderData data)
@@ -143,6 +160,19 @@ namespace VcGame.Gameplay
 
         private void ClearAndDisposeHolders()
         {
+            if (_lightViewInstance != null)
+            {
+                if (_spawner != null)
+                {
+                    _spawner.Return(_lightViewInstance.gameObject);
+                }
+                else
+                {
+                    Destroy(_lightViewInstance.gameObject);
+                }
+                _lightViewInstance = null;
+            }
+
             foreach (var holder in _holders)
             {
                 holder.GetAllowedReleaseCount = null;
@@ -195,11 +225,13 @@ namespace VcGame.Gameplay
         private void HandleHolderMoverReleased(int index, float delay)
         {
             OnMoverReleasedFromHolder?.Invoke();
+            OnMoversCountChanged?.Invoke(GetActiveMoversOnSplinesCount(), MaxMoversOnSplines);
         }
 
         private void HandleHolderMoverReceived(int index, Mover mover)
         {
             OnMoverArrivedInHolder?.Invoke();
+            OnMoversCountChanged?.Invoke(GetActiveMoversOnSplinesCount(), MaxMoversOnSplines);
         }
     }
 }
