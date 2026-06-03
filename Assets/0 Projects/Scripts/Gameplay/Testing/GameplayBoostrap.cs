@@ -9,7 +9,7 @@ using VcGame.Gameplay.GameCamera;
 
 namespace VCGame.Gameplay.Testing
 {
-    public class TestGameplay : MonoBehaviour
+    public class GameplayBoostrap : MonoBehaviour
     {
         [SerializeField] private LevelData levelData;
         [SerializeField] private HolderManager holderManager;

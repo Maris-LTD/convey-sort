@@ -16,7 +16,7 @@ namespace VcGame.Utils
         [SerializeField] private int number;
         [SerializeField] private GameObject lightObject;
 
-        [SerializeField] private TestGameplay testGameplay;
+        [SerializeField] private GameplayBoostrap gameplayBoostrap;
         
         [ContextMenu("Extract Map")]
         public void ExtractMap()
@@ -104,7 +104,7 @@ namespace VcGame.Utils
                 lightData = lightData,
             };
             
-            testGameplay.LevelData = levelData;
+            gameplayBoostrap.LevelData = levelData;
         }
     }
 }
