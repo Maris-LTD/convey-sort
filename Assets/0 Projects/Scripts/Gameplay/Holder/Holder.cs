@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
+using System.Linq;
 using VcGame.GameData;
+using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
 {
@@ -32,21 +33,14 @@ namespace VcGame.Gameplay
                 if (mover == null) continue;
 
                 mover.LinkedTrack = data.linkedTrack;
-
-                mover.OnMoverClicked += OnMoverClicked;
             }
+
+            GameplayEventBus.Subscribe<MoverClickedEvent>(OnMoverClicked);
         }
 
         public void Dispose()
         {
-            foreach (var mover in _movers)
-            {
-                if (mover != null)
-                {
-                    mover.OnMoverClicked -= OnMoverClicked;
-                }
-            }
-
+            GameplayEventBus.Unsubscribe<MoverClickedEvent>(OnMoverClicked);
             _movers.Clear();
         }
 
@@ -70,54 +64,21 @@ namespace VcGame.Gameplay
             {
                 return;
             }
-
-            // Then, enable interaction on the head of each lane (Lane 0: even, Lane 1: odd).
-            // int head0 = FindHeadIndex(0);
-            // if (head0 >= 0 && head0 < _movers.Count)
-            // {
-            //     _movers[head0].SetClickable(true);
-            // }
-            //
-            // int head1 = FindHeadIndex(1);
-            // if (head1 >= 0 && head1 < _movers.Count)
-            // {
-            //     _movers[head1].SetClickable(true);
-            // }
-
-
-            //enable interaction of all same color mover 
-            int colorId = -1;
-            for (int i = 0; i < _movers.Count; i++)
+            
+            var colorId = -1;
+            foreach (var t in _movers.Where(t => t != null))
             {
-                if (_movers[i] == null)
-                {
-                    continue;
-                }
-
                 if (colorId == -1)
                 {
-                    colorId = _movers[i].Data.colorId;
+                    colorId = t.Data.colorId;
                 }
-                else if (colorId != _movers[i].Data.colorId)
+                else if (colorId != t.Data.colorId)
                 {
                     break;
                 }
-                
-                _movers[i].SetClickable(true);
-            }
-        }
 
-        private int FindHeadIndex(int lane)
-        {
-            for (int i = lane; i < _movers.Count; i += 2)
-            {
-                if (_movers[i] != null)
-                {
-                    return i;
-                }
+                t.SetClickable(true);
             }
-
-            return -1;
         }
 
         private Mover GetMoverInstance(MoverData moverData)
@@ -130,13 +91,14 @@ namespace VcGame.Gameplay
             return new Mover(moverData);
         }
 
-        private void OnMoverClicked(Mover mover)
+        private void OnMoverClicked(MoverClickedEvent evt)
         {
             if (ReceiveCount > 0)
             {
                 return;
             }
 
+            var mover = evt.Mover;
             int clickedIndex = _movers.IndexOf(mover);
             if (clickedIndex < 0) return;
 
@@ -184,10 +146,11 @@ namespace VcGame.Gameplay
                 if (m != null)
                 {
                     m.SetClickable(false);
-                    m.OnMoverClicked -= OnMoverClicked;
                     _movers[index] = null;
 
                     OnMoverReleased?.Invoke(index, delay);
+                    GameplayEventBus.Publish(new MoverReleasedFromHolderEvent
+                        { Holder = this, SlotIndex = index, Delay = delay });
                     ReleaseCount++;
                     delay += staggerTime;
                 }
@@ -234,11 +197,12 @@ namespace VcGame.Gameplay
             {
                 _movers[slotIndex] = mover;
                 mover.LinkedTrack = Data.linkedTrack;
-                mover.OnMoverClicked += OnMoverClicked;
 
                 ReceiveCount++;
 
                 OnMoverReceived?.Invoke(slotIndex, mover);
+                GameplayEventBus.Publish(new MoverArrivedInHolderEvent
+                    { Holder = this, SlotIndex = slotIndex, Mover = mover });
                 UpdateClickableMovers();
             }
         }
@@ -258,9 +222,10 @@ namespace VcGame.Gameplay
 
         public bool IsCompleted()
         {
-            foreach (var m in _movers)
+            if (_movers.Count == 0) return false;
+            if (_movers.Any(m => m == null))
             {
-                if (m == null) return false;
+                return false;
             }
 
             int firstColor = _movers[0].Data.colorId;
@@ -282,7 +247,35 @@ namespace VcGame.Gameplay
             return true;
         }
 
-        public int ReleaseCount { get; set; }
-        public int ReceiveCount { get; set; }
+        private int _releaseCount;
+
+        public int ReleaseCount
+        {
+            get => _releaseCount;
+            set
+            {
+                int prev = _releaseCount;
+                _releaseCount = value;
+                if (prev > 0 && _releaseCount == 0)
+                {
+                    GameplayEventBus.Publish(new HolderReleaseCompletedEvent { Holder = this });
+                }
+            }
+        }
+
+        private int _receiveCount;
+
+        public int ReceiveCount
+        {
+            get => _receiveCount;
+            set
+            {
+                _receiveCount = value;
+                if (_receiveCount == 0 && IsCompleted())
+                {
+                    GameplayEventBus.Publish(new HolderCompletedEvent { Holder = this });
+                }
+            }
+        }
     }
 }

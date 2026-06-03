@@ -1,5 +1,6 @@
 using System;
 using VcGame.GameData;
+using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
 {
@@ -9,7 +10,6 @@ namespace VcGame.Gameplay
         public int LinkedTrack { get; set; }
         
         public event Action<bool> OnClickableChanged; 
-        public event Action<Mover> OnMoverClicked; 
         
         private bool _canClick;
         public bool CanClick => _canClick;
@@ -32,7 +32,7 @@ namespace VcGame.Gameplay
         
         public void HandleMoverClicked()
         {
-            OnMoverClicked?.Invoke(this);
+            GameplayEventBus.Publish(new MoverClickedEvent { Mover = this });
         }
     }
 }

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using VcGame.Gameplay.Board;
+using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
 {
@@ -22,7 +23,7 @@ namespace VcGame.Gameplay
             set => targetObject = value;
         }
 
-        public static event System.Action<MoverMovement> OnMoverArrival;
+
 
         private readonly Dictionary<MovementType, AbaseMovement> _movements = new ();
         private MovementType _currentMovementType;
@@ -48,7 +49,7 @@ namespace VcGame.Gameplay
         {
             TargetObject = null;
             TransitionTo(MovementType.InHolder);
-            OnMoverArrival?.Invoke(this);
+            GameplayEventBus.Publish(new MoverArrivalEvent { Movement = this });
         }
         
         private void TransitionTo(MovementType movementType)

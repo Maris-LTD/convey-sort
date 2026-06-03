@@ -1,5 +1,7 @@
+using System;
 using TMPro;
 using UnityEngine;
+using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
 {
@@ -7,21 +9,24 @@ namespace VcGame.Gameplay
     {
         [SerializeField] private TMP_Text numberText;
 
+        private IDisposable _subscription;
+
         private void OnEnable()
         {
-            HolderManager.OnMoversCountChanged += UpdateMoversCount;
+            _subscription = GameplayEventBus.SubscribeAsDisposable<MoversCountChangedEvent>(UpdateMoversCount);
         }
 
         private void OnDisable()
         {
-            HolderManager.OnMoversCountChanged -= UpdateMoversCount;
+            _subscription?.Dispose();
+            _subscription = null;
         }
 
-        private void UpdateMoversCount(int activeCount, int maxCount)
+        private void UpdateMoversCount(MoversCountChangedEvent evt)
         {
             if (numberText != null)
             {
-                numberText.text = $"{activeCount}/{maxCount}";
+                numberText.text = $"{evt.ActiveCount}/{evt.MaxCount}";
             }
         }
 

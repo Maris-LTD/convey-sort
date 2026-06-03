@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using VcGame.GameData;
 using VCGame.Common.Pooling;
 using VcGame.Gameplay.Board;
+using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
 {
@@ -22,15 +24,20 @@ namespace VcGame.Gameplay
 
         public List<Holder> Holders => _holders;
 
-        private void OnDestroy()
+        private readonly List<IDisposable> _subscriptions = new();
+
+        private void Start()
         {
-            ClearAndDisposeHolders();
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(HandleMoverReleasedEvent));
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverArrivedInHolderEvent>(HandleMoverReceivedEvent));
         }
 
-        public event System.Action OnMoverReleasedFromHolder;
-        public event System.Action OnMoverArrivedInHolder;
-        public event System.Action OnLevelSetUp;
-        public static event System.Action<int, int> OnMoversCountChanged;
+        private void OnDestroy()
+        {
+            foreach (var sub in _subscriptions) sub.Dispose();
+            _subscriptions.Clear();
+            ClearAndDisposeHolders();
+        }
 
         private int _totalMoversCount;
         
@@ -76,8 +83,6 @@ namespace VcGame.Gameplay
                 _holders.Add(holder);
 
                 holder.GetAllowedReleaseCount = () => MaxMoversOnSplines - GetActiveMoversOnSplinesCount();
-                holder.OnMoverReleased += HandleHolderMoverReleased;
-                holder.OnMoverReceived += HandleHolderMoverReceived;
 
                 foreach (var mover in holder.Movers)
                 {
@@ -98,8 +103,8 @@ namespace VcGame.Gameplay
                 holder.StartLevel();
             }
 
-            OnLevelSetUp?.Invoke();
-            OnMoversCountChanged?.Invoke(GetActiveMoversOnSplinesCount(), MaxMoversOnSplines);
+            GameplayEventBus.Publish(new LevelSetUpEvent());
+            GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = GetActiveMoversOnSplinesCount(), MaxCount = MaxMoversOnSplines });
         }
 
         private Holder GetHolder(HolderData data)
@@ -176,8 +181,6 @@ namespace VcGame.Gameplay
             foreach (var holder in _holders)
             {
                 holder.GetAllowedReleaseCount = null;
-                holder.OnMoverReleased -= HandleHolderMoverReleased;
-                holder.OnMoverReceived -= HandleHolderMoverReceived;
                 holder.Dispose();
             }
             _holders.Clear();
@@ -222,16 +225,20 @@ namespace VcGame.Gameplay
             return null;
         }
 
-        private void HandleHolderMoverReleased(int index, float delay)
+        private void HandleMoverReleasedEvent(MoverReleasedFromHolderEvent evt)
         {
-            OnMoverReleasedFromHolder?.Invoke();
-            OnMoversCountChanged?.Invoke(GetActiveMoversOnSplinesCount(), MaxMoversOnSplines);
+            if (_holders.Contains(evt.Holder))
+            {
+                GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = GetActiveMoversOnSplinesCount(), MaxCount = MaxMoversOnSplines });
+            }
         }
 
-        private void HandleHolderMoverReceived(int index, Mover mover)
+        private void HandleMoverReceivedEvent(MoverArrivedInHolderEvent evt)
         {
-            OnMoverArrivedInHolder?.Invoke();
-            OnMoversCountChanged?.Invoke(GetActiveMoversOnSplinesCount(), MaxMoversOnSplines);
+            if (_holders.Contains(evt.Holder))
+            {
+                GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = GetActiveMoversOnSplinesCount(), MaxCount = MaxMoversOnSplines });
+            }
         }
     }
 }

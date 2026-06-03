@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
+using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay.Services
 {
@@ -25,28 +28,20 @@ namespace VcGame.Gameplay.Services
             }
         }
 
+        private readonly List<IDisposable> _subscriptions = new();
+
         private void Start()
         {
-            if (_holderManager != null)
-            {
-                _holderManager.OnMoverReleasedFromHolder += HandleMoverReleased;
-                _holderManager.OnMoverArrivedInHolder += HandleMoverArrived;
-                _holderManager.OnLevelSetUp += ResetGameStatus;
-            }
-            
-            MoverMovement.OnMoverArrival += HandleMoverArrival;
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(HandleMoverReleasedEvent));
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverArrivedInHolderEvent>(HandleMoverArrivedEvent));
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<LevelSetUpEvent>(HandleLevelSetUpEvent));
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverArrivalEvent>(HandleMoverArrivalEvent));
         }
 
         private void OnDestroy()
         {
-            if (_holderManager != null)
-            {
-                _holderManager.OnMoverReleasedFromHolder -= HandleMoverReleased;
-                _holderManager.OnMoverArrivedInHolder -= HandleMoverArrived;
-                _holderManager.OnLevelSetUp -= ResetGameStatus;
-            }
-
-            MoverMovement.OnMoverArrival -= HandleMoverArrival;
+            foreach (var sub in _subscriptions) sub.Dispose();
+            _subscriptions.Clear();
         }
 
         public void ResetGameStatus()
@@ -67,6 +62,26 @@ namespace VcGame.Gameplay.Services
         private void HandleMoverArrival(MoverMovement mover)
         {
             CheckGameStatus();
+        }
+
+        private void HandleMoverReleasedEvent(MoverReleasedFromHolderEvent evt)
+        {
+            HandleMoverReleased();
+        }
+
+        private void HandleMoverArrivedEvent(MoverArrivedInHolderEvent evt)
+        {
+            HandleMoverArrived();
+        }
+
+        private void HandleLevelSetUpEvent(LevelSetUpEvent evt)
+        {
+            ResetGameStatus();
+        }
+
+        private void HandleMoverArrivalEvent(MoverArrivalEvent evt)
+        {
+            HandleMoverArrival(evt.Movement);
         }
 
         private void CheckGameStatus()
