@@ -6231,8 +6231,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VCGame.Gameplay.Testing.TestGameplay
   levelData:
-    width: 0
-    height: 0
+    width: 8
+    height: 14
     moveDir: 1
     holders:
     - linkedTrack: 0
@@ -6436,6 +6436,7 @@ MonoBehaviour:
       position: {x: 0, y: 0, z: 0}
   holderManager: {fileID: 1016926809}
   boardController: {fileID: 1354691811}
+  cameraController: {fileID: 330585548}
   gameStatusService: {fileID: 1296151449}
   inGameManager: {fileID: 1246244934}
   pooler: {fileID: 1021073817}

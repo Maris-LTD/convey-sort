@@ -9,6 +9,8 @@ namespace VcGame.Gameplay
         public float delay;
         public float preventTime;
         public float jumpPower;
+        public float outScale = 1.2f;
+        public float inScale = 1;
         
         [Header("Holder Tween Durations")]
         public float toHolderDuration = 0.2f;

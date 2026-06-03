@@ -5,6 +5,7 @@ using VcGame.Gameplay.Board;
 using VcGame.Gameplay.Services;
 using VcGame.GameFlow;
 using VCGame.Common.Pooling;
+using VcGame.Gameplay.GameCamera;
 
 namespace VCGame.Gameplay.Testing
 {
@@ -13,6 +14,7 @@ namespace VCGame.Gameplay.Testing
         [SerializeField] private LevelData levelData;
         [SerializeField] private HolderManager holderManager;
         [SerializeField] private BoardController boardController;
+        [SerializeField] private CameraController cameraController;
         [SerializeField] private GameStatusService gameStatusService;
         [SerializeField] private InGameManager inGameManager;
         [SerializeField] private ObjectPooler pooler;
@@ -55,6 +57,15 @@ namespace VCGame.Gameplay.Testing
             {
                 Debug.LogError("levelData is null! Please assign LevelData to TestGameplay.", this);
                 return;
+            }
+
+            if (cameraController != null)
+            {
+                cameraController.SetCameraSize(new Vector2(levelData.width, levelData.height));
+            }
+            else
+            {
+                Debug.LogWarning("cameraController is null.", this);
             }
 
             if (holderManager != null)

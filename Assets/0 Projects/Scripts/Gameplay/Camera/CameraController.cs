@@ -14,7 +14,11 @@ namespace VcGame.Gameplay.GameCamera
             var height = mapSize.y;
             var width = mapSize.x;
 
-            var tempSizeByH = (height / viewport.y) / 2;
+            float angleX = gameplayCam.transform.localEulerAngles.x;
+            if (angleX > 180f) angleX -= 360f;
+            float cosTheta = Mathf.Max(0.01f, Mathf.Cos(angleX * Mathf.Deg2Rad));
+
+            var tempSizeByH = (height * cosTheta / viewport.y) / 2;
             var tempSizeByW = (width / viewport.x) / (2 * gameplayCam.aspect);
 
             gameplayCam.orthographicSize = tempSizeByH > tempSizeByW ? tempSizeByH : tempSizeByW;
@@ -22,9 +26,14 @@ namespace VcGame.Gameplay.GameCamera
             float middlePositionPixels = (viewport.y / 2f) * gameplayCam.pixelHeight + uiBottomOffset;
             float t = middlePositionPixels / gameplayCam.pixelHeight;
 
-            float targetCamY = -(2f * t - 1f) * gameplayCam.orthographicSize;
+            float targetCamYLocal = (2f * t - 1f) * gameplayCam.orthographicSize;
 
-            gameplayCam.transform.position = new Vector3(0f, targetCamY, gameplayCam.transform.position.z);
+            float depth = -Vector3.Dot(gameplayCam.transform.position, gameplayCam.transform.forward);
+            if (depth <= 0f) depth = 10f;
+
+            Vector3 targetPosition = gameplayCam.transform.rotation * new Vector3(0f, -targetCamYLocal, -depth);
+
+            gameplayCam.transform.position = targetPosition;
         }
 
         private Vector2 CalculateGameplayViewPort()

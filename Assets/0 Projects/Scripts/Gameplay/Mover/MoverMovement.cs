@@ -35,6 +35,8 @@ namespace VcGame.Gameplay
             MovementContext.mover = mover;
             MovementContext.boardService = boardService;
             MovementContext.holderService = holderService;
+
+            this.transform.localScale = movementData.inScale * Vector3.one;
         }
 
         public void StartMoving()

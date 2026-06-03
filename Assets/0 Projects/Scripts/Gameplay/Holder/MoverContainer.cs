@@ -105,7 +105,8 @@ namespace VcGame.Gameplay
                     float shiftStartTime = Mathf.Max(arriveTime, slotVacantTime[next]);
                     var targetPosition = holderView.GetSlot(next).position;
 
-                    seq.Insert(shiftStartTime, moverView.transform.DOMove(targetPosition, forwardDuration).SetEase(Ease.Linear));
+                    seq.Insert(shiftStartTime,
+                        moverView.transform.DOMove(targetPosition, forwardDuration).SetEase(Ease.Linear));
 
                     // Update vacant time for the slot we just left
                     slotVacantTime[curr] = shiftStartTime;
@@ -117,7 +118,8 @@ namespace VcGame.Gameplay
                 // 2. Exit from Slot 0/1 to outside
                 float exitStartTime = Mathf.Max(arriveTime, nextExitAllowedTime);
 
-                seq.InsertCallback(exitStartTime, () => {
+                seq.InsertCallback(exitStartTime, () =>
+                {
                     var board = _boardService;
                     if (board != null)
                     {
@@ -145,7 +147,10 @@ namespace VcGame.Gameplay
                     }
                 });
 
-                seq.Insert(exitStartTime, moverView.transform.DOJumpCustom(holderView.transform.position, -Vector3.forward, movementData.jumpPower, 1, outDuration).SetEase(Ease.Linear));
+                seq.Insert(exitStartTime,
+                    moverView.transform.DOJumpCustom(holderView.transform.position, -Vector3.forward,
+                        movementData.jumpPower, 1, outDuration).SetEase(Ease.Linear));
+                seq.Insert(exitStartTime, moverView.transform.DOScale(movementData.outScale, outDuration).SetEase(Ease.Linear));
                 seq.OnComplete(() =>
                 {
                     moverView.movement.StartMoving();
@@ -169,6 +174,7 @@ namespace VcGame.Gameplay
             {
                 return _registry.GetMoverMovementBySlot(slotPoint);
             }
+
             return null;
         }
 
@@ -190,6 +196,7 @@ namespace VcGame.Gameplay
                     {
                         nextIndex = allSlots.Count - 1;
                     }
+
                     Transform prevSlot = allSlots[nextIndex];
 
                     AssignSlotPointCascading(occupiedMover, prevSlot, allSlots);
@@ -208,7 +215,7 @@ namespace VcGame.Gameplay
 
             seq.OnComplete(() =>
             {
-                moverView.movement.StopMoving(); 
+                moverView.movement.StopMoving();
                 holderView.Holder.ReceiveCount--;
             });
         }
@@ -225,9 +232,16 @@ namespace VcGame.Gameplay
             var targetPosition = holderView.GetSlot(targetIndex).position;
 
             float duration = movementData != null ? movementData.toHolderDuration : 0.2f;
-            return moverView.transform.DOJumpCustom(targetPosition, -Vector3.forward, movementData.jumpPower, 1, duration).SetEase(Ease.Linear);
+
+            var seq = DOTween.Sequence();
+            seq.Insert(0, moverView.transform.DOScale(movementData.inScale, duration).SetEase(Ease.Linear));
+            seq.Insert(0, moverView.transform
+                .DOJumpCustom(targetPosition, -Vector3.forward, movementData.jumpPower, 1, duration)
+                .SetEase(Ease.Linear));
+            
+            return seq;
         }
-        
+
         private Tween TweenMoverBackward(int toIndex, MoverView moverView)
         {
             var targetPosition = holderView.GetSlot(toIndex).position;
@@ -240,7 +254,7 @@ namespace VcGame.Gameplay
 
         [SerializeField] private int testIndex;
         [SerializeField] private MoverView testMoverView;
-         
+
         [ContextMenu("Release Mover")]
         public void Release()
         {
