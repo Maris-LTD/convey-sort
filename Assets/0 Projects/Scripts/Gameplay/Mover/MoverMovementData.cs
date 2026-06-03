@@ -4,10 +4,11 @@ namespace VcGame.Gameplay
 {
     public class MoverMovementData : ScriptableObject
     {
-        public float speed;
-        public float getOutDuration;
-        public float getInDuration;
-
+        public float lerpSpeed;
+        public float movingPointVelocity;
+        public float delay;
+        public float preventTime;
+        
         [Header("Holder Tween Durations")]
         public float toHolderDuration = 0.2f;
         public float outOfHolderDuration = 0.3f;

@@ -19,50 +19,147 @@ namespace VcGame.Gameplay
             _registry = registry;
         }
 
+        private class ReleaseRequest
+        {
+            public int index;
+            public MoverView moverView;
+        }
+
+        private readonly List<ReleaseRequest> _currentBatch = new();
+        private bool _batchScheduled = false;
+
         public void ReleaseMover(int index, MoverView moverView, float delay = 0f)
         {
-            var seq = DOTween.Sequence();
-            
-            if (index > 1)
-            {
-                seq.Append(TweenMoverForward(index, moverView));
-            }
+            _currentBatch.Add(new ReleaseRequest { index = index, moverView = moverView });
 
-            if (delay > 0f)
+            if (!_batchScheduled)
             {
-                seq.AppendInterval(delay);
+                _batchScheduled = true;
+                StartCoroutine(ProcessBatchCoroutine());
             }
+        }
 
-            seq.AppendCallback(() => {
-                var board = _boardService;
-                if (board != null)
+        private System.Collections.IEnumerator ProcessBatchCoroutine()
+        {
+            yield return new WaitForEndOfFrame();
+            ProcessBatch();
+            _currentBatch.Clear();
+            _batchScheduled = false;
+        }
+
+        private void ProcessBatch()
+        {
+            if (_currentBatch.Count == 0) return;
+
+            // Sort the batch by starting index (ascending)
+            _currentBatch.Sort((a, b) => a.index.CompareTo(b.index));
+
+            float forwardDuration = movementData != null ? movementData.forwardDuration : 0.3f;
+            float outDuration = movementData != null ? movementData.outOfHolderDuration : 0.3f;
+
+            int totalSlots = holderView.Holder != null ? holderView.Holder.Movers.Count : 8;
+            float[] slotVacantTime = new float[totalSlots];
+            for (int p = 0; p < totalSlots; p++)
+            {
+                bool inBatch = false;
+                foreach (var req in _currentBatch)
                 {
-                    var slots = board.GetSlotPointTransforms();
-                    if (slots is { Count: > 0 })
+                    if (req.index == p)
                     {
-                        Transform reservedSlot = null;
-                        float minVal = float.MaxValue;
-                        foreach (var slot in slots)
-                        {
-                            if (slot == null) continue;
-                            float d = Vector3.Distance(holderView.transform.position, slot.position);
-                            if (d < minVal)
-                            {
-                                minVal = d;
-                                reservedSlot = slot;
-                            }
-                        }
-
-                        if (reservedSlot != null)
-                        {
-                            AssignSlotPointCascading(moverView.movement, reservedSlot, slots);
-                        }
+                        inBatch = true;
+                        break;
                     }
                 }
-            });
 
-            seq.Append(TweenMoverOutOfHolder(moverView));
-            seq.OnComplete(() => { moverView.movement.StartMoving(); });
+                if (inBatch)
+                {
+                    slotVacantTime[p] = -1f;
+                }
+                else if (holderView.GetMoverView(p) != null)
+                {
+                    slotVacantTime[p] = float.MaxValue;
+                }
+                else
+                {
+                    slotVacantTime[p] = 0f;
+                }
+            }
+
+            float nextExitAllowedTime = 0f;
+
+            foreach (var req in _currentBatch)
+            {
+                var seq = DOTween.Sequence();
+                int index = req.index;
+                var moverView = req.moverView;
+
+                int stepCount = index / 2;
+                int curr = index;
+                float arriveTime = 0f;
+
+                // 1. Shift forward step by step
+                for (int s = 0; s < stepCount; s++)
+                {
+                    int next = curr - 2;
+                    float shiftStartTime = Mathf.Max(arriveTime, slotVacantTime[next]);
+                    var targetPosition = holderView.GetSlot(next).position;
+
+                    seq.Insert(shiftStartTime, moverView.transform.DOMove(targetPosition, forwardDuration).SetEase(Ease.Linear));
+
+                    // Update vacant time for the slot we just left
+                    slotVacantTime[curr] = shiftStartTime;
+
+                    arriveTime = shiftStartTime + forwardDuration;
+                    curr = next;
+                }
+
+                // 2. Exit from Slot 0/1 to outside
+                float exitStartTime = Mathf.Max(arriveTime, nextExitAllowedTime);
+
+                seq.InsertCallback(exitStartTime, () => {
+                    var board = _boardService;
+                    if (board != null)
+                    {
+                        var slots = board.GetSlotPointTransforms();
+                        if (slots is { Count: > 0 })
+                        {
+                            Transform reservedSlot = null;
+                            float minVal = float.MaxValue;
+                            foreach (var slot in slots)
+                            {
+                                if (slot == null) continue;
+                                float d = Vector3.Distance(holderView.Pivot.position, slot.position);
+                                if (d < minVal)
+                                {
+                                    minVal = d;
+                                    reservedSlot = slot;
+                                }
+                            }
+
+                            if (reservedSlot != null)
+                            {
+                                AssignSlotPointCascading(moverView.movement, reservedSlot, slots);
+                            }
+                        }
+                    }
+                });
+
+                seq.Insert(exitStartTime, moverView.transform.DOMove(holderView.transform.position, outDuration).SetEase(Ease.Linear));
+                seq.OnComplete(() =>
+                {
+                    moverView.movement.StartMoving();
+                    if (holderView.Holder != null)
+                    {
+                        holderView.Holder.ReleaseCount--;
+                    }
+                });
+
+                // Update vacant time for the exit slot
+                slotVacantTime[curr] = exitStartTime;
+
+                // The next exit can only start after this one fully completes
+                nextExitAllowedTime = exitStartTime + outDuration;
+            }
         }
 
         private MoverMovement GetMoverAssignedToSlot(Transform slotPoint)
@@ -108,7 +205,11 @@ namespace VcGame.Gameplay
                 seq.Append(TweenMoverBackward(index, moverView));
             }
 
-            seq.OnComplete(() => { moverView.movement.StopMoving(); });
+            seq.OnComplete(() =>
+            {
+                moverView.movement.StopMoving(); 
+                holderView.Holder.ReceiveCount--;
+            });
         }
 
         private Tween TweenMoverToHolder(int toIndex, MoverView moverView)
@@ -125,29 +226,7 @@ namespace VcGame.Gameplay
             float duration = movementData != null ? movementData.toHolderDuration : 0.2f;
             return moverView.transform.DOMove(targetPosition, duration).SetEase(Ease.Linear);
         }
-
-        private Tween TweenMoverOutOfHolder(MoverView moverView)
-        {
-            var targetPosition = holderView.transform.position;
-            float duration = movementData != null ? movementData.outOfHolderDuration : 0.3f;
-            return moverView.transform.DOMove(targetPosition, duration).SetEase(Ease.Linear);
-        }
-
-        private Tween TweenMoverForward(int fromIndex, MoverView moverView)
-        {
-            int targetIndex = 0;
-
-            if (fromIndex % 2 != 0)
-            {
-                targetIndex = 1;
-            }
-
-            var targetPosition = holderView.GetSlot(targetIndex).position;
-
-            float duration = movementData != null ? movementData.forwardDuration : 0.3f;
-            return moverView.transform.DOMove(targetPosition, duration).SetEase(Ease.Linear);
-        }
-
+        
         private Tween TweenMoverBackward(int toIndex, MoverView moverView)
         {
             var targetPosition = holderView.GetSlot(toIndex).position;

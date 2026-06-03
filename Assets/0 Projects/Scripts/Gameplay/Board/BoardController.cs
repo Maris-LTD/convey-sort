@@ -10,11 +10,13 @@ namespace VcGame.Gameplay.Board
     public class BoardController : MonoBehaviour, IBoardService
     {
         [SerializeField] private PathTrack pathTrackPrefab;
-        [SerializeField] private float v = 5f;
         [SerializeField] private GameObject slotPointPrefab;
+        [SerializeField] private MoverMovementData movementData;
         
         private readonly Dictionary<int, PathTrack> _pathTracks = new ();
         private ISpawner _spawner;
+
+        private float _v;
         
         private class MovingSlotPoint
         {
@@ -27,8 +29,8 @@ namespace VcGame.Gameplay.Board
         public float Segment { get; private set; }
         public float V
         {
-            get => v;
-            set => v = value;
+            get => _v;
+            set => _v = value;
         }
 
         public void Initialize(ISpawner spawner)
@@ -121,9 +123,11 @@ namespace VcGame.Gameplay.Board
             float totalLength = orderedTracks.Sum(x => x.Length());
             if (totalLength <= 0f) return;
 
+            _v = movementData.movingPointVelocity;
+            
             foreach (var sp in _slotPoints)
             {
-                sp.distance += v * Time.deltaTime;
+                sp.distance += _v * Time.deltaTime;
             }
 
             UpdateSlotPointPositions();

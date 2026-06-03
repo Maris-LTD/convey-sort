@@ -9,6 +9,7 @@ namespace VcGame.Gameplay
     public class HolderManager : MonoBehaviour, IHolderService
     {
         [SerializeField] private HolderView holderPrefab;
+        [SerializeField] private MoverMovementData movementData;
 
         private readonly List<Holder> _holders = new();
         private readonly List<HolderView> _views = new();
@@ -86,7 +87,7 @@ namespace VcGame.Gameplay
 
         private Holder GetHolder(HolderData data)
         {
-            return new Holder(data);
+            return new Holder(data, movementData);
         }
 
         private HolderView GetHolderView()
@@ -177,6 +178,18 @@ namespace VcGame.Gameplay
                 }
                 _registry.Clear();
             }
+        }
+
+        public Transform GetHolderPivot(Holder holder)
+        {
+            foreach (var view in _views)
+            {
+                if (view != null && view.Holder == holder)
+                {
+                    return view.Pivot;
+                }
+            }
+            return null;
         }
 
         private void HandleHolderMoverReleased(int index, float delay)

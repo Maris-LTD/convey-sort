@@ -44,6 +44,7 @@ namespace VcGame.Gameplay
 
         public void StopMoving()
         {
+            TargetObject = null;
             TransitionTo(MovementType.InHolder);
             OnMoverArrival?.Invoke(this);
         }
@@ -150,7 +151,7 @@ namespace VcGame.Gameplay
 
             if (MovementContext.mover == null)
             {
-                var dummyData = new VcGame.GameData.MoverData { colorId = 1 };
+                var dummyData = new GameData.MoverData { colorId = 1 };
                 MovementContext.mover = new Mover(dummyData);
             }
 

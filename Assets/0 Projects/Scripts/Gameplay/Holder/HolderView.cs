@@ -9,6 +9,7 @@ namespace VcGame.Gameplay
     {
         [SerializeField] private MoverView moverViewPrefab;
         [SerializeField] private List<Transform> slots;
+        [SerializeField] private Transform pivot;
 
         private ISpawner _spawner;
         private IBoardService _boardService;
@@ -17,12 +18,15 @@ namespace VcGame.Gameplay
 
         private readonly List<MoverView> _movers = new ();
         private Holder _holder;
+        public Holder Holder => _holder;
         private MoverContainer _moverContainer;
 
         private void Awake()
         {
             _moverContainer = GetComponentInChildren<MoverContainer>();
         }
+        
+        public Transform Pivot => pivot;
 
         public Transform GetSlot(int i)
         {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 using VcGame.GameData;
 
 namespace VcGame.Gameplay
@@ -9,6 +10,7 @@ namespace VcGame.Gameplay
         public HolderData Data { get; private set; }
 
         private readonly List<Mover> _movers = new();
+        private readonly MoverMovementData _movementData;
 
         public List<Mover> Movers => _movers;
 
@@ -16,9 +18,12 @@ namespace VcGame.Gameplay
         public event Action<int, Mover> OnMoverReceived;
         public Func<int> GetAllowedReleaseCount;
 
-        public Holder(HolderData data)
+        public Holder(HolderData data, MoverMovementData movementData)
         {
+            _movementData = movementData;
             Data = data;
+            ReleaseCount = 0;
+            ReceiveCount = 0;
             foreach (var moverData in data.movers)
             {
                 var mover = GetMoverInstance(moverData);
@@ -103,6 +108,11 @@ namespace VcGame.Gameplay
 
         private void OnMoverClicked(Mover mover)
         {
+            if (ReceiveCount > 0)
+            {
+                return;
+            }
+            
             int clickedIndex = _movers.IndexOf(mover);
             if (clickedIndex < 0) return;
 
@@ -141,7 +151,7 @@ namespace VcGame.Gameplay
 
             // Release matching movers with staggered delays
             float delay = 0f;
-            float staggerTime = 0.25f;
+            float staggerTime = _movementData.delay;
 
             foreach (var index in indicesToRelease)
             {
@@ -153,6 +163,7 @@ namespace VcGame.Gameplay
                     _movers[index] = null;
 
                     OnMoverReleased?.Invoke(index, delay);
+                    ReleaseCount++;
                     delay += staggerTime;
                 }
             }
@@ -182,6 +193,11 @@ namespace VcGame.Gameplay
                 return false;
             }
 
+            if (ReleaseCount > 0)
+            {
+                return false;
+            }
+            
             // 3. Find the last empty slot (largest index that is null)
             targetSlotIndex = FindLargestEmptyIndex();
             return targetSlotIndex != -1;
@@ -194,6 +210,8 @@ namespace VcGame.Gameplay
                 _movers[slotIndex] = mover;
                 mover.LinkedTrack = Data.linkedTrack;
                 mover.OnMoverClicked += OnMoverClicked;
+
+                ReceiveCount++;
 
                 OnMoverReceived?.Invoke(slotIndex, mover);
                 UpdateClickableMovers();
@@ -236,5 +254,8 @@ namespace VcGame.Gameplay
             }
             return true;
         }
+        
+        public int ReleaseCount { get; set; }
+        public int ReceiveCount { get; set; }
     }
 }

@@ -714,6 +714,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.HolderManager
   holderPrefab: {fileID: 3844786392588511175, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
+  movementData: {fileID: 11400000, guid: 799a2926dceb64046a766b134906937d, type: 2}
 --- !u!1 &1021073815
 GameObject:
   m_ObjectHideFlags: 0
@@ -847,7 +848,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9558b094f1d0f4c4c9512de17e3ad427, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.Services.GameStatusService
-  holderManager: {fileID: 1016926809}
 --- !u!114 &1354691811 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6726431873879805764, guid: 573dcc77642192047854e3fa93590fc4, type: 3}
@@ -986,6 +986,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6726431873879805764, guid: 573dcc77642192047854e3fa93590fc4, type: 3}
+      propertyPath: v
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 6726431873879805764, guid: 573dcc77642192047854e3fa93590fc4, type: 3}
+      propertyPath: movementData
+      value: 
+      objectReference: {fileID: 11400000, guid: 799a2926dceb64046a766b134906937d, type: 2}
     - target: {fileID: 7388529830829549207, guid: 573dcc77642192047854e3fa93590fc4, type: 3}
       propertyPath: m_Name
       value: BoardController

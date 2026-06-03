@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace VcGame.Gameplay
 {
@@ -9,5 +10,6 @@ namespace VcGame.Gameplay
         int TotalMoversCount { get; }
         int GetActiveMoversOnSplinesCount();
         List<Mover> GetMoversOnSplines();
+        Transform GetHolderPivot(Holder holder);
     }
 }
