@@ -41,6 +41,22 @@ namespace VcGame.GameFlow
             }
         }
 
+        private void Update()
+        {
+            if (gameStatusService != null && gameStatusService.CurrentStatus == GameStatus.GameLose)
+            {
+#if ENABLE_INPUT_SYSTEM
+                if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.cKey.wasPressedThisFrame)
+#else
+                if (Input.GetKeyDown(KeyCode.C))
+#endif
+                {
+                    Debug.Log("[InGameManager] Continue key pressed.");
+                    gameStatusService.ContinueGame();
+                }
+            }
+        }
+
         private void HandleGameWon()
         {
             Debug.Log("[InGameManager] Level Won Flow started.");

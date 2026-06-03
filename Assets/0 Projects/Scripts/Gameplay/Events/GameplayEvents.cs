@@ -69,4 +69,12 @@ namespace VcGame.Gameplay.Events
     {
         public Holder Holder;
     }
+
+    /// <summary>
+    /// Event fired when a new Holder is spawned (e.g. during continue logic).
+    /// </summary>
+    public struct HolderSpawnedEvent
+    {
+        public Holder Holder;
+    }
 }

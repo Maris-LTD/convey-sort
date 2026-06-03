@@ -11,6 +11,8 @@ namespace VcGame.GameData
         public float height;
         public int moveDir;
         public List<HolderData> holders;
+        public List<HolderData> continueHolders;
+
         public List<TrackData> pathData;
         public LightData lightData;
     }

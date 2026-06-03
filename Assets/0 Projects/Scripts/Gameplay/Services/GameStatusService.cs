@@ -5,15 +5,23 @@ using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay.Services
 {
+    public enum GameStatus
+    {
+        InGame,
+        GameWin,
+        GameLose,
+        GamePause
+    }
+
     public class GameStatusService : MonoBehaviour
     {
         private HolderManager _holderManager;
 
-        public event System.Action OnGameWon;
-        public event System.Action OnGameLost;
+        public event Action OnGameWon;
+        public event Action OnGameLost;
 
-        private bool _isGameOver;
-        public bool IsGameOver => _isGameOver;
+        private GameStatus _currentStatus = GameStatus.InGame;
+        public GameStatus CurrentStatus => _currentStatus;
 
         public void Initialize(HolderManager holderManager)
         {
@@ -46,7 +54,34 @@ namespace VcGame.Gameplay.Services
 
         public void ResetGameStatus()
         {
-            _isGameOver = false;
+            _currentStatus = GameStatus.InGame;
+        }
+
+        public void ContinueGame()
+        {
+            if (_currentStatus != GameStatus.GameLose) return;
+            _currentStatus = GameStatus.InGame;
+            if (_holderManager != null)
+            {
+                _holderManager.SpawnContinueHolders();
+            }
+            CheckGameStatus();
+        }
+
+        public void PauseGame()
+        {
+            if (_currentStatus == GameStatus.InGame)
+            {
+                _currentStatus = GameStatus.GamePause;
+            }
+        }
+
+        public void ResumeGame()
+        {
+            if (_currentStatus == GameStatus.GamePause)
+            {
+                _currentStatus = GameStatus.InGame;
+            }
         }
 
         private void HandleMoverReleased()
@@ -86,7 +121,7 @@ namespace VcGame.Gameplay.Services
 
         private void CheckGameStatus()
         {
-            if (_isGameOver) return;
+            if (_currentStatus != GameStatus.InGame) return;
             if (_holderManager == null) return;
 
             var holders = _holderManager.Holders;
@@ -120,7 +155,7 @@ namespace VcGame.Gameplay.Services
 
                 if (allFinished)
                 {
-                    _isGameOver = true;
+                    _currentStatus = GameStatus.GameWin;
                     Debug.Log("LEVEL WON! All holders are either completed or empty.");
                     OnGameWon?.Invoke();
                     return;
@@ -148,7 +183,7 @@ namespace VcGame.Gameplay.Services
 
                 if (!canEnter)
                 {
-                    _isGameOver = true;
+                    _currentStatus = GameStatus.GameLose;
                     Debug.Log("LEVEL LOST! Splines are full and no movers can enter any holder.");
                     OnGameLost?.Invoke();
                 }

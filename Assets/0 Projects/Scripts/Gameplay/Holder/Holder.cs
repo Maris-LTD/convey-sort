@@ -83,7 +83,7 @@ namespace VcGame.Gameplay
 
         private Mover GetMoverInstance(MoverData moverData)
         {
-            if (moverData == null)
+            if (moverData == null || moverData.colorId == -1)
             {
                 return null;
             }
@@ -164,6 +164,14 @@ namespace VcGame.Gameplay
         {
             targetSlotIndex = -1;
 
+            // Log the current list of movers in this holder
+            string moversState = "";
+            for (int i = 0; i < _movers.Count; i++)
+            {
+                moversState += $"[{i}]: {( _movers[i] != null ? _movers[i].Data.colorId.ToString() : "null" )} ";
+            }
+            UnityEngine.Debug.Log($"[Holder {GetHashCode()}] CanReceiveMover checking for incoming color {mover.Data.colorId}. Current movers: {moversState}");
+
             // 1. Find the first non-null mover in the holder to check color match.
             Mover firstMover = null;
             foreach (var m in _movers)
@@ -178,21 +186,25 @@ namespace VcGame.Gameplay
             // 2. If the holder is not empty, check if color matches.
             if (firstMover != null && firstMover.Data.colorId != mover.Data.colorId)
             {
+                UnityEngine.Debug.LogWarning($"[Holder {GetHashCode()}] Blocked! Color mismatch. firstMover color: {firstMover.Data.colorId}, incoming color: {mover.Data.colorId}");
                 return false;
             }
 
             if (ReleaseCount > 0)
             {
+                UnityEngine.Debug.LogWarning($"[Holder {GetHashCode()}] Blocked! ReleaseCount is {ReleaseCount}");
                 return false;
             }
 
             // 3. Find the last empty slot (largest index that is null)
             targetSlotIndex = FindLargestEmptyIndex();
+            UnityEngine.Debug.Log($"[Holder {GetHashCode()}] CanReceiveMover allowed. Target slot index: {targetSlotIndex}");
             return targetSlotIndex != -1;
         }
 
         public void ReceiveMover(Mover mover, int slotIndex)
         {
+            UnityEngine.Debug.Log($"[Holder {GetHashCode()}] ReceiveMover called for slot {slotIndex}, mover color {mover.Data.colorId}, movers count {_movers.Count}");
             if (slotIndex >= 0 && slotIndex < _movers.Count)
             {
                 _movers[slotIndex] = mover;
@@ -204,6 +216,10 @@ namespace VcGame.Gameplay
                 GameplayEventBus.Publish(new MoverArrivedInHolderEvent
                     { Holder = this, SlotIndex = slotIndex, Mover = mover });
                 UpdateClickableMovers();
+            }
+            else
+            {
+                UnityEngine.Debug.LogError($"[Holder {GetHashCode()}] ReceiveMover index out of bounds! slotIndex {slotIndex}, movers count {_movers.Count}");
             }
         }
 

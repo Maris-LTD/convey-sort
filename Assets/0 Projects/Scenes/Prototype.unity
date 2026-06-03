@@ -6310,7 +6310,7 @@ MonoBehaviour:
     - linkedTrack: 0
       position:
         x: 2.9
-        y: -3
+        y: -2
         z: 0
       rotation: 270
       movers:
@@ -6329,6 +6329,39 @@ MonoBehaviour:
       - colorId: 0
         metaData: 
       - colorId: 0
+        metaData: 
+      metaData: 
+    continueHolders:
+    - linkedTrack: 0
+      position:
+        x: -2.89
+        y: -4
+        z: 0
+      rotation: 90
+      movers:
+      - colorId: -1
+        metaData: 
+      - colorId: -1
+        metaData: 
+      - colorId: -1
+        metaData: 
+      - colorId: -1
+        metaData: 
+      metaData: 
+    - linkedTrack: 0
+      position:
+        x: -2.89
+        y: -4
+        z: 0
+      rotation: 90
+      movers:
+      - colorId: -1
+        metaData: 
+      - colorId: -1
+        metaData: 
+      - colorId: -1
+        metaData: 
+      - colorId: -1
         metaData: 
       metaData: 
     pathData:
@@ -6432,7 +6465,7 @@ MonoBehaviour:
           z: 0
       isClosed: 1
     lightData:
-      number: 20
+      number: 8
       position: {x: 0, y: 7.6, z: 0}
   holderManager: {fileID: 1016926809}
   boardController: {fileID: 1354691811}
@@ -7676,6 +7709,7 @@ MonoBehaviour:
   holderPrefab: {fileID: 3844786392588511175, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
   lightViewPrefab: {fileID: 7486427301480837676, guid: 46bfa46731f00404d8bb9ea1276bf977, type: 3}
   movementData: {fileID: 11400000, guid: 799a2926dceb64046a766b134906937d, type: 2}
+  continueHolderPrefab: {fileID: 3844786392588511175, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
 --- !u!1 &1021073815
 GameObject:
   m_ObjectHideFlags: 0

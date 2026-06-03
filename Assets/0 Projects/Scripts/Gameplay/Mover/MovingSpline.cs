@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using VcGame.Gameplay.Board;
+using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
 {
@@ -12,6 +13,7 @@ namespace VcGame.Gameplay
 
         private float _preventEntryTimer;
         private readonly Dictionary<Holder, double> _currentTrackHolders = new();
+        private System.IDisposable _holderSpawnedSubscription;
 
         public MovingSpline(MovementContext movementContext) : base(movementContext)
         {
@@ -58,12 +60,23 @@ namespace VcGame.Gameplay
 
             _preventEntryTimer = movementContext.movement.MovementData.preventTime;
 
+            _holderSpawnedSubscription = GameplayEventBus.SubscribeAsDisposable<HolderSpawnedEvent>(HandleHolderSpawnedEvent);
             UpdateTrackHolders();
         }
 
         public override void Exit()
         {
             _isMoving = false;
+            _holderSpawnedSubscription?.Dispose();
+            _holderSpawnedSubscription = null;
+        }
+
+        private void HandleHolderSpawnedEvent(HolderSpawnedEvent evt)
+        {
+            if (evt.Holder != null && evt.Holder.Data != null && evt.Holder.Data.linkedTrack == _currentTrackId)
+            {
+                UpdateTrackHolders();
+            }
         }
 
         public override void Update()
