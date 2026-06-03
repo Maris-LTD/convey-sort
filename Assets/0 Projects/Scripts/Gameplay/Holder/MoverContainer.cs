@@ -1,4 +1,5 @@
 using DG.Tweening;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace VcGame.Gameplay
@@ -22,8 +23,74 @@ namespace VcGame.Gameplay
                 seq.AppendInterval(delay);
             }
 
+            seq.AppendCallback(() => {
+                var board = FindAnyObjectByType<Board.BoardController>();
+                if (board != null)
+                {
+                    var slots = board.GetSlotPointTransforms();
+                    if (slots is { Count: > 0 })
+                    {
+                        Transform reservedSlot = null;
+                        float minVal = float.MaxValue;
+                        foreach (var slot in slots)
+                        {
+                            if (slot == null) continue;
+                            float d = Vector3.Distance(holderView.transform.position, slot.position);
+                            if (d < minVal)
+                            {
+                                minVal = d;
+                                reservedSlot = slot;
+                            }
+                        }
+
+                        if (reservedSlot != null)
+                        {
+                            AssignSlotPointCascading(moverView.movement, reservedSlot, slots);
+                        }
+                    }
+                }
+            });
+
             seq.Append(TweenMoverOutOfHolder(moverView));
             seq.OnComplete(() => { moverView.movement.StartMoving(); });
+        }
+
+        private MoverMovement GetMoverAssignedToSlot(Transform slotPoint)
+        {
+            var allMovements = FindObjectsByType<MoverMovement>(FindObjectsSortMode.None);
+            foreach (var mover in allMovements)
+            {
+                if (mover != null && mover.TargetObject == slotPoint)
+                {
+                    return mover;
+                }
+            }
+            return null;
+        }
+
+        private void AssignSlotPointCascading(MoverMovement mover, Transform slotPoint, List<Transform> allSlots)
+        {
+            if (slotPoint == null) return;
+
+            MoverMovement occupiedMover = GetMoverAssignedToSlot(slotPoint);
+
+            mover.TargetObject = slotPoint;
+
+            if (occupiedMover != null && occupiedMover != mover)
+            {
+                int index = allSlots.IndexOf(slotPoint);
+                if (index != -1)
+                {
+                    int nextIndex = index - 1;
+                    if (nextIndex == -1)
+                    {
+                        nextIndex = allSlots.Count - 1;
+                    }
+                    Transform prevSlot = allSlots[nextIndex];
+
+                    AssignSlotPointCascading(occupiedMover, prevSlot, allSlots);
+                }
+            }
         }
 
         public void ReceiveMover(int index, MoverView moverView)

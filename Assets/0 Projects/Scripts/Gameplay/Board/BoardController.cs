@@ -1,20 +1,57 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using VcGame.GameData;
+using Dreamteck.Splines;
 
 namespace VcGame.Gameplay.Board
 {
     public class BoardController : MonoBehaviour
     {
         [SerializeField] private PathTrack pathTrackPrefab;
+        [SerializeField] private float v = 5f;
+        [SerializeField] private GameObject slotPointPrefab;
         
         private readonly Dictionary<int, PathTrack> _pathTracks = new ();
         
+        private class MovingSlotPoint
+        {
+            public GameObject gameObject;
+            public double distance;
+        }
+        
+        private readonly List<MovingSlotPoint> _slotPoints = new ();
+        
         public float Segment { get; private set; }
+        public float V
+        {
+            get => v;
+            set => v = value;
+        }
         
         public void SetupPath(List<TrackData> tracksData, int totalSlots)
         {
+            // Clear existing slot points
+            foreach (var sp in _slotPoints)
+            {
+                if (sp.gameObject != null)
+                {
+                    Destroy(sp.gameObject);
+                }
+            }
+            _slotPoints.Clear();
+
+            // Clear existing path tracks
+            foreach (var pair in _pathTracks)
+            {
+                if (pair.Value != null)
+                {
+                    Destroy(pair.Value.gameObject);
+                }
+            }
+            _pathTracks.Clear();
+
             foreach (var track in tracksData)
             {
                 var pathObj = GetPathTrack();
@@ -24,6 +61,106 @@ namespace VcGame.Gameplay.Board
             
             var totalLength = _pathTracks.Sum(x => x.Value.Length());
             Segment = totalLength / totalSlots;
+
+            if (_pathTracks.Count > 0 && totalSlots > 0 && totalLength > 0f)
+            {
+                for (int i = 0; i < totalSlots; i++)
+                {
+                    double startDist = i * Segment;
+                    var go = CreateSlotPointVisual();
+                    _slotPoints.Add(new MovingSlotPoint
+                    {
+                        gameObject = go,
+                        distance = startDist
+                    });
+                }
+                UpdateSlotPointPositions();
+            }
+        }
+
+        private GameObject CreateSlotPointVisual()
+        {
+            if (slotPointPrefab == null)
+            {
+                throw new Exception("Slot point prefab is null");
+            }
+            return Instantiate(slotPointPrefab, transform);
+        }
+
+        private void Update()
+        {
+            if (_slotPoints.Count == 0) return;
+
+            var orderedTracks = _pathTracks.Values.ToList();
+            if (orderedTracks.Count == 0) return;
+
+            float totalLength = orderedTracks.Sum(x => x.Length());
+            if (totalLength <= 0f) return;
+
+            foreach (var sp in _slotPoints)
+            {
+                sp.distance += v * Time.deltaTime;
+            }
+
+            UpdateSlotPointPositions();
+        }
+
+        private void UpdateSlotPointPositions()
+        {
+            var orderedTracks = _pathTracks.Values.ToList();
+            if (orderedTracks.Count == 0) return;
+
+            float totalLength = orderedTracks.Sum(x => x.Length());
+            if (totalLength <= 0f) return;
+
+            foreach (var sp in _slotPoints)
+            {
+                if (sp.gameObject == null) continue;
+
+                double wrappedDist = sp.distance % totalLength;
+                if (wrappedDist < 0) wrappedDist += totalLength;
+
+                double currentSum = 0;
+                bool positionSet = false;
+
+                foreach (var track in orderedTracks)
+                {
+                    float len = track.Length();
+                    if (wrappedDist >= currentSum && wrappedDist <= currentSum + len)
+                    {
+                        double localDist = wrappedDist - currentSum;
+                        double percent = len > 0f ? localDist / len : 0.0;
+
+                        var sample = track.SplineComputer.Evaluate(percent);
+                        sp.gameObject.transform.position = sample.position;
+
+                        Vector3 direction = sample.forward;
+                        direction.z = 0f;
+                        if (direction.sqrMagnitude > 0.0001f)
+                        {
+                            sp.gameObject.transform.right = direction;
+                        }
+                        sp.gameObject.transform.forward = -sample.up;
+
+                        positionSet = true;
+                        break;
+                    }
+                    currentSum += len;
+                }
+
+                if (!positionSet && orderedTracks.Count > 0)
+                {
+                    var sample = orderedTracks[^1].SplineComputer.Evaluate(1.0);
+                    sp.gameObject.transform.position = sample.position;
+                    Vector3 direction = sample.forward;
+                    direction.z = 0f;
+                    if (direction.sqrMagnitude > 0.0001f)
+                    {
+                        sp.gameObject.transform.right = direction;
+                    }
+                    sp.gameObject.transform.forward = -sample.up;
+                }
+            }
         }
 
         public PathTrack GetPath(int pathId)
@@ -72,9 +209,68 @@ namespace VcGame.Gameplay.Board
             return -1;
         }
 
+        public float GetTotalPathLength()
+        {
+            return _pathTracks.Sum(x => x.Value.Length());
+        }
+
+        public double GetCumulativeDistance(Vector3 pos)
+        {
+            var orderedTracks = _pathTracks.Values.ToList();
+            if (orderedTracks.Count == 0) return 0;
+
+            double closestDist = double.MaxValue;
+            double bestCumulativeDistance = 0;
+
+            double currentSum = 0;
+            foreach (var track in orderedTracks)
+            {
+                float len = track.Length();
+                if (track.SplineComputer != null)
+                {
+                    var sample = track.SplineComputer.Project(pos);
+                    float distToSpline = Vector3.Distance(pos, sample.position);
+                    if (distToSpline < closestDist)
+                    {
+                        closestDist = distToSpline;
+                        bestCumulativeDistance = currentSum + (sample.percent * len);
+                    }
+                }
+                currentSum += len;
+            }
+
+            return bestCumulativeDistance;
+        }
+
+        public List<Transform> GetSlotPointTransforms()
+        {
+            List<Transform> list = new List<Transform>();
+            foreach (var sp in _slotPoints)
+            {
+                if (sp != null && sp.gameObject != null)
+                {
+                    list.Add(sp.gameObject.transform);
+                }
+            }
+            return list;
+        }
+
         private PathTrack GetPathTrack()
         {
             return Instantiate(pathTrackPrefab, transform);
+        }
+
+        private void OnDrawGizmos()
+        {
+            if (_slotPoints is {Count: > 0})
+            {
+                Gizmos.color = Color.red;
+
+                foreach (var sp in _slotPoints)
+                {
+                    Gizmos.DrawSphere(sp.gameObject.transform.position, 0.1f);
+                }
+            }
         }
     }
 }
