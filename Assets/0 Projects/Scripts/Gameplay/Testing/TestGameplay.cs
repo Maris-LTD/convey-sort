@@ -75,5 +75,11 @@ namespace VCGame.Gameplay.Testing
                 Debug.LogWarning("boardController or levelData.pathData is null.", this);
             }
         }
+
+        public LevelData LevelData
+        {
+            get => levelData;
+            set => levelData = value;
+        }
     }
 }

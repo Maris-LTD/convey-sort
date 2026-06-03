@@ -9,7 +9,8 @@ namespace VcGame.Gameplay
     {
         [SerializeField] private MoverView moverViewPrefab;
         [SerializeField] private List<Transform> slots;
-        [SerializeField] private Transform pivot;
+        [SerializeField] private Transform releasePivot;
+        [SerializeField] private Transform receivePivot;
 
         private ISpawner _spawner;
         private IBoardService _boardService;
@@ -26,7 +27,8 @@ namespace VcGame.Gameplay
             _moverContainer = GetComponentInChildren<MoverContainer>();
         }
         
-        public Transform Pivot => pivot;
+        public Transform ReleasePivot => releasePivot;
+        public Transform ReceivePivot => receivePivot;
 
         public Transform GetSlot(int i)
         {
@@ -126,6 +128,7 @@ namespace VcGame.Gameplay
                 {
                     _movers[index] = moverView;
                     moverView.transform.SetParent(GetSlot(index));
+                    moverView.transform.rotation = Quaternion.Euler(0, 0, 0);
                     if (_moverContainer != null)
                     {
                         _moverContainer.ReceiveMover(index, moverView);

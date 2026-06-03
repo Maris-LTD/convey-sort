@@ -9,6 +9,7 @@ namespace VcGame.GameData
     {
         public float width;
         public float height;
+        public int moveDir;
         public List<HolderData> holders;
         public List<TrackData> pathData;
         public LightData lightData;

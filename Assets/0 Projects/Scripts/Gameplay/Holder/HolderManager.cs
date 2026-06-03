@@ -186,7 +186,7 @@ namespace VcGame.Gameplay
             {
                 if (view != null && view.Holder == holder)
                 {
-                    return view.Pivot;
+                    return view.ReceivePivot;
                 }
             }
             return null;

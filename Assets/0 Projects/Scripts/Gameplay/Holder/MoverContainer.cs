@@ -2,6 +2,7 @@ using DG.Tweening;
 using System.Collections.Generic;
 using UnityEngine;
 using VcGame.Gameplay.Board;
+using VcGame.Utils;
 
 namespace VcGame.Gameplay
 {
@@ -128,7 +129,7 @@ namespace VcGame.Gameplay
                             foreach (var slot in slots)
                             {
                                 if (slot == null) continue;
-                                float d = Vector3.Distance(holderView.Pivot.position, slot.position);
+                                float d = Vector3.Distance(holderView.ReleasePivot.position, slot.position);
                                 if (d < minVal)
                                 {
                                     minVal = d;
@@ -144,7 +145,7 @@ namespace VcGame.Gameplay
                     }
                 });
 
-                seq.Insert(exitStartTime, moverView.transform.DOMove(holderView.transform.position, outDuration).SetEase(Ease.Linear));
+                seq.Insert(exitStartTime, moverView.transform.DOJumpCustom(holderView.transform.position, -Vector3.forward, movementData.jumpPower, 1, outDuration).SetEase(Ease.Linear));
                 seq.OnComplete(() =>
                 {
                     moverView.movement.StartMoving();
@@ -224,7 +225,7 @@ namespace VcGame.Gameplay
             var targetPosition = holderView.GetSlot(targetIndex).position;
 
             float duration = movementData != null ? movementData.toHolderDuration : 0.2f;
-            return moverView.transform.DOMove(targetPosition, duration).SetEase(Ease.Linear);
+            return moverView.transform.DOJumpCustom(targetPosition, -Vector3.forward, movementData.jumpPower, 1, duration).SetEase(Ease.Linear);
         }
         
         private Tween TweenMoverBackward(int toIndex, MoverView moverView)

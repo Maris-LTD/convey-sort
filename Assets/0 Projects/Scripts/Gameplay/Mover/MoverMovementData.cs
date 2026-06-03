@@ -8,6 +8,7 @@ namespace VcGame.Gameplay
         public float movingPointVelocity;
         public float delay;
         public float preventTime;
+        public float jumpPower;
         
         [Header("Holder Tween Durations")]
         public float toHolderDuration = 0.2f;
