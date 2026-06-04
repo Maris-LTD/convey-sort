@@ -77,4 +77,33 @@ namespace VcGame.Gameplay.Events
     {
         public Holder Holder;
     }
+
+    /// <summary>
+    /// Event fired to request continuing the game after a loss.
+    /// </summary>
+    public struct ContinueGameEvent
+    {
+    }
+
+    /// <summary>
+    /// Event fired to request playing/starting a specific level.
+    /// </summary>
+    public struct PlayLevelEvent
+    {
+        public int LevelIndex;
+    }
+
+    /// <summary>
+    /// Event fired when the game is won.
+    /// </summary>
+    public struct GameWonEvent
+    {
+    }
+
+    /// <summary>
+    /// Event fired when the game is lost.
+    /// </summary>
+    public struct GameLostEvent
+    {
+    }
 }

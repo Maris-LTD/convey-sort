@@ -127,6 +127,11 @@ namespace VcGame.Gameplay
                 return;
             }
 
+            if (ReleaseCount > 0)
+            {
+                return;
+            }
+
             var mover = evt.Mover;
             int clickedIndex = _movers.IndexOf(mover);
             if (clickedIndex < 0) return;

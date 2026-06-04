@@ -24,7 +24,7 @@ namespace VcGame.Utils
             LightData lightData = new LightData()
             {
                 number = number,
-                position =  Vector3.zero,
+                position =  new Vector3Data(),
             };
 
             List<HolderData> holdersData = new List<HolderData>();

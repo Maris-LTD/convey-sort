@@ -20,8 +20,8 @@ namespace VcGame.Gameplay.Services
         public event Action OnGameWon;
         public event Action OnGameLost;
 
-        private GameStatus _currentStatus = GameStatus.InGame;
-        public GameStatus CurrentStatus => _currentStatus;
+        [SerializeField] private GameStatus currentStatus = GameStatus.InGame;
+        public GameStatus CurrentStatus => currentStatus;
 
         public void Initialize(HolderManager holderManager)
         {
@@ -44,6 +44,7 @@ namespace VcGame.Gameplay.Services
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverArrivedInHolderEvent>(HandleMoverArrivedEvent));
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<LevelSetUpEvent>(HandleLevelSetUpEvent));
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverArrivalEvent>(HandleMoverArrivalEvent));
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<ContinueGameEvent>(HandleContinueGameEvent));
         }
 
         private void OnDestroy()
@@ -54,13 +55,13 @@ namespace VcGame.Gameplay.Services
 
         public void ResetGameStatus()
         {
-            _currentStatus = GameStatus.InGame;
+            currentStatus = GameStatus.InGame;
         }
 
         public void ContinueGame()
         {
-            if (_currentStatus != GameStatus.GameLose) return;
-            _currentStatus = GameStatus.InGame;
+            if (currentStatus != GameStatus.GameLose) return;
+            currentStatus = GameStatus.InGame;
             if (_holderManager != null)
             {
                 _holderManager.SpawnContinueHolders();
@@ -70,17 +71,17 @@ namespace VcGame.Gameplay.Services
 
         public void PauseGame()
         {
-            if (_currentStatus == GameStatus.InGame)
+            if (currentStatus == GameStatus.InGame)
             {
-                _currentStatus = GameStatus.GamePause;
+                currentStatus = GameStatus.GamePause;
             }
         }
 
         public void ResumeGame()
         {
-            if (_currentStatus == GameStatus.GamePause)
+            if (currentStatus == GameStatus.GamePause)
             {
-                _currentStatus = GameStatus.InGame;
+                currentStatus = GameStatus.InGame;
             }
         }
 
@@ -119,9 +120,14 @@ namespace VcGame.Gameplay.Services
             HandleMoverArrival(evt.Movement);
         }
 
+        private void HandleContinueGameEvent(ContinueGameEvent evt)
+        {
+            ContinueGame();
+        }
+
         private void CheckGameStatus()
         {
-            if (_currentStatus != GameStatus.InGame) return;
+            if (currentStatus != GameStatus.InGame) return;
             if (_holderManager == null) return;
 
             var holders = _holderManager.Holders;
@@ -155,9 +161,10 @@ namespace VcGame.Gameplay.Services
 
                 if (allFinished)
                 {
-                    _currentStatus = GameStatus.GameWin;
+                    currentStatus = GameStatus.GameWin;
                     Debug.Log("LEVEL WON! All holders are either completed or empty.");
                     OnGameWon?.Invoke();
+                    GameplayEventBus.Publish(new GameWonEvent());
                     return;
                 }
             }
@@ -183,9 +190,10 @@ namespace VcGame.Gameplay.Services
 
                 if (!canEnter)
                 {
-                    _currentStatus = GameStatus.GameLose;
+                    currentStatus = GameStatus.GameLose;
                     Debug.Log("LEVEL LOST! Splines are full and no movers can enter any holder.");
                     OnGameLost?.Invoke();
+                    GameplayEventBus.Publish(new GameLostEvent());
                 }
             }
         }

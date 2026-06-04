@@ -74,12 +74,14 @@ namespace VcGame.Gameplay
             {
                 if (_spawner != null)
                 {
-                    var go = _spawner.Spawn(lightViewPrefab.gameObject, levelData.lightData.position, Quaternion.identity, transform);
+                    var pos = new Vector3(levelData.lightData.position.x, levelData.lightData.position.y, levelData.lightData.position.z);
+                    var go = _spawner.Spawn(lightViewPrefab.gameObject, pos, Quaternion.identity, transform);
                     _lightViewInstance = go.GetComponent<LightView>();
                 }
                 else
                 {
-                    _lightViewInstance = Instantiate(lightViewPrefab, levelData.lightData.position, Quaternion.identity, transform);
+                    var pos = new Vector3(levelData.lightData.position.x, levelData.lightData.position.y, levelData.lightData.position.z);
+                    _lightViewInstance = Instantiate(lightViewPrefab, pos, Quaternion.identity, transform);
                 }
             }
 

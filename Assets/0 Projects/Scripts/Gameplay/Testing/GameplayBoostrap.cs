@@ -1,9 +1,10 @@
+using Newtonsoft.Json;
 using UnityEngine;
+using VcGame;
 using VcGame.GameData;
 using VcGame.Gameplay;
 using VcGame.Gameplay.Board;
 using VcGame.Gameplay.Services;
-using VcGame.GameFlow;
 using VCGame.Common.Pooling;
 using VcGame.Gameplay.GameCamera;
 using VcGame.Gameplay.Events;
@@ -17,7 +18,6 @@ namespace VCGame.Gameplay.Testing
         [SerializeField] private BoardController boardController;
         [SerializeField] private CameraController cameraController;
         [SerializeField] private GameStatusService gameStatusService;
-        [SerializeField] private InGameManager inGameManager;
         [SerializeField] private ObjectPooler pooler;
 
         private void Awake()
@@ -29,7 +29,7 @@ namespace VCGame.Gameplay.Testing
             {
                 if (boardController != null)
                 {
-                    boardController.Initialize(pooler);
+                    boardController.Initialize(pooler, gameStatusService);
                 }
 
                 if (holderManager != null)
@@ -46,18 +46,51 @@ namespace VCGame.Gameplay.Testing
             {
                 gameStatusService.Initialize(holderManager);
             }
-
-            if (inGameManager != null && gameStatusService != null)
-            {
-                inGameManager.Initialize(gameStatusService);
-            }
         }
 
         private void Start()
         {
+            GameplayEventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
+        }
+
+        private void OnDestroy()
+        {
+            GameplayEventBus.Unsubscribe<PlayLevelEvent>(HandlePlayLevelEvent);
+        }
+
+        private void HandlePlayLevelEvent(PlayLevelEvent evt)
+        {
+            Setup(evt.LevelIndex);
+        }
+
+        private void Setup(int levelIndex)
+        {
+            TextAsset levelAsset = Resources.Load<TextAsset>($"Levels/{levelIndex}");
+            if (levelAsset == null)
+            {
+                Debug.LogError($"[GameplayBoostrap] Level {levelIndex} asset not found in Resources/Levels.", this);
+                return;
+            }
+
+            try
+            {
+                string decompressed = GzipStringHelper.Decompress(levelAsset.text);
+                LevelData data = JsonConvert.DeserializeObject<LevelData>(decompressed);
+                Setup(data);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError($"[GameplayBoostrap] Failed to decompress/deserialize level {levelIndex}: {ex.Message}", this);
+            }
+        }
+
+        private void Setup(LevelData data)
+        {
+            this.levelData = data;
+
             if (levelData == null)
             {
-                Debug.LogError("levelData is null! Please assign LevelData to TestGameplay.", this);
+                Debug.LogError("[GameplayBoostrap] levelData is null! Cannot setup gameplay.", this);
                 return;
             }
 
@@ -79,7 +112,7 @@ namespace VCGame.Gameplay.Testing
             {
                 Debug.LogWarning("boardController or levelData.pathData is null.", this);
             }
-            
+
             if (holderManager != null)
             {
                 holderManager.SetUp(levelData);
@@ -95,5 +128,57 @@ namespace VCGame.Gameplay.Testing
             get => levelData;
             set => levelData = value;
         }
+
+#if UNITY_EDITOR
+
+        [SerializeField] private string folderPath;
+        [SerializeField] private string fileName;
+
+        [ContextMenu("Extract level data")]
+        public void ExtractData()
+        {
+            if (LevelData == null)
+            {
+                Debug.LogError("[GameplayBoostrap] LevelData is null, cannot extract data.", this);
+                return;
+            }
+
+            if (string.IsNullOrEmpty(folderPath) || string.IsNullOrEmpty(fileName))
+            {
+                Debug.LogError("[GameplayBoostrap] folderPath or fileName is empty. Please set them in the Inspector.",
+                    this);
+                return;
+            }
+
+            try
+            {
+                var json = JsonConvert.SerializeObject(LevelData, Formatting.Indented);
+
+                var compressString = GzipStringHelper.Compress(json);
+
+                if (!System.IO.Directory.Exists(folderPath))
+                {
+                    System.IO.Directory.CreateDirectory(folderPath);
+                }
+
+                string actualFileName = fileName;
+                if (!actualFileName.EndsWith(".txt"))
+                {
+                    actualFileName += ".txt";
+                }
+                string filePath = System.IO.Path.Combine(folderPath, actualFileName);
+                System.IO.File.WriteAllText(filePath, compressString);
+
+                Debug.Log($"[GameplayBoostrap] Level data extracted successfully to: {filePath}", this);
+
+                UnityEditor.AssetDatabase.Refresh();
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError($"[GameplayBoostrap] Failed to extract level data: {ex.Message}", this);
+            }
+        }
+
+#endif
     }
 }

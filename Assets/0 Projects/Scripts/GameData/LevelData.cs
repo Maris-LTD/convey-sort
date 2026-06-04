@@ -62,6 +62,6 @@ namespace VcGame.GameData
     public class LightData
     {
         public int number;
-        public Vector3 position;
+        public Vector3Data position;
     }
 }

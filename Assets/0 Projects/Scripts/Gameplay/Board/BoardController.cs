@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEngine;
 using VcGame.GameData;
 using VCGame.Common.Pooling;
+using VcGame.Gameplay.Services;
 
 namespace VcGame.Gameplay.Board
 {
@@ -13,21 +14,23 @@ namespace VcGame.Gameplay.Board
         [SerializeField] private GameObject slotPointPrefab;
         [SerializeField] private MoverMovementData movementData;
         [SerializeField] private bool isForward = true;
-        
-        private readonly Dictionary<int, PathTrack> _pathTracks = new ();
+
+        private readonly Dictionary<int, PathTrack> _pathTracks = new();
         private ISpawner _spawner;
+        private GameStatusService _gameStatusService;
 
         private float _v;
-        
+
         private class MovingSlotPoint
         {
             public GameObject gameObject;
             public double distance;
         }
-        
-        private readonly List<MovingSlotPoint> _slotPoints = new ();
-        
+
+        private readonly List<MovingSlotPoint> _slotPoints = new();
+
         public float Segment { get; private set; }
+
         public float V
         {
             get => _v;
@@ -40,11 +43,12 @@ namespace VcGame.Gameplay.Board
             set => isForward = value;
         }
 
-        public void Initialize(ISpawner spawner)
+        public void Initialize(ISpawner spawner, GameStatusService gameStatusService)
         {
             _spawner = spawner;
+            _gameStatusService = gameStatusService;
         }
-        
+
         public void SetupPath(List<TrackData> tracksData, int totalSlots)
         {
             // Clear existing slot points
@@ -62,6 +66,7 @@ namespace VcGame.Gameplay.Board
                     }
                 }
             }
+
             _slotPoints.Clear();
 
             // Clear existing path tracks
@@ -79,23 +84,24 @@ namespace VcGame.Gameplay.Board
                     }
                 }
             }
+
             _pathTracks.Clear();
 
             foreach (var track in tracksData)
             {
-                if(track == null) continue;
+                if (track == null) continue;
 
                 if (_pathTracks.ContainsKey(track.trackId))
                 {
                     Debug.Log($"{track.trackId} already exists");
                     continue;
                 }
-                
+
                 var pathObj = GetPathTrack();
                 pathObj.Setup(track.nodes, track.isClosed);
                 _pathTracks.Add(track.trackId, pathObj);
             }
-            
+
             var totalLength = _pathTracks.Sum(x => x.Value.Length());
             Segment = totalSlots > 0 ? totalLength / totalSlots : 0f;
 
@@ -116,6 +122,7 @@ namespace VcGame.Gameplay.Board
                         distance = startDist
                     });
                 }
+
                 UpdateSlotPointPositions();
             }
         }
@@ -126,15 +133,18 @@ namespace VcGame.Gameplay.Board
             {
                 throw new Exception("Slot point prefab is null");
             }
+
             if (_spawner != null)
             {
                 return _spawner.Spawn(slotPointPrefab, transform.position, transform.rotation, transform);
             }
+
             return Instantiate(slotPointPrefab, transform);
         }
 
         private void Update()
         {
+            if (_gameStatusService.CurrentStatus != GameStatus.InGame) return;
             if (_slotPoints.Count == 0) return;
 
             var orderedTracks = _pathTracks.Values.ToList();
@@ -144,7 +154,7 @@ namespace VcGame.Gameplay.Board
             if (totalLength <= 0f) return;
 
             _v = movementData.movingPointVelocity * (isForward ? 1f : -1f);
-            
+
             foreach (var sp in _slotPoints)
             {
                 sp.distance += _v * Time.deltaTime;
@@ -197,6 +207,7 @@ namespace VcGame.Gameplay.Board
                         positionSet = true;
                         break;
                     }
+
                     currentSum += len;
                 }
 
@@ -221,11 +232,11 @@ namespace VcGame.Gameplay.Board
 
         public PathTrack GetPath(int pathId)
         {
-            if (! _pathTracks.TryGetValue(pathId, out PathTrack pathTrack))
+            if (!_pathTracks.TryGetValue(pathId, out PathTrack pathTrack))
             {
                 throw new KeyNotFoundException($"Path with id {pathId} does not exist");
             }
-            
+
             return pathTrack;
         }
 
@@ -269,11 +280,13 @@ namespace VcGame.Gameplay.Board
                         return _pathTracks.Last().Value;
                     }
                 }
+
                 prev = pathTrack.Value;
             }
+
             return null;
         }
-        
+
         public int GetPathId(PathTrack pathTrack)
         {
             foreach (var pair in _pathTracks)
@@ -283,6 +296,7 @@ namespace VcGame.Gameplay.Board
                     return pair.Key;
                 }
             }
+
             return -1;
         }
 
@@ -313,6 +327,7 @@ namespace VcGame.Gameplay.Board
                         bestCumulativeDistance = currentSum + (sample.percent * len);
                     }
                 }
+
                 currentSum += len;
             }
 
@@ -329,6 +344,7 @@ namespace VcGame.Gameplay.Board
                     list.Add(sp.gameObject.transform);
                 }
             }
+
             return list;
         }
 
@@ -343,6 +359,7 @@ namespace VcGame.Gameplay.Board
                 direction.Normalize();
                 return direction;
             }
+
             return Vector3.zero;
         }
 
@@ -353,6 +370,7 @@ namespace VcGame.Gameplay.Board
                 var go = _spawner.Spawn(pathTrackPrefab.gameObject, transform.position, transform.rotation, transform);
                 return go.GetComponent<PathTrack>();
             }
+
             return Instantiate(pathTrackPrefab, transform);
         }
 
@@ -366,6 +384,7 @@ namespace VcGame.Gameplay.Board
                     else Destroy(sp.gameObject);
                 }
             }
+
             _slotPoints.Clear();
 
             foreach (var pair in _pathTracks)
@@ -376,12 +395,13 @@ namespace VcGame.Gameplay.Board
                     else Destroy(pair.Value.gameObject);
                 }
             }
+
             _pathTracks.Clear();
         }
 
         private void OnDrawGizmos()
         {
-            if (_slotPoints is {Count: > 0})
+            if (_slotPoints is { Count: > 0 })
             {
                 Gizmos.color = Color.red;
 
