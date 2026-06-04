@@ -15,6 +15,10 @@ namespace VcGame.Gameplay
         private readonly Dictionary<Holder, double> _currentTrackHolders = new();
         private System.IDisposable _holderSpawnedSubscription;
 
+        private float _transitionProgress;
+        private Vector3 _startPosition;
+        private Quaternion _startRotation;
+
         public MovingSpline(MovementContext movementContext) : base(movementContext)
         {
         }
@@ -37,6 +41,55 @@ namespace VcGame.Gameplay
             }
         }
 
+        private int GetTrackIdOfPosition(Vector3 position)
+        {
+            var board = movementContext.boardService;
+            if (board == null) return _currentTrackId;
+
+            int bestTrackId = _currentTrackId;
+            float minDistance = float.MaxValue;
+
+            int currTrackId = _currentTrackId;
+            HashSet<int> visited = new HashSet<int>();
+
+            while (!visited.Contains(currTrackId))
+            {
+                visited.Add(currTrackId);
+                var path = board.GetPath(currTrackId);
+                if (path != null && path.SplineComputer != null)
+                {
+                    var sample = path.SplineComputer.Project(position);
+                    float dist = Vector3.Distance(position, sample.position);
+                    if (dist < minDistance)
+                    {
+                        minDistance = dist;
+                        bestTrackId = currTrackId;
+                    }
+                }
+
+                var nextPath = board.GetNextPath(currTrackId);
+                if (nextPath == null) break;
+                int nextTrackId = board.GetPathId(nextPath);
+                if (nextTrackId == -1) break;
+                currTrackId = nextTrackId;
+            }
+
+            return bestTrackId;
+        }
+
+        private Quaternion GetSampleRotation(Dreamteck.Splines.SplineSample sample)
+        {
+            Vector3 direction = sample.forward;
+            direction.z = 0f;
+            if (direction.sqrMagnitude > 0.0001f)
+            {
+                Vector3 forward = -sample.up;
+                Vector3 up = Vector3.Cross(forward, direction);
+                return Quaternion.LookRotation(forward, up);
+            }
+            return Quaternion.identity;
+        }
+
         public override void Enter()
         {
             if (movementContext.mover == null)
@@ -55,13 +108,18 @@ namespace VcGame.Gameplay
 
             _currentTrackId = movementContext.mover.LinkedTrack;
             _currentPath = movementContext.boardService.GetPath(_currentTrackId);
-            
+
             _isMoving = true;
 
             _preventEntryTimer = movementContext.movement.MovementData.preventTime;
 
-            _holderSpawnedSubscription = GameplayEventBus.SubscribeAsDisposable<HolderSpawnedEvent>(HandleHolderSpawnedEvent);
+            _holderSpawnedSubscription =
+                GameplayEventBus.SubscribeAsDisposable<HolderSpawnedEvent>(HandleHolderSpawnedEvent);
             UpdateTrackHolders();
+
+            _transitionProgress = 0;
+            _startPosition = movementContext.movement.transform.position;
+            _startRotation = movementContext.movement.transform.rotation;
         }
 
         public override void Exit()
@@ -73,7 +131,7 @@ namespace VcGame.Gameplay
 
         private void HandleHolderSpawnedEvent(HolderSpawnedEvent evt)
         {
-            if (evt.Holder != null && evt.Holder.Data != null && evt.Holder.Data.linkedTrack == _currentTrackId)
+            if (evt.Holder is { Data: not null } && evt.Holder.Data.linkedTrack == _currentTrackId)
             {
                 UpdateTrackHolders();
             }
@@ -120,56 +178,103 @@ namespace VcGame.Gameplay
                         }
                     }
                 }
-
-
-                // Project mover's current position onto spline to get spline progress
+                
                 if (isTargetBehind)
                 {
-                    // Check track transitions
-                    var nextPath = (board != null && board.V < 0f) 
-                        ? board.GetPrevPath(_currentTrackId) 
-                        : board?.GetNextPath(_currentTrackId);
+                    return;
+                }
 
-                    if (nextPath != null)
+                int targetTrackId = GetTrackIdOfPosition(target.position);
+                bool isSameTrack = (targetTrackId == _currentTrackId);
+
+                if (_transitionProgress < 1f)
+                {
+                    Vector3 lerpTargetPos;
+                    Quaternion lerpTargetRot;
+
+                    if (isSameTrack)
+                    {
+                        lerpTargetPos = target.position;
+                        lerpTargetRot = target.rotation;
+                    }
+                    else
                     {
                         var sampleCurrentEnd = (board != null && board.V < 0f)
                             ? _currentPath.SplineComputer.Evaluate(0.0)
                             : _currentPath.SplineComputer.Evaluate(1.0);
-                        var sampleNextStart = (board != null && board.V < 0f)
-                            ? nextPath.SplineComputer.Evaluate(1.0)
-                            : nextPath.SplineComputer.Evaluate(0.0);
-                        float distToCurrentEnd = Vector3.Distance(movementContext.movement.transform.position,
-                            sampleCurrentEnd.position);
-                        float distToNextStart = Vector3.Distance(movementContext.movement.transform.position,
-                            sampleNextStart.position);
-
-                        if (distToNextStart < distToCurrentEnd)
-                        {
-                            _currentTrackId = movementContext.boardService.GetPathId(nextPath);
-                            _currentPath = nextPath;
-                            UpdateTrackHolders();
-                        }
+                        lerpTargetPos = sampleCurrentEnd.position;
+                        lerpTargetRot = GetSampleRotation(sampleCurrentEnd);
                     }
 
-                    return;
+                    // Follow target/end position and rotation
+                    float speed = (movementContext.movement.MovementData != null)
+                        ? movementContext.movement.MovementData.lerpSpeed
+                        : 5f;
+
+                    _transitionProgress += Time.deltaTime * speed;
+                    float t = Mathf.Clamp01(_transitionProgress);
+
+                    movementContext.movement.transform.position = Vector3.Lerp(
+                        _startPosition,
+                        lerpTargetPos,
+                        t
+                    );
+
+                    movementContext.movement.transform.rotation = Quaternion.Slerp(
+                        _startRotation,
+                        lerpTargetRot,
+                        t
+                    );
+
+                    // If we were lerping to the end of the track and we reached it:
+                    if (t >= 1f && !isSameTrack)
+                    {
+                        if (board != null)
+                        {
+                            var nextPath = board.V < 0f
+                                ? board.GetPrevPath(_currentTrackId)
+                                : board.GetNextPath(_currentTrackId);
+                            if (nextPath != null)
+                            {
+                                _currentTrackId = board.GetPathId(nextPath);
+                                _currentPath = nextPath;
+                                UpdateTrackHolders();
+
+                                // Snap to the start of the next path
+                                var sampleNextStart = (board.V < 0f)
+                                    ? nextPath.SplineComputer.Evaluate(1.0)
+                                    : nextPath.SplineComputer.Evaluate(0.0);
+
+                                movementContext.movement.transform.position = sampleNextStart.position;
+                                movementContext.movement.transform.rotation = GetSampleRotation(sampleNextStart);
+
+                                // Reset transition to continue lerping towards the target on the new track
+                                _startPosition = movementContext.movement.transform.position;
+                                _startRotation = movementContext.movement.transform.rotation;
+                                _transitionProgress = 0f;
+                            }
+                        }
+                    }
                 }
+                else
+                {
+                    movementContext.movement.transform.position = target.position;
+                    movementContext.movement.transform.rotation = target.rotation;
 
-                // Follow target object position and rotation
-                float speed = (movementContext.movement.MovementData != null)
-                    ? movementContext.movement.MovementData.lerpSpeed
-                    : 5f;
-
-                float t = Mathf.Clamp01(speed * Time.deltaTime);
-                movementContext.movement.transform.position = Vector3.Lerp(
-                    movementContext.movement.transform.position,
-                    target.position,
-                    t
-                );
-                movementContext.movement.transform.rotation = Quaternion.Slerp(
-                    movementContext.movement.transform.rotation,
-                    target.rotation,
-                    t
-                );
+                    if (!isSameTrack)
+                    {
+                        if (board != null)
+                        {
+                            var nextPath = board.GetPath(targetTrackId);
+                            if (nextPath != null)
+                            {
+                                _currentTrackId = targetTrackId;
+                                _currentPath = nextPath;
+                                UpdateTrackHolders();
+                            }
+                        }
+                    }
+                }
 
 
                 // Check entry crossing

@@ -44,7 +44,13 @@ namespace VcGame.Gameplay
             IGameplayRegistry registry, ISpawner spawner)
         {
             var localPos = releasePivot.localPosition;
-            localPos.x = boardService.Segment * (boardService.IsForward ? -1 : 1);
+            localPos.x = boardService.Segment * (boardService.IsForward ? 1 : -1) ;
+
+            if (holder.Data.rotation == 90 || holder.Data.rotation == 0)
+            {
+                localPos.x *= -1;
+            }
+            
             releasePivot.localPosition = localPos;
 
             _holder = holder;
@@ -181,6 +187,12 @@ namespace VcGame.Gameplay
                 Gizmos.color = Color.red;
                 count++;
                 Gizmos.DrawSphere(child.position, 0.05f * count);
+            }
+
+            if (releasePivot != null)
+            {
+                Gizmos.color = Color.blue;
+                Gizmos.DrawSphere(releasePivot.position, 0.05f );
             }
         }
 

@@ -83,6 +83,14 @@ namespace VcGame.Gameplay.Board
 
             foreach (var track in tracksData)
             {
+                if(track == null) continue;
+
+                if (_pathTracks.ContainsKey(track.trackId))
+                {
+                    Debug.Log($"{track.trackId} already exists");
+                    continue;
+                }
+                
                 var pathObj = GetPathTrack();
                 pathObj.Setup(track.nodes, track.isClosed);
                 _pathTracks.Add(track.trackId, pathObj);
