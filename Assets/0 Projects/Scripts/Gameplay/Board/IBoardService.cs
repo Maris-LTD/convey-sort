@@ -17,5 +17,6 @@ namespace VcGame.Gameplay.Board
         float GetTotalPathLength();
         double GetCumulativeDistance(Vector3 pos);
         List<Transform> GetSlotPointTransforms();
+        Vector3 GetMovementDirection(Vector3 position, int trackId);
     }
 }

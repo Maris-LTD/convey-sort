@@ -196,6 +196,16 @@ namespace VcGame.Gameplay
 
         public bool CanReceiveMover(Mover mover, out int targetSlotIndex)
         {
+            if (ReleaseCount > 0)
+            {
+                targetSlotIndex = -1;
+                return false;
+            }
+            return CanReceiveMoverByLogic(mover, out targetSlotIndex);
+        }
+
+        public bool CanReceiveMoverByLogic(Mover mover, out int targetSlotIndex)
+        {
             targetSlotIndex = -1;
 
             // 1. Find the first non-null mover in the holder to check color match.
@@ -211,12 +221,7 @@ namespace VcGame.Gameplay
 
             // 2. If the holder is not empty, check if color matches.
             bool defaultResult = !(firstMover != null && firstMover.ColorId != mover.ColorId);
-
-            if (ReleaseCount > 0)
-            {
-                defaultResult = false;
-            }
-
+            
             // Apply modifiers
             bool finalResult = defaultResult;
             foreach (var mod in _modifiers)

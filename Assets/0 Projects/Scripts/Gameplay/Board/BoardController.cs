@@ -332,6 +332,20 @@ namespace VcGame.Gameplay.Board
             return list;
         }
 
+        public Vector3 GetMovementDirection(Vector3 position, int trackId)
+        {
+            var path = GetPath(trackId);
+            if (path != null && path.SplineComputer != null)
+            {
+                var sample = path.SplineComputer.Project(position);
+                Vector3 direction = sample.forward * (isForward ? 1f : -1f);
+                direction.z = 0f;
+                direction.Normalize();
+                return direction;
+            }
+            return Vector3.zero;
+        }
+
         private PathTrack GetPathTrack()
         {
             if (_spawner != null)

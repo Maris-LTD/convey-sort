@@ -172,7 +172,7 @@ namespace VcGame.Gameplay.Services
                 {
                     foreach (var holder in holders)
                     {
-                        if (holder.CanReceiveMover(mover, out _))
+                        if (holder.CanReceiveMoverByLogic(mover, out _))
                         {
                             canEnter = true;
                             break;

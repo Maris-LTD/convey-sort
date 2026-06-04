@@ -47,16 +47,10 @@ namespace VcGame.Gameplay
         public void Bind(Holder holder, IBoardService boardService, IHolderService holderService,
             IGameplayRegistry registry, ISpawner spawner)
         {
-            var localPos = releasePivot.localPosition;
-            localPos.x = boardService.Segment * (boardService.IsForward ? 1 : -1) ;
-
-            if (holder.Data.rotation == 90 || holder.Data.rotation == 0)
-            {
-                localPos.x *= -1;
-            }
+            // var localPos = releasePivot.localPosition;
+            // localPos.x = -boardService.Segment * (boardService.IsForward ? 1 : -1);
+            // releasePivot.localPosition = localPos;
             
-            releasePivot.localPosition = localPos;
-
             _holder = holder;
             _boardService = boardService;
             _holderService = holderService;
@@ -108,6 +102,11 @@ namespace VcGame.Gameplay
                     _viewModifiers.Add(viewMod);
                 }
             }
+            
+            var pos = receivePivot.position;
+            pos -= boardService.Segment * boardService.GetMovementDirection(pos, holder.Data.linkedTrack);
+            
+            releasePivot.position = pos;
         }
 
         public void UnbindAndReturnToPool()
