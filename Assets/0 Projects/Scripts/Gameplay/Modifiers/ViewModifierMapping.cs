@@ -17,6 +17,7 @@ namespace VcGame.Gameplay.Modifiers
             // they will be ignored gracefully without compile errors.
             RegisterMapping(Prefix + nameof(HiddenMoverModifier), Prefix +  nameof(HiddenMoverView));
             RegisterMapping(Prefix + nameof(ContainerHolderModifier), Prefix + nameof(ContainerViewHolderModifier));
+            RegisterMapping(Prefix + nameof(GlassRoomHolderModifier), Prefix + nameof(GlassRoomViewHolderModifier));
 
             _initialized = true;
         }

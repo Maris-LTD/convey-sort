@@ -1,0 +1,83 @@
+using System;
+using VcGame.Gameplay.Events;
+
+namespace VcGame.Gameplay
+{
+    public class GlassRoomHolderModifier : IHolderModifier
+    {
+        private Holder _holder;
+        private IDisposable _completedSub;
+
+        public bool IsUnlocked { get; private set; }
+        public int RequiredCompletions { get; }
+        public int RemainingCompletions { get; private set; }
+
+        public event Action<bool> OnUnlocked;
+        public event Action<int> OnCompletionsChanged;
+
+        public GlassRoomHolderModifier(string mechanicData)
+        {
+            RequiredCompletions = int.Parse(mechanicData);
+            RemainingCompletions = RequiredCompletions;
+        }
+
+        public void Initialize(Holder holder)
+        {
+            _holder = holder;
+
+            _completedSub = GameplayEventBus.SubscribeAsDisposable<HolderCompletedEvent>(OnHolderCompleted);
+
+            if (RemainingCompletions <= 0)
+            {
+                Unlock(true);
+            }
+        }
+
+        public bool ModifyCanReceiveMover(Mover mover, bool currentCanReceive)
+        {
+            return IsUnlocked && currentCanReceive;
+        }
+
+        public bool ModifyIsCompleted(bool currentIsCompleted)
+        {
+            return IsUnlocked && currentIsCompleted;    
+        }
+
+        private void OnHolderCompleted(HolderCompletedEvent evt)
+        {
+            if (IsUnlocked) return;
+
+            // Only decrement when a different holder is completed
+            if (evt.Holder != _holder)
+            {
+                RemainingCompletions--;
+                OnCompletionsChanged?.Invoke(RemainingCompletions);
+
+                if (RemainingCompletions <= 0)
+                {
+                    Unlock(false);
+                }
+            }
+        }
+        
+        private void Unlock(bool immediate)
+        {
+            if (IsUnlocked) return;
+            IsUnlocked = true;
+
+            // Recalculate stack clickability now that the glass room is unlocked
+            _holder.StartLevel();
+
+            OnUnlocked?.Invoke(immediate);
+        }
+
+        public void OnMoverReleased(int index) {}
+
+        public void OnMoverReceived(int index, Mover mover) {}
+
+        public void Dispose()
+        {
+            _completedSub?.Dispose();
+        }
+    }
+}

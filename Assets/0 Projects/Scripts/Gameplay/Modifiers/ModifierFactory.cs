@@ -79,6 +79,7 @@ namespace VcGame.Gameplay
                         holderModifier = new ContainerHolderModifier(mechanicData.mechanicData);
                         break;
                     case MechanicType.GlassRoom:
+                        holderModifier = new GlassRoomHolderModifier(mechanicData.mechanicData);
                         break;
                 }
                 
