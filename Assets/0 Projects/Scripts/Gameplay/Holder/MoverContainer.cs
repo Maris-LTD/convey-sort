@@ -147,8 +147,11 @@ namespace VcGame.Gameplay
                     }
                 });
 
+                var targetPos = holderView.transform.position;
+                targetPos.z += 0.3f;
+                
                 seq.Insert(exitStartTime,
-                    moverView.transform.DOJumpCustom(holderView.transform.position, -Vector3.forward,
+                    moverView.transform.DOJumpCustom(targetPos , -Vector3.forward,
                         movementData.jumpPower, 1, outDuration).SetEase(Ease.Linear));
                 seq.Insert(exitStartTime, moverView.transform.DOScale(movementData.outScale, outDuration).SetEase(Ease.Linear));
                 seq.OnComplete(() =>

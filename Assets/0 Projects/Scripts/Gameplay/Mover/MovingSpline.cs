@@ -79,13 +79,15 @@ namespace VcGame.Gameplay
 
         private Quaternion GetSampleRotation(Dreamteck.Splines.SplineSample sample)
         {
-            Vector3 direction = sample.forward;
+            var board = movementContext.boardService;
+            float directionSign = board is { V: < 0f } ? -1f : 1f;
+
+            Vector3 direction = sample.forward * directionSign;
             direction.z = 0f;
+            direction.Normalize();
             if (direction.sqrMagnitude > 0.0001f)
             {
-                Vector3 forward = -sample.up;
-                Vector3 up = Vector3.Cross(forward, direction);
-                return Quaternion.LookRotation(forward, up);
+                return Quaternion.LookRotation(sample.up, direction);
             }
             return Quaternion.identity;
         }
@@ -214,6 +216,8 @@ namespace VcGame.Gameplay
                     _transitionProgress += Time.deltaTime * speed;
                     float t = Mathf.Clamp01(_transitionProgress);
 
+                    lerpTargetPos.z += movementContext.movement.MovementData.onSplineOffset;
+                    
                     movementContext.movement.transform.position = Vector3.Lerp(
                         _startPosition,
                         lerpTargetPos,
@@ -244,8 +248,11 @@ namespace VcGame.Gameplay
                                 var sampleNextStart = (board.V < 0f)
                                     ? nextPath.SplineComputer.Evaluate(1.0)
                                     : nextPath.SplineComputer.Evaluate(0.0);
+                                
+                                var targetPos = sampleNextStart.position;
+                                targetPos.z += movementContext.movement.MovementData.onSplineOffset;
 
-                                movementContext.movement.transform.position = sampleNextStart.position;
+                                movementContext.movement.transform.position = targetPos;
                                 movementContext.movement.transform.rotation = GetSampleRotation(sampleNextStart);
 
                                 // Reset transition to continue lerping towards the target on the new track
@@ -258,7 +265,10 @@ namespace VcGame.Gameplay
                 }
                 else
                 {
-                    movementContext.movement.transform.position = target.position;
+                    var targetPos = target.position;
+                    targetPos.z += movementContext.movement.MovementData.onSplineOffset;
+                    
+                    movementContext.movement.transform.position = targetPos;
                     movementContext.movement.transform.rotation = target.rotation;
 
                     if (!isSameTrack)

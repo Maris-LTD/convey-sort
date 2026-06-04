@@ -4,7 +4,7 @@ namespace VcGame.Gameplay
 {
     public interface IHolderViewModifier
     {
-        void Bind(HolderView view, Holder holder, ISpawner spawner);
+        void Bind(HolderView view, Holder holder, IHolderModifier ownedModifier, ISpawner spawner);
         void Unbind();
     }
 }

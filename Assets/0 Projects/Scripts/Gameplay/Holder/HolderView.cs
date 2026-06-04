@@ -104,7 +104,7 @@ namespace VcGame.Gameplay
 
                 if (viewMod != null)
                 {
-                    viewMod.Bind(this, holder, _spawner);
+                    viewMod.Bind(this, holder, modelMod, _spawner);
                     _viewModifiers.Add(viewMod);
                 }
             }

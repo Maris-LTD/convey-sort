@@ -1,4 +1,3 @@
-using System.Linq;
 using UnityEngine;
 using VCGame.Common.Pooling;
 
@@ -14,11 +13,11 @@ namespace VcGame.Gameplay
         private ContainerHolderModifier _modelModifier;
         private ISpawner _spawner;
 
-        public void Bind(HolderView view, Holder holder, ISpawner spawner)
+        public void Bind(HolderView view, Holder holder, IHolderModifier ownedModifier, ISpawner spawner)
         {
             _spawner = spawner;
 
-            _modelModifier = holder.Modifiers.OfType<ContainerHolderModifier>().FirstOrDefault();
+            _modelModifier = ownedModifier as ContainerHolderModifier;
             if (_modelModifier == null) return;
 
             _modelModifier.OnUnlocked += HandleUnlocked;

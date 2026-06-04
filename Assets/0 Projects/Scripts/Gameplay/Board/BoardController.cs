@@ -182,13 +182,17 @@ namespace VcGame.Gameplay.Board
                         var sample = track.SplineComputer.Evaluate(percent);
                         sp.gameObject.transform.position = sample.position;
 
-                        Vector3 direction = sample.forward;
+                        Vector3 direction = sample.forward * (isForward ? 1f : -1f);
                         direction.z = 0f;
+                        direction.Normalize();
                         if (direction.sqrMagnitude > 0.0001f)
                         {
-                            sp.gameObject.transform.right = direction;
+                            sp.gameObject.transform.rotation = Quaternion.LookRotation(sample.up, direction);
                         }
-                        sp.gameObject.transform.forward = -sample.up;
+                        else
+                        {
+                            sp.gameObject.transform.rotation = Quaternion.LookRotation(sample.up, Vector3.up);
+                        }
 
                         positionSet = true;
                         break;
@@ -200,13 +204,17 @@ namespace VcGame.Gameplay.Board
                 {
                     var sample = orderedTracks[^1].SplineComputer.Evaluate(1.0);
                     sp.gameObject.transform.position = sample.position;
-                    Vector3 direction = sample.forward;
+                    Vector3 direction = sample.forward * (isForward ? 1f : -1f);
                     direction.z = 0f;
+                    direction.Normalize();
                     if (direction.sqrMagnitude > 0.0001f)
                     {
-                        sp.gameObject.transform.right = direction;
+                        sp.gameObject.transform.rotation = Quaternion.LookRotation(sample.up, direction);
                     }
-                    sp.gameObject.transform.forward = -sample.up;
+                    else
+                    {
+                        sp.gameObject.transform.rotation = Quaternion.LookRotation(sample.up, Vector3.up);
+                    }
                 }
             }
         }
