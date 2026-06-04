@@ -6,6 +6,7 @@ using VcGame.Gameplay.Services;
 using VcGame.GameFlow;
 using VCGame.Common.Pooling;
 using VcGame.Gameplay.GameCamera;
+using VcGame.Gameplay.Events;
 
 namespace VCGame.Gameplay.Testing
 {
@@ -21,6 +22,7 @@ namespace VCGame.Gameplay.Testing
 
         private void Awake()
         {
+            GameplayEventBus.Clear();
             var registry = new GameplayRegistry();
 
             if (pooler != null)

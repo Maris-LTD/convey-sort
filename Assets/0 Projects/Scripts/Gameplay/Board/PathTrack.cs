@@ -14,8 +14,8 @@ namespace VcGame.Gameplay.Board
 
         public void Setup(List<NodeOnPathData> points, bool isClosed)
         {
-            startPoint.transform.localPosition = new Vector3(points[0].position.x, points[0].position.y, points[0].position.z);
-            endPoint.transform.localPosition = new Vector3(points[^1].position.x, points[^1].position.y, points[^1].position.z);
+            startPoint.transform.localPosition = new Vector3(points[0].position.x, points[0].position.y, startPoint.transform.localPosition.z);
+            endPoint.transform.localPosition = new Vector3(points[^1].position.x, points[^1].position.y, endPoint.transform.localPosition.z);
             
             int k = points.Count;
             

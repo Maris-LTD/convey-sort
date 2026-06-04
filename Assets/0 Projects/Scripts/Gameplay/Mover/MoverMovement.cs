@@ -74,6 +74,16 @@ namespace VcGame.Gameplay
             }
         }
 
+        private void OnDisable()
+        {
+            if (_movements.TryGetValue(_currentMovementType, out var activeMovement))
+            {
+                activeMovement.Exit();
+            }
+            _currentMovementType = MovementType.InHolder;
+            targetObject = null;
+        }
+
         private void Update()
         {
             if (_movements.TryGetValue(_currentMovementType, out var currentMovement))
