@@ -8,21 +8,72 @@ namespace VcGame.Gameplay
     {
         public MoverData Data { get; private set; }
         public int LinkedTrack { get; set; }
+        public Func<Holder> GetHolder { get; set; }
         
         public event Action<bool> OnClickableChanged; 
         
+        private readonly System.Collections.Generic.List<IMoverModifier> _modifiers = new();
+        public System.Collections.Generic.IReadOnlyList<IMoverModifier> Modifiers => _modifiers;
+        
+        public event Action OnStateChanged;
+
         private bool _canClick;
-        public bool CanClick => _canClick;
+        
+        public bool CanClick
+        {
+            get
+            {
+                bool result = _canClick;
+                foreach (var mod in _modifiers)
+                {
+                    result = mod.ModifyCanClick(result);
+                }
+                return result;
+            }
+        }
+
+        public int ColorId
+        {
+            get
+            {
+                int color = Data.colorId;
+                foreach (var mod in _modifiers)
+                {
+                    color = mod.ModifyColorId(color);
+                }
+                return color;
+            }
+        }
 
         public Mover(MoverData data)
         {
             Data = data;
         }
 
+        public void AddModifier(IMoverModifier modifier)
+        {
+            _modifiers.Add(modifier);
+            modifier.Initialize(this);
+        }
+
+        public void NotifyStateChanged()
+        {
+            OnStateChanged?.Invoke();
+        }
+
         public void SetClickable(bool clickable)
         {
             _canClick = clickable;
-            OnClickableChanged?.Invoke(clickable);
+            OnClickableChanged?.Invoke(CanClick);
+        }
+
+        public void Dispose()
+        {
+            foreach (var mod in _modifiers)
+            {
+                mod.Dispose();
+            }
+            _modifiers.Clear();
         }
         
         public void OpenToClick()

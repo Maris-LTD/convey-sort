@@ -13,8 +13,10 @@ namespace VcGame.Gameplay
 
         private readonly List<Mover> _movers = new();
         private readonly MoverMovementData _movementData;
+        private readonly List<IHolderModifier> _modifiers = new();
 
         public List<Mover> Movers => _movers;
+        public IReadOnlyList<IHolderModifier> Modifiers => _modifiers;
 
         public event Action<int, float> OnMoverReleased;
         public event Action<int, Mover> OnMoverReceived;
@@ -26,6 +28,8 @@ namespace VcGame.Gameplay
             Data = data;
             ReleaseCount = 0;
             ReceiveCount = 0;
+            ModifierFactory.AttachHolderModifiers(this);
+
             foreach (var moverData in data.movers)
             {
                 var mover = GetMoverInstance(moverData);
@@ -39,10 +43,25 @@ namespace VcGame.Gameplay
             GameplayEventBus.Subscribe<MoverClickedEvent>(OnMoverClicked);
         }
 
+        public void AddModifier(IHolderModifier modifier)
+        {
+            _modifiers.Add(modifier);
+            modifier.Initialize(this);
+        }
+
         public void Dispose()
         {
             GameplayEventBus.Unsubscribe<MoverClickedEvent>(OnMoverClicked);
+            foreach (var m in _movers)
+            {
+                m?.Dispose();
+            }
             _movers.Clear();
+            foreach (var mod in _modifiers)
+            {
+                mod.Dispose();
+            }
+            _modifiers.Clear();
         }
 
         public void StartLevel()
@@ -69,11 +88,17 @@ namespace VcGame.Gameplay
             var colorId = -1;
             foreach (var t in _movers.Where(t => t != null))
             {
+                int cId = t.ColorId;
+                if (cId == -1)
+                {
+                    break;
+                }
+
                 if (colorId == -1)
                 {
-                    colorId = t.Data.colorId;
+                    colorId = cId;
                 }
-                else if (colorId != t.Data.colorId)
+                else if (colorId != cId)
                 {
                     break;
                 }
@@ -89,7 +114,10 @@ namespace VcGame.Gameplay
                 return null;
             }
 
-            return new Mover(moverData);
+            var mover = new Mover(moverData);
+            mover.GetHolder = () => this;
+            ModifierFactory.AttachMoverModifiers(mover);
+            return mover;
         }
 
         private void OnMoverClicked(MoverClickedEvent evt)
@@ -103,7 +131,7 @@ namespace VcGame.Gameplay
             int clickedIndex = _movers.IndexOf(mover);
             if (clickedIndex < 0) return;
 
-            int colorId = mover.Data.colorId;
+            int colorId = mover.ColorId;
 
             List<int> indicesToRelease = new List<int>();
 
@@ -115,7 +143,7 @@ namespace VcGame.Gameplay
                     continue;
                 }
 
-                if (m.Data.colorId == colorId)
+                if (m.ColorId == colorId)
                 {
                     indicesToRelease.Add(i);
                 }
@@ -154,6 +182,11 @@ namespace VcGame.Gameplay
                         { Holder = this, SlotIndex = index, Delay = delay });
                     ReleaseCount++;
                     delay += staggerTime;
+
+                    foreach (var mod in _modifiers)
+                    {
+                        mod.OnMoverReleased(index);
+                    }
                 }
             }
 
@@ -177,12 +210,21 @@ namespace VcGame.Gameplay
             }
 
             // 2. If the holder is not empty, check if color matches.
-            if (firstMover != null && firstMover.Data.colorId != mover.Data.colorId)
-            {
-                return false;
-            }
+            bool defaultResult = !(firstMover != null && firstMover.ColorId != mover.ColorId);
 
             if (ReleaseCount > 0)
+            {
+                defaultResult = false;
+            }
+
+            // Apply modifiers
+            bool finalResult = defaultResult;
+            foreach (var mod in _modifiers)
+            {
+                finalResult = mod.ModifyCanReceiveMover(mover, finalResult);
+            }
+
+            if (!finalResult)
             {
                 return false;
             }
@@ -205,6 +247,11 @@ namespace VcGame.Gameplay
                 GameplayEventBus.Publish(new MoverArrivedInHolderEvent
                     { Holder = this, SlotIndex = slotIndex, Mover = mover });
                 UpdateClickableMovers();
+
+                foreach (var mod in _modifiers)
+                {
+                    mod.OnMoverReceived(slotIndex, mover);
+                }
             }
             else
             {
@@ -229,18 +276,31 @@ namespace VcGame.Gameplay
         {
             if (IsContinue) return false;
             if (_movers.Count == 0) return false;
+            
+            bool defaultResult = true;
             if (_movers.Any(m => m == null))
             {
-                return false;
+                defaultResult = false;
             }
-
-            int firstColor = _movers[0].Data.colorId;
-            foreach (var m in _movers)
+            else
             {
-                if (m.Data.colorId != firstColor) return false;
+                int firstColor = _movers[0].ColorId;
+                foreach (var m in _movers)
+                {
+                    if (m.ColorId != firstColor)
+                    {
+                        defaultResult = false;
+                        break;
+                    }
+                }
             }
 
-            return true;
+            bool finalResult = defaultResult;
+            foreach (var mod in _modifiers)
+            {
+                finalResult = mod.ModifyIsCompleted(finalResult);
+            }
+            return finalResult;
         }
 
         public bool IsEmpty()
@@ -264,6 +324,7 @@ namespace VcGame.Gameplay
                 _releaseCount = value;
                 if (prev > 0 && _releaseCount == 0)
                 {
+                    UpdateClickableMovers();
                     GameplayEventBus.Publish(new HolderReleaseCompletedEvent { Holder = this });
                 }
             }

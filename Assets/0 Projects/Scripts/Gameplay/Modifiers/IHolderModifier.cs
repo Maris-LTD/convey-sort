@@ -1,0 +1,19 @@
+using System;
+
+namespace VcGame.Gameplay
+{
+    public interface IHolderModifier
+    {
+        void Initialize(Holder holder);
+        
+        // Hooks to alter dynamic states
+        bool ModifyCanReceiveMover(Mover mover, bool currentCanReceive);
+        bool ModifyIsCompleted(bool currentIsCompleted);
+        
+        // Hooks to listen to lifecycle events
+        void OnMoverReleased(int index);
+        void OnMoverReceived(int index, Mover mover);
+        
+        void Dispose();
+    }
+}

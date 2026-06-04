@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using VCGame.Common.Pooling;
 using VcGame.Gameplay.Board;
+using VcGame.Gameplay.Modifiers;
 
 namespace VcGame.Gameplay
 {
@@ -21,6 +22,9 @@ namespace VcGame.Gameplay
         private Holder _holder;
         public Holder Holder => _holder;
         private MoverContainer _moverContainer;
+
+        private readonly List<IHolderViewModifier> _viewModifiers = new();
+        private readonly List<Component> _dynamicComponents = new();
 
         private void Awake()
         {
@@ -81,13 +85,48 @@ namespace VcGame.Gameplay
                 }
 
                 var moverView = GetMoverViewInstance(i);
-                moverView.Bind(mover, _boardService, _holderService, _registry);
+                moverView.Bind(mover, _boardService, _holderService, _registry, _spawner);
                 _movers.Add(moverView);
+            }
+
+            // Bind view modifiers using the Hybrid pattern
+            foreach (var modelMod in holder.Modifiers)
+            {
+                var viewModType = ViewModifierMapping.GetViewModifierType(modelMod.GetType());
+                if (viewModType == null) continue;
+
+                if (GetComponent(viewModType) is not IHolderViewModifier viewMod)
+                {
+                    var comp = gameObject.AddComponent(viewModType);
+                    _dynamicComponents.Add(comp);
+                    viewMod = comp as IHolderViewModifier;
+                }
+
+                if (viewMod != null)
+                {
+                    viewMod.Bind(this, holder);
+                    _viewModifiers.Add(viewMod);
+                }
             }
         }
 
         public void UnbindAndReturnToPool()
         {
+            foreach (var viewMod in _viewModifiers)
+            {
+                viewMod.Unbind();
+            }
+            _viewModifiers.Clear();
+
+            foreach (var comp in _dynamicComponents)
+            {
+                if (comp != null)
+                {
+                    Destroy(comp);
+                }
+            }
+            _dynamicComponents.Clear();
+
             if (_holder != null)
             {
                 _holder.OnMoverReleased -= HandleMoverReleased;

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using VCGame.Common.Pooling;
 using VcGame.Gameplay.Board;
 
 namespace VcGame.Gameplay
@@ -12,12 +13,19 @@ namespace VcGame.Gameplay
         private Mover _mover;
         public Mover Mover => _mover;
         private bool _canInteract;
+        public ISpawner Spawner;
+        public MoverDisplay Display => display;
 
-        public void Bind(Mover mover, IBoardService boardService, IHolderService holderService, IGameplayRegistry registry)
+        private readonly System.Collections.Generic.List<IMoverViewModifier> _viewModifiers = new();
+        private readonly System.Collections.Generic.List<Component> _dynamicComponents = new();
+
+        public void Bind(Mover mover, IBoardService boardService, IHolderService holderService, IGameplayRegistry registry, ISpawner spawner)
         {
             _mover = mover;
+            
+            Spawner = spawner;
 
-            display.SetUp(mover.Data);
+            display.SetUp(mover);
 
             _mover.OnClickableChanged += SetInteract;
 
@@ -28,10 +36,46 @@ namespace VcGame.Gameplay
             }
 
             movement.Initialize(mover, boardService, holderService);
+
+            // Bind view modifiers using the Hybrid pattern
+            foreach (var modelMod in mover.Modifiers)
+            {
+                var viewModType = Modifiers.ViewModifierMapping.GetViewModifierType(modelMod.GetType());
+                if (viewModType == null) continue;
+
+                var viewMod = GetComponent(viewModType) as IMoverViewModifier;
+                if (viewMod == null)
+                {
+                    var comp = gameObject.AddComponent(viewModType);
+                    _dynamicComponents.Add(comp);
+                    viewMod = comp as IMoverViewModifier;
+                }
+
+                if (viewMod != null)
+                {
+                    viewMod.Bind(this, mover, Spawner);
+                    _viewModifiers.Add(viewMod);
+                }
+            }
         }
 
         public void Unbind(IGameplayRegistry registry)
         {
+            foreach (var viewMod in _viewModifiers)
+            {
+                viewMod.Unbind();
+            }
+            _viewModifiers.Clear();
+
+            foreach (var comp in _dynamicComponents)
+            {
+                if (comp != null)
+                {
+                    Destroy(comp);
+                }
+            }
+            _dynamicComponents.Clear();
+
             if (_mover != null)
             {
                 _mover.OnClickableChanged -= SetInteract;
