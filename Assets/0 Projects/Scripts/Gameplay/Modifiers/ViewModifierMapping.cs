@@ -5,8 +5,9 @@ namespace VcGame.Gameplay.Modifiers
 {
     public static class ViewModifierMapping
     {
-        private static readonly Dictionary<Type, Type> _mapping = new();
-        private static bool _initialized = false;
+        private static readonly Dictionary<Type, Type> Mapping = new();
+        private static bool _initialized;
+        private const string Prefix = "VcGame.Gameplay."; 
 
         private static void Initialize()
         {
@@ -14,10 +15,8 @@ namespace VcGame.Gameplay.Modifiers
 
             // Register mappings. If class names do not exist in the assembly yet,
             // they will be ignored gracefully without compile errors.
-            RegisterMapping(
-                "VcGame.Gameplay.HiddenMoverModifier",
-                "VcGame.Gameplay.HiddenMoverView"
-            );
+            RegisterMapping(Prefix + nameof(HiddenMoverModifier), Prefix +  nameof(HiddenMoverView));
+            RegisterMapping(Prefix + nameof(ContainerHolderModifier), Prefix + nameof(ContainerViewHolderModifier));
 
             _initialized = true;
         }
@@ -29,14 +28,14 @@ namespace VcGame.Gameplay.Modifiers
 
             if (modelType != null && viewType != null)
             {
-                _mapping[modelType] = viewType;
+                Mapping[modelType] = viewType;
             }
         }
 
         public static Type GetViewModifierType(Type modelModifierType)
         {
             Initialize();
-            _mapping.TryGetValue(modelModifierType, out var viewType);
+            Mapping.TryGetValue(modelModifierType, out var viewType);
             return viewType;
         }
     }

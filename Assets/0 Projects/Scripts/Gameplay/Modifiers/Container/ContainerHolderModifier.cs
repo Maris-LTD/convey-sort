@@ -1,0 +1,75 @@
+using System;
+using VcGame.Gameplay.Events;
+
+namespace VcGame.Gameplay
+{
+    public class ContainerHolderModifier : IHolderModifier
+    {
+        private Holder _holder;
+        private IDisposable _completedSub;
+        private IDisposable _setupSub;
+
+        public bool IsUnlocked { get; private set; }
+        public int RequiredColor { get; }
+
+        public event Action<bool> OnUnlocked;
+
+        public ContainerHolderModifier(string mechanicData)
+        {
+            RequiredColor = int.Parse(mechanicData);
+        }
+
+        public void Initialize(Holder holder)
+        {
+            _holder = holder;
+
+            _completedSub = GameplayEventBus.SubscribeAsDisposable<HolderCompletedEvent>(OnHolderCompleted);
+        }
+
+        public bool ModifyCanReceiveMover(Mover mover, bool currentCanReceive)
+        {
+            return IsUnlocked && currentCanReceive;
+        }
+
+        public bool ModifyIsCompleted(bool currentIsCompleted)
+        {
+            return IsUnlocked && currentIsCompleted;    
+        }
+
+        private void OnHolderCompleted(HolderCompletedEvent evt)
+        {
+            if (IsUnlocked) return;
+
+            // If the completed holder has the required color, unlock this container
+            if (evt.Holder != _holder && evt.Holder.Movers.Count > 0)
+            {
+                int completedColor = evt.Holder.Movers[0].ColorId;
+                if (completedColor == RequiredColor)
+                {
+                    Unlock(false);
+                }
+            }
+        }
+        
+        private void Unlock(bool immediate)
+        {
+            if (IsUnlocked) return;
+            IsUnlocked = true;
+
+            // Recalculate stack clickability now that the container is unlocked
+            _holder.StartLevel();
+
+            OnUnlocked?.Invoke(immediate);
+        }
+
+        public void OnMoverReleased(int index) {}
+
+        public void OnMoverReceived(int index, Mover mover) {}
+
+        public void Dispose()
+        {
+            _completedSub?.Dispose();
+            _setupSub?.Dispose();
+        }
+    }
+}

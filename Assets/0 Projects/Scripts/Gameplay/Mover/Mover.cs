@@ -23,6 +23,18 @@ namespace VcGame.Gameplay
         {
             get
             {
+                var holder = GetHolder?.Invoke();
+                if (holder != null)
+                {
+                    foreach (var mod in holder.Modifiers)
+                    {
+                        if (mod is ContainerHolderModifier { IsUnlocked: false })
+                        {
+                            return false;
+                        }
+                    }
+                }
+
                 bool result = _canClick;
                 foreach (var mod in _modifiers)
                 {

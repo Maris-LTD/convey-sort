@@ -22,6 +22,7 @@ namespace VcGame.Gameplay
     public class HolderMechanicData
     {
         public int mechanicType;
+        public string mechanicData;
     }
 
     public static class ModifierFactory
@@ -75,6 +76,7 @@ namespace VcGame.Gameplay
                 switch ((MechanicType)mechanicData.mechanicType)
                 {
                     case MechanicType.Container:
+                        holderModifier = new ContainerHolderModifier(mechanicData.mechanicData);
                         break;
                     case MechanicType.GlassRoom:
                         break;
