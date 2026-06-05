@@ -7,7 +7,7 @@ namespace VcGame.Gameplay
         public float lerpSpeed;
         public float movingPointVelocity;
         public float delay;
-        public float preventTime;
+        public float preventDistance;
         public float jumpPower;
         public float outScale = 1.2f;
         public float inScale = 1;

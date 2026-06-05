@@ -11,7 +11,9 @@ namespace VcGame.Gameplay
         private PathTrack _currentPath;
         private bool _isMoving;
 
-        private float _preventEntryTimer;
+        private float _preventDistance;
+        private float _traveledDistance;
+        private Vector3 _lastPosition;
         private readonly Dictionary<Holder, double> _currentTrackHolders = new();
         private System.IDisposable _holderSpawnedSubscription;
 
@@ -113,7 +115,9 @@ namespace VcGame.Gameplay
 
             _isMoving = true;
 
-            _preventEntryTimer = movementContext.movement.MovementData.preventTime;
+            _preventDistance = movementContext.movement.MovementData.preventDistance;
+            _traveledDistance = 0f;
+            _lastPosition = movementContext.movement.transform.position;
 
             _holderSpawnedSubscription =
                 GameplayEventBus.SubscribeAsDisposable<HolderSpawnedEvent>(HandleHolderSpawnedEvent);
@@ -143,10 +147,9 @@ namespace VcGame.Gameplay
         {
             if (!_isMoving || _currentPath == null) return;
 
-            if (_preventEntryTimer > 0f)
-            {
-                _preventEntryTimer -= Time.deltaTime;
-            }
+            var currentPos = movementContext.movement.transform.position;
+            _traveledDistance += Vector3.Distance(currentPos, _lastPosition);
+            _lastPosition = currentPos;
 
             Transform target = movementContext.movement.TargetObject;
             if (target != null)
@@ -288,7 +291,7 @@ namespace VcGame.Gameplay
 
 
                 // Check entry crossing
-                if (_preventEntryTimer <= 0f)
+                if (_traveledDistance >= _preventDistance)
                 {
                     foreach (var pair in _currentTrackHolders)
                     {
