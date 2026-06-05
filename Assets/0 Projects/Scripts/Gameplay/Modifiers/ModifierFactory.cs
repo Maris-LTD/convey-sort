@@ -53,6 +53,9 @@ namespace VcGame.Gameplay
                     case MechanicType.Frozen:
                         moverModifier = new FrozenMoverModifier(mechanicData.mechanicData);
                         break;
+                    case MechanicType.Locked:
+                        moverModifier = new LockMoverModifier(mechanicData.mechanicData);
+                        break;
                 }
 
                 if (moverModifier != null)
@@ -93,6 +96,9 @@ namespace VcGame.Gameplay
                         break;
                     case  MechanicType.Tunnel:
                         holderModifier = new TunnelHolderModifier();
+                        break;
+                    case MechanicType.Locked:
+                        holderModifier = new LockHolderModifier(mechanicData.mechanicData);
                         break;
                 }
                 

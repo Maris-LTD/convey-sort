@@ -29,7 +29,8 @@ namespace VcGame.Gameplay
                     foreach (var mod in holder.Modifiers)
                     {
                         if (mod is ContainerHolderModifier { IsUnlocked: false } ||
-                            mod is GlassRoomHolderModifier { IsUnlocked: false })
+                            mod is GlassRoomHolderModifier { IsUnlocked: false } ||
+                            mod is LockHolderModifier { IsUnlocked: false })
                         {
                             return false;
                         }

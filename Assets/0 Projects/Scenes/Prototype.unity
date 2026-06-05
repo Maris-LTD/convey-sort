@@ -12307,7 +12307,7 @@ MonoBehaviour:
         metaData: 
       - colorId: 2
         metaData: 
-      metaData: 
+      metaData: '{   "mechanicType": 6,   "mechanicData": "1" } '
     - linkedTrack: 1
       position:
         x: -2.36
@@ -12316,9 +12316,9 @@ MonoBehaviour:
       rotation: 90
       movers:
       - colorId: 2
-        metaData: '{"mechanicType":7,"mechanicData":"{\"groupId\":1,\"remaining\":1}"} '
+        metaData: '{   "mechanicType": 6,   "mechanicData": "1" } '
       - colorId: 2
-        metaData: '{"mechanicType":7,"mechanicData":"{\"groupId\":1,\"remaining\":1}"} '
+        metaData: 
       - colorId: 2
         metaData: 
       - colorId: 2
@@ -12521,7 +12521,7 @@ MonoBehaviour:
   pooler: {fileID: 1021073817}
   isTestingMode: 1
   folderPath: Assets/0 Projects/Resources/Levels
-  fileName: 5
+  fileName: 7
 --- !u!4 &1142666551
 Transform:
   m_ObjectHideFlags: 0

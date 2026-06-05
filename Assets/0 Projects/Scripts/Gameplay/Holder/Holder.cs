@@ -214,7 +214,7 @@ namespace VcGame.Gameplay
 
                     OnMoverReleased?.Invoke(index, delay);
                     GameplayEventBus.Publish(new MoverReleasedFromHolderEvent
-                        { Holder = this, SlotIndex = index, Delay = delay });
+                        { Holder = this, SlotIndex = index, Mover = m, Delay = delay });
                     ReleaseCount++;
                     delay += staggerTime;
 

@@ -18,14 +18,13 @@ namespace VCGame.Common.Singleton
             {
                 if (_applicationIsQuitting)
                 {
-                    Debug.LogWarning($"[MonoBehaviourSingleton] Instance '{typeof(T)}' đã bị hủy khi thoát game. Trả về null.");
                     return null;
                 }
 
                 if (_instance == null)
                 {
                     // Tìm kiếm instance đã có sẵn trong scene
-                    _instance = FindObjectOfType<T>();
+                    _instance = FindFirstObjectByType<T>();
 
                     // Nếu chưa có, tiến hành tạo mới GameObject chứa component này
                     if (_instance == null)

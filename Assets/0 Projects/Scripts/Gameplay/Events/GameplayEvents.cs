@@ -17,6 +17,7 @@ namespace VcGame.Gameplay.Events
     {
         public Holder Holder;
         public int SlotIndex;
+        public Mover Mover;
         public float Delay;
     }
 

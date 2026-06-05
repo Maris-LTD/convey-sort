@@ -21,6 +21,8 @@ namespace VcGame.Gameplay.Modifiers
             RegisterMapping(Prefix + nameof(SameColorHolderModifier), Prefix + nameof(SameColorViewHolderModifier));
             RegisterMapping(Prefix + nameof(TunnelHolderModifier), Prefix + nameof(TunnelViewHolderModifier));
             RegisterMapping(Prefix + nameof(FrozenMoverModifier), Prefix + nameof(FrozenMoverViewModifier));
+            RegisterMapping(Prefix + nameof(LockHolderModifier), Prefix + nameof(LockHolderViewModifier));
+            RegisterMapping(Prefix + nameof(LockMoverModifier), Prefix + nameof(LockMoverViewModifier));
                 
             _initialized = true;
         }

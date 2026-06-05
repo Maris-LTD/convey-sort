@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
+using VCGame.Common.Singleton;
 using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
@@ -14,45 +14,13 @@ namespace VcGame.Gameplay
         public Action OnFrozenMelted;
     }
 
-    public class FrozenManager : MonoBehaviour
+    public class FrozenManager : MonoBehaviourSingleton<FrozenManager>
     {
-        private static FrozenManager _instance;
-
-        public static FrozenManager Instance
-        {
-            get
-            {
-                if (_instance == null)
-                {
-                    _instance = FindFirstObjectByType<FrozenManager>();
-                    if (_instance == null)
-                    {
-                        GameObject go = new GameObject("FrozenManager");
-                        _instance = go.AddComponent<FrozenManager>();
-                    }
-                }
-                return _instance;
-            }
-        }
-
         private readonly List<FrozenGroup> _frozenGroups = new();
-
-        private void Awake()
+        
+        protected override void OnDestroy()
         {
-            if (_instance != null && _instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            _instance = this;
-        }
-
-        private void OnDestroy()
-        {
-            if (_instance == this)
-            {
-                _instance = null;
-            }
+            base.OnDestroy();
             GameplayEventBus.Unsubscribe<HolderCompletedEvent>(OnHolderCompleted);
         }
 
