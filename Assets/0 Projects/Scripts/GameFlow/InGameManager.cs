@@ -107,7 +107,7 @@ namespace VcGame.GameFlow
             }
             
             var nextLevel = _currentLevelIndex + 1;
-            if (nextLevel > 3)
+            if (nextLevel > 5)
             {
                 nextLevel = 1;
             }

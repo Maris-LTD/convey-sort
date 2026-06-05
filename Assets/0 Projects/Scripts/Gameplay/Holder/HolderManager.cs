@@ -60,6 +60,7 @@ namespace VcGame.Gameplay
 
         public void SetUp(LevelData levelData)
         {
+            FrozenManager.Instance.Initialize();
             ClearAndDisposeHolders();
             _views.Clear();
             _allMovers.Clear();

@@ -82,7 +82,7 @@ namespace VcGame.Gameplay
             UpdateClickableMovers();
         }
 
-        private void UpdateClickableMovers()
+        public void UpdateClickableMovers()
         {
             // First, disable interaction on all movers in the holder.
             foreach (var mover in _movers)
@@ -99,8 +99,11 @@ namespace VcGame.Gameplay
             }
             
             var colorId = -1;
-            foreach (var t in _movers.Where(t => t != null))
+            for (int i = 0; i < _movers.Count; i++)
             {
+                var t = _movers[i];
+                if (t == null) continue;
+
                 int cId = t.ColorId;
                 if (cId == -1)
                 {
@@ -114,6 +117,17 @@ namespace VcGame.Gameplay
                 else if (colorId != cId)
                 {
                     break;
+                }
+
+                // Check if blocked by the mover in front of it in the same row
+                if (i >= 2)
+                {
+                    var frontMover = _movers[i - 2];
+                    if (frontMover != null && !frontMover.CanClick)
+                    {
+                        // The mover in front is blocking us, so we cannot be clickable
+                        continue;
+                    }
                 }
 
                 t.SetClickable(true);
@@ -163,7 +177,10 @@ namespace VcGame.Gameplay
 
                 if (m.ColorId == colorId)
                 {
-                    indicesToRelease.Add(i);
+                    if (m.CanClick)
+                    {
+                        indicesToRelease.Add(i);
+                    }
                 }
                 else
                 {

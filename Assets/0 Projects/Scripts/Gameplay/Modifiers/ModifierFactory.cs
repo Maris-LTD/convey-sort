@@ -12,6 +12,7 @@ namespace VcGame.Gameplay
         SameColor = 4,
         Tunnel = 5, 
         Locked = 6,
+        Frozen = 7,
     }
 
     [Serializable]
@@ -48,6 +49,9 @@ namespace VcGame.Gameplay
                 {
                     case MechanicType.Hidden:
                         moverModifier = new HiddenMoverModifier();
+                        break;
+                    case MechanicType.Frozen:
+                        moverModifier = new FrozenMoverModifier(mechanicData.mechanicData);
                         break;
                 }
 
