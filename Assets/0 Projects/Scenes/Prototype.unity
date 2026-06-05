@@ -8419,6 +8419,7 @@ MonoBehaviour:
   cameraController: {fileID: 330585548}
   gameStatusService: {fileID: 1296151449}
   pooler: {fileID: 1021073817}
+  isTestingMode: 0
   folderPath: Assets/0 Projects/Resources/Levels
   fileName: 1
 --- !u!1001 &292345510
@@ -12638,7 +12639,7 @@ MonoBehaviour:
         metaData: 
       - colorId: 0
         metaData: 
-      metaData: '{ "mechanicType": 2, "mechanicData": "2" } '
+      metaData: '{ "mechanicType": 4, "mechanicData": "2" } '
     - linkedTrack: 1
       position:
         x: 2.39
@@ -12850,6 +12851,7 @@ MonoBehaviour:
   cameraController: {fileID: 330585548}
   gameStatusService: {fileID: 1296151449}
   pooler: {fileID: 1021073817}
+  isTestingMode: 1
   folderPath: Assets/0 Projects/Resources/Levels
   fileName: 3
 --- !u!4 &1142666551

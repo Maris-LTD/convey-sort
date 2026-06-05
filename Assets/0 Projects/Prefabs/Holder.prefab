@@ -215,6 +215,10 @@ MonoBehaviour:
   - {fileID: 4951975252245505673}
   releasePivot: {fileID: 2640564819949764480}
   receivePivot: {fileID: 1346629459716305742}
+  holderRenderers:
+  - {fileID: 8010466349705138860}
+  - {fileID: 208354250004758491}
+  colorConfig: {fileID: 11400000, guid: dcb14326c44059e41ad51eec45c5d7ec, type: 2}
 --- !u!1 &6281472761519227940
 GameObject:
   m_ObjectHideFlags: 0
@@ -517,6 +521,16 @@ PrefabInstance:
       addedObject: {fileID: 1663641439245597801}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 550dde1551d79ce45b3d634e9edda2af, type: 3}
+--- !u!23 &208354250004758491 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4513838222958345432, guid: 550dde1551d79ce45b3d634e9edda2af, type: 3}
+  m_PrefabInstance: {fileID: 4341583174249923331}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &8010466349705138860 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6010759936087151023, guid: 550dde1551d79ce45b3d634e9edda2af, type: 3}
+  m_PrefabInstance: {fileID: 4341583174249923331}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &9178837866832914883 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4837339392844507840, guid: 550dde1551d79ce45b3d634e9edda2af, type: 3}

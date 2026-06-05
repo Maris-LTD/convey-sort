@@ -19,6 +19,7 @@ namespace VCGame.Gameplay.Testing
         [SerializeField] private CameraController cameraController;
         [SerializeField] private GameStatusService gameStatusService;
         [SerializeField] private ObjectPooler pooler;
+        [SerializeField] private bool isTestingMode;
 
         private void Awake()
         {
@@ -65,6 +66,12 @@ namespace VCGame.Gameplay.Testing
 
         private void Setup(int levelIndex)
         {
+            if (isTestingMode)
+            {
+                Setup(levelData);
+                return;
+            }
+            
             TextAsset levelAsset = Resources.Load<TextAsset>($"Levels/{levelIndex}");
             if (levelAsset == null)
             {

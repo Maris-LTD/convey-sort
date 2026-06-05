@@ -9,6 +9,9 @@ namespace VcGame.Gameplay
         Hidden = 1,
         Container = 2,
         GlassRoom = 3,
+        SameColor = 4,
+        Tunnel = 5, 
+        Locked = 6,
     }
 
     [Serializable]
@@ -80,6 +83,9 @@ namespace VcGame.Gameplay
                         break;
                     case MechanicType.GlassRoom:
                         holderModifier = new GlassRoomHolderModifier(mechanicData.mechanicData);
+                        break;
+                    case MechanicType.SameColor:
+                        holderModifier = new SameColorHolderModifier(mechanicData.mechanicData);
                         break;
                 }
                 

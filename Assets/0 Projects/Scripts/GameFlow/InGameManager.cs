@@ -11,8 +11,8 @@ namespace VcGame.GameFlow
         [SerializeField] private Button continueButton;
         [SerializeField] private Button nextButton;
 
-        public event System.Action OnGameWon;
-        public event System.Action OnGameLost;
+        public event Action OnGameWon;
+        public event Action OnGameLost;
 
         private bool _isGameLost;
         private int _currentLevelIndex = 1;

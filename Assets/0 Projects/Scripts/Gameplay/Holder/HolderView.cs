@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using VCGame.Common.Pooling;
+using VcGame.GameData;
 using VcGame.Gameplay.Board;
 using VcGame.Gameplay.Modifiers;
 
@@ -12,7 +13,10 @@ namespace VcGame.Gameplay
         [SerializeField] private List<Transform> slots;
         [SerializeField] private Transform releasePivot;
         [SerializeField] private Transform receivePivot;
+        [SerializeField] private List<Renderer> holderRenderers;
 
+        public ColorConfigDb colorConfig;
+        
         private ISpawner _spawner;
         private IBoardService _boardService;
         private IHolderService _holderService;
@@ -21,6 +25,7 @@ namespace VcGame.Gameplay
         private readonly List<MoverView> _movers = new();
         private Holder _holder;
         public Holder Holder => _holder;
+        public List<Renderer> HolderRenderers => holderRenderers;
         private MoverContainer _moverContainer;
 
         private readonly List<IHolderViewModifier> _viewModifiers = new();
@@ -47,10 +52,6 @@ namespace VcGame.Gameplay
         public void Bind(Holder holder, IBoardService boardService, IHolderService holderService,
             IGameplayRegistry registry, ISpawner spawner)
         {
-            // var localPos = releasePivot.localPosition;
-            // localPos.x = -boardService.Segment * (boardService.IsForward ? 1 : -1);
-            // releasePivot.localPosition = localPos;
-            
             _holder = holder;
             _boardService = boardService;
             _holderService = holderService;
