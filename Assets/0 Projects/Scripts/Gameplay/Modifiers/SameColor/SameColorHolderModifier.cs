@@ -35,5 +35,10 @@ namespace VcGame.Gameplay
         {
             _holder = null;
         }
+
+        public bool OverrideInitialMovers(System.Collections.Generic.List<GameData.MoverData> rawMovers, System.Collections.Generic.List<Mover> targetMovers, System.Func<GameData.MoverData, Mover> instantiator)
+        {
+            return false;
+        }
     }
 }

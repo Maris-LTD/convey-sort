@@ -96,7 +96,7 @@ namespace VcGame.Gameplay
             _mover.HandleMoverClicked();
         }
 
-        private void SetInteract(bool canInteract)
+        public void SetInteract(bool canInteract)
         {
             _canInteract = canInteract;
 

@@ -30,14 +30,27 @@ namespace VcGame.Gameplay
             ReceiveCount = 0;
             ModifierFactory.AttachHolderModifiers(this);
 
-            foreach (var moverData in data.movers)
+            bool overridden = false;
+            foreach (var mod in _modifiers)
             {
-                var mover = GetMoverInstance(moverData);
-                _movers.Add(mover);
-                //Slot trong co gia tri la null
-                if (mover == null) continue;
+                if (mod.OverrideInitialMovers(data.movers, _movers, GetMoverInstance))
+                {
+                    overridden = true;
+                    break;
+                }
+            }
 
-                mover.LinkedTrack = data.linkedTrack;
+            if (!overridden)
+            {
+                foreach (var moverData in data.movers)
+                {
+                    var mover = GetMoverInstance(moverData);
+                    _movers.Add(mover);
+                    //Slot trong co gia tri la null
+                    if (mover == null) continue;
+
+                    mover.LinkedTrack = data.linkedTrack;
+                }
             }
 
             GameplayEventBus.Subscribe<MoverClickedEvent>(OnMoverClicked);

@@ -87,6 +87,9 @@ namespace VcGame.Gameplay
                     case MechanicType.SameColor:
                         holderModifier = new SameColorHolderModifier(mechanicData.mechanicData);
                         break;
+                    case  MechanicType.Tunnel:
+                        holderModifier = new TunnelHolderModifier();
+                        break;
                 }
                 
                 if (holderModifier != null)

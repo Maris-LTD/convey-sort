@@ -15,5 +15,7 @@ namespace VcGame.Gameplay
         void OnMoverReceived(int index, Mover mover);
         
         void Dispose();
+
+        bool OverrideInitialMovers(System.Collections.Generic.List<GameData.MoverData> rawMovers, System.Collections.Generic.List<Mover> targetMovers, System.Func<GameData.MoverData, Mover> instantiator);
     }
 }

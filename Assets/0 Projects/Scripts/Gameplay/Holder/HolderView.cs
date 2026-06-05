@@ -30,14 +30,20 @@ namespace VcGame.Gameplay
 
         private readonly List<IHolderViewModifier> _viewModifiers = new();
         private readonly List<Component> _dynamicComponents = new();
+        private List<Transform> _originalSlots;
 
         private void Awake()
         {
             _moverContainer = GetComponentInChildren<MoverContainer>();
+            _originalSlots = new List<Transform>(slots);
         }
 
         public Transform ReleasePivot => releasePivot;
         public Transform ReceivePivot => receivePivot;
+        public IBoardService BoardService => _boardService;
+        public IGameplayRegistry Registry => _registry;
+        public IHolderService HolderService => _holderService;
+        public MoverView MoverViewPrefab => moverViewPrefab;
 
         public Transform GetSlot(int i)
         {
@@ -46,7 +52,24 @@ namespace VcGame.Gameplay
 
         public MoverView GetMoverView(int i)
         {
-            return _movers[i];
+            if (i >= 0 && i < _movers.Count)
+            {
+                return _movers[i];
+            }
+            return null;
+        }
+
+        public void OverrideSlots(List<Transform> newSlots)
+        {
+            slots = newSlots;
+        }
+
+        public void SetMoverView(int index, MoverView moverView)
+        {
+            if (index >= 0 && index < _movers.Count)
+            {
+                _movers[index] = moverView;
+            }
         }
 
         public void Bind(Holder holder, IBoardService boardService, IHolderService holderService,
@@ -70,21 +93,7 @@ namespace VcGame.Gameplay
             transform.position = new Vector3(posData.x, posData.y, posData.z);
             transform.rotation = Quaternion.Euler(0, 0, holder.Data.rotation);
 
-            for (int i = 0; i < holder.Movers.Count; i++)
-            {
-                var mover = holder.Movers[i];
-                if (mover == null)
-                {
-                    _movers.Add(null);
-                    continue;
-                }
-
-                var moverView = GetMoverViewInstance(i);
-                moverView.Bind(mover, _boardService, _holderService, _registry, _spawner);
-                _movers.Add(moverView);
-            }
-
-            // Bind view modifiers using the Hybrid pattern
+            // Bind view modifiers FIRST using the Hybrid pattern
             foreach (var modelMod in holder.Modifiers)
             {
                 var viewModType = ViewModifierMapping.GetViewModifierType(modelMod.GetType());
@@ -103,6 +112,28 @@ namespace VcGame.Gameplay
                     _viewModifiers.Add(viewMod);
                 }
             }
+
+            // Now instantiate mover views, limiting to slots.Count
+            int moversToSpawn = Mathf.Min(holder.Movers.Count, slots.Count);
+            for (int i = 0; i < moversToSpawn; i++)
+            {
+                var mover = holder.Movers[i];
+                if (mover == null)
+                {
+                    _movers.Add(null);
+                    continue;
+                }
+
+                var moverView = GetMoverViewInstance(i);
+                moverView.Bind(mover, _boardService, _holderService, _registry, _spawner);
+                _movers.Add(moverView);
+            }
+
+            // Pad remaining slots with null to keep _movers list size matching slots list size
+            for (int i = moversToSpawn; i < slots.Count; i++)
+            {
+                _movers.Add(null);
+            }
             
             var pos = receivePivot.position;
             pos -= boardService.Segment * boardService.GetMovementDirection(pos, holder.Data.linkedTrack);
@@ -112,6 +143,11 @@ namespace VcGame.Gameplay
 
         public void UnbindAndReturnToPool()
         {
+            if (_originalSlots != null)
+            {
+                slots = new List<Transform>(_originalSlots);
+            }
+
             foreach (var viewMod in _viewModifiers)
             {
                 viewMod.Unbind();

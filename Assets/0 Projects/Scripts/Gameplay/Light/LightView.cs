@@ -29,15 +29,5 @@ namespace VcGame.Gameplay
                 numberText.text = $"{evt.ActiveCount}/{evt.MaxCount}";
             }
         }
-
-        public void Bind()
-        {
-            
-        }
-        
-        public void SetNumber(int number)
-        {
-            
-        }
     }
 }

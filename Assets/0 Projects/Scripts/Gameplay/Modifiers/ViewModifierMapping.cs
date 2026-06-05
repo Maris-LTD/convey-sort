@@ -19,6 +19,7 @@ namespace VcGame.Gameplay.Modifiers
             RegisterMapping(Prefix + nameof(ContainerHolderModifier), Prefix + nameof(ContainerViewHolderModifier));
             RegisterMapping(Prefix + nameof(GlassRoomHolderModifier), Prefix + nameof(GlassRoomViewHolderModifier));
             RegisterMapping(Prefix + nameof(SameColorHolderModifier), Prefix + nameof(SameColorViewHolderModifier));
+            RegisterMapping(Prefix + nameof(TunnelHolderModifier), Prefix + nameof(TunnelViewHolderModifier));
                 
             _initialized = true;
         }

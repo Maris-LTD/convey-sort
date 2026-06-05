@@ -44,6 +44,7 @@ namespace VcGame.Gameplay
         }
 
         private int _totalMoversCount;
+        private int _activeMoversOnSplinesCount;
         
         public int MaxMoversOnSplines { get; private set; }
         public int TotalMoversCount => _totalMoversCount;
@@ -63,6 +64,7 @@ namespace VcGame.Gameplay
             _views.Clear();
             _allMovers.Clear();
             _totalMoversCount = 0;
+            _activeMoversOnSplinesCount = 0;
 
             if (levelData == null) return;
 
@@ -171,18 +173,7 @@ namespace VcGame.Gameplay
 
         public int GetActiveMoversOnSplinesCount()
         {
-            int activeMoversInHolders = 0;
-            foreach (var holder in _holders)
-            {
-                foreach (var m in holder.Movers)
-                {
-                    if (m != null)
-                    {
-                        activeMoversInHolders++;
-                    }
-                }
-            }
-            return _totalMoversCount - activeMoversInHolders;
+            return _activeMoversOnSplinesCount;
         }
 
         public List<Mover> GetMoversOnSplines()
@@ -214,6 +205,7 @@ namespace VcGame.Gameplay
         {
             _spawnedContinueHoldersCount = 0;
             _levelData = null;
+            _activeMoversOnSplinesCount = 0;
 
             if (_lightViewInstance != null)
             {
@@ -279,7 +271,8 @@ namespace VcGame.Gameplay
         {
             if (_holders.Contains(evt.Holder))
             {
-                GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = GetActiveMoversOnSplinesCount(), MaxCount = MaxMoversOnSplines });
+                _activeMoversOnSplinesCount++;
+                GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = _activeMoversOnSplinesCount, MaxCount = MaxMoversOnSplines });
             }
         }
 
@@ -287,7 +280,8 @@ namespace VcGame.Gameplay
         {
             if (_holders.Contains(evt.Holder))
             {
-                GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = GetActiveMoversOnSplinesCount(), MaxCount = MaxMoversOnSplines });
+                _activeMoversOnSplinesCount--;
+                GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = _activeMoversOnSplinesCount, MaxCount = MaxMoversOnSplines });
             }
         }
     }

@@ -135,17 +135,8 @@ namespace VcGame.Gameplay.Services
             int maxMoversOnSplines = _holderManager.MaxMoversOnSplines;
 
             // 1. Check Win Condition
-            int activeMoversInHolders = 0;
-            foreach (var holder in holders)
-            {
-                foreach (var m in holder.Movers)
-                {
-                    if (m != null)
-                    {
-                        activeMoversInHolders++;
-                    }
-                }
-            }
+            int currentOnSplines = _holderManager.GetActiveMoversOnSplinesCount();
+            int activeMoversInHolders = totalMoversCount - currentOnSplines;
 
             if (activeMoversInHolders == totalMoversCount)
             {
@@ -170,7 +161,6 @@ namespace VcGame.Gameplay.Services
             }
 
             // 2. Check Loss Condition
-            int currentOnSplines = totalMoversCount - activeMoversInHolders;
             if (currentOnSplines >= maxMoversOnSplines)
             {
                 bool canEnter = false;

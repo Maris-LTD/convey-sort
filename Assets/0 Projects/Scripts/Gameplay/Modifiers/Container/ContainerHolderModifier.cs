@@ -71,5 +71,10 @@ namespace VcGame.Gameplay
             _completedSub?.Dispose();
             _setupSub?.Dispose();
         }
+
+        public bool OverrideInitialMovers(System.Collections.Generic.List<GameData.MoverData> rawMovers, System.Collections.Generic.List<Mover> targetMovers, System.Func<GameData.MoverData, Mover> instantiator)
+        {
+            return false;
+        }
     }
 }
