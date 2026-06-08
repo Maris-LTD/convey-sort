@@ -20,11 +20,17 @@ namespace VCGame.Gameplay.Testing
         [SerializeField] private GameStatusService gameStatusService;
         [SerializeField] private ObjectPooler pooler;
         [SerializeField] private bool isTestingMode;
+        [SerializeField] private BoosterButtonContainer boosterButtonContainer;
+
+        private IBoosterInventory _boosterInventory;
+        private BoosterManager _boosterManager;
 
         private void Awake()
         {
             GameplayEventBus.Clear();
             var registry = new GameplayRegistry();
+
+            _boosterInventory = new DefaultBoosterInventory();
 
             if (pooler != null)
             {
@@ -57,6 +63,11 @@ namespace VCGame.Gameplay.Testing
         private void OnDestroy()
         {
             GameplayEventBus.Unsubscribe<PlayLevelEvent>(HandlePlayLevelEvent);
+            if (_boosterManager != null)
+            {
+                _boosterManager.Dispose();
+                _boosterManager = null;
+            }
         }
 
         private void HandlePlayLevelEvent(PlayLevelEvent evt)
@@ -127,6 +138,20 @@ namespace VCGame.Gameplay.Testing
             else
             {
                 Debug.LogWarning("holderManager is null.", this);
+            }
+
+            // Recreate and initialize booster manager for this level run
+            if (_boosterManager != null)
+            {
+                _boosterManager.Dispose();
+                _boosterManager = null;
+            }
+
+            _boosterManager = new BoosterManager(_boosterInventory);
+
+            if (boosterButtonContainer != null)
+            {
+                boosterButtonContainer.Initialize(_boosterManager, _boosterInventory);
             }
         }
 

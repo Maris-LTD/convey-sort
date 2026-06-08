@@ -49,7 +49,7 @@ namespace VcGame.Gameplay
             _quantitySubscription?.Dispose();
         }
 
-        public void Initialize(BoosterType type, BoosterConfig config)
+        public void Initialize(BoosterType type, BoosterConfig config, int initialQuantity, bool isUnlocked)
         {
             _type = type;
             
@@ -61,17 +61,11 @@ namespace VcGame.Gameplay
                 if (lockedBg != null) lockedBg.sprite = config.bgLockSprite;
             }
 
-            RefreshView();
+            UpdateVisuals(initialQuantity, isUnlocked);
         }
 
-        public void RefreshView()
+        private void UpdateVisuals(int quantity, bool isUnlocked)
         {
-            var inventory = BoosterManager.Instance.Inventory;
-            if (inventory == null) return;
-
-            bool isUnlocked = inventory.IsUnlocked(_type);
-            int quantity = inventory.GetQuantity(_type);
-
             if (lockedGroup != null) lockedGroup.SetActive(!isUnlocked);
             if (unlockedGroup != null) unlockedGroup.SetActive(isUnlocked);
 
@@ -79,8 +73,8 @@ namespace VcGame.Gameplay
             {
                 if (unlockedLevelText != null)
                 {
-                    int unlockLevel = inventory.GetUnlockLevel(_type);
-                    unlockedLevelText.text = $"Lv.{unlockLevel}";
+                    // By default, set unlock level visual
+                    unlockedLevelText.text = "Lv.1";
                 }
             }
             else
@@ -99,14 +93,15 @@ namespace VcGame.Gameplay
 
         private void OnButtonClick()
         {
-            BoosterManager.Instance.UseBooster(_type);
+            // Request to use booster via Event Bus instead of calling singleton directly
+            GameplayEventBus.Publish(new RequestUseBoosterEvent { type = _type });
         }
 
         private void OnQuantityChanged(BoosterQuantityChangedEvent evt)
         {
             if (evt.type == _type)
             {
-                RefreshView();
+                UpdateVisuals(evt.quantity, evt.unlocked);
             }
         }
     }

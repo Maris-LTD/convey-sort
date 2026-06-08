@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
-using VCGame.Common.Singleton;
 using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
 {
-    public class BoosterManager : Singleton<BoosterManager>, IBoosterContext
+    public class BoosterManager : IBoosterContext, System.IDisposable
     {
         private enum State
         {
@@ -19,16 +18,16 @@ namespace VcGame.Gameplay
         private readonly Dictionary<BoosterType, BoosterPreUseUI> _preUseUIs = new();
 
         private readonly Dictionary<BoosterType, ABaseBooster> _boosters;
-        private IBoosterInventory _inventory;
+        private readonly IBoosterInventory _inventory;
 
         public IBoosterInventory Inventory => _inventory;
         public bool IsPreUse => _state == State.PreUse;
         public ABaseBooster ActiveBooster => _active;
 
-        private BoosterManager()
+        public BoosterManager(IBoosterInventory inventory)
         {
             _state = State.Idle;
-            _inventory = new DefaultBoosterInventory();
+            _inventory = inventory;
             
             _boosters = new Dictionary<BoosterType, ABaseBooster>
             {
@@ -42,6 +41,14 @@ namespace VcGame.Gameplay
             {
                 kvp.Value.Initialize(this);
             }
+
+            // Subscribe to Use Request Event from views
+            GameplayEventBus.Subscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
+        }
+
+        private void OnRequestUseBooster(RequestUseBoosterEvent evt)
+        {
+            UseBooster(evt.type);
         }
 
         public void RegisterPreUseUI(BoosterType type, BoosterPreUseUI preUseUI)
@@ -51,11 +58,6 @@ namespace VcGame.Gameplay
             {
                 preUseUI.Hide();
             }
-        }
-
-        public void SetInventory(IBoosterInventory inventory)
-        {
-            _inventory = inventory;
         }
 
         public void UseBooster(BoosterType type)
@@ -164,6 +166,11 @@ namespace VcGame.Gameplay
             {
                 preUseUI.Hide();
             }
+        }
+
+        public void Dispose()
+        {
+            GameplayEventBus.Unsubscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
         }
     }
 }

@@ -17,21 +17,8 @@ namespace VcGame.Gameplay
         [SerializeField] private BoosterConfigData configData;
         [SerializeField] private List<ButtonMapping> buttonMappings;
 
-        private bool _isInitialized;
-
-        private void Start()
+        public void Initialize(BoosterManager boosterManager, IBoosterInventory inventory)
         {
-            if (!_isInitialized)
-            {
-                Initialize();
-            }
-        }
-
-        public void Initialize()
-        {
-            if (_isInitialized) return;
-            _isInitialized = true;
-
             if (buttonMappings == null || configData == null) return;
 
             foreach (var buttonMapping in buttonMappings)
@@ -40,12 +27,15 @@ namespace VcGame.Gameplay
                 if (button != null)
                 {
                     var data = configData.GetConfig(buttonMapping.type);
-                    button.Initialize(buttonMapping.type, data);
+                    int quantity = inventory?.GetQuantity(buttonMapping.type) ?? 0;
+                    bool isUnlocked = inventory != null && inventory.IsUnlocked(buttonMapping.type);
+                    
+                    button.Initialize(buttonMapping.type, data, quantity, isUnlocked);
                 }
 
-                if (buttonMapping.preUseUI != null)
+                if (buttonMapping.preUseUI != null && boosterManager != null)
                 {
-                    BoosterManager.Instance.RegisterPreUseUI(buttonMapping.type, buttonMapping.preUseUI);
+                    boosterManager.RegisterPreUseUI(buttonMapping.type, buttonMapping.preUseUI);
                 }
             }
         }

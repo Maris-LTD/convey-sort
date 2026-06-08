@@ -117,4 +117,9 @@ namespace VcGame.Gameplay.Events
         public int quantity;
         public bool unlocked;
     }
+
+    public struct RequestUseBoosterEvent
+    {
+        public BoosterType type;
+    }
 }
