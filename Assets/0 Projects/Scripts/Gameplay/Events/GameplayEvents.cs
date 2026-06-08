@@ -127,4 +127,9 @@ namespace VcGame.Gameplay.Events
     {
         public BoosterType type;
     }
+
+    public struct AddSlotRuntimeEvent
+    {
+        public int number;
+    }
 }

@@ -48,9 +48,10 @@ namespace VcGame.Gameplay
             }
         }
 
-        public virtual void Hide()
+        public virtual void Hide(Action onHideComplete = null)
         {
             gameObject.SetActive(false);
+            onHideComplete?.Invoke();
         }
 
         private void OnCancelClick()

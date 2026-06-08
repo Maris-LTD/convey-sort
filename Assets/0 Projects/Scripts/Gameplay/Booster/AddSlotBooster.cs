@@ -1,20 +1,20 @@
+using System;
 using UnityEngine;
+using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
 {
     public class AddSlotBooster : ABaseBooster
     {
         public override BoosterType BoosterType => BoosterType.AddSlot;
-        public override BoosterTargetKind TargetKind => BoosterTargetKind.Holder;
+        public override BoosterTargetKind TargetKind => BoosterTargetKind.None;
 
-        public override BoosterResult Apply(in BoosterTarget t)
+        public override BoosterResult Apply(in BoosterTarget t, Action onComplete)
         {
-            if (t.target is Holder holder)
-            {
-                Debug.Log($"[Booster] Applied booster: {BoosterType} on Holder with linked track {holder.Data.linkedTrack}");
-                return BoosterResult.Ok;
-            }
-            return BoosterResult.Fail("Invalid target. Target must be a Holder.");
+            Debug.Log($"[Booster] Applied booster: {BoosterType} on Holder with linked track");
+            GameplayEventBus.Publish(new AddSlotRuntimeEvent(){number =  2});
+            onComplete?.Invoke();
+            return BoosterResult.Ok;
         }
     }
 }

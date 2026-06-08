@@ -69,6 +69,7 @@ namespace VCGame.Gameplay.Testing
                 _boosterManager.Dispose();
                 _boosterManager = null;
             }
+            boardController.Clear();
         }
 
         private void HandlePlayLevelEvent(PlayLevelEvent evt)
@@ -149,7 +150,7 @@ namespace VCGame.Gameplay.Testing
                 _boosterManager = null;
             }
 
-            _boosterManager = new BoosterManager(_boosterInventory);
+            _boosterManager = new BoosterManager(_boosterInventory, gameStatusService);
 
             if (boosterButtonContainer != null)
             {

@@ -1,10 +1,11 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
 {
-    public class DefaultBoosterInventory : IBoosterInventory
+    public class DefaultBoosterInventory : IBoosterInventory, IDisposable
     {
         private readonly Dictionary<BoosterType, int> _quantities = new();
         private readonly Dictionary<BoosterType, bool> _unlocked = new();
@@ -17,6 +18,9 @@ namespace VcGame.Gameplay
                 _quantities[type] = 5;
                 _unlocked[type] = true;
             }
+
+            // Subscribe to booster consumed event to decrement quantities
+            GameplayEventBus.Subscribe<BoosterConsumedEvent>(OnBoosterConsumed);
         }
 
         public bool IsUnlocked(BoosterType type)
@@ -34,18 +38,23 @@ namespace VcGame.Gameplay
             return 1;
         }
 
-        public void Consume(BoosterType type)
+        private void OnBoosterConsumed(BoosterConsumedEvent evt)
         {
-            if (_quantities.ContainsKey(type) && _quantities[type] > 0)
+            if (_quantities.ContainsKey(evt.type) && _quantities[evt.type] > 0)
             {
-                _quantities[type]--;
-                GameplayEventBus.Publish(new BoosterQuantityChangedEvent 
-                { 
-                    type = type, 
-                    quantity = _quantities[type], 
-                    unlocked = IsUnlocked(type) 
+                _quantities[evt.type]--;
+                GameplayEventBus.Publish(new BoosterQuantityChangedEvent
+                {
+                    type = evt.type,
+                    quantity = _quantities[evt.type],
+                    unlocked = IsUnlocked(evt.type)
                 });
             }
+        }
+
+        public void Dispose()
+        {
+            GameplayEventBus.Unsubscribe<BoosterConsumedEvent>(OnBoosterConsumed);
         }
     }
 }

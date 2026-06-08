@@ -13,7 +13,7 @@ namespace VcGame.Gameplay.Services
         GamePause
     }
 
-    public class GameStatusService : MonoBehaviour
+    public class GameStatusService : MonoBehaviour, IGamePause
     {
         private HolderManager _holderManager;
 
@@ -84,6 +84,9 @@ namespace VcGame.Gameplay.Services
                 currentStatus = GameStatus.InGame;
             }
         }
+
+        void IGamePause.Pause() => PauseGame();
+        void IGamePause.Resume() => ResumeGame();
 
         private void HandleMoverReleased()
         {

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using VcGame.Gameplay.Events;
+using VcGame.Gameplay.Services;
 
 namespace VcGame.Gameplay
 {
@@ -19,16 +20,18 @@ namespace VcGame.Gameplay
 
         private readonly Dictionary<BoosterType, ABaseBooster> _boosters;
         private readonly IBoosterInventory _inventory;
+        private readonly IGamePause _gamePause;
 
         public IBoosterInventory Inventory => _inventory;
         public bool IsPreUse => _state == State.PreUse;
         public ABaseBooster ActiveBooster => _active;
 
-        public BoosterManager(IBoosterInventory inventory)
+        public BoosterManager(IBoosterInventory inventory, IGamePause gamePause = null)
         {
             _state = State.Idle;
             _inventory = inventory;
-            
+            _gamePause = gamePause;
+
             _boosters = new Dictionary<BoosterType, ABaseBooster>
             {
                 { BoosterType.Undo, new UndoBooster() },
@@ -95,6 +98,9 @@ namespace VcGame.Gameplay
             _active = booster;
             _state = State.PreUse;
 
+            _gamePause?.Pause();
+            _active.OnEnterPreUse();
+
             if (_preUseUIs.TryGetValue(type, out var preUseUI) && preUseUI != null)
             {
                 if (booster.TargetKind == BoosterTargetKind.None)
@@ -123,7 +129,8 @@ namespace VcGame.Gameplay
 
             var type = _active.BoosterType;
             Debug.Log($"[BoosterManager] Cancelled booster: {type}");
-            
+
+            _active.OnExitPreUse();
             _state = State.Idle;
             _active = null;
 
@@ -131,6 +138,8 @@ namespace VcGame.Gameplay
             {
                 preUseUI.Hide();
             }
+
+            _gamePause?.Resume();
         }
 
         public bool IsValidActiveTarget(BoosterTarget target)
@@ -143,29 +152,46 @@ namespace VcGame.Gameplay
             if (_state != State.PreUse || _active == null) return;
 
             var type = _active.BoosterType;
-            var result = _active.Apply(target);
-
-            if (result.success)
-            {
-                if (_inventory is DefaultBoosterInventory defaultInventory)
-                {
-                    defaultInventory.Consume(type);
-                }
-                GameplayEventBus.Publish(new BoosterConsumedEvent { type = type });
-                Debug.Log($"[BoosterManager] Applied booster {type} successfully.");
-            }
-            else
-            {
-                Debug.LogWarning($"[BoosterManager] Failed to apply booster {type}: {result.failMessage}");
-            }
-
-            _state = State.Idle;
-            _active = null;
 
             if (_preUseUIs.TryGetValue(type, out var preUseUI) && preUseUI != null)
             {
-                preUseUI.Hide();
+                preUseUI.Hide(() => OnPreUseUIClosed(target));
             }
+            else
+            {
+                OnPreUseUIClosed(target);
+            }
+        }
+
+        private void OnPreUseUIClosed(BoosterTarget target)
+        {
+            if (_state != State.PreUse || _active == null) return;
+
+            var type = _active.BoosterType;
+            var result = _active.Apply(target, OnBoosterAnimationComplete);
+
+            if (!result.success)
+            {
+                OnBoosterAnimationComplete();
+                Debug.LogWarning($"[BoosterManager] Failed to apply booster {type}: {result.failMessage}");
+            }
+            else
+            {
+                GameplayEventBus.Publish(new BoosterConsumedEvent { type = type });
+                Debug.Log($"[BoosterManager] Applied booster {type} successfully.");
+            }
+        }
+
+        private void OnBoosterAnimationComplete()
+        {
+            if (_active != null)
+            {
+                _active.OnExitPreUse();
+                _active = null;
+            }
+
+            _state = State.Idle;
+            _gamePause?.Resume();
         }
 
         public void Dispose()

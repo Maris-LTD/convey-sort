@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using VcGame.GameData;
@@ -20,6 +21,7 @@ namespace VcGame.Gameplay.Board
         private ISpawner _spawner;
         private GameStatusService _gameStatusService;
         private float _v;
+        private IDisposable _subscribeDisposable;
 
         public float Segment { get; private set; }
 
@@ -39,6 +41,18 @@ namespace VcGame.Gameplay.Board
         {
             _spawner = spawner;
             _gameStatusService = gameStatusService;
+            _subscribeDisposable =
+                GameplayEventBus.SubscribeAsDisposable<AddSlotRuntimeEvent>(HandleAddSlotRuntimeEvent);
+        }
+
+        public void Clear()
+        {
+            _subscribeDisposable.Dispose();
+        }
+
+        private void HandleAddSlotRuntimeEvent(AddSlotRuntimeEvent e)
+        {
+            AddSlotRuntime(e.number);
         }
 
         public void SetupPath(List<TrackData> tracksData, int totalSlots)
