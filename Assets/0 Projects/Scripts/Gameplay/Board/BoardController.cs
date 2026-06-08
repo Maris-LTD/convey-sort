@@ -1,9 +1,8 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using VcGame.GameData;
 using VCGame.Common.Pooling;
+using VcGame.Gameplay.Events;
 using VcGame.Gameplay.Services;
 
 namespace VcGame.Gameplay.Board
@@ -15,19 +14,12 @@ namespace VcGame.Gameplay.Board
         [SerializeField] private MoverMovementData movementData;
         [SerializeField] private bool isForward = true;
 
-        private readonly Dictionary<int, PathTrack> _pathTracks = new();
+        private readonly BoardPathManager _pathManager = new();
+        private readonly BoardSlotManager _slotManager = new();
+
         private ISpawner _spawner;
         private GameStatusService _gameStatusService;
-
         private float _v;
-
-        private class MovingSlotPoint
-        {
-            public GameObject gameObject;
-            public double distance;
-        }
-
-        private readonly List<MovingSlotPoint> _slotPoints = new();
 
         public float Segment { get; private set; }
 
@@ -51,58 +43,10 @@ namespace VcGame.Gameplay.Board
 
         public void SetupPath(List<TrackData> tracksData, int totalSlots)
         {
-            // Clear existing slot points
-            foreach (var sp in _slotPoints)
-            {
-                if (sp.gameObject != null)
-                {
-                    if (_spawner != null)
-                    {
-                        _spawner.Return(sp.gameObject);
-                    }
-                    else
-                    {
-                        Destroy(sp.gameObject);
-                    }
-                }
-            }
+            // Clear and setup path tracks
+            _pathManager.SetupTracks(tracksData, _spawner, pathTrackPrefab, transform);
 
-            _slotPoints.Clear();
-
-            // Clear existing path tracks
-            foreach (var pair in _pathTracks)
-            {
-                if (pair.Value != null)
-                {
-                    if (_spawner != null)
-                    {
-                        _spawner.Return(pair.Value.gameObject);
-                    }
-                    else
-                    {
-                        Destroy(pair.Value.gameObject);
-                    }
-                }
-            }
-
-            _pathTracks.Clear();
-
-            foreach (var track in tracksData)
-            {
-                if (track == null) continue;
-
-                if (_pathTracks.ContainsKey(track.trackId))
-                {
-                    Debug.Log($"{track.trackId} already exists");
-                    continue;
-                }
-
-                var pathObj = GetPathTrack();
-                pathObj.Setup(track.nodes, track.isClosed);
-                _pathTracks.Add(track.trackId, pathObj);
-            }
-
-            var totalLength = _pathTracks.Sum(x => x.Value.Length());
+            var totalLength = _pathManager.GetTotalPathLength();
             Segment = totalSlots > 0 ? totalLength / totalSlots : 0f;
 
             if (movementData != null && movementData.movingPointVelocity > 0f)
@@ -110,309 +54,84 @@ namespace VcGame.Gameplay.Board
                 movementData.outOfHolderDuration = Segment / movementData.movingPointVelocity;
             }
 
-            if (_pathTracks.Count > 0 && totalSlots > 0 && totalLength > 0f)
+            // Setup slot points
+            _slotManager.SetupSlots(totalSlots, Segment, _spawner, slotPointPrefab, transform);
+
+            if (_pathManager.PathTracks.Count > 0 && totalSlots > 0 && totalLength > 0f)
             {
-                for (int i = 0; i < totalSlots; i++)
-                {
-                    double startDist = i * Segment;
-                    var go = CreateSlotPointVisual();
-                    _slotPoints.Add(new MovingSlotPoint
-                    {
-                        gameObject = go,
-                        distance = startDist
-                    });
-                }
-
-                UpdateSlotPointPositions();
+                _slotManager.UpdateSlotPositions(totalLength, isForward, _pathManager.GetOrderedTracks());
             }
-        }
-
-        private GameObject CreateSlotPointVisual()
-        {
-            if (slotPointPrefab == null)
-            {
-                throw new Exception("Slot point prefab is null");
-            }
-
-            if (_spawner != null)
-            {
-                return _spawner.Spawn(slotPointPrefab, transform.position, transform.rotation, transform);
-            }
-
-            return Instantiate(slotPointPrefab, transform);
         }
 
         private void Update()
         {
             if (_gameStatusService.CurrentStatus != GameStatus.InGame) return;
-            if (_slotPoints.Count == 0) return;
+            if (_slotManager.SlotPoints.Count == 0) return;
 
-            var orderedTracks = _pathTracks.Values.ToList();
+            var orderedTracks = _pathManager.GetOrderedTracks();
             if (orderedTracks.Count == 0) return;
 
-            float totalLength = orderedTracks.Sum(x => x.Length());
+            float totalLength = _pathManager.GetTotalPathLength();
             if (totalLength <= 0f) return;
 
             _v = movementData.movingPointVelocity * (isForward ? 1f : -1f);
 
-            foreach (var sp in _slotPoints)
-            {
-                sp.distance += _v * Time.deltaTime;
-            }
-
-            UpdateSlotPointPositions();
+            _slotManager.MoveSlots(_v, Time.deltaTime, totalLength);
+            _slotManager.UpdateSlotPositions(totalLength, isForward, orderedTracks);
         }
 
-        private void UpdateSlotPointPositions()
+        public void AddSlotRuntime(int slotToAdd = 1)
         {
-            var orderedTracks = _pathTracks.Values.ToList();
-            if (orderedTracks.Count == 0) return;
+            float totalLength = _pathManager.GetTotalPathLength();
 
-            float totalLength = orderedTracks.Sum(x => x.Length());
-            if (totalLength <= 0f) return;
-
-            foreach (var sp in _slotPoints)
+            for (int i = 0; i < slotToAdd; i++)
             {
-                if (sp.gameObject == null) continue;
-
-                double wrappedDist = sp.distance % totalLength;
-                if (wrappedDist < 0) wrappedDist += totalLength;
-
-                double currentSum = 0;
-                bool positionSet = false;
-
-                foreach (var track in orderedTracks)
-                {
-                    float len = track.Length();
-                    if (wrappedDist >= currentSum && wrappedDist <= currentSum + len)
-                    {
-                        double localDist = wrappedDist - currentSum;
-                        double percent = len > 0f ? localDist / len : 0.0;
-
-                        var sample = track.SplineComputer.Evaluate(percent);
-                        sp.gameObject.transform.position = sample.position;
-
-                        Vector3 direction = sample.forward * (isForward ? 1f : -1f);
-                        direction.z = 0f;
-                        direction.Normalize();
-                        if (direction.sqrMagnitude > 0.0001f)
-                        {
-                            sp.gameObject.transform.rotation = Quaternion.LookRotation(sample.up, direction);
-                        }
-                        else
-                        {
-                            sp.gameObject.transform.rotation = Quaternion.LookRotation(sample.up, Vector3.up);
-                        }
-
-                        positionSet = true;
-                        break;
-                    }
-
-                    currentSum += len;
-                }
-
-                if (!positionSet && orderedTracks.Count > 0)
-                {
-                    var sample = orderedTracks[^1].SplineComputer.Evaluate(1.0);
-                    sp.gameObject.transform.position = sample.position;
-                    Vector3 direction = sample.forward * (isForward ? 1f : -1f);
-                    direction.z = 0f;
-                    direction.Normalize();
-                    if (direction.sqrMagnitude > 0.0001f)
-                    {
-                        sp.gameObject.transform.rotation = Quaternion.LookRotation(sample.up, direction);
-                    }
-                    else
-                    {
-                        sp.gameObject.transform.rotation = Quaternion.LookRotation(sample.up, Vector3.up);
-                    }
-                }
-            }
-        }
-
-        public PathTrack GetPath(int pathId)
-        {
-            if (!_pathTracks.TryGetValue(pathId, out PathTrack pathTrack))
-            {
-                throw new KeyNotFoundException($"Path with id {pathId} does not exist");
+                _slotManager.AddSlotRuntime(_spawner, slotPointPrefab, transform, totalLength);
             }
 
-            return pathTrack;
-        }
+            // Recalculate Segment and update outOfHolderDuration
+            int totalSlots = _slotManager.SlotPoints.Count;
+            Segment = totalSlots > 0 ? totalLength / totalSlots : 0f;
 
-        public PathTrack GetNextPath(int pathId)
-        {
-            bool isFound = false;
-            foreach (var pathTrack in _pathTracks)
+            if (movementData != null && movementData.movingPointVelocity > 0f)
             {
-                if (isFound)
-                {
-                    return pathTrack.Value;
-                }
-
-                if (pathTrack.Key == pathId)
-                {
-                    isFound = true;
-                }
+                movementData.outOfHolderDuration = Segment / movementData.movingPointVelocity;
             }
 
-            if (isFound)
+            if (_pathManager.PathTracks.Count > 0 && totalSlots > 0 && totalLength > 0f)
             {
-                return _pathTracks.First().Value;
+                _slotManager.UpdateSlotPositions(totalLength, isForward, _pathManager.GetOrderedTracks());
             }
-
-            return null;
+            
+            GameplayEventBus.Publish(new MaxSlotChangedEvent(){NewMaxCount = totalSlots});
         }
 
-        public PathTrack GetPrevPath(int pathId)
-        {
-            PathTrack prev = null;
-            foreach (var pathTrack in _pathTracks)
-            {
-                if (pathTrack.Key == pathId)
-                {
-                    if (prev != null)
-                    {
-                        return prev;
-                    }
-                    else
-                    {
-                        return _pathTracks.Last().Value;
-                    }
-                }
+        public PathTrack GetPath(int pathId) => _pathManager.GetPath(pathId);
 
-                prev = pathTrack.Value;
-            }
+        public PathTrack GetNextPath(int pathId) => _pathManager.GetNextPath(pathId);
 
-            return null;
-        }
+        public PathTrack GetPrevPath(int pathId) => _pathManager.GetPrevPath(pathId);
 
-        public int GetPathId(PathTrack pathTrack)
-        {
-            foreach (var pair in _pathTracks)
-            {
-                if (pair.Value == pathTrack)
-                {
-                    return pair.Key;
-                }
-            }
+        public int GetPathId(PathTrack pathTrack) => _pathManager.GetPathId(pathTrack);
 
-            return -1;
-        }
+        public float GetTotalPathLength() => _pathManager.GetTotalPathLength();
 
-        public float GetTotalPathLength()
-        {
-            return _pathTracks.Sum(x => x.Value.Length());
-        }
+        public double GetCumulativeDistance(Vector3 pos) => _pathManager.GetCumulativeDistance(pos);
 
-        public double GetCumulativeDistance(Vector3 pos)
-        {
-            var orderedTracks = _pathTracks.Values.ToList();
-            if (orderedTracks.Count == 0) return 0;
+        public List<Transform> GetSlotPointTransforms() => _slotManager.GetSlotPointTransforms();
 
-            double closestDist = double.MaxValue;
-            double bestCumulativeDistance = 0;
-
-            double currentSum = 0;
-            foreach (var track in orderedTracks)
-            {
-                float len = track.Length();
-                if (track.SplineComputer != null)
-                {
-                    var sample = track.SplineComputer.Project(pos);
-                    float distToSpline = Vector3.Distance(pos, sample.position);
-                    if (distToSpline < closestDist)
-                    {
-                        closestDist = distToSpline;
-                        bestCumulativeDistance = currentSum + (sample.percent * len);
-                    }
-                }
-
-                currentSum += len;
-            }
-
-            return bestCumulativeDistance;
-        }
-
-        public List<Transform> GetSlotPointTransforms()
-        {
-            List<Transform> list = new List<Transform>();
-            foreach (var sp in _slotPoints)
-            {
-                if (sp != null && sp.gameObject != null)
-                {
-                    list.Add(sp.gameObject.transform);
-                }
-            }
-
-            return list;
-        }
-
-        public Vector3 GetMovementDirection(Vector3 position, int trackId)
-        {
-            var path = GetPath(trackId);
-            if (path != null && path.SplineComputer != null)
-            {
-                var sample = path.SplineComputer.Project(position);
-                Vector3 direction = sample.forward * (isForward ? 1f : -1f);
-                direction.z = 0f;
-                direction.Normalize();
-                return direction;
-            }
-
-            return Vector3.zero;
-        }
-
-        private PathTrack GetPathTrack()
-        {
-            if (_spawner != null)
-            {
-                var go = _spawner.Spawn(pathTrackPrefab.gameObject, transform.position, transform.rotation, transform);
-                return go.GetComponent<PathTrack>();
-            }
-
-            return Instantiate(pathTrackPrefab, transform);
-        }
+        public Vector3 GetMovementDirection(Vector3 position, int trackId) =>
+            _pathManager.GetMovementDirection(position, trackId, isForward);
 
         private void OnDestroy()
         {
-            foreach (var sp in _slotPoints)
-            {
-                if (sp.gameObject != null)
-                {
-                    if (_spawner != null) _spawner.Return(sp.gameObject);
-                    else Destroy(sp.gameObject);
-                }
-            }
-
-            _slotPoints.Clear();
-
-            foreach (var pair in _pathTracks)
-            {
-                if (pair.Value != null)
-                {
-                    if (_spawner != null) _spawner.Return(pair.Value.gameObject);
-                    else Destroy(pair.Value.gameObject);
-                }
-            }
-
-            _pathTracks.Clear();
+            _slotManager.Clear(_spawner);
+            _pathManager.Clear(_spawner);
         }
 
         private void OnDrawGizmos()
         {
-            if (_slotPoints is { Count: > 0 })
-            {
-                Gizmos.color = Color.red;
-
-                foreach (var sp in _slotPoints)
-                {
-                    if (sp.gameObject != null)
-                    {
-                        Gizmos.DrawSphere(sp.gameObject.transform.position, 0.1f);
-                    }
-                }
-            }
+            _slotManager.DrawGizmos();
         }
     }
 }

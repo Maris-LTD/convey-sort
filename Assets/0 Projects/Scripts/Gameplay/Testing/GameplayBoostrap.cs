@@ -1,3 +1,4 @@
+using System;
 using Newtonsoft.Json;
 using UnityEngine;
 using VcGame;
@@ -82,7 +83,7 @@ namespace VCGame.Gameplay.Testing
                 Setup(levelData);
                 return;
             }
-            
+
             TextAsset levelAsset = Resources.Load<TextAsset>($"Levels/{levelIndex}");
             if (levelAsset == null)
             {
@@ -98,7 +99,8 @@ namespace VCGame.Gameplay.Testing
             }
             catch (System.Exception ex)
             {
-                Debug.LogError($"[GameplayBoostrap] Failed to decompress/deserialize level {levelIndex}: {ex.Message}", this);
+                Debug.LogError($"[GameplayBoostrap] Failed to decompress/deserialize level {levelIndex}: {ex.Message}",
+                    this);
             }
         }
 
@@ -161,6 +163,21 @@ namespace VCGame.Gameplay.Testing
             set => levelData = value;
         }
 
+        private void Update()
+        {
+#if ENABLE_INPUT_SYSTEM
+            if (UnityEngine.InputSystem.Keyboard.current != null &&
+                UnityEngine.InputSystem.Keyboard.current.spaceKey.wasPressedThisFrame)
+#else
+                if (Input.GetKeyDown(KeyCode.Space))
+#endif
+            {
+                Debug.Log("Add Slot");
+                boardController.AddSlotRuntime();
+            }
+        }
+
+
 #if UNITY_EDITOR
 
         [SerializeField] private string folderPath;
@@ -198,6 +215,7 @@ namespace VCGame.Gameplay.Testing
                 {
                     actualFileName += ".txt";
                 }
+
                 string filePath = System.IO.Path.Combine(folderPath, actualFileName);
                 System.IO.File.WriteAllText(filePath, compressString);
 

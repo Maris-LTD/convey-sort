@@ -38,6 +38,11 @@ namespace VcGame.Gameplay.Events
         public int MaxCount;
     }
 
+    public struct MaxSlotChangedEvent
+    {
+        public int NewMaxCount;
+    }
+
     /// <summary>
     /// Event fired when a Level is set up.
     /// </summary>
