@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using VCGame.Common.Pooling;
 using VcGame.GameData;
@@ -22,7 +23,7 @@ namespace VcGame.Gameplay
         private IHolderService _holderService;
         private IGameplayRegistry _registry;
 
-        private readonly List<MoverView> _movers = new();
+        private List<MoverView> _movers = new();
         private Holder _holder;
         public Holder Holder => _holder;
         public List<Renderer> HolderRenderers => holderRenderers;
@@ -88,7 +89,8 @@ namespace VcGame.Gameplay
 
             _holder.OnMoverReleased += HandleMoverReleased;
             _holder.OnMoverReceived += HandleMoverReceived;
-
+            _holder.OnMoverRepositionedRequested += HandleMoverRepositionedRequested; 
+            
             var posData = holder.Data.position;
             transform.position = new Vector3(posData.x, posData.y, posData.z);
             transform.rotation = Quaternion.Euler(0, 0, holder.Data.rotation);
@@ -229,6 +231,47 @@ namespace VcGame.Gameplay
             }
         }
 
+        private void HandleMoverRepositionedRequested()
+        {
+            // Animate movers to their new positions
+            for (int i = 0; i < _holder.Movers.Count; i++)
+            {
+                var mover = _holder.Movers[i];
+                if (mover == null) continue;
+
+                var moverView = _registry.GetMoverView(mover);
+                if (moverView == null) continue;
+
+                var pivot = GetSlot(i);
+
+                Vector3 oldWorldPos = moverView.transform.position;
+
+                moverView.transform.SetParent(pivot);
+                moverView.transform.rotation = Quaternion.Euler(0, 0, 0);
+                moverView.transform.SetAsFirstSibling();
+
+                Vector3 offset = oldWorldPos - pivot.position;
+                moverView.transform.localPosition = offset;
+
+                moverView.transform.DOLocalMove(Vector3.zero, 0.5f).SetEase(Ease.OutQuad);
+            }
+
+            // Update _movers list to match new order
+            _movers.Clear();
+            for (int i = 0; i < _holder.Movers.Count; i++)
+            {
+                var mover = _holder.Movers[i];
+                if (mover == null)
+                {
+                    _movers.Add(null);
+                    continue;
+                }
+
+                var moverView = _registry.GetMoverView(mover);
+                _movers.Add(moverView);
+            }
+        }
+
         private void OnDestroy()
         {
             if (_holder != null)
@@ -251,7 +294,7 @@ namespace VcGame.Gameplay
                 return Instantiate(moverViewPrefab, slot.position, slot.rotation, slot);
             }
         }
-
+        
         #region Logging
 
         private void OnDrawGizmos()

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using VcGame.GameData;
 using VcGame.Gameplay.Events;
+using Random = System.Random;
 
 namespace VcGame.Gameplay
 {
@@ -21,7 +22,9 @@ namespace VcGame.Gameplay
         public event Action<int, float> OnMoverReleased;
         public event Action<int, Mover> OnMoverReceived;
         public Func<int> GetAllowedReleaseCount;
-
+        public event Action OnMoverRepositionedRequested;
+        
+        
         public Holder(HolderData data, MoverMovementData movementData)
         {
             _movementData = movementData;
@@ -80,6 +83,79 @@ namespace VcGame.Gameplay
         public void StartLevel()
         {
             UpdateClickableMovers();
+        }
+
+        public void ShuffleMoversByRow()
+        {
+            const int rowSize = 2;
+
+            // Chia _movers thành các rows
+            List<List<Mover>> rows = new();
+            for (int i = 0; i < _movers.Count; i += rowSize)
+            {
+                var row = new List<Mover>();
+                for (int j = 0; j < rowSize && i + j < _movers.Count; j++)
+                {
+                    row.Add(_movers[i + j]);
+                }
+                rows.Add(row);
+            }
+
+            // Tìm indices của non-empty rows
+            List<int> nonEmptyIndices = new();
+            for (int i = 0; i < rows.Count; i++)
+            {
+                bool hasMovers = rows[i].Any(m => m != null);
+                if (hasMovers)
+                {
+                    nonEmptyIndices.Add(i);
+                }
+            }
+
+            // Shuffle indices của non-empty rows đến khi tất cả thay đổi vị trí
+            List<int> originalIndices = new(nonEmptyIndices);
+            bool allChanged = false;
+
+            while (!allChanged)
+            {
+                // Fisher-Yates shuffle trên indices
+                for (int i = 0; i < nonEmptyIndices.Count; i++)
+                {
+                    int rand = UnityEngine.Random.Range(i, nonEmptyIndices.Count);
+                    (nonEmptyIndices[i], nonEmptyIndices[rand]) = (nonEmptyIndices[rand], nonEmptyIndices[i]);
+                }
+
+                // Check: tất cả indices phải khác position gốc
+                allChanged = true;
+                for (int i = 0; i < nonEmptyIndices.Count; i++)
+                {
+                    if (nonEmptyIndices[i] == originalIndices[i])
+                    {
+                        allChanged = false;
+                        break;
+                    }
+                }
+            }
+
+            // Rebuild rows với order mới
+            List<List<Mover>> newRows = new(rows);
+            for (int i = 0; i < nonEmptyIndices.Count; i++)
+            {
+                newRows[nonEmptyIndices[i]] = rows[originalIndices[i]];
+            }
+
+            // Flatten thành _movers
+            _movers.Clear();
+            foreach (var row in newRows)
+            {
+                foreach (var mover in row)
+                {
+                    _movers.Add(mover);
+                }
+            }
+
+            UpdateClickableMovers();
+            OnMoverRepositionedRequested?.Invoke();
         }
 
         public void UpdateClickableMovers()

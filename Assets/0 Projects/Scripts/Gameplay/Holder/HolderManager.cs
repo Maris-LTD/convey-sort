@@ -293,5 +293,16 @@ namespace VcGame.Gameplay
             MaxMoversOnSplines = evt.NewMaxCount;
             GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = _activeMoversOnSplinesCount, MaxCount = MaxMoversOnSplines });
         }
+
+
+        #region  Testing
+
+        [ContextMenu("Test Shuffle")]
+        public void TestSwap()
+        {
+            _holders[0].ShuffleMoversByRow();
+        }
+
+        #endregion
     }
 }
