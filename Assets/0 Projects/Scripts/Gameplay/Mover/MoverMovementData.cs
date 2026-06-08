@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace VcGame.Gameplay
 {
+    [CreateAssetMenu(fileName =  nameof(MoverMovementData), menuName = "VcGame/Shared/" + nameof(MoverMovementData), order = 0)]
     public class MoverMovementData : ScriptableObject
     {
         public float lerpSpeed;

@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace VcGame.Gameplay.Events
 {
     /// <summary>
@@ -106,5 +104,17 @@ namespace VcGame.Gameplay.Events
     /// </summary>
     public struct GameLostEvent
     {
+    }
+    
+    public struct BoosterConsumedEvent
+    {
+        public BoosterType type;
+    }
+
+    public struct BoosterQuantityChangedEvent
+    {
+        public BoosterType type;
+        public int quantity;
+        public bool unlocked;
     }
 }
