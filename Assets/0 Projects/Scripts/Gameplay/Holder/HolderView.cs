@@ -89,6 +89,7 @@ namespace VcGame.Gameplay
 
             _holder.OnMoverReleased += HandleMoverReleased;
             _holder.OnMoverReceived += HandleMoverReceived;
+            _holder.OnMoverRemoved += HandleMoverRemoved;
             _holder.OnMoverRepositionedRequested += HandleMoverRepositionedRequested; 
             
             var posData = holder.Data.position;
@@ -169,6 +170,7 @@ namespace VcGame.Gameplay
             {
                 _holder.OnMoverReleased -= HandleMoverReleased;
                 _holder.OnMoverReceived -= HandleMoverReceived;
+                _holder.OnMoverRemoved -= HandleMoverRemoved;
                 _holder = null;
             }
 
@@ -231,6 +233,28 @@ namespace VcGame.Gameplay
             }
         }
 
+        private void HandleMoverRemoved(int index, Mover mover)
+        {
+            if (index >= 0 && index < _movers.Count)
+            {
+                var moverView = _movers[index];
+                if (moverView != null)
+                {
+                    moverView.transform.DOScale(Vector3.zero, 0.4f)
+                        .SetEase(Ease.InBack)
+                        .OnComplete(() =>
+                        {
+                            moverView.Unbind(_registry);
+                            if (_spawner != null)
+                            {
+                                _spawner.Return(moverView.gameObject);
+                            }
+                        });
+                    _movers[index] = null;
+                }
+            }
+        }
+
         private void HandleMoverRepositionedRequested()
         {
             // Animate movers to their new positions
@@ -278,6 +302,7 @@ namespace VcGame.Gameplay
             {
                 _holder.OnMoverReleased -= HandleMoverReleased;
                 _holder.OnMoverReceived -= HandleMoverReceived;
+                _holder.OnMoverRemoved -= HandleMoverRemoved;
             }
         }
 

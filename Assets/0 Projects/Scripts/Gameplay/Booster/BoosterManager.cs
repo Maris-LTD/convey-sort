@@ -22,14 +22,18 @@ namespace VcGame.Gameplay
         private readonly IBoosterInventory _inventory;
         private readonly IGamePause _gamePause;
 
+        private readonly IHolderService _holderService;
+        public IHolderService HolderService => _holderService;
+
         public IBoosterInventory Inventory => _inventory;
         public bool IsPreUse => _state == State.PreUse;
         public ABaseBooster ActiveBooster => _active;
 
-        public BoosterManager(IBoosterInventory inventory, IGamePause gamePause = null)
+        public BoosterManager(IBoosterInventory inventory, IHolderService holderService, IGamePause gamePause = null)
         {
             _state = State.Idle;
             _inventory = inventory;
+            _holderService = holderService;
             _gamePause = gamePause;
 
             _boosters = new Dictionary<BoosterType, ABaseBooster>
@@ -47,11 +51,27 @@ namespace VcGame.Gameplay
 
             // Subscribe to Use Request Event from views
             GameplayEventBus.Subscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
+            GameplayEventBus.Subscribe<MoverPointerDownEvent>(OnMoverPointerDown);
         }
 
         private void OnRequestUseBooster(RequestUseBoosterEvent evt)
         {
             UseBooster(evt.type);
+        }
+
+        private void OnMoverPointerDown(MoverPointerDownEvent evt)
+        {
+            if (_state != State.PreUse || _active == null) return;
+            if (_active.TargetKind != BoosterTargetKind.Holder) return;
+
+            var holder = evt.Mover.GetHolder?.Invoke();
+            if (holder == null) return;
+
+            var target = new BoosterTarget(holder);
+            if (_active.IsValidTarget(target))
+            {
+                ApplyActiveBooster(target);
+            }
         }
 
         public void RegisterPreUseUI(BoosterType type, BoosterPreUseUI preUseUI)
@@ -197,6 +217,7 @@ namespace VcGame.Gameplay
         public void Dispose()
         {
             GameplayEventBus.Unsubscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
+            GameplayEventBus.Unsubscribe<MoverPointerDownEvent>(OnMoverPointerDown);
         }
     }
 }

@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using VcGame.Common.Pooling;
 using VcGame.Gameplay.Board;
+using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
 {
@@ -22,6 +23,7 @@ namespace VcGame.Gameplay
         public void Bind(Mover mover, IBoardService boardService, IHolderService holderService, IGameplayRegistry registry, ISpawner spawner)
         {
             _mover = mover;
+            transform.localScale = Vector3.one;
             
             Spawner = spawner;
 
@@ -90,6 +92,8 @@ namespace VcGame.Gameplay
 
         public void OnPointerDown(PointerEventData eventData)
         {
+            GameplayEventBus.Publish(new MoverPointerDownEvent { Mover = _mover });
+
             if (!_canInteract)
                 return;
 

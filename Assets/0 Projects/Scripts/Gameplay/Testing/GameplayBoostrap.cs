@@ -149,7 +149,7 @@ namespace VcGame.Gameplay.Testing
                 _boosterManager = null;
             }
 
-            _boosterManager = new BoosterManager(_boosterInventory, gameStatusService);
+            _boosterManager = new BoosterManager(_boosterInventory, holderManager, gameStatusService);
 
             if (boosterButtonContainer != null)
             {

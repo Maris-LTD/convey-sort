@@ -45,6 +45,7 @@ namespace VcGame.Gameplay.Services
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<LevelSetUpEvent>(HandleLevelSetUpEvent));
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverArrivalEvent>(HandleMoverArrivalEvent));
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<ContinueGameEvent>(HandleContinueGameEvent));
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
         }
 
         private void OnDestroy()
@@ -126,6 +127,11 @@ namespace VcGame.Gameplay.Services
         private void HandleContinueGameEvent(ContinueGameEvent evt)
         {
             ContinueGame();
+        }
+
+        private void HandleMoverRemovedFromGameEvent(MoverRemovedFromGameEvent evt)
+        {
+            CheckGameStatus();
         }
 
         private void CheckGameStatus()

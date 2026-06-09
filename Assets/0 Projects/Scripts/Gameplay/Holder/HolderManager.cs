@@ -43,6 +43,8 @@ namespace VcGame.Gameplay
             _subscriptions.Add(
                 GameplayEventBus.SubscribeAsDisposable<MoverArrivedInHolderEvent>(HandleMoverReceivedEvent));
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MaxSlotChangedEvent>(HandleMaxSlotCountChanged));
+            _subscriptions.Add(
+                GameplayEventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
         }
 
         private void OnDestroy()
@@ -348,6 +350,14 @@ namespace VcGame.Gameplay
                 _activeMoversOnSplinesCount--;
                 GameplayEventBus.Publish(new MoversCountChangedEvent
                     { ActiveCount = _activeMoversOnSplinesCount, MaxCount = MaxMoversOnSplines });
+            }
+        }
+
+        private void HandleMoverRemovedFromGameEvent(MoverRemovedFromGameEvent evt)
+        {
+            if (_allMovers.Remove(evt.Mover))
+            {
+                _totalMoversCount--;
             }
         }
 

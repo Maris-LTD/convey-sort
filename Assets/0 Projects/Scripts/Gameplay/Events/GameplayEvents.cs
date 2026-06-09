@@ -132,4 +132,14 @@ namespace VcGame.Gameplay.Events
     {
         public int number;
     }
+
+    public struct MoverPointerDownEvent
+    {
+        public Mover Mover;
+    }
+
+    public struct MoverRemovedFromGameEvent
+    {
+        public Mover Mover;
+    }
 }

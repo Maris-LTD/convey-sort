@@ -21,6 +21,7 @@ namespace VcGame.Gameplay
 
         public event Action<int, float> OnMoverReleased;
         public event Action<int, Mover> OnMoverReceived;
+        public event Action<int, Mover> OnMoverRemoved;
         public Func<int> GetAllowedReleaseCount;
         public event Action OnMoverRepositionedRequested;
         
@@ -375,6 +376,29 @@ namespace VcGame.Gameplay
             else
             {
                 UnityEngine.Debug.LogError($"[Holder {GetHashCode()}] ReceiveMover index out of bounds! slotIndex {slotIndex}, movers count {_movers.Count}");
+            }
+        }
+
+        public void RemoveMoversByColor(int colorId)
+        {
+            bool removedAny = false;
+            for (int i = 0; i < _movers.Count; i++)
+            {
+                var mover = _movers[i];
+                if (mover != null && mover.ColorId == colorId)
+                {
+                    _movers[i] = null;
+                    removedAny = true;
+
+                    GameplayEventBus.Publish(new MoverRemovedFromGameEvent { Mover = mover });
+                    OnMoverRemoved?.Invoke(i, mover);
+                    mover.Dispose();
+                }
+            }
+
+            if (removedAny)
+            {
+                UpdateClickableMovers();
             }
         }
 
