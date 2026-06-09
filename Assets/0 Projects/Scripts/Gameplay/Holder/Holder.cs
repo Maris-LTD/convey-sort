@@ -23,7 +23,7 @@ namespace VcGame.Gameplay
         public event Action<int, Mover> OnMoverReceived;
         public event Action<int, Mover> OnMoverRemoved;
         public Func<int> GetAllowedReleaseCount;
-        public event Action OnMoverRepositionedRequested;
+        public event Action<Action> OnMoverRepositionedRequested;
         
         
         public Holder(HolderData data, MoverMovementData movementData, IGameStatusService gameStatusService)
@@ -87,7 +87,7 @@ namespace VcGame.Gameplay
             UpdateClickableMovers();
         }
 
-        public void ShuffleMoversByRow()
+        public void ShuffleMoversByRow(Action onComplete = null)
         {
             const int rowSize = 2;
 
@@ -157,7 +157,14 @@ namespace VcGame.Gameplay
             }
 
             UpdateClickableMovers();
-            OnMoverRepositionedRequested?.Invoke();
+            if (OnMoverRepositionedRequested != null)
+            {
+                OnMoverRepositionedRequested.Invoke(onComplete);
+            }
+            else
+            {
+                onComplete?.Invoke();
+            }
         }
 
         public void UpdateClickableMovers()

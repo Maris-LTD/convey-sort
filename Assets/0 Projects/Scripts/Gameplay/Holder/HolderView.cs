@@ -277,8 +277,43 @@ namespace VcGame.Gameplay
             }
         }
 
-        private void HandleMoverRepositionedRequested()
+        private void HandleMoverRepositionedRequested(System.Action onComplete)
         {
+            int tweenCount = 0;
+            int totalTweens = 0;
+
+            for (int i = 0; i < _holder.Movers.Count; i++)
+            {
+                var mover = _holder.Movers[i];
+                if (mover == null) continue;
+
+                var moverView = _registry.GetMoverView(mover);
+                if (moverView == null) continue;
+
+                totalTweens++;
+            }
+
+            // Update _movers list to match new order
+            _movers.Clear();
+            for (int i = 0; i < _holder.Movers.Count; i++)
+            {
+                var mover = _holder.Movers[i];
+                if (mover == null)
+                {
+                    _movers.Add(null);
+                    continue;
+                }
+
+                var moverView = _registry.GetMoverView(mover);
+                _movers.Add(moverView);
+            }
+
+            if (totalTweens == 0)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+
             // Animate movers to their new positions
             for (int i = 0; i < _holder.Movers.Count; i++)
             {
@@ -299,22 +334,16 @@ namespace VcGame.Gameplay
                 Vector3 offset = oldWorldPos - pivot.position;
                 moverView.transform.localPosition = offset;
 
-                moverView.transform.DOLocalMove(Vector3.zero, 0.5f).SetEase(Ease.OutQuad);
-            }
-
-            // Update _movers list to match new order
-            _movers.Clear();
-            for (int i = 0; i < _holder.Movers.Count; i++)
-            {
-                var mover = _holder.Movers[i];
-                if (mover == null)
-                {
-                    _movers.Add(null);
-                    continue;
-                }
-
-                var moverView = _registry.GetMoverView(mover);
-                _movers.Add(moverView);
+                moverView.transform.DOLocalMove(Vector3.zero, 0.5f)
+                    .SetEase(Ease.OutQuad)
+                    .OnComplete(() =>
+                    {
+                        tweenCount++;
+                        if (tweenCount == totalTweens)
+                        {
+                            onComplete?.Invoke();
+                        }
+                    });
             }
         }
 
