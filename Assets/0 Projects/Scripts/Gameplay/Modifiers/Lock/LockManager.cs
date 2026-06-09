@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-using VCGame.Common.Singleton;
+using VcGame.Common.Singleton;
 
 namespace VcGame.Gameplay
 {

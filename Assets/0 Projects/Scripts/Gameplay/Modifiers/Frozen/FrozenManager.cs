@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VCGame.Common.Singleton;
+using VcGame.Common.Singleton;
 using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay

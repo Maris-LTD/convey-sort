@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace VCGame.Common.Pooling
+namespace VcGame.Common.Pooling
 {
     public interface ISpawner
     {

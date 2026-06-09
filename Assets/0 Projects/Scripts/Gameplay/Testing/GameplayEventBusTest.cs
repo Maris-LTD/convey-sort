@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using VcGame.Gameplay.Events;
 
-namespace VCGame.Gameplay.Testing
+namespace VcGame.Gameplay.Testing
 {
     /// <summary>
     /// Verification script for checking the correctness of the Event Pub/Sub system.

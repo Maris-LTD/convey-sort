@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace VCGame.Common.Singleton
+namespace VcGame.Common.Singleton
 {
     /// <summary>
     /// Generic Singleton kế thừa từ MonoBehaviour và được giữ lại khi chuyển Scene (DontDestroyOnLoad).

@@ -2,15 +2,15 @@ using System;
 using Newtonsoft.Json;
 using UnityEngine;
 using VcGame;
+using VcGame.Common.Pooling;
 using VcGame.GameData;
 using VcGame.Gameplay;
 using VcGame.Gameplay.Board;
 using VcGame.Gameplay.Services;
-using VCGame.Common.Pooling;
 using VcGame.Gameplay.GameCamera;
 using VcGame.Gameplay.Events;
 
-namespace VCGame.Gameplay.Testing
+namespace VcGame.Gameplay.Testing
 {
     public class GameplayBoostrap : MonoBehaviour
     {

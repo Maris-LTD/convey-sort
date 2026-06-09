@@ -1,5 +1,5 @@
 using UnityEngine;
-using VCGame.Common.Pooling;
+using VcGame.Common.Pooling;
 
 namespace VcGame.Gameplay
 {

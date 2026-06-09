@@ -1,6 +1,6 @@
 using System;
 
-namespace VCGame.Common.Singleton
+namespace VcGame.Common.Singleton
 {
     /// <summary>
     /// Generic Singleton dạng POCO (Plain Old C# Object).

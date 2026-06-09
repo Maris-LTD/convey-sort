@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Dreamteck.Splines;
 using UnityEngine;
 using VcGame.GameData;
-using VCGame.Gameplay.Testing;
+using VcGame.Gameplay.Testing;
 
 namespace VcGame.Utils
 {

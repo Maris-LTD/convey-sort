@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using UnityEngine;
-using VCGame.Common.Pooling;
+using VcGame.Common.Pooling;
 using VcGame.Gameplay.Events;
 using DG.Tweening;
 

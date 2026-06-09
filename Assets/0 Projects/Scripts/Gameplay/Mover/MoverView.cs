@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
-using VCGame.Common.Pooling;
+using VcGame.Common.Pooling;
 using VcGame.Gameplay.Board;
 
 namespace VcGame.Gameplay
