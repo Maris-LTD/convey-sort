@@ -44,15 +44,13 @@ namespace VcGame.Gameplay
 
         private int FindLastEmptySlot(IReadOnlyList<Mover> movers)
         {
-            for (int i = movers.Count - 1; i >= 0; i--)
+            int index = -1;
+            while (index + 1 <= movers.Count - 1 && movers[index + 1] == null)
             {
-                if (movers[i] == null)
-                {
-                    return i;
-                }
+                index++;
             }
 
-            return -1;
+            return index;
         }
     }
 }

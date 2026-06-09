@@ -1,4 +1,5 @@
 using System.Linq;
+using DG.Tweening;
 using UnityEngine;
 using VcGame.Gameplay.Events;
 
@@ -64,7 +65,7 @@ namespace VcGame.Gameplay
                 }
             }
 
-            onComplete?.Invoke();
+            DOVirtual.DelayedCall(1, () => onComplete?.Invoke());
             return BoosterResult.Ok;
         }
     }
