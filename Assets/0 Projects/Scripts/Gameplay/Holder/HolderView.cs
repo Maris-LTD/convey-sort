@@ -1,15 +1,18 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
+using System.Linq;
+using UnityEngine.EventSystems;
 using VcGame.Common.Pooling;
 using VcGame.GameData;
 using VcGame.Gameplay.Board;
+using VcGame.Gameplay.Events;
 using VcGame.Gameplay.Modifiers;
 using VcGame.Utils;
 
 namespace VcGame.Gameplay
 {
-    public class HolderView : MonoBehaviour
+    public class HolderView : MonoBehaviour, IPointerDownHandler
     {
         [SerializeField] private MoverView moverViewPrefab;
         [SerializeField] private List<Transform> slots;
@@ -38,6 +41,19 @@ namespace VcGame.Gameplay
         {
             _moverContainer = GetComponentInChildren<MoverContainer>();
             _originalSlots = new List<Transform>(slots);
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (_holder == null) return;
+
+            GameplayEventBus.Publish(new HolderPointerDownEvent { Holder = _holder });
+
+            var firstClickableMover = _holder.Movers.FirstOrDefault(m => m is { CanClick: true });
+            if (firstClickableMover != null)
+            {
+                firstClickableMover.HandleMoverClicked();
+            }
         }
 
         public Transform ReleasePivot => releasePivot;

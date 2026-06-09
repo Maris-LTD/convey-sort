@@ -52,11 +52,24 @@ namespace VcGame.Gameplay
             // Subscribe to Use Request Event from views
             GameplayEventBus.Subscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
             GameplayEventBus.Subscribe<MoverPointerDownEvent>(OnMoverPointerDown);
+            GameplayEventBus.Subscribe<HolderPointerDownEvent>(OnHolderPointerDown);
         }
 
         private void OnRequestUseBooster(RequestUseBoosterEvent evt)
         {
             UseBooster(evt.type);
+        }
+
+        private void OnHolderPointerDown(HolderPointerDownEvent evt)
+        {
+            if (_state != State.PreUse || _active == null) return;
+            if (_active.TargetKind != BoosterTargetKind.Holder) return;
+
+            var target = new BoosterTarget(evt.Holder);
+            if (_active.IsValidTarget(target))
+            {
+                ApplyActiveBooster(target);
+            }
         }
 
         private void OnMoverPointerDown(MoverPointerDownEvent evt)
@@ -218,6 +231,7 @@ namespace VcGame.Gameplay
         {
             GameplayEventBus.Unsubscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
             GameplayEventBus.Unsubscribe<MoverPointerDownEvent>(OnMoverPointerDown);
+            GameplayEventBus.Unsubscribe<HolderPointerDownEvent>(OnHolderPointerDown);
         }
     }
 }
