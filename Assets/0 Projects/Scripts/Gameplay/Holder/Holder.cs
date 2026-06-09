@@ -19,6 +19,9 @@ namespace VcGame.Gameplay
         private readonly MoverReceptionValidator _receptionValidator = new();
         private readonly IHolderShuffle _holderShuffle;
         private readonly IMoverFactory _moverFactory;
+
+        private readonly MoverClickabilityCalculator _clickabilityCalculator;
+        private readonly HolderReleaseHandler _releaseHandler;
         
         public List<Mover> Movers => _movers;
         public IReadOnlyList<IHolderModifier> Modifiers => _modifiers;
@@ -39,6 +42,9 @@ namespace VcGame.Gameplay
             _moverFactory = moverFactory ?? new MoverFactory(gameStatusService);
             
             _holderState = new HolderState();
+            _clickabilityCalculator = new MoverClickabilityCalculator();
+            _releaseHandler = new HolderReleaseHandler(this, movementData, _holderState, (idx, del) => OnMoverReleased?.Invoke(idx, del));
+
             _holderState.OnReleaseCompleted += () =>
             {
                 UpdateClickableMovers();
@@ -96,7 +102,7 @@ namespace VcGame.Gameplay
             {
                 if (m != null)
                 {
-                    m.OnClicked -= OnMoverClickedDirectly;
+                    m.OnClicked -= _releaseHandler.HandleRelease;
                     m.Dispose();
                 }
             }
@@ -137,54 +143,7 @@ namespace VcGame.Gameplay
         
         public void UpdateClickableMovers()
         {
-            // First, disable interaction on all movers in the holder.
-            foreach (var mover in _movers)
-            {
-                if (mover != null)
-                {
-                    mover.SetClickable(false);
-                }
-            }
-
-            if (IsCompleted)
-            {
-                return;
-            }
-            
-            var colorId = -1;
-            for (int i = 0; i < _movers.Count; i++)
-            {
-                var t = _movers[i];
-                if (t == null) continue;
-
-                int cId = t.ColorId;
-                if (cId == -1)
-                {
-                    break;
-                }
-
-                if (colorId == -1)
-                {
-                    colorId = cId;
-                }
-                else if (colorId != cId)
-                {
-                    break;
-                }
-
-                // Check if blocked by the mover in front of it in the same row
-                if (i >= 2)
-                {
-                    var frontMover = _movers[i - 2];
-                    if (frontMover is { CanClick: false })
-                    {
-                        // The mover in front is blocking us, so we cannot be clickable
-                        continue;
-                    }
-                }
-
-                t.SetClickable(true);
-            }
+            _clickabilityCalculator.UpdateClickableMovers(this);
         }
 
         private Mover GetMoverInstance(MoverData moverData)
@@ -193,92 +152,12 @@ namespace VcGame.Gameplay
             if (mover != null)
             {
                 mover.GetHolder = () => this;
-                mover.OnClicked += OnMoverClickedDirectly;
+                mover.OnClicked += _releaseHandler.HandleRelease;
             }
             return mover;
         }
 
-        private void OnMoverClickedDirectly(Mover mover)
-        {
-            if (_holderState.IsReceiving)
-            {
-                return;
-            }
-
-            if (_holderState.IsReleasing)
-            {
-                return;
-            }
-
-            int clickedIndex = _movers.IndexOf(mover);
-            if (clickedIndex < 0) return;
-
-            int colorId = mover.ColorId;
-
-            List<int> indicesToRelease = new List<int>();
-
-            for (int i = 0; i < _movers.Count; i++)
-            {
-                var m = _movers[i];
-                if (m == null)
-                {
-                    continue;
-                }
-
-                if (m.ColorId == colorId)
-                {
-                    if (m.CanClick)
-                    {
-                        indicesToRelease.Add(i);
-                    }
-                }
-                else
-                {
-                    break;
-                }
-            }
-
-            int allowedToRelease = GetAllowedReleaseCount?.Invoke() ?? int.MaxValue;
-
-            if (allowedToRelease <= 0)
-            {
-                return;
-            }
-
-            if (indicesToRelease.Count > allowedToRelease)
-            {
-                indicesToRelease = indicesToRelease.GetRange(0, allowedToRelease);
-            }
-
-            // Release matching movers with staggered delays
-            float delay = 0f;
-            float staggerTime = _movementData.delay;
-
-            foreach (var index in indicesToRelease)
-            {
-                var m = _movers[index];
-                if (m != null)
-                {
-                    m.OnClicked -= OnMoverClickedDirectly;
-                    m.SetClickable(false);
-                    _movers[index] = null;
-
-                    OnMoverReleased?.Invoke(index, delay);
-                    GameplayEventBus.Publish(new MoverReleasedFromHolderEvent
-                        { Holder = this, SlotIndex = index, Mover = m, Delay = delay });
-                    _holderState.RecordRelease();
-                    delay += staggerTime;
-
-                    foreach (var mod in _modifiers)
-                    {
-                        mod.OnMoverReleased(index);
-                    }
-                }
-            }
-
-            // Recalculate clickability for remaining movers
-            UpdateClickableMovers();
-        }
+        // Releasing logic delegated to HolderReleaseHandler
 
         public bool CanReceiveMover(Mover mover, out int targetSlotIndex)
         {
@@ -302,7 +181,7 @@ namespace VcGame.Gameplay
                 _movers[slotIndex] = mover;
                 mover.LinkedTrack = Data.linkedTrack;
                 mover.GetHolder = () => this;
-                mover.OnClicked += OnMoverClickedDirectly;
+                mover.OnClicked += _releaseHandler.HandleRelease;
 
                 _holderState.RecordReceive();
                 OnMoverReceived?.Invoke(slotIndex, mover);
@@ -329,7 +208,7 @@ namespace VcGame.Gameplay
                 var mover = _movers[i];
                 if (mover != null && mover.ColorId == colorId)
                 {
-                    mover.OnClicked -= OnMoverClickedDirectly;
+                    mover.OnClicked -= _releaseHandler.HandleRelease;
                     _movers[i] = null;
                     removedAny = true;
 
