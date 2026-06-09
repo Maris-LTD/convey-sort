@@ -83,6 +83,7 @@ namespace VcGame.Gameplay.Services
             if (currentStatus == GameStatus.GamePause)
             {
                 currentStatus = GameStatus.InGame;
+                CheckGameStatus();
             }
         }
 

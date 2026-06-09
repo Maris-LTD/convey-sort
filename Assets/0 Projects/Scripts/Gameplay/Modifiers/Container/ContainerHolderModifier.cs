@@ -41,9 +41,9 @@ namespace VcGame.Gameplay
             if (IsUnlocked) return;
 
             // If the completed holder has the required color, unlock this container
-            if (evt.Holder != _holder && evt.Holder.Movers.Count > 0)
+            if (evt.Holder != _holder)
             {
-                int completedColor = evt.Holder.Movers[0].ColorId;
+                int completedColor = evt.CompletedColor;
                 if (completedColor == RequiredColor)
                 {
                     Unlock(false);

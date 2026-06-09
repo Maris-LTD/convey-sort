@@ -72,6 +72,7 @@ namespace VcGame.Gameplay.Events
     public struct HolderCompletedEvent
     {
         public Holder Holder;
+        public int CompletedColor;
     }
 
     /// <summary>

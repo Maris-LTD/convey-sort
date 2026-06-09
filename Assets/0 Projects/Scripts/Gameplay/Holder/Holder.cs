@@ -379,7 +379,7 @@ namespace VcGame.Gameplay
             }
         }
 
-        public void RemoveMoversByColor(int colorId)
+        public bool RemoveMoversByColor(int colorId)
         {
             bool removedAny = false;
             for (int i = 0; i < _movers.Count; i++)
@@ -400,6 +400,7 @@ namespace VcGame.Gameplay
             {
                 UpdateClickableMovers();
             }
+            return removedAny;
         }
 
         private int FindLargestEmptyIndex()
@@ -483,7 +484,8 @@ namespace VcGame.Gameplay
                 _receiveCount = value;
                 if (_receiveCount == 0 && IsCompleted())
                 {
-                    GameplayEventBus.Publish(new HolderCompletedEvent { Holder = this });
+                    int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
+                    GameplayEventBus.Publish(new HolderCompletedEvent { Holder = this, CompletedColor = completedColor });
                 }
             }
         }

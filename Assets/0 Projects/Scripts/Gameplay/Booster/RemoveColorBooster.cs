@@ -1,5 +1,6 @@
 using System.Linq;
 using UnityEngine;
+using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
 {
@@ -20,27 +21,47 @@ namespace VcGame.Gameplay
             }
 
             var holders = holderService.Holders;
+
+            // Find all colors that have already completed a holder
+            var completedColors = holders
+                .Where(h => h.IsCompleted())
+                .SelectMany(h => h.Movers)
+                .Where(m => m != null)
+                .Select(m => m.ColorId)
+                .Distinct()
+                .ToHashSet();
             
-            // Gather all non-null movers from all holders to calculate the most frequent color
-            var allMovers = holders.SelectMany(h => h.Movers).Where(m => m != null).ToList();
+            // Gather all non-null movers from all holders, excluding sheeps of completed colors
+            var allMovers = holders
+                .SelectMany(h => h.Movers)
+                .Where(m => m != null && !completedColors.Contains(m.ColorId))
+                .ToList();
+
             if (allMovers.Count == 0)
             {
                 onComplete?.Invoke();
-                return BoosterResult.Fail("No sheeps found on the board.");
+                return BoosterResult.Fail("No active sheeps to remove.");
             }
 
-            // Find the most frequent color ID on the board
+            // Find the most frequent non-completed color ID on the board
             int colorId = allMovers
                 .GroupBy(m => m.ColorId)
                 .OrderByDescending(g => g.Count())
                 .First()
                 .Key;
 
-            Debug.Log($"[Booster] Applied RemoveColorBooster. Automatically calculated most frequent color to remove: {colorId}");
+            Debug.Log($"[Booster] Applied RemoveColorBooster. Automatically calculated most frequent active color to remove: {colorId}");
 
             foreach (var holder in holders)
             {
-                holder.RemoveMoversByColor(colorId);
+                // Never remove from or update completed holders
+                if (!holder.IsCompleted())
+                {
+                    if (holder.RemoveMoversByColor(colorId))
+                    {
+                        GameplayEventBus.Publish(new HolderCompletedEvent { Holder = holder, CompletedColor = colorId });
+                    }
+                }
             }
 
             onComplete?.Invoke();

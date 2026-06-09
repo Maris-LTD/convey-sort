@@ -5,6 +5,7 @@ using VcGame.Common.Pooling;
 using VcGame.GameData;
 using VcGame.Gameplay.Board;
 using VcGame.Gameplay.Modifiers;
+using VcGame.Utils;
 
 namespace VcGame.Gameplay
 {
@@ -240,16 +241,37 @@ namespace VcGame.Gameplay
                 var moverView = _movers[index];
                 if (moverView != null)
                 {
-                    moverView.transform.DOScale(Vector3.zero, 0.4f)
-                        .SetEase(Ease.InBack)
-                        .OnComplete(() =>
+                    Vector3 collectionPivot = Vector3.zero;
+                    Camera mainCam = Camera.main;
+                    if (mainCam != null)
+                    {
+                        collectionPivot = mainCam.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, 10f));
+                        collectionPivot.z = moverView.transform.position.z;
+                    }
+
+                    Vector3 offset = new Vector3(
+                        Random.Range(-0.4f, 0.4f),
+                        Random.Range(-0.4f, 0.4f),
+                        0f
+                    );
+                    Vector3 endValue = collectionPivot + offset;
+
+                    float delay = index * 0.08f + Random.Range(0f, 0.05f);
+
+                    var seq = DOTween.Sequence();
+                    seq.SetDelay(delay);
+                    
+                    seq.Append(moverView.transform.DOJumpCustom(endValue, -Vector3.forward, 3f, 1, 0.8f));
+                    
+                    seq.OnComplete(() =>
+                    {
+                        moverView.Unbind(_registry);
+                        if (_spawner != null)
                         {
-                            moverView.Unbind(_registry);
-                            if (_spawner != null)
-                            {
-                                _spawner.Return(moverView.gameObject);
-                            }
-                        });
+                            _spawner.Return(moverView.gameObject);
+                        }
+                    });
+
                     _movers[index] = null;
                 }
             }
