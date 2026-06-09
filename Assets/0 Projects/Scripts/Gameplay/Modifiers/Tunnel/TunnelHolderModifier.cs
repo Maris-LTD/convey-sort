@@ -71,5 +71,10 @@ namespace VcGame.Gameplay
 
             return true;
         }
+
+        public bool ModifyCanClickMover(Mover mover, bool currentCanClick)
+        {
+            return currentCanClick;
+        }
     }
 }

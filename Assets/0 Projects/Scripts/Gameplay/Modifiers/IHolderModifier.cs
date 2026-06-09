@@ -17,5 +17,9 @@ namespace VcGame.Gameplay
         void Dispose();
 
         bool OverrideInitialMovers(System.Collections.Generic.List<GameData.MoverData> rawMovers, System.Collections.Generic.List<Mover> targetMovers, System.Func<GameData.MoverData, Mover> instantiator);
+
+        // Hooks to alter interaction state
+        bool ModifyCanClickMover(Mover mover, bool currentCanClick);
     }
 }
+

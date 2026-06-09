@@ -15,7 +15,7 @@ namespace VcGame.GameFlow
         public event Action OnGameLost;
 
         private bool _isGameLost;
-        private int _currentLevelIndex = 1;
+        private int _currentLevelIndex = 4;
 
         public void StartLevel(int levelIndex)
         {

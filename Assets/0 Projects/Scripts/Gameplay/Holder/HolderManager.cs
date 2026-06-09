@@ -24,6 +24,7 @@ namespace VcGame.Gameplay
         private IGameplayRegistry _registry;
         private ISpawner _spawner;
         private IGameStatusService _statusService;
+        private IHolderFactory _holderFactory;
 
         private LevelData _levelData;
         private int _spawnedContinueHoldersCount;
@@ -69,6 +70,7 @@ namespace VcGame.Gameplay
             _registry = registry;
             _spawner = spawner;
             _statusService = statusService;
+            _holderFactory = new HolderFactory(statusService);
         }
 
         public void SetUp(LevelData levelData)
@@ -175,9 +177,7 @@ namespace VcGame.Gameplay
 
         private Holder GetHolder(HolderData data)
         {
-            var movementStrategy = new HolderShuffleService();
-            var moverFactory = new MoverFactory(_statusService);
-            return new Holder(data, movementData, _statusService, movementStrategy, moverFactory);
+            return _holderFactory.CreateHolder(data, movementData);
         }
 
         private HolderView GetHolderView(bool isContinue = false)

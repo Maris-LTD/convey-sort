@@ -12,6 +12,7 @@ namespace VcGame.Gameplay
         public Func<Holder> GetHolder { get; set; }
         
         public event Action<bool> OnClickableChanged; 
+        public event Action<Mover> OnClicked;
         
         private readonly System.Collections.Generic.List<IMoverModifier> _modifiers = new();
         public System.Collections.Generic.IReadOnlyList<IMoverModifier> Modifiers => _modifiers;
@@ -25,21 +26,16 @@ namespace VcGame.Gameplay
         {
             get
             {
+                bool result = _canClick;
                 var holder = GetHolder?.Invoke();
                 if (holder != null)
                 {
                     foreach (var mod in holder.Modifiers)
                     {
-                        if (mod is ContainerHolderModifier { IsUnlocked: false } ||
-                            mod is GlassRoomHolderModifier { IsUnlocked: false } ||
-                            mod is LockHolderModifier { IsUnlocked: false })
-                        {
-                            return false;
-                        }
+                        result = mod.ModifyCanClickMover(this, result);
                     }
                 }
 
-                bool result = _canClick;
                 foreach (var mod in _modifiers)
                 {
                     result = mod.ModifyCanClick(result);
@@ -104,7 +100,7 @@ namespace VcGame.Gameplay
             {
                 return;                
             }
-            GameplayEventBus.Publish(new MoverClickedEvent { Mover = this });
+            OnClicked?.Invoke(this);
         }
     }
 }

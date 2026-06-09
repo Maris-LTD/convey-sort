@@ -68,6 +68,11 @@ namespace VcGame.Gameplay.Testing
                 _boosterManager.Dispose();
                 _boosterManager = null;
             }
+            if (_boosterInventory is System.IDisposable disposableInventory)
+            {
+                disposableInventory.Dispose();
+            }
+            _boosterInventory = null;
             boardController.Clear();
         }
 

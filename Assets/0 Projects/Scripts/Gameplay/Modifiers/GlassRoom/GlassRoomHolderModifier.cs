@@ -84,5 +84,10 @@ namespace VcGame.Gameplay
         {
             return false;
         }
+
+        public bool ModifyCanClickMover(Mover mover, bool currentCanClick)
+        {
+            return IsUnlocked && currentCanClick;
+        }
     }
 }

@@ -82,8 +82,6 @@ namespace VcGame.Gameplay
                     mover.LinkedTrack = data.linkedTrack;
                 }
             }
-
-            GameplayEventBus.Subscribe<MoverClickedEvent>(OnMoverClicked);
         }
 
         public void AddModifier(IHolderModifier modifier)
@@ -94,10 +92,13 @@ namespace VcGame.Gameplay
 
         public void Dispose()
         {
-            GameplayEventBus.Unsubscribe<MoverClickedEvent>(OnMoverClicked);
             foreach (var m in _movers)
             {
-                m?.Dispose();
+                if (m != null)
+                {
+                    m.OnClicked -= OnMoverClickedDirectly;
+                    m.Dispose();
+                }
             }
             _movers.Clear();
             foreach (var mod in _modifiers)
@@ -192,11 +193,12 @@ namespace VcGame.Gameplay
             if (mover != null)
             {
                 mover.GetHolder = () => this;
+                mover.OnClicked += OnMoverClickedDirectly;
             }
             return mover;
         }
 
-        private void OnMoverClicked(MoverClickedEvent evt)
+        private void OnMoverClickedDirectly(Mover mover)
         {
             if (_holderState.IsReceiving)
             {
@@ -208,7 +210,6 @@ namespace VcGame.Gameplay
                 return;
             }
 
-            var mover = evt.Mover;
             int clickedIndex = _movers.IndexOf(mover);
             if (clickedIndex < 0) return;
 
@@ -258,6 +259,7 @@ namespace VcGame.Gameplay
                 var m = _movers[index];
                 if (m != null)
                 {
+                    m.OnClicked -= OnMoverClickedDirectly;
                     m.SetClickable(false);
                     _movers[index] = null;
 
@@ -299,6 +301,8 @@ namespace VcGame.Gameplay
             {
                 _movers[slotIndex] = mover;
                 mover.LinkedTrack = Data.linkedTrack;
+                mover.GetHolder = () => this;
+                mover.OnClicked += OnMoverClickedDirectly;
 
                 _holderState.RecordReceive();
                 OnMoverReceived?.Invoke(slotIndex, mover);
@@ -325,6 +329,7 @@ namespace VcGame.Gameplay
                 var mover = _movers[i];
                 if (mover != null && mover.ColorId == colorId)
                 {
+                    mover.OnClicked -= OnMoverClickedDirectly;
                     _movers[i] = null;
                     removedAny = true;
 
