@@ -27,7 +27,7 @@ namespace VcGame.Gameplay
         }
 
         private readonly List<ReleaseRequest> _currentBatch = new();
-        private bool _batchScheduled = false;
+        private bool _batchScheduled;
 
         public void ReleaseMover(int index, MoverView moverView, float delay = 0f)
         {
@@ -159,7 +159,7 @@ namespace VcGame.Gameplay
                     moverView.movement.StartMoving();
                     if (holderView.Holder != null)
                     {
-                        holderView.Holder.ReleaseCount--;
+                        holderView.Holder.CompleteRelease();
                     }
                 });
 
@@ -195,7 +195,7 @@ namespace VcGame.Gameplay
                 if (index != -1)
                 {
                     int nextIndex;
-                    if (_boardService != null && _boardService.V < 0f)
+                    if (_boardService is { V: < 0f })
                     {
                         nextIndex = index + 1;
                         if (nextIndex == allSlots.Count)
@@ -231,7 +231,7 @@ namespace VcGame.Gameplay
             seq.OnComplete(() =>
             {
                 moverView.movement.StopMoving();
-                holderView.Holder.ReceiveCount--;
+                holderView.Holder.CompleteReceive();
             });
         }
 
@@ -264,24 +264,5 @@ namespace VcGame.Gameplay
             float duration = movementData != null ? movementData.backwardDuration : 0.3f;
             return moverView.transform.DOMove(targetPosition, duration).SetEase(Ease.Linear);
         }
-
-        #region Testing
-
-        [SerializeField] private int testIndex;
-        [SerializeField] private MoverView testMoverView;
-
-        [ContextMenu("Release Mover")]
-        public void Release()
-        {
-            ReleaseMover(testIndex, testMoverView);
-        }
-
-        [ContextMenu("Receive Mover Backward")]
-        public void ReceiveMover()
-        {
-            ReceiveMover(testIndex, testMoverView);
-        }
-
-        #endregion
     }
 }

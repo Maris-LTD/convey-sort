@@ -11,7 +11,7 @@ namespace VcGame.Gameplay
         {
             if (t.target is Holder holder)
             {
-                return !holder.IsCompleted() && !holder.IsEmpty();
+                return !holder.IsCompleted && !holder.IsEmpty;
             }
             return false;
         }

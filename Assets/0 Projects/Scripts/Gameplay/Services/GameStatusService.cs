@@ -153,7 +153,7 @@ namespace VcGame.Gameplay.Services
                 bool allFinished = true;
                 foreach (var holder in holders)
                 {
-                    if (!holder.IsCompleted() && !holder.IsEmpty())
+                    if (!holder.IsCompleted && !holder.IsEmpty)
                     {
                         allFinished = false;
                         break;

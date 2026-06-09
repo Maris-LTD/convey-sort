@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using VcGame.GameData;
 using VcGame.Gameplay.Events;
 
@@ -14,8 +13,13 @@ namespace VcGame.Gameplay
         private readonly List<Mover> _movers = new();
         private readonly MoverMovementData _movementData;
         private readonly List<IHolderModifier> _modifiers = new();
-        private readonly IGameStatusService _gameStatusService;
-
+        private readonly HolderState _holderState;
+        private readonly HolderEmptiness _holderEmptiness = new();
+        private readonly HolderCompletion _holderChecker = new();
+        private readonly MoverReceptionValidator _receptionValidator = new();
+        private readonly IHolderShuffle _holderShuffle;
+        private readonly IMoverFactory _moverFactory;
+        
         public List<Mover> Movers => _movers;
         public IReadOnlyList<IHolderModifier> Modifiers => _modifiers;
 
@@ -26,13 +30,34 @@ namespace VcGame.Gameplay
         public event Action<Action> OnMoverRepositionedRequested;
         
         
-        public Holder(HolderData data, MoverMovementData movementData, IGameStatusService gameStatusService)
+        public Holder(HolderData data, MoverMovementData movementData, IGameStatusService gameStatusService,
+                      IHolderShuffle holderShuffle = null, IMoverFactory moverFactory = null)
         {
             _movementData = movementData;
-            _gameStatusService = gameStatusService;
             Data = data;
-            ReleaseCount = 0;
-            ReceiveCount = 0;
+            _holderShuffle = holderShuffle ?? new HolderShuffleService();
+            _moverFactory = moverFactory ?? new MoverFactory(gameStatusService);
+            
+            _holderState = new HolderState();
+            _holderState.OnReleaseCompleted += () =>
+            {
+                UpdateClickableMovers();
+                GameplayEventBus.Publish(new HolderReleaseCompletedEvent(){Holder = this});
+            };
+
+            _holderState.OnReceiveCompleted += () =>
+            {
+                if (IsCompleted)
+                {
+                    int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
+                    GameplayEventBus.Publish(new HolderCompletedEvent()
+                    {
+                        Holder =  this,
+                        CompletedColor =  completedColor
+                    });
+                }
+            };
+            
             ModifierFactory.AttachHolderModifiers(this);
 
             bool overridden = false;
@@ -80,6 +105,7 @@ namespace VcGame.Gameplay
                 mod.Dispose();
             }
             _modifiers.Clear();
+            _holderState.Reset();
         }
 
         public void StartLevel()
@@ -87,86 +113,27 @@ namespace VcGame.Gameplay
             UpdateClickableMovers();
         }
 
-        public void ShuffleMoversByRow(Action onComplete = null)
+        private void ExecuteMovement(IHolderShuffle strategy, Action onComplete = null)
         {
-            const int rowSize = 2;
-
-            // Chia _movers thành các rows
-            List<List<Mover>> rows = new();
-            for (int i = 0; i < _movers.Count; i += rowSize)
+            strategy.Execute(_movers, () =>
             {
-                var row = new List<Mover>();
-                for (int j = 0; j < rowSize && i + j < _movers.Count; j++)
+                UpdateClickableMovers();
+                if (OnMoverRepositionedRequested != null)
                 {
-                    row.Add(_movers[i + j]);
+                    OnMoverRepositionedRequested.Invoke(onComplete);
                 }
-                rows.Add(row);
-            }
-
-            // Tìm indices của non-empty rows
-            List<int> nonEmptyIndices = new();
-            for (int i = 0; i < rows.Count; i++)
-            {
-                bool hasMovers = rows[i].Any(m => m != null);
-                if (hasMovers)
+                else
                 {
-                    nonEmptyIndices.Add(i);
+                    onComplete?.Invoke();
                 }
-            }
-
-            // Shuffle indices của non-empty rows đến khi tất cả thay đổi vị trí
-            List<int> originalIndices = new(nonEmptyIndices);
-            bool allChanged = false;
-
-            while (!allChanged)
-            {
-                // Fisher-Yates shuffle trên indices
-                for (int i = 0; i < nonEmptyIndices.Count; i++)
-                {
-                    int rand = UnityEngine.Random.Range(i, nonEmptyIndices.Count);
-                    (nonEmptyIndices[i], nonEmptyIndices[rand]) = (nonEmptyIndices[rand], nonEmptyIndices[i]);
-                }
-
-                // Check: tất cả indices phải khác position gốc
-                allChanged = true;
-                for (int i = 0; i < nonEmptyIndices.Count; i++)
-                {
-                    if (nonEmptyIndices[i] == originalIndices[i])
-                    {
-                        allChanged = false;
-                        break;
-                    }
-                }
-            }
-
-            // Rebuild rows với order mới
-            List<List<Mover>> newRows = new(rows);
-            for (int i = 0; i < nonEmptyIndices.Count; i++)
-            {
-                newRows[nonEmptyIndices[i]] = rows[originalIndices[i]];
-            }
-
-            // Flatten thành _movers
-            _movers.Clear();
-            foreach (var row in newRows)
-            {
-                foreach (var mover in row)
-                {
-                    _movers.Add(mover);
-                }
-            }
-
-            UpdateClickableMovers();
-            if (OnMoverRepositionedRequested != null)
-            {
-                OnMoverRepositionedRequested.Invoke(onComplete);
-            }
-            else
-            {
-                onComplete?.Invoke();
-            }
+            });
         }
 
+        public void ShuffleMoversByRow(Action onComplete = null)
+        {
+            ExecuteMovement(_holderShuffle, onComplete);
+        }
+        
         public void UpdateClickableMovers()
         {
             // First, disable interaction on all movers in the holder.
@@ -178,7 +145,7 @@ namespace VcGame.Gameplay
                 }
             }
 
-            if (IsCompleted())
+            if (IsCompleted)
             {
                 return;
             }
@@ -221,27 +188,22 @@ namespace VcGame.Gameplay
 
         private Mover GetMoverInstance(MoverData moverData)
         {
-            if (moverData == null || moverData.colorId == -1)
+            var mover = _moverFactory.CreateMover(moverData);
+            if (mover != null)
             {
-                return null;
+                mover.GetHolder = () => this;
             }
-
-            var mover = new Mover(moverData, _gameStatusService)
-            {
-                GetHolder = () => this
-            };
-            ModifierFactory.AttachMoverModifiers(mover);
             return mover;
         }
 
         private void OnMoverClicked(MoverClickedEvent evt)
         {
-            if (ReceiveCount > 0)
+            if (_holderState.IsReceiving)
             {
                 return;
             }
 
-            if (ReleaseCount > 0)
+            if (_holderState.IsReleasing)
             {
                 return;
             }
@@ -302,7 +264,7 @@ namespace VcGame.Gameplay
                     OnMoverReleased?.Invoke(index, delay);
                     GameplayEventBus.Publish(new MoverReleasedFromHolderEvent
                         { Holder = this, SlotIndex = index, Mover = m, Delay = delay });
-                    ReleaseCount++;
+                    _holderState.RecordRelease();
                     delay += staggerTime;
 
                     foreach (var mod in _modifiers)
@@ -318,7 +280,7 @@ namespace VcGame.Gameplay
 
         public bool CanReceiveMover(Mover mover, out int targetSlotIndex)
         {
-            if (ReleaseCount > 0)
+            if (_holderState.IsReleasing)
             {
                 targetSlotIndex = -1;
                 return false;
@@ -328,37 +290,7 @@ namespace VcGame.Gameplay
 
         public bool CanReceiveMoverByLogic(Mover mover, out int targetSlotIndex)
         {
-            targetSlotIndex = -1;
-
-            // 1. Find the first non-null mover in the holder to check color match.
-            Mover firstMover = null;
-            foreach (var m in _movers)
-            {
-                if (m != null)
-                {
-                    firstMover = m;
-                    break;
-                }
-            }
-
-            // 2. If the holder is not empty, check if color matches.
-            bool defaultResult = !(firstMover != null && firstMover.ColorId != mover.ColorId);
-            
-            // Apply modifiers
-            bool finalResult = defaultResult;
-            foreach (var mod in _modifiers)
-            {
-                finalResult = mod.ModifyCanReceiveMover(mover, finalResult);
-            }
-
-            if (!finalResult)
-            {
-                return false;
-            }
-
-            // 3. Find the last empty slot (largest index that is null)
-            targetSlotIndex = FindLargestEmptyIndex();
-            return targetSlotIndex != -1;
+            return _receptionValidator.CanReceive(mover, _movers, _modifiers, out targetSlotIndex);
         }
 
         public void ReceiveMover(Mover mover, int slotIndex)
@@ -368,8 +300,7 @@ namespace VcGame.Gameplay
                 _movers[slotIndex] = mover;
                 mover.LinkedTrack = Data.linkedTrack;
 
-                ReceiveCount++;
-
+                _holderState.RecordReceive();
                 OnMoverReceived?.Invoke(slotIndex, mover);
                 GameplayEventBus.Publish(new MoverArrivedInHolderEvent
                     { Holder = this, SlotIndex = slotIndex, Mover = mover });
@@ -410,91 +341,19 @@ namespace VcGame.Gameplay
             return removedAny;
         }
 
-        private int FindLargestEmptyIndex()
-        {
-            for (int i = _movers.Count - 1; i >= 0; i--)
-            {
-                if (_movers[i] == null)
-                {
-                    return i;
-                }
-            }
+        public bool IsCompleted => _holderChecker.IsCompleted(_movers, _modifiers, IsContinue);
 
-            return -1;
+        public bool IsEmpty => _holderEmptiness.IsEmpty(_movers);
+        
+        public void CompleteRelease()
+        {
+            _holderState.CompleteRelease();
         }
 
-        public bool IsCompleted()
+        public void CompleteReceive()
         {
-            if (IsContinue) return false;
-            if (_movers.Count == 0) return false;
-            
-            bool defaultResult = true;
-            if (_movers.Any(m => m == null))
-            {
-                defaultResult = false;
-            }
-            else
-            {
-                int firstColor = _movers[0].ColorId;
-                foreach (var m in _movers)
-                {
-                    if (m.ColorId != firstColor)
-                    {
-                        defaultResult = false;
-                        break;
-                    }
-                }
-            }
-
-            bool finalResult = defaultResult;
-            foreach (var mod in _modifiers)
-            {
-                finalResult = mod.ModifyIsCompleted(finalResult);
-            }
-            return finalResult;
+            _holderState.CompleteReceive();
         }
 
-        public bool IsEmpty()
-        {
-            foreach (var m in _movers)
-            {
-                if (m != null) return false;
-            }
-
-            return true;
-        }
-
-        private int _releaseCount;
-
-        public int ReleaseCount
-        {
-            get => _releaseCount;
-            set
-            {
-                int prev = _releaseCount;
-                _releaseCount = value;
-                if (prev > 0 && _releaseCount == 0)
-                {
-                    UpdateClickableMovers();
-                    GameplayEventBus.Publish(new HolderReleaseCompletedEvent { Holder = this });
-                }
-            }
-        }
-
-        private int _receiveCount;
-
-        public int ReceiveCount
-        {
-            get => _receiveCount;
-            set
-            {
-                _receiveCount = value;
-                if (_receiveCount == 0 && IsCompleted())
-                {
-                    int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
-                    GameplayEventBus.Publish(new HolderCompletedEvent { Holder = this, CompletedColor = completedColor });
-                }
-            }
-        }
     }
 }

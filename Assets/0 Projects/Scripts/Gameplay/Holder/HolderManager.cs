@@ -175,7 +175,9 @@ namespace VcGame.Gameplay
 
         private Holder GetHolder(HolderData data)
         {
-            return new Holder(data, movementData, _statusService);
+            var movementStrategy = new HolderShuffleService();
+            var moverFactory = new MoverFactory(_statusService);
+            return new Holder(data, movementData, _statusService, movementStrategy, moverFactory);
         }
 
         private HolderView GetHolderView(bool isContinue = false)
@@ -367,15 +369,5 @@ namespace VcGame.Gameplay
             GameplayEventBus.Publish(new MoversCountChangedEvent
                 { ActiveCount = _activeMoversOnSplinesCount, MaxCount = MaxMoversOnSplines });
         }
-
-        #region Testing
-
-        [ContextMenu("Test Shuffle")]
-        public void TestSwap()
-        {
-            _holders[0].ShuffleMoversByRow();
-        }
-
-        #endregion
     }
 }

@@ -24,7 +24,7 @@ namespace VcGame.Gameplay
 
             // Find all colors that have already completed a holder
             var completedColors = holders
-                .Where(h => h.IsCompleted())
+                .Where(h => h.IsCompleted)
                 .SelectMany(h => h.Movers)
                 .Where(m => m != null)
                 .Select(m => m.ColorId)
@@ -55,7 +55,7 @@ namespace VcGame.Gameplay
             foreach (var holder in holders)
             {
                 // Never remove from or update completed holders
-                if (!holder.IsCompleted())
+                if (!holder.IsCompleted)
                 {
                     if (holder.RemoveMoversByColor(colorId))
                     {
