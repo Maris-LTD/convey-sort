@@ -11,5 +11,6 @@ namespace VcGame.Gameplay
         int GetActiveMoversOnSplinesCount();
         List<Mover> GetMoversOnSplines();
         Transform GetHolderPivot(Holder holder);
+        HolderView GetHolderView(Holder holder);
     }
 }

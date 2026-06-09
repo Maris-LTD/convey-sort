@@ -13,7 +13,7 @@ namespace VcGame.Gameplay.Services
         GamePause
     }
 
-    public class GameStatusService : MonoBehaviour, IGamePause
+    public class GameStatusService : MonoBehaviour, IGamePause, IGameStatusService
     {
         private HolderManager _holderManager;
 

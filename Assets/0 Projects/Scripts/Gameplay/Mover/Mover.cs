@@ -1,6 +1,7 @@
 using System;
 using VcGame.GameData;
 using VcGame.Gameplay.Events;
+using VcGame.Gameplay.Services;
 
 namespace VcGame.Gameplay
 {
@@ -18,6 +19,7 @@ namespace VcGame.Gameplay
         public event Action OnStateChanged;
 
         private bool _canClick;
+        private IGameStatusService _gameStatusService;
         
         public bool CanClick
         {
@@ -59,9 +61,10 @@ namespace VcGame.Gameplay
             }
         }
 
-        public Mover(MoverData data)
+        public Mover(MoverData data, IGameStatusService statusService)
         {
             Data = data;
+            _gameStatusService = statusService;
         }
 
         public void AddModifier(IMoverModifier modifier)
@@ -97,6 +100,10 @@ namespace VcGame.Gameplay
         
         public void HandleMoverClicked()
         {
+            if (_gameStatusService == null  || _gameStatusService.CurrentStatus != GameStatus.InGame)
+            {
+                return;                
+            }
             GameplayEventBus.Publish(new MoverClickedEvent { Mover = this });
         }
     }

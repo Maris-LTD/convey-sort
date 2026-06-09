@@ -1,10 +1,8 @@
-using System;
 using Newtonsoft.Json;
 using UnityEngine;
-using VcGame;
+using VcGame.Common.Command;
 using VcGame.Common.Pooling;
 using VcGame.GameData;
-using VcGame.Gameplay;
 using VcGame.Gameplay.Board;
 using VcGame.Gameplay.Services;
 using VcGame.Gameplay.GameCamera;
@@ -19,6 +17,7 @@ namespace VcGame.Gameplay.Testing
         [SerializeField] private BoardController boardController;
         [SerializeField] private CameraController cameraController;
         [SerializeField] private GameStatusService gameStatusService;
+        [SerializeField] private CommandManager commandManager;
         [SerializeField] private ObjectPooler pooler;
         [SerializeField] private bool isTestingMode;
         [SerializeField] private BoosterButtonContainer boosterButtonContainer;
@@ -42,7 +41,7 @@ namespace VcGame.Gameplay.Testing
 
                 if (holderManager != null)
                 {
-                    holderManager.Initialize(boardController, registry, pooler);
+                    holderManager.Initialize(boardController, registry, pooler, gameStatusService);
                 }
             }
             else

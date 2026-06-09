@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using VcGame.GameData;
 using VcGame.Gameplay.Events;
-using Random = System.Random;
 
 namespace VcGame.Gameplay
 {
@@ -15,6 +14,7 @@ namespace VcGame.Gameplay
         private readonly List<Mover> _movers = new();
         private readonly MoverMovementData _movementData;
         private readonly List<IHolderModifier> _modifiers = new();
+        private readonly IGameStatusService _gameStatusService;
 
         public List<Mover> Movers => _movers;
         public IReadOnlyList<IHolderModifier> Modifiers => _modifiers;
@@ -25,9 +25,10 @@ namespace VcGame.Gameplay
         public event Action OnMoverRepositionedRequested;
         
         
-        public Holder(HolderData data, MoverMovementData movementData)
+        public Holder(HolderData data, MoverMovementData movementData, IGameStatusService gameStatusService)
         {
             _movementData = movementData;
+            _gameStatusService = gameStatusService;
             Data = data;
             ReleaseCount = 0;
             ReceiveCount = 0;
@@ -199,7 +200,7 @@ namespace VcGame.Gameplay
                 if (i >= 2)
                 {
                     var frontMover = _movers[i - 2];
-                    if (frontMover != null && !frontMover.CanClick)
+                    if (frontMover is { CanClick: false })
                     {
                         // The mover in front is blocking us, so we cannot be clickable
                         continue;
@@ -217,8 +218,10 @@ namespace VcGame.Gameplay
                 return null;
             }
 
-            var mover = new Mover(moverData);
-            mover.GetHolder = () => this;
+            var mover = new Mover(moverData, _gameStatusService)
+            {
+                GetHolder = () => this
+            };
             ModifierFactory.AttachMoverModifiers(mover);
             return mover;
         }

@@ -23,8 +23,6 @@ namespace VcGame.Gameplay
             set => targetObject = value;
         }
 
-
-
         private readonly Dictionary<MovementType, AbaseMovement> _movements = new ();
         private MovementType _currentMovementType;
         private MovementContext _movementContext;
@@ -117,60 +115,5 @@ namespace VcGame.Gameplay
                 pausable.Resume();
             }
         }
-
-        #region  Testing
-
-        [Header("Testing")]
-        [SerializeField] private MovementType testingMovementType;
-        [SerializeField] private Transform testTargetObject;
-        
-        [ContextMenu("Testing Move")]
-        public void TestMovement()
-        {
-            TransitionTo(testingMovementType);
-        }
-
-        [ContextMenu("Testing Pause")]
-        public void TestingPause()
-        {
-            Pause();   
-        }
-
-        [ContextMenu("Testing Resume")]
-        public void TestingResume()
-        {
-            Resume();
-        }
-
-        [ContextMenu("Test Follow Target")]
-        public void TestFollowTarget()
-        {
-            if (testTargetObject != null)
-            {
-                TargetObject = testTargetObject;
-            }
-            else
-            {
-                var go = GameObject.Find("SlotPoint");
-                if (go != null)
-                {
-                    TargetObject = go.transform;
-                }
-                else
-                {
-                    Debug.LogWarning("No testTargetObject assigned and no GameObject named 'SlotPoint' found.");
-                }
-            }
-
-            if (MovementContext.mover == null)
-            {
-                var dummyData = new GameData.MoverData { colorId = 1 };
-                MovementContext.mover = new Mover(dummyData);
-            }
-
-            StartMoving();
-        }
-
-        #endregion
     }
 }

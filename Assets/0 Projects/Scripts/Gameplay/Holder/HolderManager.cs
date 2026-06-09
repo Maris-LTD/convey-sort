@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using VcGame.GameData;
 using VcGame.Common.Pooling;
+using VcGame.Common.Command;
 using VcGame.Gameplay.Board;
 using VcGame.Gameplay.Events;
 
@@ -22,18 +23,25 @@ namespace VcGame.Gameplay
         private IBoardService _boardService;
         private IGameplayRegistry _registry;
         private ISpawner _spawner;
+        private IGameStatusService _statusService;
 
         private LevelData _levelData;
         private int _spawnedContinueHoldersCount;
 
         public List<Holder> Holders => _holders;
-   
+
         private readonly List<IDisposable> _subscriptions = new();
+
+        private readonly List<ReleaseInfo> _pendingReleases = new();
+        private Holder _pendingReleaseHolder;
+        private bool _releaseBatchScheduled;
 
         private void Start()
         {
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(HandleMoverReleasedEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverArrivedInHolderEvent>(HandleMoverReceivedEvent));
+            _subscriptions.Add(
+                GameplayEventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(HandleMoverReleasedEvent));
+            _subscriptions.Add(
+                GameplayEventBus.SubscribeAsDisposable<MoverArrivedInHolderEvent>(HandleMoverReceivedEvent));
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MaxSlotChangedEvent>(HandleMaxSlotCountChanged));
         }
 
@@ -46,17 +54,19 @@ namespace VcGame.Gameplay
 
         private int _totalMoversCount;
         private int _activeMoversOnSplinesCount;
-        
+
         public int MaxMoversOnSplines { get; private set; }
         public int TotalMoversCount => _totalMoversCount;
 
         private readonly List<Mover> _allMovers = new();
 
-        public void Initialize(IBoardService boardService, IGameplayRegistry registry, ISpawner spawner)
+        public void Initialize(IBoardService boardService, IGameplayRegistry registry, ISpawner spawner,
+            IGameStatusService statusService)
         {
             _boardService = boardService;
             _registry = registry;
             _spawner = spawner;
+            _statusService = statusService;
         }
 
         public void SetUp(LevelData levelData)
@@ -79,13 +89,15 @@ namespace VcGame.Gameplay
             {
                 if (_spawner != null)
                 {
-                    var pos = new Vector3(levelData.lightData.position.x, levelData.lightData.position.y, levelData.lightData.position.z);
+                    var pos = new Vector3(levelData.lightData.position.x, levelData.lightData.position.y,
+                        levelData.lightData.position.z);
                     var go = _spawner.Spawn(lightViewPrefab.gameObject, pos, Quaternion.identity, transform);
                     _lightViewInstance = go.GetComponent<LightView>();
                 }
                 else
                 {
-                    var pos = new Vector3(levelData.lightData.position.x, levelData.lightData.position.y, levelData.lightData.position.z);
+                    var pos = new Vector3(levelData.lightData.position.x, levelData.lightData.position.y,
+                        levelData.lightData.position.z);
                     _lightViewInstance = Instantiate(lightViewPrefab, pos, Quaternion.identity, transform);
                 }
             }
@@ -117,7 +129,8 @@ namespace VcGame.Gameplay
             }
 
             GameplayEventBus.Publish(new LevelSetUpEvent());
-            GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = GetActiveMoversOnSplinesCount(), MaxCount = MaxMoversOnSplines });
+            GameplayEventBus.Publish(new MoversCountChangedEvent
+                { ActiveCount = GetActiveMoversOnSplinesCount(), MaxCount = MaxMoversOnSplines });
         }
 
         public void SpawnContinueHolders()
@@ -153,24 +166,26 @@ namespace VcGame.Gameplay
             GameplayEventBus.Publish(new HolderSpawnedEvent { Holder = holder });
 
             _spawnedContinueHoldersCount++;
-            
-            GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = GetActiveMoversOnSplinesCount(), MaxCount = MaxMoversOnSplines });
+
+            GameplayEventBus.Publish(new MoversCountChangedEvent
+                { ActiveCount = GetActiveMoversOnSplinesCount(), MaxCount = MaxMoversOnSplines });
         }
 
         private Holder GetHolder(HolderData data)
         {
-            return new Holder(data, movementData);
+            return new Holder(data, movementData, _statusService);
         }
 
         private HolderView GetHolderView(bool isContinue = false)
         {
             var prefab = (isContinue && continueHolderPrefab != null) ? continueHolderPrefab : holderPrefab;
-            
+
             if (_spawner != null)
             {
                 var go = _spawner.Spawn(prefab.gameObject, transform.position, transform.rotation, transform);
                 return go.GetComponent<HolderView>();
             }
+
             return Instantiate(prefab, transform);
         }
 
@@ -189,6 +204,7 @@ namespace VcGame.Gameplay
                     onSplines.Add(mover);
                 }
             }
+
             return onSplines;
         }
 
@@ -201,6 +217,7 @@ namespace VcGame.Gameplay
                     return true;
                 }
             }
+
             return false;
         }
 
@@ -220,6 +237,7 @@ namespace VcGame.Gameplay
                 {
                     Destroy(_lightViewInstance.gameObject);
                 }
+
                 _lightViewInstance = null;
             }
 
@@ -228,6 +246,7 @@ namespace VcGame.Gameplay
                 holder.GetAllowedReleaseCount = null;
                 holder.Dispose();
             }
+
             _holders.Clear();
 
             foreach (var view in _views)
@@ -241,6 +260,7 @@ namespace VcGame.Gameplay
                     }
                 }
             }
+
             _views.Clear();
 
             if (_registry != null && _spawner != null)
@@ -254,6 +274,7 @@ namespace VcGame.Gameplay
                         _spawner.Return(moverView.gameObject);
                     }
                 }
+
                 _registry.Clear();
             }
         }
@@ -267,6 +288,20 @@ namespace VcGame.Gameplay
                     return view.ReceivePivot;
                 }
             }
+
+            return null;
+        }
+
+        public HolderView GetHolderView(Holder holder)
+        {
+            foreach (var view in _views)
+            {
+                if (view != null && view.Holder == holder)
+                {
+                    return view;
+                }
+            }
+
             return null;
         }
 
@@ -275,8 +310,35 @@ namespace VcGame.Gameplay
             if (_holders.Contains(evt.Holder))
             {
                 _activeMoversOnSplinesCount++;
-                GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = _activeMoversOnSplinesCount, MaxCount = MaxMoversOnSplines });
+                GameplayEventBus.Publish(new MoversCountChangedEvent
+                    { ActiveCount = _activeMoversOnSplinesCount, MaxCount = MaxMoversOnSplines });
             }
+
+            // Batch releases
+            _pendingReleaseHolder = evt.Holder;
+            _pendingReleases.Add(new ReleaseInfo(evt.Mover, evt.SlotIndex));
+
+            if (!_releaseBatchScheduled)
+            {
+                _releaseBatchScheduled = true;
+                StartCoroutine(CoProcessReleaseBatch());
+            }
+        }
+
+        private System.Collections.IEnumerator CoProcessReleaseBatch()
+        {
+            yield return new WaitForEndOfFrame();
+
+            if (CommandManager.Instance != null && _pendingReleaseHolder != null && _pendingReleases.Count > 0)
+            {
+                var command = new ReleaseMoverCommand(_pendingReleaseHolder, new List<ReleaseInfo>(_pendingReleases),
+                    this, _registry);
+                CommandManager.Instance.ExecuteCommand(command);
+            }
+
+            _pendingReleases.Clear();
+            _pendingReleaseHolder = null;
+            _releaseBatchScheduled = false;
         }
 
         private void HandleMoverReceivedEvent(MoverArrivedInHolderEvent evt)
@@ -284,18 +346,19 @@ namespace VcGame.Gameplay
             if (_holders.Contains(evt.Holder))
             {
                 _activeMoversOnSplinesCount--;
-                GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = _activeMoversOnSplinesCount, MaxCount = MaxMoversOnSplines });
+                GameplayEventBus.Publish(new MoversCountChangedEvent
+                    { ActiveCount = _activeMoversOnSplinesCount, MaxCount = MaxMoversOnSplines });
             }
         }
 
         private void HandleMaxSlotCountChanged(MaxSlotChangedEvent evt)
         {
             MaxMoversOnSplines = evt.NewMaxCount;
-            GameplayEventBus.Publish(new MoversCountChangedEvent { ActiveCount = _activeMoversOnSplinesCount, MaxCount = MaxMoversOnSplines });
+            GameplayEventBus.Publish(new MoversCountChangedEvent
+                { ActiveCount = _activeMoversOnSplinesCount, MaxCount = MaxMoversOnSplines });
         }
 
-
-        #region  Testing
+        #region Testing
 
         [ContextMenu("Test Shuffle")]
         public void TestSwap()

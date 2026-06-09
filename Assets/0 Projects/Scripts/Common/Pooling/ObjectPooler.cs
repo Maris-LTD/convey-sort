@@ -29,13 +29,30 @@ namespace VcGame.Common.Pooling
             {
                 if (obj == null) return;
                 obj.SetActive(false);
-                obj.transform.SetParent(_container);
+                if (_container != null)
+                {
+                    try
+                    {
+                        obj.transform.SetParent(_container);
+                    }
+                    catch (System.Exception)
+                    {
+                        // Handle the case where _container is in the process of being destroyed
+                    }
+                }
+
                 _pool.Enqueue(obj);
             }
         }
 
         private readonly Dictionary<GameObject, PrefabPool> _prefabPools = new();
         private readonly Dictionary<GameObject, PrefabPool> _activeObjects = new();
+        private bool _isDestroyed;
+
+        private void OnDestroy()
+        {
+            _isDestroyed = true;
+        }
 
         private PrefabPool GetOrCreatePool(GameObject prefab)
         {
@@ -47,6 +64,7 @@ namespace VcGame.Common.Pooling
                 pool = new PrefabPool(prefab, container.transform);
                 _prefabPools.Add(prefab, pool);
             }
+
             return pool;
         }
 
@@ -66,6 +84,7 @@ namespace VcGame.Common.Pooling
             {
                 obj.transform.position = position;
             }
+
             return obj;
         }
 
@@ -77,12 +96,14 @@ namespace VcGame.Common.Pooling
                 obj.transform.position = position;
                 obj.transform.rotation = rotation;
             }
+
             return obj;
         }
 
         public void Return(GameObject obj)
         {
             if (obj == null) return;
+            if (_isDestroyed) return;
             if (_activeObjects.Remove(obj, out var pool))
             {
                 pool.Return(obj);
@@ -90,7 +111,8 @@ namespace VcGame.Common.Pooling
             else
             {
                 // Fallback: If not managed, warn and destroy
-                Debug.LogWarning($"[ObjectPooler] Object '{obj.name}' was not rented from this pooler or has already been returned. Destroying instead.");
+                Debug.LogWarning(
+                    $"[ObjectPooler] Object '{obj.name}' was not rented from this pooler or has already been returned. Destroying instead.");
                 Destroy(obj);
             }
         }

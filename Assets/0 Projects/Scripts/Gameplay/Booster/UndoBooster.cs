@@ -1,4 +1,5 @@
 using UnityEngine;
+using VcGame.Common.Command;
 
 namespace VcGame.Gameplay
 {
@@ -10,8 +11,20 @@ namespace VcGame.Gameplay
         public override BoosterResult Apply(in BoosterTarget t, System.Action onComplete)
         {
             Debug.Log($"[Booster] Applied booster: {BoosterType}");
+            
+            if (CommandManager.Instance != null && CommandManager.Instance.CanUndo)
+            {
+                var undo = CommandManager.Instance.GetFirstUndo();
+                if (undo is ReleaseMoverCommand releaseMoverCommand)
+                {
+                    releaseMoverCommand.OnUndoComplete += () => onComplete?.Invoke();
+                }
+                CommandManager.Instance.Undo();
+                return BoosterResult.Ok;
+            }
+            
             onComplete?.Invoke();
-            return BoosterResult.Ok;
+            return BoosterResult.Fail("No moves to undo!");
         }
     }
 }
