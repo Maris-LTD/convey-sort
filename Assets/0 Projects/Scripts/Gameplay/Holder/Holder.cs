@@ -102,7 +102,7 @@ namespace VcGame.Gameplay
             {
                 if (m != null)
                 {
-                    m.OnClicked -= _releaseHandler.HandleRelease;
+                    UnregisterMover(m);
                     m.Dispose();
                 }
             }
@@ -146,13 +146,30 @@ namespace VcGame.Gameplay
             _clickabilityCalculator.UpdateClickableMovers(this);
         }
 
+        public void RegisterMover(Mover mover)
+        {
+            if (mover != null)
+            {
+                mover.GetHolder = () => this;
+                mover.OnClicked -= _releaseHandler.HandleRelease;
+                mover.OnClicked += _releaseHandler.HandleRelease;
+            }
+        }
+
+        public void UnregisterMover(Mover mover)
+        {
+            if (mover != null)
+            {
+                mover.OnClicked -= _releaseHandler.HandleRelease;
+            }
+        }
+
         private Mover GetMoverInstance(MoverData moverData)
         {
             var mover = _moverFactory.CreateMover(moverData);
             if (mover != null)
             {
-                mover.GetHolder = () => this;
-                mover.OnClicked += _releaseHandler.HandleRelease;
+                RegisterMover(mover);
             }
             return mover;
         }
@@ -180,8 +197,7 @@ namespace VcGame.Gameplay
             {
                 _movers[slotIndex] = mover;
                 mover.LinkedTrack = Data.linkedTrack;
-                mover.GetHolder = () => this;
-                mover.OnClicked += _releaseHandler.HandleRelease;
+                RegisterMover(mover);
 
                 _holderState.RecordReceive();
                 OnMoverReceived?.Invoke(slotIndex, mover);
@@ -208,7 +224,7 @@ namespace VcGame.Gameplay
                 var mover = _movers[i];
                 if (mover != null && mover.ColorId == colorId)
                 {
-                    mover.OnClicked -= _releaseHandler.HandleRelease;
+                    UnregisterMover(mover);
                     _movers[i] = null;
                     removedAny = true;
 

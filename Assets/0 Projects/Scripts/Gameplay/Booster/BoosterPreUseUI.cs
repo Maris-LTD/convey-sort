@@ -6,8 +6,8 @@ namespace VcGame.Gameplay
 {
     public class BoosterPreUseUI : MonoBehaviour
     {
-        [SerializeField] private Button cancelButton;
-        [SerializeField] private Button useButton;
+        [SerializeField] protected Button cancelButton;
+        [SerializeField] protected Button useButton;
 
         private Action _onCancel;
         private Action _onUse;

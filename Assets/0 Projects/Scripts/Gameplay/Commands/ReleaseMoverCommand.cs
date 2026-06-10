@@ -45,6 +45,7 @@ namespace VcGame.Gameplay
             {
                 if (info.SlotIndex >= 0 && info.SlotIndex < SourceHolder.Movers.Count)
                 {
+                    SourceHolder.UnregisterMover(info.Mover);
                     SourceHolder.Movers[info.SlotIndex] = null;
                 }
             }
@@ -83,6 +84,7 @@ namespace VcGame.Gameplay
                 // 2. If it's in a destination holder, remove it model-wise and view-wise
                 if (destHolder != null)
                 {
+                    destHolder.UnregisterMover(info.Mover);
                     destHolder.Movers[destSlotIndex] = null;
                     destHolder.UpdateClickableMovers();
 
@@ -103,6 +105,7 @@ namespace VcGame.Gameplay
                 }
 
                 // 3. Put it back to the source holder
+                SourceHolder.RegisterMover(info.Mover);
                 SourceHolder.Movers[info.SlotIndex] = info.Mover;
                 info.Mover.LinkedTrack = SourceHolder.Data.linkedTrack;
 
