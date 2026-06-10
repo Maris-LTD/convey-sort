@@ -59,6 +59,12 @@ namespace VcGame.Gameplay
                     _viewModifiers.Add(viewMod);
                 }
             }
+
+            int inHolderLayer = LayerMask.NameToLayer("InHolder");
+            if (inHolderLayer != -1)
+            {
+                SetLayerRecursively(gameObject, inHolderLayer);
+            }
         }
 
         public void Unbind(IGameplayRegistry registry)
@@ -112,6 +118,21 @@ namespace VcGame.Gameplay
             if (_mover != null)
             {
                 _mover.OnClickableChanged -= SetInteract;
+            }
+        }
+
+        public void SetLayerRecursively(int newLayer)
+        {
+            if (newLayer == -1) return;
+            SetLayerRecursively(gameObject, newLayer);
+        }
+
+        private void SetLayerRecursively(GameObject obj, int newLayer)
+        {
+            obj.layer = newLayer;
+            foreach (Transform child in obj.transform)
+            {
+                SetLayerRecursively(child.gameObject, newLayer);
             }
         }
     }

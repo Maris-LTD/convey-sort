@@ -155,4 +155,9 @@ namespace VcGame.Gameplay.Events
     public struct GetLightViewPositionRequest
     {
     }
+
+    public struct FocusObjectEvent
+    {
+        public string objType;
+    }
 }

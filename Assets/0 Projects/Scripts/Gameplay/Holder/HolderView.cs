@@ -159,6 +159,12 @@ namespace VcGame.Gameplay
             pos -= boardService.Segment * boardService.GetMovementDirection(pos, holder.Data.linkedTrack);
             
             releasePivot.position = pos;
+
+            int inHolderLayer = LayerMask.NameToLayer("InHolder");
+            if (inHolderLayer != -1)
+            {
+                SetLayerRecursively(gameObject, inHolderLayer);
+            }
         }
 
         public void UnbindAndReturnToPool()
@@ -213,6 +219,12 @@ namespace VcGame.Gameplay
                 var moverView = _movers[index];
                 if (moverView != null)
                 {
+                    int inSplinesLayer = LayerMask.NameToLayer("InSplines");
+                    if (inSplinesLayer != -1)
+                    {
+                        moverView.SetLayerRecursively(inSplinesLayer);
+                    }
+
                     if (_moverContainer != null)
                     {
                         _moverContainer.ReleaseMover(index, moverView, delay);
@@ -245,6 +257,11 @@ namespace VcGame.Gameplay
                     else
                     {
                         moverView.movement.StopMoving();
+                        int inHolderLayer = LayerMask.NameToLayer("InHolder");
+                        if (inHolderLayer != -1)
+                        {
+                            moverView.SetLayerRecursively(inHolderLayer);
+                        }
                     }
                 }
             }
@@ -407,5 +424,14 @@ namespace VcGame.Gameplay
         }
 
         #endregion
+
+        private void SetLayerRecursively(GameObject obj, int newLayer)
+        {
+            obj.layer = newLayer;
+            foreach (Transform child in obj.transform)
+            {
+                SetLayerRecursively(child.gameObject, newLayer);
+            }
+        }
     }
 }

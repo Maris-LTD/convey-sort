@@ -1,0 +1,191 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using VcGame.Gameplay.Events;
+
+namespace VcGame.Gameplay
+{
+    public class PostProcessingManager : MonoBehaviour
+    {
+        [SerializeField] private Volume postProcessingVolume;
+        [SerializeField] private RenderObjects highLightOpaque;
+        [SerializeField] private RenderObjects highlightTransparent;
+
+        private float _defaultPostExposure;
+        private ColorAdjustments _colorAdjustments;
+
+        private LayerMask _defaultOpaqueLayerMask;
+        private LayerMask _defaultTransparentLayerMask;
+        private bool _defaultsCached;
+
+        private System.IDisposable _focusSubscription;
+
+        private void Awake()
+        {
+            InitializeDefaults();
+        }
+
+        private void OnEnable()
+        {
+            _focusSubscription = GameplayEventBus.SubscribeAsDisposable<FocusObjectEvent>(HandleFocusObjectEvent);
+        }
+
+        private void OnDisable()
+        {
+            _focusSubscription?.Dispose();
+            _focusSubscription = null;
+        }
+
+        private void HandleFocusObjectEvent(FocusObjectEvent evt)
+        {
+            if (string.IsNullOrEmpty(evt.objType) || 
+                evt.objType.Equals("UnFocus", System.StringComparison.OrdinalIgnoreCase) || 
+                evt.objType.Equals("None", System.StringComparison.OrdinalIgnoreCase))
+            {
+                UnFocus();
+            }
+            else
+            {
+                InitializeDefaults();
+                ApplyFocus(evt.objType);
+            }
+        }
+
+        private void InitializeDefaults()
+        {
+            if (_defaultsCached) return;
+
+            if (postProcessingVolume != null && postProcessingVolume.profile != null)
+            {
+                if (postProcessingVolume.profile.TryGet<ColorAdjustments>(out var colorAdjustments))
+                {
+                    _colorAdjustments = colorAdjustments;
+                    _defaultPostExposure = _colorAdjustments.postExposure.value;
+                }
+            }
+
+            if (highLightOpaque != null && highLightOpaque.settings is { filterSettings: not null })
+            {
+                _defaultOpaqueLayerMask = highLightOpaque.settings.filterSettings.LayerMask;
+            }
+
+            if (highlightTransparent != null && highlightTransparent.settings is { filterSettings: not null })
+            {
+                _defaultTransparentLayerMask = highlightTransparent.settings.filterSettings.LayerMask;
+            }
+
+            _defaultsCached = true;
+        }
+
+        [ContextMenu("Focus In Holder")]
+        public void FocusInHolder()
+        {
+            InitializeDefaults();
+            ApplyFocus("InHolder");
+        }
+
+        [ContextMenu("Focus Light View")]
+        public void FocusLightView()
+        {
+            InitializeDefaults();
+            ApplyFocus("LightView");
+        }
+
+        [ContextMenu("Focus In Splines")]
+        public void FocusInSplines()
+        {
+            InitializeDefaults();
+            ApplyFocus("InSplines");
+        }
+
+        [ContextMenu("UnFocus")]
+        public void UnFocus()
+        {
+            InitializeDefaults();
+
+            if (_colorAdjustments != null)
+            {
+                _colorAdjustments.postExposure.value = _defaultPostExposure;
+            }
+
+            if (highLightOpaque != null && highLightOpaque.settings is { filterSettings: not null })
+            {
+                highLightOpaque.settings.filterSettings.LayerMask = _defaultOpaqueLayerMask;
+                highLightOpaque.Create();
+#if UNITY_EDITOR
+                if (!Application.isPlaying)
+                {
+                    UnityEditor.EditorUtility.SetDirty(highLightOpaque);
+                }
+#endif
+            }
+
+            if (highlightTransparent != null && highlightTransparent.settings is { filterSettings: not null })
+            {
+                highlightTransparent.settings.filterSettings.LayerMask = _defaultTransparentLayerMask;
+                highlightTransparent.Create();
+#if UNITY_EDITOR
+                if (!Application.isPlaying)
+                {
+                    UnityEditor.EditorUtility.SetDirty(highlightTransparent);
+                }
+#endif
+            }
+
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+            {
+                UnityEditor.SceneView.RepaintAll();
+            }
+#endif
+        }
+
+        private void ApplyFocus(string layerName)
+        {
+            int layer = LayerMask.NameToLayer(layerName);
+            if (layer == -1)
+            {
+                Debug.LogWarning($"Layer '{layerName}' not found.");
+                return;
+            }
+
+            LayerMask targetMask = 1 << layer;
+
+            if (_colorAdjustments != null)
+            {
+                _colorAdjustments.postExposure.value = -6f;
+            }
+
+            if (highLightOpaque != null && highLightOpaque.settings is { filterSettings: not null })
+            {
+                highLightOpaque.settings.filterSettings.LayerMask = targetMask;
+                highLightOpaque.Create();
+#if UNITY_EDITOR
+                if (!Application.isPlaying)
+                {
+                    UnityEditor.EditorUtility.SetDirty(highLightOpaque);
+                }
+#endif
+            }
+
+            if (highlightTransparent != null && highlightTransparent.settings is { filterSettings: not null })
+            {
+                highlightTransparent.settings.filterSettings.LayerMask = targetMask;
+                highlightTransparent.Create();
+#if UNITY_EDITOR
+                if (!Application.isPlaying)
+                {
+                    UnityEditor.EditorUtility.SetDirty(highlightTransparent);
+                }
+#endif
+            }
+
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+            {
+                UnityEditor.SceneView.RepaintAll();
+            }
+#endif
+        }
+    }
+}

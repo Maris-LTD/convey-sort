@@ -231,6 +231,11 @@ namespace VcGame.Gameplay
             seq.OnComplete(() =>
             {
                 moverView.movement.StopMoving();
+                int inHolderLayer = LayerMask.NameToLayer("InHolder");
+                if (inHolderLayer != -1)
+                {
+                    moverView.SetLayerRecursively(inHolderLayer);
+                }
                 holderView.Holder.CompleteReceive();
             });
         }

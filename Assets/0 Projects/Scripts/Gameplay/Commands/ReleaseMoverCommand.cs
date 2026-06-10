@@ -150,7 +150,25 @@ namespace VcGame.Gameplay
             
             SourceHolder.UpdateClickableMovers();
             
-            seq.OnComplete(() => OnUndoComplete?.Invoke());
+            seq.OnComplete(() =>
+            {
+                foreach (var info in ReleasedMovers)
+                {
+                    if (info.Mover != null)
+                    {
+                        var mView = _registry?.GetMoverView(info.Mover);
+                        if (mView != null)
+                        {
+                            int inHolderLayer = LayerMask.NameToLayer("InHolder");
+                            if (inHolderLayer != -1)
+                            {
+                                mView.SetLayerRecursively(inHolderLayer);
+                            }
+                        }
+                    }
+                }
+                OnUndoComplete?.Invoke();
+            });
         }
     }
 }

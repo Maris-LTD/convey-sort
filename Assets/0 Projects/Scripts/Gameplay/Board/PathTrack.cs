@@ -52,6 +52,12 @@ namespace VcGame.Gameplay.Board
 
             splineComputer.RebuildImmediate();
             pathGenerator.RebuildImmediate();
+
+            int inSplinesLayer = LayerMask.NameToLayer("InSplines");
+            if (inSplinesLayer != -1)
+            {
+                SetLayerRecursively(gameObject, inSplinesLayer);
+            }
         }
 
         public float Length()
@@ -79,5 +85,13 @@ namespace VcGame.Gameplay.Board
         
         
         
+        private void SetLayerRecursively(GameObject obj, int newLayer)
+        {
+            obj.layer = newLayer;
+            foreach (Transform child in obj.transform)
+            {
+                SetLayerRecursively(child.gameObject, newLayer);
+            }
+        }
     }
 }

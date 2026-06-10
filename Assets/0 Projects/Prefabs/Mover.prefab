@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7073670305418045163}
   - component: {fileID: 6242387066780111316}
   - component: {fileID: 8440298615316531236}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Mover
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -109,8 +109,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.MoverMovement
   movementData: {fileID: 11400000, guid: 799a2926dceb64046a766b134906937d, type: 2}
   targetObject: {fileID: 0}
-  testingMovementType: 2
-  testTargetObject: {fileID: 0}
 --- !u!1001 &2614175432794265223
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -166,6 +164,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e87990f32f1bb2e4fa29831789de5f01, type: 3}
       propertyPath: m_Name
       value: Ball
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87990f32f1bb2e4fa29831789de5f01, type: 3}
+      propertyPath: m_Layer
+      value: 6
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

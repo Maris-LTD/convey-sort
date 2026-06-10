@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5963822833797316977}
   - component: {fileID: 7486427301480837676}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Light
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -58,7 +58,7 @@ GameObject:
   - component: {fileID: 2048442518123098976}
   - component: {fileID: 3052894161759580167}
   - component: {fileID: 4623535339251150898}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -299,6 +299,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 7d9a334d929e12f40b054ce070cf67f9, type: 3}
       propertyPath: m_Name
       value: Box02
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 7d9a334d929e12f40b054ce070cf67f9, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
