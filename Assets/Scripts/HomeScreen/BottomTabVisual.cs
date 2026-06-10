@@ -13,6 +13,8 @@ namespace MNV
 
         private Vector2 iconSize;
         private Vector2 iconPositon;
+        private float unSelectedHeight;
+        private float selectedHeight;
 
         private void Awake()
         {
@@ -21,15 +23,17 @@ namespace MNV
             iconPositon = icon.anchoredPosition;
 
             label.gameObject.SetActive(false);
+            unSelectedHeight = rect.sizeDelta.y;
+            selectedHeight = rect.sizeDelta.y * 1.25f;
         }
 
 
         public void SetSelected(bool selected, float tweenTime = 0.1f)
         {
-            rect.sizeDelta = selected ? new Vector2(PageManager.Instance.Width * 0.4f, 250) : new Vector2(PageManager.Instance.Width * 0.3f, 250);
+            rect.sizeDelta = selected ? new Vector2(PageManager.Instance.Width * 0.4f, unSelectedHeight) : new Vector2(PageManager.Instance.Width * 0.3f, unSelectedHeight);
             if (selected)
             {
-                fakeImg.sizeDelta = new Vector2(PageManager.Instance.Width * 0.4f, 300);
+                fakeImg.sizeDelta = new Vector2(PageManager.Instance.Width * 0.4f, selectedHeight);
                 fakeImg.transform.SetParent(rect);
                 fakeImg.SetAsFirstSibling();
                 fakeImg.DOAnchorPos(Vector2.zero, tweenTime).SetEase(Ease.OutCubic);

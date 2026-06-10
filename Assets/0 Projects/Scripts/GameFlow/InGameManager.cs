@@ -46,7 +46,7 @@ namespace VcGame.GameFlow
                 nextButton.gameObject.SetActive(false);
             }
 
-            StartCoroutine(CoStartFirstLevel());
+            // StartCoroutine(CoStartFirstLevel());
         }
 
         private IEnumerator CoStartFirstLevel()
