@@ -169,10 +169,8 @@ namespace VcGame.Gameplay
 
             if (_preUseUIs.TryGetValue(type, out var preUseUI) && preUseUI != null)
             {
-                preUseUI.Hide();
+                preUseUI.Hide(() => _gamePause?.Resume());
             }
-
-            _gamePause?.Resume();
         }
 
         public bool IsValidActiveTarget(BoosterTarget target)

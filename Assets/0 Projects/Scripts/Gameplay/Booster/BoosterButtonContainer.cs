@@ -17,7 +17,7 @@ namespace VcGame.Gameplay
         [SerializeField] private BoosterConfigData configData;
         [SerializeField] private List<ButtonMapping> buttonMappings;
 
-        public void Initialize(BoosterManager boosterManager, IBoosterInventory inventory)
+        public void Initialize(BoosterManager boosterManager, IBoosterInventory inventory, IGameStatusService gameStatusService)
         {
             if (buttonMappings == null || configData == null) return;
 
@@ -30,7 +30,7 @@ namespace VcGame.Gameplay
                     int quantity = inventory?.GetQuantity(buttonMapping.type) ?? 0;
                     bool isUnlocked = inventory != null && inventory.IsUnlocked(buttonMapping.type);
                     
-                    button.Initialize(buttonMapping.type, data, quantity, isUnlocked);
+                    button.Initialize(buttonMapping.type, data, quantity, isUnlocked, gameStatusService);
                 }
 
                 if (buttonMapping.preUseUI != null && boosterManager != null)

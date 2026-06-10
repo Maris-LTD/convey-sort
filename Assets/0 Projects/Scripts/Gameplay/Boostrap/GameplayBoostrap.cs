@@ -28,6 +28,7 @@ namespace VcGame.Gameplay.Testing
         private void Awake()
         {
             GameplayEventBus.Clear();
+            GameplayRequestBus.Clear();
             var registry = new GameplayRegistry();
 
             _boosterInventory = new DefaultBoosterInventory();
@@ -158,7 +159,7 @@ namespace VcGame.Gameplay.Testing
 
             if (boosterButtonContainer != null)
             {
-                boosterButtonContainer.Initialize(_boosterManager, _boosterInventory);
+                boosterButtonContainer.Initialize(_boosterManager, _boosterInventory, gameStatusService);
             }
         }
 

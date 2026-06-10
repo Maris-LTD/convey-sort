@@ -328,6 +328,7 @@ GameObject:
   - component: {fileID: 3155712848189349746}
   - component: {fileID: 2681161421404850939}
   - component: {fileID: 949132367853108676}
+  - component: {fileID: 2172769946393778069}
   m_Layer: 5
   m_Name: Background
   m_TagString: Untagged
@@ -392,6 +393,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &2172769946393778069
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3771204131429260739}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &4111147370696010788
 GameObject:
   m_ObjectHideFlags: 0
@@ -682,7 +695,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1187815064801686809
 RectTransform:
   m_ObjectHideFlags: 0
@@ -725,8 +738,7 @@ MonoBehaviour:
   mainIcon: {fileID: 3234809501486877998}
   titleText: {fileID: 6065942861844770985}
   desText: {fileID: 1287415956119837751}
-  background: {fileID: 949132367853108676}
-  alphaBg: 0.98
+  background: {fileID: 2172769946393778069}
   showMainIconCurve:
     serializedVersion: 2
     m_Curve:

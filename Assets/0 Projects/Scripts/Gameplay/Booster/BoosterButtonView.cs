@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using VcGame.Gameplay.Events;
+using VcGame.Gameplay.Services;
 
 namespace VcGame.Gameplay
 {
@@ -26,6 +27,7 @@ namespace VcGame.Gameplay
         
         private BoosterType _type;
         private IDisposable _quantitySubscription;
+        private IGameStatusService _gameStatusService;
 
         private void Awake()
         {
@@ -49,10 +51,10 @@ namespace VcGame.Gameplay
             _quantitySubscription?.Dispose();
         }
 
-        public void Initialize(BoosterType type, BoosterConfig config, int initialQuantity, bool isUnlocked)
+        public void Initialize(BoosterType type, BoosterConfig config, int initialQuantity, bool isUnlocked, IGameStatusService gameStatusService)
         {
             _type = type;
-            
+            _gameStatusService = gameStatusService;
             if (config != null)
             {
                 if (lockedMainIcon != null) lockedMainIcon.sprite = config.lockedIconSprite;
@@ -93,6 +95,10 @@ namespace VcGame.Gameplay
 
         private void OnButtonClick()
         {
+            if (_gameStatusService.CurrentStatus != GameStatus.InGame)
+            {
+                return;
+            }
             // Request to use booster via Event Bus instead of calling singleton directly
             GameplayEventBus.Publish(new RequestUseBoosterEvent { type = _type });
         }

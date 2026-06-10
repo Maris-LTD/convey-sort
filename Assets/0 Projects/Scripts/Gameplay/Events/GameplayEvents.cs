@@ -148,4 +148,11 @@ namespace VcGame.Gameplay.Events
     {
         public Holder Holder;
     }
+
+    /// <summary>
+    /// Request to get the world position of the LightView.
+    /// </summary>
+    public struct GetLightViewPositionRequest
+    {
+    }
 }

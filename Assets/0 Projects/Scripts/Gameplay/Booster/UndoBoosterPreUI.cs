@@ -11,8 +11,7 @@ namespace VcGame.Gameplay
         [SerializeField] private Image mainIcon;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text desText;
-        [SerializeField] private Image background;
-        [SerializeField] private float alphaBg;
+        [SerializeField] private CanvasGroup background;
         
         [Header("Animation Configs - Show")]
         [SerializeField] private AnimationCurve showMainIconCurve;
@@ -89,8 +88,7 @@ namespace VcGame.Gameplay
             desText.transform.localPosition = _desTargetPos - Vector3.right * 200;
             desText.alpha = 0;
             
-            var color = background.color;
-            background.color = new Color(color.r, color.g, color.b, 0);
+            background.alpha = 0;
 
             if (useButton.gameObject.activeSelf)
             {
@@ -107,7 +105,7 @@ namespace VcGame.Gameplay
             _showSeq?.Kill();
             _showSeq = DOTween.Sequence();
 
-            _showSeq.Insert(0, background.DOFade(alphaBg, 0.2f));
+            _showSeq.Insert(0, background.DOFade(1, 0.2f));
             _showSeq.Insert(0.2f,mainIcon.transform.DOScale(Vector3.one, showMainIconDuration).SetEase(showMainIconCurve));
             _showSeq.Insert(0.4f, titleText.transform.DOLocalMove(_titleTargetPos, showTitleTextDuration).SetEase(showTitleTextCurve));
             _showSeq.Insert(0.4f, titleText.DOFade(1, showTitleTextDuration).SetEase(showTitleTextCurve));
@@ -168,7 +166,7 @@ namespace VcGame.Gameplay
             }
             
             
-            _hideSeq.Insert(tMax, background.DOFade(alphaBg, 0.2f));
+            _hideSeq.Insert(tMax, background.DOFade(0, 0.2f));
             
             return _hideSeq;
         }
