@@ -1,0 +1,84 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using Random = UnityEngine.Random;
+
+namespace MNV
+{
+    [Serializable]
+    public class UserDataModel
+    {
+        public int coin;
+        public int level;
+        public int life;
+
+        public string playerName;
+        public int matchFail;
+        public int firstTryWin;
+        public int winStreakCount;
+        public int highestWinStreak;
+        public int avatarId;
+        public List<int> unlockedAvatarIds;
+        public List<ProductBuyed> productBuyeds;
+
+        // UTC Ticks
+        public long nextLifeRecoverTimeTicks;
+
+        public UserDataModel()
+        {
+            coin = 0;
+            level = 1;
+            life = 5;
+            nextLifeRecoverTimeTicks = 0;
+
+            playerName = GenerateUsername();
+            matchFail = 0;
+            firstTryWin = 0;
+            winStreakCount = 0;
+            highestWinStreak = 0;
+            avatarId = 1;
+            unlockedAvatarIds = new List<int>();
+            for (int i = 1; i < 6; i++)
+            {
+                unlockedAvatarIds.Add(i);
+            }
+            productBuyeds = new List<ProductBuyed>();
+        }
+
+
+        public string GenerateUsername()
+        {
+            const string Chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            StringBuilder sb = new StringBuilder("Player_");
+
+            for (int i = 0; i < 5; i++)
+            {
+                sb.Append(Chars[Random.Range(0, Chars.Length)]);
+            }
+
+            return sb.ToString();
+        }
+
+    }
+
+    [Serializable]
+    public class ProductBuyed
+    {
+        public string productId;
+        public float price;
+        public int quantity;
+        public long date;
+        public string reciept;
+        public float ev;
+
+        public ProductBuyed(string productId, float price, int quantity, long date, string reciept, float ev)
+        {
+            this.productId = productId;
+            this.price = price;
+            this.quantity = quantity;
+            this.date = date;
+            this.reciept = reciept;
+            this.ev = ev;
+        }
+    }
+}
