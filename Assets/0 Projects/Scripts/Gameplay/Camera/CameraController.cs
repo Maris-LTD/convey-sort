@@ -5,11 +5,17 @@ namespace VcGame.Gameplay.GameCamera
     public class CameraController : MonoBehaviour
     {
         [SerializeField] private Camera gameplayCam;
-        [SerializeField] private int uiTopOffset;
-        [SerializeField] private int uiBottomOffset;
-
+        [SerializeField] private float uiTopPercent;
+        [SerializeField] private float uiBottomPercent;
+        
+        [SerializeField] private float uiTopOffset;
+        [SerializeField] private float uiBottomOffset;
+        
         public void SetCameraSize(Vector2 mapSize)
         {
+            uiTopOffset = uiTopPercent * gameplayCam.pixelRect.height;
+            uiBottomOffset = uiBottomPercent * gameplayCam.pixelRect.height;
+            
             var viewport = CalculateGameplayViewPort();
             var height = mapSize.y;
             var width = mapSize.x;
@@ -61,6 +67,9 @@ namespace VcGame.Gameplay.GameCamera
         private void OnDrawGizmos()
         {
             if (gameplayCam == null) return;
+            
+            uiTopOffset = uiTopPercent * gameplayCam.pixelRect.height;
+            uiBottomOffset = uiBottomPercent * gameplayCam.pixelRect.height;
 
             Matrix4x4 originalMatrix = Gizmos.matrix;
 
