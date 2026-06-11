@@ -130,6 +130,22 @@ namespace MNV
             CreatePopup(type);
         }
 
+        /// <summary>
+        /// Returns the cached popup instance, creating it if needed, WITHOUT calling Show().
+        /// Use this to configure the popup (e.g. call Setup()) before showing it.
+        /// </summary>
+        public T Get<T>() where T : PopupBase
+        {
+            Type type = typeof(T);
+
+            if (!popupCache.TryGetValue(type, out PopupBase popup))
+            {
+                popup = CreatePopup(type);
+            }
+
+            return popup as T;
+        }
+
         private PopupBase CreatePopup(Type type)
         {
             GameObject prefab = GetPrefab(type);

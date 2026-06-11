@@ -29,6 +29,8 @@ namespace VcGame.Gameplay
             {
                 var nextMover = _backlog.Dequeue();
                 _holder.Movers[index] = nextMover;
+                _holder.RegisterMover(nextMover);
+                _holder.UpdateClickableMovers();
                 OnMoverPushedOut?.Invoke(index, nextMover);
             }
         }
