@@ -20,7 +20,7 @@ namespace VcGame.Gameplay.Testing
         [SerializeField] private CommandManager commandManager;
         [SerializeField] private ObjectPooler pooler;
         [SerializeField] private bool isTestingMode;
-        [SerializeField] private BoosterButtonContainer boosterButtonContainer;
+        [SerializeField] private InGameUIManager inGameUIManager;
 
         private IBoosterInventory _boosterInventory;
         private BoosterManager _boosterManager;
@@ -87,6 +87,7 @@ namespace VcGame.Gameplay.Testing
             if (isTestingMode)
             {
                 Setup(levelData);
+                inGameUIManager.SetUp(levelIndex);
                 return;
             }
 
@@ -102,6 +103,7 @@ namespace VcGame.Gameplay.Testing
                 string decompressed = GzipStringHelper.Decompress(levelAsset.text);
                 LevelData data = JsonConvert.DeserializeObject<LevelData>(decompressed);
                 Setup(data);
+                inGameUIManager.SetUp(levelIndex);
             }
             catch (System.Exception ex)
             {
@@ -157,9 +159,9 @@ namespace VcGame.Gameplay.Testing
 
             _boosterManager = new BoosterManager(_boosterInventory, holderManager, gameStatusService);
 
-            if (boosterButtonContainer != null)
+            if (inGameUIManager != null)
             {
-                boosterButtonContainer.Initialize(_boosterManager, _boosterInventory, gameStatusService);
+                inGameUIManager.Initialize(_boosterManager, _boosterInventory, gameStatusService);
             }
         }
 

@@ -25,7 +25,7 @@ namespace MNV
         private bool _isForceShow;
         private bool _isAnimationSkipped;
 
-        public static bool SkipShowAnimation { get; set; } = false;
+        public static bool SkipShowAnimation { get; set; }
 
         protected override void Awake()
         {
@@ -118,7 +118,7 @@ namespace MNV
             });
         }
 
-        public void UpdateProgress(float progress)
+        private void UpdateProgress(float progress)
         {
             if (progressBar != null)
             {
@@ -134,7 +134,7 @@ namespace MNV
         {
             _progressTween?.Kill();
             float currentProgress = progressBar != null ? progressBar.value : 0f;
-            _progressTween = DOTween.To(() => currentProgress, x => UpdateProgress(x), targetProgress, duration)
+            _progressTween = DOTween.To(() => currentProgress, UpdateProgress, targetProgress, duration)
                 .SetEase(Ease.OutQuad)
                 .OnComplete(() => onComplete?.Invoke());
         }
