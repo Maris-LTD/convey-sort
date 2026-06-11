@@ -8,10 +8,10 @@ namespace MNV
     {
         [SerializeField] protected CanvasGroup bgCanvasGroup;
         [SerializeField] protected RectTransform content;
-        [SerializeField] private Button[] closeButtons;
+        [SerializeField] protected Button[] closeButtons;
         private const int alphaPanel = 220;
 
-        public bool IsShowing { get; private set; }
+        public bool IsShowing { get; protected set; }
 
         protected virtual void Awake()
         {
