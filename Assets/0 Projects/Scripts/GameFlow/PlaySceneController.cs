@@ -84,7 +84,6 @@ namespace VcGame.GameFlow
             if (outGameManager != null)
             {
                 outGameManager.gameObject.SetActive(true);
-                outGameManager.GotoHome();
             }
         }
     }

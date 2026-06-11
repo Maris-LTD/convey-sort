@@ -1,31 +1,64 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Random = UnityEngine.Random;
+using UnityEngine.SceneManagement;
 
 namespace MNV
 {
-    public class PopupManager : MonoBehaviour
+    public class PopupManager : SingletonDontDestroy<PopupManager>
     {
-        public static PopupManager Instance { get; private set; }
-
         [SerializeField] private Transform popupRoot;
+        [SerializeField] private Canvas canvas;
 
         private readonly Dictionary<Type, PopupBase> popupCache = new();
         private readonly Dictionary<Type, GameObject> prefabCache = new();
 
         private readonly Stack<PopupBase> popupStack = new();
 
-        private void Awake()
+        protected override void Awake()
         {
-            if (Instance != null)
-            {
-                Destroy(gameObject);
+            base.Awake();
+
+            if (!IsInstance)
                 return;
+
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            AssignUICamera();
+        }
+
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            AssignUICamera();
+        }
+
+        private void AssignUICamera()
+        {
+            if (canvas == null)
+            {
+                canvas = GetComponent<Canvas>();
+                if (canvas == null)
+                {
+                    canvas = GetComponentInChildren<Canvas>(true);
+                }
             }
 
-            Instance = this;
+            if (canvas != null)
+            {
+                GameObject cameraGo = GameObject.FindWithTag("UICamera");
+                if (cameraGo != null && cameraGo.TryGetComponent<Camera>(out var uiCamera))
+                {
+                    canvas.worldCamera = uiCamera;
+                }
+            }
         }
+
+
 
         public T Show<T>() where T : PopupBase
         {
@@ -106,7 +139,7 @@ namespace MNV
 
             PopupBase popup =
                 Instantiate(prefab, popupRoot)
-                .GetComponent<PopupBase>();
+                    .GetComponent<PopupBase>();
 
             popup.gameObject.SetActive(false);
 
