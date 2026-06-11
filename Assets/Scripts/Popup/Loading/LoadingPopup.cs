@@ -19,9 +19,11 @@ namespace MNV
         
         private Sequence _showSequence;
         private Sequence _hideSequence;
+        private Tween _progressTween;
         private bool _isManualLoading;
         
         private bool _isForceShow;
+        private bool _isAnimationSkipped;
 
         public static bool SkipShowAnimation { get; set; } = false;
 
@@ -37,8 +39,9 @@ namespace MNV
         public override void Show()
         {
             if (IsShowing) return;
-            if (_isForceShow || SkipShowAnimation || SceneManager.GetActiveScene().name == "Loading")
+            if (_isForceShow || SkipShowAnimation)
             {
+                SkipShowAnimation = false;
                 ForceShow();
                 return;
             }
@@ -64,6 +67,7 @@ namespace MNV
             
             this.gameObject.SetActive(true);
             IsShowing = true;
+            _isAnimationSkipped = false;
             
             _showSequence.Append(bgCanvasGroup.DOFade(1, 0.2f));
             _showSequence.Insert(0, maskImage.rectTransform.DOSizeDelta(Vector2.zero, 0.7f).SetEase(Ease.Linear));
@@ -91,12 +95,14 @@ namespace MNV
             
             gameObject.SetActive(true);
             IsShowing = true;
+            _isAnimationSkipped = true;
         }
 
         private void HideAnimation()
         {
             IsShowing = false;
             
+            _progressTween?.Kill();
             _showSequence?.Kill();
             _hideSequence?.Kill();
             _hideSequence = DOTween.Sequence();
@@ -112,7 +118,7 @@ namespace MNV
             });
         }
 
-        private void UpdateProgress(float progress)
+        public void UpdateProgress(float progress)
         {
             if (progressBar != null)
             {
@@ -122,6 +128,15 @@ namespace MNV
             {
                 loadingText.text = $"Loading... {Mathf.RoundToInt(progress * 100)}%";
             }
+        }
+
+        public void TweenProgress(float targetProgress, float duration, Action onComplete = null)
+        {
+            _progressTween?.Kill();
+            float currentProgress = progressBar != null ? progressBar.value : 0f;
+            _progressTween = DOTween.To(() => currentProgress, x => UpdateProgress(x), targetProgress, duration)
+                .SetEase(Ease.OutQuad)
+                .OnComplete(() => onComplete?.Invoke());
         }
 
         public void StartManualLoading(bool forceShow = false)
@@ -172,7 +187,7 @@ namespace MNV
         private IEnumerator CoLoadScene(string sceneName, Action onComplete)
         {
             // Wait for show animation sequence to play first
-            if (!_isForceShow && !SkipShowAnimation && SceneManager.GetActiveScene().name != "Loading")
+            if (!_isAnimationSkipped)
             {
                 yield return new WaitForSeconds(1.2f);
             }
@@ -212,7 +227,7 @@ namespace MNV
         private IEnumerator CoLoadScene(int sceneBuildIndex, Action onComplete)
         {
             // Wait for show animation sequence to play first
-            if (!_isForceShow && !SkipShowAnimation && SceneManager.GetActiveScene().name != "Loading")
+            if (!_isAnimationSkipped)
             {
                 yield return new WaitForSeconds(1.2f);
             }

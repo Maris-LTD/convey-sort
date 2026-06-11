@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using VcGame.OutGame;
+using MNV;
 
 namespace VcGame.GameFlow
 {
@@ -17,14 +18,14 @@ namespace VcGame.GameFlow
                 outGameManager.OnPlayClicked += HandlePlayClicked;
             }
 
-            int currentLevel = MNV.UserData.Level;
+            int currentLevel = UserData.Level;
             if (currentLevel < forcePlayLevel)
             {
-                StartInGame(currentLevel);
+                StartInGame(currentLevel, false);
             }
             else
             {
-                StartOutGame();
+                StartOutGame(false);
             }
         }
 
@@ -38,11 +39,23 @@ namespace VcGame.GameFlow
 
         private void HandlePlayClicked()
         {
-            int currentLevel = MNV.UserData.Level;
+            int currentLevel = UserData.Level;
             StartInGame(currentLevel);
         }
 
-        private void StartInGame(int level)
+        private void StartInGame(int level, bool useTransition = true)
+        {
+            if (useTransition)
+            {
+                StartCoroutine(CoTransitionToInGame(level));
+            }
+            else
+            {
+                ToggleInGame(level);
+            }
+        }
+
+        private void ToggleInGame(int level)
         {
             if (outGameManager != null)
             {
@@ -65,6 +78,28 @@ namespace VcGame.GameFlow
             }
         }
 
+        private IEnumerator CoTransitionToInGame(int level)
+        {
+            var loadingPopup = PopupManager.Instance.Show<LoadingPopup>();
+            if (loadingPopup != null)
+            {
+                loadingPopup.StartManualLoading();
+                yield return new WaitForSeconds(1.2f);
+                
+                loadingPopup.TweenProgress(1f, 1.0f);
+                yield return new WaitForSeconds(1.0f);
+            }
+
+            ToggleInGame(level);
+
+            yield return new WaitForSeconds(0.3f);
+
+            if (loadingPopup != null)
+            {
+                loadingPopup.FinishManualLoading();
+            }
+        }
+
         private IEnumerator CoStartLevel(int level)
         {
             yield return new WaitForEndOfFrame();
@@ -74,7 +109,19 @@ namespace VcGame.GameFlow
             }
         }
 
-        private void StartOutGame()
+        private void StartOutGame(bool useTransition = true)
+        {
+            if (useTransition)
+            {
+                StartCoroutine(CoTransitionToOutGame());
+            }
+            else
+            {
+                ToggleOutGame();
+            }
+        }
+
+        private void ToggleOutGame()
         {
             if (inGameManager != null)
             {
@@ -84,6 +131,28 @@ namespace VcGame.GameFlow
             if (outGameManager != null)
             {
                 outGameManager.gameObject.SetActive(true);
+            }
+        }
+
+        private IEnumerator CoTransitionToOutGame()
+        {
+            var loadingPopup = PopupManager.Instance.Show<LoadingPopup>();
+            if (loadingPopup != null)
+            {
+                loadingPopup.StartManualLoading();
+                yield return new WaitForSeconds(1.2f);
+                
+                loadingPopup.TweenProgress(1f, 1.0f);
+                yield return new WaitForSeconds(1.0f);
+            }
+
+            ToggleOutGame();
+
+            yield return new WaitForSeconds(0.3f);
+
+            if (loadingPopup != null)
+            {
+                loadingPopup.FinishManualLoading();
             }
         }
     }
