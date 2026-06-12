@@ -25,6 +25,7 @@ namespace MNV.WinPopup
         private float _coin = 10;
         private int _levelCompleted;
         private PlaySceneController _playSceneController;
+        private LoadingPopup _loadingPopup;
 
         protected override void Awake()
         {
@@ -119,23 +120,24 @@ namespace MNV.WinPopup
 
         private void ShowLoadingAndLoadNextLevel()
         {
-            var loadingPopup = PopupManager.Instance.Show<LoadingPopup>();
-            if (loadingPopup != null)
+            _loadingPopup = PopupManager.Instance.Show<LoadingPopup>();
+            if (_loadingPopup != null)
             {
-                loadingPopup.SetOnShowComplete(() =>
-                {
-                    PopupManager.Instance.Hide<WinPopup>();
-                    var nextLevel = _levelCompleted + 1;
-                    _playSceneController?.GotoInGame(nextLevel);
-                });
-                loadingPopup.StartManualLoading();
+                _loadingPopup.SetOnShowComplete(() => HandleLoadingPopupShowCompleted());
+                _loadingPopup.StartManualLoading();
             }
             else
             {
-                PopupManager.Instance.Hide<WinPopup>();
-                var nextLevel = _levelCompleted + 1;
-                _playSceneController?.GotoInGame(nextLevel);
+                HandleLoadingPopupShowCompleted();
             }
+        }
+
+        private void HandleLoadingPopupShowCompleted()
+        {
+            PopupManager.Instance.Hide<WinPopup>();
+            var nextLevel = _levelCompleted + 1;
+            _playSceneController?.GotoInGame(nextLevel);
+            _loadingPopup?.TweenProgress(1, 0.5f, () => PopupManager.Instance.Hide<LoadingPopup>());
         }
 
         private void OnMultiplierChange(float multiplier)
