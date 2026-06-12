@@ -110,6 +110,7 @@ namespace VcGame.Gameplay.Events
     /// </summary>
     public struct GameLostEvent
     {
+        public System.Collections.Generic.List<string> ReasonIds;
     }
     
     public struct BoosterConsumedEvent

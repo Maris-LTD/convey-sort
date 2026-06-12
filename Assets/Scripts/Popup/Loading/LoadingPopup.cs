@@ -21,9 +21,10 @@ namespace MNV
         private Sequence _hideSequence;
         private Tween _progressTween;
         private bool _isManualLoading;
-        
+
         private bool _isForceShow;
         private bool _isAnimationSkipped;
+        private Action _onShowComplete;
 
         public static bool SkipShowAnimation { get; set; }
 
@@ -76,6 +77,8 @@ namespace MNV
 
             _showSequence.OnComplete(() =>
             {
+                _onShowComplete?.Invoke();
+                _onShowComplete = null;
                 if (!_isManualLoading)
                 {
                     DOVirtual.DelayedCall(0.5f, HideAnimation).SetTarget(this);
@@ -139,6 +142,11 @@ namespace MNV
                 .OnComplete(() => onComplete?.Invoke());
         }
 
+        public void SetOnShowComplete(Action onComplete)
+        {
+            _onShowComplete = onComplete;
+        }
+
         public void StartManualLoading(bool forceShow = false)
         {
             _isManualLoading = true;
@@ -178,11 +186,6 @@ namespace MNV
             StartCoroutine(CoLoadScene(sceneName, onComplete));
         }
 
-        public void LoadScene(int sceneBuildIndex, Action onComplete = null, bool isForceShow = false)
-        {
-            StartManualLoading(isForceShow);
-            StartCoroutine(CoLoadScene(sceneBuildIndex, onComplete));
-        }
 
         private IEnumerator CoLoadScene(string sceneName, Action onComplete)
         {
@@ -193,46 +196,6 @@ namespace MNV
             }
 
             AsyncOperation op = SceneManager.LoadSceneAsync(sceneName);
-            if (op != null)
-            {
-                op.allowSceneActivation = false;
-
-                while (op.progress < 0.9f)
-                {
-                    float progress = Mathf.Clamp01(op.progress / 0.9f);
-                    UpdateProgress(progress);
-                    yield return null;
-                }
-
-                // Smoothly complete the last 10%
-                float currentProgress = progressBar != null ? progressBar.value : 0.9f;
-                while (currentProgress < 1f)
-                {
-                    currentProgress += Time.deltaTime * 2f;
-                    UpdateProgress(Mathf.Min(currentProgress, 1f));
-                    yield return null;
-                }
-
-                op.allowSceneActivation = true;
-                while (!op.isDone)
-                {
-                    yield return null;
-                }
-            }
-
-            yield return new WaitForSeconds(0.2f);
-            FinishManualLoading(onComplete);
-        }
-
-        private IEnumerator CoLoadScene(int sceneBuildIndex, Action onComplete)
-        {
-            // Wait for show animation sequence to play first
-            if (!_isAnimationSkipped)
-            {
-                yield return new WaitForSeconds(1.2f);
-            }
-
-            AsyncOperation op = SceneManager.LoadSceneAsync(sceneBuildIndex);
             if (op != null)
             {
                 op.allowSceneActivation = false;

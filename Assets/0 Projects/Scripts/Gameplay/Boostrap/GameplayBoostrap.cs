@@ -54,10 +54,7 @@ namespace VcGame.Gameplay.Testing
             {
                 gameStatusService.Initialize(holderManager);
             }
-        }
 
-        private void Start()
-        {
             GameplayEventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
         }
 

@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using VcGame.AnimationSequencer;
+using VcGame.GameFlow;
 
 namespace MNV.WinPopup
 {
@@ -23,6 +24,7 @@ namespace MNV.WinPopup
 
         private float _coin = 10;
         private int _levelCompleted;
+        private PlaySceneController _playSceneController;
 
         protected override void Awake()
         {
@@ -39,7 +41,7 @@ namespace MNV.WinPopup
 
             if (newFeatureBar == null)
                 newFeatureBar = GetComponentInChildren<NewFeatureBar>(true);
-            
+
             adsGroupDetector.OnMultiplierChanged += OnMultiplierChange;
         }
 
@@ -51,9 +53,9 @@ namespace MNV.WinPopup
             IsShowing = true;
 
             gameObject.SetActive(true);
-            
+
             animationHelper.StartAnimation();
-            
+
             defaultCoin.text = $"+{_coin}";
             adsCoin.text = $"+{_coin * adsGroupDetector.GetCurrentMultiplier()}";
         }
@@ -64,7 +66,7 @@ namespace MNV.WinPopup
                 return;
 
             IsShowing = false;
-            
+
             gameObject.SetActive(false);
             adsGroupDetector.ResetMoving();
         }
@@ -74,6 +76,11 @@ namespace MNV.WinPopup
             _levelCompleted = levelCompleted;
             if (newFeatureBar != null)
                 newFeatureBar.Initialize(_levelCompleted);
+        }
+
+        public void SetPlaySceneController(PlaySceneController playSceneController)
+        {
+            _playSceneController = playSceneController;
         }
 
         public override void Refresh()
@@ -93,8 +100,9 @@ namespace MNV.WinPopup
             {
                 float multiplier = adsGroupDetector.StopRunning();
                 Debug.Log($"[WinPopup] Claim with multiplier: {multiplier}");
-                // Handle ads reward with multiplier here
             }
+
+            ShowLoadingAndLoadNextLevel();
             OnClaimAdsNext?.Invoke();
         }
 
@@ -104,7 +112,30 @@ namespace MNV.WinPopup
                 adsGroupDetector.StopRunning();
 
             Debug.Log("[WinPopup] Claim default reward (1.0x)");
+
+            ShowLoadingAndLoadNextLevel();
             OnClaimDefaultNext?.Invoke();
+        }
+
+        private void ShowLoadingAndLoadNextLevel()
+        {
+            var loadingPopup = PopupManager.Instance.Show<LoadingPopup>();
+            if (loadingPopup != null)
+            {
+                loadingPopup.SetOnShowComplete(() =>
+                {
+                    PopupManager.Instance.Hide<WinPopup>();
+                    var nextLevel = _levelCompleted + 1;
+                    _playSceneController?.GotoInGame(nextLevel);
+                });
+                loadingPopup.StartManualLoading();
+            }
+            else
+            {
+                PopupManager.Instance.Hide<WinPopup>();
+                var nextLevel = _levelCompleted + 1;
+                _playSceneController?.GotoInGame(nextLevel);
+            }
         }
 
         private void OnMultiplierChange(float multiplier)

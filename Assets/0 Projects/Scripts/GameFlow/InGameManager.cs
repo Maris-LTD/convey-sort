@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using VcGame.Adapter;
 using VcGame.Gameplay.Events;
 
@@ -9,12 +10,13 @@ namespace VcGame.GameFlow
     {
         public event Action OnGameWon;
         public event Action OnGameLost;
-        public event Action<int> OnLoadNextLevel;
 
         private int _currentLevelIndex;
         private MNV.WinPopup.WinPopup _winPopupInstance;
+        private MNV.LosePopup _losePopupInstance;
+        private PlaySceneController _playSceneController;
         private ILevelTrackerManager _levelTrackerManager;
-        
+
         public void StartLevel(int levelIndex)
         {
             _currentLevelIndex = levelIndex;
@@ -22,12 +24,52 @@ namespace VcGame.GameFlow
             _levelTrackerManager.OnLevelStart(levelIndex);
         }
 
+        public int GetCurrentLevelIndex()
+        {
+            return _currentLevelIndex;
+        }
+
+        public void QuitToHome()
+        {
+            _playSceneController?.GotoHome();
+        }
+
+        public void RetryLevel()
+        {
+            _playSceneController?.GotoInGame(_currentLevelIndex);
+        }
+
+        public void LoadNextLevel()
+        {
+            var nextLevel = _currentLevelIndex + 1;
+            _playSceneController?.GotoInGame(nextLevel);
+        }
+
+        private void Awake()
+        {
+            _playSceneController = GetComponent<PlaySceneController>() ?? FindFirstObjectByType<PlaySceneController>();
+            _levelTrackerManager = new LevelManagerAdapter();
+        }
+
         private void Start()
         {
             GameplayEventBus.Subscribe<GameWonEvent>(HandleGameWonEvent);
             GameplayEventBus.Subscribe<GameLostEvent>(HandleGameLostEvent);
+        }
 
-            _levelTrackerManager = new LevelManagerAdapter();
+        private void Update()
+        {
+            #if UNITY_EDITOR
+            if (Keyboard.current.lKey.wasPressedThisFrame)
+            {
+                TestGameLost();
+            }
+            #endif
+        }
+
+        private void TestGameLost()
+        {
+            GameplayEventBus.Publish(new GameLostEvent { ReasonIds = new () {"no_move"}});
         }
 
         private void OnDestroy()
@@ -40,19 +82,20 @@ namespace VcGame.GameFlow
                 _winPopupInstance.OnClaimAdsNext -= HandleWinPopupClaimAdsNext;
                 _winPopupInstance.OnClaimDefaultNext -= HandleWinPopupClaimDefaultNext;
             }
+
+            _losePopupInstance = null;
         }
-        
+
         private void HandleGameWonEvent(GameWonEvent evt)
         {
             Debug.Log("[InGameManager] Level Won Flow started.");
             OnGameWon?.Invoke();
 
-            // 1. Get instance first (creates if not cached) — does NOT call Show()
             _winPopupInstance = MNV.PopupManager.Instance.Get<MNV.WinPopup.WinPopup>();
             if (_winPopupInstance != null)
             {
-                // 2. Setup BEFORE Show — so Initialize() runs with correct level
                 _winPopupInstance.Setup(_currentLevelIndex);
+                _winPopupInstance.SetPlaySceneController(_playSceneController);
 
                 _winPopupInstance.OnClaimAdsNext -= HandleWinPopupClaimAdsNext;
                 _winPopupInstance.OnClaimDefaultNext -= HandleWinPopupClaimDefaultNext;
@@ -60,32 +103,34 @@ namespace VcGame.GameFlow
                 _winPopupInstance.OnClaimDefaultNext += HandleWinPopupClaimDefaultNext;
             }
 
-            // 3. Now Show — Refresh() → StartManually() has data ready
             MNV.PopupManager.Instance.Show<MNV.WinPopup.WinPopup>();
-            
+
             _levelTrackerManager?.OnLevelComplete(_currentLevelIndex);
         }
 
         private void HandleWinPopupClaimAdsNext()
         {
-            LoadNextLevel();
+            // WinPopup handles loading popup and transition
         }
 
         private void HandleWinPopupClaimDefaultNext()
         {
-            LoadNextLevel();
-        }
-        
-        private void LoadNextLevel()
-        {
-            var nextLevel = _currentLevelIndex + 1;
-            OnLoadNextLevel?.Invoke(nextLevel);
+            // WinPopup handles loading popup and transition
         }
 
         private void HandleGameLostEvent(GameLostEvent evt)
         {
             Debug.Log("[InGameManager] Level Lost Flow started.");
             OnGameLost?.Invoke();
+
+            _losePopupInstance = MNV.PopupManager.Instance.Get<MNV.LosePopup>();
+            if (_losePopupInstance != null)
+            {
+                _losePopupInstance.Init(evt.ReasonIds);
+                _losePopupInstance.SetPlaySceneController(_playSceneController);
+            }
+
+            MNV.PopupManager.Instance.Show<MNV.LosePopup>();
         }
     }
 }

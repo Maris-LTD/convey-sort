@@ -193,7 +193,10 @@ namespace VcGame.Gameplay.Services
                     currentStatus = GameStatus.GameLose;
                     Debug.Log("LEVEL LOST! Splines are full and no movers can enter any holder.");
                     OnGameLost?.Invoke();
-                    GameplayEventBus.Publish(new GameLostEvent());
+                    GameplayEventBus.Publish(new GameLostEvent()
+                    {
+                        ReasonIds = new () {"no_move"}
+                    });
                 }
             }
         }

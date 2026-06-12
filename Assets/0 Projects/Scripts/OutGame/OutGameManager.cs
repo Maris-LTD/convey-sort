@@ -9,6 +9,8 @@ namespace VcGame.OutGame
         [SerializeField] private PageManager pageManager;
         [SerializeField] private HomePage homePage;
 
+        private LoadingPopup _loadingPopup;
+        
         public event Action OnPlayClicked;
 
         private void Start()
@@ -29,12 +31,25 @@ namespace VcGame.OutGame
 
         private void HandlePlayClicked()
         {
-            OnPlayClicked?.Invoke();
+            _loadingPopup = PopupManager.Instance.Get<LoadingPopup>();
+            if (_loadingPopup != null)
+            {
+                _loadingPopup.SetOnShowComplete(HandleOnPlayClicked);
+            }
+            
+            PopupManager.Instance.Show<LoadingPopup>();
+            _loadingPopup.StartManualLoading();
         }
 
         public void GotoHome()
         {
             pageManager.Open(PageType.Home);
+        }
+
+        private void HandleOnPlayClicked()
+        {
+            OnPlayClicked?.Invoke();
+            _loadingPopup.TweenProgress(1, 0.5f, () => PopupManager.Instance.Hide<LoadingPopup>());
         }
     }
 }
