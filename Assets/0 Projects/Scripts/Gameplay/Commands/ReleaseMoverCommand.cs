@@ -40,7 +40,7 @@ namespace VcGame.Gameplay
         public void Execute()
         {
             if (SourceHolder == null) return;
-            
+
             foreach (var info in ReleasedMovers)
             {
                 if (info.SlotIndex >= 0 && info.SlotIndex < SourceHolder.Movers.Count)
@@ -49,6 +49,16 @@ namespace VcGame.Gameplay
                     SourceHolder.Movers[info.SlotIndex] = null;
                 }
             }
+
+            // Notify modifiers AFTER removing movers (e.g., Tunnel dequeues next mover)
+            foreach (var info in ReleasedMovers)
+            {
+                foreach (var mod in SourceHolder.Modifiers)
+                {
+                    mod.OnMoverReleased(info.SlotIndex);
+                }
+            }
+
             SourceHolder.UpdateClickableMovers();
         }
 

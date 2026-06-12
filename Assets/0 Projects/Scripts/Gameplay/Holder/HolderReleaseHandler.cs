@@ -78,16 +78,8 @@ namespace VcGame.Gameplay
                         { Holder = _holder, SlotIndex = index, Mover = m, Delay = delay });
                     _holderState.RecordRelease();
                     delay += staggerTime;
-
-                    foreach (var mod in _holder.Modifiers)
-                    {
-                        mod.OnMoverReleased(index);
-                    }
                 }
             }
-
-            // Recalculate clickability for remaining movers
-            _holder.UpdateClickableMovers();
         }
     }
 }
