@@ -9,13 +9,15 @@ namespace VcGame.GameFlow
     {
         public event Action OnGameWon;
         public event Action OnGameLost;
+        public event Action<int> OnLoadNextLevel;
 
-        private readonly int _currentLevelIndex = 4;
+        private int _currentLevelIndex;
         private MNV.WinPopup.WinPopup _winPopupInstance;
         private ILevelTrackerManager _levelTrackerManager;
         
         public void StartLevel(int levelIndex)
         {
+            _currentLevelIndex = levelIndex;
             GameplayEventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
             _levelTrackerManager.OnLevelStart(levelIndex);
         }
@@ -77,12 +79,7 @@ namespace VcGame.GameFlow
         private void LoadNextLevel()
         {
             var nextLevel = _currentLevelIndex + 1;
-            if (nextLevel > 5)
-            {
-                nextLevel = 1;
-            }
-
-            StartLevel(nextLevel);
+            OnLoadNextLevel?.Invoke(nextLevel);
         }
 
         private void HandleGameLostEvent(GameLostEvent evt)

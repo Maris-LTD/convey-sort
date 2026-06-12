@@ -91,10 +91,17 @@ namespace VcGame.Gameplay.Testing
                 return;
             }
 
-            TextAsset levelAsset = Resources.Load<TextAsset>($"Levels/{levelIndex}");
+            int loadLevelIndex =  levelIndex;
+            
+            if (loadLevelIndex > 7)
+            {
+                loadLevelIndex = 7;
+            }
+
+            TextAsset levelAsset = Resources.Load<TextAsset>($"Levels/{loadLevelIndex}");
             if (levelAsset == null)
             {
-                Debug.LogError($"[GameplayBoostrap] Level {levelIndex} asset not found in Resources/Levels.", this);
+                Debug.LogError($"[GameplayBoostrap] Level {loadLevelIndex} asset not found in Resources/Levels.", this);
                 return;
             }
 

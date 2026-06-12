@@ -65,6 +65,15 @@ namespace MNV.WinPopup
             DetectCurrentGroup();
         }
 
+        public void ResetMoving()
+        {
+            var pointerRect = pointer as RectTransform;
+            if (pointerRect == null) return;
+            Vector2 pos = pointerRect.anchoredPosition;
+            pos.x = _minPos;
+            pointerRect.anchoredPosition = pos;
+        }
+
         public float StopRunning()
         {
             _isRunning = false;

@@ -58,6 +58,17 @@ namespace MNV.WinPopup
             adsCoin.text = $"+{_coin * adsGroupDetector.GetCurrentMultiplier()}";
         }
 
+        public override void Hide()
+        {
+            if (!IsShowing)
+                return;
+
+            IsShowing = false;
+            
+            gameObject.SetActive(false);
+            adsGroupDetector.ResetMoving();
+        }
+
         public void Setup(int levelCompleted)
         {
             _levelCompleted = levelCompleted;
@@ -85,7 +96,6 @@ namespace MNV.WinPopup
                 // Handle ads reward with multiplier here
             }
             OnClaimAdsNext?.Invoke();
-            Hide();
         }
 
         private void OnClickDefaultNext()
@@ -95,7 +105,6 @@ namespace MNV.WinPopup
 
             Debug.Log("[WinPopup] Claim default reward (1.0x)");
             OnClaimDefaultNext?.Invoke();
-            Hide();
         }
 
         private void OnMultiplierChange(float multiplier)

@@ -18,6 +18,11 @@ namespace VcGame.GameFlow
                 outGameManager.OnPlayClicked += HandlePlayClicked;
             }
 
+            if (inGameManager != null)
+            {
+                inGameManager.OnLoadNextLevel += HandleLoadNextLevel;
+            }
+
             int currentLevel = UserData.Level;
             if (currentLevel < forcePlayLevel)
             {
@@ -35,12 +40,50 @@ namespace VcGame.GameFlow
             {
                 outGameManager.OnPlayClicked -= HandlePlayClicked;
             }
+
+            if (inGameManager != null)
+            {
+                inGameManager.OnLoadNextLevel -= HandleLoadNextLevel;
+            }
         }
 
         private void HandlePlayClicked()
         {
             int currentLevel = UserData.Level;
             StartInGame(currentLevel);
+        }
+
+        private void HandleLoadNextLevel(int nextLevel)
+        {
+            StartCoroutine(CoLoadNextLevel(nextLevel));
+        }
+
+        private IEnumerator CoLoadNextLevel(int nextLevel)
+        {
+            var loadingPopup = PopupManager.Instance.Show<LoadingPopup>();
+            if (loadingPopup != null)
+            {
+                loadingPopup.StartManualLoading();
+                yield return new WaitForSeconds(1.2f);
+                loadingPopup.TweenProgress(1f, 1.0f);
+                yield return new WaitForSeconds(1.0f);
+            }
+
+            if (nextLevel >= forcePlayLevel)
+            {
+                ToggleOutGame();
+            }
+            else
+            {
+                ToggleInGame(nextLevel);
+            }
+
+            yield return new WaitForSeconds(0.3f);
+
+            if (loadingPopup != null)
+                loadingPopup.FinishManualLoading();
+
+            PopupManager.Instance.Hide<MNV.WinPopup.WinPopup>();
         }
 
         private void StartInGame(int level, bool useTransition = true)
