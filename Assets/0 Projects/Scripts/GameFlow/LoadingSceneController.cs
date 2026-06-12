@@ -7,6 +7,11 @@ namespace VcGame.GameFlow
     {
         [SerializeField] private string targetSceneName = "Play";
 
+        private void Awake()
+        {
+            Application.targetFrameRate = 60;
+        }
+        
         private void Start()
         {
             // Bypasses the show animation since we are in the loading scene

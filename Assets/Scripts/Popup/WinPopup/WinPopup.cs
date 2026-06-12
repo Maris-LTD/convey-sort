@@ -58,12 +58,11 @@ namespace MNV.WinPopup
             adsCoin.text = $"+{_coin * adsGroupDetector.GetCurrentMultiplier()}";
         }
 
-        public WinPopup Setup(int levelCompleted)
+        public void Setup(int levelCompleted)
         {
             _levelCompleted = levelCompleted;
             if (newFeatureBar != null)
                 newFeatureBar.Initialize(_levelCompleted);
-            return this;
         }
 
         public override void Refresh()

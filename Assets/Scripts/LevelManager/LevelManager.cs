@@ -1,0 +1,31 @@
+namespace MNV
+{
+    public class LevelManager : Singleton<LevelManager>
+    {
+        private LevelDataTracker _levelDataTracker;
+
+        public void OnLevelStarted(int level)
+        {
+            if (_levelDataTracker == null || level != _levelDataTracker.levelIndex)
+            {
+                _levelDataTracker = new LevelDataTracker(){levelIndex = level};            
+            }
+            else
+            {
+                _levelDataTracker.isFirstTry = false;
+            }
+        }
+        
+        public void OnLevelCompleted(int level)
+        {
+            // Save level result and progress to the next level
+            UserData.LevelResult(true, _levelDataTracker.isFirstTry);
+    
+        }
+
+        public void OnLevelFailed(int level)
+        {
+            UserData.LevelResult(false, _levelDataTracker.isFirstTry);
+        }
+    }
+}
