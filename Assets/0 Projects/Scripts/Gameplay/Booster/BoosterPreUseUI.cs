@@ -1,10 +1,11 @@
 using System;
+using MNV;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace VcGame.Gameplay
 {
-    public class BoosterPreUseUI : MonoBehaviour
+    public class BoosterPreUseUI : PopupBase
     {
         [SerializeField] protected Button cancelButton;
         [SerializeField] protected Button useButton;
@@ -12,8 +13,9 @@ namespace VcGame.Gameplay
         private Action _onCancel;
         private Action _onUse;
 
-        protected virtual void Awake()
+        protected override void Awake()
         {
+            base.Awake();
             if (cancelButton != null)
             {
                 cancelButton.onClick.AddListener(OnCancelClick);
@@ -34,6 +36,11 @@ namespace VcGame.Gameplay
             {
                 useButton.onClick.RemoveListener(OnUseClick);
             }
+        }
+
+        public sealed override void Show()
+        {
+            base.Show();
         }
 
         public virtual void Show(Action onCancel, Action onUse = null)

@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using MNV;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,6 +8,7 @@ using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
 {
+    [PopupPath("UI/Popups/AddSlotPreUse")]
     public class AddSlotBoosterPreUI : BoosterPreUseUI
     {
         [SerializeField] private Image mainIcon;
@@ -76,6 +78,8 @@ namespace VcGame.Gameplay
 
         public override void Show(Action onCancel, Action onUse = null)
         {
+            GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "LightView"});
+            
             AnimationShow().OnComplete(() =>
             {
                 base.Show(onCancel, onUse);
@@ -86,6 +90,8 @@ namespace VcGame.Gameplay
 
         public override void Hide(Action onHideComplete = null)
         {
+            GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "UnFocus"});
+
             AnimationHide()?.OnComplete(() => base.Hide(onHideComplete));
         }
 

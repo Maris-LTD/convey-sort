@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MNV;
 using UnityEngine;
 
 namespace VcGame.Gameplay
@@ -9,7 +10,6 @@ namespace VcGame.Gameplay
     {
         public BoosterType type;
         public BoosterButtonView buttonView;
-        public BoosterPreUseUI preUseUI;
     }
     
     public class BoosterButtonContainer : MonoBehaviour
@@ -33,11 +33,23 @@ namespace VcGame.Gameplay
                     button.Initialize(buttonMapping.type, data, quantity, isUnlocked, gameStatusService);
                 }
 
-                if (buttonMapping.preUseUI != null && boosterManager != null)
+                if (boosterManager != null)
                 {
-                    boosterManager.RegisterPreUseUI(buttonMapping.type, buttonMapping.preUseUI);
+                    boosterManager.RegisterPreUseUI(buttonMapping.type, GetBoosterPreUseUI(buttonMapping.type));
                 }
             }
+        }
+
+        private BoosterPreUseUI GetBoosterPreUseUI(BoosterType type)
+        {
+            return type switch
+            {
+                BoosterType.AddSlot => PopupManager.Instance.Get<AddSlotBoosterPreUI>(),
+                BoosterType.RemoveColor  => PopupManager.Instance.Get<RemoveColorBoosterPreUI>(),
+                BoosterType.Shuffle => PopupManager.Instance.Get<ShuffleBoosterPreUI>(),
+                BoosterType.Undo => PopupManager.Instance.Get<UndoBoosterPreUI>(),
+                _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+            };
         }
     }
 }

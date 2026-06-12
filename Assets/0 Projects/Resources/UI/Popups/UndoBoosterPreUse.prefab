@@ -335,7 +335,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &3155712848189349746
 RectTransform:
   m_ObjectHideFlags: 0
@@ -690,7 +690,7 @@ GameObject:
   - component: {fileID: 1187815064801686809}
   - component: {fileID: 931193231610096931}
   m_Layer: 5
-  m_Name: UndoPreUse
+  m_Name: UndoBoosterPreUse
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -733,6 +733,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3eaa84681b117b54b8eb947161786e9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.UndoBoosterPreUI
+  bgCanvasGroup: {fileID: 2172769946393778069}
+  content: {fileID: 1187815064801686809}
+  closeButtons: []
   cancelButton: {fileID: 8157460043131210459}
   useButton: {fileID: 3637795660054143158}
   mainIcon: {fileID: 3234809501486877998}

@@ -191,6 +191,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0283563fe94cd9b45a40760364b6052f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.RemoveColorBoosterPreUI
+  bgCanvasGroup: {fileID: 310791850427321770}
+  content: {fileID: 747975800899956253}
+  closeButtons: []
   cancelButton: {fileID: 6754973602519436822}
   useButton: {fileID: 3549516259923626682}
   mainIcon: {fileID: 214298072648600542}
@@ -1193,7 +1196,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &862734040866807421
 RectTransform:
   m_ObjectHideFlags: 0
