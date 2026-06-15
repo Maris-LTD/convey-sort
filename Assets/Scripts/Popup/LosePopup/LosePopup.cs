@@ -1,15 +1,20 @@
+using System;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
+using VcGame.Gameplay.Events;
+using Object = UnityEngine.Object;
 
 namespace MNV
 {
     [PopupPath("UI/Popups/LosePopup")]
     public class LosePopup : PopupBase, IPointerDownHandler, IPointerUpHandler
     {
+        [SerializeField] private Button defaultContinueButton;
+        [SerializeField] private Button adsContinueButton;
         [SerializeField] private LoseReasonController loseReasonController;
         [SerializeField] private Button holdButton;
         [SerializeField] private CanvasGroup allCanvasGroup;
@@ -20,8 +25,9 @@ namespace MNV
         private Tween _sweepTween;
         private float _reasonWidth;
         private const float SweepDuration = 0.3f;
-        private VcGame.GameFlow.PlaySceneController _playSceneController;
 
+        private Action _onHideComplete;
+        
         protected override void Awake()
         {
             bgCanvasGroup.GetComponent<Image>().color = new Color(0, 0, 0, alphaPanel / 255f);
@@ -30,6 +36,8 @@ namespace MNV
             {
                 button.onClick.AddListener(OnCloseButtonClicked);
             }
+            defaultContinueButton.onClick.AddListener(OnDefaultContinueButtonClicked);
+            adsContinueButton.onClick.AddListener(OnAdsContinueButtonClicked);
         }
 
         public void Init(List<string> reasons)
@@ -38,12 +46,7 @@ namespace MNV
             _reasonWidth = reasonContainer.GetChild(0).GetComponent<RectTransform>().rect.width;
             UpdateTitle();
         }
-
-        public void SetPlaySceneController(VcGame.GameFlow.PlaySceneController playSceneController)
-        {
-            _playSceneController = playSceneController;
-        }
-
+        
         private void OnCloseButtonClicked()
         {
             if (loseReasonController.MoveToNextReason())
@@ -113,6 +116,49 @@ namespace MNV
         {
             _hideTween?.Kill();
             _hideTween = allCanvasGroup.DOFade(1, 0.3f);
+        }
+
+        private void OnDefaultContinueButtonClicked()
+        {
+            Hide();
+        }
+
+        private void OnAdsContinueButtonClicked()
+        {
+            Hide();
+        }
+
+        private void OnHideComplete()
+        {
+            GameplayEventBus.Publish<ContinueGameEvent>(new());
+        }
+
+        public override void Hide()
+        {
+            if (!IsShowing)
+                return;
+
+            IsShowing = false;
+
+            bgCanvasGroup.DOKill();
+            content.DOKill();
+
+            Sequence seq = DOTween.Sequence();
+
+            seq.Join(
+                bgCanvasGroup.DOFade(0f, 0.15f)
+            );
+
+            seq.Join(
+                content.DOScale(0f, 0.18f)
+                    .SetEase(Ease.InBack)
+            );
+
+            seq.OnComplete(() =>
+            {
+                gameObject.SetActive(false);
+                OnHideComplete();
+            });
         }
     }
 }

@@ -127,7 +127,6 @@ namespace VcGame.GameFlow
             if (_losePopupInstance != null)
             {
                 _losePopupInstance.Init(evt.ReasonIds);
-                _losePopupInstance.SetPlaySceneController(_playSceneController);
             }
 
             MNV.PopupManager.Instance.Show<MNV.LosePopup>();

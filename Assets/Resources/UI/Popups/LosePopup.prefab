@@ -481,11 +481,33 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3259913439437483036, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
   m_PrefabInstance: {fileID: 3119811080479789856}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1172609499529945365 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4255401943283298869, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+  m_PrefabInstance: {fileID: 3119811080479789856}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!224 &1815722314533763791 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3637068426525780463, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
   m_PrefabInstance: {fileID: 3119811080479789856}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2194461238165034264 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3836927774910809656, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+  m_PrefabInstance: {fileID: 3119811080479789856}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!225 &3556481521866973421 stripped
 CanvasGroup:
   m_CorrespondingSourceObject: {fileID: 1878250342019003341, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
@@ -528,6 +550,8 @@ MonoBehaviour:
   content: {fileID: 1815722314533763791}
   closeButtons:
   - {fileID: 5280361979927035737}
+  defaultContinueButton: {fileID: 1172609499529945365}
+  adsContinueButton: {fileID: 2194461238165034264}
   loseReasonController: {fileID: 6761584686782954288}
   holdButton: {fileID: 7192354342536113619}
   allCanvasGroup: {fileID: 8701336811266958609}
