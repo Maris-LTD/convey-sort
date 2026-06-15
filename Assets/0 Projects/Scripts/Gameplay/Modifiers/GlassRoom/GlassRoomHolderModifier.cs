@@ -3,7 +3,7 @@ using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
 {
-    public class GlassRoomHolderModifier : IHolderModifier
+    public class GlassRoomHolderModifier : IHolderModifier, ILockableHolderModifier
     {
         private Holder _holder;
         private IDisposable _completedSub;

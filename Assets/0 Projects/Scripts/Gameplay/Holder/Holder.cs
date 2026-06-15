@@ -232,6 +232,7 @@ namespace VcGame.Gameplay
         public bool RemoveMoversByColor(int colorId)
         {
             bool removedAny = false;
+            List<int> vacatedSlots = null;
             for (int i = 0; i < _movers.Count; i++)
             {
                 var mover = _movers[i];
@@ -240,6 +241,7 @@ namespace VcGame.Gameplay
                     UnregisterMover(mover);
                     _movers[i] = null;
                     removedAny = true;
+                    (vacatedSlots ??= new List<int>()).Add(i);
 
                     GameplayEventBus.Publish(new MoverRemovedFromGameEvent { Mover = mover });
                     OnMoverRemoved?.Invoke(i, mover);
@@ -249,6 +251,14 @@ namespace VcGame.Gameplay
 
             if (removedAny)
             {
+                foreach (int index in vacatedSlots)
+                {
+                    foreach (var mod in _modifiers)
+                    {
+                        mod.OnMoverReleased(index);
+                    }
+                }
+
                 UpdateClickableMovers();
             }
             return removedAny;

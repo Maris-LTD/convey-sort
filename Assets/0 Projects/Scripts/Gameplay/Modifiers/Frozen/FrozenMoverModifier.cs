@@ -19,6 +19,8 @@ namespace VcGame.Gameplay
         
         public int GroupId => _frozenGroup?.groupId ?? _frozenGroupId;
         public FrozenGroup FrozenGroup => _frozenGroup;
+
+        public bool IsFrozen => _frozenGroup != null && _frozenGroup.remaining > 0;
         
         public FrozenMoverModifier(string metaData)
         {

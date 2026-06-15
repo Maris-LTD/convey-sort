@@ -4,7 +4,7 @@ using VcGame.GameData;
 
 namespace VcGame.Gameplay
 {
-    public class LockHolderModifier : IHolderModifier
+    public class LockHolderModifier : IHolderModifier, ILockableHolderModifier
     {
         private Holder _holder;
         

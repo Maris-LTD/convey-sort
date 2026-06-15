@@ -1,6 +1,5 @@
 using System.Linq;
 using DG.Tweening;
-using UnityEngine;
 using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
@@ -31,9 +30,22 @@ namespace VcGame.Gameplay
                 .Distinct()
                 .ToHashSet();
 
-            var allMovers = holders
+            var frozenColors = holders
                 .SelectMany(h => h.Movers)
-                .Where(m => m != null && !completedColors.Contains(m.TrueColorId))
+                .Where(m => m != null && IsMoverFrozen(m))
+                .Select(m => m.TrueColorId)
+                .Distinct()
+                .ToHashSet();
+
+            var accessibleHolders = holders
+                .Where(h => !h.IsCompleted && !IsHolderLocked(h))
+                .ToList();
+
+            var allMovers = accessibleHolders
+                .SelectMany(h => h.Movers)
+                .Where(m => m != null
+                    && !completedColors.Contains(m.TrueColorId)
+                    && !frozenColors.Contains(m.TrueColorId))
                 .ToList();
 
             if (allMovers.Count == 0)
@@ -48,12 +60,20 @@ namespace VcGame.Gameplay
                 .First()
                 .Key;
 
-            bool anyRemoved = false;
-            foreach (var holder in holders)
-            {
-                // Never remove from or update completed holders
-                if (holder.IsCompleted) continue;
+            int maxCount = allMovers.GroupBy(m => m.TrueColorId)
+                .OrderByDescending(g => g.Count())
+                .First()
+                .Count();
 
+            if (maxCount < 8)
+            {
+                onComplete?.Invoke();
+                return BoosterResult.Fail("No active sheeps to remove.");
+            }
+            
+            bool anyRemoved = false;
+            foreach (var holder in accessibleHolders)
+            {
                 if (holder.RemoveMoversByColor(colorId))
                 {
                     anyRemoved = true;
@@ -67,6 +87,29 @@ namespace VcGame.Gameplay
 
             DOVirtual.DelayedCall(1, () => onComplete?.Invoke());
             return BoosterResult.Ok;
+        }
+        private static bool IsHolderLocked(Holder holder)
+        {
+            foreach (var mod in holder.Modifiers)
+            {
+                if (mod is ILockableHolderModifier { IsUnlocked: false })
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsMoverFrozen(Mover mover)
+        {
+            foreach (var mod in mover.Modifiers)
+            {
+                if (mod is FrozenMoverModifier { IsFrozen: true })
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }
