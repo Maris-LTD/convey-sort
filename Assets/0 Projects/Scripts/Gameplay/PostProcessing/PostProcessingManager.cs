@@ -25,12 +25,12 @@ namespace VcGame.Gameplay
             InitializeDefaults();
         }
 
-        private void OnEnable()
+        public void Setup()
         {
             _focusSubscription = GameplayEventBus.SubscribeAsDisposable<FocusObjectEvent>(HandleFocusObjectEvent);
         }
 
-        private void OnDisable()
+        public void Clear()
         {
             _focusSubscription?.Dispose();
             _focusSubscription = null;
@@ -38,8 +38,8 @@ namespace VcGame.Gameplay
 
         private void HandleFocusObjectEvent(FocusObjectEvent evt)
         {
-            if (string.IsNullOrEmpty(evt.objType) || 
-                evt.objType.Equals("UnFocus", System.StringComparison.OrdinalIgnoreCase) || 
+            if (string.IsNullOrEmpty(evt.objType) ||
+                evt.objType.Equals("UnFocus", System.StringComparison.OrdinalIgnoreCase) ||
                 evt.objType.Equals("None", System.StringComparison.OrdinalIgnoreCase))
             {
                 UnFocus();

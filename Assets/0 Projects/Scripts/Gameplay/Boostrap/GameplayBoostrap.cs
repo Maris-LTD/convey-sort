@@ -21,6 +21,7 @@ namespace VcGame.Gameplay.Testing
         [SerializeField] private ObjectPooler pooler;
         [SerializeField] private bool isTestingMode;
         [SerializeField] private InGameUIManager inGameUIManager;
+        [SerializeField] private PostProcessingManager postProcessingManager;
 
         private IBoosterInventory _boosterInventory;
         private BoosterManager _boosterManager;
@@ -55,6 +56,11 @@ namespace VcGame.Gameplay.Testing
                 gameStatusService.Initialize(holderManager);
             }
 
+            if (postProcessingManager != null)
+            {
+                postProcessingManager.Setup();
+            }
+
             GameplayEventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
         }
 
@@ -70,6 +76,9 @@ namespace VcGame.Gameplay.Testing
             {
                 disposableInventory.Dispose();
             }
+            
+            postProcessingManager?.Clear();
+            
             _boosterInventory = null;
             boardController.Clear();
         }
