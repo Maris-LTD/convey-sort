@@ -19,8 +19,12 @@ namespace VcGame.Gameplay
                 {
                     releaseMoverCommand.OnUndoComplete += () => onComplete?.Invoke();
                 }
-                CommandManager.Instance.Undo();
-                return BoosterResult.Ok;
+
+                if (CommandManager.Instance.Undo())
+                {
+                    return BoosterResult.Ok;
+                }
+                return BoosterResult.Fail("No moves to undo!");
             }
             
             onComplete?.Invoke();

@@ -107,7 +107,8 @@ namespace VcGame.Gameplay
             _holder.OnMoverReleased += HandleMoverReleased;
             _holder.OnMoverReceived += HandleMoverReceived;
             _holder.OnMoverRemoved += HandleMoverRemoved;
-            _holder.OnMoverRepositionedRequested += HandleMoverRepositionedRequested; 
+            _holder.OnMoverRepositionedRequested += HandleMoverRepositionedRequested;
+            _holder.OnLayerChanged += UpdateHolderLayer; 
             
             var posData = holder.Data.position;
             transform.position = new Vector3(posData.x, posData.y, posData.z);
@@ -157,13 +158,14 @@ namespace VcGame.Gameplay
             
             var pos = receivePivot.position;
             pos -= boardService.Segment * boardService.GetMovementDirection(pos, holder.Data.linkedTrack);
-            
+
             releasePivot.position = pos;
 
-            int inHolderLayer = LayerMask.NameToLayer("InHolder");
-            if (inHolderLayer != -1)
+            string holderLayer = GetHolderLayer(holder);
+            int layerId = LayerMask.NameToLayer(holderLayer);
+            if (layerId != -1)
             {
-                SetLayerRecursively(gameObject, inHolderLayer);
+                SetLayerRecursively(gameObject, layerId);
             }
         }
 
@@ -257,10 +259,11 @@ namespace VcGame.Gameplay
                     else
                     {
                         moverView.movement.StopMoving();
-                        int inHolderLayer = LayerMask.NameToLayer("InHolder");
-                        if (inHolderLayer != -1)
+                        string holderLayer = GetHolderLayer(_holder);
+                        int layerId = LayerMask.NameToLayer(holderLayer);
+                        if (layerId != -1)
                         {
-                            moverView.SetLayerRecursively(inHolderLayer);
+                            moverView.SetLayerRecursively(layerId);
                         }
                     }
                 }
@@ -375,6 +378,10 @@ namespace VcGame.Gameplay
                         if (tweenCount == totalTweens)
                         {
                             onComplete?.Invoke();
+                            GameplayEventBus.Publish<HolderReleaseCompletedEvent>(new ()
+                            {
+                                Holder = _holder
+                            });
                         }
                     });
             }
@@ -425,6 +432,18 @@ namespace VcGame.Gameplay
 
         #endregion
 
+        public void UpdateHolderLayer()
+        {
+            if (_holder == null) return;
+
+            string holderLayer = GetHolderLayer(_holder);
+            int layerId = LayerMask.NameToLayer(holderLayer);
+            if (layerId != -1)
+            {
+                SetLayerRecursively(gameObject, layerId);
+            }
+        }
+
         private void SetLayerRecursively(GameObject obj, int newLayer)
         {
             obj.layer = newLayer;
@@ -432,6 +451,16 @@ namespace VcGame.Gameplay
             {
                 SetLayerRecursively(child.gameObject, newLayer);
             }
+        }
+
+        private string GetHolderLayer(Holder holder)
+        {
+            string layer = "InHolder";
+            foreach (var mod in holder.Modifiers)
+            {
+                layer = mod.GetHolderLayer(layer);
+            }
+            return layer;
         }
     }
 }

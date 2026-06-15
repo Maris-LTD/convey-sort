@@ -44,6 +44,16 @@ namespace VcGame.Gameplay
             return IsUnlocked && currentIsCompleted;
         }
 
+        public bool ModifyCanShuffle(bool currentCanShuffle)
+        {
+            return IsUnlocked && currentCanShuffle;
+        }
+
+        public string GetHolderLayer(string currentLayer)
+        {
+            return IsUnlocked ? currentLayer : "InHolderLock";
+        }
+
         public void OnMoverReleased(int index) {}
 
         public void OnMoverReceived(int index, Mover mover) {}
@@ -68,12 +78,12 @@ namespace VcGame.Gameplay
         }
 
         public void Unlock()
-
         {
             if (IsUnlocked) return;
             IsUnlocked = true;
 
             _holder?.UpdateClickableMovers();
+            _holder?.OnLayerChanged?.Invoke();
             OnUnlocked?.Invoke();
         }
     }

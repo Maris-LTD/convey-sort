@@ -49,6 +49,7 @@ namespace VcGame.Gameplay
 
         public void SetUp(LevelData levelData)
         {
+            ColorReservationService.Instance.Reset();
             FrozenManager.Instance.Initialize();
             LockManager.Instance.Initialize();
             ClearAndDisposeHolders();

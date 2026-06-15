@@ -18,7 +18,7 @@ namespace VcGame.Gameplay
             
             List<List<Mover>> rows = PartitionIntoRows(movers);
             
-            List<int> nonEmptyIndices = FindNonEmptyRowIndices(rows);
+            List<int> nonEmptyIndices = FindCanShuffleRowIndices(rows);
 
             if (nonEmptyIndices.Count <= 1)
             {
@@ -54,13 +54,13 @@ namespace VcGame.Gameplay
             return rows;
         }
 
-        private List<int> FindNonEmptyRowIndices(List<List<Mover>> rows)
+        private List<int> FindCanShuffleRowIndices(List<List<Mover>> rows)
         {
             var indices = new List<int>();
 
             for (int i = 0; i < rows.Count; i++)
             {
-                bool hasMovers = rows[i].Any(m => m != null);
+                bool hasMovers = rows[i].Any(m => m is { CanShuffle: true });
 
                 if (hasMovers)
                 {

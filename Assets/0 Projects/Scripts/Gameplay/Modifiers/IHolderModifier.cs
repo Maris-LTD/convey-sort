@@ -9,7 +9,9 @@ namespace VcGame.Gameplay
         // Hooks to alter dynamic states
         bool ModifyCanReceiveMover(Mover mover, bool currentCanReceive);
         bool ModifyIsCompleted(bool currentIsCompleted);
-        
+        bool ModifyCanShuffle(bool currentCanShuffle);
+        string GetHolderLayer(string currentLayer);
+
         // Hooks to listen to lifecycle events
         void OnMoverReleased(int index);
         void OnMoverReceived(int index, Mover mover);
@@ -22,4 +24,3 @@ namespace VcGame.Gameplay
         bool ModifyCanClickMover(Mover mover, bool currentCanClick);
     }
 }
-

@@ -15,6 +15,7 @@ namespace VcGame.Gameplay
         public void Initialize(Holder holder)
         {
             _holder = holder;
+            ColorReservationService.Instance.RegisterColor(_requiredColor, holder);
         }
 
         public bool ModifyCanReceiveMover(Mover mover, bool currentCanReceive)
@@ -27,12 +28,23 @@ namespace VcGame.Gameplay
             return currentIsCompleted;
         }
 
+        public bool ModifyCanShuffle(bool currentCanShuffle)
+        {
+            return currentCanShuffle;
+        }
+
+        public string GetHolderLayer(string currentLayer)
+        {
+            return currentLayer;
+        }
+
         public void OnMoverReleased(int index) { }
 
         public void OnMoverReceived(int index, Mover mover) { }
 
         public void Dispose()
         {
+            ColorReservationService.Instance.UnregisterColor(_requiredColor);
             _holder = null;
         }
 

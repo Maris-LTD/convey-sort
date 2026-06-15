@@ -33,7 +33,17 @@ namespace VcGame.Gameplay
 
         public bool ModifyIsCompleted(bool currentIsCompleted)
         {
-            return IsUnlocked && currentIsCompleted;    
+            return IsUnlocked && currentIsCompleted;
+        }
+
+        public bool ModifyCanShuffle(bool currentCanShuffle)
+        {
+            return IsUnlocked && currentCanShuffle;
+        }
+
+        public string GetHolderLayer(string currentLayer)
+        {
+            return IsUnlocked ? currentLayer : "InHolderLock";
         }
 
         private void OnHolderCompleted(HolderCompletedEvent evt)
@@ -56,8 +66,8 @@ namespace VcGame.Gameplay
             if (IsUnlocked) return;
             IsUnlocked = true;
 
-            // Recalculate stack clickability now that the container is unlocked
             _holder.StartLevel();
+            _holder.OnLayerChanged?.Invoke();
 
             OnUnlocked?.Invoke(immediate);
         }

@@ -23,6 +23,16 @@ namespace VcGame.Gameplay
             return false;
         }
 
+        public bool ModifyCanShuffle(bool currentCanShuffle)
+        {
+            return false;
+        }
+
+        public string GetHolderLayer(string currentLayer)
+        {
+            return "InHolderLock";
+        }
+
         public void OnMoverReleased(int index)
         {
             if (_backlog.Count > 0)

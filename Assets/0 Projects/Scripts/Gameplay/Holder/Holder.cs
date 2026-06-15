@@ -19,7 +19,6 @@ namespace VcGame.Gameplay
         private readonly MoverReceptionValidator _receptionValidator = new();
         private readonly IHolderShuffle _holderShuffle;
         private readonly IMoverFactory _moverFactory;
-        private readonly IGameStatusService _gameStatusService;
 
         private readonly MoverClickabilityCalculator _clickabilityCalculator;
         private readonly HolderReleaseHandler _releaseHandler;
@@ -32,6 +31,7 @@ namespace VcGame.Gameplay
         public event Action<int, Mover> OnMoverRemoved;
         public Func<int> GetAllowedReleaseCount;
         public event Action<Action> OnMoverRepositionedRequested;
+        public Action OnLayerChanged;
         
         
         public Holder(HolderData data, MoverMovementData movementData, IGameStatusService gameStatusService,
@@ -39,7 +39,6 @@ namespace VcGame.Gameplay
         {
             _movementData = movementData;
             Data = data;
-            _gameStatusService = gameStatusService;
             _holderShuffle = holderShuffle ?? new HolderShuffleService();
             _moverFactory = moverFactory ?? new MoverFactory(gameStatusService);
 
@@ -138,9 +137,21 @@ namespace VcGame.Gameplay
             });
         }
 
-        public void ShuffleMoversByRow(Action onComplete = null)
+        public bool ShuffleMoversByRow(Action onComplete = null)
         {
-            ExecuteMovement(_holderShuffle, onComplete);
+            bool defaultResult = true;
+
+            foreach (var modifier in _modifiers)
+            {
+                defaultResult = modifier.ModifyCanShuffle(defaultResult);
+            }
+
+            if (defaultResult)
+            {
+                ExecuteMovement(_holderShuffle, onComplete);
+            }
+
+            return defaultResult;
         }
         
         public void UpdateClickableMovers()
@@ -190,7 +201,7 @@ namespace VcGame.Gameplay
 
         public bool CanReceiveMoverByLogic(Mover mover, out int targetSlotIndex)
         {
-            return _receptionValidator.CanReceive(mover, _movers, _modifiers, out targetSlotIndex);
+            return _receptionValidator.CanReceive(mover, _movers, _modifiers, this, out targetSlotIndex);
         }
 
         public void ReceiveMover(Mover mover, int slotIndex)
@@ -247,6 +258,7 @@ namespace VcGame.Gameplay
 
         public bool IsEmpty => _holderEmptiness.IsEmpty(_movers);
         public bool IsReleasing => _holderState.IsReleasing;
+        public bool IsReceiving => _holderState.IsReceiving;
         
         public void CompleteRelease()
         {

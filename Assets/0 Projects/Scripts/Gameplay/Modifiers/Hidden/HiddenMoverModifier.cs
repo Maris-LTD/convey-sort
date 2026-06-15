@@ -6,7 +6,7 @@ namespace VcGame.Gameplay
     public class HiddenMoverModifier : IMoverModifier
     {
         private Mover _mover;
-        private bool _isRevealed = false;
+        private bool _isRevealed;
 
         private IDisposable _releaseCompletedSub;
         private IDisposable _setupSub;
@@ -29,6 +29,11 @@ namespace VcGame.Gameplay
         public int ModifyColorId(int currentColorId)
         {
             return _isRevealed ? currentColorId : -1;
+        }
+
+        public bool ModifyCanShuffle(bool canShuffle)
+        {
+            return canShuffle;
         }
 
         private void OnLevelSetUp(LevelSetUpEvent evt)

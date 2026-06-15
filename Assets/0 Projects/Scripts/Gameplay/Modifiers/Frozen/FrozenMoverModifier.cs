@@ -13,10 +13,11 @@ namespace VcGame.Gameplay
     public class FrozenMoverModifier : IMoverModifier
     {
         private FrozenGroup _frozenGroup;
-        private int _frozenGroupId;
+        private readonly int _frozenGroupId;
         private Mover _mover;
-
-        public int GroupId => _frozenGroup != null ? _frozenGroup.groupId : _frozenGroupId;
+        private bool _isMelted;
+        
+        public int GroupId => _frozenGroup?.groupId ?? _frozenGroupId;
         public FrozenGroup FrozenGroup => _frozenGroup;
         
         public FrozenMoverModifier(string metaData)
@@ -34,6 +35,7 @@ namespace VcGame.Gameplay
             {
                 _frozenGroup.OnFrozenMelted += HandleFrozenMelted;
             }
+            _isMelted = false;
         }
 
         private void HandleFrozenMelted()
@@ -44,6 +46,8 @@ namespace VcGame.Gameplay
                 var holder = _mover.GetHolder?.Invoke();
                 holder?.UpdateClickableMovers();
             }
+            
+            _isMelted = true;
         }
 
         public bool ModifyCanClick(bool currentCanClick)
@@ -55,6 +59,11 @@ namespace VcGame.Gameplay
         public int ModifyColorId(int currentColorId)
         {
             return currentColorId;
+        }
+
+        public bool ModifyCanShuffle(bool canShuffle)
+        {
+            return canShuffle && _isMelted;
         }
 
         public void Dispose()

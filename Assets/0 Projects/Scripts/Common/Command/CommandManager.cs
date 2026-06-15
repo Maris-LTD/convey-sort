@@ -74,14 +74,17 @@ namespace VcGame.Common.Command
         /// <summary>
         /// Undoes the last executed command.
         /// </summary>
-        public void Undo()
+        public bool Undo()
         {
             if (_undoStack.Count > 0)
             {
                 var command = _undoStack.Pop();
-                command.Undo();
+                bool result = command.Undo();
                 _redoStack.Push(command);
+                return result;
             }
+
+            return false;
         }
 
         /// <summary>

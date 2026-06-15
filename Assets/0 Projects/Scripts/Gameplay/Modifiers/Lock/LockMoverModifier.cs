@@ -1,5 +1,3 @@
-using System;
-
 namespace VcGame.Gameplay
 {
     public class LockMoverModifier : IMoverModifier
@@ -33,6 +31,11 @@ namespace VcGame.Gameplay
         public int ModifyColorId(int currentColorId)
         {
             return currentColorId;
+        }
+
+        public bool ModifyCanShuffle(bool canShuffle)
+        {
+            return canShuffle;
         }
 
         public void Dispose()

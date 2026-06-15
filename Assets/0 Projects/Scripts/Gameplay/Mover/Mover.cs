@@ -44,6 +44,20 @@ namespace VcGame.Gameplay
             }
         }
 
+        public bool CanShuffle
+        {
+            get
+            {
+                bool result = true;
+                foreach (var modifier in _modifiers)
+                {
+                    result = modifier.ModifyCanShuffle(result);
+                }
+
+                return result;
+            }
+        }
+
         public int ColorId
         {
             get

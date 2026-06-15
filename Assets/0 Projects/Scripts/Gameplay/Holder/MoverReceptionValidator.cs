@@ -7,6 +7,7 @@ namespace VcGame.Gameplay
         public bool CanReceive(Mover mover,
             IReadOnlyList<Mover> holderMovers,
             IReadOnlyList<IHolderModifier> modifiers,
+            Holder currentHolder,
             out int targetSlotIndex)
         {
             targetSlotIndex = -1;
@@ -33,6 +34,11 @@ namespace VcGame.Gameplay
             }
 
             if (!canReceive)
+            {
+                return false;
+            }
+
+            if (ColorReservationService.Instance.IsColorReservedByOtherHolder(mover.ColorId, currentHolder))
             {
                 return false;
             }

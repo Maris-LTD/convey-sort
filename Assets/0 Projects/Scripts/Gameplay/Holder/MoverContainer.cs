@@ -225,6 +225,17 @@ namespace VcGame.Gameplay
             }
         }
 
+        private string GetHolderLayer(Holder holder)
+        {
+            if (holder == null) return "InHolder";
+            string layer = "InHolder";
+            foreach (var mod in holder.Modifiers)
+            {
+                layer = mod.GetHolderLayer(layer);
+            }
+            return layer;
+        }
+
         public void ReceiveMover(int index, MoverView moverView)
         {
             var seq = DOTween.Sequence();
@@ -236,14 +247,15 @@ namespace VcGame.Gameplay
 
             seq.OnComplete(() =>
             {
+                holderView.Holder.CompleteReceive();
                 GameplayEventBus.Publish<MoverViewArrivedInHolderEvent>(new ());
                 moverView.movement.StopMoving();
-                int inHolderLayer = LayerMask.NameToLayer("InHolder");
-                if (inHolderLayer != -1)
+                string holderLayer = GetHolderLayer(holderView.Holder);
+                int layerId = LayerMask.NameToLayer(holderLayer);
+                if (layerId != -1)
                 {
-                    moverView.SetLayerRecursively(inHolderLayer);
+                    moverView.SetLayerRecursively(layerId);
                 }
-                holderView.Holder.CompleteReceive();
             });
         }
 

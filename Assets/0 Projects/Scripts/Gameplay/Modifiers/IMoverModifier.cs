@@ -1,5 +1,3 @@
-using System;
-
 namespace VcGame.Gameplay
 {
     public interface IMoverModifier
@@ -9,6 +7,7 @@ namespace VcGame.Gameplay
         // Hooks to alter dynamic properties
         bool ModifyCanClick(bool currentCanClick);
         int ModifyColorId(int currentColorId);
+        bool ModifyCanShuffle(bool canShuffle);
         
         void Dispose();
     }

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
@@ -13,9 +12,9 @@ namespace VcGame.Gameplay
         public DefaultBoosterInventory()
         {
             // Initialize with default values for testing
-            foreach (BoosterType type in System.Enum.GetValues(typeof(BoosterType)))
+            foreach (BoosterType type in Enum.GetValues(typeof(BoosterType)))
             {
-                _quantities[type] = 5;
+                _quantities[type] = 50;
                 _unlocked[type] = true;
             }
 
@@ -30,7 +29,7 @@ namespace VcGame.Gameplay
 
         public int GetQuantity(BoosterType type)
         {
-            return _quantities.TryGetValue(type, out var val) ? val : 0;
+            return _quantities.GetValueOrDefault(type, 0);
         }
 
         public int GetUnlockLevel(BoosterType type)

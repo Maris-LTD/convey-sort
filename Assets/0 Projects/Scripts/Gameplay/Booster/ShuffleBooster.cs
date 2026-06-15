@@ -11,7 +11,16 @@ namespace VcGame.Gameplay
         {
             if (t.target is Holder holder)
             {
-                return !holder.IsCompleted && !holder.IsEmpty;
+                if (holder.IsCompleted || holder.IsEmpty)
+                    return false;
+
+                bool canShuffle = true;
+                foreach (var mod in holder.Modifiers)
+                {
+                    canShuffle = mod.ModifyCanShuffle(canShuffle);
+                }
+
+                return canShuffle;
             }
             return false;
         }

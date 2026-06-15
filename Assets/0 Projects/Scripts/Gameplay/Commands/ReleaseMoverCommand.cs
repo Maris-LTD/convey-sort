@@ -62,9 +62,9 @@ namespace VcGame.Gameplay
             SourceHolder.UpdateClickableMovers();
         }
 
-        public void Undo()
+        public bool Undo()
         {
-            if (SourceHolder == null) return;
+            if (SourceHolder == null) return false;
 
             int count = 0;
             var seq = DOTween.Sequence();
@@ -72,10 +72,9 @@ namespace VcGame.Gameplay
             foreach (var info in ReleasedMovers)
             {
                 if (info.Mover == null) continue;
-
+                
                 // 1. Find if the mover is currently in any holder (destination holder)
                 Holder destHolder = null;
-                int destSlotIndex = -1;
 
                 if (_holderService != null)
                 {
@@ -85,7 +84,6 @@ namespace VcGame.Gameplay
                         if (idx != -1)
                         {
                             destHolder = h;
-                            destSlotIndex = idx;
                             break;
                         }
                     }
@@ -94,24 +92,19 @@ namespace VcGame.Gameplay
                 // 2. If it's in a destination holder, remove it model-wise and view-wise
                 if (destHolder != null)
                 {
-                    destHolder.UnregisterMover(info.Mover);
-                    destHolder.Movers[destSlotIndex] = null;
-                    destHolder.UpdateClickableMovers();
-
-                    var destView = _holderService.GetHolderView(destHolder);
-                    if (destView != null)
-                    {
-                        destView.SetMoverView(destSlotIndex, null);
-                    }
+                    return false;
                 }
-                else
+
+                if (SourceHolder.Movers[info.SlotIndex] != null)
                 {
-                    // If it is still on the spline (not in any holder), stop spline movement
-                    var moverView = _registry?.GetMoverView(info.Mover);
-                    if (moverView != null)
-                    {
-                        moverView.movement.StopMoving();
-                    }
+                    return false;
+                }
+
+                // If it is still on the spline (not in any holder), stop spline movement
+                var moverView = _registry?.GetMoverView(info.Mover);
+                if (moverView != null)
+                {
+                    moverView.movement.StopMoving();
                 }
 
                 // 3. Put it back to the source holder
@@ -179,6 +172,8 @@ namespace VcGame.Gameplay
                 }
                 OnUndoComplete?.Invoke();
             });
+
+            return true;
         }
     }
 }
