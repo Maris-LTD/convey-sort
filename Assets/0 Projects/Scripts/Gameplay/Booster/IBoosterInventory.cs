@@ -1,0 +1,9 @@
+namespace VcGame.Gameplay
+{
+    public interface IBoosterInventory
+    {
+        bool IsUnlocked(BoosterType type);
+        int GetQuantity(BoosterType type);
+        int GetUnlockLevel(BoosterType type);
+    }
+}

@@ -1,0 +1,270 @@
+using System.Collections.Generic;
+using UnityEngine;
+using VcGame.GameData;
+using VcGame.Common.Pooling;
+using VcGame.Gameplay.Board;
+using VcGame.Gameplay.Events;
+
+namespace VcGame.Gameplay
+{
+    public class HolderManager : MonoBehaviour, IHolderService
+    {
+        [SerializeField] private HolderView holderPrefab;
+        [SerializeField] private LightView lightViewPrefab;
+        [SerializeField] private MoverMovementData movementData;
+        [SerializeField] private HolderView continueHolderPrefab;
+
+        private readonly List<Holder> _holders = new();
+        private readonly List<HolderView> _views = new();
+        private LightView _lightViewInstance;
+
+        private IBoardService _boardService;
+        private IGameplayRegistry _registry;
+        private ISpawner _spawner;
+        private IHolderFactory _holderFactory;
+        private SplineMoverTracker _splineMoverTracker;
+        private MoverReleaseBatcher _moverReleaseBatcher;
+
+        private LevelData _levelData;
+        private int _spawnedContinueHoldersCount;
+
+        public List<Holder> Holders => _holders;
+
+        public int MaxMoversOnSplines => _splineMoverTracker?.MaxMoversOnSplines ?? 0;
+        public int TotalMoversCount => _splineMoverTracker?.TotalMoversCount ?? 0;
+
+        private void OnDestroy()
+        {
+            ClearAndDisposeHolders();
+        }
+
+        public void Initialize(IBoardService boardService, IGameplayRegistry registry, ISpawner spawner,
+            IGameStatusService statusService)
+        {
+            _boardService = boardService;
+            _registry = registry;
+            _spawner = spawner;
+            _holderFactory = new HolderFactory(statusService);
+        }
+
+        public void SetUp(LevelData levelData)
+        {
+            ColorReservationService.Instance.Reset();
+            FrozenManager.Instance.Initialize();
+            LockManager.Instance.Initialize();
+            ClearAndDisposeHolders();
+            _views.Clear();
+
+            if (levelData == null) return;
+
+            _levelData = levelData;
+
+            _splineMoverTracker = new SplineMoverTracker(() => _holders, levelData.lightData.number);
+            _moverReleaseBatcher = new MoverReleaseBatcher(this, this, _registry);
+
+            if (lightViewPrefab != null && levelData.lightData != null)
+            {
+                if (_spawner != null)
+                {
+                    var pos = new Vector3(levelData.lightData.position.x, levelData.lightData.position.y,
+                        levelData.lightData.position.z);
+                    var go = _spawner.Spawn(lightViewPrefab.gameObject, pos, Quaternion.identity, transform);
+                    _lightViewInstance = go.GetComponent<LightView>();
+                }
+                else
+                {
+                    var pos = new Vector3(levelData.lightData.position.x, levelData.lightData.position.y,
+                        levelData.lightData.position.z);
+                    _lightViewInstance = Instantiate(lightViewPrefab, pos, Quaternion.identity, transform);
+                }
+            }
+
+            foreach (var data in levelData.holders)
+            {
+                var holder = GetHolder(data);
+                _holders.Add(holder);
+
+                holder.GetAllowedReleaseCount = () => MaxMoversOnSplines - GetActiveMoversOnSplinesCount();
+
+                _splineMoverTracker.AddMovers(holder.Movers);
+
+                var view = GetHolderView();
+                view.Bind(holder, _boardService, this, _registry, _spawner);
+                _views.Add(view);
+            }
+
+            foreach (var holder in _holders)
+            {
+                holder.StartLevel();
+            }
+
+            GameplayEventBus.Publish(new LevelSetUpEvent());
+            _splineMoverTracker.PublishCountChanged();
+        }
+
+        public void SpawnContinueHolders()
+        {
+            if (_levelData == null || _levelData.continueHolders == null) return;
+
+            int nextIndex = _spawnedContinueHoldersCount;
+            if (nextIndex >= _levelData.continueHolders.Count) return;
+
+            var data = _levelData.continueHolders[nextIndex];
+            var holder = GetHolder(data);
+            holder.IsContinue = true;
+            _holders.Add(holder);
+
+            holder.GetAllowedReleaseCount = () => MaxMoversOnSplines - GetActiveMoversOnSplinesCount();
+
+            _splineMoverTracker.AddMovers(holder.Movers);
+
+            var view = GetHolderView(true);
+            view.Bind(holder, _boardService, this, _registry, _spawner);
+            _views.Add(view);
+
+            holder.StartLevel();
+
+            // Publish the event that a new holder is spawned
+            GameplayEventBus.Publish(new HolderSpawnedEvent { Holder = holder });
+
+            _spawnedContinueHoldersCount++;
+
+            _splineMoverTracker.PublishCountChanged();
+        }
+
+        private Holder GetHolder(HolderData data)
+        {
+            return _holderFactory.CreateHolder(data, movementData);
+        }
+
+        private HolderView GetHolderView(bool isContinue = false)
+        {
+            var prefab = (isContinue && continueHolderPrefab != null) ? continueHolderPrefab : holderPrefab;
+
+            if (_spawner != null)
+            {
+                var go = _spawner.Spawn(prefab.gameObject, transform.position, transform.rotation, transform);
+                return go.GetComponent<HolderView>();
+            }
+
+            return Instantiate(prefab, transform);
+        }
+
+        public int GetActiveMoversOnSplinesCount()
+        {
+            return _splineMoverTracker?.ActiveMoversOnSplinesCount ?? 0;
+        }
+
+        public List<Mover> GetMoversOnSplines()
+        {
+            return _splineMoverTracker != null ? _splineMoverTracker.GetMoversOnSplines() : new List<Mover>();
+        }
+
+        private void ClearAndDisposeHolders()
+        {
+            _spawnedContinueHoldersCount = 0;
+            _levelData = null;
+
+            if (_splineMoverTracker != null)
+            {
+                _splineMoverTracker.Dispose();
+                _splineMoverTracker = null;
+            }
+            if (_moverReleaseBatcher != null)
+            {
+                _moverReleaseBatcher.Dispose();
+                _moverReleaseBatcher = null;
+            }
+
+            if (_lightViewInstance != null)
+            {
+                if (_spawner != null)
+                {
+                    _spawner.Return(_lightViewInstance.gameObject);
+                }
+                else
+                {
+                    Destroy(_lightViewInstance.gameObject);
+                }
+
+                _lightViewInstance = null;
+            }
+
+            foreach (var holder in _holders)
+            {
+                holder.GetAllowedReleaseCount = null;
+                holder.Dispose();
+            }
+
+            _holders.Clear();
+
+            foreach (var view in _views)
+            {
+                if (view != null)
+                {
+                    view.UnbindAndReturnToPool();
+                    if (_spawner != null)
+                    {
+                        _spawner.Return(view.gameObject);
+                    }
+                }
+            }
+
+            _views.Clear();
+
+            if (_registry != null && _spawner != null)
+            {
+                var remainingMoverViews = _registry.GetAllMoverViews();
+                foreach (var moverView in remainingMoverViews)
+                {
+                    if (moverView != null)
+                    {
+                        moverView.Unbind(_registry);
+                        _spawner.Return(moverView.gameObject);
+                    }
+                }
+
+                _registry.Clear();
+            }
+        }
+
+        public Transform GetHolderPivot(Holder holder)
+        {
+            foreach (var view in _views)
+            {
+                if (view != null && view.Holder == holder)
+                {
+                    return view.ReceivePivot;
+                }
+            }
+
+            return null;
+        }
+
+        public HolderView GetHolderView(Holder holder)
+        {
+            foreach (var view in _views)
+            {
+                if (view != null && view.Holder == holder)
+                {
+                    return view;
+                }
+            }
+
+            return null;
+        }
+
+        public int GetReleasingHoldersCount()
+        {
+            int count = 0;
+            foreach (var holder in _holders)
+            {
+                if (holder.IsReleasing)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+    }
+}

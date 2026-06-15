@@ -1,0 +1,157 @@
+namespace VcGame.Gameplay.Events
+{
+    /// <summary>
+    /// Event fired when a Mover starts being released from a Holder.
+    /// </summary>
+    public struct MoverReleasedFromHolderEvent
+    {
+        public Holder Holder;
+        public int SlotIndex;
+        public Mover Mover;
+        public float Delay;
+    }
+
+    public struct MoverViewReleasedEvent
+    {
+        public Holder Holder;
+    }
+
+    /// <summary>
+    /// Event fired when a Mover is received in a Holder slot.
+    /// </summary>
+    public struct MoverArrivedInHolderEvent
+    {
+        public Holder Holder;
+        public int SlotIndex;
+        public Mover Mover;
+    }
+
+    public struct MoverViewArrivedInHolderEvent
+    {
+    }
+
+    /// <summary>
+    /// Event fired when the active count of movers on splines changes.
+    /// </summary>
+    public struct MoversCountChangedEvent
+    {
+        public int ActiveCount;
+        public int MaxCount;
+    }
+
+    public struct MaxSlotChangedEvent
+    {
+        public int NewMaxCount;
+    }
+
+    /// <summary>
+    /// Event fired when a Level is set up.
+    /// </summary>
+    public struct LevelSetUpEvent
+    {
+    }
+    
+    /// <summary>
+    /// Event fired when all movers in a release group/batch have finished being released.
+    /// </summary>
+    public struct HolderReleaseCompletedEvent
+    {
+        public Holder Holder;
+    }
+
+    /// <summary>
+    /// Event fired when a Holder is completed (all slots filled with the same color, animations done).
+    /// </summary>
+    public struct HolderCompletedEvent
+    {
+        public Holder Holder;
+        public int CompletedColor;
+    }
+
+    /// <summary>
+    /// Event fired when a new Holder is spawned (e.g. during continue logic).
+    /// </summary>
+    public struct HolderSpawnedEvent
+    {
+        public Holder Holder;
+    }
+
+    /// <summary>
+    /// Event fired to request continuing the game after a loss.
+    /// </summary>
+    public struct ContinueGameEvent
+    {
+    }
+
+    /// <summary>
+    /// Event fired to request playing/starting a specific level.
+    /// </summary>
+    public struct PlayLevelEvent
+    {
+        public int LevelIndex;
+    }
+
+    /// <summary>
+    /// Event fired when the game is won.
+    /// </summary>
+    public struct GameWonEvent
+    {
+    }
+
+    /// <summary>
+    /// Event fired when the game is lost.
+    /// </summary>
+    public struct GameLostEvent
+    {
+        public System.Collections.Generic.List<string> ReasonIds;
+    }
+    
+    public struct BoosterConsumedEvent
+    {
+        public BoosterType type;
+    }
+
+    public struct BoosterQuantityChangedEvent
+    {
+        public BoosterType type;
+        public int quantity;
+        public bool unlocked;
+    }
+
+    public struct RequestUseBoosterEvent
+    {
+        public BoosterType type;
+    }
+
+    public struct AddSlotRuntimeEvent
+    {
+        public int number;
+    }
+
+    public struct MoverPointerDownEvent
+    {
+        public Mover Mover;
+    }
+
+    public struct MoverRemovedFromGameEvent
+    {
+        public Mover Mover;
+    }
+
+    public struct HolderPointerDownEvent
+    {
+        public Holder Holder;
+    }
+
+    /// <summary>
+    /// Request to get the world position of the LightView.
+    /// </summary>
+    public struct GetLightViewPositionRequest
+    {
+    }
+
+    public struct FocusObjectEvent
+    {
+        public string objType;
+    }
+}

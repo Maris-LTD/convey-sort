@@ -1,0 +1,41 @@
+using DG.Tweening;
+using UnityEngine;
+
+namespace MNV
+{
+    public class SlidePage : PageBase
+    {
+        [SerializeField] private float duration = 0.25f;
+
+        private float Width =>
+            ((RectTransform)Rect.parent).rect.width;
+
+        public void Show(bool fromRight)
+        {
+            Rect.DOKill();
+
+            gameObject.SetActive(true);
+
+            Rect.anchoredPosition = fromRight
+                ? new Vector2(Width, 0)
+                : new Vector2(-Width, 0);
+
+            Rect.DOAnchorPos(Vector2.zero, duration)
+                .SetEase(Ease.OutCubic);
+        }
+
+        public void Hide(bool moveLeft)
+        {
+            Rect.DOKill();
+
+            Rect.DOAnchorPos(
+                    new Vector2(moveLeft ? -Width : Width, 0),
+                    duration)
+                .SetEase(Ease.OutCubic)
+                .OnComplete(() =>
+                {
+                    gameObject.SetActive(false);
+                });
+        }
+    }
+}

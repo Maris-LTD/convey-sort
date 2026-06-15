@@ -1,0 +1,67 @@
+using System;
+using System.Collections.Generic;
+using Vector3 = UnityEngine.Vector3;
+
+namespace VcGame.GameData
+{
+    [Serializable]
+    public class LevelData
+    {
+        public float width;
+        public float height;
+        public int moveDir;
+        public List<HolderData> holders;
+        public List<HolderData> continueHolders;
+
+        public List<TrackData> pathData;
+        public LightData lightData;
+    }
+
+    [Serializable]
+    public class MoverData
+    {
+        public int colorId;
+        public string metaData;
+    }
+
+    [Serializable]
+    public class HolderData
+    {
+        public int linkedTrack;
+        public Vector3Data position;
+        public int rotation;
+        public List<MoverData> movers = new();
+        public string metaData;
+    }
+
+    [Serializable]
+    public class TrackData
+    {
+        public int trackId;
+        public List<NodeOnPathData> nodes = new List<NodeOnPathData>();
+        public bool isClosed;
+    }
+
+    [Serializable]
+    public class NodeOnPathData
+    {
+        public Vector3Data position;
+        public Vector3Data tangent1;
+        public Vector3Data tangent2;
+    }
+
+    [Serializable]
+    public class Vector3Data
+    {
+        public float x;
+        public float y;
+        public float z;
+    }
+
+    [Serializable]
+    public class LightData
+    {
+        public int number;
+        public Vector3Data position;
+    }
+}

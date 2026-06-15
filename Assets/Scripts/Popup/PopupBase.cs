@@ -1,0 +1,86 @@
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace MNV
+{
+    public abstract class PopupBase : MonoBehaviour
+    {
+        [SerializeField] protected CanvasGroup bgCanvasGroup;
+        [SerializeField] protected RectTransform content;
+        [SerializeField] protected Button[] closeButtons;
+        protected const int alphaPanel = 220;
+
+        public bool IsShowing { get; protected set; }
+
+        protected virtual void Awake()
+        {
+            foreach (var button in closeButtons)
+            {
+                button.onClick.AddListener(Hide);
+            }
+            bgCanvasGroup.GetComponent<Image>().color = new Color(0, 0, 0, alphaPanel / 255f);
+            Init();
+        }
+
+        public virtual void Show()
+        {
+            if (IsShowing)
+                return;
+
+            IsShowing = true;
+
+            gameObject.SetActive(true);
+
+            Refresh();
+
+            content.localScale = Vector3.zero;
+
+            Sequence seq = DOTween.Sequence();
+
+            seq.Join(bgCanvasGroup.DOFade(1f, 0.15f));
+
+            seq.Join(
+                content.DOScale(1f, 0.28f)
+                    .SetEase(Ease.OutBack, 1.8f)
+            );
+        }
+
+        public virtual void Hide()
+        {
+            if (!IsShowing)
+                return;
+
+            IsShowing = false;
+
+            bgCanvasGroup.DOKill();
+            content.DOKill();
+
+            Sequence seq = DOTween.Sequence();
+
+            seq.Join(
+                bgCanvasGroup.DOFade(0f, 0.15f)
+            );
+
+            seq.Join(
+                content.DOScale(0f, 0.18f)
+                    .SetEase(Ease.InBack)
+            );
+
+            seq.OnComplete(() =>
+            {
+                gameObject.SetActive(false);
+            });
+        }
+
+        public virtual void Init()
+        {
+            // Override in derived classes to initialize content when created
+        }
+
+        public virtual void Refresh()
+        {
+            // Override in derived classes to refresh content when shown
+        }
+    }
+}

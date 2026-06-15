@@ -1,0 +1,211 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using VcGame.Gameplay.Events;
+
+namespace VcGame.Gameplay.Services
+{
+    public enum GameStatus
+    {
+        InGame,
+        GameWin,
+        GameLose,
+        GamePause
+    }
+
+    public class GameStatusService : MonoBehaviour, IGamePause, IGameStatusService
+    {
+        private HolderManager _holderManager;
+
+        public event Action OnGameWon;
+        public event Action OnGameLost;
+
+        [SerializeField] private GameStatus currentStatus = GameStatus.InGame;
+        public GameStatus CurrentStatus => currentStatus;
+
+        public void Initialize(HolderManager holderManager)
+        {
+            this._holderManager = holderManager;
+        }
+
+        private void Awake()
+        {
+            if (_holderManager == null)
+            {
+                Debug.LogWarning("[GameStatusService] holderManager is not assigned in the Inspector. It must be assigned or initialized.", this);
+            }
+        }
+
+        private readonly List<IDisposable> _subscriptions = new();
+
+        private void Start()
+        {
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverViewReleasedEvent>(HandleMoverReleasedEvent));
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverViewArrivedInHolderEvent>(HandleMoverArrivedEvent));
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<LevelSetUpEvent>(HandleLevelSetUpEvent));
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<ContinueGameEvent>(HandleContinueGameEvent));
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var sub in _subscriptions) sub.Dispose();
+            _subscriptions.Clear();
+        }
+
+        public void ResetGameStatus()
+        {
+            currentStatus = GameStatus.InGame;
+        }
+
+        public void ContinueGame()
+        {
+            if (currentStatus != GameStatus.GameLose) return;
+            currentStatus = GameStatus.InGame;
+            if (_holderManager != null)
+            {
+                _holderManager.SpawnContinueHolders();
+            }
+            CheckGameStatus();
+        }
+
+        public void PauseGame()
+        {
+            if (currentStatus == GameStatus.InGame)
+            {
+                currentStatus = GameStatus.GamePause;
+            }
+        }
+
+        public void ResumeGame()
+        {
+            if (currentStatus == GameStatus.GamePause)
+            {
+                currentStatus = GameStatus.InGame;
+                CheckGameStatus();
+            }
+        }
+
+        void IGamePause.Pause() => PauseGame();
+        void IGamePause.Resume() => ResumeGame();
+
+        public int GetReleasingHoldersCount()
+        {
+            return _holderManager != null ? _holderManager.GetReleasingHoldersCount() : 0;
+        }
+
+        private void HandleMoverReleased()
+        {
+            CheckGameStatus();
+        }
+
+        private void HandleMoverArrived()
+        {
+            CheckGameStatus();
+        }
+        
+        private void HandleMoverReleasedEvent(MoverViewReleasedEvent evt)
+        {
+            if (evt.Holder.IsReleasing) return;
+            HandleMoverReleased();
+        }
+
+        private void HandleMoverArrivedEvent(MoverViewArrivedInHolderEvent evt)
+        {
+            HandleMoverArrived();
+        }
+
+        private void HandleLevelSetUpEvent(LevelSetUpEvent evt)
+        {
+            ResetGameStatus();
+        }
+        
+        private void HandleContinueGameEvent(ContinueGameEvent evt)
+        {
+            ContinueGame();
+        }
+
+        private void HandleMoverRemovedFromGameEvent(MoverRemovedFromGameEvent evt)
+        {
+            CheckGameStatus();
+        }
+
+        private void CheckGameStatus()
+        {
+            if (currentStatus != GameStatus.InGame) return;
+            if (_holderManager == null) return;
+
+            var holders = _holderManager.Holders;
+            int totalMoversCount = _holderManager.TotalMoversCount;
+            int maxMoversOnSplines = _holderManager.MaxMoversOnSplines;
+
+            // 1. Check Win Condition
+            int currentOnSplines = _holderManager.GetActiveMoversOnSplinesCount();
+            int activeMoversInHolders = totalMoversCount - currentOnSplines;
+
+            if (activeMoversInHolders == totalMoversCount)
+            {
+                bool allFinished = true;
+                foreach (var holder in holders)
+                {
+                    if (holder.IsReceiving)
+                    {
+                        allFinished = false;
+                        break;
+                    }
+                    
+                    if (!holder.IsCompleted && !holder.IsEmpty)
+                    {
+                        allFinished = false;
+                        break;
+                    }
+                }
+
+                if (allFinished)
+                {
+                    currentStatus = GameStatus.GameWin;
+                    Debug.Log("LEVEL WON! All holders are either completed or empty.");
+                    OnGameWon?.Invoke();
+                    GameplayEventBus.Publish(new GameWonEvent());
+                    return;
+                }
+            }
+
+            // 2. Check Loss Condition
+            if (currentOnSplines >= maxMoversOnSplines)
+            {
+                bool canEnter = false;
+                var moversOnSplines = _holderManager.GetMoversOnSplines();
+                foreach (var mover in moversOnSplines)
+                {
+                    foreach (var holder in holders)
+                    {
+                        if (holder.CanReceiveMoverByLogic(mover, out _))
+                        {
+                            canEnter = true;
+                            break;
+                        }
+
+                        if (holder.IsReleasing)
+                        {
+                            canEnter = true;
+                            break;
+                        }
+                    }
+                    if (canEnter) break;
+                }
+
+                if (!canEnter)
+                {
+                    currentStatus = GameStatus.GameLose;
+                    Debug.Log("LEVEL LOST! Splines are full and no movers can enter any holder.");
+                    OnGameLost?.Invoke();
+                    GameplayEventBus.Publish(new GameLostEvent()
+                    {
+                        ReasonIds = new () {"no_move"}
+                    });
+                }
+            }
+        }
+    }
+}

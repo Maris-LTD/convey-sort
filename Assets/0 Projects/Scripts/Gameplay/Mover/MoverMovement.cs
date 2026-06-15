@@ -1,0 +1,118 @@
+using System.Collections.Generic;
+using UnityEngine;
+using VcGame.Gameplay.Board;
+using VcGame.Gameplay.Events;
+
+namespace VcGame.Gameplay
+{
+    public enum MovementType
+    {
+        InHolder,
+        MovingSpline,
+    }
+    
+    public class MoverMovement : MonoBehaviour
+    {
+        [SerializeField] private MoverMovementData movementData;
+        public MoverMovementData MovementData => movementData;
+
+        [SerializeField] private Transform targetObject;
+        public Transform TargetObject
+        {
+            get => targetObject;
+            set => targetObject = value;
+        }
+
+        private readonly Dictionary<MovementType, AbaseMovement> _movements = new ();
+        private MovementType _currentMovementType;
+        private MovementContext _movementContext;
+
+        public MovementContext MovementContext => _movementContext ??= new MovementContext { movement = this };
+
+        public void Initialize(Mover mover, IBoardService boardService, IHolderService holderService)
+        {
+            MovementContext.mover = mover;
+            MovementContext.boardService = boardService;
+            MovementContext.holderService = holderService;
+
+            this.transform.localScale = movementData.inScale * Vector3.one;
+        }
+
+        public void StartMoving()
+        {
+            TransitionTo(MovementType.MovingSpline);
+        }
+
+        public void StopMoving()
+        {
+            TargetObject = null;
+            TransitionTo(MovementType.InHolder);
+        }
+        
+        private void TransitionTo(MovementType movementType)
+        {
+            if (_movements.TryGetValue(_currentMovementType, out var movement1))
+            {
+                movement1.Exit();
+            }
+            if (!_movements.ContainsKey(movementType))
+            {
+                var movement = GetMovementInstances(movementType);
+                if (movement != null)
+                {
+                    _movements.Add(movementType, movement);
+                }
+            }
+            
+            _currentMovementType = movementType;
+            if (_movements.TryGetValue(movementType, out var activeMovement))
+            {
+                activeMovement.Enter();
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_movements.TryGetValue(_currentMovementType, out var activeMovement))
+            {
+                activeMovement.Exit();
+            }
+            _currentMovementType = MovementType.InHolder;
+            targetObject = null;
+        }
+
+        private void Update()
+        {
+            if (_movements.TryGetValue(_currentMovementType, out var currentMovement))
+            {
+                currentMovement.Update();
+            }
+        }
+
+        private AbaseMovement GetMovementInstances(MovementType movementType)
+        {
+            return movementType switch
+            {
+                MovementType.MovingSpline => new MovingSpline(MovementContext),
+                MovementType.InHolder => new InHolder(MovementContext),
+                _ => null
+            };
+        }
+
+        public void Pause()
+        {
+            if (_movements.TryGetValue(_currentMovementType, out var current) && current is IPausable pausable)
+            {
+                pausable.Pause();
+            }
+        }
+        
+        public void Resume()
+        {
+            if (_movements.TryGetValue(_currentMovementType, out var current) && current is IPausable pausable)
+            {
+                pausable.Resume();
+            }
+        }
+    }
+}

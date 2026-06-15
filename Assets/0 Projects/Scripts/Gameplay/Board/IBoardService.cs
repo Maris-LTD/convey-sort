@@ -1,0 +1,23 @@
+using System.Collections.Generic;
+using UnityEngine;
+using VcGame.GameData;
+
+namespace VcGame.Gameplay.Board
+{
+    public interface IBoardService
+    {
+        float V { get; set; }
+        bool IsForward { get; set; }
+        float Segment { get; }
+        void SetupPath(List<TrackData> tracksData, int totalSlots);
+        PathTrack GetPath(int pathId);
+        PathTrack GetNextPath(int pathId);
+        PathTrack GetPrevPath(int pathId);
+        int GetPathId(PathTrack pathTrack);
+        float GetTotalPathLength();
+        double GetCumulativeDistance(Vector3 pos);
+        List<Transform> GetSlotPointTransforms();
+        Vector3 GetMovementDirection(Vector3 position, int trackId);
+        void AddSlotRuntime(int slotToAdd = 1);
+    }
+}

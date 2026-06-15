@@ -1,0 +1,284 @@
+using System;
+using System.Collections.Generic;
+using VcGame.GameData;
+using VcGame.Gameplay.Events;
+
+namespace VcGame.Gameplay
+{
+    public class Holder
+    {
+        public HolderData Data { get; private set; }
+        public bool IsContinue { get; set; }
+
+        private readonly List<Mover> _movers = new();
+        private readonly MoverMovementData _movementData;
+        private readonly List<IHolderModifier> _modifiers = new();
+        private readonly HolderState _holderState;
+        private readonly HolderEmptiness _holderEmptiness = new();
+        private readonly HolderCompletion _holderChecker = new();
+        private readonly MoverReceptionValidator _receptionValidator = new();
+        private readonly IHolderShuffle _holderShuffle;
+        private readonly IMoverFactory _moverFactory;
+
+        private readonly MoverClickabilityCalculator _clickabilityCalculator;
+        private readonly HolderReleaseHandler _releaseHandler;
+        
+        public List<Mover> Movers => _movers;
+        public IReadOnlyList<IHolderModifier> Modifiers => _modifiers;
+
+        public event Action<int, float> OnMoverReleased;
+        public event Action<int, Mover> OnMoverReceived;
+        public event Action<int, Mover> OnMoverRemoved;
+        public Func<int> GetAllowedReleaseCount;
+        public event Action<Action> OnMoverRepositionedRequested;
+        public Action OnLayerChanged;
+        
+        
+        public Holder(HolderData data, MoverMovementData movementData, IGameStatusService gameStatusService,
+                      IHolderShuffle holderShuffle = null, IMoverFactory moverFactory = null)
+        {
+            _movementData = movementData;
+            Data = data;
+            _holderShuffle = holderShuffle ?? new HolderShuffleService();
+            _moverFactory = moverFactory ?? new MoverFactory(gameStatusService);
+
+            _holderState = new HolderState();
+            _clickabilityCalculator = new MoverClickabilityCalculator();
+            _releaseHandler = new HolderReleaseHandler(this, movementData, _holderState, gameStatusService, (idx, del) => OnMoverReleased?.Invoke(idx, del));
+
+            _holderState.OnReleaseCompleted += () =>
+            {
+                UpdateClickableMovers();
+                GameplayEventBus.Publish(new HolderReleaseCompletedEvent(){Holder = this});
+            };
+
+            _holderState.OnReceiveCompleted += () =>
+            {
+                if (IsCompleted)
+                {
+                    int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
+                    GameplayEventBus.Publish(new HolderCompletedEvent()
+                    {
+                        Holder =  this,
+                        CompletedColor =  completedColor
+                    });
+                }
+            };
+            
+            ModifierFactory.AttachHolderModifiers(this);
+
+            bool overridden = false;
+            foreach (var mod in _modifiers)
+            {
+                if (mod.OverrideInitialMovers(data.movers, _movers, GetMoverInstance))
+                {
+                    overridden = true;
+                    break;
+                }
+            }
+
+            if (!overridden)
+            {
+                foreach (var moverData in data.movers)
+                {
+                    var mover = GetMoverInstance(moverData);
+                    _movers.Add(mover);
+                    //Slot trong co gia tri la null
+                    if (mover == null) continue;
+
+                    mover.LinkedTrack = data.linkedTrack;
+                }
+            }
+        }
+
+        public void AddModifier(IHolderModifier modifier)
+        {
+            _modifiers.Add(modifier);
+            modifier.Initialize(this);
+        }
+
+        public void Dispose()
+        {
+            foreach (var m in _movers)
+            {
+                if (m != null)
+                {
+                    UnregisterMover(m);
+                    m.Dispose();
+                }
+            }
+            _movers.Clear();
+            foreach (var mod in _modifiers)
+            {
+                mod.Dispose();
+            }
+            _modifiers.Clear();
+            _holderState.Reset();
+        }
+
+        public void StartLevel()
+        {
+            UpdateClickableMovers();
+        }
+
+        private void ExecuteMovement(IHolderShuffle strategy, Action onComplete = null)
+        {
+            strategy.Execute(_movers, () =>
+            {
+                UpdateClickableMovers();
+                if (OnMoverRepositionedRequested != null)
+                {
+                    OnMoverRepositionedRequested.Invoke(onComplete);
+                }
+                else
+                {
+                    onComplete?.Invoke();
+                }
+            });
+        }
+
+        public bool ShuffleMoversByRow(Action onComplete = null)
+        {
+            bool defaultResult = true;
+
+            foreach (var modifier in _modifiers)
+            {
+                defaultResult = modifier.ModifyCanShuffle(defaultResult);
+            }
+
+            if (defaultResult)
+            {
+                ExecuteMovement(_holderShuffle, onComplete);
+            }
+
+            return defaultResult;
+        }
+        
+        public void UpdateClickableMovers()
+        {
+            _clickabilityCalculator.UpdateClickableMovers(this);
+        }
+
+        public void RegisterMover(Mover mover)
+        {
+            if (mover != null)
+            {
+                mover.GetHolder = () => this;
+                mover.OnClicked -= _releaseHandler.HandleRelease;
+                mover.OnClicked += _releaseHandler.HandleRelease;
+            }
+        }
+
+        public void UnregisterMover(Mover mover)
+        {
+            if (mover != null)
+            {
+                mover.OnClicked -= _releaseHandler.HandleRelease;
+            }
+        }
+
+        private Mover GetMoverInstance(MoverData moverData)
+        {
+            var mover = _moverFactory.CreateMover(moverData);
+            if (mover != null)
+            {
+                RegisterMover(mover);
+            }
+            return mover;
+        }
+
+        // Releasing logic delegated to HolderReleaseHandler
+
+        public bool CanReceiveMover(Mover mover, out int targetSlotIndex)
+        {
+            if (_holderState.IsReleasing)
+            {
+                targetSlotIndex = -1;
+                return false;
+            }
+            return CanReceiveMoverByLogic(mover, out targetSlotIndex);
+        }
+
+        public bool CanReceiveMoverByLogic(Mover mover, out int targetSlotIndex)
+        {
+            return _receptionValidator.CanReceive(mover, _movers, _modifiers, this, out targetSlotIndex);
+        }
+
+        public void ReceiveMover(Mover mover, int slotIndex)
+        {
+            if (slotIndex >= 0 && slotIndex < _movers.Count)
+            {
+                _movers[slotIndex] = mover;
+                mover.LinkedTrack = Data.linkedTrack;
+                RegisterMover(mover);
+
+                _holderState.RecordReceive();
+                OnMoverReceived?.Invoke(slotIndex, mover);
+                GameplayEventBus.Publish(new MoverArrivedInHolderEvent
+                    { Holder = this, SlotIndex = slotIndex, Mover = mover });
+                UpdateClickableMovers();
+
+                foreach (var mod in _modifiers)
+                {
+                    mod.OnMoverReceived(slotIndex, mover);
+                }
+            }
+            else
+            {
+                UnityEngine.Debug.LogError($"[Holder {GetHashCode()}] ReceiveMover index out of bounds! slotIndex {slotIndex}, movers count {_movers.Count}");
+            }
+        }
+
+        public bool RemoveMoversByColor(int colorId)
+        {
+            bool removedAny = false;
+            List<int> vacatedSlots = null;
+            for (int i = 0; i < _movers.Count; i++)
+            {
+                var mover = _movers[i];
+                if (mover != null && mover.TrueColorId == colorId)
+                {
+                    UnregisterMover(mover);
+                    _movers[i] = null;
+                    removedAny = true;
+                    (vacatedSlots ??= new List<int>()).Add(i);
+
+                    GameplayEventBus.Publish(new MoverRemovedFromGameEvent { Mover = mover });
+                    OnMoverRemoved?.Invoke(i, mover);
+                    mover.Dispose();
+                }
+            }
+
+            if (removedAny)
+            {
+                foreach (int index in vacatedSlots)
+                {
+                    foreach (var mod in _modifiers)
+                    {
+                        mod.OnMoverReleased(index);
+                    }
+                }
+
+                UpdateClickableMovers();
+            }
+            return removedAny;
+        }
+
+        public bool IsCompleted => _holderChecker.IsCompleted(_movers, _modifiers, IsContinue);
+
+        public bool IsEmpty => _holderEmptiness.IsEmpty(_movers);
+        public bool IsReleasing => _holderState.IsReleasing;
+        public bool IsReceiving => _holderState.IsReceiving;
+        
+        public void CompleteRelease()
+        {
+            _holderState.CompleteRelease();
+        }
+
+        public void CompleteReceive()
+        {
+            _holderState.CompleteReceive();
+        }
+
+    }
+}
