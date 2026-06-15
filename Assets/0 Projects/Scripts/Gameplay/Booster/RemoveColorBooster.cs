@@ -23,19 +23,17 @@ namespace VcGame.Gameplay
 
             var holders = holderService.Holders;
 
-            // Find all colors that have already completed a holder
             var completedColors = holders
                 .Where(h => h.IsCompleted)
                 .SelectMany(h => h.Movers)
                 .Where(m => m != null)
-                .Select(m => m.ColorId)
+                .Select(m => m.TrueColorId)
                 .Distinct()
                 .ToHashSet();
-            
-            // Gather all non-null movers from all holders, excluding sheeps of completed colors
+
             var allMovers = holders
                 .SelectMany(h => h.Movers)
-                .Where(m => m != null && !completedColors.Contains(m.ColorId))
+                .Where(m => m != null && !completedColors.Contains(m.TrueColorId))
                 .ToList();
 
             if (allMovers.Count == 0)
@@ -44,25 +42,27 @@ namespace VcGame.Gameplay
                 return BoosterResult.Fail("No active sheeps to remove.");
             }
 
-            // Find the most frequent non-completed color ID on the board
             int colorId = allMovers
-                .GroupBy(m => m.ColorId)
+                .GroupBy(m => m.TrueColorId)
                 .OrderByDescending(g => g.Count())
                 .First()
                 .Key;
 
-            Debug.Log($"[Booster] Applied RemoveColorBooster. Automatically calculated most frequent active color to remove: {colorId}");
-
+            bool anyRemoved = false;
             foreach (var holder in holders)
             {
                 // Never remove from or update completed holders
-                if (!holder.IsCompleted)
+                if (holder.IsCompleted) continue;
+
+                if (holder.RemoveMoversByColor(colorId))
                 {
-                    if (holder.RemoveMoversByColor(colorId))
-                    {
-                        GameplayEventBus.Publish(new HolderCompletedEvent { Holder = holder, CompletedColor = colorId });
-                    }
+                    anyRemoved = true;
                 }
+            }
+
+            if (anyRemoved)
+            {
+                GameplayEventBus.Publish(new HolderCompletedEvent { Holder = null, CompletedColor = colorId });
             }
 
             DOVirtual.DelayedCall(1, () => onComplete?.Invoke());

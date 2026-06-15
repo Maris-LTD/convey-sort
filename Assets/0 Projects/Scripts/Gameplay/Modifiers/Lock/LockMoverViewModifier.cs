@@ -16,6 +16,7 @@ namespace VcGame.Gameplay
         private ISpawner _spawner;
         private KeyView _keyInstance;
         private IDisposable _releaseSub;
+        private IDisposable _removedSub;
         private int _colorId;
         private bool _isFlying;
 
@@ -32,6 +33,7 @@ namespace VcGame.Gameplay
             _colorId = keyMod.LockColorId;
 
             _releaseSub = GameplayEventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(OnMoverReleasedEvent);
+            _removedSub = GameplayEventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(OnMoverRemovedEvent);
 
             var prefab = Resources.Load<GameObject>(KeyViewPath);
             if (prefab != null && _spawner != null)
@@ -63,9 +65,17 @@ namespace VcGame.Gameplay
             }
         }
 
+        private void OnMoverRemovedEvent(MoverRemovedFromGameEvent evt)
+        {
+            if (evt.Mover == _model)
+            {
+                AnimateKeyFly();
+            }
+        }
+
         private void AnimateKeyFly()
         {
-            if (_keyInstance == null) return;
+            if (_isFlying || _keyInstance == null) return;
 
             _isFlying = true;
 
@@ -86,6 +96,8 @@ namespace VcGame.Gameplay
             var currentKey = _keyInstance;
             _keyInstance = null; // Prevent double animation and clean up references immediately
 
+            var spawner = _spawner;
+
             currentKey.transform.DOMove(targetPos, 0.6f).SetEase(Ease.OutQuad);
             currentKey.transform.DORotateQuaternion(targetRot, 0.6f)
                 .SetEase(Ease.OutQuad)
@@ -97,22 +109,16 @@ namespace VcGame.Gameplay
                     {
                         currentLock.PlayUnlockAnimation(() =>
                         {
-                            // Trigger unlock logic in the model layer ONLY when the animation completes
                             if (LockManager.Instance != null)
                             {
                                 LockManager.Instance.Unlock(_colorId);
                             }
-
-                            if (_spawner != null && currentLock != null)
-                            {
-                                _spawner.Return(currentLock.gameObject);
-                            }
                         });
                     }
 
-                    if (_spawner != null && currentKey != null)
+                    if (spawner != null && currentKey != null)
                     {
-                        _spawner.Return(currentKey.gameObject);
+                        spawner.Return(currentKey.gameObject);
                     }
                 });
         }
@@ -137,6 +143,9 @@ namespace VcGame.Gameplay
         {
             _releaseSub?.Dispose();
             _releaseSub = null;
+
+            _removedSub?.Dispose();
+            _removedSub = null;
 
             DestroyOrReturnKey();
 

@@ -71,6 +71,8 @@ namespace VcGame.Gameplay
             }
         }
 
+        public int TrueColorId => Data.colorId;
+
         public Mover(MoverData data, IGameStatusService statusService)
         {
             Data = data;

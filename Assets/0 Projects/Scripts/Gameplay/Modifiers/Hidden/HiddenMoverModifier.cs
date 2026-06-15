@@ -11,6 +11,7 @@ namespace VcGame.Gameplay
         private IDisposable _releaseCompletedSub;
         private IDisposable _setupSub;
         private IDisposable _spawnSub;
+        private IDisposable _removedSub;
 
         public void Initialize(Mover mover)
         {
@@ -19,6 +20,7 @@ namespace VcGame.Gameplay
             _releaseCompletedSub = GameplayEventBus.SubscribeAsDisposable<HolderReleaseCompletedEvent>(OnHolderReleaseCompleted);
             _setupSub = GameplayEventBus.SubscribeAsDisposable<LevelSetUpEvent>(OnLevelSetUp);
             _spawnSub = GameplayEventBus.SubscribeAsDisposable<HolderSpawnedEvent>(OnHolderSpawned);
+            _removedSub = GameplayEventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(OnMoverRemoved);
         }
 
         public bool ModifyCanClick(bool currentCanClick)
@@ -81,8 +83,18 @@ namespace VcGame.Gameplay
             return _mover?.GetHolder?.Invoke();
         }
 
+        private void OnMoverRemoved(MoverRemovedFromGameEvent evt)
+        {
+            if (evt.Mover == _mover)
+            {
+                Reveal();
+            }
+        }
+
         private void Reveal()
         {
+            if (_isRevealed) return;
+
             _isRevealed = true;
             _mover.NotifyStateChanged();
             _mover.SetClickable(true);
@@ -93,6 +105,7 @@ namespace VcGame.Gameplay
             _releaseCompletedSub?.Dispose();
             _setupSub?.Dispose();
             _spawnSub?.Dispose();
+            _removedSub?.Dispose();
         }
     }
 }

@@ -49,7 +49,15 @@ namespace VcGame.Gameplay
             {
                 LockManager.Instance.UnregisterLockView(_colorId);
             }
-            _lockInstance = null;
+
+            if (_lockInstance != null)
+            {
+                if (_spawner != null)
+                {
+                    _spawner.Return(_lockInstance.gameObject);
+                }
+                _lockInstance = null;
+            }
         }
 
         public void Unbind()

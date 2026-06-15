@@ -235,7 +235,7 @@ namespace VcGame.Gameplay
             for (int i = 0; i < _movers.Count; i++)
             {
                 var mover = _movers[i];
-                if (mover != null && mover.ColorId == colorId)
+                if (mover != null && mover.TrueColorId == colorId)
                 {
                     UnregisterMover(mover);
                     _movers[i] = null;
