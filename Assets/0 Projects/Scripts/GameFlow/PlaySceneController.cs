@@ -1,5 +1,7 @@
+using System;
 using MNV;
 using UnityEngine;
+using VcGame.Adapter;
 using VcGame.OutGame;
 
 namespace VcGame.GameFlow
@@ -9,6 +11,11 @@ namespace VcGame.GameFlow
         [SerializeField] private OutGameManager outGameManager;
         [SerializeField] private InGameManager inGameManager;
         [SerializeField] private int forcePlayLevel = 10;
+
+        private void Awake()
+        {
+            forcePlayLevel = GameConfigAdapter.levelForcePlay;
+        }
 
         private void Start()
         {

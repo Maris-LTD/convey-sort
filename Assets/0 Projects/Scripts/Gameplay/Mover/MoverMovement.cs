@@ -47,7 +47,6 @@ namespace VcGame.Gameplay
         {
             TargetObject = null;
             TransitionTo(MovementType.InHolder);
-            GameplayEventBus.Publish(new MoverArrivalEvent { Movement = this });
         }
         
         private void TransitionTo(MovementType movementType)

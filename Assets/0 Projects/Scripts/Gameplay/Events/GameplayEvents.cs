@@ -1,14 +1,6 @@
 namespace VcGame.Gameplay.Events
 {
     /// <summary>
-    /// Event fired when a Mover is clicked by the user.
-    /// </summary>
-    public struct MoverClickedEvent
-    {
-        public Mover Mover;
-    }
-
-    /// <summary>
     /// Event fired when a Mover starts being released from a Holder.
     /// </summary>
     public struct MoverReleasedFromHolderEvent
@@ -19,6 +11,11 @@ namespace VcGame.Gameplay.Events
         public float Delay;
     }
 
+    public struct MoverViewReleasedEvent
+    {
+        public Holder Holder;
+    }
+
     /// <summary>
     /// Event fired when a Mover is received in a Holder slot.
     /// </summary>
@@ -27,6 +24,10 @@ namespace VcGame.Gameplay.Events
         public Holder Holder;
         public int SlotIndex;
         public Mover Mover;
+    }
+
+    public struct MoverViewArrivedInHolderEvent
+    {
     }
 
     /// <summary>
@@ -49,15 +50,7 @@ namespace VcGame.Gameplay.Events
     public struct LevelSetUpEvent
     {
     }
-
-    /// <summary>
-    /// Event fired when a Mover finishes moving and arrives at its destination.
-    /// </summary>
-    public struct MoverArrivalEvent
-    {
-        public MoverMovement Movement;
-    }
-
+    
     /// <summary>
     /// Event fired when all movers in a release group/batch have finished being released.
     /// </summary>

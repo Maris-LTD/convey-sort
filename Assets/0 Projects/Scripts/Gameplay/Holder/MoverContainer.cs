@@ -2,6 +2,7 @@ using DG.Tweening;
 using System.Collections.Generic;
 using UnityEngine;
 using VcGame.Gameplay.Board;
+using VcGame.Gameplay.Events;
 using VcGame.Utils;
 
 namespace VcGame.Gameplay
@@ -13,6 +14,7 @@ namespace VcGame.Gameplay
 
         private IBoardService _boardService;
         private IGameplayRegistry _registry;
+        private IGameStatusService _statusService;
 
         public void Initialize(IBoardService boardService, IGameplayRegistry registry)
         {
@@ -161,6 +163,10 @@ namespace VcGame.Gameplay
                     {
                         holderView.Holder.CompleteRelease();
                     }
+                    GameplayEventBus.Publish<MoverViewReleasedEvent>(new ()
+                    {
+                        Holder =  holderView.Holder
+                    });
                 });
 
                 // Update vacant time for the exit slot
@@ -230,6 +236,7 @@ namespace VcGame.Gameplay
 
             seq.OnComplete(() =>
             {
+                GameplayEventBus.Publish<MoverViewArrivedInHolderEvent>(new ());
                 moverView.movement.StopMoving();
                 int inHolderLayer = LayerMask.NameToLayer("InHolder");
                 if (inHolderLayer != -1)

@@ -10,19 +10,26 @@ namespace VcGame.Gameplay
         private readonly Holder _holder;
         private readonly MoverMovementData _movementData;
         private readonly HolderState _holderState;
+        private readonly IGameStatusService _gameStatusService;
         private readonly Action<int, float> _onMoverReleasedCallback;
 
-        public HolderReleaseHandler(Holder holder, MoverMovementData movementData, HolderState holderState, Action<int, float> onMoverReleasedCallback)
+        public HolderReleaseHandler(Holder holder, MoverMovementData movementData, HolderState holderState, IGameStatusService gameStatusService, Action<int, float> onMoverReleasedCallback)
         {
             _holder = holder;
             _movementData = movementData;
             _holderState = holderState;
+            _gameStatusService = gameStatusService;
             _onMoverReleasedCallback = onMoverReleasedCallback;
         }
 
         public void HandleRelease(Mover mover)
         {
             if (_holderState.IsReceiving || _holderState.IsReleasing)
+            {
+                return;
+            }
+
+            if (_gameStatusService != null && _gameStatusService.GetReleasingHoldersCount() > 1)
             {
                 return;
             }

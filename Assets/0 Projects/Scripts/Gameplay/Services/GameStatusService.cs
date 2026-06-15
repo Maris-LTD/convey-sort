@@ -40,10 +40,9 @@ namespace VcGame.Gameplay.Services
 
         private void Start()
         {
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(HandleMoverReleasedEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverArrivedInHolderEvent>(HandleMoverArrivedEvent));
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverViewReleasedEvent>(HandleMoverReleasedEvent));
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverViewArrivedInHolderEvent>(HandleMoverArrivedEvent));
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<LevelSetUpEvent>(HandleLevelSetUpEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverArrivalEvent>(HandleMoverArrivalEvent));
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<ContinueGameEvent>(HandleContinueGameEvent));
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
         }
@@ -90,6 +89,11 @@ namespace VcGame.Gameplay.Services
         void IGamePause.Pause() => PauseGame();
         void IGamePause.Resume() => ResumeGame();
 
+        public int GetReleasingHoldersCount()
+        {
+            return _holderManager != null ? _holderManager.GetReleasingHoldersCount() : 0;
+        }
+
         private void HandleMoverReleased()
         {
             CheckGameStatus();
@@ -99,18 +103,14 @@ namespace VcGame.Gameplay.Services
         {
             CheckGameStatus();
         }
-
-        private void HandleMoverArrival(MoverMovement mover)
+        
+        private void HandleMoverReleasedEvent(MoverViewReleasedEvent evt)
         {
-            CheckGameStatus();
-        }
-
-        private void HandleMoverReleasedEvent(MoverReleasedFromHolderEvent evt)
-        {
+            if (evt.Holder.IsReleasing) return;
             HandleMoverReleased();
         }
 
-        private void HandleMoverArrivedEvent(MoverArrivedInHolderEvent evt)
+        private void HandleMoverArrivedEvent(MoverViewArrivedInHolderEvent evt)
         {
             HandleMoverArrived();
         }
@@ -119,12 +119,7 @@ namespace VcGame.Gameplay.Services
         {
             ResetGameStatus();
         }
-
-        private void HandleMoverArrivalEvent(MoverArrivalEvent evt)
-        {
-            HandleMoverArrival(evt.Movement);
-        }
-
+        
         private void HandleContinueGameEvent(ContinueGameEvent evt)
         {
             ContinueGame();
@@ -180,6 +175,12 @@ namespace VcGame.Gameplay.Services
                     foreach (var holder in holders)
                     {
                         if (holder.CanReceiveMoverByLogic(mover, out _))
+                        {
+                            canEnter = true;
+                            break;
+                        }
+
+                        if (holder.IsReleasing)
                         {
                             canEnter = true;
                             break;

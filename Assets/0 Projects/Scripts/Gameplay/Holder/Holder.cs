@@ -19,6 +19,7 @@ namespace VcGame.Gameplay
         private readonly MoverReceptionValidator _receptionValidator = new();
         private readonly IHolderShuffle _holderShuffle;
         private readonly IMoverFactory _moverFactory;
+        private readonly IGameStatusService _gameStatusService;
 
         private readonly MoverClickabilityCalculator _clickabilityCalculator;
         private readonly HolderReleaseHandler _releaseHandler;
@@ -38,12 +39,13 @@ namespace VcGame.Gameplay
         {
             _movementData = movementData;
             Data = data;
+            _gameStatusService = gameStatusService;
             _holderShuffle = holderShuffle ?? new HolderShuffleService();
             _moverFactory = moverFactory ?? new MoverFactory(gameStatusService);
-            
+
             _holderState = new HolderState();
             _clickabilityCalculator = new MoverClickabilityCalculator();
-            _releaseHandler = new HolderReleaseHandler(this, movementData, _holderState, (idx, del) => OnMoverReleased?.Invoke(idx, del));
+            _releaseHandler = new HolderReleaseHandler(this, movementData, _holderState, gameStatusService, (idx, del) => OnMoverReleased?.Invoke(idx, del));
 
             _holderState.OnReleaseCompleted += () =>
             {
@@ -244,6 +246,7 @@ namespace VcGame.Gameplay
         public bool IsCompleted => _holderChecker.IsCompleted(_movers, _modifiers, IsContinue);
 
         public bool IsEmpty => _holderEmptiness.IsEmpty(_movers);
+        public bool IsReleasing => _holderState.IsReleasing;
         
         public void CompleteRelease()
         {

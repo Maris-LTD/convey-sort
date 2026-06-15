@@ -252,5 +252,18 @@ namespace VcGame.Gameplay
 
             return null;
         }
+
+        public int GetReleasingHoldersCount()
+        {
+            int count = 0;
+            foreach (var holder in _holders)
+            {
+                if (holder.IsReleasing)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
     }
 }
