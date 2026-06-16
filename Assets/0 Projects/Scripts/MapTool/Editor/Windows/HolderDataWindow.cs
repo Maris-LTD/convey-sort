@@ -25,11 +25,12 @@ namespace VcGame.MapTool.Editor
 
         private readonly IModifierPreviewService _previewService = new ModifierPreviewService();
 
-        private MapAuthoringContext _context;
-        private readonly List<HolderView> _selected = new();
+        // Transient inspector state — never persisted (keeps the window valid to save into a Unity layout).
+        [System.NonSerialized] private MapAuthoringContext _context;
+        [System.NonSerialized] private readonly List<HolderView> _selected = new();
 
         [Title("Modifier — apply to all selected"), ShowIf(nameof(IsMulti)), PropertyOrder(50)]
-        [ShowInInspector, HideLabel, LabelText("Template")]
+        [ShowInInspector, HideLabel, LabelText("Template"), System.NonSerialized]
         private HolderModifierConfig _template;
 
         [ShowInInspector, ReadOnly, DisplayAsString, HideLabel, PropertyOrder(-100)]

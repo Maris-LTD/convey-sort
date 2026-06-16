@@ -25,8 +25,9 @@ namespace VcGame.MapTool.Editor
 
         private readonly IMoverAuthoringService _service = new MoverAuthoringService();
 
-        private MapAuthoringContext _context;
-        private readonly List<MoverRef> _targets = new();
+        // Transient inspector state — never persisted (keeps the window valid to save into a Unity layout).
+        [System.NonSerialized] private MapAuthoringContext _context;
+        [System.NonSerialized] private readonly List<MoverRef> _targets = new();
 
         [ShowInInspector, ReadOnly, DisplayAsString, HideLabel, PropertyOrder(-100)]
         private string Header
@@ -124,7 +125,7 @@ namespace VcGame.MapTool.Editor
         }
 
         [Title("Modifier — apply to all selected"), ShowIf(nameof(IsMulti)), PropertyOrder(50)]
-        [ShowInInspector, HideLabel, LabelText("Template")]
+        [ShowInInspector, HideLabel, LabelText("Template"), System.NonSerialized]
         private MoverModifierConfig _template;
 
         [ShowIf(nameof(IsMulti)), PropertyOrder(51), HorizontalGroup("batch")]
