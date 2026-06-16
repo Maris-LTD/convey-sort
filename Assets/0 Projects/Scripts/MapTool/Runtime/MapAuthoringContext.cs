@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
+using Sirenix.Serialization;
 using UnityEngine;
 using VcGame.GameData;
 using VcGame.Gameplay;
@@ -14,7 +16,7 @@ namespace VcGame.MapTool
     /// so this class keeps a single responsibility and stays free of UnityEditor dependencies.
     /// </summary>
     [DisallowMultipleComponent]
-    public class MapAuthoringContext : MonoBehaviour
+    public class MapAuthoringContext : SerializedMonoBehaviour
     {
         [Title("Prefabs")]
         [Tooltip("Runtime PathTrack prefab reused as the authoring object so the scene shows the real in-game shape.")]
@@ -33,6 +35,27 @@ namespace VcGame.MapTool
         [SerializeField, Required, AssetsOnly]
         private ColorConfigDb colorConfigDb;
 
+        [Tooltip("Runtime LightView prefab spawned once as the light marker.")]
+        [SerializeField, Required, AssetsOnly]
+        private LightView lightViewPrefab;
+
+        [Title("Map Size")]
+        [Tooltip("Full play-area width (world units). Camera fits this size; the bounds are centered on this object.")]
+        [SerializeField, MinValue(0f)]
+        private float width = 8f;
+
+        [Tooltip("Full play-area height (world units).")]
+        [SerializeField, MinValue(0f)]
+        private float height = 12f;
+
+        [Title("Light")]
+        [Tooltip("Total slots/lights on the conveyor (LevelData.lightData.number) — the max movers on the splines.")]
+        [SerializeField, MinValue(0)]
+        private int lightNumber = 8;
+
+        [SerializeField, HideInInspector]
+        private LightView lightView; // the single spawned light instance (position = its transform)
+
         [Title("Flow")]
         [Tooltip("Direction sheep flow along the ordered tracks. 1 = forward, -1 = backward. Drives gizmo arrows + export moveDir.")]
         [SerializeField, ValueDropdown(nameof(MoveDirOptions))]
@@ -43,8 +66,9 @@ namespace VcGame.MapTool
         [SerializeField, ListDrawerSettings(IsReadOnly = true, ShowFoldout = false), LabelText("Tracks")]
         private List<PathTrack> paths = new();
 
+        // Odin-serialized (not Unity) so the polymorphic per-holder / per-mover modifier configs survive.
         [Title("Holders")]
-        [SerializeField, ListDrawerSettings(IsReadOnly = true, ShowFoldout = false)]
+        [OdinSerialize, NonSerialized, ListDrawerSettings(IsReadOnly = true, ShowFoldout = false)]
         private List<HolderEntry> holders = new();
 
         private static readonly ValueDropdownList<int> MoveDirOptions = new()
@@ -61,9 +85,32 @@ namespace VcGame.MapTool
 
         public ColorConfigDb ColorConfigDb => colorConfigDb;
 
+        public LightView LightViewPrefab => lightViewPrefab;
+
+        public LightView LightView => lightView;
+
+        public int LightNumber => lightNumber;
+
+        public void SetLightNumber(int value) => lightNumber = Mathf.Max(0, value);
+
+        public void SetLightView(LightView value) => lightView = value;
+
         public Transform Root => transform;
 
         public int MoveDir => moveDir;
+
+        public float Width => width;
+
+        public float Height => height;
+
+        /// <summary>Full play-area size (width, height). Bounds are centered on this object.</summary>
+        public Vector2 MapSize => new(width, height);
+
+        public void SetSize(float newWidth, float newHeight)
+        {
+            width = Mathf.Max(0f, newWidth);
+            height = Mathf.Max(0f, newHeight);
+        }
 
         // ----- Paths -----
 

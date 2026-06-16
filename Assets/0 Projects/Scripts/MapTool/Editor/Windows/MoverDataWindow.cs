@@ -4,13 +4,14 @@ using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEngine;
 using VcGame.Gameplay;
+using VcGame.MapTool.Modifiers;
 
 namespace VcGame.MapTool.Editor
 {
     /// <summary>
     /// Inspector for the mover preview(s) selected in the scene. Supports multi-select (Unity ctrl+click):
     /// picking a color applies to every selected mover at once. Movers belong to holders' stacks
-    /// (HolderEntry.moverColorIds); editing updates the data and regenerates the previews.
+    /// (HolderEntry.movers); editing updates the data and regenerates the previews.
     /// </summary>
     public class MoverDataWindow : OdinEditorWindow
     {
@@ -102,6 +103,86 @@ namespace VcGame.MapTool.Editor
             }
         }
 
+        [Title("Modifier"), ShowIf(nameof(IsSingle))]
+        [Tooltip("Optional gameplay modifier on this mover (Hidden/Frozen/Lock key). Editable for a single selection.")]
+        [ShowInInspector, HideLabel]
+        [OnValueChanged(nameof(MarkContextDirty), IncludeChildren = true)]
+        private MoverModifierConfig Modifier
+        {
+            get => SingleEntry?.modifier;
+            set
+            {
+                var entry = SingleEntry;
+                if (entry == null || _context == null) return;
+                Undo.RecordObject(_context, "Set Mover Modifier");
+                entry.modifier = value;
+                EditorUtility.SetDirty(_context);
+                // Regenerate the holder's mover previews so the modifier visual appears, then reselect.
+                _service.RefreshPreviews(_context, _targets[0].holder);
+                ReselectPreviews();
+            }
+        }
+
+        [Title("Modifier — apply to all selected"), ShowIf(nameof(IsMulti)), PropertyOrder(50)]
+        [ShowInInspector, HideLabel, LabelText("Template")]
+        private MoverModifierConfig _template;
+
+        [ShowIf(nameof(IsMulti)), PropertyOrder(51), HorizontalGroup("batch")]
+        [Button("Apply to Selected"), GUIColor(0.5f, 0.85f, 0.5f)]
+        private void ApplyTemplateToSelected() => BatchSetModifier(useTemplate: true);
+
+        [ShowIf(nameof(IsMulti)), PropertyOrder(52), HorizontalGroup("batch")]
+        [Button("Clear on Selected"), GUIColor(0.9f, 0.5f, 0.5f)]
+        private void ClearOnSelected() => BatchSetModifier(useTemplate: false);
+
+        private void BatchSetModifier(bool useTemplate)
+        {
+            if (_context == null || _targets.Count == 0) return;
+            Undo.RecordObject(_context, "Set Mover Modifier");
+
+            var holders = new HashSet<HolderView>();
+            foreach (var t in _targets)
+            {
+                var entry = _context.GetHolderEntry(t.holder);
+                if (entry == null || t.index < 0 || t.index >= entry.movers.Count) continue;
+                entry.movers[t.index].modifier =
+                    useTemplate && _template != null ? (MoverModifierConfig)_template.Clone() : null;
+                holders.Add(t.holder);
+            }
+
+            EditorUtility.SetDirty(_context);
+            foreach (var holder in holders) _service.RefreshPreviews(_context, holder);
+            ReselectPreviews();
+        }
+
+        private bool IsSingle => SingleEntry != null;
+        private bool IsMulti => _targets.Count > 1;
+
+        private MoverEntry SingleEntry
+        {
+            get
+            {
+                if (_context == null || _targets.Count != 1) return null;
+                var t = _targets[0];
+                var entry = _context.GetHolderEntry(t.holder);
+                if (entry == null || t.index < 0 || t.index >= entry.movers.Count) return null;
+                return entry.movers[t.index];
+            }
+        }
+
+        // Fires on modifier inner-field edits (e.g. key color). Regenerate the preview so the change shows,
+        // then reselect the mover (the old preview GO was destroyed by the refresh).
+        private void MarkContextDirty()
+        {
+            if (_context == null) return;
+            EditorUtility.SetDirty(_context);
+            if (_targets.Count == 1)
+            {
+                _service.RefreshPreviews(_context, _targets[0].holder);
+                ReselectPreviews();
+            }
+        }
+
         private void GetCommonColor(out int colorId, out bool mixed)
         {
             colorId = -1;
@@ -110,8 +191,8 @@ namespace VcGame.MapTool.Editor
             foreach (var t in _targets)
             {
                 var entry = _context.GetHolderEntry(t.holder);
-                if (entry == null || t.index < 0 || t.index >= entry.moverColorIds.Count) continue;
-                int c = entry.moverColorIds[t.index];
+                if (entry == null || t.index < 0 || t.index >= entry.movers.Count) continue;
+                int c = entry.movers[t.index].colorId;
                 if (!any) { colorId = c; any = true; }
                 else if (c != colorId) { mixed = true; return; }
             }

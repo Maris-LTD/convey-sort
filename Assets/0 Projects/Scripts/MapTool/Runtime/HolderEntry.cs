@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using VcGame.Gameplay;
+using VcGame.MapTool.Modifiers;
 
 namespace VcGame.MapTool
 {
@@ -22,8 +23,11 @@ namespace VcGame.MapTool
         [Tooltip("If true, this holder is spawned only on 'continue' (exported into continueHolders).")]
         public bool isContinue;
 
-        [Tooltip("Ordered colorIds of the movers stacked in this holder (index 0 = bottom). Length <= holder capacity.")]
-        public List<int> moverColorIds = new();
+        [Tooltip("Optional modifier on this holder (Container/GlassRoom/SameColor/Tunnel/Lock).")]
+        public HolderModifierConfig modifier;
+
+        [Tooltip("Ordered movers stacked in this holder (index 0 = top). Length <= holder capacity.")]
+        public List<MoverEntry> movers = new();
 
         public HolderEntry() { }
 

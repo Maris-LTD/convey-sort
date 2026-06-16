@@ -27,11 +27,102 @@ namespace VcGame.MapTool.Editor
         private readonly IPathAuthoringService _pathService = new PathAuthoringService();
         private readonly IHolderAuthoringService _holderService = new HolderAuthoringService();
         private readonly IMoverAuthoringService _moverService = new MoverAuthoringService();
+        private readonly IMapNormalizeService _normalizeService = new MapNormalizeService();
+        private readonly ILightAuthoringService _lightService = new LightAuthoringService();
+        private readonly IModifierPreviewService _modifierPreviewService = new ModifierPreviewService();
 
-        [Title("Map")]
+        [Title("Document")]
         [Tooltip("The map document being edited. Auto-found in the open scene; assign manually to override.")]
         [SerializeField, Required]
         private MapAuthoringContext context;
+
+        // ===================== Map =====================
+
+        [TabGroup("tabs", "Map"), ShowInInspector, LabelText("Width"), MinValue(0f), EnableIf(nameof(HasContext))]
+        private float MapWidth
+        {
+            get => HasContext ? context.Width : 0f;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Map Size");
+                context.SetSize(value, context.Height);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
+        [TabGroup("tabs", "Map"), ShowInInspector, LabelText("Height"), MinValue(0f), EnableIf(nameof(HasContext))]
+        private float MapHeight
+        {
+            get => HasContext ? context.Height : 0f;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Map Size");
+                context.SetSize(context.Width, value);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
+        [TabGroup("tabs", "Map"), InfoBox("Select the MapAuthoring object to drag the bounds in the Scene view.")]
+        [ShowInInspector, ReadOnly, DisplayAsString, LabelText("Bounds")]
+        private string MapSizeLabel => HasContext ? $"{context.Width:0.##} × {context.Height:0.##}" : "-";
+
+        [TabGroup("tabs", "Map"), PropertySpace]
+        [Button(ButtonSizes.Medium), GUIColor(0.6f, 0.8f, 1f), EnableIf(nameof(HasContext))]
+        [InfoBox("Moves the map root to (0,0) and shifts all paths/holders so their center is at the origin.")]
+        private void CenterMapAtOrigin()
+        {
+            if (_normalizeService.CenterAtOrigin(context))
+            {
+                SceneView.RepaintAll();
+                Repaint();
+            }
+        }
+
+        [TabGroup("tabs", "Map"), Title("Light")]
+        [ShowInInspector, LabelText("Light Number"), MinValue(0), EnableIf(nameof(HasContext))]
+        [Tooltip("Total slots/lights on the conveyor (max movers on the splines).")]
+        private int LightNumber
+        {
+            get => HasContext ? context.LightNumber : 0;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Light Number");
+                context.SetLightNumber(value);
+                EditorUtility.SetDirty(context);
+                _lightService.RefreshLabel(context);
+            }
+        }
+
+        [TabGroup("tabs", "Map"), HorizontalGroup("tabs/Map/light")]
+        [Button("Spawn / Select Light"), EnableIf(nameof(HasContext))]
+        private void SpawnLight()
+        {
+            if (_lightService.SpawnOrSelect(context) != null) Repaint();
+        }
+
+        [TabGroup("tabs", "Map"), HorizontalGroup("tabs/Map/light")]
+        [Button("Remove Light"), GUIColor(0.9f, 0.5f, 0.5f), EnableIf(nameof(HasLight))]
+        private void RemoveLight()
+        {
+            _lightService.Remove(context);
+            Repaint();
+        }
+
+        [TabGroup("tabs", "Map"), ShowIf(nameof(HasLight))]
+        [ShowInInspector, LabelText("Light Position")]
+        private Vector3 LightPosition
+        {
+            get => HasLight ? context.LightView.transform.position : Vector3.zero;
+            set
+            {
+                if (!HasLight) return;
+                Undo.RecordObject(context.LightView.transform, "Move Light");
+                context.LightView.transform.position = value;
+            }
+        }
 
         // ===================== Paths =====================
 
@@ -123,7 +214,7 @@ namespace VcGame.MapTool.Editor
                 var holder = GetActiveHolder();
                 if (holder == null) return "(select a holder or mover in the scene)";
                 var entry = context.GetHolderEntry(holder);
-                int count = entry?.moverColorIds.Count ?? 0;
+                int count = entry?.movers.Count ?? 0;
                 return $"holder {context.IndexOf(holder)} — {count}/{holder.SlotCount} movers";
             }
         }
@@ -144,7 +235,7 @@ namespace VcGame.MapTool.Editor
         {
             var holder = GetActiveHolder();
             var entry = holder != null ? context.GetHolderEntry(holder) : null;
-            if (entry == null || entry.moverColorIds.Count == 0) return;
+            if (entry == null || entry.movers.Count == 0) return;
             // Bottom-aligned holders: remove from the start (the top-most mover, list index 0).
             _moverService.RemoveMoverAt(context, holder, 0);
             Repaint();
@@ -177,6 +268,7 @@ namespace VcGame.MapTool.Editor
         // ===================== Shared =====================
 
         private bool HasContext => context != null;
+        private bool HasLight => HasContext && context.LightView != null;
         private bool CanReorderPath => HasContext && GetSelectedPath() != null;
         private bool CanDeleteHolder => HasContext && GetSelectedHolder() != null;
         private bool CanEditMovers => HasContext && GetActiveHolder() != null;
@@ -186,6 +278,7 @@ namespace VcGame.MapTool.Editor
             base.OnEnable();
             RefreshContext();
             _moverService.RefreshAll(context);
+            _modifierPreviewService.RefreshAll(context);
         }
 
         // The holder targeted by mover edits: the selected holder, or the holder owning a selected mover

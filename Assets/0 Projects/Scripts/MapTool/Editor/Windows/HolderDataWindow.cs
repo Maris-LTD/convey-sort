@@ -1,15 +1,17 @@
+using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEngine;
 using VcGame.Gameplay;
+using VcGame.MapTool.Modifiers;
 
 namespace VcGame.MapTool.Editor
 {
     /// <summary>
-    /// Inspector for the holder currently selected in the scene: which track it feeds (linkedTrack),
-    /// whether it is a continue-holder, and its transform (position/rotation). linkedTrack + isContinue
-    /// are stored on the map document's <see cref="HolderEntry"/>; position/rotation live on the transform.
+    /// Inspector for the holder(s) selected in the scene. With a single holder you edit its routing,
+    /// transform and modifier live. With multiple holders (ctrl+click) you configure a modifier template
+    /// and apply (a clone of) it to all selected holders at once.
     /// </summary>
     public class HolderDataWindow : OdinEditorWindow
     {
@@ -17,97 +19,185 @@ namespace VcGame.MapTool.Editor
         private static void Open()
         {
             var window = GetWindow<HolderDataWindow>("Holder Data");
-            window.minSize = new Vector2(300, 320);
+            window.minSize = new Vector2(300, 340);
             window.Show();
         }
 
+        private readonly IModifierPreviewService _previewService = new ModifierPreviewService();
+
         private MapAuthoringContext _context;
-        private HolderView _selected;
-        private HolderEntry _entry;
+        private readonly List<HolderView> _selected = new();
+
+        [Title("Modifier — apply to all selected"), ShowIf(nameof(IsMulti)), PropertyOrder(50)]
+        [ShowInInspector, HideLabel, LabelText("Template")]
+        private HolderModifierConfig _template;
 
         [ShowInInspector, ReadOnly, DisplayAsString, HideLabel, PropertyOrder(-100)]
-        private string Header =>
-            _selected == null ? "Select a holder in the scene to edit it." : $"Editing: {_selected.name}";
+        private string Header
+        {
+            get
+            {
+                if (_selected.Count == 0) return "Select holder(s) in the scene to edit. (ctrl+click for many)";
+                if (_selected.Count == 1) return $"Editing: {_selected[0].name}";
+                return $"{_selected.Count} holders selected";
+            }
+        }
 
-        [Title("Identity"), ShowIf(nameof(HasSelection))]
+        // ===================== Single-holder fields =====================
+
+        [Title("Identity"), ShowIf(nameof(IsSingle))]
         [ShowInInspector, ReadOnly, LabelText("Holder Index")]
-        private int HolderIndex => _context != null && _selected != null ? _context.IndexOf(_selected) : -1;
+        private int HolderIndex => SingleHolder != null ? _context.IndexOf(SingleHolder) : -1;
 
-        [Title("Routing"), ShowIf(nameof(HasSelection))]
+        [Title("Routing"), ShowIf(nameof(IsSingle))]
         [InfoBox("This holder has no valid linked track. Pick one, or it will release in no direction.",
             InfoMessageType.Warning, nameof(HasInvalidLink))]
         [ShowInInspector, ValueDropdown(nameof(TrackOptions)), LabelText("Linked Track")]
         private int LinkedTrack
         {
-            get => _entry?.linkedTrack ?? -1;
+            get => SingleEntry?.linkedTrack ?? -1;
             set
             {
-                if (_entry == null || _context == null) return;
+                var entry = SingleEntry;
+                if (entry == null) return;
                 Undo.RecordObject(_context, "Set Linked Track");
-                _entry.linkedTrack = value;
+                entry.linkedTrack = value;
                 EditorUtility.SetDirty(_context);
             }
         }
 
-        [ShowIf(nameof(HasSelection))]
+        [ShowIf(nameof(IsSingle))]
         [ShowInInspector, LabelText("Is Continue Holder")]
         private bool IsContinue
         {
-            get => _entry?.isContinue ?? false;
+            get => SingleEntry?.isContinue ?? false;
             set
             {
-                if (_entry == null || _context == null) return;
+                var entry = SingleEntry;
+                if (entry == null) return;
                 Undo.RecordObject(_context, "Set Is Continue");
-                _entry.isContinue = value;
+                entry.isContinue = value;
                 EditorUtility.SetDirty(_context);
             }
         }
 
-        [Title("Transform"), ShowIf(nameof(HasSelection))]
+        [Title("Transform"), ShowIf(nameof(IsSingle))]
         [ShowInInspector, LabelText("Position")]
         private Vector3 Position
         {
-            get => _selected != null ? _selected.transform.position : Vector3.zero;
+            get => SingleHolder != null ? SingleHolder.transform.position : Vector3.zero;
             set
             {
-                if (_selected == null) return;
-                Undo.RecordObject(_selected.transform, "Move Holder");
-                _selected.transform.position = value;
+                if (SingleHolder == null) return;
+                Undo.RecordObject(SingleHolder.transform, "Move Holder");
+                SingleHolder.transform.position = value;
             }
         }
 
-        [ShowIf(nameof(HasSelection))]
+        [ShowIf(nameof(IsSingle))]
         [ShowInInspector, LabelText("Rotation Z"), SuffixLabel("deg", true)]
         private int RotationZ
         {
-            get => _selected != null ? Mathf.RoundToInt(_selected.transform.eulerAngles.z) : 0;
+            get => SingleHolder != null ? Mathf.RoundToInt(SingleHolder.transform.eulerAngles.z) : 0;
             set
             {
-                if (_selected == null) return;
-                Undo.RecordObject(_selected.transform, "Rotate Holder");
-                var euler = _selected.transform.eulerAngles;
+                if (SingleHolder == null) return;
+                Undo.RecordObject(SingleHolder.transform, "Rotate Holder");
+                var euler = SingleHolder.transform.eulerAngles;
                 euler.z = value;
-                _selected.transform.eulerAngles = euler;
+                SingleHolder.transform.eulerAngles = euler;
             }
         }
 
-        private bool HasSelection => _selected != null && _entry != null;
+        [Title("Modifier"), ShowIf(nameof(IsSingle))]
+        [Tooltip("Optional gameplay modifier on this holder. Pick a type to add one; clear to remove.")]
+        [ShowInInspector, HideLabel]
+        [OnValueChanged(nameof(RefreshSinglePreview), IncludeChildren = true)]
+        private HolderModifierConfig Modifier
+        {
+            get => SingleEntry?.modifier;
+            set
+            {
+                var entry = SingleEntry;
+                if (entry == null) return;
+                Undo.RecordObject(_context, "Set Holder Modifier");
+                entry.modifier = value;
+                EditorUtility.SetDirty(_context);
+                RefreshSinglePreview();
+            }
+        }
 
-        private bool HasInvalidLink =>
-            _entry != null && _context != null &&
-            (_entry.linkedTrack < 0 || _entry.linkedTrack >= _context.PathCount);
+        // ===================== Multi-holder batch =====================
+
+        [ShowIf(nameof(IsMulti)), PropertyOrder(51)]
+        [HorizontalGroup("batch"), Button("Apply to Selected"), GUIColor(0.5f, 0.85f, 0.5f)]
+        private void ApplyTemplateToSelected()
+        {
+            if (_context == null || _selected.Count == 0) return;
+            Undo.RecordObject(_context, "Apply Holder Modifier");
+            foreach (var holder in _selected)
+            {
+                var entry = _context.GetHolderEntry(holder);
+                if (entry == null) continue;
+                entry.modifier = _template != null ? (HolderModifierConfig)_template.Clone() : null;
+            }
+            EditorUtility.SetDirty(_context);
+            RefreshAllSelectedPreviews();
+        }
+
+        [ShowIf(nameof(IsMulti)), PropertyOrder(52)]
+        [HorizontalGroup("batch"), Button("Clear on Selected"), GUIColor(0.9f, 0.5f, 0.5f)]
+        private void ClearOnSelected()
+        {
+            if (_context == null || _selected.Count == 0) return;
+            Undo.RecordObject(_context, "Clear Holder Modifier");
+            foreach (var holder in _selected)
+            {
+                var entry = _context.GetHolderEntry(holder);
+                if (entry != null) entry.modifier = null;
+            }
+            EditorUtility.SetDirty(_context);
+            RefreshAllSelectedPreviews();
+        }
+
+        // ===================== Helpers =====================
+
+        private bool HasSelection => _selected.Count > 0;
+        private bool IsSingle => _selected.Count == 1;
+        private bool IsMulti => _selected.Count > 1;
+
+        private HolderView SingleHolder => IsSingle ? _selected[0] : null;
+        private HolderEntry SingleEntry => SingleHolder != null ? _context.GetHolderEntry(SingleHolder) : null;
+
+        private bool HasInvalidLink
+        {
+            get
+            {
+                var entry = SingleEntry;
+                return entry != null && (entry.linkedTrack < 0 || entry.linkedTrack >= _context.PathCount);
+            }
+        }
 
         private ValueDropdownList<int> TrackOptions()
         {
             var list = new ValueDropdownList<int> { { "Unassigned (-1)", -1 } };
             if (_context != null)
             {
-                for (int i = 0; i < _context.PathCount; i++)
-                {
-                    list.Add($"Track {i}", i);
-                }
+                for (int i = 0; i < _context.PathCount; i++) list.Add($"Track {i}", i);
             }
             return list;
+        }
+
+        private void RefreshSinglePreview()
+        {
+            if (_context == null) return;
+            EditorUtility.SetDirty(_context);
+            if (SingleHolder != null) _previewService.RefreshHolder(_context, SingleHolder);
+        }
+
+        private void RefreshAllSelectedPreviews()
+        {
+            foreach (var holder in _selected) _previewService.RefreshHolder(_context, holder);
         }
 
         protected override void OnEnable()
@@ -120,19 +210,18 @@ namespace VcGame.MapTool.Editor
         private void SyncSelection()
         {
             EnsureContext();
-            var current = ResolveSelectedHolder();
-            if (current != _selected)
-            {
-                _selected = current;
-                _entry = _context != null ? _context.GetHolderEntry(current) : null;
-            }
-        }
+            _selected.Clear();
+            if (_context == null) return;
 
-        private HolderView ResolveSelectedHolder()
-        {
-            if (_context == null || Selection.activeGameObject == null) return null;
-            var holder = Selection.activeGameObject.GetComponentInParent<HolderView>();
-            return holder != null && _context.IndexOf(holder) >= 0 ? holder : null;
+            foreach (var go in Selection.gameObjects)
+            {
+                if (go == null) continue;
+                var holder = go.GetComponentInParent<HolderView>();
+                if (holder != null && _context.IndexOf(holder) >= 0 && !_selected.Contains(holder))
+                {
+                    _selected.Add(holder);
+                }
+            }
         }
 
         private void EnsureContext()

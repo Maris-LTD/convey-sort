@@ -414,27 +414,6 @@ namespace VcGame.Gameplay
             }
         }
         
-        #region Logging
-
-        private void OnDrawGizmos()
-        {
-            int count = 0;
-            foreach (Transform child in slots)
-            {
-                Gizmos.color = Color.red;
-                count++;
-                Gizmos.DrawSphere(child.position, 0.05f * count);
-            }
-
-            if (releasePivot != null)
-            {
-                Gizmos.color = Color.blue;
-                Gizmos.DrawSphere(releasePivot.position, 0.05f );
-            }
-        }
-
-        #endregion
-
         public void UpdateHolderLayer()
         {
             if (_holder == null) return;

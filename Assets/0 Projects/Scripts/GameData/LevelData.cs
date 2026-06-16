@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Vector3 = UnityEngine.Vector3;
 
 namespace VcGame.GameData
 {

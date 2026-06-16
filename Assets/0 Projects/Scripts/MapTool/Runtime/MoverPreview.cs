@@ -7,6 +7,7 @@ namespace VcGame.MapTool
     /// its (holder, index) in the map document. Previews are regenerated from data and not saved.
     /// </summary>
     [DisallowMultipleComponent]
+    [SelectionBase]
     public class MoverPreview : MonoBehaviour
     {
         public int index;

@@ -37,6 +37,22 @@ namespace VcGame.Gameplay
 
         public void UpdateView()
         {
+            LayoutCoverage(FrozenManager.Instance != null ? FrozenManager.Instance.transform : null);
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Editor-only: lay one frozen view over a group of mover previews (no FrozenManager/group).</summary>
+        public void SetUpPreview(List<MoverView> movers, int remaining)
+        {
+            _moverViews.Clear();
+            if (movers != null) _moverViews.AddRange(movers);
+            if (remainingText != null) remainingText.text = remaining.ToString();
+            LayoutCoverage(null);
+        }
+#endif
+
+        private void LayoutCoverage(Transform parentOverride)
+        {
             if (_moverViews == null || _moverViews.Count == 0) return;
 
             var firstMoverView = _moverViews[0];
@@ -45,8 +61,7 @@ namespace VcGame.Gameplay
             var holderView = firstMoverView.GetComponentInParent<HolderView>();
             if (holderView == null) return;
 
-            // Parent to the FrozenManager singleton
-            transform.SetParent(FrozenManager.Instance.transform);
+            if (parentOverride != null) transform.SetParent(parentOverride);
             transform.rotation = holderView.transform.rotation;
 
             Vector3 minWorldPos = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);

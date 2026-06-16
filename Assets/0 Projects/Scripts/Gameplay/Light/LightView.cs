@@ -9,6 +9,9 @@ namespace VcGame.Gameplay
     {
         [SerializeField] private TMP_Text numberText;
 
+        // Read-only access for the map authoring tools to show a "0/number" preview at edit time.
+        public TMP_Text NumberText => numberText;
+
         private IDisposable _subscription;
         private IDisposable _requestSubscription;
 

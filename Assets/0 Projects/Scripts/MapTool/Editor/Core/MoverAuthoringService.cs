@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using VcGame.GameData;
 using VcGame.Gameplay;
+using VcGame.MapTool.Modifiers;
 
 namespace VcGame.MapTool.Editor
 {
@@ -19,14 +21,14 @@ namespace VcGame.MapTool.Editor
         {
             var entry = context?.GetHolderEntry(holder);
             if (entry == null) return;
-            if (entry.moverColorIds.Count >= holder.SlotCount)
+            if (entry.movers.Count >= holder.SlotCount)
             {
                 Debug.LogWarning($"[MoverAuthoringService] Holder is full ({holder.SlotCount} slots).");
                 return;
             }
 
             Undo.RecordObject(context, UndoEdit);
-            entry.moverColorIds.Add(colorId < 0 ? DefaultColorId(context) : colorId);
+            entry.movers.Add(new MoverEntry(colorId < 0 ? DefaultColorId(context) : colorId));
             EditorUtility.SetDirty(context);
             RefreshPreviews(context, holder);
         }
@@ -34,10 +36,10 @@ namespace VcGame.MapTool.Editor
         public void RemoveMoverAt(MapAuthoringContext context, HolderView holder, int index)
         {
             var entry = context?.GetHolderEntry(holder);
-            if (entry == null || index < 0 || index >= entry.moverColorIds.Count) return;
+            if (entry == null || index < 0 || index >= entry.movers.Count) return;
 
             Undo.RecordObject(context, UndoEdit);
-            entry.moverColorIds.RemoveAt(index);
+            entry.movers.RemoveAt(index);
             EditorUtility.SetDirty(context);
             RefreshPreviews(context, holder);
         }
@@ -45,10 +47,10 @@ namespace VcGame.MapTool.Editor
         public void Clear(MapAuthoringContext context, HolderView holder)
         {
             var entry = context?.GetHolderEntry(holder);
-            if (entry == null || entry.moverColorIds.Count == 0) return;
+            if (entry == null || entry.movers.Count == 0) return;
 
             Undo.RecordObject(context, UndoEdit);
-            entry.moverColorIds.Clear();
+            entry.movers.Clear();
             EditorUtility.SetDirty(context);
             RefreshPreviews(context, holder);
         }
@@ -60,9 +62,9 @@ namespace VcGame.MapTool.Editor
 
             Undo.RecordObject(context, UndoEdit);
             int color = DefaultColorId(context);
-            while (entry.moverColorIds.Count < holder.SlotCount)
+            while (entry.movers.Count < holder.SlotCount)
             {
-                entry.moverColorIds.Add(color);
+                entry.movers.Add(new MoverEntry(color));
             }
             EditorUtility.SetDirty(context);
             RefreshPreviews(context, holder);
@@ -71,11 +73,11 @@ namespace VcGame.MapTool.Editor
         public void SetColor(MapAuthoringContext context, HolderView holder, int index, int colorId)
         {
             var entry = context?.GetHolderEntry(holder);
-            if (entry == null || index < 0 || index >= entry.moverColorIds.Count) return;
-            if (entry.moverColorIds[index] == colorId) return;
+            if (entry == null || index < 0 || index >= entry.movers.Count) return;
+            if (entry.movers[index].colorId == colorId) return;
 
             Undo.RecordObject(context, UndoEdit);
-            entry.moverColorIds[index] = colorId;
+            entry.movers[index].colorId = colorId;
             EditorUtility.SetDirty(context);
             RefreshPreviews(context, holder);
         }
@@ -89,19 +91,27 @@ namespace VcGame.MapTool.Editor
             foreach (var target in targets)
             {
                 var entry = context.GetHolderEntry(target.holder);
-                if (entry == null || target.index < 0 || target.index >= entry.moverColorIds.Count) continue;
-                entry.moverColorIds[target.index] = colorId;
+                if (entry == null || target.index < 0 || target.index >= entry.movers.Count) continue;
+                entry.movers[target.index].colorId = colorId;
                 affected.Add(target.holder);
             }
             EditorUtility.SetDirty(context);
 
             foreach (var holder in affected)
             {
-                RefreshPreviews(context, holder);
+                SpawnMoverPreviews(context, holder);
             }
+            RebuildFrozenGroups(context);
         }
 
         public void RefreshPreviews(MapAuthoringContext context, HolderView holder)
+        {
+            SpawnMoverPreviews(context, holder);
+            RebuildFrozenGroups(context);
+        }
+
+        // Spawns the colored mover previews (and per-mover modifier visuals) for a single holder.
+        private static void SpawnMoverPreviews(MapAuthoringContext context, HolderView holder)
         {
             if (context == null || holder == null) return;
 
@@ -112,7 +122,7 @@ namespace VcGame.MapTool.Editor
 
             // Holders are bottom-aligned: movers occupy the LAST slots, leaving empty slots at the
             // start. So list index i maps to slot (offset + i); the marker still stores the data index.
-            int count = Mathf.Min(entry.moverColorIds.Count, holder.SlotCount);
+            int count = Mathf.Min(entry.movers.Count, holder.SlotCount);
             int offset = holder.SlotCount - count;
             for (int i = 0; i < count; i++)
             {
@@ -126,9 +136,14 @@ namespace VcGame.MapTool.Editor
                 go.transform.localScale = Vector3.one;
 
                 go.AddComponent<MoverPreview>().index = i;
-                SetHideFlagsRecursively(go, HideFlags.DontSave);
 
-                ApplyColor(go.GetComponent<MoverView>(), context.ColorConfigDb, entry.moverColorIds[i]);
+                ApplyColor(go.GetComponent<MoverView>(), context.ColorConfigDb, entry.movers[i].colorId);
+
+                // Spawn the mover's modifier visual as a child (cleaned up with the mover preview).
+                entry.movers[i].modifier?.CreatePreview(go.transform, context.ColorConfigDb);
+
+                // Hide-flag the whole subtree last, so spawned modifier visuals are included.
+                SetHideFlagsRecursively(go, HideFlags.DontSave);
             }
         }
 
@@ -137,7 +152,65 @@ namespace VcGame.MapTool.Editor
             if (context == null) return;
             foreach (var entry in context.Holders)
             {
-                if (entry?.view != null) RefreshPreviews(context, entry.view);
+                if (entry?.view != null) SpawnMoverPreviews(context, entry.view);
+            }
+            RebuildFrozenGroups(context);
+        }
+
+        // Frozen movers are grouped: one frozen view per groupId, covering all its movers across the map.
+        private static void RebuildFrozenGroups(MapAuthoringContext context)
+        {
+            if (context == null) return;
+
+            ClearFrozenGroupPreviews(context);
+
+            var prefab = Resources.Load<GameObject>("Mechanics/Frozen");
+            if (prefab == null) return;
+
+            // Collect frozen mover previews by groupId.
+            var groups = new Dictionary<int, List<MoverView>>();
+            var remainingByGroup = new Dictionary<int, int>();
+
+            foreach (var entry in context.Holders)
+            {
+                if (entry?.view == null) continue;
+                foreach (var preview in entry.view.GetComponentsInChildren<MoverPreview>())
+                {
+                    int i = preview.index;
+                    if (i < 0 || i >= entry.movers.Count) continue;
+                    if (entry.movers[i].modifier is not FrozenConfig frozen) continue;
+
+                    var moverView = preview.GetComponent<MoverView>();
+                    if (moverView == null) continue;
+
+                    if (!groups.TryGetValue(frozen.groupId, out var list))
+                    {
+                        list = new List<MoverView>();
+                        groups[frozen.groupId] = list;
+                    }
+                    list.Add(moverView);
+                    remainingByGroup[frozen.groupId] = frozen.remaining;
+                }
+            }
+
+            foreach (var pair in groups)
+            {
+                var go = Object.Instantiate(prefab, context.Root);
+                go.name = $"FrozenGroup_{pair.Key}";
+                go.AddComponent<FrozenGroupPreview>();
+
+                var view = go.GetComponent<FrozenView>();
+                if (view != null) view.SetUpPreview(pair.Value, remainingByGroup[pair.Key]);
+
+                SetHideFlagsRecursively(go, HideFlags.DontSave);
+            }
+        }
+
+        private static void ClearFrozenGroupPreviews(MapAuthoringContext context)
+        {
+            foreach (var preview in context.Root.GetComponentsInChildren<FrozenGroupPreview>(true))
+            {
+                if (preview != null) Object.DestroyImmediate(preview.gameObject);
             }
         }
 
