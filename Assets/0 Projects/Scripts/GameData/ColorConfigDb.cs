@@ -17,6 +17,9 @@ namespace VcGame.GameData
         [SerializeField] private List<ColorConfig> colorConfigs = new ();
         private readonly Dictionary<int, ColorConfig> _colorConfigDict = new ();
 
+        // Read-only access to the configured colors, used by the map authoring tools to list choices.
+        public IReadOnlyList<ColorConfig> Configs => colorConfigs;
+
 
         private void BuildConfig()
         {

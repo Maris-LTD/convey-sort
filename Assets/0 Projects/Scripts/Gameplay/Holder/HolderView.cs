@@ -68,6 +68,9 @@ namespace VcGame.Gameplay
             return slots[i];
         }
 
+        // Read-only capacity, used by the map authoring tools to bound the mover stack.
+        public int SlotCount => slots != null ? slots.Count : 0;
+
         public MoverView GetMoverView(int i)
         {
             if (i >= 0 && i < _movers.Count)

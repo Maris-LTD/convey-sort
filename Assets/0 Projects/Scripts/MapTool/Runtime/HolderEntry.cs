@@ -1,0 +1,35 @@
+using System;
+using System.Collections.Generic;
+using Sirenix.OdinInspector;
+using UnityEngine;
+using VcGame.Gameplay;
+
+namespace VcGame.MapTool
+{
+    /// <summary>
+    /// Authoring data for one holder that does not live on the reused runtime prefab:
+    /// which track it feeds into and whether it belongs to the continue-holders set.
+    /// Position/rotation are read straight from <see cref="HolderView"/>'s transform.
+    /// </summary>
+    [Serializable]
+    public class HolderEntry
+    {
+        [HideInInspector] public HolderView view;
+
+        [Tooltip("trackId (path index) this holder releases movers onto. -1 = unassigned.")]
+        public int linkedTrack = -1;
+
+        [Tooltip("If true, this holder is spawned only on 'continue' (exported into continueHolders).")]
+        public bool isContinue;
+
+        [Tooltip("Ordered colorIds of the movers stacked in this holder (index 0 = bottom). Length <= holder capacity.")]
+        public List<int> moverColorIds = new();
+
+        public HolderEntry() { }
+
+        public HolderEntry(HolderView view)
+        {
+            this.view = view;
+        }
+    }
+}
