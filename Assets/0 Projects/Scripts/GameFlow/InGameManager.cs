@@ -36,7 +36,7 @@ namespace VcGame.GameFlow
 
         public void RetryLevel()
         {
-            _playSceneController?.GotoInGame(_currentLevelIndex);
+            StartLevel(_currentLevelIndex);
         }
 
         public void LoadNextLevel()
@@ -55,6 +55,7 @@ namespace VcGame.GameFlow
         {
             GameplayEventBus.Subscribe<GameWonEvent>(HandleGameWonEvent);
             GameplayEventBus.Subscribe<GameLostEvent>(HandleGameLostEvent);
+            GameplayEventBus.Subscribe<GameRetryEvent>(HandleGameRetryEvent);
         }
 
         private void Update()
@@ -76,7 +77,8 @@ namespace VcGame.GameFlow
         {
             GameplayEventBus.Unsubscribe<GameWonEvent>(HandleGameWonEvent);
             GameplayEventBus.Unsubscribe<GameLostEvent>(HandleGameLostEvent);
-
+            GameplayEventBus.Unsubscribe<GameRetryEvent>(HandleGameRetryEvent);
+            
             if (_winPopupInstance != null)
             {
                 _winPopupInstance.OnClaimAdsNext -= HandleWinPopupClaimAdsNext;
@@ -86,6 +88,11 @@ namespace VcGame.GameFlow
             _losePopupInstance = null;
         }
 
+        private void HandleGameRetryEvent(GameRetryEvent evt)
+        {
+            RetryLevel();
+        }
+        
         private void HandleGameWonEvent(GameWonEvent evt)
         {
             Debug.Log("[InGameManager] Level Won Flow started.");
