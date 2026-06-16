@@ -84,7 +84,7 @@ namespace VcGame.Gameplay
                 if (numberText != null)
                 {
                     numberText.text = quantity.ToString();
-                    numberText.gameObject.SetActive(quantity > 0);
+                    numberText.transform.parent.gameObject.SetActive(quantity > 0);
                 }
                 if (plusIcon != null)
                 {

@@ -42,7 +42,6 @@ namespace MNV
             else
             {
                 _onConfirm?.Invoke();
-                Close();
             }
         }
         
@@ -52,11 +51,6 @@ namespace MNV
             float targetX = -index * _resourceWidth;
             _sweepTween?.Kill();
             _sweepTween = resourceContainer.DOAnchorPosX(targetX, SweepDuration);
-        }
-
-        private void Close()
-        {
-            MNV.PopupManager.Instance.Hide<ConfirmFailPopup>();
         }
     }
 }

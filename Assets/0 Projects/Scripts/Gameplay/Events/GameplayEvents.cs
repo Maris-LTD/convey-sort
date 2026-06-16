@@ -105,6 +105,11 @@ namespace VcGame.Gameplay.Events
     {
         public System.Collections.Generic.List<string> ReasonIds;
     }
+
+    public struct GameRetryEvent
+    {
+        
+    }
     
     public struct BoosterConsumedEvent
     {
