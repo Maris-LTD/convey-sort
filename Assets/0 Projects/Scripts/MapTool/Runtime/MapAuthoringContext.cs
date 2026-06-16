@@ -99,6 +99,8 @@ namespace VcGame.MapTool
 
         public int MoveDir => moveDir;
 
+        public void SetMoveDir(int value) => moveDir = value >= 0 ? 1 : -1;
+
         public float Width => width;
 
         public float Height => height;

@@ -43,5 +43,8 @@ namespace VcGame.MapTool.Editor
 
         /// <summary>Refreshes previews for every holder in the document.</summary>
         void RefreshAll(MapAuthoringContext context);
+
+        /// <summary>Propagates a frozen group's shared 'remaining' to every mover sharing the groupId.</summary>
+        void SyncFrozenRemaining(MapAuthoringContext context, int groupId, int remaining);
     }
 }

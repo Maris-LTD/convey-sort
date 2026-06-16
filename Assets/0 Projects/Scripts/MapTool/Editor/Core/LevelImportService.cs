@@ -1,0 +1,164 @@
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+using VcGame.GameData;
+using VcGame.Gameplay;
+using VcGame.Gameplay.Board;
+using VcGame.MapTool.Modifiers;
+
+namespace VcGame.MapTool.Editor
+{
+    /// <summary>
+    /// Concrete <see cref="ILevelImportService"/>. Clears the current authored content and rebuilds paths,
+    /// holders, movers and light from a serialized level so designers can edit existing levels (round-trip).
+    /// </summary>
+    public class LevelImportService : ILevelImportService
+    {
+        private const string Undo = "Load Level";
+
+        private readonly IMoverAuthoringService _moverService = new MoverAuthoringService();
+        private readonly IModifierPreviewService _modifierPreviewService = new ModifierPreviewService();
+        private readonly ILightAuthoringService _lightService = new LightAuthoringService();
+
+        public bool LoadIntoScene(MapAuthoringContext context, string compressedText)
+        {
+            if (context == null)
+            {
+                Debug.LogError("[LevelImportService] No context.");
+                return false;
+            }
+
+            LevelData data;
+            try
+            {
+                var json = GzipStringHelper.Decompress(compressedText);
+                data = JsonConvert.DeserializeObject<LevelData>(json);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError($"[LevelImportService] Failed to decompress/deserialize: {ex.Message}");
+                return false;
+            }
+            if (data == null) return false;
+
+            UnityEditor.Undo.RegisterFullObjectHierarchyUndo(context.gameObject, Undo);
+
+            ClearExisting(context);
+
+            context.SetSize(data.width, data.height);
+            context.SetMoveDir(data.moveDir);
+
+            BuildTracks(context, data.pathData);
+            BuildHolders(context, data.holders, isContinue: false);
+            BuildHolders(context, data.continueHolders, isContinue: true);
+            BuildLight(context, data.lightData);
+
+            EditorUtility.SetDirty(context);
+
+            // Regenerate all previews from the freshly loaded data.
+            _moverService.RefreshAll(context);
+            _modifierPreviewService.RefreshAll(context);
+
+            Debug.Log("[LevelImportService] Level loaded into scene.", context);
+            return true;
+        }
+
+        private void ClearExisting(MapAuthoringContext context)
+        {
+            foreach (var path in context.Paths.ToList())
+            {
+                if (path != null) UnityEditor.Undo.DestroyObjectImmediate(path.gameObject);
+            }
+            context.PruneNullPaths();
+
+            foreach (var entry in context.Holders.ToList())
+            {
+                if (entry?.view != null) UnityEditor.Undo.DestroyObjectImmediate(entry.view.gameObject);
+            }
+            context.PruneNullHolders();
+
+            if (context.LightView != null)
+            {
+                UnityEditor.Undo.DestroyObjectImmediate(context.LightView.gameObject);
+                context.SetLightView(null);
+            }
+        }
+
+        private static void BuildTracks(MapAuthoringContext context, List<TrackData> tracks)
+        {
+            if (tracks == null) return;
+
+            foreach (var track in tracks.OrderBy(t => t.trackId))
+            {
+                if (track?.nodes == null || track.nodes.Count < 2) continue;
+
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(context.PathTrackPrefab.gameObject, context.Root);
+                UnityEditor.Undo.RegisterCreatedObjectUndo(go, Undo);
+
+                var path = go.GetComponent<PathTrack>();
+                path.Setup(track.nodes, track.isClosed);
+                context.RegisterPath(path);
+                go.name = $"Path_{context.IndexOf(path)}";
+            }
+        }
+
+        private static void BuildHolders(MapAuthoringContext context, List<HolderData> holders, bool isContinue)
+        {
+            if (holders == null) return;
+
+            foreach (var hd in holders)
+            {
+                if (hd == null) continue;
+
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(context.HolderPrefab.gameObject, context.Root);
+                UnityEditor.Undo.RegisterCreatedObjectUndo(go, Undo);
+
+                var view = go.GetComponent<HolderView>();
+                view.transform.position = new Vector3(hd.position.x, hd.position.y, hd.position.z);
+                view.transform.rotation = Quaternion.Euler(0f, 0f, hd.rotation);
+
+                var entry = new HolderEntry(view)
+                {
+                    linkedTrack = hd.linkedTrack,
+                    isContinue = isContinue,
+                    modifier = ModifierMetaCodec.DecodeHolder(hd.metaData),
+                    movers = BuildMoverEntries(hd.movers),
+                };
+                context.RegisterHolder(entry);
+                go.name = $"Holder_{context.IndexOf(view)}";
+            }
+        }
+
+        private static List<MoverEntry> BuildMoverEntries(List<MoverData> movers)
+        {
+            var list = new List<MoverEntry>();
+            if (movers == null) return list;
+
+            foreach (var md in movers)
+            {
+                if (md == null || md.colorId == -1) continue; // skip empty (leading) slots
+                list.Add(new MoverEntry(md.colorId) { modifier = ModifierMetaCodec.DecodeMover(md.metaData) });
+            }
+            return list;
+        }
+
+        private void BuildLight(MapAuthoringContext context, LightData lightData)
+        {
+            if (lightData == null) return;
+
+            context.SetLightNumber(lightData.number);
+
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(context.LightViewPrefab.gameObject, context.Root);
+            UnityEditor.Undo.RegisterCreatedObjectUndo(go, Undo);
+
+            var light = go.GetComponent<LightView>();
+            light.transform.position = new Vector3(lightData.position.x, lightData.position.y, lightData.position.z);
+            light.name = "Light";
+
+            context.SetLightView(light);
+            _lightService.RefreshLabel(context);
+        }
+    }
+}

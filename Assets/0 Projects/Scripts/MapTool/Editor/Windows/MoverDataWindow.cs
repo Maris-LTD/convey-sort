@@ -176,11 +176,17 @@ namespace VcGame.MapTool.Editor
         {
             if (_context == null) return;
             EditorUtility.SetDirty(_context);
-            if (_targets.Count == 1)
+            if (_targets.Count != 1) return;
+
+            // Frozen 'remaining' is a group property: propagate it to every mover sharing the groupId so
+            // the whole group (and its view text) stays consistent when one member is edited.
+            if (SingleEntry?.modifier is FrozenConfig frozen)
             {
-                _service.RefreshPreviews(_context, _targets[0].holder);
-                ReselectPreviews();
+                _service.SyncFrozenRemaining(_context, frozen.groupId, frozen.remaining);
             }
+
+            _service.RefreshPreviews(_context, _targets[0].holder);
+            ReselectPreviews();
         }
 
         private void GetCommonColor(out int colorId, out bool mixed)

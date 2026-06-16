@@ -157,6 +157,25 @@ namespace VcGame.MapTool.Editor
             RebuildFrozenGroups(context);
         }
 
+        public void SyncFrozenRemaining(MapAuthoringContext context, int groupId, int remaining)
+        {
+            if (context == null) return;
+
+            Undo.RecordObject(context, UndoEdit);
+            foreach (var entry in context.Holders)
+            {
+                if (entry?.movers == null) continue;
+                foreach (var mover in entry.movers)
+                {
+                    if (mover?.modifier is FrozenConfig frozen && frozen.groupId == groupId)
+                    {
+                        frozen.remaining = remaining;
+                    }
+                }
+            }
+            EditorUtility.SetDirty(context);
+        }
+
         // Frozen movers are grouped: one frozen view per groupId, covering all its movers across the map.
         private static void RebuildFrozenGroups(MapAuthoringContext context)
         {
