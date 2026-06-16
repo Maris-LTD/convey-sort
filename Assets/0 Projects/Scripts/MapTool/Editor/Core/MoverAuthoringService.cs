@@ -80,6 +80,27 @@ namespace VcGame.MapTool.Editor
             RefreshPreviews(context, holder);
         }
 
+        public void SetColors(MapAuthoringContext context, System.Collections.Generic.IReadOnlyList<MoverRef> targets, int colorId)
+        {
+            if (context == null || targets == null || targets.Count == 0) return;
+
+            Undo.RecordObject(context, UndoEdit);
+            var affected = new System.Collections.Generic.HashSet<HolderView>();
+            foreach (var target in targets)
+            {
+                var entry = context.GetHolderEntry(target.holder);
+                if (entry == null || target.index < 0 || target.index >= entry.moverColorIds.Count) continue;
+                entry.moverColorIds[target.index] = colorId;
+                affected.Add(target.holder);
+            }
+            EditorUtility.SetDirty(context);
+
+            foreach (var holder in affected)
+            {
+                RefreshPreviews(context, holder);
+            }
+        }
+
         public void RefreshPreviews(MapAuthoringContext context, HolderView holder)
         {
             if (context == null || holder == null) return;
@@ -89,10 +110,13 @@ namespace VcGame.MapTool.Editor
             var entry = context.GetHolderEntry(holder);
             if (entry == null || context.MoverViewPrefab == null) return;
 
+            // Holders are bottom-aligned: movers occupy the LAST slots, leaving empty slots at the
+            // start. So list index i maps to slot (offset + i); the marker still stores the data index.
             int count = Mathf.Min(entry.moverColorIds.Count, holder.SlotCount);
+            int offset = holder.SlotCount - count;
             for (int i = 0; i < count; i++)
             {
-                var slot = holder.GetSlot(i);
+                var slot = holder.GetSlot(offset + i);
                 if (slot == null) continue;
 
                 var go = Object.Instantiate(context.MoverViewPrefab.gameObject, slot);

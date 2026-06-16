@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
@@ -7,9 +8,9 @@ using VcGame.Gameplay;
 namespace VcGame.MapTool.Editor
 {
     /// <summary>
-    /// Inspector for the single mover preview currently selected in the scene: its color. The mover
-    /// belongs to a holder's stack (HolderEntry.moverColorIds); editing here updates the data and
-    /// regenerates the preview. (mechanic/metaData editing will be added in the modifiers round.)
+    /// Inspector for the mover preview(s) selected in the scene. Supports multi-select (Unity ctrl+click):
+    /// picking a color applies to every selected mover at once. Movers belong to holders' stacks
+    /// (HolderEntry.moverColorIds); editing updates the data and regenerates the previews.
     /// </summary>
     public class MoverDataWindow : OdinEditorWindow
     {
@@ -24,13 +25,22 @@ namespace VcGame.MapTool.Editor
         private readonly IMoverAuthoringService _service = new MoverAuthoringService();
 
         private MapAuthoringContext _context;
-        private HolderView _holder;
-        private int _index = -1;
+        private readonly List<MoverRef> _targets = new();
 
         [ShowInInspector, ReadOnly, DisplayAsString, HideLabel, PropertyOrder(-100)]
-        private string Header => HasSelection
-            ? $"Holder {_context.IndexOf(_holder)} · mover #{_index}"
-            : "Select a mover (preview) in the scene to edit it.";
+        private string Header
+        {
+            get
+            {
+                if (_targets.Count == 0) return "Select mover preview(s) in the scene to edit. (ctrl+click for many)";
+                if (_targets.Count == 1)
+                {
+                    var t = _targets[0];
+                    return $"Holder {_context.IndexOf(t.holder)} · mover #{t.index}";
+                }
+                return $"{_targets.Count} movers selected";
+            }
+        }
 
         // Color palette drawn with raw IMGUI. EditorGUI.DrawRect paints the EXACT color (unlike
         // GUI.backgroundColor, which multiplies the button skin and darkens it). The control count is
@@ -38,14 +48,14 @@ namespace VcGame.MapTool.Editor
         [OnInspectorGUI]
         private void DrawColorPalette()
         {
-            if (!HasSelection) return;
-            var db = _context.ColorConfigDb;
+            if (_targets.Count == 0) return;
+            var db = _context != null ? _context.ColorConfigDb : null;
             if (db == null) return;
 
             GUILayout.Space(6f);
             EditorGUILayout.LabelField("Color", EditorStyles.boldLabel);
 
-            int current = _entry.moverColorIds[_index];
+            GetCommonColor(out int current, out bool mixed);
             int picked = int.MinValue;
 
             const int perRow = 6;
@@ -61,7 +71,7 @@ namespace VcGame.MapTool.Editor
                 }
 
                 Rect rect = GUILayoutUtility.GetRect(size, size, GUILayout.Width(size), GUILayout.Height(size));
-                bool selected = config.colorId == current;
+                bool selected = !mixed && config.colorId == current;
 
                 // Border (highlighted when selected) then the exact fill color inset inside it.
                 EditorGUI.DrawRect(rect, selected ? Color.white : new Color(0f, 0f, 0f, 0.6f));
@@ -69,7 +79,6 @@ namespace VcGame.MapTool.Editor
                 EditorGUI.DrawRect(new Rect(rect.x + b, rect.y + b, rect.width - 2 * b, rect.height - 2 * b),
                     config.mainColor);
 
-                // Checkmark in a contrasting color + tooltip, without tinting the swatch.
                 var label = new GUIContent(selected ? "✓" : string.Empty, $"Color {config.colorId}");
                 GUI.Label(rect, label, CheckStyle(config.mainColor));
 
@@ -83,13 +92,28 @@ namespace VcGame.MapTool.Editor
             }
             EditorGUILayout.EndHorizontal();
 
-            EditorGUILayout.LabelField("Selected", $"Color {current}");
+            EditorGUILayout.LabelField("Selected", mixed ? "— mixed —" : $"Color {current}");
 
-            if (picked != int.MinValue && picked != current)
+            if (picked != int.MinValue)
             {
-                _service.SetColor(_context, _holder, _index, picked);
-                ReselectPreview();
+                _service.SetColors(_context, _targets, picked);
+                ReselectPreviews();
                 Repaint();
+            }
+        }
+
+        private void GetCommonColor(out int colorId, out bool mixed)
+        {
+            colorId = -1;
+            mixed = false;
+            bool any = false;
+            foreach (var t in _targets)
+            {
+                var entry = _context.GetHolderEntry(t.holder);
+                if (entry == null || t.index < 0 || t.index >= entry.moverColorIds.Count) continue;
+                int c = entry.moverColorIds[t.index];
+                if (!any) { colorId = c; any = true; }
+                else if (c != colorId) { mixed = true; return; }
             }
         }
 
@@ -103,11 +127,6 @@ namespace VcGame.MapTool.Editor
             };
         }
 
-        private HolderEntry _entry;
-
-        private bool HasSelection =>
-            _entry != null && _index >= 0 && _index < _entry.moverColorIds.Count;
-
         protected override void OnEnable()
         {
             base.OnEnable();
@@ -118,41 +137,40 @@ namespace VcGame.MapTool.Editor
         private void SyncSelection()
         {
             EnsureContext();
+            _targets.Clear();
+            if (_context == null) return;
 
-            HolderView holder = null;
-            int index = -1;
-            if (_context != null && Selection.activeGameObject != null)
+            foreach (var go in Selection.gameObjects)
             {
-                var preview = Selection.activeGameObject.GetComponentInParent<MoverPreview>();
-                if (preview != null)
+                if (go == null) continue;
+                var preview = go.GetComponentInParent<MoverPreview>();
+                if (preview == null) continue;
+
+                var holder = preview.GetComponentInParent<HolderView>();
+                if (holder != null && _context.IndexOf(holder) >= 0)
                 {
-                    var h = preview.GetComponentInParent<HolderView>();
-                    if (h != null && _context.IndexOf(h) >= 0)
+                    _targets.Add(new MoverRef(holder, preview.index));
+                }
+            }
+        }
+
+        // Color edits destroy+respawn previews, so reselect the new previews matching the same refs.
+        private void ReselectPreviews()
+        {
+            var selection = new List<Object>();
+            foreach (var t in _targets)
+            {
+                if (t.holder == null) continue;
+                foreach (var preview in t.holder.GetComponentsInChildren<MoverPreview>(true))
+                {
+                    if (preview != null && preview.index == t.index)
                     {
-                        holder = h;
-                        index = preview.index;
+                        selection.Add(preview.gameObject);
+                        break;
                     }
                 }
             }
-
-            _holder = holder;
-            _index = index;
-            _entry = holder != null ? _context.GetHolderEntry(holder) : null;
-        }
-
-        // The color edit destroys+respawns previews, so reselect the new preview at the same index.
-        private void ReselectPreview()
-        {
-            if (_holder == null) return;
-            var previews = _holder.GetComponentsInChildren<MoverPreview>(true);
-            foreach (var preview in previews)
-            {
-                if (preview != null && preview.index == _index)
-                {
-                    Selection.activeGameObject = preview.gameObject;
-                    return;
-                }
-            }
+            Selection.objects = selection.ToArray();
         }
 
         private void EnsureContext()

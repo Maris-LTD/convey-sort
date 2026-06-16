@@ -139,13 +139,14 @@ namespace VcGame.MapTool.Editor
         }
 
         [TabGroup("tabs", "Movers"), HorizontalGroup("tabs/Movers/row")]
-        [Button("Remove Last"), EnableIf(nameof(CanEditMovers))]
-        private void RemoveLastMover()
+        [Button("Remove First"), EnableIf(nameof(CanEditMovers))]
+        private void RemoveFirstMover()
         {
             var holder = GetActiveHolder();
             var entry = holder != null ? context.GetHolderEntry(holder) : null;
             if (entry == null || entry.moverColorIds.Count == 0) return;
-            _moverService.RemoveMoverAt(context, holder, entry.moverColorIds.Count - 1);
+            // Bottom-aligned holders: remove from the start (the top-most mover, list index 0).
+            _moverService.RemoveMoverAt(context, holder, 0);
             Repaint();
         }
 
