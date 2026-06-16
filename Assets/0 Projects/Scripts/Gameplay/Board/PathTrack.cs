@@ -27,7 +27,7 @@ namespace VcGame.Gameplay.Board
                 {
                     position = new Vector3(points[i].position.x, points[i].position.y, points[i].position.z),
                     tangent = new Vector3(points[i].tangent1.x, points[i].tangent1.y, points[i].tangent1.z),
-                    tangent2 = new Vector3(points[i].tangent2.x, points[i].tangent1.y, points[i].tangent1.z),
+                    tangent2 = new Vector3(points[i].tangent2.x, points[i].tangent2.y, points[i].tangent2.z),
                     size = 1f,
                     color = Color.white,
                     normal = Vector3.forward,
