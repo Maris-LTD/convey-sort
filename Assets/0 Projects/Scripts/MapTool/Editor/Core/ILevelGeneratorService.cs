@@ -20,5 +20,8 @@ namespace VcGame.MapTool.Editor
 
         /// <summary>Removes all movers from every holder in the document.</summary>
         bool ClearAll(MapAuthoringContext context);
+
+        /// <summary>Destroys every holder, path and the light — resets the map to empty (keeps map size).</summary>
+        bool ClearMap(MapAuthoringContext context);
     }
 }

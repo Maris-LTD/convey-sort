@@ -67,6 +67,17 @@ namespace VcGame.MapTool.Editor
             if (_service.ClearAll(context)) Repaint();
         }
 
+        [Button(ButtonSizes.Medium), GUIColor(0.85f, 0.3f, 0.3f), EnableIf(nameof(HasContext))]
+        [InfoBox("Destroys every holder, path and the light (keeps map size).")]
+        private void ClearMap()
+        {
+            bool proceed = EditorUtility.DisplayDialog(
+                "Clear All Map",
+                "This destroys every holder, path and the light in the scene. Continue?",
+                "Clear Map", "Cancel");
+            if (proceed && _service.ClearMap(context)) Repaint();
+        }
+
         private bool HasContext => context != null;
         private bool CanApply => HasContext && holderColors is { Count: > 0 } && holderColors.Count <= AvailableHolderCount;
 

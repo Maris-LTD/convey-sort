@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -14,6 +15,9 @@ namespace VcGame.MapTool.Editor
         private const int RowSize = 2;
 
         private readonly IMoverAuthoringService _moverService = new MoverAuthoringService();
+        private readonly IPathAuthoringService _pathService = new PathAuthoringService();
+        private readonly IHolderAuthoringService _holderService = new HolderAuthoringService();
+        private readonly ILightAuthoringService _lightService = new LightAuthoringService();
 
         public bool Generate(MapAuthoringContext context, IReadOnlyList<int> holderColors)
         {
@@ -77,6 +81,33 @@ namespace VcGame.MapTool.Editor
             EditorUtility.SetDirty(context);
             _moverService.RefreshAll(context);
             return true;
+        }
+
+        public bool ClearMap(MapAuthoringContext context)
+        {
+            if (context == null) return false;
+
+            bool any = false;
+            foreach (var entry in context.Holders.ToList())
+            {
+                if (entry?.view == null) continue;
+                _holderService.DeleteHolder(context, entry.view);
+                any = true;
+            }
+            foreach (var path in context.Paths.ToList())
+            {
+                if (path == null) continue;
+                _pathService.DeletePath(context, path);
+                any = true;
+            }
+            if (context.LightView != null)
+            {
+                _lightService.Remove(context);
+                any = true;
+            }
+
+            if (any) EditorUtility.SetDirty(context);
+            return any;
         }
 
         private static void FillHolder(HolderEntry entry, int colorId)
