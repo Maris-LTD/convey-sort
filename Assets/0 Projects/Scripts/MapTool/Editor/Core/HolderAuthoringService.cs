@@ -76,6 +76,52 @@ namespace VcGame.MapTool.Editor
             RenameByOrder(context);
         }
 
+        public HolderView SetContinue(MapAuthoringContext context, HolderView holder, bool value)
+        {
+            if (context == null || holder == null) return holder;
+
+            var entry = context.GetHolderEntry(holder);
+            if (entry == null) return holder;
+
+            var prefab = value ? context.ContinueHolderPrefab : context.HolderPrefab;
+            if (prefab == null)
+            {
+                Debug.LogError("[HolderAuthoringService] Missing holder prefab for the continue toggle.");
+                return holder;
+            }
+
+            bool prefabMatches = PrefabUtility.GetCorrespondingObjectFromSource(holder) == prefab;
+            if (entry.isContinue == value && prefabMatches) return holder;
+
+            Undo.RecordObject(context, "Set Is Continue");
+            entry.isContinue = value;
+
+            if (prefabMatches)
+            {
+                EditorUtility.SetDirty(context);
+                return holder;
+            }
+
+            var oldGo = holder.gameObject;
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab.gameObject, context.Root);
+            Undo.RegisterCreatedObjectUndo(go, "Set Is Continue");
+            go.transform.SetPositionAndRotation(oldGo.transform.position, oldGo.transform.rotation);
+
+            var newHolder = go.GetComponent<HolderView>();
+            entry.view = newHolder;
+            if (entry.movers.Count > newHolder.SlotCount)
+            {
+                entry.movers.RemoveRange(newHolder.SlotCount, entry.movers.Count - newHolder.SlotCount);
+            }
+
+            EditorUtility.SetDirty(context);
+            Undo.DestroyObjectImmediate(oldGo);
+
+            RenameByOrder(context);
+            Selection.activeGameObject = go;
+            return newHolder;
+        }
+
         /// <summary>Spreads new holders out a little so they do not stack exactly on top of each other.</summary>
         private static Vector3 SuggestSpawnPosition(MapAuthoringContext context)
         {

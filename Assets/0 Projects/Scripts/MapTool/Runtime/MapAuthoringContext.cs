@@ -27,6 +27,10 @@ namespace VcGame.MapTool
         [SerializeField, Required, AssetsOnly]
         private HolderView holderPrefab;
 
+        [Tooltip("Runtime ContinueHolder prefab used for holders marked Is Continue.")]
+        [SerializeField, Required, AssetsOnly]
+        private HolderView continueHolderPrefab;
+
         [Tooltip("Runtime MoverView prefab spawned as a colored preview inside holder slots.")]
         [SerializeField, Required, AssetsOnly]
         private MoverView moverViewPrefab;
@@ -80,6 +84,8 @@ namespace VcGame.MapTool
         public PathTrack PathTrackPrefab => pathTrackPrefab;
 
         public HolderView HolderPrefab => holderPrefab;
+
+        public HolderView ContinueHolderPrefab => continueHolderPrefab;
 
         public MoverView MoverViewPrefab => moverViewPrefab;
 

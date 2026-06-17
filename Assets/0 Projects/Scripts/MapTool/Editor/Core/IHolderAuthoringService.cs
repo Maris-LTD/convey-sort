@@ -15,6 +15,13 @@ namespace VcGame.MapTool.Editor
         void DeleteHolder(MapAuthoringContext context, HolderView holder);
 
         /// <summary>
+        /// Sets the holder's continue flag and, if its prefab no longer matches, swaps the GameObject to the
+        /// normal/continue prefab (preserving transform, links and movers, clamped to the new capacity).
+        /// Returns the resulting holder (a new instance when the prefab was swapped).
+        /// </summary>
+        HolderView SetContinue(MapAuthoringContext context, HolderView holder, bool value);
+
+        /// <summary>
         /// Moves the holder onto the nearest point of its linked track and faces it along the tangent
         /// (flipped 180° when <see cref="HolderEntry.flipped"/> is set). No-op without a valid linked track.
         /// </summary>

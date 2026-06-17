@@ -119,79 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1001 &52153706
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 800382071}
-    m_Modifications:
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -2.89
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -4
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5767833138575036996, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_Name
-      value: Holder_4
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
---- !u!114 &52153707 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3844786392588511175, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-  m_PrefabInstance: {fileID: 52153706}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 06da0c71d771437cad0c51e3219c4bd8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.Holder.HolderController
---- !u!4 &52153708 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-  m_PrefabInstance: {fileID: 52153706}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &145350582
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -202,11 +129,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.9
+      value: -3
       objectReference: {fileID: 0}
     - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -0.00000021560044
       objectReference: {fileID: 0}
     - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_LocalPosition.z
@@ -279,7 +206,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1575238654785471774, guid: 2b603a79e0aa1bd4c820237c41579763, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1575238654785471774, guid: 2b603a79e0aa1bd4c820237c41579763, type: 3}
       propertyPath: m_LocalPosition.z
@@ -324,7 +251,7 @@ PrefabInstance:
     - target: {fileID: 1944270171703905250, guid: 2b603a79e0aa1bd4c820237c41579763, type: 3}
       propertyPath: m_Mesh
       value: 
-      objectReference: {fileID: 2042598854}
+      objectReference: {fileID: 1976579528}
     - target: {fileID: 2134127966722621974, guid: 2b603a79e0aa1bd4c820237c41579763, type: 3}
       propertyPath: m_LocalPosition.y
       value: -4
@@ -5399,7 +5326,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 5.9
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_LocalPosition.z
@@ -5458,79 +5385,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
   m_PrefabInstance: {fileID: 547863041}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &573653728
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 800382071}
-    m_Modifications:
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -2.89
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -4
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5767833138575036996, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-      propertyPath: m_Name
-      value: Holder_5
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
---- !u!114 &573653729 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3844786392588511175, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-  m_PrefabInstance: {fileID: 573653728}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 06da0c71d771437cad0c51e3219c4bd8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.Holder.HolderController
---- !u!4 &573653730 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-  m_PrefabInstance: {fileID: 573653728}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &800382070
 GameObject:
   m_ObjectHideFlags: 0
@@ -5566,9 +5420,9 @@ Transform:
   - {fileID: 547863043}
   - {fileID: 145350584}
   - {fileID: 875958511}
-  - {fileID: 52153708}
-  - {fileID: 573653730}
   - {fileID: 171365049}
+  - {fileID: 920922737}
+  - {fileID: 1827572225}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &800382072
@@ -5591,8 +5445,8 @@ MonoBehaviour:
     - {fileID: 547863042}
     - {fileID: 145350583}
     - {fileID: 875958510}
-    - {fileID: 52153707}
-    - {fileID: 573653729}
+    - {fileID: 920922736}
+    - {fileID: 1827572224}
     SerializedBytesString: 
     Prefab: {fileID: 0}
     PrefabModificationsReferencedUnityObjects: []
@@ -5615,6 +5469,9 @@ MonoBehaviour:
       Entry: 3
       Data: 0
     - Name: isContinue
+      Entry: 5
+      Data: false
+    - Name: flipped
       Entry: 5
       Data: false
     - Name: modifier
@@ -5656,7 +5513,7 @@ MonoBehaviour:
       Data: 5|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 0
+      Data: 3
     - Name: modifier
       Entry: 6
       Data: 
@@ -5668,7 +5525,7 @@ MonoBehaviour:
       Data: 6|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 0
+      Data: 3
     - Name: modifier
       Entry: 6
       Data: 
@@ -5680,7 +5537,7 @@ MonoBehaviour:
       Data: 7|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 0
+      Data: 2
     - Name: modifier
       Entry: 6
       Data: 
@@ -5692,7 +5549,7 @@ MonoBehaviour:
       Data: 8|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 0
+      Data: 2
     - Name: modifier
       Entry: 6
       Data: 
@@ -5704,7 +5561,7 @@ MonoBehaviour:
       Data: 9|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 2
+      Data: 3
     - Name: modifier
       Entry: 6
       Data: 
@@ -5716,7 +5573,7 @@ MonoBehaviour:
       Data: 10|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 2
+      Data: 3
     - Name: modifier
       Entry: 6
       Data: 
@@ -5744,6 +5601,9 @@ MonoBehaviour:
     - Name: isContinue
       Entry: 5
       Data: false
+    - Name: flipped
+      Entry: 5
+      Data: false
     - Name: modifier
       Entry: 6
       Data: 
@@ -5759,7 +5619,7 @@ MonoBehaviour:
       Data: 13|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 3
+      Data: 1
     - Name: modifier
       Entry: 6
       Data: 
@@ -5771,7 +5631,7 @@ MonoBehaviour:
       Data: 14|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 3
+      Data: 1
     - Name: modifier
       Entry: 6
       Data: 
@@ -5783,7 +5643,7 @@ MonoBehaviour:
       Data: 15|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 1
+      Data: 2
     - Name: modifier
       Entry: 6
       Data: 
@@ -5795,7 +5655,7 @@ MonoBehaviour:
       Data: 16|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 1
+      Data: 2
     - Name: modifier
       Entry: 6
       Data: 
@@ -5807,7 +5667,7 @@ MonoBehaviour:
       Data: 17|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 1
+      Data: 0
     - Name: modifier
       Entry: 6
       Data: 
@@ -5819,7 +5679,7 @@ MonoBehaviour:
       Data: 18|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 1
+      Data: 0
     - Name: modifier
       Entry: 6
       Data: 
@@ -5871,6 +5731,9 @@ MonoBehaviour:
     - Name: isContinue
       Entry: 5
       Data: false
+    - Name: flipped
+      Entry: 5
+      Data: false
     - Name: modifier
       Entry: 6
       Data: 
@@ -5886,7 +5749,7 @@ MonoBehaviour:
       Data: 23|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 3
+      Data: 1
     - Name: modifier
       Entry: 6
       Data: 
@@ -5898,7 +5761,7 @@ MonoBehaviour:
       Data: 24|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 3
+      Data: 1
     - Name: modifier
       Entry: 6
       Data: 
@@ -5910,7 +5773,7 @@ MonoBehaviour:
       Data: 25|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 1
+      Data: 2
     - Name: modifier
       Entry: 6
       Data: 
@@ -5922,7 +5785,7 @@ MonoBehaviour:
       Data: 26|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 1
+      Data: 2
     - Name: modifier
       Entry: 6
       Data: 
@@ -5934,7 +5797,7 @@ MonoBehaviour:
       Data: 27|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 3
+      Data: 2
     - Name: modifier
       Entry: 6
       Data: 
@@ -5946,7 +5809,7 @@ MonoBehaviour:
       Data: 28|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 3
+      Data: 2
     - Name: modifier
       Entry: 6
       Data: 
@@ -5958,7 +5821,7 @@ MonoBehaviour:
       Data: 29|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 2
+      Data: 1
     - Name: modifier
       Entry: 6
       Data: 
@@ -5970,7 +5833,7 @@ MonoBehaviour:
       Data: 30|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 2
+      Data: 1
     - Name: modifier
       Entry: 6
       Data: 
@@ -5998,6 +5861,9 @@ MonoBehaviour:
     - Name: isContinue
       Entry: 5
       Data: false
+    - Name: flipped
+      Entry: 5
+      Data: false
     - Name: modifier
       Entry: 6
       Data: 
@@ -6013,7 +5879,7 @@ MonoBehaviour:
       Data: 33|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 2
+      Data: 0
     - Name: modifier
       Entry: 6
       Data: 
@@ -6025,7 +5891,7 @@ MonoBehaviour:
       Data: 34|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 2
+      Data: 0
     - Name: modifier
       Entry: 6
       Data: 
@@ -6037,7 +5903,7 @@ MonoBehaviour:
       Data: 35|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 2
+      Data: 3
     - Name: modifier
       Entry: 6
       Data: 
@@ -6049,7 +5915,7 @@ MonoBehaviour:
       Data: 36|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 2
+      Data: 3
     - Name: modifier
       Entry: 6
       Data: 
@@ -6061,7 +5927,7 @@ MonoBehaviour:
       Data: 37|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 1
+      Data: 0
     - Name: modifier
       Entry: 6
       Data: 
@@ -6073,7 +5939,7 @@ MonoBehaviour:
       Data: 38|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 1
+      Data: 0
     - Name: modifier
       Entry: 6
       Data: 
@@ -6085,7 +5951,7 @@ MonoBehaviour:
       Data: 39|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 0
+      Data: 1
     - Name: modifier
       Entry: 6
       Data: 
@@ -6097,7 +5963,7 @@ MonoBehaviour:
       Data: 40|VcGame.MapTool.MoverEntry, Assembly-CSharp
     - Name: colorId
       Entry: 3
-      Data: 0
+      Data: 1
     - Name: modifier
       Entry: 6
       Data: 
@@ -6125,6 +5991,9 @@ MonoBehaviour:
     - Name: isContinue
       Entry: 5
       Data: true
+    - Name: flipped
+      Entry: 5
+      Data: false
     - Name: modifier
       Entry: 6
       Data: 
@@ -6156,6 +6025,9 @@ MonoBehaviour:
     - Name: isContinue
       Entry: 5
       Data: true
+    - Name: flipped
+      Entry: 5
+      Data: false
     - Name: modifier
       Entry: 6
       Data: 
@@ -6183,6 +6055,7 @@ MonoBehaviour:
       Data: 
   pathTrackPrefab: {fileID: 2722993946314592828, guid: 2b603a79e0aa1bd4c820237c41579763, type: 3}
   holderPrefab: {fileID: 3844786392588511175, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
+  continueHolderPrefab: {fileID: 3844786392588511175, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
   moverViewPrefab: {fileID: 7073670305418045163, guid: 4af5bf940a9dfd04a939e24d716f800f, type: 3}
   colorConfigDb: {fileID: 11400000, guid: dcb14326c44059e41ad51eec45c5d7ec, type: 2}
   lightViewPrefab: {fileID: 7486427301480837676, guid: 46bfa46731f00404d8bb9ea1276bf977, type: 3}
@@ -6203,7 +6076,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2.9
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_LocalPosition.y
@@ -6265,6 +6138,79 @@ MonoBehaviour:
 Transform:
   m_CorrespondingSourceObject: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
   m_PrefabInstance: {fileID: 875958509}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &920922735
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 800382071}
+    m_Modifications:
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.9999986
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -4.000017
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7070913
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.7071223
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5767833138575036996, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_Name
+      value: Holder_4
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+--- !u!114 &920922736 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3844786392588511175, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+  m_PrefabInstance: {fileID: 920922735}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06da0c71d771437cad0c51e3219c4bd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.Holder.HolderController
+--- !u!4 &920922737 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+  m_PrefabInstance: {fileID: 920922735}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1527635117
 GameObject:
@@ -6458,6 +6404,7 @@ GameObject:
   - component: {fileID: 1595756631}
   - component: {fileID: 1595756630}
   - component: {fileID: 1595756633}
+  - component: {fileID: 1595756634}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -6583,7 +6530,96 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!43 &2042598854
+--- !u!114 &1595756634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1595756629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56666c5a40171f54783dd416a44f42bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.Physics2DRaycaster
+  m_EventMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_MaxRayIntersections: 0
+--- !u!1001 &1827572223
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 800382071}
+    m_Modifications:
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.9999897
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -4.049802
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.70700496
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.7072086
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5767833138575036996, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+      propertyPath: m_Name
+      value: Holder_5
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+--- !u!114 &1827572224 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3844786392588511175, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+  m_PrefabInstance: {fileID: 1827572223}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06da0c71d771437cad0c51e3219c4bd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.Holder.HolderController
+--- !u!4 &1827572225 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5685808624546797743, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+  m_PrefabInstance: {fileID: 1827572223}
+  m_PrefabAsset: {fileID: 0}
+--- !u!43 &1976579528
 Mesh:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -6771,11 +6807,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1
+      value: -1.0399997
       objectReference: {fileID: 0}
     - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 5.9
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_LocalPosition.z
@@ -6795,7 +6831,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: -1.1827289e-10
       objectReference: {fileID: 0}
     - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -6807,7 +6843,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5685808624546797743, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 5767833138575036996, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
       propertyPath: m_Name

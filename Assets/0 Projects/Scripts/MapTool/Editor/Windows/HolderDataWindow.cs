@@ -25,6 +25,7 @@ namespace VcGame.MapTool.Editor
 
         private readonly IModifierPreviewService _previewService = new ModifierPreviewService();
         private readonly IHolderAuthoringService _holderService = new HolderAuthoringService();
+        private readonly IMoverAuthoringService _moverService = new MoverAuthoringService();
 
         // Transient inspector state — never persisted (keeps the window valid to save into a Unity layout).
         [System.NonSerialized] private MapAuthoringContext _context;
@@ -93,12 +94,23 @@ namespace VcGame.MapTool.Editor
             get => SingleEntry?.isContinue ?? false;
             set
             {
-                var entry = SingleEntry;
-                if (entry == null) return;
-                Undo.RecordObject(_context, "Set Is Continue");
-                entry.isContinue = value;
-                EditorUtility.SetDirty(_context);
+                if (SingleEntry == null) return;
+                var newHolder = _holderService.SetContinue(_context, SingleHolder, value);
+                _moverService.RefreshPreviews(_context, newHolder);
+                _previewService.RefreshHolder(_context, newHolder);
             }
+        }
+
+        [ShowIf(nameof(IsSingle))]
+        [Button("Sync Prefab to Continue Flag"), GUIColor(0.6f, 0.8f, 1f)]
+        [Tooltip("Rebuilds this holder from the prefab matching its Is Continue flag (fixes legacy holders).")]
+        private void SyncContinuePrefab()
+        {
+            var entry = SingleEntry;
+            if (entry == null) return;
+            var newHolder = _holderService.SetContinue(_context, SingleHolder, entry.isContinue);
+            _moverService.RefreshPreviews(_context, newHolder);
+            _previewService.RefreshHolder(_context, newHolder);
         }
 
         [Title("Transform"), ShowIf(nameof(IsSingle))]
