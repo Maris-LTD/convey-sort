@@ -23,6 +23,9 @@ namespace VcGame.MapTool
         [Tooltip("If true, this holder is spawned only on 'continue' (exported into continueHolders).")]
         public bool isContinue;
 
+        [Tooltip("Drops the holder on the opposite side of the linked track (adds 180° to its facing).")]
+        public bool flipped;
+
         [Tooltip("Optional modifier on this holder (Container/GlassRoom/SameColor/Tunnel/Lock).")]
         public HolderModifierConfig modifier;
 

@@ -24,6 +24,7 @@ namespace VcGame.MapTool.Editor
         }
 
         private readonly IModifierPreviewService _previewService = new ModifierPreviewService();
+        private readonly IHolderAuthoringService _holderService = new HolderAuthoringService();
 
         // Transient inspector state — never persisted (keeps the window valid to save into a Unity layout).
         [System.NonSerialized] private MapAuthoringContext _context;
@@ -64,6 +65,24 @@ namespace VcGame.MapTool.Editor
                 Undo.RecordObject(_context, "Set Linked Track");
                 entry.linkedTrack = value;
                 EditorUtility.SetDirty(_context);
+                _holderService.SnapToPath(_context, SingleHolder);
+            }
+        }
+
+        [ShowIf(nameof(IsSingle))]
+        [ShowInInspector, LabelText("Flip Side"), EnableIf(nameof(HasValidLink))]
+        [Tooltip("Drops the holder on the opposite side of the linked track (adds 180° to its facing).")]
+        private bool FlipSide
+        {
+            get => SingleEntry?.flipped ?? false;
+            set
+            {
+                var entry = SingleEntry;
+                if (entry == null) return;
+                Undo.RecordObject(_context, "Flip Holder Side");
+                entry.flipped = value;
+                EditorUtility.SetDirty(_context);
+                _holderService.SnapToPath(_context, SingleHolder);
             }
         }
 
@@ -95,8 +114,9 @@ namespace VcGame.MapTool.Editor
             }
         }
 
-        [ShowIf(nameof(IsSingle))]
+        [ShowIf(nameof(IsSingle)), DisableIf(nameof(HasValidLink))]
         [ShowInInspector, LabelText("Rotation Z"), SuffixLabel("deg", true)]
+        [InfoBox("Auto-aligned to the linked track's tangent.", InfoMessageType.None, nameof(HasValidLink))]
         private int RotationZ
         {
             get => SingleHolder != null ? Mathf.RoundToInt(SingleHolder.transform.eulerAngles.z) : 0;
@@ -176,6 +196,15 @@ namespace VcGame.MapTool.Editor
             {
                 var entry = SingleEntry;
                 return entry != null && (entry.linkedTrack < 0 || entry.linkedTrack >= _context.PathCount);
+            }
+        }
+
+        private bool HasValidLink
+        {
+            get
+            {
+                var entry = SingleEntry;
+                return entry != null && entry.linkedTrack >= 0 && entry.linkedTrack < _context.PathCount;
             }
         }
 

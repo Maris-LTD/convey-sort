@@ -13,5 +13,11 @@ namespace VcGame.MapTool.Editor
 
         /// <summary>Removes a holder from the context and destroys its GameObject.</summary>
         void DeleteHolder(MapAuthoringContext context, HolderView holder);
+
+        /// <summary>
+        /// Moves the holder onto the nearest point of its linked track and faces it along the tangent
+        /// (flipped 180° when <see cref="HolderEntry.flipped"/> is set). No-op without a valid linked track.
+        /// </summary>
+        void SnapToPath(MapAuthoringContext context, HolderView holder);
     }
 }

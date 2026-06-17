@@ -29,13 +29,39 @@ namespace VcGame.MapTool.Editor
             var holder = go.GetComponent<HolderView>();
             go.transform.position = SuggestSpawnPosition(context);
 
+            var entry = new HolderEntry(holder);
+            if (context.PathCount > 0) entry.linkedTrack = 0;
+
             Undo.RecordObject(context, UndoCreate);
-            context.RegisterHolder(new HolderEntry(holder));
+            context.RegisterHolder(entry);
             EditorUtility.SetDirty(context);
+
+            SnapToPath(context, holder);
 
             RenameByOrder(context);
             Selection.activeGameObject = go;
             return holder;
+        }
+
+        public void SnapToPath(MapAuthoringContext context, HolderView holder)
+        {
+            if (context == null || holder == null) return;
+
+            var entry = context.GetHolderEntry(holder);
+            if (entry == null) return;
+            if (entry.linkedTrack < 0 || entry.linkedTrack >= context.PathCount) return;
+
+            var track = context.Paths[entry.linkedTrack];
+            if (track == null || track.SplineComputer == null) return;
+
+            var snap = HolderPathSnapper.Snap(track.SplineComputer, holder.transform.position, entry.flipped);
+            if (!snap.Valid) return;
+
+            Undo.RecordObject(holder.transform, "Snap Holder To Path");
+            holder.transform.position = snap.Position;
+            var euler = holder.transform.eulerAngles;
+            euler.z = snap.RotationZ;
+            holder.transform.eulerAngles = euler;
         }
 
         public void DeleteHolder(MapAuthoringContext context, HolderView holder)
