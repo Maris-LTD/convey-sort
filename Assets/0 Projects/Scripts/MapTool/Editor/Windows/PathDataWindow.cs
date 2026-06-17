@@ -13,7 +13,7 @@ namespace VcGame.MapTool.Editor
     /// node positions and length. Structural add/remove of nodes is done with Dreamteck's native
     /// scene handles; this window is for numeric fine-tuning and per-track metadata.
     /// </summary>
-    public class PathDataWindow : OdinEditorWindow
+    public class PathDataWindow : OdinEditorWindow, IMapToolContextWindow
     {
         [MenuItem("VcGame/Map Tool/Path Data")]
         private static void Open()
@@ -155,6 +155,13 @@ namespace VcGame.MapTool.Editor
         // Unity message: fires between frames, so it is safe to resync selection-dependent state here.
         private void OnSelectionChange()
         {
+            SyncSelection();
+            Repaint();
+        }
+
+        public void ReacquireContext()
+        {
+            _context = null;
             SyncSelection();
             Repaint();
         }

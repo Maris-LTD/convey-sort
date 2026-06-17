@@ -11,7 +11,7 @@ namespace VcGame.MapTool.Editor
     /// Level tools: export the authored map to the gzip level format the runtime loads, and reload an
     /// existing level back into the scene for editing (round-trip). Export runs validation first.
     /// </summary>
-    public class LevelToolsWindow : OdinEditorWindow
+    public class LevelToolsWindow : OdinEditorWindow, IMapToolContextWindow
     {
         [MenuItem("VcGame/Map Tool/Level Tools")]
         private static void Open()
@@ -23,6 +23,7 @@ namespace VcGame.MapTool.Editor
 
         private readonly ILevelExportService _exportService = new LevelExportService();
         private readonly ILevelImportService _importService = new LevelImportService();
+        private readonly ILevelPlayTestService _playTestService = new LevelPlayTestService();
         private readonly MapValidationRunner _runner = new();
 
         [Title("Map")]
@@ -55,6 +56,16 @@ namespace VcGame.MapTool.Editor
             }
 
             _exportService.Export(context, exportFolder, fileName);
+        }
+
+        [Title("Play Test")]
+        [Button(ButtonSizes.Large), GUIColor(0.95f, 0.8f, 0.4f), EnableIf(nameof(HasContext)), DisableInPlayMode]
+        [InfoBox("Builds the current map into memory and runs it in the Play scene. Returns to this scene when you stop.")]
+        private void PlayTest()
+        {
+            EnsureContext();
+            if (context == null) return;
+            _playTestService.Play(context);
         }
 
         [Title("Load (round-trip)")]
@@ -93,6 +104,13 @@ namespace VcGame.MapTool.Editor
 #else
             context = FindObjectOfType<MapAuthoringContext>();
 #endif
+        }
+
+        public void ReacquireContext()
+        {
+            context = null;
+            EnsureContext();
+            Repaint();
         }
     }
 }

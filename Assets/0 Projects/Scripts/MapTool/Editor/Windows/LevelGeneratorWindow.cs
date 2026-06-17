@@ -11,7 +11,7 @@ namespace VcGame.MapTool.Editor
     /// press Apply, and the tool fills random holders solid then mixes them by moving whole rows between
     /// holders. Pure UI — all work is delegated to <see cref="ILevelGeneratorService"/> (DIP).
     /// </summary>
-    public class LevelGeneratorWindow : OdinEditorWindow
+    public class LevelGeneratorWindow : OdinEditorWindow, IMapToolContextWindow
     {
         [MenuItem("VcGame/Map Tool/Level Generator")]
         private static void Open()
@@ -108,6 +108,13 @@ namespace VcGame.MapTool.Editor
 #else
             context = FindObjectOfType<MapAuthoringContext>();
 #endif
+        }
+
+        public void ReacquireContext()
+        {
+            context = null;
+            EnsureContext();
+            Repaint();
         }
     }
 }

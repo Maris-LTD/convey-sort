@@ -14,7 +14,7 @@ namespace VcGame.MapTool.Editor
     /// Pure UI — all mutations are delegated to the authoring services (DIP). Per-entity data is
     /// edited in the dedicated data windows; this window only manages the set of objects.
     /// </summary>
-    public class MapToolsWindow : OdinEditorWindow
+    public class MapToolsWindow : OdinEditorWindow, IMapToolContextWindow
     {
         [MenuItem("VcGame/Map Tool/Map Tools")]
         private static void Open()
@@ -329,6 +329,15 @@ namespace VcGame.MapTool.Editor
         private void OnSelectionChange()
         {
             RefreshContext();
+            Repaint();
+        }
+
+        public void ReacquireContext()
+        {
+            context = null;
+            RefreshContext();
+            _moverService.RefreshAll(context);
+            _modifierPreviewService.RefreshAll(context);
             Repaint();
         }
     }

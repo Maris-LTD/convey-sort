@@ -13,7 +13,7 @@ namespace VcGame.MapTool.Editor
     /// transform and modifier live. With multiple holders (ctrl+click) you configure a modifier template
     /// and apply (a clone of) it to all selected holders at once.
     /// </summary>
-    public class HolderDataWindow : OdinEditorWindow
+    public class HolderDataWindow : OdinEditorWindow, IMapToolContextWindow
     {
         [MenuItem("VcGame/Map Tool/Holder Data")]
         private static void Open()
@@ -278,6 +278,13 @@ namespace VcGame.MapTool.Editor
 
         private void OnSelectionChange()
         {
+            SyncSelection();
+            Repaint();
+        }
+
+        public void ReacquireContext()
+        {
+            _context = null;
             SyncSelection();
             Repaint();
         }

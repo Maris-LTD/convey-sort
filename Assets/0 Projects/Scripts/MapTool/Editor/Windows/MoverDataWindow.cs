@@ -13,7 +13,7 @@ namespace VcGame.MapTool.Editor
     /// picking a color applies to every selected mover at once. Movers belong to holders' stacks
     /// (HolderEntry.movers); editing updates the data and regenerates the previews.
     /// </summary>
-    public class MoverDataWindow : OdinEditorWindow
+    public class MoverDataWindow : OdinEditorWindow, IMapToolContextWindow
     {
         [MenuItem("VcGame/Map Tool/Mover Data")]
         private static void Open()
@@ -273,6 +273,13 @@ namespace VcGame.MapTool.Editor
 
         private void OnSelectionChange()
         {
+            SyncSelection();
+            Repaint();
+        }
+
+        public void ReacquireContext()
+        {
+            _context = null;
             SyncSelection();
             Repaint();
         }
