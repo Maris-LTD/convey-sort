@@ -175,7 +175,24 @@ namespace VcGame.MapTool
 
             paths.RemoveAt(current);
             paths.Insert(newIndex, path);
+            RemapLinksAfterMove(current, newIndex);
             return newIndex;
+        }
+
+        // linkedTrack stores a path index, so reordering must follow the moved track and shift the indices
+        // that slid over to fill/make room — otherwise holders silently point at a different track.
+        private void RemapLinksAfterMove(int oldIndex, int newIndex)
+        {
+            foreach (var holder in holders)
+            {
+                if (holder == null) continue;
+                int link = holder.linkedTrack;
+                if (link < 0) continue;
+
+                if (link == oldIndex) holder.linkedTrack = newIndex;
+                else if (oldIndex < newIndex && link > oldIndex && link <= newIndex) holder.linkedTrack = link - 1;
+                else if (newIndex < oldIndex && link >= newIndex && link < oldIndex) holder.linkedTrack = link + 1;
+            }
         }
 
         /// <summary>Drops destroyed/null entries that can appear after manual deletion in the hierarchy.</summary>

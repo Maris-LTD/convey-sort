@@ -44,13 +44,18 @@ namespace VcGame.MapTool.Editor
             if (state != PlayModeStateChange.EnteredEditMode) return;
 
             string scenePath = SessionState.GetString(ReturnSceneKey, string.Empty);
-            if (string.IsNullOrEmpty(scenePath)) return;
+            bool hadPlayTest = !string.IsNullOrEmpty(scenePath)
+                || !string.IsNullOrEmpty(SessionState.GetString(PendingLevelKey, string.Empty));
+            if (!hadPlayTest) return;
 
+            // Always clean up, even when the scene path is empty (unsaved authoring scene) or play entry was
+            // aborted — otherwise a stale PendingLevel would hijack the next normal Play and testing mode stays on.
             SessionState.EraseString(ReturnSceneKey);
+            SessionState.EraseString(PendingLevelKey);
             TestSession.Clear();
             GlobalService.IsTestingMode = false;
 
-            if (EditorSceneManager.GetActiveScene().path != scenePath)
+            if (!string.IsNullOrEmpty(scenePath) && EditorSceneManager.GetActiveScene().path != scenePath)
             {
                 EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             }

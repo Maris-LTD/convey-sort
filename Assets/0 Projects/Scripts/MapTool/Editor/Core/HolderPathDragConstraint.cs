@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using VcGame.Gameplay;
 
@@ -18,6 +19,9 @@ namespace VcGame.MapTool.Editor
         static HolderPathDragConstraint()
         {
             SceneView.duringSceneGui += OnSceneGui;
+            // Drop the cached context when scenes change so it never constrains against a stale/other-scene map.
+            EditorSceneManager.sceneOpened += (_, __) => _context = null;
+            EditorSceneManager.sceneClosed += _ => _context = null;
         }
 
         private static void OnSceneGui(SceneView view)

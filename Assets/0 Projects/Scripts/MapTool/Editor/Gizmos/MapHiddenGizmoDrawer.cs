@@ -23,7 +23,7 @@ namespace VcGame.MapTool.Editor
             {
                 if (entry?.view == null) continue;
 
-                foreach (var preview in entry.view.GetComponentsInChildren<MoverPreview>())
+                foreach (var preview in entry.view.GetComponentsInChildren<MoverPreview>(true))
                 {
                     int i = preview.index;
                     if (i < 0 || i >= entry.movers.Count) continue;

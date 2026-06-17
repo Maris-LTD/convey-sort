@@ -108,23 +108,30 @@ namespace VcGame.MapTool.Editor
         {
             if (holders == null) return;
 
+            var prefab = isContinue && context.ContinueHolderPrefab != null
+                ? context.ContinueHolderPrefab
+                : context.HolderPrefab;
+
             foreach (var hd in holders)
             {
                 if (hd == null) continue;
 
-                var go = (GameObject)PrefabUtility.InstantiatePrefab(context.HolderPrefab.gameObject, context.Root);
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab.gameObject, context.Root);
                 UnityEditor.Undo.RegisterCreatedObjectUndo(go, Undo);
 
                 var view = go.GetComponent<HolderView>();
                 view.transform.position = new Vector3(hd.position.x, hd.position.y, hd.position.z);
                 view.transform.rotation = Quaternion.Euler(0f, 0f, hd.rotation);
 
+                var movers = BuildMoverEntries(hd.movers);
+                if (movers.Count > view.SlotCount) movers.RemoveRange(view.SlotCount, movers.Count - view.SlotCount);
+
                 var entry = new HolderEntry(view)
                 {
                     linkedTrack = hd.linkedTrack,
                     isContinue = isContinue,
                     modifier = ModifierMetaCodec.DecodeHolder(hd.metaData),
-                    movers = BuildMoverEntries(hd.movers),
+                    movers = movers,
                 };
                 context.RegisterHolder(entry);
                 go.name = $"Holder_{context.IndexOf(view)}";

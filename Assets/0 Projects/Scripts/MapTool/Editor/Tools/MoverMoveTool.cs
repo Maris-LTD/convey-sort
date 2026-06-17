@@ -33,6 +33,11 @@ namespace VcGame.MapTool.Editor
         public override void OnToolGUI(EditorWindow window)
         {
             if (window is not SceneView sceneView) return;
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                if (_source != null) Reset();
+                return;
+            }
 
             ResolveContext();
             if (_context == null) return;

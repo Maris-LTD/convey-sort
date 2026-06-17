@@ -111,6 +111,8 @@ namespace VcGame.MapTool.Editor
             entry.view = newHolder;
             if (entry.movers.Count > newHolder.SlotCount)
             {
+                Debug.LogWarning($"[HolderAuthoringService] Dropped {entry.movers.Count - newHolder.SlotCount} " +
+                                 $"mover(s) — the new prefab has only {newHolder.SlotCount} slots.", newHolder);
                 entry.movers.RemoveRange(newHolder.SlotCount, entry.movers.Count - newHolder.SlotCount);
             }
 
