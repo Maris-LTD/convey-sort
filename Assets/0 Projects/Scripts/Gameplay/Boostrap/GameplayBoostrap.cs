@@ -7,6 +7,7 @@ using VcGame.Gameplay.Board;
 using VcGame.Gameplay.Services;
 using VcGame.Gameplay.GameCamera;
 using VcGame.Gameplay.Events;
+using VcGame.Global;
 
 namespace VcGame.Gameplay.Testing
 {
@@ -90,6 +91,13 @@ namespace VcGame.Gameplay.Testing
 
         private void Setup(int levelIndex)
         {
+            if (TestSession.HasPendingLevel)
+            {
+                Setup(TestSession.Consume());
+                inGameUIManager.SetUp(levelIndex);
+                return;
+            }
+
             if (isTestingMode)
             {
                 Setup(levelData);

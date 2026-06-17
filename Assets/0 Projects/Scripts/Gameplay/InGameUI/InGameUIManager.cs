@@ -19,7 +19,7 @@ namespace VcGame.Gameplay
             retryButton.onClick.AddListener(HandleRetryButtonClick);
         }
 
-        private void OnDisable()
+        private void OnDestroy()
         {
             retryButton.onClick.RemoveAllListeners();
         }
