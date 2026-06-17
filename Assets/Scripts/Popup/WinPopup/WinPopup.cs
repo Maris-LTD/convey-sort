@@ -123,7 +123,7 @@ namespace MNV.WinPopup
             _loadingPopup = PopupManager.Instance.Show<LoadingPopup>();
             if (_loadingPopup != null)
             {
-                _loadingPopup.SetOnShowComplete(() => HandleLoadingPopupShowCompleted());
+                _loadingPopup.SetOnShowComplete(HandleLoadingPopupShowCompleted);
                 _loadingPopup.StartManualLoading();
             }
             else
@@ -135,8 +135,7 @@ namespace MNV.WinPopup
         private void HandleLoadingPopupShowCompleted()
         {
             PopupManager.Instance.Hide<WinPopup>();
-            var nextLevel = _levelCompleted + 1;
-            _playSceneController?.GotoInGame(nextLevel);
+            _playSceneController?.AfterLevel();
             _loadingPopup?.TweenProgress(1, 0.5f, () => PopupManager.Instance.Hide<LoadingPopup>());
         }
 

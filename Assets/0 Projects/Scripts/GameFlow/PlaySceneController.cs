@@ -49,6 +49,19 @@ namespace VcGame.GameFlow
             GotoInGame(currentLevel);
         }
 
+        public void AfterLevel()
+        {
+            int currentLevel = UserData.Level;
+            if (currentLevel < forcePlayLevel)
+            {
+                GotoInGame(currentLevel);
+            }
+            else
+            {
+                GotoOutGame();
+            }
+        }
+
         public void GotoInGame(int levelIndex)
         {
             ToggleInGame(levelIndex);
@@ -73,17 +86,8 @@ namespace VcGame.GameFlow
 
             if (inGameManager != null)
             {
-                bool wasActive = inGameManager.gameObject.activeSelf;
                 inGameManager.gameObject.SetActive(true);
-
-                if (!wasActive)
-                {
-                    inGameManager.StartLevel(levelIndex);
-                }
-                else
-                {
-                    inGameManager.StartLevel(levelIndex);
-                }
+                inGameManager.StartLevel(levelIndex);
             }
         }
 
