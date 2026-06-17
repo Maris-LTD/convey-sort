@@ -1,5 +1,6 @@
 using MNV;
 using VcGame.GameFlow;
+using VcGame.Global;
 
 namespace VcGame.Adapter
 {
@@ -7,16 +8,19 @@ namespace VcGame.Adapter
     {
         public void OnLevelStart(int level)
         {
+            if (TestSession.HasPendingLevel) return;
             LevelManager.Instance.OnLevelStarted(level);
         }
 
         public void OnLevelFailed(int level)
         {
+            if (TestSession.HasPendingLevel) return;
             LevelManager.Instance.OnLevelFailed(level);
         }
 
         public void OnLevelComplete(int level)
         {
+            if (TestSession.HasPendingLevel) return;
             LevelManager.Instance.OnLevelCompleted(level);
         }
     }

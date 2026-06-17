@@ -135,7 +135,7 @@ namespace MNV.WinPopup
         private void HandleLoadingPopupShowCompleted()
         {
             PopupManager.Instance.Hide<WinPopup>();
-            _playSceneController?.AfterLevel();
+            _playSceneController?.CheckNextLevel();
             _loadingPopup?.TweenProgress(1, 0.5f, () => PopupManager.Instance.Hide<LoadingPopup>());
         }
 

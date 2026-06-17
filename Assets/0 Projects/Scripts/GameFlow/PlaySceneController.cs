@@ -1,7 +1,7 @@
-using System;
 using MNV;
 using UnityEngine;
 using VcGame.Adapter;
+using VcGame.Global;
 using VcGame.OutGame;
 
 namespace VcGame.GameFlow
@@ -15,24 +15,15 @@ namespace VcGame.GameFlow
         private void Awake()
         {
             forcePlayLevel = GameConfigAdapter.levelForcePlay;
-        }
-
-        private void Start()
-        {
             if (outGameManager != null)
             {
                 outGameManager.OnPlayClicked += HandlePlayClicked;
             }
+        }
 
-            int currentLevel = UserData.Level;
-            if (currentLevel < forcePlayLevel)
-            {
-                GotoInGame(currentLevel);
-            }
-            else
-            {
-                GotoOutGame();
-            }
+        private void Start()
+        {
+            CheckNextLevel();
         }
 
         private void OnDestroy()
@@ -49,10 +40,10 @@ namespace VcGame.GameFlow
             GotoInGame(currentLevel);
         }
 
-        public void AfterLevel()
+        public void CheckNextLevel()
         {
             int currentLevel = UserData.Level;
-            if (currentLevel < forcePlayLevel)
+            if (currentLevel < forcePlayLevel || TestSession.HasPendingLevel)
             {
                 GotoInGame(currentLevel);
             }
@@ -67,7 +58,7 @@ namespace VcGame.GameFlow
             ToggleInGame(levelIndex);
         }
 
-        public void GotoOutGame()
+        private void GotoOutGame()
         {
             ToggleOutGame();
         }
