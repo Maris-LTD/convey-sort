@@ -19,7 +19,7 @@ namespace VcGame.Gameplay
         [SerializeField] private Transform releasePivot;
         [SerializeField] private Transform receivePivot;
         [SerializeField] private List<Renderer> holderRenderers;
-
+        
         public ColorConfigDb colorConfig;
         
         private ISpawner _spawner;

@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34bcddf99f11fffe9a4880c60672795c, type: 3}
+  m_Name: GiftAssetCatalog
+  m_EditorClassIdentifier:
+  chests:
+  - info: {fileID: 11400000, guid: 91f5288beebe6654f8d2aa532edc013a, type: 2}
+    skeletonDataAsset: {fileID: 11400000, guid: 9924606668454ce43a75d0808fd23249, type: 2}
+    openIdleKey: Open_Idle
+    midOpenKey: MidOpen
+    appearKey: Appear
+    barIdleKey:
+  - info: {fileID: 11400000, guid: 12e276818abc7464d9325a735265e08a, type: 2}
+    skeletonDataAsset: {fileID: 11400000, guid: 0556cbc32f5dbe84ab9015d92ac02668, type: 2}
+    openIdleKey: Open_Idle
+    midOpenKey: MidOpen
+    appearKey: Appear
+    barIdleKey:
+  - info: {fileID: 11400000, guid: 5335f10b133ca1841b5897972989473e, type: 2}
+    skeletonDataAsset: {fileID: 11400000, guid: 7182e5c802f4fb94e9c606ef25e22d7b, type: 2}
+    openIdleKey: Open_Idle
+    midOpenKey: MidOpen
+    appearKey: Appear
+    barIdleKey:
+  - info: {fileID: 11400000, guid: ec2ee4243afa5d34cad577e1fcb8d7b4, type: 2}
+    skeletonDataAsset: {fileID: 11400000, guid: 9924606668454ce43a75d0808fd23249, type: 2}
+    openIdleKey: Open_Idle
+    midOpenKey: MidOpen
+    appearKey: Appear
+    barIdleKey:
+  - info: {fileID: 11400000, guid: 611e2656bac8a5e41a1a258c4dd9381a, type: 2}
+    skeletonDataAsset: {fileID: 11400000, guid: dc62290a9c7ca844aa816fb7025824dd, type: 2}
+    openIdleKey: Open_Idle
+    midOpenKey:
+    appearKey: Appear
+    barIdleKey:
+  - info: {fileID: 11400000, guid: 00e70a8df6efb2643bc63999aebde306, type: 2}
+    skeletonDataAsset: {fileID: 11400000, guid: 1e65544fece5d2241a1ce89aa06e7288, type: 2}
+    openIdleKey: Open_Idle
+    midOpenKey:
+    appearKey: Appear
+    barIdleKey:
+  - info: {fileID: 11400000, guid: a3a07b2520174da4e884545cba6f5f64, type: 2}
+    skeletonDataAsset: {fileID: 11400000, guid: f9aebcfc44518c44bbeac601e8ab26e7, type: 2}
+    openIdleKey: Open_Idle
+    midOpenKey:
+    appearKey: Appear
+    barIdleKey:
+  - info: {fileID: 11400000, guid: 55eb136b74acfcc43be2328e434a5bd8, type: 2}
+    skeletonDataAsset: {fileID: 11400000, guid: 7f8959bee471df84a8e57a0362ffa187, type: 2}
+    openIdleKey: Open_Idle
+    midOpenKey:
+    appearKey: Appear
+    barIdleKey:
+  boxes:
+  - info: {fileID: 11400000, guid: 78fbc54db3a398c468677a1deac8f69c, type: 2}
+    skeletonDataAsset: {fileID: 11400000, guid: ed061d60e59c09f49a14e8a4ffde3a9a, type: 2}
+    openIdleKey: Open_Idle
+    midOpenKey:
+    appearKey: Appear
+    barIdleKey: Bar_Icon
+  - info: {fileID: 11400000, guid: d73f494aba4a185448588330e0407c14, type: 2}
+    skeletonDataAsset: {fileID: 11400000, guid: ed061d60e59c09f49a14e8a4ffde3a9a, type: 2}
+    openIdleKey: Open_Idle
+    midOpenKey:
+    appearKey: Appear
+    barIdleKey: Bar_Icon
+  - info: {fileID: 11400000, guid: b7e98e4cf6bff3944aae7a21b7c92a4c, type: 2}
+    skeletonDataAsset: {fileID: 11400000, guid: 3c71940648f1a4d41a8aa6d894e6b7d5, type: 2}
+    openIdleKey: Open_Idle
+    midOpenKey:
+    appearKey: Appear
+    barIdleKey: Bar_Icon
+  - info: {fileID: 11400000, guid: 542aaf2ceea0a4f4a9c06fb4233c7953, type: 2}
+    skeletonDataAsset: {fileID: 11400000, guid: 984b4b34d37a16b469f394106f76a4f7, type: 2}
+    openIdleKey: Open_Idle
+    midOpenKey:
+    appearKey: Appear
+    barIdleKey: Bar_Icon
+  - info: {fileID: 11400000, guid: 4d9d99feb4585ed41a471f33629c1d64, type: 2}
+    skeletonDataAsset: {fileID: 11400000, guid: f3e3880a2dedbf5438827a557402a5fd, type: 2}
+    openIdleKey: Open_Idle
+    midOpenKey:
+    appearKey: Appear
+    barIdleKey: Bar_Icon

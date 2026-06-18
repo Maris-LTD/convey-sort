@@ -37,6 +37,9 @@ namespace VcGame.Gameplay.Board
             
             splineComputer.SetPoints(pathPoints);
             
+            startPoint.transform.rotation = Quaternion.LookRotation(pathPoints[1].position - pathPoints[0].position);
+            endPoint.transform.rotation = Quaternion.LookRotation(pathPoints[^2].position - pathPoints[^1].position);
+            
             if (isClosed)
             {
                 splineComputer.Close();

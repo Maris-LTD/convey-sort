@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1814908693, guid: 34b1cf0ff6550d78f9c1dd5603d48d82, type: 3}
+  m_Name: WideOutline
+  m_EditorClassIdentifier:
+  m_Active: 1
+  settings: {fileID: 11400000, guid: 471633ded85ae584a877e5641cc86b3b, type: 2}
+  shaders:
+    mask: {fileID: 4800000, guid: dd7f59957eb790a48bf9a98ef100716a, type: 3}
+    silhouette: {fileID: 4800000, guid: a04a0ae8b780b484194becb61037af61, type: 3}
+    silhouetteInstanced: {fileID: 4800000, guid: f854b49e7ac3b9c42ba4b4eeaf4563c4, type: 3}
+    outline: {fileID: 4800000, guid: 7499ed7b6076515419a371a6b5a2e0c9, type: 3}

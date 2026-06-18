@@ -37,6 +37,8 @@ namespace VcGame.Gameplay
                 _modelModifier.OnMoverPushedOut += HandleMoverPushedOut;
                 UpdateRemainingText();
             }
+            
+            _view.HolderRenderers.ForEach(x => x.enabled = false);
         }
 
         private void UpdateRemainingText()
@@ -91,6 +93,8 @@ namespace VcGame.Gameplay
             _tunnelPrefab = null;
             _tunnelInstance = null;
             _spawner = null;
+            
+            _view.HolderRenderers.ForEach(x => x.enabled = true);
             _view = null;
         }
     }

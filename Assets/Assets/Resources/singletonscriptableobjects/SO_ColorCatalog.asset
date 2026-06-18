@@ -1,0 +1,245 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d85dcc08c0ee55d0917bb3442f91a898, type: 3}
+  m_Name: SO_ColorCatalog
+  m_EditorClassIdentifier:
+  colorDataList:
+  - colorType: 1
+    material: {fileID: 2100000, guid: fa9722c299d03734cbcc381d3d385ea9, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: e16e32ed0680b05499a2d11a1d66d630, type: 2}
+    - {fileID: 2100000, guid: 7487fa56120d3594aa7e64cbaf521573, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: d6797bf4d43391e418f2bec3aad2b60e, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: a98cb8ada69c2e44682c08c4e8ce1ef0, type: 2}
+    vfxColor: {r: 0.003921569, g: 0.54901963, b: 0.9529412, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: 171ca660ab14e8740bde9157efdc26c8, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: 171ca660ab14e8740bde9157efdc26c8, type: 2}
+    stateMaterials: []
+  - colorType: 2
+    material: {fileID: 2100000, guid: 2e43ebc04fbd9d848bc4e9e0958331eb, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: 7d8a2c6b270508d4b8cd358038f38af8, type: 2}
+    - {fileID: 2100000, guid: b9d009df7066ff94081d37f0e271164d, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: c33076d4b20301c4c9976ae3963db466, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: 371dcac145d38fa4eb22e268faed2836, type: 2}
+    vfxColor: {r: 0.654902, g: 0.42352942, b: 0.16862746, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: c213bb0591817ef4a90871676c86b2bc, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: c213bb0591817ef4a90871676c86b2bc, type: 2}
+    stateMaterials: []
+  - colorType: 18
+    material: {fileID: 2100000, guid: 83b0f7f139f99cb49b1954ebce5a2676, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: fd7e74c085b18c1488ae0d787cfc85a4, type: 2}
+    - {fileID: 2100000, guid: 252d91c43389f974f90106257c7797e9, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: 1cbe37970ec5aca42be084c78ea691ca, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: e1e68a46817b71f4e94390ed735bd217, type: 2}
+    vfxColor: {r: 0.92156863, g: 0.68235296, b: 0.91764706, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: b9101305f2e15334a90f68e56b9ad510, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: b9101305f2e15334a90f68e56b9ad510, type: 2}
+    stateMaterials: []
+  - colorType: 15
+    material: {fileID: 2100000, guid: cb9b8e032d3549f4f92b37f78f1c7e6a, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: b9a01fe33d0e1844796c6c2a83f0d630, type: 2}
+    - {fileID: 2100000, guid: 665a3a294a25a484ba55f8359990e401, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: 2143f96e35f6cfa4083f0a7a5fd24bec, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: 4762a94e8ca759f45a2a939c7cbb7bb9, type: 2}
+    vfxColor: {r: 0.63529414, g: 0.05882353, b: 0.20392157, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: 17a7420b673473841820ceaada8c9f36, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: 17a7420b673473841820ceaada8c9f36, type: 2}
+    stateMaterials:
+    - stateType: 10
+      material: {fileID: 2100000, guid: 55ee329915719d74e8cda6217034ff51, type: 2}
+  - colorType: 16
+    material: {fileID: 2100000, guid: f64dea9d38eb39f49a0213382f216267, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: 74d82310a2f8d7940a847e2c630d832a, type: 2}
+    - {fileID: 2100000, guid: d5a3dcba857bd6f4fb38e9fc239dcd75, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: 7aa81729918f62041928c00467707943, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: 5adea67b3242f9d4f8b5fe6f2fc37c95, type: 2}
+    vfxColor: {r: 0.91764706, g: 0.78431374, b: 0.5294118, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: 70b4286e5cca01945ad9083591e89575, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: 70b4286e5cca01945ad9083591e89575, type: 2}
+    stateMaterials: []
+  - colorType: 3
+    material: {fileID: 2100000, guid: 043161363e588d746b1ba8b077021173, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: 6a7732d62b868af4697766a78fb0c4f4, type: 2}
+    - {fileID: 2100000, guid: bf5aa80ae1772c24d8c410d8b28922bd, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: e2ee4396723e10340912474650a1b5cc, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: f68ad5331dab714449ab8192db2b8c18, type: 2}
+    vfxColor: {r: 0, g: 0.8039216, b: 0.92941177, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: 08a3465a9cd905648887f7d15b3fda8a, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: 08a3465a9cd905648887f7d15b3fda8a, type: 2}
+    stateMaterials: []
+  - colorType: 5
+    material: {fileID: 2100000, guid: 6557f7d7830564942a7398855d317cb5, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: cdad2922683b8214bb5259d35aace74a, type: 2}
+    - {fileID: 2100000, guid: 73b9ff88a4b88f54292de091ba1c8a1c, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: 410fdaf1c2ea7f546bf05fca068eceb5, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: 7c7edbe44d4db4d42bf0726647ee4664, type: 2}
+    vfxColor: {r: 0.023529412, g: 0.4509804, b: 0.21568628, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: f174caff091524643a271ca6bbdcae4a, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: f174caff091524643a271ca6bbdcae4a, type: 2}
+    stateMaterials: []
+  - colorType: 4
+    material: {fileID: 2100000, guid: 08a42c9782853c64a9835ecb7e47d96a, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: c0538ba64296ad848a9eac9f7e8ed347, type: 2}
+    - {fileID: 2100000, guid: 30145f720627f894e888bb680aca2ae1, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: e26497452a86c3b4888107f64722a0c2, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: 76708734ba510a6419de3dbc342acf08, type: 2}
+    vfxColor: {r: 0.124858566, g: 0.8301887, b: 0.035243843, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: 84209f7d6d9328a459f8789fe2d0404e, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: 84209f7d6d9328a459f8789fe2d0404e, type: 2}
+    stateMaterials:
+    - stateType: 10
+      material: {fileID: 2100000, guid: 3d1b842af1bdd94488c88fdeb1d30c9d, type: 2}
+  - colorType: 13
+    material: {fileID: 2100000, guid: 4d8fd6460061c6c4e9607eb22c8e7785, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: 4c408e1c2d6d2154a9792f952eb053a6, type: 2}
+    - {fileID: 2100000, guid: 75fde0d6a99fc2b43b7080364eb7c005, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: d8d482abbbfdd164eac62937766b9f52, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: 83d9671208b29ba42bd43584fde3363b, type: 2}
+    vfxColor: {r: 0.6392157, g: 0.6666667, b: 0.93333334, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: e05ece06c6f7b574abba1a957960f714, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: e05ece06c6f7b574abba1a957960f714, type: 2}
+    stateMaterials: []
+  - colorType: 7
+    material: {fileID: 2100000, guid: 82a6d3f091ca44d479c94972210f38da, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: 902d816b4dd5f49499ca4871c6e65c23, type: 2}
+    - {fileID: 2100000, guid: a3f24298ab108284fa6072ffcffce4cd, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: 380a09e8cc6329d41a68f90980d80b14, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: 933f1369ac75262498ed4e3860f1b2c2, type: 2}
+    vfxColor: {r: 0.9490196, g: 0.4745098, b: 0, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: ff464f8aa7fdc9e47956e20c6a716a4c, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: ff464f8aa7fdc9e47956e20c6a716a4c, type: 2}
+    stateMaterials: []
+  - colorType: 8
+    material: {fileID: 2100000, guid: a9d1d976ff7db4c4194d7b006507bcec, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: 67660a4b3a211174eb43a85cc4153c8d, type: 2}
+    - {fileID: 2100000, guid: 4f3b8679bebd4164dbbfc60fe99d4e2a, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: 70137da2777ffbe46aaeed280e43f843, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: 7a6ec5b921e2f6e40891e467bc4d1bca, type: 2}
+    vfxColor: {r: 0.92156863, g: 0.37231377, b: 0.71903086, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: 00182f230d823444aa9227754636f492, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: 00182f230d823444aa9227754636f492, type: 2}
+    stateMaterials: []
+  - colorType: 9
+    material: {fileID: 2100000, guid: 891fc0d38d7b6b54e9ed2245ff265f56, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: f35b4e320b7466446827685c8b0d863c, type: 2}
+    - {fileID: 2100000, guid: e5ec80dcebf516f4db908c579b0fddae, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: 344f0569023ad8e4482e3b2646fd920c, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: 0af818238f1cad04e93c55dc959cdbd0, type: 2}
+    vfxColor: {r: 0.4814483, g: 0.26999998, b: 1, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: caeb362e2f6176143a2758a5c9e9257b, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: caeb362e2f6176143a2758a5c9e9257b, type: 2}
+    stateMaterials: []
+  - colorType: 10
+    material: {fileID: 2100000, guid: fd78bcff8ee950d46bfa88fb2f758aa0, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: c1b01f7c0e87bbf4aac8587161fc015d, type: 2}
+    - {fileID: 2100000, guid: 870242c294d6be241a09f5fd5d67a85e, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: ff712cafc2d36594fa9079b41bbadc59, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: 57b5ba2aab5968d46a20c036ffc20965, type: 2}
+    vfxColor: {r: 0.72300005, g: 0.01347205, b: 0, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: 34304c2b478810f409edc033d771eea4, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: 34304c2b478810f409edc033d771eea4, type: 2}
+    stateMaterials: []
+  - colorType: 12
+    material: {fileID: 2100000, guid: 19a8b7027c1ecdf4098478e93a7e22d2, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: 1f6ca574da894ca43a6067b4a6d52a63, type: 2}
+    - {fileID: 2100000, guid: 10443028054868543abb04be28bb654c, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: a38c9d9616859c3408fddb86d27e0368, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: f06c4ca2b25e144478d400289a366bba, type: 2}
+    vfxColor: {r: 1, g: 1, b: 1, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: 54642001bb9417c42b4f16a0af9c1fde, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: 54642001bb9417c42b4f16a0af9c1fde, type: 2}
+    stateMaterials: []
+  - colorType: 14
+    material: {fileID: 2100000, guid: 1a3b940fe1a388047bc8374936cf0c99, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: ce1cd3c09ff519742a2349d327d0d36f, type: 2}
+    - {fileID: 2100000, guid: 105e95563e94eb3468e8a9099b654054, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: 4b1ee27afea114d4aa322aca4c85d710, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: 1193654df32f8a7429d8513c7a3a305f, type: 2}
+    vfxColor: {r: 0.91764706, g: 0.827451, b: 0, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: 4d9721406c3d9f14ba57bcdb5b8285b4, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: 4d9721406c3d9f14ba57bcdb5b8285b4, type: 2}
+    stateMaterials: []
+  - colorType: 17
+    material: {fileID: 2100000, guid: 13470e3e4457812449ff98abc5b077da, type: 2}
+    starredMaterials:
+    - {fileID: 2100000, guid: 39e853a18e0290d40a0e10735f3598bf, type: 2}
+    - {fileID: 2100000, guid: e9f2a04c6e7b8f34f8b734afc8cdb0f3, type: 2}
+    legoHolderMaterial: {fileID: 2100000, guid: 6de0551ce7a7de940863ffc49ddc0c84, type: 2}
+    legoHolderMaterial2: {fileID: 2100000, guid: 84caf9ab6685c0742ac9ff09e34234be, type: 2}
+    vfxColor: {r: 0.078431375, g: 0.039215688, b: 0.59607846, a: 1}
+    icons:
+    - skinType: 0
+      icon: {fileID: 21300000, guid: 6171c332979c4b246bde7c221996a251, type: 2}
+    - skinType: 1
+      icon: {fileID: 21300000, guid: 6171c332979c4b246bde7c221996a251, type: 2}
+    stateMaterials:
+    - stateType: 10
+      material: {fileID: 2100000, guid: 8b914cacac8f2284db5ea9c677576d92, type: 2}
