@@ -7,7 +7,7 @@ namespace VcGame.OutGame
 {
     public class HomePage : SlidePage
     {
-        [SerializeField] private Button playButton;
+        [SerializeField] private PlayButton playButton;
 
         public event Action OnPlayClicked;
 
@@ -16,7 +16,7 @@ namespace VcGame.OutGame
             base.Awake();
             if (playButton != null)
             {
-                playButton.onClick.AddListener(HandlePlayButtonClicked);
+                playButton.OnButtonClick += (HandlePlayButtonClicked);
             }
         }
 
@@ -24,8 +24,13 @@ namespace VcGame.OutGame
         {
             if (playButton != null)
             {
-                playButton.onClick.RemoveListener(HandlePlayButtonClicked);
+                playButton.OnButtonClick -= (HandlePlayButtonClicked);
             }
+        }
+
+        private void OnEnable()
+        {
+            playButton.SetUp(UserData.Level);
         }
 
         private void HandlePlayButtonClicked()
