@@ -57,7 +57,6 @@ namespace MNV
             }
 
             Reposition();
-            Debug.Log(delay);
             StartAnimation(delay);
         }
 

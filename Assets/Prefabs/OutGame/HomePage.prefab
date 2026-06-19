@@ -244,8 +244,51 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 418606809814157813, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7795574808039939932}
+    - targetCorrespondingSourceObject: {fileID: 4336355704701174959, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5305129082910392968}
+    - targetCorrespondingSourceObject: {fileID: 4827875681111593041, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2107951442032169184}
   m_SourcePrefab: {fileID: 100100000, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+--- !u!1 &921543778527501237 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 418606809814157813, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+  m_PrefabInstance: {fileID: 650430963654988352}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7795574808039939932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 921543778527501237}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Utils.ButtonAnimator
+  trigger: 0
+  ignoreTimeScale: 1
+  scale:
+    enabled: 1
+    multiplier: {x: 0.9, y: 0.9, z: 0.9}
+    duration: 0.1
+    ease: 6
+  move:
+    enabled: 0
+    offset: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+  rotation:
+    enabled: 0
+    offsetEuler: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
 --- !u!224 &2589608265424159696 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3095918515527864720, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
@@ -262,6 +305,74 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 488c6e6c3afb466db18a257ebb0fd33c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.OutGame.PlayButton
+--- !u!1 &3831190036857083631 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4336355704701174959, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+  m_PrefabInstance: {fileID: 650430963654988352}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5305129082910392968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3831190036857083631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Utils.ButtonAnimator
+  trigger: 0
+  ignoreTimeScale: 1
+  scale:
+    enabled: 1
+    multiplier: {x: 0.9, y: 0.9, z: 0.9}
+    duration: 0.1
+    ease: 6
+  move:
+    enabled: 0
+    offset: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+  rotation:
+    enabled: 0
+    offsetEuler: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+--- !u!1 &5334167248107291153 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4827875681111593041, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+  m_PrefabInstance: {fileID: 650430963654988352}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2107951442032169184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5334167248107291153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Utils.ButtonAnimator
+  trigger: 0
+  ignoreTimeScale: 1
+  scale:
+    enabled: 1
+    multiplier: {x: 0.9, y: 0.9, z: 0.9}
+    duration: 0.1
+    ease: 6
+  move:
+    enabled: 0
+    offset: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+  rotation:
+    enabled: 0
+    offsetEuler: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
 --- !u!1001 &3279668574485770335
 PrefabInstance:
   m_ObjectHideFlags: 0
