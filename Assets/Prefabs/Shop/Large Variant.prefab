@@ -32,6 +32,30 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2021933524383433720, guid: 32954050e0bbe6945a7d6ada2e4f9bf5, type: 3}
+      propertyPath: m_text
+      value: Large Pack
+      objectReference: {fileID: 0}
+    - target: {fileID: 2331876123720867584, guid: 32954050e0bbe6945a7d6ada2e4f9bf5, type: 3}
+      propertyPath: bundleDetail.price
+      value: 9.99
+      objectReference: {fileID: 0}
+    - target: {fileID: 2331876123720867584, guid: 32954050e0bbe6945a7d6ada2e4f9bf5, type: 3}
+      propertyPath: bundleDetail.productId
+      value: large_pack_999
+      objectReference: {fileID: 0}
+    - target: {fileID: 2331876123720867584, guid: 32954050e0bbe6945a7d6ada2e4f9bf5, type: 3}
+      propertyPath: bundleDetail.coinAmount
+      value: 2000
+      objectReference: {fileID: 0}
+    - target: {fileID: 2331876123720867584, guid: 32954050e0bbe6945a7d6ada2e4f9bf5, type: 3}
+      propertyPath: bundleDetail.timeLimitMin
+      value: 300
+      objectReference: {fileID: 0}
+    - target: {fileID: 2331876123720867584, guid: 32954050e0bbe6945a7d6ada2e4f9bf5, type: 3}
+      propertyPath: bundleDetail.boostersAmount
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 2515453635049759929, guid: 32954050e0bbe6945a7d6ada2e4f9bf5, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0

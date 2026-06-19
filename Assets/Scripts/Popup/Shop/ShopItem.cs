@@ -1,5 +1,7 @@
 using System;
 using System.Globalization;
+using DG.Tweening;
+using Dreamteck;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,8 +17,13 @@ namespace MNV
         [SerializeField] private TextMeshProUGUI[] txtBoosters;
         [SerializeField] private TextMeshProUGUI txtLive;
         [SerializeField] private TextMeshProUGUI txtPrice;
-        [SerializeField] private Button btnBuy;
+        [SerializeField] private Button[] buttonsBuy;
 
+        [Header("Animations")] [SerializeField]
+        private RectTransform mainContainer;
+
+        private Tween _animationTween;
+        
         private void OnEnable()
         {
             gameObject.SetActive(bundleDetail.levelUnlock <= UserData.Level);
@@ -24,7 +31,7 @@ namespace MNV
 
         private void Awake()
         {
-            btnBuy.onClick.AddListener(OnClickBuy);
+            buttonsBuy.ForEach(btnBuy => btnBuy.onClick.AddListener(OnClickBuy));
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -35,7 +42,7 @@ namespace MNV
 
             foreach (var txtBooster in txtBoosters)
             {
-                txtBooster.text = bundleDetail.boostersAmount.ToString();
+                txtBooster.text = "x" + bundleDetail.boostersAmount.ToString();
             }
 
             if (txtLive != null)
@@ -55,6 +62,14 @@ namespace MNV
         {
             return value.ToString("#,0.##", CultureInfo.InvariantCulture)
                         .Replace(",", " ");
+        }
+
+        public void OnSweepAnimation(float xOffset, float delay, float duration, AnimationCurve curve)
+        {
+            mainContainer.anchoredPosition = new Vector2(xOffset, mainContainer.anchoredPosition.y);
+            _animationTween?.Kill();
+            _animationTween = DOTween.Sequence();
+            _animationTween = mainContainer.DOAnchorPosX(0, duration).SetEase(curve).SetDelay(delay);
         }
     }
 
