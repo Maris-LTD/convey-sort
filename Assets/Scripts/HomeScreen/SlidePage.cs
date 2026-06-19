@@ -10,7 +10,7 @@ namespace MNV
         private float Width =>
             ((RectTransform)Rect.parent).rect.width;
 
-        public void Show(bool fromRight)
+        public virtual void Show(bool fromRight)
         {
             Rect.DOKill();
 

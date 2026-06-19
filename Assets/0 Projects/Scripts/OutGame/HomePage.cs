@@ -1,15 +1,33 @@
 using MNV;
 using System;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace VcGame.OutGame
 {
     public class HomePage : SlidePage
     {
         [SerializeField] private PlayButton playButton;
+        [SerializeField] private LevelChainController levelChain;
+        [SerializeField] private float sceneEntryDelay = 3f;
 
         public event Action OnPlayClicked;
+
+        public void ShowSceneEntry()
+        {
+            if (levelChain != null)
+            {
+                levelChain.Show(sceneEntryDelay);
+            }
+        }
+
+        public override void Show(bool fromRight)
+        {
+            base.Show(fromRight);
+            if (levelChain != null)
+            {
+                levelChain.Show(0f);
+            }
+        }
 
         protected override void Awake()
         {

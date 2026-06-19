@@ -41,6 +41,14 @@ namespace VcGame.OutGame
             _loadingPopup.StartManualLoading();
         }
 
+        public void PrepareSceneEntry()
+        {
+            if (homePage != null)
+            {
+                homePage.ShowSceneEntry();
+            }
+        }
+
         public void GotoHome()
         {
             pageManager.Open(PageType.Home);
