@@ -16,6 +16,8 @@ namespace VcGame.GameFlow
         private MNV.LosePopup _losePopupInstance;
         private PlaySceneController _playSceneController;
         private ILevelTrackerManager _levelTrackerManager;
+        
+        public ILevelTrackerManager LevelTrackerManager => _levelTrackerManager;
 
         public void StartLevel(int levelIndex)
         {
@@ -117,7 +119,7 @@ namespace VcGame.GameFlow
 
         private void HandleWinPopupClaimAdsNext()
         {
-            // WinPopup handles loading popup and transition
+            
         }
 
         private void HandleWinPopupClaimDefaultNext()

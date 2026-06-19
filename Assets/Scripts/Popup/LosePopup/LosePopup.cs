@@ -76,7 +76,7 @@ namespace MNV
 
         private void OpenConfirmFailPopup()
         {
-            var inGameManager = Object.FindFirstObjectByType<VcGame.GameFlow.InGameManager>();
+            var inGameManager = FindFirstObjectByType<VcGame.GameFlow.InGameManager>();
 
             var confirmFailPopup = PopupManager.Instance.Get<ConfirmFailPopup>();
             if (confirmFailPopup != null)
@@ -99,7 +99,9 @@ namespace MNV
             {
                 quitPopup.Init(
                     inGameManager.QuitToHome,
-                    inGameManager.RetryLevel
+                    inGameManager.RetryLevel,
+                    UserData.Level,
+                    inGameManager.LevelTrackerManager
                 );
             }
 

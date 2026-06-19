@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using VcGame.Adapter;
 
 namespace MNV
 {
@@ -31,12 +32,21 @@ namespace MNV
 
         private void HandleRetryClicked()
         {
+            if (!GameDataAdapter.IsLiveRemain())
+            {
+                PopupManager.Instance.Show<MoreLivesPopup>();
+                return;
+            }
+            
             var confirmFailPopup = PopupManager.Instance.Get<ConfirmFailPopup>();
             if (confirmFailPopup != null)
             {
                 var resourceIds = new List<string> { "heart" };
                 var quantities = new Dictionary<string, int> { { "heart", 1 } };
-                confirmFailPopup.Init(resourceIds, quantities, () => ShowLoadingWithCallback(HandleRetry));
+                confirmFailPopup.Init(resourceIds, quantities, () =>
+                {
+                    ShowLoadingWithCallback(HandleRetry);
+                });
             }
 
             PopupManager.Instance.Show<ConfirmFailPopup>();
@@ -69,7 +79,6 @@ namespace MNV
         private void HandleLoadingPopupShowCompleted(Action onLoadingComplete)
         {
             onLoadingComplete?.Invoke();
-            PopupManager.Instance.Hide<QuitPopup>();
             _loadingPopup.TweenProgress(1, 0.5f, () => PopupManager.Instance.Hide<LoadingPopup>());
         }
     }

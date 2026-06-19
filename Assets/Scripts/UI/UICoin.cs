@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using TMPro;
 
@@ -30,12 +29,12 @@ namespace MNV
             }
         }
 
-        private void Refresh()
+        public void Refresh()
         {
             txtCoin.text = FormatNumber(UserData.Data.coin);
         }
 
-        public string FormatNumber(long value)
+        private string FormatNumber(long value)
         {
             if (value < 10000)
                 return value.ToString();

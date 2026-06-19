@@ -14,13 +14,15 @@ namespace MNV
             {
                 _levelDataTracker.isFirstTry = false;
             }
+            
+            UserData.UseLife();
         }
         
         public void OnLevelCompleted(int level)
         {
             // Save level result and progress to the next level
             UserData.LevelResult(true, _levelDataTracker.isFirstTry);
-    
+            UserData.AddLife(1);
         }
 
         public void OnLevelFailed(int level)

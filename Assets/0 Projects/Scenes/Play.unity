@@ -2055,6 +2055,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5285797204555052328, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
   m_PrefabInstance: {fileID: 1706410804}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1706410806 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4425775155013698799, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
+  m_PrefabInstance: {fileID: 1706410804}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db98b784db4f6a2409f0b63056a2f0ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UICoin
 --- !u!1 &1763830283
 GameObject:
   m_ObjectHideFlags: 0
@@ -2992,6 +3003,7 @@ MonoBehaviour:
   levelText: {fileID: 1970505661}
   settingButton: {fileID: 1999360313}
   retryButton: {fileID: 625333428}
+  uiCoin: {fileID: 1706410806}
 --- !u!1001 &605769816845106665
 PrefabInstance:
   m_ObjectHideFlags: 0

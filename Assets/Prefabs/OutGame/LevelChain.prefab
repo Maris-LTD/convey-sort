@@ -58,9 +58,9 @@ MonoBehaviour:
   playButtonRect: {fileID: 0}
   scroller: {fileID: 0}
   spacing: 350
-  chainScaleDuration: 1.5
-  nodeDropDuration: 0.35
-  nodeDropDelay: 0.2
+  chainScaleDuration: 1.2
+  nodeDropDuration: 0.6
+  nodeDropDelay: 0.15
   chainScaleCurve:
     serializedVersion: 2
     m_Curve:
@@ -91,20 +91,29 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0
       value: 0
-      inSlope: 3.1032922
-      outSlope: 3.1032922
+      inSlope: 2.0430515
+      outSlope: 2.0430515
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
-      outWeight: 0.05406101
+      outWeight: 0.10969543
+    - serializedVersion: 3
+      time: 0.6640904
+      value: 1.0576794
+      inSlope: 0.5269428
+      outSlope: 0.5269428
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.1922427
+      outWeight: 0.45511615
     - serializedVersion: 3
       time: 1
       value: 1
-      inSlope: -0.21245046
-      outSlope: -0.21245046
+      inSlope: -0.027102524
+      outSlope: -0.027102524
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0.16225165
+      inWeight: 0.3609048
       outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2
