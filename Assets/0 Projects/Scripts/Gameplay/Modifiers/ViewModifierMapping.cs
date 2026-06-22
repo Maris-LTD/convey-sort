@@ -23,7 +23,8 @@ namespace VcGame.Gameplay.Modifiers
             RegisterMapping(Prefix + nameof(FrozenMoverModifier), Prefix + nameof(FrozenMoverViewModifier));
             RegisterMapping(Prefix + nameof(LockHolderModifier), Prefix + nameof(LockHolderViewModifier));
             RegisterMapping(Prefix + nameof(LockMoverModifier), Prefix + nameof(LockMoverViewModifier));
-                
+            RegisterMapping(Prefix + nameof(ScrewMoverModifier), Prefix + nameof(ScrewMoverViewModifier));
+
             _initialized = true;
         }
 

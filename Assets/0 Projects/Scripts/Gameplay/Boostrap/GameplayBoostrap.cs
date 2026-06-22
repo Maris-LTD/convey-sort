@@ -108,9 +108,9 @@ namespace VcGame.Gameplay.Testing
 
             int loadLevelIndex =  levelIndex;
             
-            if (loadLevelIndex > 7)
+            if (loadLevelIndex > 8)
             {
-                loadLevelIndex = 7;
+                loadLevelIndex = 8;
             }
 
             TextAsset levelAsset = Resources.Load<TextAsset>($"Levels/{loadLevelIndex}");

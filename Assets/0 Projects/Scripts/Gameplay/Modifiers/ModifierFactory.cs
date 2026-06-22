@@ -13,6 +13,7 @@ namespace VcGame.Gameplay
         Tunnel = 5, 
         Locked = 6,
         Frozen = 7,
+        Screw = 8,
     }
 
     [Serializable]
@@ -55,6 +56,9 @@ namespace VcGame.Gameplay
                         break;
                     case MechanicType.Locked:
                         moverModifier = new LockMoverModifier(mechanicData.mechanicData);
+                        break;
+                    case MechanicType.Screw:
+                        moverModifier = new ScrewMoverModifier();
                         break;
                 }
 
