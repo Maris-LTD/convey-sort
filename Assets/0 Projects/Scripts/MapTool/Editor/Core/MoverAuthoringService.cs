@@ -21,9 +21,10 @@ namespace VcGame.MapTool.Editor
         {
             var entry = context?.GetHolderEntry(holder);
             if (entry == null) return;
-            if (entry.movers.Count >= holder.SlotCount)
+            int capacity = HolderCapacity.Max(entry, holder);
+            if (entry.movers.Count >= capacity)
             {
-                Debug.LogWarning($"[MoverAuthoringService] Holder is full ({holder.SlotCount} slots).");
+                Debug.LogWarning($"[MoverAuthoringService] Holder is full ({capacity} slots).");
                 return;
             }
 
@@ -120,6 +121,19 @@ namespace VcGame.MapTool.Editor
             var entry = context.GetHolderEntry(holder);
             if (entry == null || context.MoverViewPrefab == null) return;
 
+            // Custom layout (e.g. Tunnel): place EVERY mover by computed host-local position so none are hidden
+            // behind the prefab's slot count.
+            var layout = entry.modifier?.MoverPreviewLayout(holder, entry.movers.Count);
+            if (layout != null)
+            {
+                int n = Mathf.Min(entry.movers.Count, layout.Count);
+                for (int i = 0; i < n; i++)
+                {
+                    SpawnOne(context, holder.transform, entry.movers[i], i, layout[i]);
+                }
+                return;
+            }
+
             // Holders are bottom-aligned: movers occupy the LAST slots, leaving empty slots at the
             // start. So list index i maps to slot (offset + i); the marker still stores the data index.
             int count = Mathf.Min(entry.movers.Count, holder.SlotCount);
@@ -128,23 +142,28 @@ namespace VcGame.MapTool.Editor
             {
                 var slot = holder.GetSlot(offset + i);
                 if (slot == null) continue;
-
-                var go = Object.Instantiate(context.MoverViewPrefab.gameObject, slot);
-                go.name = $"MoverPreview_{i}";
-                go.transform.localPosition = Vector3.zero;
-                go.transform.localRotation = Quaternion.identity;
-                go.transform.localScale = Vector3.one;
-
-                go.AddComponent<MoverPreview>().index = i;
-
-                ApplyColor(go.GetComponent<MoverView>(), context.ColorConfigDb, entry.movers[i].colorId);
-
-                // Spawn the mover's modifier visual as a child (cleaned up with the mover preview).
-                entry.movers[i].modifier?.CreatePreview(go.transform, context.ColorConfigDb);
-
-                // Hide-flag the whole subtree last, so spawned modifier visuals are included.
-                SetHideFlagsRecursively(go, HideFlags.DontSave);
+                SpawnOne(context, slot, entry.movers[i], i, Vector3.zero);
             }
+        }
+
+        private static void SpawnOne(MapAuthoringContext context, Transform parent, MoverEntry mover, int index,
+            Vector3 localPos)
+        {
+            var go = Object.Instantiate(context.MoverViewPrefab.gameObject, parent);
+            go.name = $"MoverPreview_{index}";
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one;
+
+            go.AddComponent<MoverPreview>().index = index;
+
+            ApplyColor(go.GetComponent<MoverView>(), context.ColorConfigDb, mover.colorId);
+
+            // Spawn the mover's modifier visual as a child (cleaned up with the mover preview).
+            mover.modifier?.CreatePreview(go.transform, context.ColorConfigDb);
+
+            // Hide-flag the whole subtree last, so spawned modifier visuals are included.
+            SetHideFlagsRecursively(go, HideFlags.DontSave);
         }
 
         public void RefreshAll(MapAuthoringContext context)

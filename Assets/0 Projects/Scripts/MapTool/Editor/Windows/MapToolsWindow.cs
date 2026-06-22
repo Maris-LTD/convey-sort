@@ -277,8 +277,8 @@ namespace VcGame.MapTool.Editor
         {
             base.OnEnable();
             RefreshContext();
-            _moverService.RefreshAll(context);
             _modifierPreviewService.RefreshAll(context);
+            _moverService.RefreshAll(context);
         }
 
         // The holder targeted by mover edits: the selected holder, or the holder owning a selected mover
@@ -336,8 +336,8 @@ namespace VcGame.MapTool.Editor
         {
             context = null;
             RefreshContext();
-            _moverService.RefreshAll(context);
             _modifierPreviewService.RefreshAll(context);
+            _moverService.RefreshAll(context);
             Repaint();
         }
     }

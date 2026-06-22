@@ -32,12 +32,22 @@ namespace VcGame.MapTool.Editor
         private static void DrawHolder(HolderEntry entry, GUIStyle style)
         {
             var view = entry.view;
-            int count = Mathf.Min(entry.movers.Count, view.SlotCount);
+            // Match the mover preview placement: custom-layout modifiers (Tunnel) lay every mover out by
+            // computed position, otherwise movers are bottom-aligned in the prefab slots.
+            var layout = entry.modifier?.MoverPreviewLayout(view, entry.movers.Count);
+            int count = layout != null
+                ? Mathf.Min(entry.movers.Count, layout.Count)
+                : Mathf.Min(entry.movers.Count, view.SlotCount);
             if (count == 0) return;
 
-            int offset = view.SlotCount - count;
+            int offset = layout != null ? 0 : view.SlotCount - count;
             // Flipped holders sit on the opposite side of their track, so the labels go to the left to stay clear of the body.
             Vector3 side = (entry.flipped ? -view.transform.right : view.transform.right) * SideOffset;
+
+            Vector3 MoverPos(int dataIndex) => layout != null
+                ? view.transform.TransformPoint(layout[dataIndex])
+                : SlotPos(view, offset + dataIndex);
+
             int cumulative = 0;
             int start = 0;
 
@@ -49,7 +59,7 @@ namespace VcGame.MapTool.Editor
                 int groupCount = i - start;
                 cumulative += groupCount;
 
-                Vector3 center = (SlotPos(view, offset + start) + SlotPos(view, offset + i - 1)) * 0.5f + side;
+                Vector3 center = (MoverPos(start) + MoverPos(i - 1)) * 0.5f + side;
                 Handles.Label(center, $"{groupCount}/{cumulative}", style);
 
                 start = i;

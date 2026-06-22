@@ -1,55 +1,57 @@
-using UnityEngine;
+using System.Collections.Generic;
+using Newtonsoft.Json;
 using VcGame.Gameplay;
 
 namespace VcGame.MapTool.Modifiers
 {
     /// <summary>
     /// Converts modifier configs to/from the runtime <c>metaData</c> string used by HolderData/MoverData.
-    /// The envelope is serialized with JsonUtility to match <see cref="ModifierFactory"/>, which parses it
-    /// with JsonUtility.FromJson.
+    /// Encodes a JSON array of <see cref="MechanicEntry"/> and decodes via <see cref="ModifierFactory.ParseMechanics"/>
+    /// so the format always matches the runtime parser.
     /// </summary>
     public static class ModifierMetaCodec
     {
-        public static string EncodeHolder(HolderModifierConfig config)
-        {
-            if (config == null) return string.Empty;
-            return JsonUtility.ToJson(new HolderMechanicData
-            {
-                mechanicType = (int)config.Type,
-                mechanicData = config.ToMechanicData(),
-            });
-        }
+        public static string EncodeHolder(HolderModifierConfig config) => Encode(config);
 
-        public static string EncodeMover(MoverModifierConfig config)
-        {
-            if (config == null) return string.Empty;
-            return JsonUtility.ToJson(new MoverMechanicData
-            {
-                mechanicType = (int)config.Type,
-                mechanicData = config.ToMechanicData(),
-            });
-        }
+        public static string EncodeMover(MoverModifierConfig config) => Encode(config);
 
         public static HolderModifierConfig DecodeHolder(string metaData)
         {
-            if (string.IsNullOrEmpty(metaData)) return null;
-            var envelope = JsonUtility.FromJson<HolderMechanicData>(metaData);
-            if (envelope == null) return null;
+            var entry = FirstEntry(metaData);
+            if (entry == null) return null;
 
-            var config = ModifierConfigRegistry.CreateHolder((MechanicType)envelope.mechanicType);
-            config?.FromMechanicData(envelope.mechanicData);
+            var config = ModifierConfigRegistry.CreateHolder((MechanicType)entry.mechanicType);
+            config?.FromMechanicData(entry.mechanicData);
             return config;
         }
 
         public static MoverModifierConfig DecodeMover(string metaData)
         {
-            if (string.IsNullOrEmpty(metaData)) return null;
-            var envelope = JsonUtility.FromJson<MoverMechanicData>(metaData);
-            if (envelope == null) return null;
+            var entry = FirstEntry(metaData);
+            if (entry == null) return null;
 
-            var config = ModifierConfigRegistry.CreateMover((MechanicType)envelope.mechanicType);
-            config?.FromMechanicData(envelope.mechanicData);
+            var config = ModifierConfigRegistry.CreateMover((MechanicType)entry.mechanicType);
+            config?.FromMechanicData(entry.mechanicData);
             return config;
+        }
+
+        private static string Encode(ModifierConfig config)
+        {
+            if (config == null) return string.Empty;
+            return JsonConvert.SerializeObject(new List<MechanicEntry>
+            {
+                new MechanicEntry
+                {
+                    mechanicType = (int)config.Type,
+                    mechanicData = config.ToMechanicData(),
+                }
+            });
+        }
+
+        private static MechanicEntry FirstEntry(string metaData)
+        {
+            var entries = ModifierFactory.ParseMechanics(metaData);
+            return entries != null && entries.Count > 0 ? entries[0] : null;
         }
     }
 }

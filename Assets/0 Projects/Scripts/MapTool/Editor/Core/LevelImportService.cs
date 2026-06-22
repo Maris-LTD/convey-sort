@@ -57,9 +57,10 @@ namespace VcGame.MapTool.Editor
 
             EditorUtility.SetDirty(context);
 
-            // Regenerate all previews from the freshly loaded data.
-            _moverService.RefreshAll(context);
+            // Regenerate all previews from the freshly loaded data. Holder modifiers run first: Star overrides
+            // the holder slots, which the mover previews must then be placed into.
             _modifierPreviewService.RefreshAll(context);
+            _moverService.RefreshAll(context);
 
             Debug.Log("[LevelImportService] Level loaded into scene.", context);
             return true;
@@ -124,13 +125,17 @@ namespace VcGame.MapTool.Editor
                 view.transform.rotation = Quaternion.Euler(0f, 0f, hd.rotation);
 
                 var movers = BuildMoverEntries(hd.movers);
-                if (movers.Count > view.SlotCount) movers.RemoveRange(view.SlotCount, movers.Count - view.SlotCount);
+                var modifier = ModifierMetaCodec.DecodeHolder(hd.metaData);
+                int capacity = modifier != null ? modifier.MoverCapacity(view.SlotCount) : view.SlotCount;
+                if (capacity >= 0 && movers.Count > capacity)
+                    movers.RemoveRange(capacity, movers.Count - capacity);
 
                 var entry = new HolderEntry(view)
                 {
                     linkedTrack = hd.linkedTrack,
                     isContinue = isContinue,
-                    modifier = ModifierMetaCodec.DecodeHolder(hd.metaData),
+                    flipped = hd.flipped,
+                    modifier = modifier,
                     movers = movers,
                 };
                 context.RegisterHolder(entry);

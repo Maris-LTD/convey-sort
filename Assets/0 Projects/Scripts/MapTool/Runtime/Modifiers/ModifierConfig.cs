@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using VcGame.GameData;
 using VcGame.Gameplay;
@@ -77,6 +78,38 @@ namespace VcGame.MapTool.Modifiers
     /// <summary>Base for modifiers that attach to a holder (type-safe; the holder picker only lists these).</summary>
     public abstract class HolderModifierConfig : ModifierConfig
     {
+        /// <summary>
+        /// Mover capacity for this holder, independent of the prefab's transient slot count. Used for the
+        /// add-mover cap and for export/import layout. Default = the prefab slot count passed in. A fixed
+        /// modifier can return a different fixed count (e.g. Star = 12). Returning -1 means an unlimited
+        /// queue with no positional padding (e.g. Tunnel: two visible movers, the rest in a backlog).
+        /// </summary>
+        public virtual int MoverCapacity(int defaultSlotCount) => defaultSlotCount;
+
+        /// <summary>
+        /// Custom host-local positions for laying out EVERY mover preview, bypassing the prefab slots. Return
+        /// null to use the holder slots. Used by unlimited-queue modifiers (Tunnel) so all movers stay visible
+        /// and editable in the scene regardless of the prefab's slot count.
+        /// </summary>
+        public virtual List<Vector3> MoverPreviewLayout(HolderView holder, int moverCount) => null;
+
+        /// <summary>Grid size (columns × rows) written to HolderData. Default 2×4; Star is 2×6.</summary>
+        public virtual Vector2Int HolderSize => DefaultHolderSize;
+
+        /// <summary>Holder grid size for holders without a modifier (2×4).</summary>
+        public static Vector2Int DefaultHolderSize => new Vector2Int(2, 4);
+
+        /// <summary>Hides the holder's own renderers in the preview (Star/Tunnel show their own view instead).
+        /// ModifierPreviewService re-enables them when the modifier is cleared.</summary>
+        protected static void HideHolderRenderers(Transform host)
+        {
+            var holder = host != null ? host.GetComponent<HolderView>() : null;
+            if (holder == null || holder.HolderRenderers == null) return;
+            foreach (var r in holder.HolderRenderers)
+            {
+                if (r != null) r.enabled = false;
+            }
+        }
     }
 
     /// <summary>Base for modifiers that attach to a mover (type-safe; the mover picker only lists these).</summary>

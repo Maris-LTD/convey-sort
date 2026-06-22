@@ -109,8 +109,8 @@ namespace VcGame.MapTool.Editor
             var entry = SingleEntry;
             if (entry == null) return;
             var newHolder = _holderService.SetContinue(_context, SingleHolder, entry.isContinue);
-            _moverService.RefreshPreviews(_context, newHolder);
             _previewService.RefreshHolder(_context, newHolder);
+            _moverService.RefreshPreviews(_context, newHolder);
         }
 
         [Title("Transform"), ShowIf(nameof(IsSingle))]
@@ -234,12 +234,19 @@ namespace VcGame.MapTool.Editor
         {
             if (_context == null) return;
             EditorUtility.SetDirty(_context);
-            if (SingleHolder != null) _previewService.RefreshHolder(_context, SingleHolder);
+            if (SingleHolder == null) return;
+            // Modifier preview first (Star overrides the holder slots), then movers into the new slots.
+            _previewService.RefreshHolder(_context, SingleHolder);
+            _moverService.RefreshPreviews(_context, SingleHolder);
         }
 
         private void RefreshAllSelectedPreviews()
         {
-            foreach (var holder in _selected) _previewService.RefreshHolder(_context, holder);
+            foreach (var holder in _selected)
+            {
+                _previewService.RefreshHolder(_context, holder);
+                _moverService.RefreshPreviews(_context, holder);
+            }
         }
 
         protected override void OnEnable()

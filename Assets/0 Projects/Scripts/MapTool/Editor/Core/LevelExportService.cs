@@ -71,30 +71,50 @@ namespace VcGame.MapTool.Editor
         private static HolderData BuildHolderData(HolderEntry entry)
         {
             var view = entry.view;
-            int slotCount = view.SlotCount;
-            int count = Mathf.Min(entry.movers.Count, slotCount);
-            int offset = slotCount - count; // empty slots are at the start (bottom-aligned stack)
-
             var movers = new List<MoverData>();
-            for (int s = 0; s < offset; s++)
+
+            int capacity = entry.modifier != null ? entry.modifier.MoverCapacity(view.SlotCount) : view.SlotCount;
+            if (capacity < 0)
             {
-                movers.Add(new MoverData { colorId = -1, metaData = string.Empty });
-            }
-            for (int i = 0; i < count; i++)
-            {
-                var mover = entry.movers[i];
-                movers.Add(new MoverData
+                // Queue semantics (Tunnel): write every mover in order, no positional padding/clamp. The
+                // runtime keeps the first two visible and queues the rest as an unlimited backlog.
+                foreach (var mover in entry.movers)
                 {
-                    colorId = mover.colorId,
-                    metaData = ModifierMetaCodec.EncodeMover(mover.modifier),
-                });
+                    movers.Add(new MoverData
+                    {
+                        colorId = mover.colorId,
+                        metaData = ModifierMetaCodec.EncodeMover(mover.modifier),
+                    });
+                }
+            }
+            else
+            {
+                int count = Mathf.Min(entry.movers.Count, capacity);
+                int offset = capacity - count; // empty slots are at the start (bottom-aligned stack)
+                for (int s = 0; s < offset; s++)
+                {
+                    movers.Add(new MoverData { colorId = -1, metaData = string.Empty });
+                }
+                for (int i = 0; i < count; i++)
+                {
+                    var mover = entry.movers[i];
+                    movers.Add(new MoverData
+                    {
+                        colorId = mover.colorId,
+                        metaData = ModifierMetaCodec.EncodeMover(mover.modifier),
+                    });
+                }
             }
 
+            var size = entry.modifier?.HolderSize ?? new Vector2Int(2, 4);
             return new HolderData
             {
                 linkedTrack = entry.linkedTrack,
                 position = ToVec3(view.transform.position),
                 rotation = Mathf.RoundToInt(view.transform.eulerAngles.z),
+                flipped = entry.flipped,
+                width = size.x,
+                height = size.y,
                 movers = movers,
                 metaData = ModifierMetaCodec.EncodeHolder(entry.modifier),
             };

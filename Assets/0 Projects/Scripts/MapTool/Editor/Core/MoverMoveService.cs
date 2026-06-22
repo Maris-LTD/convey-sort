@@ -26,7 +26,7 @@ namespace VcGame.MapTool.Editor
             if (row < 0 || start >= se.movers.Count) return false;
 
             int count = Mathf.Min(RowSize, se.movers.Count - start);
-            if (te.movers.Count + count > target.SlotCount) return false;
+            if (te.movers.Count + count > HolderCapacity.Max(te, target)) return false;
 
             Undo.RecordObject(context, "Move Mover Row");
             var moved = se.movers.GetRange(start, count);
@@ -60,8 +60,8 @@ namespace VcGame.MapTool.Editor
             // Different-size rows shift counts across holders, so guard capacity (no-op for equal sizes).
             if (!sameHolder)
             {
-                if (ae.movers.Count - aCount + bCount > aHolder.SlotCount) return false;
-                if (be.movers.Count - bCount + aCount > bHolder.SlotCount) return false;
+                if (ae.movers.Count - aCount + bCount > HolderCapacity.Max(ae, aHolder)) return false;
+                if (be.movers.Count - bCount + aCount > HolderCapacity.Max(be, bHolder)) return false;
             }
 
             Undo.RecordObject(context, "Swap Mover Rows");

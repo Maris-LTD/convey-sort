@@ -80,4 +80,40 @@ namespace VcGame.MapTool.Modifiers
             return go;
         }
     }
+
+    public sealed class ScrewMoverConfig : MoverModifierConfig
+    {
+        public override MechanicType Type => MechanicType.Screw;
+        public override string ToMechanicData() => string.Empty;
+        public override void FromMechanicData(string data) { }
+
+        public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
+            => SpawnView("Mechanics/ScrewView", host);
+    }
+
+    public sealed class StarMoverConfig : MoverModifierConfig
+    {
+        public override MechanicType Type => MechanicType.Star;
+        public override string ToMechanicData() => string.Empty;
+        public override void FromMechanicData(string data) { }
+
+        // No spawned visual: Star repaints the mover with the per-color star material. The host is a freshly
+        // regenerated mover preview whose renderer already holds the main material, so the source color is
+        // recovered by matching it back to a ColorConfig.
+        public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
+        {
+            if (colors == null) return null;
+            var mover = host.GetComponent<MoverView>();
+            var renderer = mover != null && mover.Display != null ? mover.Display.DisplayRenderer : null;
+            if (renderer == null) return null;
+
+            foreach (var config in colors.Configs)
+            {
+                if (config.mainMaterial != renderer.sharedMaterial) continue;
+                if (config.starMaterial != null) renderer.sharedMaterial = config.starMaterial;
+                break;
+            }
+            return null;
+        }
+    }
 }

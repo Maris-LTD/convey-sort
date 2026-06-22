@@ -82,7 +82,15 @@ namespace VcGame.Gameplay
 
         public void OverrideSlots(List<Transform> newSlots)
         {
+            // Capture the prefab slots the first time they are replaced. Awake (runtime) sets this too, but
+            // the map tool overrides slots in edit mode where Awake never ran, so capture lazily here.
+            _originalSlots ??= new List<Transform>(slots);
             slots = newSlots;
+        }
+
+        public void RestoreOriginalSlots()
+        {
+            if (_originalSlots != null) slots = new List<Transform>(_originalSlots);
         }
 
         public void SetMoverView(int index, MoverView moverView)

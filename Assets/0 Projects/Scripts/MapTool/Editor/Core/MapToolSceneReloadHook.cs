@@ -16,6 +16,9 @@ namespace VcGame.MapTool.Editor
     [InitializeOnLoad]
     public static class MapToolSceneReloadHook
     {
+        private static readonly IModifierPreviewService ModifierPreview = new ModifierPreviewService();
+        private static readonly IMoverAuthoringService MoverAuthoring = new MoverAuthoringService();
+
         static MapToolSceneReloadHook()
         {
             EditorSceneManager.sceneOpened += OnSceneOpened;
@@ -27,6 +30,17 @@ namespace VcGame.MapTool.Editor
             {
                 if (window is IMapToolContextWindow contextWindow) contextWindow.ReacquireContext();
             }
+
+            // Mover/modifier previews are HideFlags.DontSave, so a freshly opened scene has none until a tool
+            // window rebuilds them. Regenerate here so holders show their movers even with no window open.
+#if UNITY_2023_1_OR_NEWER
+            var context = Object.FindFirstObjectByType<MapAuthoringContext>();
+#else
+            var context = Object.FindObjectOfType<MapAuthoringContext>();
+#endif
+            if (context == null) return;
+            ModifierPreview.RefreshAll(context);
+            MoverAuthoring.RefreshAll(context);
         }
     }
 }

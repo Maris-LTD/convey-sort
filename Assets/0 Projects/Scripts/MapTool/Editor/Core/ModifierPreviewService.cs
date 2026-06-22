@@ -15,6 +15,18 @@ namespace VcGame.MapTool.Editor
 
             ClearHolderPreview(holder);
 
+            // Generic restore: undo any slot/renderer changes a previous modifier preview applied (e.g. Star),
+            // so switching or clearing modifiers reverts the holder to its prefab state. Must run after the
+            // preview is cleared, since the overridden slots point into the destroyed preview.
+            holder.RestoreOriginalSlots();
+            if (holder.HolderRenderers != null)
+            {
+                foreach (var r in holder.HolderRenderers)
+                {
+                    if (r != null) r.enabled = true;
+                }
+            }
+
             var entry = context.GetHolderEntry(holder);
             if (entry?.modifier == null) return;
 

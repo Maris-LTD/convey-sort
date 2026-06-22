@@ -29,6 +29,7 @@ namespace VcGame.GameData
         public int linkedTrack;
         public Vector3Data position;
         public int rotation;
+        public bool flipped;
         public int width = 2;
         public int height = 4;
         public List<MoverData> movers = new();
