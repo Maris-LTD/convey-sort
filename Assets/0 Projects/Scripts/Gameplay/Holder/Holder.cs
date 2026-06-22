@@ -26,6 +26,9 @@ namespace VcGame.Gameplay
         public List<Mover> Movers => _movers;
         public IReadOnlyList<IHolderModifier> Modifiers => _modifiers;
 
+        public int Width => Data != null && Data.width > 0 ? Data.width : 2;
+        public int Height => Data != null && Data.height > 0 ? Data.height : 4;
+
         public event Action<int, float> OnMoverReleased;
         public event Action<int, Mover> OnMoverReceived;
         public event Action<int, Mover> OnMoverRemoved;
@@ -123,7 +126,7 @@ namespace VcGame.Gameplay
 
         private void ExecuteMovement(IHolderShuffle strategy, Action onComplete = null)
         {
-            strategy.Execute(_movers, () =>
+            strategy.Execute(_movers, Width, () =>
             {
                 UpdateClickableMovers();
                 if (OnMoverRepositionedRequested != null)

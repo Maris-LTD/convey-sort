@@ -6,17 +6,17 @@ namespace VcGame.Gameplay
 {
     public class HolderShuffleService : IHolderShuffle
     {
-        private const int RowSize = 2;
-
-        public void Execute(List<Mover> movers, Action onComplete = null)
+        public void Execute(List<Mover> movers, int columns, Action onComplete = null)
         {
             if (movers.Count == 0)
             {
                 onComplete?.Invoke();
                 return;
             }
-            
-            List<List<Mover>> rows = PartitionIntoRows(movers);
+
+            int rowSize = columns > 0 ? columns : 2;
+
+            List<List<Mover>> rows = PartitionIntoRows(movers, rowSize);
             
             List<int> nonEmptyIndices = FindCanShuffleRowIndices(rows);
 
@@ -37,14 +37,14 @@ namespace VcGame.Gameplay
             onComplete?.Invoke();
         }
 
-        private List<List<Mover>> PartitionIntoRows(List<Mover> movers)
+        private List<List<Mover>> PartitionIntoRows(List<Mover> movers, int rowSize)
         {
             var rows = new List<List<Mover>>();
 
-            for (int i = 0; i < movers.Count; i += RowSize)
+            for (int i = 0; i < movers.Count; i += rowSize)
             {
                 var row = new List<Mover>();
-                for (int j = 0; j < RowSize && i + j < movers.Count; j++)
+                for (int j = 0; j < rowSize && i + j < movers.Count; j++)
                 {
                     row.Add(movers[i + j]);   
                 }

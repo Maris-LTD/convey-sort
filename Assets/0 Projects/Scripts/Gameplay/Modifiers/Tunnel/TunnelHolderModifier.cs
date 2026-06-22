@@ -41,6 +41,7 @@ namespace VcGame.Gameplay
                 _holder.Movers[index] = nextMover;
                 _holder.RegisterMover(nextMover);
                 _holder.UpdateClickableMovers();
+                Events.GameplayEventBus.Publish(new Events.MoverEnteredPlayEvent { Mover = nextMover });
                 OnMoverPushedOut?.Invoke(index, nextMover);
             }
         }

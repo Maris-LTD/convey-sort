@@ -12,6 +12,10 @@ namespace VcGame.Gameplay
         {
             targetSlotIndex = -1;
 
+            if (GetMoverExclusiveKey(mover) != GetHolderExclusiveKey(modifiers))
+            {
+                return false;
+            }
 
             Mover firstMover = null;
             foreach (var m in holderMovers)
@@ -47,6 +51,30 @@ namespace VcGame.Gameplay
             return targetSlotIndex != -1;
         }
 
+
+        private string GetMoverExclusiveKey(Mover mover)
+        {
+            foreach (var mod in mover.Modifiers)
+            {
+                if (mod is IExclusiveMoverModifier exclusive)
+                {
+                    return exclusive.ExclusiveKey;
+                }
+            }
+            return null;
+        }
+
+        private string GetHolderExclusiveKey(IReadOnlyList<IHolderModifier> modifiers)
+        {
+            foreach (var mod in modifiers)
+            {
+                if (mod is IExclusiveHolderModifier exclusive)
+                {
+                    return exclusive.ExclusiveKey;
+                }
+            }
+            return null;
+        }
 
         private int FindLastEmptySlot(IReadOnlyList<Mover> movers)
         {

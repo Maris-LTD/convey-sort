@@ -143,6 +143,11 @@ namespace VcGame.Gameplay.Events
         public Mover Mover;
     }
 
+    public struct MoverEnteredPlayEvent
+    {
+        public Mover Mover;
+    }
+
     public struct HolderPointerDownEvent
     {
         public Holder Holder;

@@ -41,8 +41,11 @@ namespace VcGame.Gameplay
                 .Where(h => !h.IsCompleted && !IsHolderLocked(h))
                 .ToList();
 
+            var roadMovers = holderService.GetMoversOnSplines();
+
             var allMovers = accessibleHolders
                 .SelectMany(h => h.Movers)
+                .Concat(roadMovers)
                 .Where(m => m != null
                     && !completedColors.Contains(m.TrueColorId)
                     && !frozenColors.Contains(m.TrueColorId))
@@ -70,7 +73,7 @@ namespace VcGame.Gameplay
                 onComplete?.Invoke();
                 return BoosterResult.Fail("No active sheeps to remove.");
             }
-            
+
             bool anyRemoved = false;
             foreach (var holder in accessibleHolders)
             {
@@ -78,6 +81,11 @@ namespace VcGame.Gameplay
                 {
                     anyRemoved = true;
                 }
+            }
+
+            if (holderService.RemoveMoversOnSplinesByColor(colorId))
+            {
+                anyRemoved = true;
             }
 
             if (anyRemoved)
