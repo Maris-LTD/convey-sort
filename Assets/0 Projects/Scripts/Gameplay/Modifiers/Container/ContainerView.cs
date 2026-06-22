@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using DG.Tweening;
 using UnityEngine;
 using VcGame.GameData;
@@ -7,40 +8,72 @@ namespace VcGame.Gameplay
 {
     public class ContainerView : MonoBehaviour
     {
+        private const string IdleState = "Holder_Cover_Idle";
+        private const string OpenState = "Holder_Cover_Close";
+
         [SerializeField] private Renderer mainRequiredColor;
         [SerializeField] private ColorConfigDb colorConfigDb;
-        [SerializeField] private Transform leftDoor;
-        [SerializeField] private Transform rightDoor;
+        [SerializeField] private Animator animator;
 
-        [Header("Animation Configs")] [SerializeField]
-        private float scaleDuration = 0.4f;
+        [Header("Animation Configs")]
+        [SerializeField] private float scaleDuration = 0.4f;
         [SerializeField] private AnimationCurve scaleCurve;
-        [SerializeField] private float openDoorAnimation = 0.4f;
-        
-        private Sequence _openSequence;
-        
-        private void OnDisable()
+
+        private Tween _colorTween;
+        private Coroutine _openRoutine;
+
+        private void Awake()
         {
-            _openSequence?.Kill();
+            if (animator == null) animator = GetComponentInChildren<Animator>(true);
         }
 
-        public void SetUp(int requiredColor) 
+        private void OnDisable()
+        {
+            _colorTween?.Kill();
+            if (_openRoutine != null)
+            {
+                StopCoroutine(_openRoutine);
+                _openRoutine = null;
+            }
+        }
+
+        public void SetUp(int requiredColor)
         {
             mainRequiredColor.sharedMaterial = colorConfigDb.GetMainMaterial(requiredColor);
-            
             mainRequiredColor.transform.localScale = Vector3.one;
-            leftDoor.localScale = Vector3.one;
-            rightDoor.localScale = Vector3.one;
+
+            if (animator != null) animator.Play(IdleState, 0, 0f);
         }
 
         public void Open(Action onComplete = null)
         {
-            _openSequence?.Kill();
-            _openSequence = DOTween.Sequence();
-            _openSequence.Append(mainRequiredColor.transform.DOScale(0, scaleDuration).SetEase(scaleCurve));
-            _openSequence.Insert(scaleDuration, leftDoor.transform.DOScale(0, openDoorAnimation));
-            _openSequence.Insert(scaleDuration, rightDoor.transform.DOScale(0, openDoorAnimation));
-            _openSequence.OnComplete(() => onComplete?.Invoke());
+            if (_openRoutine != null) StopCoroutine(_openRoutine);
+            _openRoutine = StartCoroutine(OpenRoutine(onComplete));
+        }
+
+        private IEnumerator OpenRoutine(Action onComplete)
+        {
+            _colorTween?.Kill();
+            _colorTween = mainRequiredColor.transform.DOScale(0f, scaleDuration).SetEase(scaleCurve);
+
+            if (animator == null)
+            {
+                _openRoutine = null;
+                onComplete?.Invoke();
+                yield break;
+            }
+
+            animator.Play(OpenState, 0, 0f);
+            yield return null;
+
+            while (!animator.GetCurrentAnimatorStateInfo(0).IsName(OpenState))
+                yield return null;
+
+            while (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f)
+                yield return null;
+
+            _openRoutine = null;
+            onComplete?.Invoke();
         }
     }
 }

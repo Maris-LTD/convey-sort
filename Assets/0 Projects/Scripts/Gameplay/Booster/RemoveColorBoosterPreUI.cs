@@ -67,7 +67,7 @@ namespace VcGame.Gameplay
         
         public override void Show(Action onCancel, Action onUse = null)
         {
-            GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "InHolder"});
+            GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "InHolder,InSplines"});
             
             AnimationShow().OnComplete(() =>
             {

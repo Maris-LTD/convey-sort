@@ -238,7 +238,7 @@ namespace MNV
             get
             {
                 if (Data.level > 1)
-                    return (float)Math.Round((float)Data.level / (Data.level + Data.matchFail) * 100f, 2) + "%";
+                    return (float)Math.Round((float)Data.level / (Data.level + Data.matchFail) * 100f, 0) + "%";
                 else
                     return "0%";
             }

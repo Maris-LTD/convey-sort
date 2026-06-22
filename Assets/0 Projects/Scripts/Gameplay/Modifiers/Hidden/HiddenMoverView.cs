@@ -35,8 +35,9 @@ namespace VcGame.Gameplay
             {
                 if (_hiddenPrefabInstance != null)
                 {
-                    _spawner.Return(_hiddenPrefabInstance.gameObject);
+                    var instance = _hiddenPrefabInstance;
                     _hiddenPrefabInstance = null;
+                    instance.Open(() => _spawner.Return(instance.gameObject));
                 }
             }
             else

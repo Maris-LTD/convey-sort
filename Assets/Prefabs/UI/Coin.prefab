@@ -184,8 +184,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 38.18, y: 2.86}
-  m_SizeDelta: {x: -124.1, y: -25.76}
+  m_AnchoredPosition: {x: 37.5, y: 2.4999998}
+  m_SizeDelta: {x: -125, y: -25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2759902592188613242
 CanvasRenderer:
@@ -218,7 +218,7 @@ MonoBehaviour:
   m_text: 9999
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0935bafc8b5f7404188ce9d0871e7512, type: 2}
-  m_sharedMaterial: {fileID: -4097411417045266233, guid: 0935bafc8b5f7404188ce9d0871e7512, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 03a69c70bd0d8c349a7ccdeaee150396, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -242,10 +242,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 60
-  m_fontSizeBase: 60
+  m_fontSize: 55
+  m_fontSizeBase: 55
   m_fontWeight: 400
-  m_enableAutoSizing: 1
+  m_enableAutoSizing: 0
   m_fontSizeMin: 60
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -376,6 +376,7 @@ GameObject:
   - component: {fileID: 3702716106681330463}
   - component: {fileID: 2750976068082644757}
   - component: {fileID: 4425775155013698799}
+  - component: {fileID: 1013407260879533161}
   m_Layer: 5
   m_Name: Coin
   m_TagString: Untagged
@@ -462,7 +463,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -501,3 +502,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UICoin
   txtCoin: {fileID: 5993405915768887519}
   isOpenShop: 1
+--- !u!114 &1013407260879533161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8909985312786983252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Utils.ButtonAnimator
+  trigger: 0
+  ignoreTimeScale: 1
+  scale:
+    enabled: 1
+    multiplier: {x: 0.9, y: 0.9, z: 0.9}
+    duration: 0.1
+    ease: 6
+  move:
+    enabled: 0
+    offset: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+  rotation:
+    enabled: 0
+    offsetEuler: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6

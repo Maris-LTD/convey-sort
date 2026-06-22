@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using VcGame.GameData;
 using VcGame.Common.Pooling;
 using VcGame.Gameplay.Board;
 using VcGame.Gameplay.Events;
+using VcGame.Utils;
 
 namespace VcGame.Gameplay
 {
@@ -158,6 +160,63 @@ namespace VcGame.Gameplay
         public List<Mover> GetMoversOnSplines()
         {
             return _splineMoverTracker != null ? _splineMoverTracker.GetMoversOnSplines() : new List<Mover>();
+        }
+
+        public bool RemoveMoversOnSplinesByColor(int colorId)
+        {
+            if (_splineMoverTracker == null) return false;
+
+            bool removedAny = false;
+            foreach (var mover in _splineMoverTracker.GetMoversOnSplines())
+            {
+                if (mover == null || mover.TrueColorId != colorId) continue;
+
+                var moverView = _registry != null ? _registry.GetMoverView(mover) : null;
+
+                _splineMoverTracker.RemoveOnSplineMover(mover);
+
+                if (moverView != null)
+                {
+                    AnimateRemoveSplineMover(moverView);
+                }
+
+                mover.Dispose();
+                removedAny = true;
+            }
+
+            return removedAny;
+        }
+
+        private void AnimateRemoveSplineMover(MoverView moverView)
+        {
+            if (moverView.movement != null)
+            {
+                moverView.movement.StopMoving();
+            }
+
+            Vector3 collectionPivot = Vector3.zero;
+            Camera mainCam = Camera.main;
+            if (mainCam != null)
+            {
+                collectionPivot = mainCam.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, 10f));
+                collectionPivot.z = moverView.transform.position.z;
+            }
+
+            Vector3 endValue = collectionPivot + new Vector3(
+                Random.Range(-0.4f, 0.4f),
+                Random.Range(-0.4f, 0.4f),
+                0f);
+
+            var seq = DOTween.Sequence();
+            seq.Append(moverView.transform.DOJumpCustom(endValue, -Vector3.forward, 3f, 1, 0.8f));
+            seq.OnComplete(() =>
+            {
+                moverView.Unbind(_registry);
+                if (_spawner != null)
+                {
+                    _spawner.Return(moverView.gameObject);
+                }
+            });
         }
 
         private void ClearAndDisposeHolders()

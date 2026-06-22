@@ -2,6 +2,7 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using VcGame.Adapter;
 using VcGame.AnimationSequencer;
 using VcGame.GameFlow;
 
@@ -22,7 +23,7 @@ namespace MNV.WinPopup
         public event Action OnClaimAdsNext;
         public event Action OnClaimDefaultNext;
 
-        private float _coin = 10;
+        private readonly float _coin = GameConfigAdapter.winCoin;
         private int _levelCompleted;
         private PlaySceneController _playSceneController;
         private LoadingPopup _loadingPopup;
@@ -100,7 +101,8 @@ namespace MNV.WinPopup
             if (adsGroupDetector != null)
             {
                 float multiplier = adsGroupDetector.StopRunning();
-                Debug.Log($"[WinPopup] Claim with multiplier: {multiplier}");
+                var ad = (int)(_coin * (multiplier - 1));
+                UserData.AddCoin(ad, true);
             }
 
             ShowLoadingAndLoadNextLevel();

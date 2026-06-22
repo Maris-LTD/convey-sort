@@ -1,0 +1,37 @@
+using System.Collections.Generic;
+using System.Linq;
+using MNV;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace VcGame.OutGame
+{
+    public class ShopPage : SlidePage
+    {
+        [SerializeField] private float xOffset;
+        [SerializeField] private float delay;
+        [SerializeField] private float sweepDuration;
+        [SerializeField] private AnimationCurve curve;
+        [SerializeField] private ScrollRect scrollRect;
+        
+        private List<ShopItem> _items;
+        private bool _isInitialize;
+        
+        public override void Show(bool fromRight)
+        {
+            if (_isInitialize)
+            {
+                scrollRect.verticalNormalizedPosition = 1;
+            }
+            
+            _isInitialize = true;
+            base.Show(fromRight);
+            _items ??= GetComponentsInChildren<ShopItem>().ToList();
+            for (int i = 0; i < _items.Count; i++)
+            {
+                var iDelay = i * delay;
+                _items[i].OnSweepAnimation(xOffset, iDelay, sweepDuration, curve);
+            }
+        }
+    }
+}

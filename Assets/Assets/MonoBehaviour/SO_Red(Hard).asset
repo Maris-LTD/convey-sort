@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9877882f97d95ab3a0cec9d971932ab7, type: 3}
+  m_Name: SO_Red(Hard)
+  m_EditorClassIdentifier:
+  colors:
+  - assetID: {fileID: 11400000, guid: 24015ac6451094f4282c655e0bdc8302, type: 2}
+    color: {r: 0.54509807, g: 0.003921569, b: 0.13333334, a: 1}
+  - assetID: {fileID: 11400000, guid: c3598d7cc06f51348be640490aa30668, type: 2}
+    color: {r: 0.08627451, g: 0.039215688, b: 0.19607843, a: 1}
+  - assetID: {fileID: 11400000, guid: 2b2ab3e2bb6e7484191c7886a28eba8d, type: 2}
+    color: {r: 0.98039216, g: 0.39215687, b: 0.39215687, a: 1}
+  materials:
+  - assetID: {fileID: 11400000, guid: 533697b76d4870248b66a6238007a723, type: 2}
+    underlayColor: {fileID: 2100000, guid: 232ea9f9984117644ab67ed4ad212c76, type: 2}
+  sprites:
+  - assetID: {fileID: 11400000, guid: a82662f102ee1714093788526f38a653, type: 2}
+    sprite: {fileID: 21300000, guid: 8eea9fc1957730242ac649826894d5bb, type: 2}
+  - assetID: {fileID: 11400000, guid: 795943bb6bac19749b683e7b76732c84, type: 2}
+    sprite: {fileID: 21300000, guid: b2bb922f4c2f63043806236fb2f06049, type: 2}
+  - assetID: {fileID: 11400000, guid: fa6861b7447b40746afc09591a3c99cf, type: 2}
+    sprite: {fileID: 21300000, guid: 19afd942692ca6c429962dd694eb3fce, type: 2}
+  - assetID: {fileID: 11400000, guid: 40db89e631cec1e42af1ca3a7e1525e8, type: 2}
+    sprite: {fileID: 21300000, guid: cd1131b0cb711984ead7ef1185e23941, type: 2}
+  - assetID: {fileID: 11400000, guid: 41aadad5b0962ad42b202f6ab875dd34, type: 2}
+    sprite: {fileID: 21300000, guid: 94f674a1abde3644c9023be1169b4676, type: 2}
+  - assetID: {fileID: 11400000, guid: 3d7a5d50cc71ba142859424782cbf0f3, type: 2}
+    sprite: {fileID: 21300000, guid: e5a3ce66e3b2ce141a62ebc09f194326, type: 2}
+  - assetID: {fileID: 11400000, guid: f2eefacfd161ad24aa1232ce8f476d60, type: 2}
+    sprite: {fileID: 21300000, guid: 7e9d5ef70968fb64ea35d84e8ec21137, type: 2}
+  - assetID: {fileID: 11400000, guid: 2f341205c3ab4004187fdc9eb7060a58, type: 2}
+    sprite: {fileID: 21300000, guid: e005550f32ea0a24d86c119b5e475c66, type: 2}
+  - assetID: {fileID: 11400000, guid: aa54e34d225c80c48a1e1b9b406303f0, type: 2}
+    sprite: {fileID: 21300000, guid: e5a3ce66e3b2ce141a62ebc09f194326, type: 2}
+  - assetID: {fileID: 11400000, guid: e8102577a20a38a42821b85e2257c904, type: 2}
+    sprite: {fileID: 21300000, guid: 2f890b006b0e7244fa843a41efea771a, type: 2}
+  - assetID: {fileID: 11400000, guid: 1768be99af44c404886bad5afdbaeed2, type: 2}
+    sprite: {fileID: 21300000, guid: 1a09834c16d809444b6c8bb873990ec8, type: 2}
+  spriteStates: []
+  gameObjects: []
+  headers:
+  - assetID: {fileID: 11400000, guid: 86acb5790e8b5504e947bc96460cf471, type: 2}
+    fontColor: {r: 0.99215686, g: 0.9647059, b: 0.8980392, a: 1}
+    colorGradient: {fileID: 0}
+    underlayColor: {r: 0.46666667, g: 0.015686275, b: 0.14509805, a: 1}
+    outlines:
+    - color: {r: 0.34117648, g: 0, b: 0.08235294, a: 1}
+      offset: {x: 0, y: -12.22}
+      scale: {x: 1.1, y: 1.1}
+    - color: {r: 0.75686276, g: 0, b: 0.18039216, a: 1}
+      offset: {x: 0, y: -4.54}
+      scale: {x: 1.04, y: 1.04}
+  uiEffectPresets: []
+  theme: 1

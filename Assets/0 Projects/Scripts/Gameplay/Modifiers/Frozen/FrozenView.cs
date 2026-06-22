@@ -6,9 +6,10 @@ namespace VcGame.Gameplay
 {
     public class FrozenView : MonoBehaviour
     {
-        [SerializeField] private SpriteRenderer frozenSprite;
         [SerializeField] private TMP_Text remainingText;
-        [SerializeField] private Transform mainPivot;
+        [SerializeField] private GameObject iceVfxPrefab;
+
+        public GameObject IceVfxPrefab => iceVfxPrefab;
 
         private readonly List<MoverView> _moverViews = new();
         private FrozenGroup _group;
@@ -79,38 +80,7 @@ namespace VcGame.Gameplay
 
             if (validCount == 0) return;
 
-            Vector3 worldCenter = (minWorldPos + maxWorldPos) / 2f;
-            transform.position = worldCenter;
-
-            Vector3 minLocalPos = holderView.transform.InverseTransformPoint(minWorldPos);
-            Vector3 maxLocalPos = holderView.transform.InverseTransformPoint(maxWorldPos);
-            Vector3 sizeLocal = maxLocalPos - minLocalPos;
-            float maxDiff = Mathf.Max(sizeLocal.x, Mathf.Max(sizeLocal.y, sizeLocal.z));
-
-            if (mainPivot != null)
-            {
-                // Width/Length of one frozen mover block. Let's make it 1.0f by default.
-                float unitLength = 1.0f;
-                if (maxDiff > 0.01f)
-                {
-                    if (Mathf.Approximately(maxDiff, sizeLocal.x))
-                    {
-                        mainPivot.localScale = new Vector3(sizeLocal.x + unitLength, 1f, 1f);
-                    }
-                    else if (Mathf.Approximately(maxDiff, sizeLocal.y))
-                    {
-                        mainPivot.localScale = new Vector3(1f, sizeLocal.y + unitLength, 1f);
-                    }
-                    else
-                    {
-                        mainPivot.localScale = new Vector3(1f, 1f, sizeLocal.z + unitLength);
-                    }
-                }
-                else
-                {
-                    mainPivot.localScale = Vector3.one;
-                }
-            }
+            transform.position = (minWorldPos + maxWorldPos) / 2f;
         }
 
         private void UpdateCurrentRemaining()

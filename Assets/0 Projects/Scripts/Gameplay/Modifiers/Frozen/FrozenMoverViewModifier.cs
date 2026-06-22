@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using VcGame.Common.Pooling;
+using VcGame.Global;
 
 namespace VcGame.Gameplay
 {
@@ -16,10 +17,14 @@ namespace VcGame.Gameplay
 
         private static readonly Dictionary<int, GroupViewContext> ActiveContexts = new();
 
+        private const string IcePath = "Mechanics/Ice";
+
         private int _groupId;
         private MoverView _view;
         private ISpawner _spawner;
         private FrozenGroup _frozenGroup;
+        private GameObject _iceInstance;
+        private GameObject _iceVfxPrefab;
 
         public void Bind(MoverView view, Mover model, ISpawner spawner)
         {
@@ -62,11 +67,40 @@ namespace VcGame.Gameplay
             if (context.frozenViewInstance != null)
             {
                 context.frozenViewInstance.AddFrozenMover(view);
+                _iceVfxPrefab = context.frozenViewInstance.IceVfxPrefab;
             }
+
+            SpawnIce();
+        }
+
+        private void SpawnIce()
+        {
+            if (_iceInstance != null || _spawner == null || _view == null) return;
+
+            var icePrefab = Resources.Load<GameObject>(IcePath);
+            if (icePrefab == null) return;
+
+            _iceInstance = _spawner.Spawn(icePrefab, _view.transform.position, _view.transform.rotation, _view.transform);
+        }
+
+        private void ReturnIce()
+        {
+            if (_iceInstance == null) return;
+            if (_spawner != null) _spawner.Return(_iceInstance);
+            _iceInstance = null;
+        }
+
+        private void PlayMeltVfx()
+        {
+            if (_iceVfxPrefab == null || _view == null) return;
+            VfxSpawnService.Instance.Play(_iceVfxPrefab, _view.transform.position - Vector3.forward);
         }
 
         private void HandleFrozenMelted()
         {
+            PlayMeltVfx();
+            ReturnIce();
+
             if (ActiveContexts.TryGetValue(_groupId, out var context))
             {
                 if (context.frozenViewInstance != null)
@@ -79,6 +113,8 @@ namespace VcGame.Gameplay
 
         public void Unbind()
         {
+            ReturnIce();
+
             if (_frozenGroup != null)
             {
                 _frozenGroup.OnFrozenMelted -= HandleFrozenMelted;

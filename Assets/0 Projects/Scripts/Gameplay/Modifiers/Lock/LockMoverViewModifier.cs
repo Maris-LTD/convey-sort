@@ -20,6 +20,14 @@ namespace VcGame.Gameplay
         private int _colorId;
         private bool _isFlying;
 
+        [Header("Key Fly Animation")]
+        [SerializeField] private float approachDistance = 1f;
+        [SerializeField] private float approachDuration = 0.4f;
+        [SerializeField] private float insertDuration = 0.2f;
+        [SerializeField] private float rotateDuration = 0.2f;
+        [SerializeField] private float insertRotateY = 90f;
+        [SerializeField] private float flyScalePeak = 1.3f;
+
         public void Bind(MoverView view, Mover model, ISpawner spawner)
         {
             _view = view;
@@ -39,7 +47,7 @@ namespace VcGame.Gameplay
             if (prefab != null && _spawner != null)
             {
                 Transform parent = LockManager.Instance != null ? LockManager.Instance.transform : _view.transform;
-                var go = _spawner.Spawn(prefab, _view.transform.position, _view.transform.rotation, parent);
+                var go = _spawner.Spawn(prefab, _view.transform.position - view.transform.forward, _view.transform.rotation, parent);
                 _keyInstance = go.GetComponent<KeyView>();
                 if (_keyInstance != null)
                 {
@@ -48,14 +56,14 @@ namespace VcGame.Gameplay
             }
         }
 
-        private void Update()
-        {
-            if (!_isFlying && _keyInstance != null && _view != null)
-            {
-                _keyInstance.transform.position = _view.transform.position;
-                _keyInstance.transform.rotation = _view.transform.rotation;
-            }
-        }
+        // private void Update()
+        // {
+        //     if (!_isFlying && _keyInstance != null && _view != null)
+        //     {
+        //         _keyInstance.transform.position = _view.transform.position;
+        //         _keyInstance.transform.rotation = _view.transform.rotation;
+        //     }
+        // }
 
         private void OnMoverReleasedEvent(MoverReleasedFromHolderEvent evt)
         {
@@ -98,25 +106,47 @@ namespace VcGame.Gameplay
 
             var spawner = _spawner;
 
-            currentKey.transform.DOMove(targetPos, 0.6f).SetEase(Ease.OutQuad);
-            currentKey.transform.DORotateQuaternion(targetRot, 0.6f)
+            currentKey.StopFloat();
+
+            Vector3 approachPos = targetPos - Vector3.forward * approachDistance;
+            float travelDuration = approachDuration + insertDuration;
+
+            currentKey.transform.localScale = Vector3.one;
+
+            var seq = DOTween.Sequence();
+            seq.Append(currentKey.transform.DOMove(approachPos, approachDuration).SetEase(Ease.OutQuad));
+            seq.Append(currentKey.transform.DOMove(targetPos, insertDuration).SetEase(Ease.InQuad));
+            seq.Insert(0f, currentKey.transform.DORotateQuaternion(targetRot, travelDuration).SetEase(Ease.OutQuad));
+            seq.Insert(0f, currentKey.transform.DOScale(flyScalePeak, travelDuration * 0.5f)
+                .SetEase(Ease.InOutSine)
+                .SetLoops(2, LoopType.Yoyo));
+            seq.Append(currentKey.transform
+                .DORotate(new Vector3(0f, insertRotateY, 0f), rotateDuration, RotateMode.LocalAxisAdd)
                 .SetEase(Ease.OutQuad)
-                .OnComplete(() =>
+                .SetDelay(0.2f));
+            seq.OnComplete(() =>
                 {
-                    var currentLock = lockView;
-                    
-                    if (currentLock != null)
+                    if (lockView != null)
                     {
-                        currentLock.PlayUnlockAnimation(() =>
+                        if (lockView.KeyParent != null && currentKey != null)
+                        {
+                            currentKey.transform.SetParent(lockView.KeyParent, true);
+                        }
+
+                        lockView.PlayUnlockAnimation(() =>
                         {
                             if (LockManager.Instance != null)
                             {
                                 LockManager.Instance.Unlock(_colorId);
                             }
+
+                            if (spawner != null && currentKey != null)
+                            {
+                                spawner.Return(currentKey.gameObject);
+                            }
                         });
                     }
-
-                    if (spawner != null && currentKey != null)
+                    else if (spawner != null && currentKey != null)
                     {
                         spawner.Return(currentKey.gameObject);
                     }

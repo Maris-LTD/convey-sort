@@ -1,7 +1,9 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using VcGame.Adapter;
 using VcGame.AnimationSequencer;
+using VcGame.GameFlow;
 
 namespace MNV
 {
@@ -15,7 +17,10 @@ namespace MNV
         private Action _onHome;
         private Action _onRetry;
 
+        private int _levelIndex;
+        
         private LoadingPopup _loadingPopup;
+        private ILevelTrackerManager  _levelTrackerManager;
         
         protected override void Awake()
         {
@@ -30,12 +35,15 @@ namespace MNV
         {
             base.Refresh();
             animationHelper?.StartAnimation();
+            _levelTrackerManager.OnLevelFailed(_levelIndex);
         }
 
-        public void Init(Action onHome, Action onRetry)
+        public void Init(Action onHome, Action onRetry, int levelIndex, ILevelTrackerManager levelTrackerManager)
         {
             _onHome = onHome;
             _onRetry = onRetry;
+            _levelTrackerManager = levelTrackerManager;
+            _levelIndex = levelIndex;
         }
         
         public void OnDestroy()
@@ -54,6 +62,12 @@ namespace MNV
 
         private void OnRetryButtonClicked()
         {
+            if (!GameDataAdapter.IsLiveRemain())
+            {
+                PopupManager.Instance.Show<MoreLivesPopup>();
+                return;
+            }
+            
             ShowLoadingWithCallback(() =>
             {
                 _onRetry?.Invoke();

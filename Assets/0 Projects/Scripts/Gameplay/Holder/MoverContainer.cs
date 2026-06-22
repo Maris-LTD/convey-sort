@@ -31,6 +31,8 @@ namespace VcGame.Gameplay
         private readonly List<ReleaseRequest> _currentBatch = new();
         private bool _batchScheduled;
 
+        private int Width => holderView != null && holderView.Holder != null ? holderView.Holder.Width : 2;
+
         public void ReleaseMover(int index, MoverView moverView, float delay = 0f)
         {
             _currentBatch.Add(new ReleaseRequest { index = index, moverView = moverView });
@@ -96,14 +98,15 @@ namespace VcGame.Gameplay
                 int index = req.index;
                 var moverView = req.moverView;
 
-                int stepCount = index / 2;
+                int width = Width;
+                int stepCount = index / width;
                 int curr = index;
                 float arriveTime = 0f;
 
                 // 1. Shift forward step by step
                 for (int s = 0; s < stepCount; s++)
                 {
-                    int next = curr - 2;
+                    int next = curr - width;
                     float shiftStartTime = Mathf.Max(arriveTime, slotVacantTime[next]);
                     var targetPosition = holderView.GetSlot(next).position;
 
@@ -240,7 +243,7 @@ namespace VcGame.Gameplay
         {
             var seq = DOTween.Sequence();
             seq.Append(TweenMoverToHolder(index, moverView));
-            if (index > 1)
+            if (index >= Width)
             {
                 seq.Append(TweenMoverBackward(index, moverView));
             }
@@ -261,12 +264,7 @@ namespace VcGame.Gameplay
 
         private Tween TweenMoverToHolder(int toIndex, MoverView moverView)
         {
-            int targetIndex = 0;
-
-            if (toIndex % 2 != 0)
-            {
-                targetIndex = 1;
-            }
+            int targetIndex = toIndex % Width;
 
             var targetPosition = holderView.GetSlot(targetIndex).position;
 

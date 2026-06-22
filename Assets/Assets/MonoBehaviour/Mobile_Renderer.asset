@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1575395517, guid: c88ab7b37c4f350242674d2efd621c19, type: 3}
+  m_Name: Mobile_Renderer
+  m_EditorClassIdentifier:
+  debugShaders:
+    debugReplacementPS: {fileID: 4800000, guid: dcc087bf023316542b25406124e225d3, type: 3}
+    hdrDebugViewPS: {fileID: 4800000, guid: 07a59fe86effc3445b3c7ed09e77866a, type: 3}
+  m_RendererFeatures:
+  - {fileID: 11400000, guid: ff6741dec1f9c73468d1da3ba845a880, type: 2}
+  - {fileID: 11400000, guid: 0b4d53c191bf0234eb2d28c636391a10, type: 2}
+  - {fileID: 11400000, guid: 15d82d291dc56d8408c6d40a6a5cd977, type: 2}
+  - {fileID: 11400000, guid: c3252a4b4d8df694d87f7176bce36300, type: 2}
+  m_RendererFeatureMap: 79281037a9f2311e112636236a29a1+5398fc5a5fec886*9b023b8e1ad812163
+  m_UseNativeRenderPass: 1
+  postProcessData: {fileID: 11400000, guid: d51a5b286e317d74fa8b49afa06b2591, type: 2}
+  xrSystemData: {fileID: 11400000, guid: 2b5b51a3549ab6c42bcb13e1110a8b9f, type: 2}
+  shaders:
+    blitPS: {fileID: 4800000, guid: 88761cb266d015341af52b934379fa46, type: 3}
+    copyDepthPS: {fileID: 4800000, guid: f33872f649efab649bf9abbea6f23dff, type: 3}
+    screenSpaceShadowPS: {fileID: 0}
+    samplingPS: {fileID: 4800000, guid: 19c4bc04532c3a24eb48e45d268e8fde, type: 3}
+    stencilDeferredPS: {fileID: 4800000, guid: 867059a57fef3874ea99029617ee58a4, type: 3}
+    fallbackErrorPS: {fileID: 4800000, guid: e7c8e3d1750ea0c4294c0c1134d3a30e, type: 3}
+    fallbackLoadingPS: {fileID: 4800000, guid: acf2cdf5ff4d22149b2b7000cebbc5b4, type: 3}
+    materialErrorPS: {fileID: 4800000, guid: bd13c15d4d548954fb966aa6ad60f1c3, type: 3}
+    coreBlitPS: {fileID: 4800000, guid: 87a68dfd035def94fa1b717658db0456, type: 3}
+    coreBlitColorAndDepthPS: {fileID: 4800000, guid: 444dccc9caa69294ab2e35608b68d8d2, type: 3}
+    blitHDROverlay: {fileID: 4800000, guid: 0163d0ef76b274e4bba857b85d0ac1a2, type: 3}
+    cameraMotionVector: {fileID: 4800000, guid: 0b131ea9a404730438942713f2b95ae2, type: 3}
+    objectMotionVector: {fileID: 4800000, guid: 24400461888e36644831f4e184c296a9, type: 3}
+    dataDrivenLensFlare: {fileID: 4800000, guid: fa421c0fb43768f4087ee11d654dc12f, type: 3}
+    terrainDetailLitPS: {fileID: 4800000, guid: 811732e4e4df567499cb25f699a6257c, type: 3}
+    terrainDetailGrassPS: {fileID: 4800000, guid: 70f86919361f46848a2781820ebbbf23, type: 3}
+    terrainDetailGrassBillboardPS: {fileID: 4800000, guid: 5c7b2a261b803d94f8860eadaf8f5d0f, type: 3}
+  m_AssetVersion: 2
+  m_OpaqueLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_TransparentLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_DefaultStencilState:
+    overrideStencilState: 0
+    stencilReference: 0
+    stencilCompareFunction: 8
+    passOperation: 2
+    failOperation: 0
+    zFailOperation: 0
+  m_ShadowTransparentReceive: 1
+  m_RenderingMode: 0
+  m_DepthPrimingMode: 0
+  m_CopyDepthMode: 0
+  m_AccurateGbufferNormals: 0
+  m_IntermediateTextureMode: 0

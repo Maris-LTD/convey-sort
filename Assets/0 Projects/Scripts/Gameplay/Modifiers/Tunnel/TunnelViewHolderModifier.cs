@@ -37,6 +37,8 @@ namespace VcGame.Gameplay
                 _modelModifier.OnMoverPushedOut += HandleMoverPushedOut;
                 UpdateRemainingText();
             }
+            
+            _view.HolderRenderers.ForEach(x => x.enabled = false);
         }
 
         private void UpdateRemainingText()
@@ -66,10 +68,6 @@ namespace VcGame.Gameplay
             {
                 moverView.Bind(mover, _view.BoardService, _view.HolderService, _view.Registry, _spawner);
                 _view.SetMoverView(index, moverView);
-                UnityEngine.Debug.Log($"[TunnelView] Spawned MoverView for mover colorId={mover.ColorId}, CanClick={mover.CanClick}");
-
-                // Animate the mover view sliding out from the tunnel release pivot to the slot position
-
                 moverView.transform.DOMove(slot.position, 0.4f).SetEase(Ease.OutQuad)
                     .SetDelay(0.1f * index);
             }
@@ -91,6 +89,8 @@ namespace VcGame.Gameplay
             _tunnelPrefab = null;
             _tunnelInstance = null;
             _spawner = null;
+            
+            _view.HolderRenderers.ForEach(x => x.enabled = true);
             _view = null;
         }
     }

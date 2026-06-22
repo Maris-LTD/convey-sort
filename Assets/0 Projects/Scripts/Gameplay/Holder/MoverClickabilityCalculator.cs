@@ -7,7 +7,8 @@ namespace VcGame.Gameplay
         public void UpdateClickableMovers(Holder holder)
         {
             var movers = holder.Movers;
-            
+            int width = holder.Width;
+
             // First, disable interaction on all movers in the holder.
             foreach (var mover in movers)
             {
@@ -43,10 +44,10 @@ namespace VcGame.Gameplay
                     break;
                 }
 
-                // Check if blocked by the mover in front of it in the same row
-                if (i >= 2)
+                // Check if blocked by the mover in front of it in the same column
+                if (i >= width)
                 {
-                    var frontMover = movers[i - 2];
+                    var frontMover = movers[i - width];
                     if (frontMover is { CanClick: false })
                     {
                         // The mover in front is blocking us, so we cannot be clickable

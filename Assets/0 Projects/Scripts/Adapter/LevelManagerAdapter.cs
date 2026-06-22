@@ -22,6 +22,8 @@ namespace VcGame.Adapter
         {
             if (TestSession.HasPendingLevel) return;
             LevelManager.Instance.OnLevelCompleted(level);
+            
+            UserData.AddCoin(GameConfigAdapter.winCoin, true);
         }
     }
 }

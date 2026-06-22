@@ -36,6 +36,17 @@ namespace VcGame.Gameplay
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverArrivedInHolderEvent>(HandleMoverReceivedEvent));
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MaxSlotChangedEvent>(HandleMaxSlotCountChanged));
             _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
+            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverEnteredPlayEvent>(HandleMoverEnteredPlay));
+        }
+
+        private void HandleMoverEnteredPlay(MoverEnteredPlayEvent evt)
+        {
+            if (evt.Mover != null && !_allMovers.Contains(evt.Mover))
+            {
+                _allMovers.Add(evt.Mover);
+                _totalMoversCount++;
+                PublishCountChanged();
+            }
         }
 
         public void AddMovers(IEnumerable<Mover> movers)
@@ -61,6 +72,19 @@ namespace VcGame.Gameplay
                 }
             }
             PublishCountChanged();
+        }
+
+        public void RemoveOnSplineMover(Mover mover)
+        {
+            if (mover != null && _allMovers.Remove(mover))
+            {
+                _totalMoversCount--;
+                if (_activeMoversOnSplinesCount > 0)
+                {
+                    _activeMoversOnSplinesCount--;
+                }
+                PublishCountChanged();
+            }
         }
 
         public void Clear()

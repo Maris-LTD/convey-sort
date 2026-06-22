@@ -18,6 +18,8 @@ namespace VcGame.Gameplay
         private LayerMask _defaultTransparentLayerMask;
         private bool _defaultsCached;
 
+        private static readonly char[] LayerSeparators = { ',', ';', '|' };
+
         private System.IDisposable _focusSubscription;
 
         private void Awake()
@@ -140,16 +142,27 @@ namespace VcGame.Gameplay
 #endif
         }
 
-        private void ApplyFocus(string layerName)
+        private void ApplyFocus(string layerNames)
         {
-            int layer = LayerMask.NameToLayer(layerName);
-            if (layer == -1)
+            int mask = 0;
+            string[] names = layerNames.Split(LayerSeparators, System.StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (string name in names)
             {
-                Debug.LogWarning($"Layer '{layerName}' not found.");
-                return;
+                string trimmed = name.Trim();
+                int layer = LayerMask.NameToLayer(trimmed);
+                if (layer == -1)
+                {
+                    Debug.LogWarning($"Layer '{trimmed}' not found.");
+                    continue;
+                }
+
+                mask |= 1 << layer;
             }
 
-            LayerMask targetMask = 1 << layer;
+            if (mask == 0) return;
+
+            LayerMask targetMask = mask;
 
             if (_colorAdjustments != null)
             {

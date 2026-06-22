@@ -1,6 +1,7 @@
 using MNV;
 using System;
 using UnityEngine;
+using VcGame.Adapter;
 
 namespace VcGame.OutGame
 {
@@ -31,6 +32,12 @@ namespace VcGame.OutGame
 
         private void HandlePlayClicked()
         {
+            if (!GameDataAdapter.IsLiveRemain())
+            {
+                PopupManager.Instance.Show<MoreLivesPopup>();
+                return;
+            }
+            
             _loadingPopup = PopupManager.Instance.Get<LoadingPopup>();
             if (_loadingPopup != null)
             {
@@ -41,10 +48,14 @@ namespace VcGame.OutGame
             _loadingPopup.StartManualLoading();
         }
 
-        public void GotoHome()
+        public void PrepareSceneEntry()
         {
-            pageManager.Open(PageType.Home);
+            if (homePage != null)
+            {
+                homePage.ShowSceneEntry();
+            }
         }
+
 
         private void HandleOnPlayClicked()
         {

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -7,24 +8,37 @@ namespace VcGame.Gameplay
 {
     public class GlassRoomView : MonoBehaviour
     {
+        private const string IdleState = "Vault_Idle";
+        private const string OpenState = "Vault_Close";
+
         [SerializeField] private TextMeshPro countText;
-        [SerializeField] private Transform leftDoor;
-        [SerializeField] private Transform rightDoor;
+        [SerializeField] private Animator animator;
 
-        [Header("Animation Configs")] [SerializeField]
-        private float openDuration = 0.4f;
+        [Header("Animation Configs")]
+        [SerializeField] private float openDelay = 0.2f;
+        [SerializeField] private float countFadeDuration = 0.4f;
 
-        private Sequence _openSequence;
+        private Tween _countTween;
+        private Coroutine _openRoutine;
+
+        private void Awake()
+        {
+            if (animator == null) animator = GetComponentInChildren<Animator>(true);
+        }
 
         private void OnDisable()
         {
-            _openSequence?.Kill();
+            _countTween?.Kill();
+            if (_openRoutine != null)
+            {
+                StopCoroutine(_openRoutine);
+                _openRoutine = null;
+            }
         }
 
         public void SetUp(int requiredCompletions)
         {
-            if (leftDoor != null) leftDoor.localScale = Vector3.one;
-            if (rightDoor != null) rightDoor.localScale = Vector3.one;
+            if (animator != null) animator.Play(IdleState, 0, 0f);
 
             if (countText != null)
             {
@@ -44,28 +58,38 @@ namespace VcGame.Gameplay
 
         public void Open(Action onComplete = null)
         {
-            _openSequence?.Kill();
-            _openSequence = DOTween.Sequence();
+            if (_openRoutine != null) StopCoroutine(_openRoutine);
+            _openRoutine = StartCoroutine(OpenRoutine(onComplete));
+        }
 
-            _openSequence.SetDelay(0.2f);
-            
+        private IEnumerator OpenRoutine(Action onComplete)
+        {
+            if (openDelay > 0f) yield return new WaitForSeconds(openDelay);
+
             if (countText != null)
             {
-                _openSequence.Append(countText.transform.DOScale(0, openDuration));
+                _countTween?.Kill();
+                _countTween = countText.transform.DOScale(0f, countFadeDuration);
             }
 
-            if (leftDoor != null)
+            if (animator == null)
             {
-                _openSequence.Insert(openDuration, leftDoor.DOScale(0, openDuration));
+                _openRoutine = null;
+                onComplete?.Invoke();
+                yield break;
             }
 
-            if (rightDoor != null)
-            {
-                _openSequence.Insert(openDuration, rightDoor.DOScale(0, openDuration));
-            }
+            animator.Play(OpenState, 0, 0f);
+            yield return null;
 
+            while (!animator.GetCurrentAnimatorStateInfo(0).IsName(OpenState))
+                yield return null;
 
-            _openSequence.OnComplete(() => onComplete?.Invoke());
+            while (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f)
+                yield return null;
+
+            _openRoutine = null;
+            onComplete?.Invoke();
         }
     }
 }

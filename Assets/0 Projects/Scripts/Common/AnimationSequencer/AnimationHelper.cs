@@ -21,8 +21,13 @@ namespace VcGame.AnimationSequencer
 
             foreach (var tween in tweenAnimations)
             {
-                tween.CreateTween();
-                _sequence.Insert(tween.delay, tween.tween);
+                if (tween == null)
+                    continue;
+
+                tween.CreateTween(true, false);
+
+                if (tween.tween != null)
+                    _sequence.Insert(tween.delay, tween.tween);
             }
 
             _sequence.OnComplete(() => onAnimationEnd?.Invoke());

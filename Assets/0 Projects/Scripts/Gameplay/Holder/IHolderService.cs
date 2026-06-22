@@ -10,6 +10,7 @@ namespace VcGame.Gameplay
         int TotalMoversCount { get; }
         int GetActiveMoversOnSplinesCount();
         List<Mover> GetMoversOnSplines();
+        bool RemoveMoversOnSplinesByColor(int colorId);
         Transform GetHolderPivot(Holder holder);
         HolderView GetHolderView(Holder holder);
     }

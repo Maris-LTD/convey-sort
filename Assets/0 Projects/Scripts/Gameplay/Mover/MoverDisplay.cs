@@ -13,6 +13,7 @@ namespace VcGame.Gameplay
         private static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth");
 
         public Renderer DisplayRenderer => displayRenderer;
+        public ColorConfigDb ColorConfigDb => colorConfigDb;
         
         private void Awake()
         {

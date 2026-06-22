@@ -5,6 +5,6 @@ namespace VcGame.Gameplay
 {
     public interface IHolderShuffle
     {
-        void Execute(List<Mover> movers, Action onComplete = null);
+        void Execute(List<Mover> movers, int columns, Action onComplete = null);
     }
 }

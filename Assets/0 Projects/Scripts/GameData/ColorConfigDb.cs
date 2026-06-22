@@ -9,6 +9,7 @@ namespace VcGame.GameData
         public int colorId;
         public Color mainColor;
         public Material mainMaterial;
+        public Material starMaterial;
     }
 
     [CreateAssetMenu(fileName =  "ColorConfigs", menuName = "VcGame/Shared/ColorConfig", order = 0)]
@@ -47,6 +48,16 @@ namespace VcGame.GameData
             }
             
             return _colorConfigDict[id].mainMaterial;
+        }
+
+        public Material GetStarMaterial(int id)
+        {
+            if (!_colorConfigDict.ContainsKey(id))
+            {
+                BuildConfig();
+            }
+
+            return _colorConfigDict[id].starMaterial;
         }
     }
 }
