@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using VcGame.AnimationSequencer;
 
 namespace MNV
 {
@@ -23,13 +24,29 @@ namespace MNV
         private readonly List<RewardItemUI> itemPool = new();
 
         [SerializeField] private Button btnClaim;
+        
+        [SerializeField] private AnimationHelper animationHelper;
 
         private void Start()
         {
-            btnClaim.onClick.AddListener(() =>
-            {
-                UserData.CallALlEvent();
-            });
+            btnClaim.onClick.AddListener(UserData.CallALlEvent);
+        }
+
+        public override void Show()
+        {
+            if (IsShowing)
+                return;
+
+            IsShowing = true;
+
+            gameObject.SetActive(true);
+
+            Refresh();
+            
+            content.transform.localScale = Vector3.one;
+            bgCanvasGroup.alpha = 1;
+            
+            animationHelper.StartAnimation();
         }
 
         public void Setup(params RewardData[] rewards)
