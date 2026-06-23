@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using MNV;
+using VcGame.Adapter;
 using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
@@ -7,7 +9,7 @@ namespace VcGame.Gameplay
     public class DefaultBoosterInventory : IBoosterInventory, IDisposable
     {
         private readonly Dictionary<BoosterType, int> _quantities = new();
-        private readonly Dictionary<BoosterType, bool> _unlocked = new();
+        private readonly Dictionary<BoosterType, int> _unlockLevels = new();
 
         public DefaultBoosterInventory()
         {
@@ -15,16 +17,36 @@ namespace VcGame.Gameplay
             foreach (BoosterType type in Enum.GetValues(typeof(BoosterType)))
             {
                 _quantities[type] = 50;
-                _unlocked[type] = true;
             }
+
+            ParseUnlockLevels();
 
             // Subscribe to booster consumed event to decrement quantities
             GameplayEventBus.Subscribe<BoosterConsumedEvent>(OnBoosterConsumed);
         }
 
+        private void ParseUnlockLevels()
+        {
+            _unlockLevels.Clear();
+            var configs = GameConfigAdapter.boosterUnlock.Split('|');
+
+            foreach (var config in configs)
+            {
+                var parts = config.Split('_');
+                if (parts.Length == 2 && int.TryParse(parts[0], out int typeIndex) && int.TryParse(parts[1], out int level))
+                {
+                    if (typeIndex >= 0 && typeIndex < Enum.GetValues(typeof(BoosterType)).Length)
+                    {
+                        var boosterType = (BoosterType)typeIndex;
+                        _unlockLevels[boosterType] = level;
+                    }
+                }
+            }
+        }
+
         public bool IsUnlocked(BoosterType type)
         {
-            return _unlocked.TryGetValue(type, out var val) && val;
+            return GetUnlockLevel(type) <= UserData.Level;
         }
 
         public int GetQuantity(BoosterType type)
@@ -34,7 +56,7 @@ namespace VcGame.Gameplay
 
         public int GetUnlockLevel(BoosterType type)
         {
-            return 1;
+            return _unlockLevels.GetValueOrDefault(type, 0);
         }
 
         private void OnBoosterConsumed(BoosterConsumedEvent evt)

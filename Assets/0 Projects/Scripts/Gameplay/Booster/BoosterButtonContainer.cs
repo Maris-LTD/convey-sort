@@ -28,9 +28,10 @@ namespace VcGame.Gameplay
                 {
                     var data = configData.GetConfig(buttonMapping.type);
                     int quantity = inventory?.GetQuantity(buttonMapping.type) ?? 0;
-                    bool isUnlocked = inventory != null && inventory.IsUnlocked(buttonMapping.type);
+                    int levelUnlock = inventory?.GetUnlockLevel(buttonMapping.type) ?? 0;
+                    bool isUnlocked = levelUnlock <= UserData.Level;
                     
-                    button.Initialize(buttonMapping.type, data, quantity, isUnlocked, gameStatusService);
+                    button.Initialize(buttonMapping.type, data, levelUnlock, quantity, isUnlocked, gameStatusService);
                 }
 
                 if (boosterManager != null)

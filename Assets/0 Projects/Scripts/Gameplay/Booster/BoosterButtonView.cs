@@ -28,6 +28,7 @@ namespace VcGame.Gameplay
         private BoosterType _type;
         private IDisposable _quantitySubscription;
         private IGameStatusService _gameStatusService;
+        private int _levelUnlock;
 
         private void Awake()
         {
@@ -51,7 +52,7 @@ namespace VcGame.Gameplay
             _quantitySubscription?.Dispose();
         }
 
-        public void Initialize(BoosterType type, BoosterConfig config, int initialQuantity, bool isUnlocked, IGameStatusService gameStatusService)
+        public void Initialize(BoosterType type, BoosterConfig config, int levelUnlock, int initialQuantity, bool isUnlocked, IGameStatusService gameStatusService)
         {
             _type = type;
             _gameStatusService = gameStatusService;
@@ -62,11 +63,13 @@ namespace VcGame.Gameplay
                 if (unlockedBg != null) unlockedBg.sprite = config.bgUnlockedSprite;
                 if (lockedBg != null) lockedBg.sprite = config.bgLockSprite;
             }
+            
+            _levelUnlock = levelUnlock;
 
-            UpdateVisuals(initialQuantity, isUnlocked);
+            UpdateVisuals(initialQuantity, levelUnlock, isUnlocked);
         }
 
-        private void UpdateVisuals(int quantity, bool isUnlocked)
+        private void UpdateVisuals(int quantity, int levelUnlock, bool isUnlocked)
         {
             if (lockedGroup != null) lockedGroup.SetActive(!isUnlocked);
             if (unlockedGroup != null) unlockedGroup.SetActive(isUnlocked);
@@ -76,7 +79,7 @@ namespace VcGame.Gameplay
                 if (unlockedLevelText != null)
                 {
                     // By default, set unlock level visual
-                    unlockedLevelText.text = "Lv.1";
+                    unlockedLevelText.text = "Lvl " + levelUnlock;
                 }
             }
             else
@@ -107,7 +110,7 @@ namespace VcGame.Gameplay
         {
             if (evt.type == _type)
             {
-                UpdateVisuals(evt.quantity, evt.unlocked);
+                UpdateVisuals(evt.quantity, _levelUnlock, evt.unlocked);
             }
         }
     }
