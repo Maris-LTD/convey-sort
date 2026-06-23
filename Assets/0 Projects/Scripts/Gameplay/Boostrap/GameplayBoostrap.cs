@@ -65,12 +65,15 @@ namespace VcGame.Gameplay.Testing
 
             if (tutorialManager != null)
             {
-                tutorialManager.Initialize();
+                tutorialManager.Initialize(pooler);
             }
 
             GameplayEventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
             GameplayEventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             GameplayEventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+
+            GameplayRequestBus.RegisterHandler<GetMapDimensionsRequest, MapDimensionsResponse>(HandleGetMapDimensionsRequest);
+            GameplayRequestBus.RegisterHandler<GetHolderPositionRequest, HolderPositionResponse>(HandleGetHolderPositionRequest);
         }
 
         private void OnDestroy()
@@ -78,6 +81,8 @@ namespace VcGame.Gameplay.Testing
             GameplayEventBus.Unsubscribe<PlayLevelEvent>(HandlePlayLevelEvent);
             GameplayEventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             GameplayEventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+            GameplayRequestBus.UnregisterHandler<GetMapDimensionsRequest, MapDimensionsResponse>(HandleGetMapDimensionsRequest);
+            GameplayRequestBus.UnregisterHandler<GetHolderPositionRequest, HolderPositionResponse>(HandleGetHolderPositionRequest);
             if (_boosterManager != null)
             {
                 _boosterManager.Dispose();
@@ -201,8 +206,46 @@ namespace VcGame.Gameplay.Testing
         {
         }
 
+        private MapDimensionsResponse HandleGetMapDimensionsRequest(GetMapDimensionsRequest request)
+        {
+            return new MapDimensionsResponse
+            {
+                Width = levelData?.width ?? 0,
+                Height = levelData?.height ?? 0
+            };
+        }
+
+        private HolderPositionResponse HandleGetHolderPositionRequest(GetHolderPositionRequest request)
+        {
+            if (holderManager == null)
+            {
+                return new HolderPositionResponse { Found = false };
+            }
+
+            var holders = holderManager.Holders;
+            if (request.HolderId < 0 || request.HolderId >= holders.Count)
+            {
+                return new HolderPositionResponse { Found = false };
+            }
+
+            var holder = holders[request.HolderId];
+            var holderView = holderManager.GetHolderView(holder);
+
+            if (holderView != null)
+            {
+                return new HolderPositionResponse
+                {
+                    Position = holderView.transform.position,
+                    Found = true
+                };
+            }
+
+            return new HolderPositionResponse { Found = false };
+        }
+
         public LevelData LevelData
         {
+            get => levelData;
             set => levelData = value;
         }
     }

@@ -6,11 +6,14 @@ namespace VcGame.Tutorial
 {
     public class TutorialInstance : MonoBehaviour
     {
+        [SerializeField] private RectTransform rectTransform;
         [SerializeField] private List<ABaseTutorialStep> tutorialSteps = new();
 
         private int _currentStep;
         private Action _onTutorialCompleted;
         private CanvasGroup _canvasGroup;
+        
+        public RectTransform RectTransform => rectTransform;
 
         private void Awake()
         {
@@ -24,7 +27,11 @@ namespace VcGame.Tutorial
 
         public void Initialize()
         {
-            tutorialSteps.ForEach(x => x.Initialize());
+            tutorialSteps.ForEach(x =>
+            {
+                x.Initialize();
+                x.OnNextStep += NextStep;
+            });
         }
 
         public void Show()

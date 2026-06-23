@@ -119,7 +119,7 @@ namespace VcGame.Gameplay
             _holder.OnMoverReceived += HandleMoverReceived;
             _holder.OnMoverRemoved += HandleMoverRemoved;
             _holder.OnMoverRepositionedRequested += HandleMoverRepositionedRequested;
-            _holder.OnLayerChanged += UpdateHolderLayer; 
+            _holder.onLayerChanged += UpdateHolderLayer; 
             
             var posData = holder.Data.position;
             transform.position = new Vector3(posData.x, posData.y, posData.z);

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using VcGame.GameData;
 using VcGame.Gameplay.Events;
 
 namespace VcGame.Gameplay
@@ -59,7 +58,7 @@ namespace VcGame.Gameplay
                 }
             }
 
-            int allowedToRelease = _holder.GetAllowedReleaseCount?.Invoke() ?? int.MaxValue;
+            int allowedToRelease = _holder.getAllowedReleaseCount?.Invoke() ?? int.MaxValue;
             if (allowedToRelease <= 0) return;
 
             if (indicesToRelease.Count > allowedToRelease)

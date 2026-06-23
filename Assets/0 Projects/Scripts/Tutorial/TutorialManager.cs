@@ -1,4 +1,5 @@
 using UnityEngine;
+using VcGame.Common.Pooling;
 using VcGame.Gameplay.Events;
 
 namespace VcGame.Tutorial
@@ -7,11 +8,13 @@ namespace VcGame.Tutorial
     {
         [SerializeField] private TutorialDatabase tutorialDatabase;
 
-        private int _currentLevelIndex = -1;
         private TutorialInstance _activeTutorial;
+        
+        private ISpawner _spawner;
 
-        public void Initialize()
+        public void Initialize(ISpawner spawner)
         {
+            _spawner = spawner;
             GameplayEventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
         }
 
@@ -32,8 +35,13 @@ namespace VcGame.Tutorial
             if (tutorial == null)
                 return;
 
-            _activeTutorial = tutorial;
-
+            _activeTutorial = _spawner.Rent(tutorial.gameObject, this.transform).GetComponent<TutorialInstance>();
+            _activeTutorial.RectTransform.localScale = Vector3.one;
+            _activeTutorial.RectTransform.localRotation = Quaternion.identity;
+            _activeTutorial.RectTransform.localPosition = Vector3.zero;
+            _activeTutorial.RectTransform.offsetMin = Vector2.zero;
+            _activeTutorial.RectTransform.offsetMax = Vector2.zero;
+            
             _activeTutorial.Initialize();
             _activeTutorial.SetOnTutorialCompleteCallback(HandleTutorialCompleted);
 
@@ -46,7 +54,6 @@ namespace VcGame.Tutorial
 
         private void HandlePlayLevelEvent(PlayLevelEvent evt)
         {
-            _currentLevelIndex = evt.LevelIndex;
         }
 
         private void HandleTutorialCompleted()

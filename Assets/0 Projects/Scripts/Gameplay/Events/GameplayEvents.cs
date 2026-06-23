@@ -172,6 +172,32 @@ namespace VcGame.Gameplay.Events
 
     public struct TutorialCompletedEvent
     {
-        
+
+    }
+
+    public struct GetMapDimensionsRequest
+    {
+    }
+
+    public struct MapDimensionsResponse
+    {
+        public float Width;
+        public float Height;
+    }
+
+    public struct GetHolderPositionRequest
+    {
+        public int HolderId;
+    }
+
+    public struct HolderPositionResponse
+    {
+        public UnityEngine.Vector3 Position;
+        public bool Found;
+    }
+
+    public struct HolderFocusEvent
+    {
+        public int holderId;
     }
 }

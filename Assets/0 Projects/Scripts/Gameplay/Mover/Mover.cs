@@ -1,6 +1,5 @@
 using System;
 using VcGame.GameData;
-using VcGame.Gameplay.Events;
 using VcGame.Gameplay.Services;
 
 namespace VcGame.Gameplay
@@ -28,8 +27,11 @@ namespace VcGame.Gameplay
             {
                 bool result = _canClick;
                 var holder = GetHolder?.Invoke();
+                
                 if (holder != null)
                 {
+                    if (holder.IsHolderFocus) return false;
+                    
                     foreach (var mod in holder.Modifiers)
                     {
                         result = mod.ModifyCanClickMover(this, result);
@@ -103,11 +105,6 @@ namespace VcGame.Gameplay
                 mod.Dispose();
             }
             _modifiers.Clear();
-        }
-        
-        public void OpenToClick()
-        {
-            SetClickable(true);
         }
         
         public void HandleMoverClicked()

@@ -9,9 +9,8 @@ namespace VcGame.Gameplay
     {
         public HolderData Data { get; private set; }
         public bool IsContinue { get; set; }
-
+        
         private readonly List<Mover> _movers = new();
-        private readonly MoverMovementData _movementData;
         private readonly List<IHolderModifier> _modifiers = new();
         private readonly HolderState _holderState;
         private readonly HolderEmptiness _holderEmptiness = new();
@@ -22,25 +21,25 @@ namespace VcGame.Gameplay
 
         private readonly MoverClickabilityCalculator _clickabilityCalculator;
         private readonly HolderReleaseHandler _releaseHandler;
-        
+
+        public bool IsHolderFocus { get; set; } = false;
         public List<Mover> Movers => _movers;
         public IReadOnlyList<IHolderModifier> Modifiers => _modifiers;
 
-        public int Width => Data != null && Data.width > 0 ? Data.width : 2;
-        public int Height => Data != null && Data.height > 0 ? Data.height : 4;
+        public int Width => Data is { width: > 0 } ? Data.width : 2;
+        public int Height => Data is { height: > 0 } ? Data.height : 4;
 
         public event Action<int, float> OnMoverReleased;
         public event Action<int, Mover> OnMoverReceived;
         public event Action<int, Mover> OnMoverRemoved;
-        public Func<int> GetAllowedReleaseCount;
+        public Func<int> getAllowedReleaseCount;
         public event Action<Action> OnMoverRepositionedRequested;
-        public Action OnLayerChanged;
+        public Action onLayerChanged;
         
         
         public Holder(HolderData data, MoverMovementData movementData, IGameStatusService gameStatusService,
                       IHolderShuffle holderShuffle = null, IMoverFactory moverFactory = null)
         {
-            _movementData = movementData;
             Data = data;
             _holderShuffle = holderShuffle ?? new HolderShuffleService();
             _moverFactory = moverFactory ?? new MoverFactory(gameStatusService);

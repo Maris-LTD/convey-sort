@@ -83,7 +83,7 @@ namespace VcGame.Gameplay
             IsUnlocked = true;
 
             _holder?.UpdateClickableMovers();
-            _holder?.OnLayerChanged?.Invoke();
+            _holder?.onLayerChanged?.Invoke();
             OnUnlocked?.Invoke();
         }
     }
