@@ -2,6 +2,7 @@ using MNV;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using VcGame.AnimationSequencer;
 using VcGame.GameFlow;
 using VcGame.Gameplay.Events;
 using VcGame.Gameplay.Services;
@@ -15,6 +16,7 @@ namespace VcGame.Gameplay
         [SerializeField] private Button settingButton;
         [SerializeField] private Button retryButton;
         [SerializeField] private UICoin uiCoin;
+        [SerializeField] private AnimationHelper animationHelper;
         
         private ILevelTrackerManager _levelTrackerManager;
 
@@ -41,6 +43,7 @@ namespace VcGame.Gameplay
         {
             levelText.text = $"Level {level}";
             uiCoin.Refresh();
+            animationHelper.StartAnimation(1.5f);
         }
 
         private void HandleRetryButtonClick()
