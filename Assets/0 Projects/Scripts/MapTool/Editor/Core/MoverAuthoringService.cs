@@ -1,0 +1,289 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using VcGame.GameData;
+using VcGame.Gameplay;
+using VcGame.MapTool.Modifiers;
+
+namespace VcGame.MapTool.Editor
+{
+    /// <summary>
+    /// Concrete <see cref="IMoverAuthoringService"/>. Owns the mover-stack data edits (with Undo on the
+    /// document) and the lifecycle of the colored preview MoverViews spawned inside holder slots.
+    /// Previews are throwaway visuals (HideFlags.DontSave) regenerated from data — never the source of truth.
+    /// </summary>
+    public class MoverAuthoringService : IMoverAuthoringService
+    {
+        private const string UndoEdit = "Edit Movers";
+
+        public void AddMover(MapAuthoringContext context, HolderView holder, int colorId = -1)
+        {
+            var entry = context?.GetHolderEntry(holder);
+            if (entry == null) return;
+            int capacity = HolderCapacity.Max(entry, holder);
+            if (entry.movers.Count >= capacity)
+            {
+                Debug.LogWarning($"[MoverAuthoringService] Holder is full ({capacity} slots).");
+                return;
+            }
+
+            Undo.RecordObject(context, UndoEdit);
+            entry.movers.Add(new MoverEntry(colorId < 0 ? DefaultColorId(context) : colorId));
+            EditorUtility.SetDirty(context);
+            RefreshPreviews(context, holder);
+        }
+
+        public void RemoveMoverAt(MapAuthoringContext context, HolderView holder, int index)
+        {
+            var entry = context?.GetHolderEntry(holder);
+            if (entry == null || index < 0 || index >= entry.movers.Count) return;
+
+            Undo.RecordObject(context, UndoEdit);
+            entry.movers.RemoveAt(index);
+            EditorUtility.SetDirty(context);
+            RefreshPreviews(context, holder);
+        }
+
+        public void Clear(MapAuthoringContext context, HolderView holder)
+        {
+            var entry = context?.GetHolderEntry(holder);
+            if (entry == null || entry.movers.Count == 0) return;
+
+            Undo.RecordObject(context, UndoEdit);
+            entry.movers.Clear();
+            EditorUtility.SetDirty(context);
+            RefreshPreviews(context, holder);
+        }
+
+        public void FillToCapacity(MapAuthoringContext context, HolderView holder)
+        {
+            var entry = context?.GetHolderEntry(holder);
+            if (entry == null) return;
+
+            Undo.RecordObject(context, UndoEdit);
+            int color = DefaultColorId(context);
+            while (entry.movers.Count < holder.SlotCount)
+            {
+                entry.movers.Add(new MoverEntry(color));
+            }
+            EditorUtility.SetDirty(context);
+            RefreshPreviews(context, holder);
+        }
+
+        public void SetColor(MapAuthoringContext context, HolderView holder, int index, int colorId)
+        {
+            var entry = context?.GetHolderEntry(holder);
+            if (entry == null || index < 0 || index >= entry.movers.Count) return;
+            if (entry.movers[index].colorId == colorId) return;
+
+            Undo.RecordObject(context, UndoEdit);
+            entry.movers[index].colorId = colorId;
+            EditorUtility.SetDirty(context);
+            RefreshPreviews(context, holder);
+        }
+
+        public void SetColors(MapAuthoringContext context, System.Collections.Generic.IReadOnlyList<MoverRef> targets, int colorId)
+        {
+            if (context == null || targets == null || targets.Count == 0) return;
+
+            Undo.RecordObject(context, UndoEdit);
+            var affected = new System.Collections.Generic.HashSet<HolderView>();
+            foreach (var target in targets)
+            {
+                var entry = context.GetHolderEntry(target.holder);
+                if (entry == null || target.index < 0 || target.index >= entry.movers.Count) continue;
+                entry.movers[target.index].colorId = colorId;
+                affected.Add(target.holder);
+            }
+            EditorUtility.SetDirty(context);
+
+            foreach (var holder in affected)
+            {
+                SpawnMoverPreviews(context, holder);
+            }
+            RebuildFrozenGroups(context);
+        }
+
+        public void RefreshPreviews(MapAuthoringContext context, HolderView holder)
+        {
+            SpawnMoverPreviews(context, holder);
+            RebuildFrozenGroups(context);
+        }
+
+        // Spawns the colored mover previews (and per-mover modifier visuals) for a single holder.
+        private static void SpawnMoverPreviews(MapAuthoringContext context, HolderView holder)
+        {
+            if (context == null || holder == null) return;
+
+            ClearPreviews(holder);
+
+            var entry = context.GetHolderEntry(holder);
+            if (entry == null || context.MoverViewPrefab == null) return;
+
+            // Custom layout (e.g. Tunnel): place EVERY mover by computed host-local position so none are hidden
+            // behind the prefab's slot count.
+            var layout = entry.modifier?.MoverPreviewLayout(holder, entry.movers.Count);
+            if (layout != null)
+            {
+                int n = Mathf.Min(entry.movers.Count, layout.Count);
+                for (int i = 0; i < n; i++)
+                {
+                    SpawnOne(context, holder.transform, entry.movers[i], i, layout[i]);
+                }
+                return;
+            }
+
+            // Holders are bottom-aligned: movers occupy the LAST slots, leaving empty slots at the
+            // start. So list index i maps to slot (offset + i); the marker still stores the data index.
+            int count = Mathf.Min(entry.movers.Count, holder.SlotCount);
+            int offset = holder.SlotCount - count;
+            for (int i = 0; i < count; i++)
+            {
+                var slot = holder.GetSlot(offset + i);
+                if (slot == null) continue;
+                SpawnOne(context, slot, entry.movers[i], i, Vector3.zero);
+            }
+        }
+
+        private static void SpawnOne(MapAuthoringContext context, Transform parent, MoverEntry mover, int index,
+            Vector3 localPos)
+        {
+            var go = Object.Instantiate(context.MoverViewPrefab.gameObject, parent);
+            go.name = $"MoverPreview_{index}";
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one;
+
+            go.AddComponent<MoverPreview>().index = index;
+
+            ApplyColor(go.GetComponent<MoverView>(), context.ColorConfigDb, mover.colorId);
+
+            // Spawn the mover's modifier visual as a child (cleaned up with the mover preview).
+            mover.modifier?.CreatePreview(go.transform, context.ColorConfigDb);
+
+            // Hide-flag the whole subtree last, so spawned modifier visuals are included.
+            SetHideFlagsRecursively(go, HideFlags.DontSave);
+        }
+
+        public void RefreshAll(MapAuthoringContext context)
+        {
+            if (context == null) return;
+            foreach (var entry in context.Holders)
+            {
+                if (entry?.view != null) SpawnMoverPreviews(context, entry.view);
+            }
+            RebuildFrozenGroups(context);
+        }
+
+        public void SyncFrozenRemaining(MapAuthoringContext context, int groupId, int remaining)
+        {
+            if (context == null) return;
+
+            Undo.RecordObject(context, UndoEdit);
+            foreach (var entry in context.Holders)
+            {
+                if (entry?.movers == null) continue;
+                foreach (var mover in entry.movers)
+                {
+                    if (mover?.modifier is FrozenConfig frozen && frozen.groupId == groupId)
+                    {
+                        frozen.remaining = remaining;
+                    }
+                }
+            }
+            EditorUtility.SetDirty(context);
+        }
+
+        // Frozen movers are grouped: one frozen view per groupId, covering all its movers across the map.
+        private static void RebuildFrozenGroups(MapAuthoringContext context)
+        {
+            if (context == null) return;
+
+            ClearFrozenGroupPreviews(context);
+
+            var prefab = Resources.Load<GameObject>("Mechanics/Frozen");
+            if (prefab == null) return;
+
+            // Collect frozen mover previews by groupId.
+            var groups = new Dictionary<int, List<MoverView>>();
+            var remainingByGroup = new Dictionary<int, int>();
+
+            foreach (var entry in context.Holders)
+            {
+                if (entry?.view == null) continue;
+                foreach (var preview in entry.view.GetComponentsInChildren<MoverPreview>())
+                {
+                    int i = preview.index;
+                    if (i < 0 || i >= entry.movers.Count) continue;
+                    if (entry.movers[i].modifier is not FrozenConfig frozen) continue;
+
+                    var moverView = preview.GetComponent<MoverView>();
+                    if (moverView == null) continue;
+
+                    if (!groups.TryGetValue(frozen.groupId, out var list))
+                    {
+                        list = new List<MoverView>();
+                        groups[frozen.groupId] = list;
+                    }
+                    list.Add(moverView);
+                    remainingByGroup[frozen.groupId] = frozen.remaining;
+                }
+            }
+
+            foreach (var pair in groups)
+            {
+                var go = Object.Instantiate(prefab, context.Root);
+                go.name = $"FrozenGroup_{pair.Key}";
+                go.AddComponent<FrozenGroupPreview>();
+
+                var view = go.GetComponent<FrozenView>();
+                if (view != null) view.SetUpPreview(pair.Value, remainingByGroup[pair.Key]);
+
+                SetHideFlagsRecursively(go, HideFlags.DontSave);
+            }
+        }
+
+        private static void ClearFrozenGroupPreviews(MapAuthoringContext context)
+        {
+            foreach (var preview in context.Root.GetComponentsInChildren<FrozenGroupPreview>(true))
+            {
+                if (preview != null) Object.DestroyImmediate(preview.gameObject);
+            }
+        }
+
+        private static void ClearPreviews(HolderView holder)
+        {
+            var previews = holder.GetComponentsInChildren<MoverPreview>(true);
+            foreach (var preview in previews)
+            {
+                if (preview != null) Object.DestroyImmediate(preview.gameObject);
+            }
+        }
+
+        private static void ApplyColor(MoverView moverView, ColorConfigDb db, int colorId)
+        {
+            if (moverView == null || db == null) return;
+            var renderer = moverView.Display != null ? moverView.Display.DisplayRenderer : null;
+            if (renderer == null) return;
+            if (db.Configs.All(c => c.colorId != colorId)) return; // unknown color -> leave prefab default
+
+            renderer.sharedMaterial = db.GetMainMaterial(colorId);
+        }
+
+        private static int DefaultColorId(MapAuthoringContext context)
+        {
+            var configs = context.ColorConfigDb != null ? context.ColorConfigDb.Configs : null;
+            return configs != null && configs.Count > 0 ? configs[0].colorId : 0;
+        }
+
+        private static void SetHideFlagsRecursively(GameObject go, HideFlags flags)
+        {
+            go.hideFlags = flags;
+            foreach (Transform child in go.transform)
+            {
+                SetHideFlagsRecursively(child.gameObject, flags);
+            }
+        }
+    }
+}

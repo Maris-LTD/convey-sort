@@ -68,6 +68,9 @@ namespace VcGame.Gameplay
             return slots[i];
         }
 
+        // Read-only capacity, used by the map authoring tools to bound the mover stack.
+        public int SlotCount => slots != null ? slots.Count : 0;
+
         public MoverView GetMoverView(int i)
         {
             if (i >= 0 && i < _movers.Count)
@@ -79,7 +82,15 @@ namespace VcGame.Gameplay
 
         public void OverrideSlots(List<Transform> newSlots)
         {
+            // Capture the prefab slots the first time they are replaced. Awake (runtime) sets this too, but
+            // the map tool overrides slots in edit mode where Awake never ran, so capture lazily here.
+            _originalSlots ??= new List<Transform>(slots);
             slots = newSlots;
+        }
+
+        public void RestoreOriginalSlots()
+        {
+            if (_originalSlots != null) slots = new List<Transform>(_originalSlots);
         }
 
         public void SetMoverView(int index, MoverView moverView)
@@ -411,27 +422,6 @@ namespace VcGame.Gameplay
             }
         }
         
-        #region Logging
-
-        private void OnDrawGizmos()
-        {
-            int count = 0;
-            foreach (Transform child in slots)
-            {
-                Gizmos.color = Color.red;
-                count++;
-                Gizmos.DrawSphere(child.position, 0.05f * count);
-            }
-
-            if (releasePivot != null)
-            {
-                Gizmos.color = Color.blue;
-                Gizmos.DrawSphere(releasePivot.position, 0.05f );
-            }
-        }
-
-        #endregion
-
         public void UpdateHolderLayer()
         {
             if (_holder == null) return;
