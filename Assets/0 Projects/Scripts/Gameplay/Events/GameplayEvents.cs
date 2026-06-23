@@ -164,4 +164,14 @@ namespace VcGame.Gameplay.Events
     {
         public string objType;
     }
+
+    public struct TutorialStartedEvent
+    {
+        
+    }
+
+    public struct TutorialCompletedEvent
+    {
+        
+    }
 }

@@ -1,0 +1,76 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace VcGame.Tutorial
+{
+    public class TutorialInstance : MonoBehaviour
+    {
+        [SerializeField] private List<ABaseTutorialStep> tutorialSteps = new();
+
+        private int _currentStep;
+        private Action _onTutorialCompleted;
+        private CanvasGroup _canvasGroup;
+
+        private void Awake()
+        {
+            _canvasGroup = GetComponent<CanvasGroup>();
+        }
+
+        public void SetOnTutorialCompleteCallback(Action onTutorialCompleted)
+        {
+            _onTutorialCompleted = onTutorialCompleted;
+        }
+
+        public void Initialize()
+        {
+            tutorialSteps.ForEach(x => x.Initialize());
+        }
+
+        public void Show()
+        {
+            gameObject.SetActive(true);
+            if (_canvasGroup != null)
+            {
+                _canvasGroup.alpha = 1f;
+            }
+        }
+
+        public void Hide()
+        {
+            if (_canvasGroup != null)
+            {
+                _canvasGroup.alpha = 0f;
+            }
+            gameObject.SetActive(false);
+        }
+
+        public void StartTutorial()
+        {
+            _currentStep = 0;
+            tutorialSteps[_currentStep].Run();
+        }
+
+        public void NextStep()
+        {
+            if (_currentStep + 1 >= tutorialSteps.Count)
+            {
+                EndTutorial();
+                return;
+            }
+            tutorialSteps[_currentStep].End();
+            _currentStep++;
+            tutorialSteps[_currentStep].Run();
+        }
+
+        public void EndTutorial()
+        {
+            tutorialSteps[_currentStep].End();
+
+            tutorialSteps.ForEach(x => x.Dispose());
+
+            Hide();
+            _onTutorialCompleted?.Invoke();
+        }
+    }
+}

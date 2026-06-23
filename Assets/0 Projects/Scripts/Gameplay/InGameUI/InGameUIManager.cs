@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MNV;
 using TMPro;
 using UnityEngine;
@@ -17,17 +18,23 @@ namespace VcGame.Gameplay
         [SerializeField] private Button retryButton;
         [SerializeField] private UICoin uiCoin;
         [SerializeField] private AnimationHelper animationHelper;
-        
+        [SerializeField] private List<Transform> uiElements;
+
         private ILevelTrackerManager _levelTrackerManager;
+        private bool _isTutorialActive = false;
 
         private void Awake()
         {
             retryButton.onClick.AddListener(HandleRetryButtonClick);
+            GameplayEventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
+            GameplayEventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
         }
 
         private void OnDestroy()
         {
             retryButton.onClick.RemoveAllListeners();
+            GameplayEventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
+            GameplayEventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
         }
 
         public void Initialize(BoosterManager boosterManager, IBoosterInventory boosterInventory, GameStatusService gameStatusService)
@@ -39,11 +46,19 @@ namespace VcGame.Gameplay
             }
         }
 
-        public void SetUp(int level)
+        public void SetUp(int level, bool notOpenUI = false)
         {
             levelText.text = $"Level {level}";
             uiCoin.Refresh();
-            animationHelper.StartAnimation(1.5f);
+            if (!notOpenUI && !_isTutorialActive)
+            {
+                uiElements.ForEach(x => x.gameObject.SetActive(true));
+                animationHelper.StartAnimation(1.5f);
+            }
+            else
+            {
+                uiElements.ForEach(x => x.gameObject.SetActive(false));
+            }
         }
 
         private void HandleRetryButtonClick()
@@ -53,13 +68,23 @@ namespace VcGame.Gameplay
             if (retryPopup != null)
             {
                 retryPopup.Initialize(() =>
-                { 
+                {
                     GameplayEventBus.Publish(new GameRetryEvent());
                     _levelTrackerManager.OnLevelFailed(UserData.Level);
                 });
             }
-            
+
             PopupManager.Instance.Show<RetryPopup>();
+        }
+
+        private void HandleTutorialStartedEvent(TutorialStartedEvent evt)
+        {
+            _isTutorialActive = true;
+        }
+
+        private void HandleTutorialCompletedEvent(TutorialCompletedEvent evt)
+        {
+            _isTutorialActive = false;
         }
     }
 }

@@ -3,12 +3,12 @@ using UnityEngine;
 using VcGame.Common.Command;
 using VcGame.Common.Pooling;
 using VcGame.GameData;
-using VcGame.GameFlow;
 using VcGame.Gameplay.Board;
 using VcGame.Gameplay.Services;
 using VcGame.Gameplay.GameCamera;
 using VcGame.Gameplay.Events;
 using VcGame.Global;
+using VcGame.Tutorial;
 
 namespace VcGame.Gameplay.Testing
 {
@@ -21,10 +21,10 @@ namespace VcGame.Gameplay.Testing
         [SerializeField] private GameStatusService gameStatusService;
         [SerializeField] private CommandManager commandManager;
         [SerializeField] private ObjectPooler pooler;
-        [SerializeField] private bool isTestingMode;
         [SerializeField] private InGameUIManager inGameUIManager;
         [SerializeField] private PostProcessingManager postProcessingManager;
-
+        [SerializeField] private TutorialManager tutorialManager;
+        
         private IBoosterInventory _boosterInventory;
         private BoosterManager _boosterManager;
 
@@ -63,12 +63,21 @@ namespace VcGame.Gameplay.Testing
                 postProcessingManager.Setup();
             }
 
+            if (tutorialManager != null)
+            {
+                tutorialManager.Initialize();
+            }
+
             GameplayEventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
+            GameplayEventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
+            GameplayEventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
         }
 
         private void OnDestroy()
         {
             GameplayEventBus.Unsubscribe<PlayLevelEvent>(HandlePlayLevelEvent);
+            GameplayEventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
+            GameplayEventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
             if (_boosterManager != null)
             {
                 _boosterManager.Dispose();
@@ -99,13 +108,6 @@ namespace VcGame.Gameplay.Testing
                 return;
             }
 
-            if (isTestingMode)
-            {
-                Setup(levelData);
-                inGameUIManager.SetUp(levelIndex);
-                return;
-            }
-
             int loadLevelIndex =  levelIndex;
             
             if (loadLevelIndex > 9)
@@ -126,6 +128,10 @@ namespace VcGame.Gameplay.Testing
                 LevelData data = JsonConvert.DeserializeObject<LevelData>(decompressed);
                 Setup(data);
                 inGameUIManager.SetUp(levelIndex);
+                if (tutorialManager != null && tutorialManager.CheckLevelTutorial(levelIndex))
+                {
+                    tutorialManager.StartTutorial(levelIndex);
+                }
             }
             catch (System.Exception ex)
             {
@@ -136,7 +142,7 @@ namespace VcGame.Gameplay.Testing
 
         private void Setup(LevelData data)
         {
-            this.levelData = data;
+            levelData = data;
 
             if (levelData == null)
             {
@@ -187,78 +193,17 @@ namespace VcGame.Gameplay.Testing
             }
         }
 
+        private void HandleTutorialStartedEvent(TutorialStartedEvent evt)
+        {
+        }
+
+        private void HandleTutorialCompletedEvent(TutorialCompletedEvent evt)
+        {
+        }
+
         public LevelData LevelData
         {
-            get => levelData;
             set => levelData = value;
         }
-
-        private void Update()
-        {
-#if ENABLE_INPUT_SYSTEM
-            if (UnityEngine.InputSystem.Keyboard.current != null &&
-                UnityEngine.InputSystem.Keyboard.current.spaceKey.wasPressedThisFrame)
-#else
-                if (Input.GetKeyDown(KeyCode.Space))
-#endif
-            {
-                Debug.Log("Add Slot");
-                boardController.AddSlotRuntime();
-            }
-        }
-
-
-#if UNITY_EDITOR
-
-        [SerializeField] private string folderPath;
-        [SerializeField] private string fileName;
-
-        [ContextMenu("Extract level data")]
-        public void ExtractData()
-        {
-            if (LevelData == null)
-            {
-                Debug.LogError("[GameplayBoostrap] LevelData is null, cannot extract data.", this);
-                return;
-            }
-
-            if (string.IsNullOrEmpty(folderPath) || string.IsNullOrEmpty(fileName))
-            {
-                Debug.LogError("[GameplayBoostrap] folderPath or fileName is empty. Please set them in the Inspector.",
-                    this);
-                return;
-            }
-
-            try
-            {
-                var json = JsonConvert.SerializeObject(LevelData, Formatting.Indented);
-
-                var compressString = GzipStringHelper.Compress(json);
-
-                if (!System.IO.Directory.Exists(folderPath))
-                {
-                    System.IO.Directory.CreateDirectory(folderPath);
-                }
-
-                string actualFileName = fileName;
-                if (!actualFileName.EndsWith(".txt"))
-                {
-                    actualFileName += ".txt";
-                }
-
-                string filePath = System.IO.Path.Combine(folderPath, actualFileName);
-                System.IO.File.WriteAllText(filePath, compressString);
-
-                Debug.Log($"[GameplayBoostrap] Level data extracted successfully to: {filePath}", this);
-
-                UnityEditor.AssetDatabase.Refresh();
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogError($"[GameplayBoostrap] Failed to extract level data: {ex.Message}", this);
-            }
-        }
-
-#endif
     }
 }
