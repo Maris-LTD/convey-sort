@@ -1,0 +1,344 @@
+using System;
+using System.Linq;
+using Sirenix.OdinInspector;
+using Sirenix.OdinInspector.Editor;
+using UnityEditor;
+using UnityEngine;
+using VcGame.Gameplay;
+using VcGame.Gameplay.Board;
+
+namespace VcGame.MapTool.Editor
+{
+    /// <summary>
+    /// Central authoring tools for the active map: create/reorder/delete paths and holders.
+    /// Pure UI — all mutations are delegated to the authoring services (DIP). Per-entity data is
+    /// edited in the dedicated data windows; this window only manages the set of objects.
+    /// </summary>
+    public class MapToolsWindow : OdinEditorWindow, IMapToolContextWindow
+    {
+        [MenuItem("VcGame/Map Tool/Map Tools")]
+        private static void Open()
+        {
+            var window = GetWindow<MapToolsWindow>("Map Tools");
+            window.minSize = new Vector2(320, 380);
+            window.Show();
+        }
+
+        private readonly IPathAuthoringService _pathService = new PathAuthoringService();
+        private readonly IHolderAuthoringService _holderService = new HolderAuthoringService();
+        private readonly IMoverAuthoringService _moverService = new MoverAuthoringService();
+        private readonly IMapNormalizeService _normalizeService = new MapNormalizeService();
+        private readonly ILightAuthoringService _lightService = new LightAuthoringService();
+        private readonly IModifierPreviewService _modifierPreviewService = new ModifierPreviewService();
+
+        [Title("Document")]
+        [Tooltip("The map document being edited. Auto-found in the open scene; assign manually to override.")]
+        [SerializeField, Required]
+        private MapAuthoringContext context;
+
+        // ===================== Map =====================
+
+        [TabGroup("tabs", "Map"), ShowInInspector, LabelText("Width"), MinValue(0f), EnableIf(nameof(HasContext))]
+        private float MapWidth
+        {
+            get => HasContext ? context.Width : 0f;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Map Size");
+                context.SetSize(value, context.Height);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
+        [TabGroup("tabs", "Map"), ShowInInspector, LabelText("Height"), MinValue(0f), EnableIf(nameof(HasContext))]
+        private float MapHeight
+        {
+            get => HasContext ? context.Height : 0f;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Map Size");
+                context.SetSize(context.Width, value);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
+        [TabGroup("tabs", "Map"), InfoBox("Select the MapAuthoring object to drag the bounds in the Scene view.")]
+        [ShowInInspector, ReadOnly, DisplayAsString, LabelText("Bounds")]
+        private string MapSizeLabel => HasContext ? $"{context.Width:0.##} × {context.Height:0.##}" : "-";
+
+        [TabGroup("tabs", "Map"), PropertySpace]
+        [Button(ButtonSizes.Medium), GUIColor(0.6f, 0.8f, 1f), EnableIf(nameof(HasContext))]
+        [InfoBox("Moves the map root to (0,0) and shifts all paths/holders so their center is at the origin.")]
+        private void CenterMapAtOrigin()
+        {
+            if (_normalizeService.CenterAtOrigin(context))
+            {
+                SceneView.RepaintAll();
+                Repaint();
+            }
+        }
+
+        [TabGroup("tabs", "Map"), Title("Light")]
+        [ShowInInspector, LabelText("Light Number"), MinValue(0), EnableIf(nameof(HasContext))]
+        [Tooltip("Total slots/lights on the conveyor (max movers on the splines).")]
+        private int LightNumber
+        {
+            get => HasContext ? context.LightNumber : 0;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Light Number");
+                context.SetLightNumber(value);
+                EditorUtility.SetDirty(context);
+                _lightService.RefreshLabel(context);
+            }
+        }
+
+        [TabGroup("tabs", "Map"), HorizontalGroup("tabs/Map/light")]
+        [Button("Spawn / Select Light"), EnableIf(nameof(HasContext))]
+        private void SpawnLight()
+        {
+            if (_lightService.SpawnOrSelect(context) != null) Repaint();
+        }
+
+        [TabGroup("tabs", "Map"), HorizontalGroup("tabs/Map/light")]
+        [Button("Remove Light"), GUIColor(0.9f, 0.5f, 0.5f), EnableIf(nameof(HasLight))]
+        private void RemoveLight()
+        {
+            _lightService.Remove(context);
+            Repaint();
+        }
+
+        [TabGroup("tabs", "Map"), ShowIf(nameof(HasLight))]
+        [ShowInInspector, LabelText("Light Position")]
+        private Vector3 LightPosition
+        {
+            get => HasLight ? context.LightView.transform.position : Vector3.zero;
+            set
+            {
+                if (!HasLight) return;
+                Undo.RecordObject(context.LightView.transform, "Move Light");
+                context.LightView.transform.position = value;
+            }
+        }
+
+        // ===================== Paths =====================
+
+        [TabGroup("tabs", "Paths")]
+        [Button(ButtonSizes.Large), GUIColor(0.5f, 0.85f, 0.5f), EnableIf(nameof(HasContext))]
+        private void CreatePath()
+        {
+            if (_pathService.CreatePath(context) != null) Repaint();
+        }
+
+        [TabGroup("tabs", "Paths"), ShowInInspector, ReadOnly, DisplayAsString, LabelText("Selected")]
+        private string SelectedPathLabel
+        {
+            get
+            {
+                var path = GetSelectedPath();
+                return path == null
+                    ? "(none — select a track in the scene)"
+                    : $"trackId {context.IndexOf(path)} — {path.name}";
+            }
+        }
+
+        [TabGroup("tabs", "Paths"), HorizontalGroup("tabs/Paths/reorder")]
+        [Button("▲ Move Up"), EnableIf(nameof(CanReorderPath))]
+        private void MovePathUp() => MovePath(-1);
+
+        [TabGroup("tabs", "Paths"), HorizontalGroup("tabs/Paths/reorder")]
+        [Button("▼ Move Down"), EnableIf(nameof(CanReorderPath))]
+        private void MovePathDown() => MovePath(1);
+
+        [TabGroup("tabs", "Paths")]
+        [Button(ButtonSizes.Medium), GUIColor(0.9f, 0.5f, 0.5f), EnableIf(nameof(CanReorderPath))]
+        private void DeleteSelectedPath()
+        {
+            var path = GetSelectedPath();
+            if (path == null) return;
+            _pathService.DeletePath(context, path);
+            Repaint();
+        }
+
+        [TabGroup("tabs", "Paths"), Title("All Paths (flow order)")]
+        [ShowInInspector, ReadOnly, ListDrawerSettings(IsReadOnly = true, ShowFoldout = false), HideLabel]
+        private PathTrack[] Paths => HasContext ? context.Paths.ToArray() : Array.Empty<PathTrack>();
+
+        // ===================== Holders =====================
+
+        [TabGroup("tabs", "Holders")]
+        [Button(ButtonSizes.Large), GUIColor(0.5f, 0.85f, 0.5f), EnableIf(nameof(HasContext))]
+        private void CreateHolder()
+        {
+            if (_holderService.CreateHolder(context) != null) Repaint();
+        }
+
+        [TabGroup("tabs", "Holders"), ShowInInspector, ReadOnly, DisplayAsString, LabelText("Selected")]
+        private string SelectedHolderLabel
+        {
+            get
+            {
+                var holder = GetSelectedHolder();
+                return holder == null
+                    ? "(none — select a holder in the scene)"
+                    : $"holder {context.IndexOf(holder)} — {holder.name}";
+            }
+        }
+
+        [TabGroup("tabs", "Holders")]
+        [Button(ButtonSizes.Medium), GUIColor(0.9f, 0.5f, 0.5f), EnableIf(nameof(CanDeleteHolder))]
+        private void DeleteSelectedHolder()
+        {
+            var holder = GetSelectedHolder();
+            if (holder == null) return;
+            _holderService.DeleteHolder(context, holder);
+            Repaint();
+        }
+
+        [TabGroup("tabs", "Holders"), Title("All Holders")]
+        [ShowInInspector, ReadOnly, ListDrawerSettings(IsReadOnly = true, ShowFoldout = false), HideLabel]
+        private HolderView[] Holders => HasContext
+            ? context.Holders.Where(e => e?.view != null).Select(e => e.view).ToArray()
+            : Array.Empty<HolderView>();
+
+        // ===================== Movers =====================
+
+        [TabGroup("tabs", "Movers"), ShowInInspector, ReadOnly, DisplayAsString, LabelText("Holder")]
+        private string MoverHolderLabel
+        {
+            get
+            {
+                var holder = GetActiveHolder();
+                if (holder == null) return "(select a holder or mover in the scene)";
+                var entry = context.GetHolderEntry(holder);
+                int count = entry?.movers.Count ?? 0;
+                return $"holder {context.IndexOf(holder)} — {count}/{holder.SlotCount} movers";
+            }
+        }
+
+        [TabGroup("tabs", "Movers")]
+        [Button(ButtonSizes.Large), GUIColor(0.5f, 0.85f, 0.5f), EnableIf(nameof(CanEditMovers))]
+        private void AddMover()
+        {
+            var holder = GetActiveHolder();
+            if (holder == null) return;
+            _moverService.AddMover(context, holder);
+            Repaint();
+        }
+
+        [TabGroup("tabs", "Movers"), HorizontalGroup("tabs/Movers/row")]
+        [Button("Remove First"), EnableIf(nameof(CanEditMovers))]
+        private void RemoveFirstMover()
+        {
+            var holder = GetActiveHolder();
+            var entry = holder != null ? context.GetHolderEntry(holder) : null;
+            if (entry == null || entry.movers.Count == 0) return;
+            // Bottom-aligned holders: remove from the start (the top-most mover, list index 0).
+            _moverService.RemoveMoverAt(context, holder, 0);
+            Repaint();
+        }
+
+        [TabGroup("tabs", "Movers"), HorizontalGroup("tabs/Movers/row")]
+        [Button("Clear"), EnableIf(nameof(CanEditMovers))]
+        private void ClearMovers()
+        {
+            var holder = GetActiveHolder();
+            if (holder == null) return;
+            _moverService.Clear(context, holder);
+            Repaint();
+        }
+
+        [TabGroup("tabs", "Movers")]
+        [Button("Fill to Capacity"), EnableIf(nameof(CanEditMovers))]
+        private void FillMovers()
+        {
+            var holder = GetActiveHolder();
+            if (holder == null) return;
+            _moverService.FillToCapacity(context, holder);
+            Repaint();
+        }
+
+        [TabGroup("tabs", "Movers"), PropertySpace]
+        [Button("Rebuild All Previews"), EnableIf(nameof(HasContext))]
+        private void RebuildPreviews() => _moverService.RefreshAll(context);
+
+        // ===================== Shared =====================
+
+        private bool HasContext => context != null;
+        private bool HasLight => HasContext && context.LightView != null;
+        private bool CanReorderPath => HasContext && GetSelectedPath() != null;
+        private bool CanDeleteHolder => HasContext && GetSelectedHolder() != null;
+        private bool CanEditMovers => HasContext && GetActiveHolder() != null;
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            RefreshContext();
+            _modifierPreviewService.RefreshAll(context);
+            _moverService.RefreshAll(context);
+        }
+
+        // The holder targeted by mover edits: the selected holder, or the holder owning a selected mover
+        // (a mover preview is a child of its holder, so GetComponentInParent resolves both cases).
+        private HolderView GetActiveHolder() => GetSelectedHolder();
+
+        private void MovePath(int delta)
+        {
+            var path = GetSelectedPath();
+            if (path == null) return;
+            _pathService.MovePath(context, path, delta);
+            Repaint();
+        }
+
+        private PathTrack GetSelectedPath()
+        {
+            if (!HasContext || Selection.activeGameObject == null) return null;
+            var path = Selection.activeGameObject.GetComponentInParent<PathTrack>();
+            return path != null && context.IndexOf(path) >= 0 ? path : null;
+        }
+
+        private HolderView GetSelectedHolder()
+        {
+            if (!HasContext || Selection.activeGameObject == null) return null;
+            var holder = Selection.activeGameObject.GetComponentInParent<HolderView>();
+            return holder != null && context.IndexOf(holder) >= 0 ? holder : null;
+        }
+
+        // Resolve context + clean lists BETWEEN frames only (never during a draw, or IMGUI's
+        // Layout/Repaint passes can disagree on control count).
+        private void RefreshContext()
+        {
+            if (context == null)
+            {
+#if UNITY_2023_1_OR_NEWER
+                context = FindFirstObjectByType<MapAuthoringContext>();
+#else
+                context = FindObjectOfType<MapAuthoringContext>();
+#endif
+            }
+            if (context != null)
+            {
+                context.PruneNullPaths();
+                context.PruneNullHolders();
+            }
+        }
+
+        private void OnSelectionChange()
+        {
+            RefreshContext();
+            Repaint();
+        }
+
+        public void ReacquireContext()
+        {
+            context = null;
+            RefreshContext();
+            _modifierPreviewService.RefreshAll(context);
+            _moverService.RefreshAll(context);
+            Repaint();
+        }
+    }
+}
