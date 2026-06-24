@@ -9,7 +9,7 @@ namespace VcGame.OutGame
     {
         [SerializeField] private PageManager pageManager;
         [SerializeField] private HomePage homePage;
-
+        
         private LoadingPopup _loadingPopup;
         
         public event Action OnPlayClicked;
