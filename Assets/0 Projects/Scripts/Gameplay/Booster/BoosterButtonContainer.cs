@@ -18,7 +18,7 @@ namespace VcGame.Gameplay
         [SerializeField] private BoosterConfigData configData;
         [SerializeField] private List<ButtonMapping> buttonMappings;
 
-        private void Start()
+        private void Awake()
         {
             GameplayRequestBus.RegisterHandler<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(HandleGetBoosterButtonRect);
         }

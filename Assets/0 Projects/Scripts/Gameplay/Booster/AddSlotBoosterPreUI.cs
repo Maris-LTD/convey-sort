@@ -78,9 +78,10 @@ namespace VcGame.Gameplay
 
         public override void Show(bool isFreeUse, Action onCancel, Action onUse = null)
         {
+            cancelButton.gameObject.SetActive(!isFreeUse);
             GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "LightView"});
-            
-            AnimationShow().OnComplete(() =>
+
+            AnimationShow(isFreeUse, onUse != null).OnComplete(() =>
             {
                 base.Show(isFreeUse, onCancel, onUse);
                 useButton.interactable = true;
@@ -95,7 +96,7 @@ namespace VcGame.Gameplay
             AnimationHide()?.OnComplete(() => base.Hide(onHideComplete));
         }
 
-        private Tween AnimationShow()
+        private Tween AnimationShow(bool isFreeUse, bool shouldShowUseButton)
         {
             InitPositions();
             RepositionMask();
@@ -108,13 +109,16 @@ namespace VcGame.Gameplay
             desText.alpha = 0;
 
             background.alpha = 0;
-            
-            if (useButton.gameObject.activeSelf)
+
+            if (shouldShowUseButton)
             {
                 useButton.transform.localScale = Vector3.zero;
             }
 
-            cancelButton.transform.localScale = Vector3.zero;
+            if (!isFreeUse)
+            {
+                cancelButton.transform.localScale = Vector3.zero;
+            }
 
             cancelButton.interactable = false;
             useButton.interactable = false;
@@ -134,18 +138,24 @@ namespace VcGame.Gameplay
                 desText.transform.DOLocalMove(_desTargetPos, showDesTextDuration).SetEase(showDesTextCurve));
             _showSeq.Insert(0.4f, desText.DOFade(1, showDesTextDuration).SetEase(showDesTextCurve));
 
-            if (useButton.gameObject.activeSelf)
+            if (shouldShowUseButton)
             {
                 _showSeq.Insert(0.4f,
                     useButton.transform.DOScale(Vector3.one, showUseButtonDuration).SetEase(showUseButtonCurve));
-                _showSeq.Insert(0.5f,
-                    cancelButton.transform.DOScale(Vector3.one, showCancelButtonDuration)
-                        .SetEase(showCancelButtonCurve));
+                if (!isFreeUse)
+                {
+                    _showSeq.Insert(0.5f,
+                        cancelButton.transform.DOScale(Vector3.one, showCancelButtonDuration)
+                            .SetEase(showCancelButtonCurve));
+                }
             }
             else
             {
-                _showSeq.Insert(0.4f,
-                    cancelButton.transform.DOScale(Vector3.one, showUseButtonDuration).SetEase(showUseButtonCurve));
+                if (!isFreeUse)
+                {
+                    _showSeq.Insert(0.4f,
+                        cancelButton.transform.DOScale(Vector3.one, showUseButtonDuration).SetEase(showUseButtonCurve));
+                }
             }
 
             return _showSeq;
@@ -242,6 +252,7 @@ namespace VcGame.Gameplay
             {
                 Debug.Log("Cannot Get position");
             }
+            
         }
     }
 }

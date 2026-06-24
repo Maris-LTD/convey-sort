@@ -6,7 +6,7 @@ namespace VcGame.Adapter
 
         public static int winCoin = 10;
 
-        public static string boosterUnlock = "0_3|1_6|2_10|3_15";
+        public static string boosterUnlock = "0_3|1_6|2_9|3_15";
 
         public static int defaultBooster = 1;
     }
