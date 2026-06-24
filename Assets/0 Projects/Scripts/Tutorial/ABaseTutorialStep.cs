@@ -5,8 +5,12 @@ namespace VcGame.Tutorial
 {
     public abstract class ABaseTutorialStep : MonoBehaviour
     {
-        public Action OnNextStep;
-        
+        [SerializeField] protected float delayAfterStep = 0f;
+
+        public Action onNextStep;
+
+        public float DelayAfterStep => delayAfterStep;
+
         public abstract void Initialize();
         public abstract void Dispose();
         public abstract void Run();

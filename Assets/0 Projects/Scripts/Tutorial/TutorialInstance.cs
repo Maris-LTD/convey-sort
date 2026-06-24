@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace VcGame.Tutorial
         private int _currentStep;
         private Action _onTutorialCompleted;
         private CanvasGroup _canvasGroup;
+        private Coroutine _delayCoroutine;
         
         public RectTransform RectTransform => rectTransform;
 
@@ -30,7 +32,8 @@ namespace VcGame.Tutorial
             tutorialSteps.ForEach(x =>
             {
                 x.Initialize();
-                x.OnNextStep += NextStep;
+                x.onNextStep += NextStep;
+                x.gameObject.SetActive(false);
             });
         }
 
@@ -60,6 +63,28 @@ namespace VcGame.Tutorial
 
         public void NextStep()
         {
+            if (_delayCoroutine != null)
+                StopCoroutine(_delayCoroutine);
+
+            float delay = tutorialSteps[_currentStep].DelayAfterStep;
+            if (delay > 0)
+            {
+                _delayCoroutine = StartCoroutine(DelayedNextStep(delay));
+            }
+            else
+            {
+                ExecuteNextStep();
+            }
+        }
+
+        private IEnumerator DelayedNextStep(float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            ExecuteNextStep();
+        }
+
+        private void ExecuteNextStep()
+        {
             if (_currentStep + 1 >= tutorialSteps.Count)
             {
                 EndTutorial();
@@ -72,6 +97,9 @@ namespace VcGame.Tutorial
 
         public void EndTutorial()
         {
+            if (_delayCoroutine != null)
+                StopCoroutine(_delayCoroutine);
+
             tutorialSteps[_currentStep].End();
 
             tutorialSteps.ForEach(x => x.Dispose());

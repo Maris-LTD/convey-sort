@@ -8,20 +8,13 @@ namespace VcGame.Gameplay
 {
     public class DefaultBoosterInventory : IBoosterInventory, IDisposable
     {
-        private readonly Dictionary<BoosterType, int> _quantities = new();
         private readonly Dictionary<BoosterType, int> _unlockLevels = new();
 
         public DefaultBoosterInventory()
         {
-            // Initialize with default values for testing
-            foreach (BoosterType type in Enum.GetValues(typeof(BoosterType)))
-            {
-                _quantities[type] = 50;
-            }
-
             ParseUnlockLevels();
 
-            // Subscribe to booster consumed event to decrement quantities
+            // Subscribe to booster consumed event to spend from UserData
             GameplayEventBus.Subscribe<BoosterConsumedEvent>(OnBoosterConsumed);
         }
 
@@ -51,7 +44,7 @@ namespace VcGame.Gameplay
 
         public int GetQuantity(BoosterType type)
         {
-            return _quantities.GetValueOrDefault(type, 0);
+            return UserData.GetBoosterAmount(type);
         }
 
         public int GetUnlockLevel(BoosterType type)
@@ -61,13 +54,13 @@ namespace VcGame.Gameplay
 
         private void OnBoosterConsumed(BoosterConsumedEvent evt)
         {
-            if (_quantities.ContainsKey(evt.type) && _quantities[evt.type] > 0)
+            if (GetQuantity(evt.type) > 0)
             {
-                _quantities[evt.type]--;
+                UserData.SpendBooster(evt.type, 1);
                 GameplayEventBus.Publish(new BoosterQuantityChangedEvent
                 {
                     type = evt.type,
-                    quantity = _quantities[evt.type],
+                    quantity = GetQuantity(evt.type),
                     unlocked = IsUnlocked(evt.type)
                 });
             }

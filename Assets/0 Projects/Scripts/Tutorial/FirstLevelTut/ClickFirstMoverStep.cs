@@ -12,7 +12,8 @@ namespace VcGame.Tutorial
         [SerializeField] private CanvasGroup handCanvas;
         [SerializeField] private RectTransform handRotate;
         [SerializeField] private float textSpacing = 20f;
-
+        [SerializeField] private float multiplier = 80f;
+        
         private CanvasGroup _maskCanvasGroup;
         private CanvasGroup _tutTextCanvasGroup;
 
@@ -26,11 +27,12 @@ namespace VcGame.Tutorial
 
         public override void Dispose()
         {
-            OnNextStep = null;
+            onNextStep = null;
         }
 
         public override void Run()
         {
+            this.gameObject.SetActive(true);
             var mapDimensionsResponse = GameplayRequestBus.Request<GetMapDimensionsRequest, MapDimensionsResponse>(
                 new GetMapDimensionsRequest());
 
@@ -55,13 +57,14 @@ namespace VcGame.Tutorial
 
         public override void End()
         {
+            this.gameObject.SetActive(false);
             _moverPointerDownSubscription.Dispose();
             HideUI();
         }
 
         private void SetupMaskRect(float mapWidth, float mapHeight)
         {
-            maskRect.sizeDelta = new Vector2(mapWidth * 80, mapHeight * 80);
+            maskRect.sizeDelta = new Vector2(mapWidth * multiplier, mapHeight * multiplier);
             maskRect.anchoredPosition = Vector2.zero;
         }
 
@@ -128,7 +131,7 @@ namespace VcGame.Tutorial
         private void OnPlayerMoverClick(MoverReleasedFromHolderEvent evt)
         {
             GameplayEventBus.Publish<HolderFocusEvent>(new() {holderId = -1});
-            OnNextStep?.Invoke();
+            onNextStep?.Invoke();
         }
     }
 }

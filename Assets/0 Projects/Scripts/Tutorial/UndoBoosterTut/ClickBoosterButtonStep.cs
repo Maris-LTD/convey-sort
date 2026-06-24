@@ -1,0 +1,91 @@
+using System;
+using UnityEngine;
+using VcGame.Gameplay;
+using VcGame.Gameplay.Events;
+
+namespace VcGame.Tutorial
+{
+    public class ClickBoosterButtonStep : ABaseTutorialStep
+    {
+        [SerializeField] private BoosterType boosterType;
+        [SerializeField] private RectTransform maskRect;
+
+        private CanvasGroup _maskCanvasGroup;
+        private IDisposable _boosterClickSubscription;
+
+        public override void Initialize()
+        {
+            _maskCanvasGroup = maskRect.GetComponent<CanvasGroup>();
+        }
+
+        public override void Dispose()
+        {
+            onNextStep = null;
+        }
+
+        public override void Run()
+        {
+            this.gameObject.SetActive(true);
+
+            var response = GameplayRequestBus.Request<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(
+                new GetBoosterButtonRectRequest { BoosterType = boosterType });
+
+            if (!response.Found)
+                return;
+
+            SetupMaskPosition(response.WorldPosition, response.SizeDelta);
+            ShowUI();
+
+            _boosterClickSubscription =
+                GameplayEventBus.SubscribeAsDisposable<RequestUseBoosterEvent>(OnBoosterButtonClick);
+        }
+
+        public override void End()
+        {
+            this.gameObject.SetActive(false);
+            _boosterClickSubscription?.Dispose();
+            HideUI();
+        }
+
+        private void SetupMaskPosition(Vector3 buttonWorldPos, Vector2 buttonSizeDelta)
+        {
+            var screenPos = RectTransformUtility.WorldToScreenPoint(Camera.main, buttonWorldPos);
+            var canvas = maskRect.GetComponentInParent<Canvas>();
+            var canvasRect = canvas.GetComponent<RectTransform>();
+
+            if (canvas.renderMode == RenderMode.ScreenSpaceOverlay)
+            {
+                maskRect.position = screenPos;
+            }
+            else
+            {
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                    canvasRect,
+                    screenPos,
+                    canvas.worldCamera,
+                    out Vector2 localPos);
+                maskRect.anchoredPosition = localPos;
+            }
+
+            maskRect.sizeDelta = new Vector2(buttonSizeDelta.x * 1.5f, buttonSizeDelta.y * 1.5f);
+        }
+
+        private void ShowUI()
+        {
+            maskRect.gameObject.SetActive(true);
+
+            if (_maskCanvasGroup != null)
+                _maskCanvasGroup.alpha = 1f;
+        }
+
+        private void HideUI()
+        {
+            maskRect.gameObject.SetActive(false);
+        }
+
+        private void OnBoosterButtonClick(RequestUseBoosterEvent evt)
+        {
+            onNextStep?.Invoke();
+        }
+    }
+}

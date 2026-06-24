@@ -18,6 +18,12 @@ namespace MNV
         public int winStreakCount;
         public int highestWinStreak;
         public int avatarId;
+        
+        public BoosterData undoBooster;
+        public BoosterData shuffleBooster;
+        public BoosterData addSlotBooster;
+        public BoosterData removeColorBooster;
+        
         public List<int> unlockedAvatarIds;
         public List<ProductBuyed> productBuyeds;
 
@@ -59,6 +65,13 @@ namespace MNV
             return sb.ToString();
         }
 
+    }
+
+    [Serializable]
+    public class BoosterData
+    {
+        public bool isCollectDefault;
+        public int quantity;
     }
 
     [Serializable]

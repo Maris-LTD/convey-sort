@@ -200,4 +200,16 @@ namespace VcGame.Gameplay.Events
     {
         public int holderId;
     }
+
+    public struct GetBoosterButtonRectRequest
+    {
+        public BoosterType BoosterType;
+    }
+
+    public struct BoosterButtonRectResponse
+    {
+        public UnityEngine.Vector3 WorldPosition;
+        public UnityEngine.Vector2 SizeDelta;
+        public bool Found;
+    }
 }

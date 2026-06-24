@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using VcGame.Gameplay;
 
 namespace MNV
 {
@@ -477,6 +478,74 @@ namespace MNV
             return Data.productBuyeds.Exists(
                 x => x.reciept == receipt);
         }
+        #endregion
+
+        #region  Booster
+
+        public static int GetBoosterAmount(BoosterType boosterType)
+        {
+            return boosterType switch
+            {
+                BoosterType.AddSlot => _data.addSlotBooster.quantity,
+                BoosterType.Undo => _data.undoBooster.quantity,
+                BoosterType.Shuffle => _data.shuffleBooster.quantity,
+                BoosterType.RemoveColor  => _data.removeColorBooster.quantity,
+                _ => 0,
+            };
+        }
+
+        public static void AddQuantity(BoosterType boosterType, int quantity)
+        {
+            BoosterData data = null;
+            switch (boosterType)
+            {
+                case BoosterType.AddSlot:
+                    data = _data.addSlotBooster;
+                    break;
+                case BoosterType.Undo:
+                    data = _data.undoBooster;
+                    break;
+                case BoosterType.Shuffle:
+                    data = _data.shuffleBooster;
+                    break;
+                case BoosterType.RemoveColor:
+                    data = _data.removeColorBooster;
+                    break;
+            }
+
+            if (data != null)
+            {
+                data.quantity += quantity;
+                Save();
+            }
+        }
+
+        public static void SpendBooster(BoosterType boosterType, int quantity)
+        {
+            BoosterData data = null;
+            switch (boosterType)
+            {
+                case BoosterType.AddSlot:
+                    data = _data.addSlotBooster;
+                    break;
+                case BoosterType.Undo:
+                    data = _data.undoBooster;
+                    break;
+                case BoosterType.Shuffle:
+                    data = _data.shuffleBooster;
+                    break;
+                case BoosterType.RemoveColor:
+                    data = _data.removeColorBooster;
+                    break;
+            }
+
+            if (data != null)
+            {
+                data.quantity -= quantity;
+                Save();
+            }
+        }
+
         #endregion
     }
 }
