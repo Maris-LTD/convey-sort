@@ -10,7 +10,8 @@ namespace VcGame.Tutorial
     {
         [SerializeField] private BoosterType boosterType;
         [SerializeField] private RectTransform maskRect;
-
+        [SerializeField] private float multiplier = 1.2f;
+        
         private CanvasGroup _maskCanvasGroup;
         private IDisposable _boosterClickSubscription;
 
@@ -68,7 +69,7 @@ namespace VcGame.Tutorial
                 maskRect.anchoredPosition = localPos;
             }
 
-            maskRect.sizeDelta = new Vector2(buttonSizeDelta.x * 1.5f, buttonSizeDelta.y * 1.5f);
+            maskRect.sizeDelta = new Vector2(buttonSizeDelta.x * multiplier, buttonSizeDelta.y * multiplier);
         }
 
         private void ShowUI()

@@ -37,7 +37,7 @@ namespace MNV
             life = 5;
             nextLifeRecoverTimeTicks = 0;
 
-            playerName = GenerateUsername();
+            playerName = "Player";
             matchFail = 0;
             firstTryWin = 0;
             winStreakCount = 0;

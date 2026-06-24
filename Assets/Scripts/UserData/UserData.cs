@@ -55,6 +55,7 @@ namespace MNV
             if (_data == null)
             {
                 _data = new UserDataModel();
+                _data.playerName = _data.GenerateUsername();
                 Save();
             }
 
