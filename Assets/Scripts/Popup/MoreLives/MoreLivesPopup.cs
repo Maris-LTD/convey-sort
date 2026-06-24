@@ -19,7 +19,7 @@ namespace MNV
         private void Update()
         {
 #if UNITY_EDITOR
-            if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.sKey.wasPressedThisFrame)
+            if (Input.GetKeyDown(KeyCode.S))
             {
                 UserData.UseLife();
             }

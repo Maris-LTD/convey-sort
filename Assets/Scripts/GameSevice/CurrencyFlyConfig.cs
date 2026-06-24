@@ -1,9 +1,12 @@
 using UnityEngine;
 
-[System.Serializable]
-public class CurrencyFlyConfig
+namespace MNV
 {
-    public CurrencyType type;
+    [System.Serializable]
+    public class CurrencyFlyConfig
+    {
+        public CurrencyType type;
 
-    public RectTransform prefab;
+        public RectTransform prefab;
+    }
 }

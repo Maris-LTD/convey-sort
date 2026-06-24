@@ -1,4 +1,7 @@
-public static class GameServices
+namespace MNV
 {
-    public static IUIEffectService UIEffect { get; set; }
+    public static class GameServices
+    {
+        public static IUIEffectService UIEffect { get; set; }
+    }
 }

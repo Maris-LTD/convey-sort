@@ -12,7 +12,7 @@ namespace MNV
             {
                 if (_instance == null)
                 {
-                    _instance = FindFirstObjectByType<T>(FindObjectsInactive.Include);
+                    _instance = FindObjectOfType<T>(true);
                     if (_instance == null)
                     {
                         var newGo = new GameObject(typeof(T).ToString());

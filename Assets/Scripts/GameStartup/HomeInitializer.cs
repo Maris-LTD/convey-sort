@@ -1,0 +1,167 @@
+using Firebase;
+using Firebase.Extensions;
+using MNV.Advertising;
+using System.Collections;
+using UnityEngine;
+
+namespace MNV
+{
+    public class HomeInitializer : MonoBehaviour
+    {
+        public static bool FirebaseReady { get; private set; }
+        public static bool AdjustReady { get; private set; }
+        public static bool CMPReady { get; private set; }
+        public static bool ATTReady { get; private set; }
+        public static bool MAXReady { get; private set; }
+        public static bool RemoteConfigReady { get; private set; }
+
+        private void Start()
+        {
+            DontDestroyOnLoad(gameObject);
+
+            StartCoroutine(InitializeServices());
+        }
+
+        private IEnumerator InitializeServices()
+        {
+            Debug.Log("=== Initialize Services ===");
+
+            // Không chặn game
+            StartCoroutine(InitFirebase());
+
+            StartCoroutine(InitRemoteConfig());
+
+            InitAdjust();
+
+            // Home render xong
+            yield return null;
+
+            yield return new WaitForSeconds(1f);
+
+            yield return InitCMP();
+
+#if UNITY_IOS
+        yield return InitATT();
+#else
+            ATTReady = true;
+#endif
+
+            if (AdsManager.Instance != null)
+            {
+                AdsManager.Instance.Init();
+            }
+        }
+
+        #region Firebase
+
+        private IEnumerator InitFirebase()
+        {
+            bool done = false;
+
+            FirebaseApp.CheckAndFixDependenciesAsync().ContinueWithOnMainThread(task =>
+                {
+                    FirebaseReady = task.IsCompletedSuccessfully && task.Result == DependencyStatus.Available;
+                    done = true;
+                });
+
+            yield return WaitUntilOrTimeout(() => done, 10f);
+
+            Debug.Log($"Firebase Ready: {FirebaseReady}");
+        }
+
+        #endregion
+
+        #region Adjust
+
+        private void InitAdjust()
+        {
+            AdjustManager.Initialize();
+
+            AdjustReady = true;
+
+            Debug.Log($"Adjust Ready: {AdjustReady}");
+        }
+
+        #endregion
+
+        #region CMP
+
+        private IEnumerator InitCMP()
+        {
+            bool done = false;
+
+            ConsentManager.ShowConsent(() =>
+            {
+                CMPReady = true;
+                done = true;
+            });
+
+            yield return WaitUntilOrTimeout(() => done, 10f);
+
+            Debug.Log($"CMP Ready: {CMPReady}");
+        }
+
+        #endregion
+
+        #region ATT
+
+        private IEnumerator InitATT()
+        {
+            bool done = false;
+
+            ATTManager.RequestTracking(() =>
+            {
+                ATTReady = true;
+                done = true;
+            });
+
+            yield return WaitUntilOrTimeout(() => done, 10f);
+
+            Debug.Log($"ATT Ready: {ATTReady}");
+        }
+
+        #endregion
+
+        #region Remote Config
+
+        private IEnumerator InitRemoteConfig()
+        {
+            bool done = false;
+
+            RemoteConfigManager.Fetch(() =>
+            {
+                RemoteConfigReady = true;
+                done = true;
+            });
+
+            yield return WaitUntilOrTimeout(() => done, 20f);
+
+            Debug.Log($"RemoteConfig Ready: {RemoteConfigReady}");
+        }
+
+        #endregion
+
+        #region Helper
+
+        private IEnumerator WaitUntilOrTimeout(System.Func<bool> condition, float timeout)
+        {
+            float timer = 0;
+
+            while (!condition())
+            {
+                timer += Time.unscaledDeltaTime;
+
+                if (timer >= timeout)
+                {
+                    Debug.LogWarning($"Timeout after {timeout}s");
+
+                    yield break;
+                }
+
+                yield return null;
+            }
+        }
+
+        #endregion
+    }
+}
