@@ -43,12 +43,14 @@ namespace VcGame.Gameplay
             base.Show();
         }
 
-        public virtual void Show(Action onCancel, Action onUse = null)
+        public virtual void Show(bool isFreeUse, Action onCancel, Action onUse = null)
         {
             _onCancel = onCancel;
             _onUse = onUse;
             gameObject.SetActive(true);
 
+            cancelButton.gameObject.SetActive(!isFreeUse);
+            
             if (useButton != null)
             {
                 useButton.gameObject.SetActive(onUse != null);

@@ -482,16 +482,27 @@ namespace MNV
 
         #region  Booster
 
-        public static int GetBoosterAmount(BoosterType boosterType)
+        public static BoosterData GetBoosterData(BoosterType boosterType)
         {
             return boosterType switch
             {
-                BoosterType.AddSlot => _data.addSlotBooster.quantity,
-                BoosterType.Undo => _data.undoBooster.quantity,
-                BoosterType.Shuffle => _data.shuffleBooster.quantity,
-                BoosterType.RemoveColor  => _data.removeColorBooster.quantity,
-                _ => 0,
+                BoosterType.AddSlot => _data.addSlotBooster,
+                BoosterType.Undo => _data.undoBooster,
+                BoosterType.Shuffle => _data.shuffleBooster,
+                BoosterType.RemoveColor  => _data.removeColorBooster,
+                _ => null,
             };
+        }
+
+        public static int GetBoosterAmount(BoosterType boosterType)
+        {
+            var data = GetBoosterData(boosterType);
+            if (data == null)
+            {
+                return 0;
+            }
+
+            return data.quantity;
         }
 
         public static void AddQuantity(BoosterType boosterType, int quantity)

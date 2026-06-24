@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Events;
 using VcGame.Gameplay.Events;
 
 namespace VcGame.Tutorial
@@ -13,6 +14,7 @@ namespace VcGame.Tutorial
         [SerializeField] private RectTransform handRotate;
         [SerializeField] private float textSpacing = 20f;
         [SerializeField] private float multiplier = 80f;
+        [SerializeField] private UnityEvent onClick;
         
         private CanvasGroup _maskCanvasGroup;
         private CanvasGroup _tutTextCanvasGroup;
@@ -132,6 +134,8 @@ namespace VcGame.Tutorial
         {
             GameplayEventBus.Publish<HolderFocusEvent>(new() {holderId = -1});
             onNextStep?.Invoke();
+            onClick?.Invoke();
+            HideUI();
         }
     }
 }

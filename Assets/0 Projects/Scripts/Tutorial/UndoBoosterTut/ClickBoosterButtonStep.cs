@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using VcGame.Gameplay;
 using VcGame.Gameplay.Events;
+using VcGame.Gameplay.Services;
 
 namespace VcGame.Tutorial
 {

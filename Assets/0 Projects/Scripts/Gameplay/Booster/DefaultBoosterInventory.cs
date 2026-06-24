@@ -13,7 +13,8 @@ namespace VcGame.Gameplay
         public DefaultBoosterInventory()
         {
             ParseUnlockLevels();
-
+            InitialBoosterData();
+            
             // Subscribe to booster consumed event to spend from UserData
             GameplayEventBus.Subscribe<BoosterConsumedEvent>(OnBoosterConsumed);
         }
@@ -37,6 +38,19 @@ namespace VcGame.Gameplay
             }
         }
 
+        private void InitialBoosterData()
+        {
+            foreach (BoosterType boosterType in Enum.GetValues(typeof(BoosterType)))
+            {
+                var boosterData = UserData.GetBoosterData(boosterType);
+                if (boosterData is { isCollectDefault: false })
+                {
+                    UserData.AddQuantity(boosterType, GameConfigAdapter.defaultBooster);
+                    boosterData.isCollectDefault = true;
+                }
+            }
+        }
+
         public bool IsUnlocked(BoosterType type)
         {
             return GetUnlockLevel(type) <= UserData.Level;
@@ -56,7 +70,10 @@ namespace VcGame.Gameplay
         {
             if (GetQuantity(evt.type) > 0)
             {
-                UserData.SpendBooster(evt.type, 1);
+                if (!evt.isFreeBooster)
+                {
+                    UserData.SpendBooster(evt.type, 1);
+                }
                 GameplayEventBus.Publish(new BoosterQuantityChangedEvent
                 {
                     type = evt.type,

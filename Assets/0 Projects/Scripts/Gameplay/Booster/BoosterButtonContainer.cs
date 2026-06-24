@@ -41,8 +41,9 @@ namespace VcGame.Gameplay
                     int quantity = inventory?.GetQuantity(buttonMapping.type) ?? 0;
                     int levelUnlock = inventory?.GetUnlockLevel(buttonMapping.type) ?? 0;
                     bool isUnlocked = levelUnlock <= UserData.Level;
+                    bool isFree = levelUnlock == UserData.Level;
                     
-                    button.Initialize(buttonMapping.type, data, levelUnlock, quantity, isUnlocked, gameStatusService);
+                    button.Initialize(buttonMapping.type, data, levelUnlock, quantity, isUnlocked, isFree, gameStatusService);
                 }
 
                 if (boosterManager != null)

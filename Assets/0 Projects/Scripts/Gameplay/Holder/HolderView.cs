@@ -3,6 +3,7 @@ using DG.Tweening;
 using UnityEngine;
 using System.Linq;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using VcGame.Common.Pooling;
 using VcGame.GameData;
 using VcGame.Gameplay.Board;
@@ -19,9 +20,9 @@ namespace VcGame.Gameplay
         [SerializeField] private Transform releasePivot;
         [SerializeField] private Transform receivePivot;
         [SerializeField] private List<Renderer> holderRenderers;
-        
+
         public ColorConfigDb colorConfig;
-        
+
         private ISpawner _spawner;
         private IBoardService _boardService;
         private IHolderService _holderService;
@@ -77,6 +78,7 @@ namespace VcGame.Gameplay
             {
                 return _movers[i];
             }
+
             return null;
         }
 
@@ -119,8 +121,8 @@ namespace VcGame.Gameplay
             _holder.OnMoverReceived += HandleMoverReceived;
             _holder.OnMoverRemoved += HandleMoverRemoved;
             _holder.OnMoverRepositionedRequested += HandleMoverRepositionedRequested;
-            _holder.onLayerChanged += UpdateHolderLayer; 
-            
+            _holder.onLayerChanged += UpdateHolderLayer;
+
             var posData = holder.Data.position;
             transform.position = new Vector3(posData.x, posData.y, posData.z);
             transform.rotation = Quaternion.Euler(0, 0, holder.Data.rotation);
@@ -166,7 +168,7 @@ namespace VcGame.Gameplay
             {
                 _movers.Add(null);
             }
-            
+
             var pos = receivePivot.position;
             pos -= boardService.Segment * boardService.GetMovementDirection(pos, holder.Data.linkedTrack);
 
@@ -191,6 +193,7 @@ namespace VcGame.Gameplay
             {
                 viewMod.Unbind();
             }
+
             _viewModifiers.Clear();
 
             foreach (var comp in _dynamicComponents)
@@ -200,6 +203,7 @@ namespace VcGame.Gameplay
                     Destroy(comp);
                 }
             }
+
             _dynamicComponents.Clear();
 
             if (_holder != null)
@@ -307,9 +311,9 @@ namespace VcGame.Gameplay
 
                     var seq = DOTween.Sequence();
                     seq.SetDelay(delay);
-                    
+
                     seq.Append(moverView.transform.DOJumpCustom(endValue, -Vector3.forward, 3f, 1, 0.8f));
-                    
+
                     seq.OnComplete(() =>
                     {
                         moverView.Unbind(_registry);
@@ -389,7 +393,7 @@ namespace VcGame.Gameplay
                         if (tweenCount == totalTweens)
                         {
                             onComplete?.Invoke();
-                            GameplayEventBus.Publish<HolderReleaseCompletedEvent>(new ()
+                            GameplayEventBus.Publish<HolderReleaseCompletedEvent>(new()
                             {
                                 Holder = _holder
                             });
@@ -421,7 +425,7 @@ namespace VcGame.Gameplay
                 return Instantiate(moverViewPrefab, slot.position, slot.rotation, slot);
             }
         }
-        
+
         public void UpdateHolderLayer()
         {
             if (_holder == null) return;
@@ -450,6 +454,7 @@ namespace VcGame.Gameplay
             {
                 layer = mod.GetHolderLayer(layer);
             }
+
             return layer;
         }
     }

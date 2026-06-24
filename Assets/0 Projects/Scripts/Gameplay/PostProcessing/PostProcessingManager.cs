@@ -36,6 +36,7 @@ namespace VcGame.Gameplay
         {
             _focusSubscription?.Dispose();
             _focusSubscription = null;
+            UnFocus();
         }
 
         private void HandleFocusObjectEvent(FocusObjectEvent evt)

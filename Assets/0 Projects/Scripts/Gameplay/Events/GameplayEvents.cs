@@ -114,6 +114,7 @@ namespace VcGame.Gameplay.Events
     public struct BoosterConsumedEvent
     {
         public BoosterType type;
+        public bool isFreeBooster;
     }
 
     public struct BoosterQuantityChangedEvent
@@ -126,6 +127,7 @@ namespace VcGame.Gameplay.Events
     public struct RequestUseBoosterEvent
     {
         public BoosterType type;
+        public bool isFreeBooster;
     }
 
     public struct AddSlotRuntimeEvent

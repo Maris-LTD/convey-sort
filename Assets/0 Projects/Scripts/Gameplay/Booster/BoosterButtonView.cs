@@ -21,6 +21,7 @@ namespace VcGame.Gameplay
         [SerializeField] private Image unlockedBg;
         [SerializeField] private TMP_Text numberText;
         [SerializeField] private GameObject plusIcon;
+        [SerializeField] private GameObject freeTag;
 
         [Header("Refs")]
         [SerializeField] private Button clickButton;
@@ -29,6 +30,7 @@ namespace VcGame.Gameplay
         private IDisposable _quantitySubscription;
         private IGameStatusService _gameStatusService;
         private int _levelUnlock;
+        private bool _isFree;
 
         private void Awake()
         {
@@ -52,7 +54,7 @@ namespace VcGame.Gameplay
             _quantitySubscription?.Dispose();
         }
 
-        public void Initialize(BoosterType type, BoosterConfig config, int levelUnlock, int initialQuantity, bool isUnlocked, IGameStatusService gameStatusService)
+        public void Initialize(BoosterType type, BoosterConfig config, int levelUnlock, int initialQuantity, bool isUnlocked, bool isFree, IGameStatusService gameStatusService)
         {
             _type = type;
             _gameStatusService = gameStatusService;
@@ -65,11 +67,12 @@ namespace VcGame.Gameplay
             }
             
             _levelUnlock = levelUnlock;
+            _isFree = isFree;
 
-            UpdateVisuals(initialQuantity, levelUnlock, isUnlocked);
+            UpdateVisuals(initialQuantity, levelUnlock, isUnlocked, isFree);
         }
 
-        private void UpdateVisuals(int quantity, int levelUnlock, bool isUnlocked)
+        private void UpdateVisuals(int quantity, int levelUnlock, bool isUnlocked, bool isFree = false)
         {
             if (lockedGroup != null) lockedGroup.SetActive(!isUnlocked);
             if (unlockedGroup != null) unlockedGroup.SetActive(isUnlocked);
@@ -87,11 +90,16 @@ namespace VcGame.Gameplay
                 if (numberText != null)
                 {
                     numberText.text = quantity.ToString();
-                    numberText.transform.parent.gameObject.SetActive(quantity > 0);
+                    numberText.transform.parent.gameObject.SetActive(quantity > 0 && !isFree);
                 }
                 if (plusIcon != null)
                 {
-                    plusIcon.SetActive(quantity <= 0);
+                    plusIcon.SetActive(quantity <= 0 && !isFree);
+                }
+
+                if (freeTag != null)
+                {
+                    freeTag.SetActive(isFree);
                 }
             }
         }
@@ -103,14 +111,19 @@ namespace VcGame.Gameplay
                 return;
             }
             // Request to use booster via Event Bus instead of calling singleton directly
-            GameplayEventBus.Publish(new RequestUseBoosterEvent { type = _type });
+            GameplayEventBus.Publish(new RequestUseBoosterEvent
+            {
+                type = _type,
+                isFreeBooster =  _isFree
+            });
         }
 
         private void OnQuantityChanged(BoosterQuantityChangedEvent evt)
         {
             if (evt.type == _type)
             {
-                UpdateVisuals(evt.quantity, _levelUnlock, evt.unlocked);
+                _isFree = false;
+                UpdateVisuals(evt.quantity, _levelUnlock, evt.unlocked, _isFree);
             }
         }
     }

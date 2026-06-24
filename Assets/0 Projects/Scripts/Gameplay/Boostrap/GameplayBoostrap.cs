@@ -140,7 +140,7 @@ namespace VcGame.Gameplay.Testing
             }
             catch (System.Exception ex)
             {
-                Debug.LogError($"[GameplayBoostrap] Failed to decompress/deserialize level {levelIndex}: {ex.Message}",
+                Debug.LogError($"[GameplayBoostrap] Failed to decompress/deserialize level {levelIndex}: {ex.Message} \n {ex.StackTrace}",
                     this);
             }
         }

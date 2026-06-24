@@ -65,13 +65,13 @@ namespace VcGame.Gameplay
             _hideSeq?.Kill();
         }
         
-        public override void Show(Action onCancel, Action onUse = null)
+        public override void Show(bool isFreeUse, Action onCancel, Action onUse = null)
         {
             GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "InHolder,InSplines"});
             
             AnimationShow().OnComplete(() =>
             {
-                base.Show(onCancel, onUse);
+                base.Show(isFreeUse, onCancel, onUse);
                 useButton.interactable = true;
                 cancelButton.interactable = true;
             });
