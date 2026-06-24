@@ -9,6 +9,14 @@
       },
       "hash": "bbb5ae0f3e0389c797be1343f18634968bef18c0"
     },
+    "com.electron.eject": {
+      "version": "file:com.electron.eject",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.nuget.mono-cecil": "1.11.4"
+      }
+    },
     "com.unity.2d.animation": {
       "version": "13.0.5",
       "depth": 1,
@@ -222,7 +230,7 @@
     },
     "com.unity.nuget.mono-cecil": {
       "version": "1.11.6",
-      "depth": 3,
+      "depth": 1,
       "source": "registry",
       "dependencies": {},
       "url": "https://packages.unity.com"

@@ -1,0 +1,22 @@
+{
+  "name": "com.electron.eject",
+  "version": "0.5.1",
+  "displayName": "Electron Eject",
+  "description": "Dependency injection container with field-level [Inject] attribute, powered by IL Weaving (Mono.Cecil)",
+  "unity": "6000.3",
+  "dependencies": {
+    "com.unity.nuget.mono-cecil": "1.11.4"
+  },
+  "samples": [
+    {
+      "displayName": "Basic Usage",
+      "description": "Hello world: 1 service provider + 1 consumer trên cùng GameObject",
+      "path": "Samples~/BasicUsage"
+    },
+    {
+      "displayName": "Keyed Usage",
+      "description": "Multi-instance lookup qua keyed binding (string key)",
+      "path": "Samples~/KeyedUsage"
+    }
+  ]
+}
