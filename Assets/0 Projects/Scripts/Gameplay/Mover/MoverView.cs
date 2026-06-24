@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using VcGame.Common.Pooling;
 using VcGame.Gameplay.Board;
 using VcGame.Gameplay.Events;
@@ -14,18 +16,18 @@ namespace VcGame.Gameplay
         private Mover _mover;
         public Mover Mover => _mover;
         private bool _canInteract;
-        public ISpawner Spawner;
+        private ISpawner _spawner;
         public MoverDisplay Display => display;
 
-        private readonly System.Collections.Generic.List<IMoverViewModifier> _viewModifiers = new();
-        private readonly System.Collections.Generic.List<Component> _dynamicComponents = new();
+        private readonly List<IMoverViewModifier> _viewModifiers = new();
+        private readonly List<Component> _dynamicComponents = new();
 
         public void Bind(Mover mover, IBoardService boardService, IHolderService holderService, IGameplayRegistry registry, ISpawner spawner)
         {
             _mover = mover;
             transform.localScale = Vector3.one;
             
-            Spawner = spawner;
+            _spawner = spawner;
 
             display.SetUp(mover);
 
@@ -55,7 +57,7 @@ namespace VcGame.Gameplay
 
                 if (viewMod != null)
                 {
-                    viewMod.Bind(this, mover, Spawner);
+                    viewMod.Bind(this, mover, this._spawner);
                     _viewModifiers.Add(viewMod);
                 }
             }
@@ -106,7 +108,7 @@ namespace VcGame.Gameplay
             _mover.HandleMoverClicked();
         }
 
-        public void SetInteract(bool canInteract)
+        private void SetInteract(bool canInteract)
         {
             _canInteract = canInteract;
 

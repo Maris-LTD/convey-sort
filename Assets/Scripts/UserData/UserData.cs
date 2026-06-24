@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using VcGame.Gameplay;
 
 namespace MNV
 {
@@ -54,6 +55,7 @@ namespace MNV
             if (_data == null)
             {
                 _data = new UserDataModel();
+                _data.playerName = _data.GenerateUsername();
                 Save();
             }
 
@@ -477,6 +479,85 @@ namespace MNV
             return Data.productBuyeds.Exists(
                 x => x.reciept == receipt);
         }
+        #endregion
+
+        #region  Booster
+
+        public static BoosterData GetBoosterData(BoosterType boosterType)
+        {
+            return boosterType switch
+            {
+                BoosterType.AddSlot => _data.addSlotBooster,
+                BoosterType.Undo => _data.undoBooster,
+                BoosterType.Shuffle => _data.shuffleBooster,
+                BoosterType.RemoveColor  => _data.removeColorBooster,
+                _ => null,
+            };
+        }
+
+        public static int GetBoosterAmount(BoosterType boosterType)
+        {
+            var data = GetBoosterData(boosterType);
+            if (data == null)
+            {
+                return 0;
+            }
+
+            return data.quantity;
+        }
+
+        public static void AddQuantity(BoosterType boosterType, int quantity)
+        {
+            BoosterData data = null;
+            switch (boosterType)
+            {
+                case BoosterType.AddSlot:
+                    data = _data.addSlotBooster;
+                    break;
+                case BoosterType.Undo:
+                    data = _data.undoBooster;
+                    break;
+                case BoosterType.Shuffle:
+                    data = _data.shuffleBooster;
+                    break;
+                case BoosterType.RemoveColor:
+                    data = _data.removeColorBooster;
+                    break;
+            }
+
+            if (data != null)
+            {
+                data.quantity += quantity;
+                Save();
+            }
+        }
+
+        public static void SpendBooster(BoosterType boosterType, int quantity)
+        {
+            BoosterData data = null;
+            switch (boosterType)
+            {
+                case BoosterType.AddSlot:
+                    data = _data.addSlotBooster;
+                    break;
+                case BoosterType.Undo:
+                    data = _data.undoBooster;
+                    break;
+                case BoosterType.Shuffle:
+                    data = _data.shuffleBooster;
+                    break;
+                case BoosterType.RemoveColor:
+                    data = _data.removeColorBooster;
+                    break;
+            }
+
+            if (data != null)
+            {
+                data.quantity -= quantity;
+                Save();
+            }
+        }
+
         #endregion
     }
 }

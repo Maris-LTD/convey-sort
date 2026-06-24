@@ -67,7 +67,7 @@ namespace VcGame.Gameplay
             IsUnlocked = true;
 
             _holder.StartLevel();
-            _holder.OnLayerChanged?.Invoke();
+            _holder.onLayerChanged?.Invoke();
 
             OnUnlocked?.Invoke(immediate);
         }

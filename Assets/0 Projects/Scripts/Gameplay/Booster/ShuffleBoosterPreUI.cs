@@ -65,15 +65,19 @@ namespace VcGame.Gameplay
             _hideSeq?.Kill();
         }
         
-        public override void Show(Action onCancel, Action onUse = null)
+        public override void Show(bool isFreeUse,Action onCancel, Action onUse = null)
         {
+            cancelButton.gameObject.SetActive(!isFreeUse);
             GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "InHolder"});
-            
-            AnimationShow().OnComplete(() =>
+
+            AnimationShow(isFreeUse).OnComplete(() =>
             {
-                base.Show(onCancel, onUse);
+                base.Show(isFreeUse, onCancel, onUse);
                 useButton.interactable = true;
-                cancelButton.interactable = true;
+                if (cancelButton.gameObject.activeSelf)
+                {
+                    cancelButton.interactable = true;
+                }
             });
         }
 
@@ -84,17 +88,17 @@ namespace VcGame.Gameplay
             AnimationHide()?.OnComplete(() => base.Hide(onHideComplete));
         }
 
-        private Tween AnimationShow()
+        private Tween AnimationShow(bool isFreeUse)
         {
             InitPositions();
-            
+
             mainIcon.transform.localScale = Vector3.zero;
             titleText.transform.localPosition = _titleTargetPos - Vector3.right * 200;
             titleText.alpha = 0;
-            
+
             desText.transform.localPosition = _desTargetPos - Vector3.right * 200;
             desText.alpha = 0;
-            
+
             background.alpha = 0;
 
             if (useButton.gameObject.activeSelf)
@@ -102,13 +106,16 @@ namespace VcGame.Gameplay
                 useButton.transform.localScale = Vector3.zero;
             }
 
-            cancelButton.transform.localScale = Vector3.zero;
+            if (!isFreeUse)
+            {
+                cancelButton.transform.localScale = Vector3.zero;
+            }
 
             cancelButton.interactable = false;
             useButton.interactable = false;
-            
+
             gameObject.SetActive(true);
-            
+
             _showSeq?.Kill();
             _showSeq = DOTween.Sequence();
 
@@ -118,17 +125,20 @@ namespace VcGame.Gameplay
             _showSeq.Insert(0.4f, titleText.DOFade(1, showTitleTextDuration).SetEase(showTitleTextCurve));
             _showSeq.Insert(0.4f, desText.transform.DOLocalMove(_desTargetPos, showDesTextDuration).SetEase(showDesTextCurve));
             _showSeq.Insert(0.4f, desText.DOFade(1, showDesTextDuration).SetEase(showDesTextCurve));
-            
+
             if (useButton.gameObject.activeSelf)
             {
                 _showSeq.Insert(0.4f, useButton.transform.DOScale(Vector3.one, showUseButtonDuration).SetEase(showUseButtonCurve));
-                _showSeq.Insert(0.5f, cancelButton.transform.DOScale(Vector3.one, showCancelButtonDuration).SetEase(showCancelButtonCurve));
+                if (!isFreeUse)
+                {
+                    _showSeq.Insert(0.5f, cancelButton.transform.DOScale(Vector3.one, showCancelButtonDuration).SetEase(showCancelButtonCurve));
+                }
             }
-            else
+            else if (!isFreeUse)
             {
                 _showSeq.Insert(0.4f, cancelButton.transform.DOScale(Vector3.one, showUseButtonDuration).SetEase(showUseButtonCurve));
             }
-            
+
             return _showSeq;
         }
 

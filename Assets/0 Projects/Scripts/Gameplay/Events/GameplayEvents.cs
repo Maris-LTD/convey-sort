@@ -114,6 +114,7 @@ namespace VcGame.Gameplay.Events
     public struct BoosterConsumedEvent
     {
         public BoosterType type;
+        public bool isFreeBooster;
     }
 
     public struct BoosterQuantityChangedEvent
@@ -126,6 +127,7 @@ namespace VcGame.Gameplay.Events
     public struct RequestUseBoosterEvent
     {
         public BoosterType type;
+        public bool isFreeBooster;
     }
 
     public struct AddSlotRuntimeEvent
@@ -163,5 +165,53 @@ namespace VcGame.Gameplay.Events
     public struct FocusObjectEvent
     {
         public string objType;
+    }
+
+    public struct TutorialStartedEvent
+    {
+        
+    }
+
+    public struct TutorialCompletedEvent
+    {
+
+    }
+
+    public struct GetMapDimensionsRequest
+    {
+    }
+
+    public struct MapDimensionsResponse
+    {
+        public float Width;
+        public float Height;
+    }
+
+    public struct GetHolderPositionRequest
+    {
+        public int HolderId;
+    }
+
+    public struct HolderPositionResponse
+    {
+        public UnityEngine.Vector3 Position;
+        public bool Found;
+    }
+
+    public struct HolderFocusEvent
+    {
+        public int holderId;
+    }
+
+    public struct GetBoosterButtonRectRequest
+    {
+        public BoosterType BoosterType;
+    }
+
+    public struct BoosterButtonRectResponse
+    {
+        public UnityEngine.Vector3 WorldPosition;
+        public UnityEngine.Vector2 SizeDelta;
+        public bool Found;
     }
 }

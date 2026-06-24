@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66ea321f655b4055a4baf9d5a0f5f31a, type: 3}
+  m_Name: TutorialData
+  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Tutorial.TutorialDatabase
+  tutorialsData:
+  - level: 1
+    tutorialInstance: {fileID: 4405896918206361915, guid: 0be1ab28197809e43b8c0e7c493df289, type: 3}
+  - level: 3
+    tutorialInstance: {fileID: 5872614852002509780, guid: 381d0af35c117ba48bb7557d1017665d, type: 3}
+  - level: 6
+    tutorialInstance: {fileID: 5872614852002509780, guid: 2fe709ff9089cfe46ab4a8bbbbb97b5a, type: 3}
+  - level: 9
+    tutorialInstance: {fileID: 5872614852002509780, guid: 92039cb887adeeb4db972ff935787c0d, type: 3}
+  - level: 15
+    tutorialInstance: {fileID: 5872614852002509780, guid: bc5b07c36abe0d34cb04bf03ce3e38e2, type: 3}

@@ -13,7 +13,7 @@ namespace VcGame.AnimationSequencer
 
         private Sequence _sequence;
         
-        public void StartAnimation()
+        public void StartAnimation(float delay = 0f)
         {
             _sequence?.Kill();
             _sequence = DOTween.Sequence();
@@ -27,7 +27,7 @@ namespace VcGame.AnimationSequencer
                 tween.CreateTween(true, false);
 
                 if (tween.tween != null)
-                    _sequence.Insert(tween.delay, tween.tween);
+                    _sequence.Insert(tween.delay + delay, tween.tween);
             }
 
             _sequence.OnComplete(() => onAnimationEnd?.Invoke());

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
@@ -6,6 +7,7 @@ using VcGame.Common.Pooling;
 using VcGame.Gameplay.Board;
 using VcGame.Gameplay.Events;
 using VcGame.Utils;
+using Random = UnityEngine.Random;
 
 namespace VcGame.Gameplay
 {
@@ -35,9 +37,12 @@ namespace VcGame.Gameplay
         public int MaxMoversOnSplines => _splineMoverTracker?.MaxMoversOnSplines ?? 0;
         public int TotalMoversCount => _splineMoverTracker?.TotalMoversCount ?? 0;
 
+        private IDisposable _disposable;
+        
         private void OnDestroy()
         {
             ClearAndDisposeHolders();
+            _disposable?.Dispose();
         }
 
         public void Initialize(IBoardService boardService, IGameplayRegistry registry, ISpawner spawner,
@@ -47,6 +52,8 @@ namespace VcGame.Gameplay
             _registry = registry;
             _spawner = spawner;
             _holderFactory = new HolderFactory(statusService);
+
+            _disposable = GameplayEventBus.SubscribeAsDisposable<HolderFocusEvent>(OnHolderFocus);
         }
 
         public void SetUp(LevelData levelData)
@@ -86,7 +93,7 @@ namespace VcGame.Gameplay
                 var holder = GetHolder(data);
                 _holders.Add(holder);
 
-                holder.GetAllowedReleaseCount = () => MaxMoversOnSplines - GetActiveMoversOnSplinesCount();
+                holder.getAllowedReleaseCount = () => MaxMoversOnSplines - GetActiveMoversOnSplinesCount();
 
                 _splineMoverTracker.AddMovers(holder.Movers);
 
@@ -116,7 +123,7 @@ namespace VcGame.Gameplay
             holder.IsContinue = true;
             _holders.Add(holder);
 
-            holder.GetAllowedReleaseCount = () => MaxMoversOnSplines - GetActiveMoversOnSplinesCount();
+            holder.getAllowedReleaseCount = () => MaxMoversOnSplines - GetActiveMoversOnSplinesCount();
 
             _splineMoverTracker.AddMovers(holder.Movers);
 
@@ -251,7 +258,7 @@ namespace VcGame.Gameplay
 
             foreach (var holder in _holders)
             {
-                holder.GetAllowedReleaseCount = null;
+                holder.getAllowedReleaseCount = null;
                 holder.Dispose();
             }
 
@@ -324,6 +331,22 @@ namespace VcGame.Gameplay
                 }
             }
             return count;
+        }
+
+        private void OnHolderFocus(HolderFocusEvent holderFocusEvent)
+        {
+            var id = holderFocusEvent.holderId;
+
+            if (id == -1)
+            {
+                _holders.ForEach(x => x.IsHolderFocus = false);
+                return;
+            }
+            
+            if (id > _holders.Count)
+                return;
+            _holders.ForEach(x => x.IsHolderFocus = true);
+            _holders[id].IsHolderFocus = false;
         }
     }
 }

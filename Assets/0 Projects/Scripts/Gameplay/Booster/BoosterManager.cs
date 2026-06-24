@@ -22,6 +22,8 @@ namespace VcGame.Gameplay
         private readonly IBoosterInventory _inventory;
         private readonly IGamePause _gamePause;
 
+        private bool _isFreeBooster;
+
         private readonly IHolderService _holderService;
         public IHolderService HolderService => _holderService;
 
@@ -57,7 +59,8 @@ namespace VcGame.Gameplay
 
         private void OnRequestUseBooster(RequestUseBoosterEvent evt)
         {
-            UseBooster(evt.type);
+            _isFreeBooster = evt.isFreeBooster;
+            UseBooster(evt.type, _isFreeBooster);
         }
 
         private void OnHolderPointerDown(HolderPointerDownEvent evt)
@@ -68,7 +71,7 @@ namespace VcGame.Gameplay
             var target = new BoosterTarget(evt.Holder);
             if (_active.IsValidTarget(target))
             {
-                ApplyActiveBooster(target);
+                ApplyActiveBooster(target, _isFreeBooster);
             }
         }
 
@@ -83,7 +86,7 @@ namespace VcGame.Gameplay
             var target = new BoosterTarget(holder);
             if (_active.IsValidTarget(target))
             {
-                ApplyActiveBooster(target);
+                ApplyActiveBooster(target, _isFreeBooster);
             }
         }
 
@@ -96,7 +99,7 @@ namespace VcGame.Gameplay
             }
         }
 
-        public void UseBooster(BoosterType type)
+        public void UseBooster(BoosterType type, bool isFreeUse)
         {
             if (_state != State.Idle)
             {
@@ -138,11 +141,11 @@ namespace VcGame.Gameplay
             {
                 if (booster.TargetKind == BoosterTargetKind.None)
                 {
-                    preUseUI.Show(CancelBooster, () => ApplyActiveBooster(BoosterTarget.None));
+                    preUseUI.Show(isFreeUse, CancelBooster, () => ApplyActiveBooster(BoosterTarget.None, isFreeUse));
                 }
                 else
                 {
-                    preUseUI.Show(CancelBooster, null);
+                    preUseUI.Show(isFreeUse, CancelBooster, null);
                 }
             }
             else
@@ -151,7 +154,7 @@ namespace VcGame.Gameplay
                 // Fallback to direct apply if UI is missing
                 if (booster.TargetKind == BoosterTargetKind.None)
                 {
-                    ApplyActiveBooster(BoosterTarget.None);
+                    ApplyActiveBooster(BoosterTarget.None, isFreeUse);
                 }
             }
         }
@@ -178,7 +181,7 @@ namespace VcGame.Gameplay
             return _state == State.PreUse && _active != null && _active.IsValidTarget(target);
         }
 
-        public void ApplyActiveBooster(BoosterTarget target)
+        public void ApplyActiveBooster(BoosterTarget target, bool isFreeBooster)
         {
             if (_state != State.PreUse || _active == null) return;
 
@@ -186,15 +189,15 @@ namespace VcGame.Gameplay
 
             if (_preUseUIs.TryGetValue(type, out var preUseUI) && preUseUI != null)
             {
-                preUseUI.Hide(() => OnPreUseUIClosed(target));
+                preUseUI.Hide(() => OnPreUseUIClosed(target, isFreeBooster));
             }
             else
             {
-                OnPreUseUIClosed(target);
+                OnPreUseUIClosed(target, isFreeBooster);
             }
         }
 
-        private void OnPreUseUIClosed(BoosterTarget target)
+        private void OnPreUseUIClosed(BoosterTarget target, bool isFreeBooster)
         {
             if (_state != State.PreUse || _active == null) return;
 
@@ -208,7 +211,11 @@ namespace VcGame.Gameplay
             }
             else
             {
-                GameplayEventBus.Publish(new BoosterConsumedEvent { type = type });
+                GameplayEventBus.Publish(new BoosterConsumedEvent
+                {
+                    type = type,
+                    isFreeBooster = isFreeBooster
+                });
                 Debug.Log($"[BoosterManager] Applied booster {type} successfully.");
             }
         }
