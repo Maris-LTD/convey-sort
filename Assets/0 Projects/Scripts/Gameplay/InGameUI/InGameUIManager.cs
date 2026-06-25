@@ -3,6 +3,7 @@ using BallSort.AnimationSequencer;
 using BallSort.GameFlow;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
+using Electron.Eject;
 using MNV;
 using TMPro;
 using UnityEngine;
@@ -20,8 +21,10 @@ namespace BallSort.Gameplay
         [SerializeField] private AnimationHelper animationHelper;
         [SerializeField] private List<Transform> uiElements;
 
+        [Inject] private readonly IGamePopup _gamePopup;
+        
         private ILevelTrackerManager _levelTrackerManager;
-        private bool _isTutorialActive = false;
+        private bool _isTutorialActive;
 
         private void Awake()
         {
@@ -63,7 +66,7 @@ namespace BallSort.Gameplay
 
         private void HandleRetryButtonClick()
         {
-            var retryPopup = PopupManager.Instance.Get<RetryPopup>();
+            var retryPopup = _gamePopup.Get<RetryPopup>();
 
             if (retryPopup != null)
             {
@@ -74,7 +77,7 @@ namespace BallSort.Gameplay
                 });
             }
 
-            PopupManager.Instance.Show<RetryPopup>();
+            _gamePopup.Show<RetryPopup>();
         }
 
         private void HandleTutorialStartedEvent(TutorialStartedEvent evt)

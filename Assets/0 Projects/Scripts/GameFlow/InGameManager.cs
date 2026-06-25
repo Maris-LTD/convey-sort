@@ -1,6 +1,7 @@
 using System;
 using BallSort.Adapter;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,6 +9,8 @@ namespace BallSort.GameFlow
 {
     public class InGameManager : MonoBehaviour
     {
+        [Inject] readonly IGamePopup _gamePopup;
+        
         public event Action OnGameWon;
         public event Action OnGameLost;
 
@@ -100,7 +103,7 @@ namespace BallSort.GameFlow
             Debug.Log("[InGameManager] Level Won Flow started.");
             OnGameWon?.Invoke();
 
-            _winPopupInstance = MNV.PopupManager.Instance.Get<MNV.WinPopup.WinPopup>();
+            _winPopupInstance = _gamePopup.Get<MNV.WinPopup.WinPopup>();
             if (_winPopupInstance != null)
             {
                 _winPopupInstance.Setup(_currentLevelIndex);
@@ -112,7 +115,7 @@ namespace BallSort.GameFlow
                 _winPopupInstance.OnClaimDefaultNext += HandleWinPopupClaimDefaultNext;
             }
 
-            MNV.PopupManager.Instance.Show<MNV.WinPopup.WinPopup>();
+            _gamePopup.Show<MNV.WinPopup.WinPopup>();
 
             _levelTrackerManager?.OnLevelComplete(_currentLevelIndex);
         }
@@ -132,13 +135,13 @@ namespace BallSort.GameFlow
             Debug.Log("[InGameManager] Level Lost Flow started.");
             OnGameLost?.Invoke();
 
-            _losePopupInstance = MNV.PopupManager.Instance.Get<MNV.LosePopup>();
+            _losePopupInstance = _gamePopup.Get<MNV.LosePopup>();
             if (_losePopupInstance != null)
             {
                 _losePopupInstance.Init(evt.ReasonIds);
             }
 
-            MNV.PopupManager.Instance.Show<MNV.LosePopup>();
+            _gamePopup.Show<MNV.LosePopup>();
         }
     }
 }

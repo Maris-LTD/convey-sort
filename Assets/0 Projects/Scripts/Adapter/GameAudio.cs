@@ -11,7 +11,7 @@ namespace BallSort
         void Play(SfxId sfxId, float volume);
     }
 
-    public class GameGameAudio : MonoBehaviour, IGameAudio, IEjectable
+    public class GameAudio : MonoBehaviour, IGameAudio, IEjectable
     {
         public void Register(IScope scope)
         {

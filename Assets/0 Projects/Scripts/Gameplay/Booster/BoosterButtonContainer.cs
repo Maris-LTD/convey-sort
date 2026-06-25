@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 using MNV;
 using UnityEngine;
 
@@ -18,6 +19,8 @@ namespace BallSort.Gameplay
         [SerializeField] private BoosterConfigData configData;
         [SerializeField] private List<ButtonMapping> buttonMappings;
 
+        [Inject] private readonly IGamePopup _gamePopup;
+        
         private void Awake()
         {
             GameplayRequestBus.RegisterHandler<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(HandleGetBoosterButtonRect);
@@ -57,10 +60,10 @@ namespace BallSort.Gameplay
         {
             return type switch
             {
-                BoosterType.AddSlot => PopupManager.Instance.Get<AddSlotBoosterPreUI>(),
-                BoosterType.RemoveColor  => PopupManager.Instance.Get<RemoveColorBoosterPreUI>(),
-                BoosterType.Shuffle => PopupManager.Instance.Get<ShuffleBoosterPreUI>(),
-                BoosterType.Undo => PopupManager.Instance.Get<UndoBoosterPreUI>(),
+                BoosterType.AddSlot => _gamePopup.Get<AddSlotBoosterPreUI>(),
+                BoosterType.RemoveColor  => _gamePopup.Get<RemoveColorBoosterPreUI>(),
+                BoosterType.Shuffle => _gamePopup.Get<ShuffleBoosterPreUI>(),
+                BoosterType.Undo => _gamePopup.Get<UndoBoosterPreUI>(),
                 _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
             };
         }

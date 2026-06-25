@@ -431,6 +431,8 @@ GameObject:
   - component: {fileID: 957289846}
   - component: {fileID: 957289845}
   - component: {fileID: 957289849}
+  - component: {fileID: 957289851}
+  - component: {fileID: 957289850}
   m_Layer: 5
   m_Name: PopupManager
   m_TagString: Untagged
@@ -535,6 +537,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PopupManager
   popupRoot: {fileID: 786087150}
   canvas: {fileID: 957289847}
+--- !u!114 &957289850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 957289844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4aa1ec01fd047389fb914aa1d9fa23f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.GamePopup
+--- !u!114 &957289851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 957289844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 073440214b0e47eda9742e291dd96225, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Electron.Eject::Electron.Eject.EjectScope
 --- !u!1 &1197855719
 GameObject:
   m_ObjectHideFlags: 0
@@ -917,11 +943,11 @@ GameObject:
   m_Component:
   - component: {fileID: 1711381457}
   - component: {fileID: 1711381459}
+  - component: {fileID: 1711381460}
   - component: {fileID: 1711381456}
   - component: {fileID: 1711381455}
   - component: {fileID: 1711381454}
   - component: {fileID: 1711381453}
-  - component: {fileID: 1711381458}
   m_Layer: 0
   m_Name: AudioManager
   m_TagString: Untagged
@@ -1003,18 +1029,6 @@ Transform:
   - {fileID: 1197855721}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1711381458
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1711381452}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a4ad49c49a954ea3bc242d4a13f3dccf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BallSort.GameAudio
 --- !u!114 &1711381459
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1027,6 +1041,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 073440214b0e47eda9742e291dd96225, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Electron.Eject::Electron.Eject.EjectScope
+--- !u!114 &1711381460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1711381452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4ad49c49a954ea3bc242d4a13f3dccf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.GameAudio
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

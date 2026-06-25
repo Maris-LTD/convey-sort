@@ -1,3 +1,4 @@
+using Electron.Eject;
 using UnityEngine;
 using MNV;
 
@@ -7,6 +8,8 @@ namespace BallSort.GameFlow
     {
         [SerializeField] private string targetSceneName = "Play";
 
+        [Inject] readonly IGamePopup _gamePopup;
+        
         private void Awake()
         {
             Application.targetFrameRate = 60;
@@ -18,7 +21,7 @@ namespace BallSort.GameFlow
             LoadingPopup.SkipShowAnimation = true;
 
             // Show the loading popup and load the target scene
-            var loadingPopup = PopupManager.Instance.Show<LoadingPopup>();
+            var loadingPopup = _gamePopup.Show<LoadingPopup>();
             if (loadingPopup != null)
             {
                 loadingPopup.LoadScene(targetSceneName);

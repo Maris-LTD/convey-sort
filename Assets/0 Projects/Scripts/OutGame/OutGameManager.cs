@@ -1,6 +1,7 @@
 using MNV;
 using System;
 using BallSort.Adapter;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.OutGame
@@ -11,6 +12,8 @@ namespace BallSort.OutGame
         [SerializeField] private HomePage homePage;
         
         private LoadingPopup _loadingPopup;
+        
+        [Inject] readonly IGamePopup _gamePopup;
         
         public event Action OnPlayClicked;
 
@@ -34,17 +37,17 @@ namespace BallSort.OutGame
         {
             if (!GameDataAdapter.IsLiveRemain())
             {
-                PopupManager.Instance.Show<MoreLivesPopup>();
+                _gamePopup.Show<MoreLivesPopup>();
                 return;
             }
             
-            _loadingPopup = PopupManager.Instance.Get<LoadingPopup>();
+            _loadingPopup = _gamePopup.Get<LoadingPopup>();
             if (_loadingPopup != null)
             {
                 _loadingPopup.SetOnShowComplete(HandleOnPlayClicked);
             }
             
-            PopupManager.Instance.Show<LoadingPopup>();
+            _gamePopup.Show<LoadingPopup>();
             _loadingPopup.StartManualLoading();
         }
 
@@ -60,7 +63,7 @@ namespace BallSort.OutGame
         private void HandleOnPlayClicked()
         {
             OnPlayClicked?.Invoke();
-            _loadingPopup.TweenProgress(1, 0.5f, () => PopupManager.Instance.Hide<LoadingPopup>());
+            _loadingPopup.TweenProgress(1, 0.5f, () => _gamePopup.Hide<LoadingPopup>());
         }
     }
 }
