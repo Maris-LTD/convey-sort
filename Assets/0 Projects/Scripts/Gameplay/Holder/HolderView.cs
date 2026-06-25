@@ -40,6 +40,21 @@ namespace BallSort.Gameplay
         private readonly List<IHolderViewModifier> _viewModifiers = new();
         private readonly List<Component> _dynamicComponents = new();
         private List<Transform> _originalSlots;
+        private readonly List<Tween> _activeTweens = new();
+
+        private void TrackTween(Tween tween)
+        {
+            if (tween != null) _activeTweens.Add(tween);
+        }
+
+        private void KillActiveTweens()
+        {
+            foreach (var tween in _activeTweens)
+            {
+                tween?.Kill();
+            }
+            _activeTweens.Clear();
+        }
 
         private void Awake()
         {
@@ -144,7 +159,7 @@ namespace BallSort.Gameplay
 
                 if (viewMod != null)
                 {
-                    viewMod.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   Bind(this, modelMod);
+                    viewMod.Bind(this, modelMod);
                     _viewModifiers.Add(viewMod);
                 }
             }
@@ -186,6 +201,8 @@ namespace BallSort.Gameplay
 
         public void UnbindAndReturnToPool()
         {
+            KillActiveTweens();
+
             if (_originalSlots != null)
             {
                 slots = new List<Transform>(_originalSlots);
@@ -213,6 +230,8 @@ namespace BallSort.Gameplay
                 _holder.OnMoverReleased -= HandleMoverReleased;
                 _holder.OnMoverReceived -= HandleMoverReceived;
                 _holder.OnMoverRemoved -= HandleMoverRemoved;
+                _holder.OnMoverRepositionedRequested -= HandleMoverRepositionedRequested;
+                _holder.onLayerChanged -= UpdateHolderLayer;
                 _holder = null;
             }
 
@@ -312,12 +331,14 @@ namespace BallSort.Gameplay
                     float delay = index * 0.08f + Random.Range(0f, 0.05f);
 
                     var seq = DOTween.Sequence();
+                    TrackTween(seq);
                     seq.SetDelay(delay);
 
                     seq.Append(moverView.transform.DOJumpCustom(endValue, -Vector3.forward, 3f, 1, 0.8f));
 
                     seq.OnComplete(() =>
                     {
+                        _activeTweens.Remove(seq);
                         moverView.Unbind(_registry);
                         if (_spawner != null)
                         {
@@ -387,10 +408,12 @@ namespace BallSort.Gameplay
                 Vector3 offset = oldWorldPos - pivot.position;
                 moverView.transform.localPosition = offset;
 
-                moverView.transform.DOLocalMove(Vector3.zero, 0.5f)
+                Tween moveTween = null;
+                moveTween = moverView.transform.DOLocalMove(Vector3.zero, 0.5f)
                     .SetEase(Ease.OutQuad)
                     .OnComplete(() =>
                     {
+                        _activeTweens.Remove(moveTween);
                         tweenCount++;
                         if (tweenCount == totalTweens)
                         {
@@ -401,16 +424,21 @@ namespace BallSort.Gameplay
                             });
                         }
                     });
+                TrackTween(moveTween);
             }
         }
 
         private void OnDestroy()
         {
+            KillActiveTweens();
+
             if (_holder != null)
             {
                 _holder.OnMoverReleased -= HandleMoverReleased;
                 _holder.OnMoverReceived -= HandleMoverReceived;
                 _holder.OnMoverRemoved -= HandleMoverRemoved;
+                _holder.OnMoverRepositionedRequested -= HandleMoverRepositionedRequested;
+                _holder.onLayerChanged -= UpdateHolderLayer;
             }
         }
 
