@@ -2,7 +2,7 @@ using MNV;
 using System;
 using UnityEngine;
 
-namespace VcGame.OutGame
+namespace BallSort.OutGame
 {
     public class HomePage : SlidePage
     {

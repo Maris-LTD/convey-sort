@@ -1,12 +1,12 @@
 using System.Collections.Generic;
+using BallSort.Gameplay;
+using BallSort.MapTool.Modifiers;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEngine;
-using VcGame.Gameplay;
-using VcGame.MapTool.Modifiers;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Inspector for the mover preview(s) selected in the scene. Supports multi-select (Unity ctrl+click):

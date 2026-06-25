@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     [CreateAssetMenu(fileName =  nameof(MoverMovementData), menuName = "VcGame/Shared/" + nameof(MoverMovementData), order = 0)]
     public class MoverMovementData : ScriptableObject

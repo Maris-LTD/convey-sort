@@ -1,11 +1,11 @@
 using System;
+using BallSort.Gameplay.Events;
+using BallSort.Gameplay.Services;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using VcGame.Gameplay.Events;
-using VcGame.Gameplay.Services;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class BoosterButtonView : MonoBehaviour
     {

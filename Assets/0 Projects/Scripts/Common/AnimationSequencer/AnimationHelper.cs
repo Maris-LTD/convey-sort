@@ -3,7 +3,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace VcGame.AnimationSequencer
+namespace BallSort.AnimationSequencer
 {
     public class AnimationHelper : MonoBehaviour
     {

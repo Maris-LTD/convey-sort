@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Editor-side level generation: fills holders with solid colors then mixes them by relocating whole

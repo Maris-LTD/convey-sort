@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace VcGame.Gameplay.GameCamera
+namespace BallSort.Gameplay.GameCamera
 {
     public class CameraController : MonoBehaviour
     {

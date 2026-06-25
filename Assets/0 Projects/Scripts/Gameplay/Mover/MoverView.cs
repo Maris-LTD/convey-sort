@@ -1,12 +1,12 @@
 using System.Collections.Generic;
+using BallSort.Common.Pooling;
+using BallSort.Gameplay.Board;
+using BallSort.Gameplay.Events;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using VcGame.Common.Pooling;
-using VcGame.Gameplay.Board;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class MoverView : MonoBehaviour, IPointerDownHandler
     {

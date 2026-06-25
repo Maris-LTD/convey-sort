@@ -1,6 +1,6 @@
 using System;
 
-namespace VcGame.Gameplay.Events
+namespace BallSort.Gameplay.Events
 {
     /// <summary>
     /// A static wrapper around a default RequestBus instance for convenient global access.

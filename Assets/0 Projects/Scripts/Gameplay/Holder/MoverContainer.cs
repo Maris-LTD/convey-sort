@@ -1,11 +1,11 @@
 using DG.Tweening;
 using System.Collections.Generic;
+using BallSort.Gameplay.Board;
+using BallSort.Gameplay.Events;
 using UnityEngine;
-using VcGame.Gameplay.Board;
-using VcGame.Gameplay.Events;
-using VcGame.Utils;
+using BallSort.Utils;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class MoverContainer : MonoBehaviour
     {

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VcGame.Gameplay.Modifiers
+namespace BallSort.Gameplay.Modifiers
 {
     public static class ViewModifierMapping
     {

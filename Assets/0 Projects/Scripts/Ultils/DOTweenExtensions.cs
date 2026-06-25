@@ -1,7 +1,7 @@
 using DG.Tweening;
 using UnityEngine;
 
-namespace VcGame.Utils
+namespace BallSort.Utils
 {
     public static class DOTweenExtensions
     {

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
+using BallSort.Gameplay.Events;
+using BallSort.Gameplay.Services;
 using UnityEngine;
-using VcGame.Gameplay.Events;
-using VcGame.Gameplay.Services;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class BoosterManager : IBoosterContext, System.IDisposable
     {

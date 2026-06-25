@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Common.Command;
+using BallSort.Gameplay.Events;
 using UnityEngine;
 using DG.Tweening;
-using VcGame.Common.Command;
-using VcGame.Gameplay.Events;
-using VcGame.Utils;
+using BallSort.Utils;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class ReleaseInfo
     {

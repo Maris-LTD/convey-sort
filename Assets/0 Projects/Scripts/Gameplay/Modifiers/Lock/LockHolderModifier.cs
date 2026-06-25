@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VcGame.GameData;
+using BallSort.GameData;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class LockHolderModifier : IHolderModifier, ILockableHolderModifier
     {

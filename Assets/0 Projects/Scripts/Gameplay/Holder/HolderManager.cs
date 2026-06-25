@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Common.Pooling;
+using BallSort.GameData;
+using BallSort.Gameplay.Board;
+using BallSort.Gameplay.Events;
 using DG.Tweening;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.Common.Pooling;
-using VcGame.Gameplay.Board;
-using VcGame.Gameplay.Events;
-using VcGame.Utils;
+using BallSort.Utils;
 using Random = UnityEngine.Random;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class HolderManager : MonoBehaviour, IHolderService
     {

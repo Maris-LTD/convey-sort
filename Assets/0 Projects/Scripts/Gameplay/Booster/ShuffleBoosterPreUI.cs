@@ -1,12 +1,12 @@
 using System;
+using BallSort.Gameplay.Events;
 using DG.Tweening;
 using MNV;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     [PopupPath("UI/Popups/ShuffleBoosterPreUse")]
     public class ShuffleBoosterPreUI : BoosterPreUseUI

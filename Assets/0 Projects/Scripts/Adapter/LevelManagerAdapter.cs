@@ -1,8 +1,8 @@
+using BallSort.GameFlow;
+using BallSort.Global;
 using MNV;
-using VcGame.GameFlow;
-using VcGame.Global;
 
-namespace VcGame.Adapter
+namespace BallSort.Adapter
 {
     public class LevelManagerAdapter : ILevelTrackerManager
     {

@@ -2,16 +2,16 @@ using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using System.Linq;
+using BallSort.Common.Pooling;
+using BallSort.GameData;
+using BallSort.Gameplay.Board;
+using BallSort.Gameplay.Events;
+using BallSort.Gameplay.Modifiers;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using VcGame.Common.Pooling;
-using VcGame.GameData;
-using VcGame.Gameplay.Board;
-using VcGame.Gameplay.Events;
-using VcGame.Gameplay.Modifiers;
-using VcGame.Utils;
+using BallSort.Utils;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class HolderView : MonoBehaviour, IPointerDownHandler
     {

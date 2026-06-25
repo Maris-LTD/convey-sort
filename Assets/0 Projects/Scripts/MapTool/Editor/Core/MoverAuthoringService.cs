@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
+using BallSort.GameData;
+using BallSort.Gameplay;
+using BallSort.MapTool.Modifiers;
 using UnityEditor;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.Gameplay;
-using VcGame.MapTool.Modifiers;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Concrete <see cref="IMoverAuthoringService"/>. Owns the mover-stack data edits (with Undo on the

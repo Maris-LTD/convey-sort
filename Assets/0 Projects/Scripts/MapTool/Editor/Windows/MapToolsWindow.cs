@@ -1,13 +1,13 @@
 using System;
 using System.Linq;
+using BallSort.Gameplay;
+using BallSort.Gameplay.Board;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEngine;
-using VcGame.Gameplay;
-using VcGame.Gameplay.Board;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Central authoring tools for the active map: create/reorder/delete paths and holders.

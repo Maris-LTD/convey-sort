@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class TunnelView : MonoBehaviour
     {

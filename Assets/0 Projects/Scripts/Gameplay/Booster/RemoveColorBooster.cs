@@ -1,8 +1,8 @@
 using System.Linq;
+using BallSort.Gameplay.Events;
 using DG.Tweening;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class RemoveColorBooster : ABaseBooster
     {

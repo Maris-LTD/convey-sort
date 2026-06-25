@@ -1,9 +1,9 @@
 using System.Collections;
+using BallSort.Common.Pooling;
+using BallSort.Common.Singleton;
 using UnityEngine;
-using VcGame.Common.Pooling;
-using VcGame.Common.Singleton;
 
-namespace VcGame.Global
+namespace BallSort.Global
 {
     public class VfxSpawnService : PersistentMonoBehaviourSingleton<VfxSpawnService>
     {

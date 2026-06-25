@@ -4,7 +4,7 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class GlassRoomView : MonoBehaviour
     {

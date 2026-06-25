@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using BallSort.Common.Pooling;
+using BallSort.Global;
 using UnityEngine;
-using VcGame.Common.Pooling;
-using VcGame.Global;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class FrozenMoverViewModifier : MonoBehaviour, IMoverViewModifier
     {

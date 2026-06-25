@@ -1,9 +1,9 @@
 using MNV;
 using System;
+using BallSort.Adapter;
 using UnityEngine;
-using VcGame.Adapter;
 
-namespace VcGame.OutGame
+namespace BallSort.OutGame
 {
     public class OutGameManager : MonoBehaviour
     {

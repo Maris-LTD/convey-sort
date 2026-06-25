@@ -1,9 +1,9 @@
 using System;
+using BallSort.Global;
 using DG.Tweening;
 using UnityEngine;
-using VcGame.Global;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class HiddenView : MonoBehaviour
     {

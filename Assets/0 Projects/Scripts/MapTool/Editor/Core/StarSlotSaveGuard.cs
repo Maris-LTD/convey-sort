@@ -3,7 +3,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     // Star holders override their slots to the 12-slot star view for authoring (mirrors the runtime). Those
     // slot transforms live on a HideFlags.DontSave preview, so saving the scene with the override active would

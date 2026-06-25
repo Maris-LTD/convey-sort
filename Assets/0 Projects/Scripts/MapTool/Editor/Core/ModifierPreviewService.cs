@@ -1,7 +1,7 @@
+using BallSort.Gameplay;
 using UnityEngine;
-using VcGame.Gameplay;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Concrete <see cref="IModifierPreviewService"/>. Spawns the holder's modifier visual from its config

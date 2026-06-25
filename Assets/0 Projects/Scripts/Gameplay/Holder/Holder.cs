@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VcGame.GameData;
-using VcGame.Gameplay.Events;
+using BallSort.GameData;
+using BallSort.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class Holder
     {

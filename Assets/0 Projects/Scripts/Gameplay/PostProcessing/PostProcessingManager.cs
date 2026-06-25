@@ -1,9 +1,9 @@
+using BallSort.Gameplay.Events;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class PostProcessingManager : MonoBehaviour
     {

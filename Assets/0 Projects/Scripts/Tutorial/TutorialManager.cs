@@ -1,8 +1,8 @@
+using BallSort.Common.Pooling;
+using BallSort.Gameplay.Events;
 using UnityEngine;
-using VcGame.Common.Pooling;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Tutorial
+namespace BallSort.Tutorial
 {
     public class TutorialManager : MonoBehaviour
     {

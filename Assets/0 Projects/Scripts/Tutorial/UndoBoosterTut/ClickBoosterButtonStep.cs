@@ -1,10 +1,10 @@
 using System;
+using BallSort.Gameplay;
+using BallSort.Gameplay.Events;
 using UnityEngine;
-using VcGame.Gameplay;
-using VcGame.Gameplay.Events;
-using VcGame.Gameplay.Services;
+using BallSort.Gameplay.Services;
 
-namespace VcGame.Tutorial
+namespace BallSort.Tutorial
 {
     public class ClickBoosterButtonStep : ABaseTutorialStep
     {

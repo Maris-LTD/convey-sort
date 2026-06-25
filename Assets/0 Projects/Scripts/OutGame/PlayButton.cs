@@ -4,7 +4,7 @@ using Dreamteck;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace VcGame.OutGame
+namespace BallSort.OutGame
 {
     public enum LevelType
     {

@@ -1,7 +1,7 @@
 using UnityEngine;
 using MNV;
 
-namespace VcGame.GameFlow
+namespace BallSort.GameFlow
 {
     public class LoadingSceneController : MonoBehaviour
     {

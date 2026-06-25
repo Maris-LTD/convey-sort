@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Common.Pooling;
+using BallSort.GameData;
+using BallSort.Gameplay.Events;
+using BallSort.Gameplay.Services;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.Common.Pooling;
-using VcGame.Gameplay.Events;
-using VcGame.Gameplay.Services;
 
-namespace VcGame.Gameplay.Board
+namespace BallSort.Gameplay.Board
 {
     public class BoardController : MonoBehaviour, IBoardService
     {

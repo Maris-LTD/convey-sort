@@ -1,10 +1,10 @@
 using System.Collections.Generic;
+using BallSort.GameData;
+using BallSort.Gameplay;
 using Sirenix.OdinInspector;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.Gameplay;
 
-namespace VcGame.MapTool.Modifiers
+namespace BallSort.MapTool.Modifiers
 {
     /// <summary>Holder is locked until another holder completes the required color.</summary>
     public sealed class ContainerConfig : HolderModifierConfig

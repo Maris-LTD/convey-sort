@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     // Loads the saved editor window layout so every Map Tool window opens arranged: automatically whenever
     // the authoring scene is opened, or on demand via the menu.

@@ -1,8 +1,8 @@
 using System;
-using VcGame.GameData;
-using VcGame.Gameplay.Services;
+using BallSort.GameData;
+using BallSort.Gameplay.Services;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class Mover
     {

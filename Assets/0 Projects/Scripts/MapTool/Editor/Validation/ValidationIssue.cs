@@ -1,4 +1,4 @@
-namespace VcGame.MapTool.Editor.Validation
+namespace BallSort.MapTool.Editor.Validation
 {
     public enum ValidationSeverity
     {

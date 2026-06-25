@@ -1,8 +1,8 @@
+using BallSort.Common.Pooling;
 using UnityEngine;
-using VcGame.Common.Pooling;
 using DG.Tweening;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class TunnelViewHolderModifier : MonoBehaviour, IHolderViewModifier
     {

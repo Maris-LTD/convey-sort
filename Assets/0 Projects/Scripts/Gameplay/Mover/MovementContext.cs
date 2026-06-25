@@ -1,6 +1,6 @@
-using VcGame.Gameplay.Board;
+using BallSort.Gameplay.Board;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class MovementContext
     {

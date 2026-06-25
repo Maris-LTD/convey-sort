@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Common.Pooling;
 using UnityEngine;
-using VcGame.Common.Pooling;
 
-namespace VcGame.Gameplay.Board
+namespace BallSort.Gameplay.Board
 {
     public class BoardSlotManager
     {

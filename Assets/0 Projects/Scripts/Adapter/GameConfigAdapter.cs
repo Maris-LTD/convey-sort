@@ -1,4 +1,4 @@
-namespace VcGame.Adapter
+namespace BallSort.Adapter
 {
     public static class GameConfigAdapter
     {

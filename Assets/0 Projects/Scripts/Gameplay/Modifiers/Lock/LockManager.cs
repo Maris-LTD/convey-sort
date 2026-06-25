@@ -1,8 +1,8 @@
 using System.Collections.Generic;
+using BallSort.Common.Singleton;
 using UnityEngine;
-using VcGame.Common.Singleton;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class LockManager : MonoBehaviourSingleton<LockManager>
     {

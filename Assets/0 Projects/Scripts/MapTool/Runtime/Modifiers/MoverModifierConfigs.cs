@@ -1,9 +1,9 @@
+using BallSort.GameData;
+using BallSort.Gameplay;
 using Sirenix.OdinInspector;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.Gameplay;
 
-namespace VcGame.MapTool.Modifiers
+namespace BallSort.MapTool.Modifiers
 {
     /// <summary>Mover color is hidden until near the top of the stack (no parameters).</summary>
     public sealed class HiddenConfig : MoverModifierConfig

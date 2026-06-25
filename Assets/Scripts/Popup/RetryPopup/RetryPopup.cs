@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using VcGame.Adapter;
+using BallSort.Adapter;
 
 namespace MNV
 {

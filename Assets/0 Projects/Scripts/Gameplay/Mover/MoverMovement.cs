@@ -1,9 +1,9 @@
 using System.Collections.Generic;
+using BallSort.Gameplay.Board;
 using UnityEngine;
-using VcGame.Gameplay.Board;
-using VcGame.Gameplay.Events;
+using BallSort.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public enum MovementType
     {

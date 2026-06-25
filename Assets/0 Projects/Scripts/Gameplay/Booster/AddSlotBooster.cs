@@ -1,8 +1,8 @@
 using System;
+using BallSort.Gameplay.Events;
 using UnityEngine;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class AddSlotBooster : ABaseBooster
     {

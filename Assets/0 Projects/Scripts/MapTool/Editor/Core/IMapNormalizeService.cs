@@ -1,4 +1,4 @@
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Map-wide spatial normalization. Windows depend on this abstraction (DIP).

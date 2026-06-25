@@ -5,7 +5,7 @@ using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace VcGame.MapTool.Editor.Validation
+namespace BallSort.MapTool.Editor.Validation
 {
     /// <summary>
     /// Runs all <see cref="IMapValidator"/> checks against the active map and lists the issues. Validators

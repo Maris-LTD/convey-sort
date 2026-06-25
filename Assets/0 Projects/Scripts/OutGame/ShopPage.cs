@@ -4,7 +4,7 @@ using MNV;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace VcGame.OutGame
+namespace BallSort.OutGame
 {
     public class ShopPage : SlidePage
     {

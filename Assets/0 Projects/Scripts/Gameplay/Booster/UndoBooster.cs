@@ -1,7 +1,7 @@
+using BallSort.Common.Command;
 using UnityEngine;
-using VcGame.Common.Command;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class UndoBooster : ABaseBooster
     {

@@ -1,6 +1,6 @@
-using VcGame.GameData;
+using BallSort.GameData;
 
-namespace VcGame.Global
+namespace BallSort.Global
 {
     public static class TestSession
     {

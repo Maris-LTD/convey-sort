@@ -1,8 +1,8 @@
+using BallSort.GameData;
 using DG.Tweening;
 using UnityEngine;
-using VcGame.GameData;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class KeyView : MonoBehaviour
     {

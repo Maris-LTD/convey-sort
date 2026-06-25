@@ -1,9 +1,9 @@
 using System.Collections.Generic;
+using BallSort.Gameplay.Board;
+using BallSort.Gameplay.Events;
 using UnityEngine;
-using VcGame.Gameplay.Board;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class MovingSpline : AbaseMovement, IPausable
     {

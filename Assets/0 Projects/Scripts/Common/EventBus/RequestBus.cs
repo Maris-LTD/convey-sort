@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VcGame.Gameplay.Events
+namespace BallSort.Gameplay.Events
 {
     /// <summary>
     /// A lightweight, type-safe Request-Response (Query-Response) bus.

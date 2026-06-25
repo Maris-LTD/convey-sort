@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Concrete <see cref="IMapNormalizeService"/>. Centers the authored content on the world origin so the

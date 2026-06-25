@@ -1,14 +1,14 @@
 using System.Collections.Generic;
+using BallSort.AnimationSequencer;
+using BallSort.GameFlow;
+using BallSort.Gameplay.Events;
+using BallSort.Gameplay.Services;
 using MNV;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using VcGame.AnimationSequencer;
-using VcGame.GameFlow;
-using VcGame.Gameplay.Events;
-using VcGame.Gameplay.Services;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class InGameUIManager : MonoBehaviour
     {

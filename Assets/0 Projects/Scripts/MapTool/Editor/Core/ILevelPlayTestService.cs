@@ -1,4 +1,4 @@
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>Launches the authored map in the real Play scene via TestSession (DIP for the window).</summary>
     public interface ILevelPlayTestService

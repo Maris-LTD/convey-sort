@@ -1,7 +1,7 @@
 using System;
 using Newtonsoft.Json;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     [Serializable]
     public class FrozenMetaData

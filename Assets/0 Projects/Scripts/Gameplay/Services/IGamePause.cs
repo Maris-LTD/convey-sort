@@ -1,4 +1,4 @@
-namespace VcGame.Gameplay.Services
+namespace BallSort.Gameplay.Services
 {
     /// <summary>
     /// Interface for pausing and resuming the game.

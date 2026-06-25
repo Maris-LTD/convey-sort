@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
+using BallSort.GameData;
+using BallSort.Gameplay;
+using BallSort.Gameplay.Board;
+using BallSort.MapTool.Modifiers;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.Gameplay;
-using VcGame.Gameplay.Board;
-using VcGame.MapTool.Modifiers;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Concrete <see cref="ILevelImportService"/>. Clears the current authored content and rebuilds paths,

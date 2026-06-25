@@ -1,6 +1,6 @@
-using VcGame.Gameplay.Board;
+using BallSort.Gameplay.Board;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Editor-side operations that mutate the set of authoring paths in a scene.

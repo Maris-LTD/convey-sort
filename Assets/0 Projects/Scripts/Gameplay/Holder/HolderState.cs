@@ -1,6 +1,6 @@
 using System;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class HolderState
     {

@@ -1,7 +1,7 @@
+using BallSort.GameData;
 using UnityEngine;
-using VcGame.GameData;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class MoverDisplay : MonoBehaviour
     {

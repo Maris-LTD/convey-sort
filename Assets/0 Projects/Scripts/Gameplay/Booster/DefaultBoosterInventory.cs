@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Adapter;
+using BallSort.Gameplay.Events;
 using MNV;
-using VcGame.Adapter;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class DefaultBoosterInventory : IBoosterInventory, IDisposable
     {

@@ -1,7 +1,7 @@
 using System;
-using VcGame.Gameplay.Events;
+using BallSort.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class ContainerHolderModifier : IHolderModifier, ILockableHolderModifier
     {

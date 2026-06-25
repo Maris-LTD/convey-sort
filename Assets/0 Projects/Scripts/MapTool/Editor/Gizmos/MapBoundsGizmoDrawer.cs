@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Always-on visualization of the play-area bounds (width × height, centered on the map root) so the

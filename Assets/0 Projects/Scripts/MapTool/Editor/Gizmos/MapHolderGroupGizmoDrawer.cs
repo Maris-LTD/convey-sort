@@ -1,8 +1,8 @@
+using BallSort.Gameplay;
 using UnityEditor;
 using UnityEngine;
-using VcGame.Gameplay;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     // Beside each run of consecutive same-color movers in a holder, draws "a/b":
     // a = movers in this group, b = movers in this group plus every group before it in the same holder.

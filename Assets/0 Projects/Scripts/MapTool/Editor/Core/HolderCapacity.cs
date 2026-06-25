@@ -1,6 +1,6 @@
-using VcGame.Gameplay;
+using BallSort.Gameplay;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     // Effective mover capacity for a holder, resolving its modifier's MoverCapacity against the prefab slot
     // count. Independent of the transient slot override used for previews, so it is safe at export/import time.

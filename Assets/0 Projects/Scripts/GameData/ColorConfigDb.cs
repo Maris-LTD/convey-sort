@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace VcGame.GameData
+namespace BallSort.GameData
 {
     [System.Serializable]
     public class ColorConfig

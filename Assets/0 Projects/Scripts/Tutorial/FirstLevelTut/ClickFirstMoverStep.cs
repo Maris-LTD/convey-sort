@@ -1,9 +1,9 @@
 using System;
+using BallSort.Gameplay.Events;
 using UnityEngine;
 using UnityEngine.Events;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Tutorial
+namespace BallSort.Tutorial
 {
     public class ClickFirstMoverStep : ABaseTutorialStep
     {

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
+using BallSort.GameData;
 using UnityEngine;
-using VcGame.GameData;
 
-namespace VcGame.Gameplay.Board
+namespace BallSort.Gameplay.Board
 {
     public interface IBoardService
     {

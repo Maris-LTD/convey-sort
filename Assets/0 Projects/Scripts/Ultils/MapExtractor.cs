@@ -1,10 +1,10 @@
 using System.Collections.Generic;
+using BallSort.GameData;
+using BallSort.Gameplay.Testing;
 using Dreamteck.Splines;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.Gameplay.Testing;
 
-namespace VcGame.Utils
+namespace BallSort.Utils
 {
     public class MapExtractor : MonoBehaviour
     {

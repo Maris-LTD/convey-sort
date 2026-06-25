@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace VcGame.Tutorial
+namespace BallSort.Tutorial
 {
     public class TutorialInstance : MonoBehaviour
     {

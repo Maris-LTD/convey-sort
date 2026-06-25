@@ -1,7 +1,7 @@
+using BallSort.Common.Pooling;
 using UnityEngine;
-using VcGame.Common.Pooling;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class StarViewHolderModifier : MonoBehaviour, IHolderViewModifier
     {

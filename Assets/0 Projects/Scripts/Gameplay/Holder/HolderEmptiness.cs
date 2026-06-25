@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class HolderEmptiness
     {

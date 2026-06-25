@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
+using BallSort.Common.Pooling;
+using BallSort.Gameplay.Events;
 using UnityEngine;
-using VcGame.Common.Pooling;
-using VcGame.Gameplay.Events;
 using DG.Tweening;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class LockMoverViewModifier : MonoBehaviour, IMoverViewModifier
     {

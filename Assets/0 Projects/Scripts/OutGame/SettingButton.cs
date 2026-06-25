@@ -1,7 +1,7 @@
 using MNV;
 using UnityEngine.UI;
 
-namespace VcGame.OutGame
+namespace BallSort.OutGame
 {
     using UnityEngine;
 

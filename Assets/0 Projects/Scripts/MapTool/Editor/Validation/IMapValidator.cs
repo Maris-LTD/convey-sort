@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VcGame.MapTool.Editor.Validation
+namespace BallSort.MapTool.Editor.Validation
 {
     /// <summary>
     /// One map check. Implement this (with a parameterless constructor) and it is auto-discovered by the

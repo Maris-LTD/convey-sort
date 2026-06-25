@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using BallSort.Common.Pooling;
+using BallSort.GameData;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.Common.Pooling;
 
-namespace VcGame.Gameplay.Board
+namespace BallSort.Gameplay.Board
 {
     public class BoardPathManager
     {

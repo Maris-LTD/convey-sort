@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VcGame.Common.Singleton;
-using VcGame.Gameplay.Events;
+using BallSort.Common.Singleton;
+using BallSort.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class FrozenGroup
     {

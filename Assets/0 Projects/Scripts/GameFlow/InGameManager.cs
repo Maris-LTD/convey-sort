@@ -1,10 +1,10 @@
 using System;
+using BallSort.Adapter;
+using BallSort.Gameplay.Events;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using VcGame.Adapter;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.GameFlow
+namespace BallSort.GameFlow
 {
     public class InGameManager : MonoBehaviour
     {

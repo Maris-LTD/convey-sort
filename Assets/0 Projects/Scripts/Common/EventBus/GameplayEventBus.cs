@@ -1,6 +1,6 @@
 using System;
 
-namespace VcGame.Gameplay.Events
+namespace BallSort.Gameplay.Events
 {
     /// <summary>
     /// A static wrapper around a default EventBus instance for convenient global access in gameplay systems.

@@ -3,7 +3,7 @@ using MNV;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class BoosterPreUseUI : PopupBase
     {

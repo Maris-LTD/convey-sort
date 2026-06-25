@@ -1,9 +1,9 @@
 using System.Collections.Generic;
+using BallSort.Gameplay;
+using BallSort.Gameplay.Events;
 using UnityEngine;
-using VcGame.Gameplay;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Common.Command
+namespace BallSort.Common.Command
 {
     public class CommandManager : MonoBehaviour
     {

@@ -1,8 +1,8 @@
+using BallSort.Gameplay;
 using UnityEditor;
 using UnityEngine;
-using VcGame.Gameplay;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Concrete <see cref="IHolderAuthoringService"/>: owns the "how" of holder creation/deletion —

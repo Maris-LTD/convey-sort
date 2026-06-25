@@ -1,7 +1,7 @@
 using Dreamteck.Splines;
 using UnityEngine;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Pure geometry for placing a holder on its linked track: projects a world point onto the spline and

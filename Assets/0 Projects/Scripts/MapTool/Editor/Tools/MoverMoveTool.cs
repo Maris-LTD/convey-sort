@@ -1,9 +1,9 @@
+using BallSort.Gameplay;
 using UnityEditor;
 using UnityEditor.EditorTools;
 using UnityEngine;
-using VcGame.Gameplay;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Scene tool to rearrange mover rows: click a mover to pick its row, then click another mover to swap

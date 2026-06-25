@@ -1,6 +1,6 @@
-using VcGame.Gameplay.Services;
+using BallSort.Gameplay.Services;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public interface IGameStatusService
     {

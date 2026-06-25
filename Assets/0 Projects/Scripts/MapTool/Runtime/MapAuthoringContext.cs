@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
+using BallSort.GameData;
+using BallSort.Gameplay;
+using BallSort.Gameplay.Board;
 using Sirenix.OdinInspector;
 using Sirenix.Serialization;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.Gameplay;
-using VcGame.Gameplay.Board;
 
-namespace VcGame.MapTool
+namespace BallSort.MapTool
 {
     /// <summary>
     /// The in-scene "map document": the single source of truth every map-tool window reads/writes.

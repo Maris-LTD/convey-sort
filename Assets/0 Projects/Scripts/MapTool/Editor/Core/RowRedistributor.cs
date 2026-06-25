@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>One contiguous row of movers taken from a holder, tagged with the holder it came from.</summary>
     public sealed class HolderRow

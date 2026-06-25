@@ -1,6 +1,6 @@
 using MNV;
 
-namespace VcGame.Adapter
+namespace BallSort.Adapter
 {
     public static class GameDataAdapter
     {

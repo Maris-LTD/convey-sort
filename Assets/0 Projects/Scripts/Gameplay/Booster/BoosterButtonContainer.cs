@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Gameplay.Events;
 using MNV;
 using UnityEngine;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     [Serializable]
     public class ButtonMapping

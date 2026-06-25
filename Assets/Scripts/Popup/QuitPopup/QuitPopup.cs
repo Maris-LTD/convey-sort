@@ -1,9 +1,9 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
-using VcGame.Adapter;
-using VcGame.AnimationSequencer;
-using VcGame.GameFlow;
+using BallSort.Adapter;
+using BallSort.AnimationSequencer;
+using BallSort.GameFlow;
 
 namespace MNV
 {

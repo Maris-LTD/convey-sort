@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Gameplay.Events;
 using UnityEngine;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay.Services
+namespace BallSort.Gameplay.Services
 {
     public enum GameStatus
     {
