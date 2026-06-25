@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using BallSort.Gameplay.Board;
 using UnityEngine;
 using BallSort.Gameplay.Events;
 
@@ -29,11 +28,9 @@ namespace BallSort.Gameplay
 
         public MovementContext MovementContext => _movementContext ??= new MovementContext { movement = this };
 
-        public void Initialize(Mover mover, IBoardService boardService, IHolderService holderService)
+        public void Initialize(Mover mover)
         {
             MovementContext.mover = mover;
-            MovementContext.boardService = boardService;
-            MovementContext.holderService = holderService;
 
             this.transform.localScale = movementData.inScale * Vector3.one;
         }

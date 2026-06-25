@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using BallSort.Common.Pooling;
-using BallSort.Gameplay.Board;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using UnityEngine;
@@ -25,11 +24,11 @@ namespace BallSort.Gameplay
         private readonly List<IMoverViewModifier> _viewModifiers = new();
         private readonly List<Component> _dynamicComponents = new();
 
-        public void Bind(Mover mover, IBoardService boardService, IHolderService holderService, IGameplayRegistry registry)
+        public void Bind(Mover mover, IGameplayRegistry registry)
         {
             _mover = mover;
             transform.localScale = Vector3.one;
-            
+
             display.SetUp(mover);
 
             _mover.OnClickableChanged += SetInteract;
@@ -40,7 +39,7 @@ namespace BallSort.Gameplay
                 registry.RegisterMovement(movement);
             }
 
-            movement.Initialize(mover, boardService, holderService);
+            movement.Initialize(mover);
 
             // Bind view modifiers using the Hybrid pattern
             foreach (var modelMod in mover.Modifiers)

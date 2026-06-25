@@ -54,7 +54,7 @@ namespace BallSort.Gameplay
                 }
 
                 var moverView = SpawnInstance(i);
-                moverView.Bind(mover, _holderView.BoardService, _holderView.HolderService, _registry);
+                moverView.Bind(mover, _registry);
                 _movers.Add(moverView);
             }
 

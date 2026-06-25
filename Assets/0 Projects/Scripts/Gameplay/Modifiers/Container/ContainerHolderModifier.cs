@@ -69,7 +69,7 @@ namespace BallSort.Gameplay
             IsUnlocked = true;
 
             _holder.StartLevel();
-            _holder.onLayerChanged?.Invoke();
+            _holder.RaiseLayerChanged();
 
             OnUnlocked?.Invoke(immediate);
         }

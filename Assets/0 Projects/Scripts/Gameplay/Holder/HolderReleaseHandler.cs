@@ -60,7 +60,7 @@ namespace BallSort.Gameplay
                 }
             }
 
-            int allowedToRelease = _holder.getAllowedReleaseCount?.Invoke() ?? int.MaxValue;
+            int allowedToRelease = _holder.GetAllowedReleaseCount();
             if (allowedToRelease <= 0) return;
 
             if (indicesToRelease.Count > allowedToRelease)

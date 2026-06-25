@@ -10,6 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 7685917347401291942}
   - component: {fileID: 8185778396805436899}
+  - component: {fileID: 4358998894697254507}
+  - component: {fileID: 5171173711363411234}
   m_Layer: 0
   m_Name: HolderManager
   m_TagString: Untagged
@@ -44,10 +46,36 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02dd99da1b24405cade6efc344bb0385, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.HolderManager
-  holderPrefab: {fileID: 3844786392588511175, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
-  lightViewPrefab: {fileID: 7486427301480837676, guid: 46bfa46731f00404d8bb9ea1276bf977, type: 3}
   movementData: {fileID: 11400000, guid: 799a2926dceb64046a766b134906937d, type: 2}
+  viewPool: {fileID: 4358998894697254507}
+  splineMoverRemover: {fileID: 5171173711363411234}
+--- !u!114 &4358998894697254507
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1579638512180684736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d0b0f51d0fea834d9d9c515ca1539c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.HolderViewPool
+  holderPrefab: {fileID: 3844786392588511175, guid: 6041bcb80dec635419c7f0eef9630f90, type: 3}
   continueHolderPrefab: {fileID: 3844786392588511175, guid: 345f6863ca0471a47a530e6c0fd2289e, type: 3}
+  lightViewPrefab: {fileID: 7486427301480837676, guid: 46bfa46731f00404d8bb9ea1276bf977, type: 3}
+--- !u!114 &5171173711363411234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1579638512180684736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 090e0d3b42241d145b1de2b1465ab17b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.SplineMoverRemover
 --- !u!1 &3081183690950373760
 GameObject:
   m_ObjectHideFlags: 0
@@ -555,7 +583,6 @@ MonoBehaviour:
   boardController: {fileID: 6823631699357269174}
   cameraController: {fileID: 0}
   gameStatusService: {fileID: 6714540554633269455}
-  commandManager: {fileID: 128514516627172353}
   pooler: {fileID: 7337044407635261547}
   inGameUIManager: {fileID: 0}
   postProcessingManager: {fileID: 6763510369312073107}

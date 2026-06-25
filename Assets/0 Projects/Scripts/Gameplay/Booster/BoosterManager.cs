@@ -24,22 +24,21 @@ namespace BallSort.Gameplay
         [Inject] private readonly IBoosterInventory _inventory;
         [Inject] private readonly IGamePause _gamePause;
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IHolderService _holderService;
 
         private bool _isFreeBooster;
 
-        private IHolderService _holderService;
         public IHolderService HolderService => _holderService;
 
         public IBoosterInventory Inventory => _inventory;
         public bool IsPreUse => _state == State.PreUse;
         public ABaseBooster ActiveBooster => _active;
 
-        public void Initialize(IHolderService holderService)
+        public void Initialize()
         {
             if (_boosters != null) return;
 
             _state = State.Idle;
-            _holderService = holderService;
         
             _boosters = new Dictionary<BoosterType, ABaseBooster>
             {
@@ -147,7 +146,7 @@ namespace BallSort.Gameplay
                 }
                 else
                 {
-                    preUseUI.Show(isFreeUse, CancelBooster, null);
+                    preUseUI.Show(isFreeUse, CancelBooster);
                 }
             }
             else

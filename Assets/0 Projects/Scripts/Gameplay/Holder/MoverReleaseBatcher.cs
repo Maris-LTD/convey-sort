@@ -11,7 +11,6 @@ namespace BallSort.Gameplay
     public class MoverReleaseBatcher : IDisposable
     {
         private readonly MonoBehaviour _runner;
-        private readonly IHolderService _holderService;
         private readonly IGameplayRegistry _registry;
 
         [Inject] private readonly ICommandManager _commandManager;
@@ -22,10 +21,9 @@ namespace BallSort.Gameplay
         private bool _releaseBatchScheduled;
         private IDisposable _subscription;
 
-        public MoverReleaseBatcher(MonoBehaviour runner, IHolderService holderService, IGameplayRegistry registry)
+        public MoverReleaseBatcher(MonoBehaviour runner, IGameplayRegistry registry)
         {
             _runner = runner;
-            _holderService = holderService;
             _registry = registry;
 
             _subscription = _eventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(HandleMoverReleasedEvent);
@@ -50,8 +48,7 @@ namespace BallSort.Gameplay
 
             if (_commandManager != null && _pendingReleaseHolder != null && _pendingReleases.Count > 0)
             {
-                var command = new ReleaseMoverCommand(_pendingReleaseHolder, new List<ReleaseInfo>(_pendingReleases),
-                    _holderService, _registry);
+                var command = new ReleaseMoverCommand(_pendingReleaseHolder, new List<ReleaseInfo>(_pendingReleases), _registry);
                 _commandManager.ExecuteCommand(command);
             }
 

@@ -67,7 +67,7 @@ namespace BallSort.Gameplay
             var moverView = go.GetComponent<MoverView>();
             if (moverView != null)
             {
-                moverView.Bind(mover, _view.BoardService, _view.HolderService, _view.Registry);
+                moverView.Bind(mover, _view.Registry);
                 _view.SetMoverView(index, moverView);
                 moverView.transform.DOMove(slot.position, 0.4f).SetEase(Ease.OutQuad)
                     .SetDelay(0.1f * index);

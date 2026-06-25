@@ -17,18 +17,13 @@ namespace BallSort.Gameplay.Services
     public class GameStatusService : MonoBehaviour, IGamePause, IGameStatusService
     {
         [Inject] private readonly IEventBus _eventBus;
-        private HolderManager _holderManager;
+        [Inject] private readonly IHolderService _holderManager;
 
         public event Action OnGameWon;
         public event Action OnGameLost;
 
         [SerializeField] private GameStatus currentStatus = GameStatus.InGame;
         public GameStatus CurrentStatus => currentStatus;
-
-        public void Initialize(HolderManager holderManager)
-        {
-            this._holderManager = holderManager;
-        }
 
         private void Awake()
         {
@@ -93,7 +88,7 @@ namespace BallSort.Gameplay.Services
 
         public int GetReleasingHoldersCount()
         {
-            return _holderManager != null ? _holderManager.GetReleasingHoldersCount() : 0;
+            return _holderManager?.GetReleasingHoldersCount() ?? 0;
         }
 
         private void HandleMoverReleased()

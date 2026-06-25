@@ -24,8 +24,6 @@ namespace BallSort.Gameplay
 
         [Inject] private readonly IEventBus _eventBus;
 
-        private IBoardService _boardService;
-        private IHolderService _holderService;
         private IGameplayRegistry _registry;
 
         private Holder _holder;
@@ -56,9 +54,7 @@ namespace BallSort.Gameplay
 
         public Transform ReleasePivot => releasePivot;
         public Transform ReceivePivot => receivePivot;
-        public IBoardService BoardService => _boardService;
         public IGameplayRegistry Registry => _registry;
-        public IHolderService HolderService => _holderService;
         public MoverView MoverViewPrefab => moverViewPrefab;
 
         public Transform GetSlot(int i)
@@ -86,12 +82,9 @@ namespace BallSort.Gameplay
 
         public void SetMoverView(int index, MoverView moverView) => moverViewStack.Set(index, moverView);
 
-        public void Bind(Holder holder, IBoardService boardService, IHolderService holderService,
-            IGameplayRegistry registry)
+        public void Bind(Holder holder, IBoardService boardService, IGameplayRegistry registry)
         {
             _holder = holder;
-            _boardService = boardService;
-            _holderService = holderService;
             _registry = registry;
             
             if (_moverContainer != null)
@@ -145,7 +138,7 @@ namespace BallSort.Gameplay
             _holder.OnMoverReceived += moverViewStack.OnReceived;
             _holder.OnMoverRemoved += moverViewStack.OnRemoved;
             _holder.OnMoverRepositionedRequested += moverViewStack.OnReposition;
-            _holder.onLayerChanged += UpdateHolderLayer;
+            _holder.OnLayerChanged += UpdateHolderLayer;
         }
 
         private void UnsubscribeHolder()
@@ -154,7 +147,7 @@ namespace BallSort.Gameplay
             _holder.OnMoverReceived -= moverViewStack.OnReceived;
             _holder.OnMoverRemoved -= moverViewStack.OnRemoved;
             _holder.OnMoverRepositionedRequested -= moverViewStack.OnReposition;
-            _holder.onLayerChanged -= UpdateHolderLayer;
+            _holder.OnLayerChanged -= UpdateHolderLayer;
         }
 
         private void OnDestroy()

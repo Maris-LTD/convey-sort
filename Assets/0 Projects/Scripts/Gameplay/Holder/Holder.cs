@@ -34,11 +34,16 @@ namespace BallSort.Gameplay
         public event Action<int, float> OnMoverReleased;
         public event Action<int, Mover> OnMoverReceived;
         public event Action<int, Mover> OnMoverRemoved;
-        public Func<int> getAllowedReleaseCount;
         public event Action<Action> OnMoverRepositionedRequested;
-        public Action onLayerChanged;
-        
-        
+        public event Action OnLayerChanged;
+
+        private Func<int> _allowedReleaseCountProvider;
+
+        public void SetAllowedReleaseCountProvider(Func<int> provider) => _allowedReleaseCountProvider = provider;
+        public int GetAllowedReleaseCount() => _allowedReleaseCountProvider?.Invoke() ?? int.MaxValue;
+        public void RaiseLayerChanged() => OnLayerChanged?.Invoke();
+
+
         public Holder(HolderData data, MoverMovementData movementData, IGameStatusService gameStatusService,
                       IHolderShuffle holderShuffle = null, IMoverFactory moverFactory = null)
         {
@@ -53,7 +58,7 @@ namespace BallSort.Gameplay
             _holderState.OnReleaseCompleted += () =>
             {
                 UpdateClickableMovers();
-                if (_eventBus != null) _eventBus.Publish(new HolderReleaseCompletedEvent() { Holder = this });
+                _eventBus.Publish(new HolderReleaseCompletedEvent() { Holder = this });
             };
 
             _holderState.OnReceiveCompleted += () =>
@@ -61,12 +66,11 @@ namespace BallSort.Gameplay
                 if (IsCompleted)
                 {
                     int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
-                    if (_eventBus != null)
-                        _eventBus.Publish(new HolderCompletedEvent()
-                        {
-                            Holder = this,
-                            CompletedColor = completedColor
-                        });
+                    _eventBus.Publish(new HolderCompletedEvent()
+                    {
+                        Holder = this,
+                        CompletedColor = completedColor
+                    });
                 }
             };
             

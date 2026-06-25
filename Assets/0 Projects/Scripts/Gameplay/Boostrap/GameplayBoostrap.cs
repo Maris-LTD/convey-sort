@@ -41,13 +41,8 @@ namespace BallSort.Gameplay
             boardController?.Initialize();
             
             holderManager?.Initialize(boardController, registry, gameStatusService);
-            
-            if (gameStatusService != null && holderManager != null)
-            {
-                gameStatusService?.Initialize(holderManager);
-            }
 
-            boosterManager?.Initialize(holderManager);
+            boosterManager?.Initialize();
 
             postProcessingManager?.Setup();
             
@@ -91,6 +86,8 @@ namespace BallSort.Gameplay
             scope.Register<IGameStatusService>(gameStatusService);
             scope.Register<IGamePause>(gameStatusService);
             scope.Register<BoosterManager>(boosterManager);
+            scope.Register<IHolderService>(holderManager);
+            scope.Register<IBoardService>(boardController);
         }
 
         public void Unregister(IScope scope)
@@ -99,6 +96,8 @@ namespace BallSort.Gameplay
             scope.Unregister<IGameStatusService>();
             scope.Unregister<BoosterManager>();
             scope.Unregister<IGamePause>();
+            scope.Unregister<IHolderService>();
+            scope.Unregister<IBoardService>();
         }
 
         private void OnDestroy()

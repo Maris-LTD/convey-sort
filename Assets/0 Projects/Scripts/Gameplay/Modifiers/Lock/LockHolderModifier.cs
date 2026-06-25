@@ -80,7 +80,7 @@ namespace BallSort.Gameplay
             IsUnlocked = true;
 
             _holder?.UpdateClickableMovers();
-            _holder?.onLayerChanged?.Invoke();
+            _holder?.RaiseLayerChanged();
             OnUnlocked?.Invoke();
         }
     }

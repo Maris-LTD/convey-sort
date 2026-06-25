@@ -27,15 +27,14 @@ namespace BallSort.Gameplay
         public event Action OnUndoComplete;
         private List<ReleaseInfo> ReleasedMovers { get; }
         
-        private readonly IHolderService _holderService;
         private readonly IGameplayRegistry _registry;
+        [Inject] private readonly IHolderService _holderService;
         [Inject] private readonly IEventBus _eventBus;
 
-        public ReleaseMoverCommand(Holder sourceHolder, List<ReleaseInfo> releasedMovers, IHolderService holderService, IGameplayRegistry registry)
+        public ReleaseMoverCommand(Holder sourceHolder, List<ReleaseInfo> releasedMovers, IGameplayRegistry registry)
         {
             SourceHolder = sourceHolder;
             ReleasedMovers = releasedMovers ?? new List<ReleaseInfo>();
-            _holderService = holderService;
             _registry = registry;
         }
 
