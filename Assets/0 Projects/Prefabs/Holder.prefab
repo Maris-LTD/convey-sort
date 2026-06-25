@@ -257,6 +257,9 @@ GameObject:
   - component: {fileID: 5685808624546797743}
   - component: {fileID: 3844786392588511175}
   - component: {fileID: 2352057089320229282}
+  - component: {fileID: 6493913093379430884}
+  - component: {fileID: 4668575121123541004}
+  - component: {fileID: 8834313660216381969}
   m_Layer: 6
   m_Name: Holder
   m_TagString: Untagged
@@ -311,6 +314,9 @@ MonoBehaviour:
   - {fileID: 8010466349705138860}
   - {fileID: 208354250004758491}
   - {fileID: 893524285472074069}
+  viewModifierBinder: {fileID: 6493913093379430884}
+  holderAnimator: {fileID: 4668575121123541004}
+  moverViewStack: {fileID: 8834313660216381969}
   colorConfig: {fileID: 11400000, guid: dcb14326c44059e41ad51eec45c5d7ec, type: 2}
 --- !u!61 &2352057089320229282
 BoxCollider2D:
@@ -358,6 +364,42 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.8, y: 3.2}
   m_EdgeRadius: 0
+--- !u!114 &6493913093379430884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5767833138575036996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9263dfd7ab6fe8e4dac3e9582bde53c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.ViewModifierBinder
+--- !u!114 &4668575121123541004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5767833138575036996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0253ed7f42e72e4cb64078c6f3bfcb5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.HolderAnimator
+--- !u!114 &8834313660216381969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5767833138575036996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36e3edebfd75fa94c9b71262c58b3ed1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.MoverViewStack
 --- !u!1 &6281472761519227940
 GameObject:
   m_ObjectHideFlags: 0

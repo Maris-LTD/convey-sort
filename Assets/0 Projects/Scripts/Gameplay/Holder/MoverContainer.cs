@@ -230,17 +230,6 @@ namespace BallSort.Gameplay
             }
         }
 
-        private string GetHolderLayer(Holder holder)
-        {
-            if (holder == null) return "InHolder";
-            string layer = "InHolder";
-            foreach (var mod in holder.Modifiers)
-            {
-                layer = mod.GetHolderLayer(layer);
-            }
-            return layer;
-        }
-
         public void ReceiveMover(int index, MoverView moverView)
         {
             var seq = DOTween.Sequence();
@@ -255,8 +244,7 @@ namespace BallSort.Gameplay
                 holderView.Holder.CompleteReceive();
                 _eventBus.Publish<MoverViewArrivedInHolderEvent>(new ());
                 moverView.movement.StopMoving();
-                string holderLayer = GetHolderLayer(holderView.Holder);
-                int layerId = LayerMask.NameToLayer(holderLayer);
+                int layerId = LayerMask.NameToLayer(HolderLayers.Name(holderView.Holder));
                 if (layerId != -1)
                 {
                     moverView.SetLayerRecursively(layerId);

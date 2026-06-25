@@ -1,0 +1,40 @@
+using UnityEngine;
+
+namespace BallSort.Gameplay
+{
+    public static class HolderLayers
+    {
+        public const string Default = "InHolder";
+
+        public static string Name(Holder holder)
+        {
+            string layer = Default;
+            if (holder != null)
+            {
+                foreach (var mod in holder.Modifiers)
+                {
+                    layer = mod.GetHolderLayer(layer);
+                }
+            }
+            return layer;
+        }
+
+        public static void Apply(GameObject root, int layer)
+        {
+            root.layer = layer;
+            foreach (Transform child in root.transform)
+            {
+                Apply(child.gameObject, layer);
+            }
+        }
+
+        public static void Apply(GameObject root, Holder holder)
+        {
+            int layerId = LayerMask.NameToLayer(Name(holder));
+            if (layerId != -1)
+            {
+                Apply(root, layerId);
+            }
+        }
+    }
+}
