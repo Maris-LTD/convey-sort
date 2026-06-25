@@ -1,9 +1,10 @@
 using System;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
 using UnityEngine.Events;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Tutorial
+namespace BallSort.Tutorial
 {
     public class ClickFirstMoverStep : ABaseTutorialStep
     {
@@ -21,6 +22,9 @@ namespace VcGame.Tutorial
 
         private IDisposable _moverPointerDownSubscription;
         
+        [Inject] private readonly IRequestBus _requestBus;
+        [Inject] private readonly IEventBus _eventBus;
+        
         public override void Initialize()
         {
             _maskCanvasGroup = maskRect.GetComponent<CanvasGroup>();
@@ -35,10 +39,10 @@ namespace VcGame.Tutorial
         public override void Run()
         {
             this.gameObject.SetActive(true);
-            var mapDimensionsResponse = GameplayRequestBus.Request<GetMapDimensionsRequest, MapDimensionsResponse>(
+            var mapDimensionsResponse = _requestBus.Request<GetMapDimensionsRequest, MapDimensionsResponse>(
                 new GetMapDimensionsRequest());
 
-            var holderPositionResponse = GameplayRequestBus.Request<GetHolderPositionRequest, HolderPositionResponse>(
+            var holderPositionResponse = _requestBus.Request<GetHolderPositionRequest, HolderPositionResponse>(
                 new GetHolderPositionRequest { HolderId = focusHolderId });
 
             if (!holderPositionResponse.Found)
@@ -48,13 +52,13 @@ namespace VcGame.Tutorial
             SetupHandPosition(holderPositionResponse.Position);
             ShowUI();
             
-            GameplayEventBus.Publish<HolderFocusEvent>(new()
+            _eventBus.Publish<HolderFocusEvent>(new()
             {
                 holderId = focusHolderId,
             });
 
             _moverPointerDownSubscription =
-                GameplayEventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(OnPlayerMoverClick);
+                _eventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(OnPlayerMoverClick);
         }
 
         public override void End()
@@ -132,7 +136,7 @@ namespace VcGame.Tutorial
 
         private void OnPlayerMoverClick(MoverReleasedFromHolderEvent evt)
         {
-            GameplayEventBus.Publish<HolderFocusEvent>(new() {holderId = -1});
+            _eventBus.Publish<HolderFocusEvent>(new() {holderId = -1});
             onNextStep?.Invoke();
             onClick?.Invoke();
             HideUI();

@@ -1,7 +1,8 @@
+using BallSort.Common.Pooling;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Common.Pooling;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class StarViewHolderModifier : MonoBehaviour, IHolderViewModifier
     {
@@ -9,14 +10,13 @@ namespace VcGame.Gameplay
         private GameObject _starPrefab;
         private StarView _starInstance;
 
-        private ISpawner _spawner;
+        [Inject] private readonly ISpawner _spawner;
         private HolderView _view;
 
-        public void Bind(HolderView view, Holder holder, IHolderModifier ownedModifier, ISpawner spawner)
+        public void Bind(HolderView view, IHolderModifier ownedModifier)
         {
             _view = view;
-            _spawner = spawner;
-
+            
             _starPrefab = Resources.Load(StarViewPath) as GameObject;
 
             if (_spawner != null && _starPrefab != null)
@@ -43,7 +43,6 @@ namespace VcGame.Gameplay
 
             _starPrefab = null;
             _starInstance = null;
-            _spawner = null;
 
             _view.HolderRenderers.ForEach(x => x.enabled = true);
             _view = null;

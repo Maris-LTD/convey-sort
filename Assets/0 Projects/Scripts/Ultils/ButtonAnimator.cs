@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace VcGame.Utils
+namespace BallSort.Utils
 {
     public enum ButtonAnimTrigger
     {

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Gameplay;
+using BallSort.MapTool.Modifiers;
 using Sirenix.OdinInspector;
 using UnityEngine;
-using VcGame.Gameplay;
-using VcGame.MapTool.Modifiers;
 
-namespace VcGame.MapTool
+namespace BallSort.MapTool
 {
     /// <summary>
     /// Authoring data for one holder that does not live on the reused runtime prefab:

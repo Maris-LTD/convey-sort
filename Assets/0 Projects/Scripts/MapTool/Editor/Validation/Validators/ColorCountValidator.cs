@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VcGame.MapTool.Editor.Validation
+namespace BallSort.MapTool.Editor.Validation
 {
     /// <summary>
     /// Checks that every color's total mover count is a positive multiple of the required per-color amount

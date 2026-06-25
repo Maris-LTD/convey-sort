@@ -1,4 +1,4 @@
-namespace VcGame.GameFlow
+namespace BallSort.GameFlow
 {
     public interface ILevelTrackerManager
     {

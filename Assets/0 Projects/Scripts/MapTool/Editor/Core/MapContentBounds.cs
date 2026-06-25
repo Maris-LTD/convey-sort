@@ -1,7 +1,7 @@
 using Dreamteck.Splines;
 using UnityEngine;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Computes the world-space bounding center of the authored content (holders' renderer bounds + path

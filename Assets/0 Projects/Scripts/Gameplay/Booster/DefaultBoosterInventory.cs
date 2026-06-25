@@ -1,22 +1,25 @@
 using System;
 using System.Collections.Generic;
-using MNV;
-using VcGame.Adapter;
-using VcGame.Gameplay.Events;
+using BallSort.Adapter;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class DefaultBoosterInventory : IBoosterInventory, IDisposable
     {
         private readonly Dictionary<BoosterType, int> _unlockLevels = new();
+        
+        [Inject] private readonly IGameBoosterData _boosterData;
+        [Inject] private readonly IGameUserData _userData;
+        [Inject] private readonly IEventBus _eventBus;
 
         public DefaultBoosterInventory()
         {
             ParseUnlockLevels();
             InitialBoosterData();
-            
-            // Subscribe to booster consumed event to spend from UserData
-            GameplayEventBus.Subscribe<BoosterConsumedEvent>(OnBoosterConsumed);
+
+            _eventBus.Subscribe<BoosterConsumedEvent>(OnBoosterConsumed);
         }
 
         private void ParseUnlockLevels()
@@ -42,10 +45,10 @@ namespace VcGame.Gameplay
         {
             foreach (BoosterType boosterType in Enum.GetValues(typeof(BoosterType)))
             {
-                var boosterData = UserData.GetBoosterData(boosterType);
+                var boosterData = _boosterData.GetBoosterData(boosterType);
                 if (boosterData is { isCollectDefault: false })
                 {
-                    UserData.AddQuantity(boosterType, GameConfigAdapter.defaultBooster);
+                    _boosterData.AddQuantity(boosterType, GameConfigAdapter.defaultBooster);
                     boosterData.isCollectDefault = true;
                 }
             }
@@ -53,12 +56,12 @@ namespace VcGame.Gameplay
 
         public bool IsUnlocked(BoosterType type)
         {
-            return GetUnlockLevel(type) <= UserData.Level;
+            return GetUnlockLevel(type) <= _userData.Level;
         }
 
         public int GetQuantity(BoosterType type)
         {
-            return UserData.GetBoosterAmount(type);
+            return _boosterData.GetBoosterAmount(type);
         }
 
         public int GetUnlockLevel(BoosterType type)
@@ -72,9 +75,9 @@ namespace VcGame.Gameplay
             {
                 if (!evt.isFreeBooster)
                 {
-                    UserData.SpendBooster(evt.type, 1);
+                    _boosterData.SpendBooster(evt.type, 1);
                 }
-                GameplayEventBus.Publish(new BoosterQuantityChangedEvent
+                _eventBus.Publish(new BoosterQuantityChangedEvent
                 {
                     type = evt.type,
                     quantity = GetQuantity(evt.type),
@@ -85,7 +88,7 @@ namespace VcGame.Gameplay
 
         public void Dispose()
         {
-            GameplayEventBus.Unsubscribe<BoosterConsumedEvent>(OnBoosterConsumed);
+            _eventBus.Unsubscribe<BoosterConsumedEvent>(OnBoosterConsumed);
         }
     }
 }

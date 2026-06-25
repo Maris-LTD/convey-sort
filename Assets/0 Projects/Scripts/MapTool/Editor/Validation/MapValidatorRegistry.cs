@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace VcGame.MapTool.Editor.Validation
+namespace BallSort.MapTool.Editor.Validation
 {
     /// <summary>
     /// Reflection-discovered list of every <see cref="IMapValidator"/> with a parameterless constructor.

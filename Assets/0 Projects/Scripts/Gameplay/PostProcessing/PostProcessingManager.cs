@@ -1,12 +1,14 @@
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class PostProcessingManager : MonoBehaviour
     {
+        [Inject] private readonly IEventBus _eventBus;
         [SerializeField] private Volume postProcessingVolume;
         [SerializeField] private RenderObjects highLightOpaque;
         [SerializeField] private RenderObjects highlightTransparent;
@@ -29,7 +31,7 @@ namespace VcGame.Gameplay
 
         public void Setup()
         {
-            _focusSubscription = GameplayEventBus.SubscribeAsDisposable<FocusObjectEvent>(HandleFocusObjectEvent);
+            _focusSubscription = _eventBus.SubscribeAsDisposable<FocusObjectEvent>(HandleFocusObjectEvent);
         }
 
         public void Clear()

@@ -1,102 +1,120 @@
+using System;
+using BallSort.Common.Pooling;
+using BallSort.GameData;
+using BallSort.Gameplay.Board;
+using BallSort.Gameplay.Events;
+using BallSort.Gameplay.GameCamera;
+using BallSort.Gameplay.Modifiers;
+using BallSort.Gameplay.Services;
+using BallSort.Global;
+using BallSort.Tutorial;
+using Electron.Eject;
 using Newtonsoft.Json;
 using UnityEngine;
-using VcGame.Common.Command;
-using VcGame.Common.Pooling;
-using VcGame.GameData;
-using VcGame.Gameplay.Board;
-using VcGame.Gameplay.Services;
-using VcGame.Gameplay.GameCamera;
-using VcGame.Gameplay.Events;
-using VcGame.Global;
-using VcGame.Tutorial;
 
-namespace VcGame.Gameplay.Testing
+namespace BallSort.Gameplay
 {
-    public class GameplayBoostrap : MonoBehaviour
+    public class GameplayBoostrap : MonoBehaviour, IEjectable
     {
         [SerializeField] private LevelData levelData;
         [SerializeField] private HolderManager holderManager;
         [SerializeField] private BoardController boardController;
         [SerializeField] private CameraController cameraController;
         [SerializeField] private GameStatusService gameStatusService;
-        [SerializeField] private CommandManager commandManager;
         [SerializeField] private ObjectPooler pooler;
         [SerializeField] private InGameUIManager inGameUIManager;
         [SerializeField] private PostProcessingManager postProcessingManager;
         [SerializeField] private TutorialManager tutorialManager;
-        
-        private IBoosterInventory _boosterInventory;
-        private BoosterManager _boosterManager;
+        [SerializeField] private BoosterManager boosterManager;
+
+        [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IRequestBus _requestBus;
 
         private void Awake()
         {
-            GameplayEventBus.Clear();
-            GameplayRequestBus.Clear();
+            _eventBus.Clear();
+            _requestBus.Clear();
             var registry = new GameplayRegistry();
 
-            _boosterInventory = new DefaultBoosterInventory();
+            RegisterServices();
 
-            if (pooler != null)
-            {
-                if (boardController != null)
-                {
-                    boardController.Initialize(pooler, gameStatusService);
-                }
+            boardController?.Initialize();
+            
+            holderManager?.Initialize(boardController, registry, gameStatusService);
 
-                if (holderManager != null)
-                {
-                    holderManager.Initialize(boardController, registry, pooler, gameStatusService);
-                }
-            }
-            else
-            {
-                Debug.LogError("[TestGameplay] ObjectPooler is not assigned in the Inspector.", this);
-            }
+            boosterManager?.Initialize();
 
-            if (gameStatusService != null && holderManager != null)
-            {
-                gameStatusService.Initialize(holderManager);
-            }
+            postProcessingManager?.Setup();
+            
+            tutorialManager?.Initialize();
+           
+            _eventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
+            _eventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
+            _eventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
 
-            if (postProcessingManager != null)
-            {
-                postProcessingManager.Setup();
-            }
+            _requestBus.RegisterHandler<GetMapDimensionsRequest, MapDimensionsResponse>(
+                HandleGetMapDimensionsRequest);
+            _requestBus.RegisterHandler<GetHolderPositionRequest, HolderPositionResponse>(
+                HandleGetHolderPositionRequest);
+        }
 
-            if (tutorialManager != null)
-            {
-                tutorialManager.Initialize(pooler);
-            }
+        private void RegisterServices()
+        {
+            EjectService<IColorReservationService>.Register(new ColorReservationService());
+            EjectService<IFrozenManager>.Register(new FrozenManager(_eventBus));
+            EjectService<ILockManager>.Register(new LockManager());
+            EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory());
+        }
 
-            GameplayEventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
-            GameplayEventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
-            GameplayEventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+        private void UnregisterServices()
+        {
+            DisposeAndUnregister<IColorReservationService>();
+            DisposeAndUnregister<IFrozenManager>();
+            DisposeAndUnregister<ILockManager>();
+            DisposeAndUnregister<IBoosterInventory>();
+        }
 
-            GameplayRequestBus.RegisterHandler<GetMapDimensionsRequest, MapDimensionsResponse>(HandleGetMapDimensionsRequest);
-            GameplayRequestBus.RegisterHandler<GetHolderPositionRequest, HolderPositionResponse>(HandleGetHolderPositionRequest);
+        private static void DisposeAndUnregister<T>()
+        {
+            (Eject.GetService<T>() as IDisposable)?.Dispose();
+            EjectService<T>.Unregister();
+        }
+
+        public void Register(IScope scope)
+        {
+            scope.Register<ISpawner>(pooler);
+            scope.Register<IGameStatusService>(gameStatusService);
+            scope.Register<IGamePause>(gameStatusService);
+            scope.Register<BoosterManager>(boosterManager);
+            scope.Register<IHolderService>(holderManager);
+            scope.Register<IBoardService>(boardController);
+        }
+
+        public void Unregister(IScope scope)
+        {
+            scope.Unregister<ISpawner>();
+            scope.Unregister<IGameStatusService>();
+            scope.Unregister<BoosterManager>();
+            scope.Unregister<IGamePause>();
+            scope.Unregister<IHolderService>();
+            scope.Unregister<IBoardService>();
         }
 
         private void OnDestroy()
         {
-            GameplayEventBus.Unsubscribe<PlayLevelEvent>(HandlePlayLevelEvent);
-            GameplayEventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
-            GameplayEventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
-            GameplayRequestBus.UnregisterHandler<GetMapDimensionsRequest, MapDimensionsResponse>(HandleGetMapDimensionsRequest);
-            GameplayRequestBus.UnregisterHandler<GetHolderPositionRequest, HolderPositionResponse>(HandleGetHolderPositionRequest);
-            if (_boosterManager != null)
-            {
-                _boosterManager.Dispose();
-                _boosterManager = null;
-            }
-            if (_boosterInventory is System.IDisposable disposableInventory)
-            {
-                disposableInventory.Dispose();
-            }
-            
+            _eventBus.Unsubscribe<PlayLevelEvent>(HandlePlayLevelEvent);
+            _eventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
+            _eventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+            _requestBus.UnregisterHandler<GetMapDimensionsRequest, MapDimensionsResponse>(
+                HandleGetMapDimensionsRequest);
+            _requestBus.UnregisterHandler<GetHolderPositionRequest, HolderPositionResponse>(
+                HandleGetHolderPositionRequest);
+
             postProcessingManager?.Clear();
-            
-            _boosterInventory = null;
-            boardController.Clear();
+
+            boardController?.Clear();
+
+            UnregisterServices();
         }
 
         private void HandlePlayLevelEvent(PlayLevelEvent evt)
@@ -113,8 +131,8 @@ namespace VcGame.Gameplay.Testing
                 return;
             }
 
-            int loadLevelIndex =  levelIndex;
-            
+            int loadLevelIndex = levelIndex;
+
             if (loadLevelIndex > 9)
             {
                 loadLevelIndex = 15;
@@ -136,11 +154,13 @@ namespace VcGame.Gameplay.Testing
                 {
                     tutorialManager.StartTutorial(levelIndex);
                 }
+
                 inGameUIManager.SetUp(levelIndex);
             }
-            catch (System.Exception ex)
+            catch (Exception ex)
             {
-                Debug.LogError($"[GameplayBoostrap] Failed to decompress/deserialize level {levelIndex}: {ex.Message} \n {ex.StackTrace}",
+                Debug.LogError(
+                    $"[GameplayBoostrap] Failed to decompress/deserialize level {levelIndex}: {ex.Message} \n {ex.StackTrace}",
                     this);
             }
         }
@@ -183,18 +203,9 @@ namespace VcGame.Gameplay.Testing
                 Debug.LogWarning("holderManager is null.", this);
             }
 
-            // Recreate and initialize booster manager for this level run
-            if (_boosterManager != null)
-            {
-                _boosterManager.Dispose();
-                _boosterManager = null;
-            }
-
-            _boosterManager = new BoosterManager(_boosterInventory, holderManager, gameStatusService);
-
             if (inGameUIManager != null)
             {
-                inGameUIManager.Initialize(_boosterManager, _boosterInventory, gameStatusService);
+                inGameUIManager.Initialize();
             }
         }
 

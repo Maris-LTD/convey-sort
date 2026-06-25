@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace VcGame.Gameplay.Board
+namespace BallSort.Gameplay.Board
 {
     public class MovingSlotPoint
     {

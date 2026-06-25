@@ -1,14 +1,14 @@
 using System.Collections.Generic;
+using BallSort.AnimationSequencer;
+using BallSort.GameFlow;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 using MNV;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using VcGame.AnimationSequencer;
-using VcGame.GameFlow;
-using VcGame.Gameplay.Events;
-using VcGame.Gameplay.Services;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class InGameUIManager : MonoBehaviour
     {
@@ -20,29 +20,33 @@ namespace VcGame.Gameplay
         [SerializeField] private AnimationHelper animationHelper;
         [SerializeField] private List<Transform> uiElements;
 
+        [Inject] private readonly IGamePopup _gamePopup;
+        [Inject] private readonly IGameUserData _gameUserData;
+        [Inject] private readonly IEventBus _eventBus;
+        
         private ILevelTrackerManager _levelTrackerManager;
-        private bool _isTutorialActive = false;
+        private bool _isTutorialActive;
 
         private void Awake()
         {
             retryButton.onClick.AddListener(HandleRetryButtonClick);
-            GameplayEventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
-            GameplayEventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+            _eventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
+            _eventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
         }
 
         private void OnDestroy()
         {
             retryButton.onClick.RemoveAllListeners();
-            GameplayEventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
-            GameplayEventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+            _eventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
+            _eventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
         }
 
-        public void Initialize(BoosterManager boosterManager, IBoosterInventory boosterInventory, GameStatusService gameStatusService)
+        public void Initialize()
         {
             _levelTrackerManager = Object.FindAnyObjectByType<InGameManager>().LevelTrackerManager;
             if (boosterButtonContainer != null)
             {
-                boosterButtonContainer.Initialize(boosterManager, boosterInventory, gameStatusService);
+                boosterButtonContainer.Initialize();
             }
         }
 
@@ -63,18 +67,18 @@ namespace VcGame.Gameplay
 
         private void HandleRetryButtonClick()
         {
-            var retryPopup = PopupManager.Instance.Get<RetryPopup>();
+            var retryPopup = _gamePopup.Get<RetryPopup>();
 
             if (retryPopup != null)
             {
                 retryPopup.Initialize(() =>
                 {
-                    GameplayEventBus.Publish(new GameRetryEvent());
-                    _levelTrackerManager.OnLevelFailed(UserData.Level);
+                    _eventBus.Publish(new GameRetryEvent());
+                    _levelTrackerManager.OnLevelFailed(_gameUserData.Level);
                 });
             }
 
-            PopupManager.Instance.Show<RetryPopup>();
+            _gamePopup.Show<RetryPopup>();
         }
 
         private void HandleTutorialStartedEvent(TutorialStartedEvent evt)

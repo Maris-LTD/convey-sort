@@ -1,8 +1,9 @@
 using MNV;
 using System;
+using Electron.Eject;
 using UnityEngine;
 
-namespace VcGame.OutGame
+namespace BallSort.OutGame
 {
     public class HomePage : SlidePage
     {
@@ -11,6 +12,8 @@ namespace VcGame.OutGame
         [SerializeField] private float sceneEntryDelay = 3f;
 
         public event Action OnPlayClicked;
+        
+        [Inject] private readonly IGameUserData _gameUserData;
 
         public void ShowSceneEntry()
         {
@@ -48,7 +51,7 @@ namespace VcGame.OutGame
 
         private void OnEnable()
         {
-            playButton.SetUp(UserData.Level);
+            playButton.SetUp(_gameUserData.Level);
         }
 
         private void HandlePlayButtonClicked()

@@ -1,19 +1,23 @@
 using System;
 using System.Linq;
+using BallSort.Common.Pooling;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Common.Pooling;
-using VcGame.Gameplay.Events;
 using DG.Tweening;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class LockMoverViewModifier : MonoBehaviour, IMoverViewModifier
     {
         private const string KeyViewPath = "Mechanics/Key";
 
+        [Inject] private readonly ILockManager _lockManager;
+        [Inject] private readonly ISpawner _spawner;
+        [Inject] private readonly IEventBus _eventBus;
+
         private MoverView _view;
         private Mover _model;
-        private ISpawner _spawner;
         private KeyView _keyInstance;
         private IDisposable _releaseSub;
         private IDisposable _removedSub;
@@ -28,11 +32,10 @@ namespace VcGame.Gameplay
         [SerializeField] private float insertRotateY = 90f;
         [SerializeField] private float flyScalePeak = 1.3f;
 
-        public void Bind(MoverView view, Mover model, ISpawner spawner)
+        public void Bind(MoverView view, Mover model)
         {
             _view = view;
             _model = model;
-            _spawner = spawner;
             _isFlying = false;
 
             var keyMod = _model.Modifiers.OfType<LockMoverModifier>().FirstOrDefault();
@@ -40,14 +43,13 @@ namespace VcGame.Gameplay
 
             _colorId = keyMod.LockColorId;
 
-            _releaseSub = GameplayEventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(OnMoverReleasedEvent);
-            _removedSub = GameplayEventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(OnMoverRemovedEvent);
+            _releaseSub = _eventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(OnMoverReleasedEvent);
+            _removedSub = _eventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(OnMoverRemovedEvent);
 
             var prefab = Resources.Load<GameObject>(KeyViewPath);
             if (prefab != null && _spawner != null)
             {
-                Transform parent = LockManager.Instance != null ? LockManager.Instance.transform : _view.transform;
-                var go = _spawner.Spawn(prefab, _view.transform.position - view.transform.forward, _view.transform.rotation, parent);
+                var go = _spawner.Spawn(prefab, _view.transform.position - view.transform.forward, _view.transform.rotation, _view.transform);
                 _keyInstance = go.GetComponent<KeyView>();
                 if (_keyInstance != null)
                 {
@@ -55,15 +57,6 @@ namespace VcGame.Gameplay
                 }
             }
         }
-
-        // private void Update()
-        // {
-        //     if (!_isFlying && _keyInstance != null && _view != null)
-        //     {
-        //         _keyInstance.transform.position = _view.transform.position;
-        //         _keyInstance.transform.rotation = _view.transform.rotation;
-        //     }
-        // }
 
         private void OnMoverReleasedEvent(MoverReleasedFromHolderEvent evt)
         {
@@ -88,7 +81,7 @@ namespace VcGame.Gameplay
             _isFlying = true;
 
             // Find target lock view
-            var lockView = LockManager.Instance != null ? LockManager.Instance.GetLockView(_colorId) : null;
+            var lockView = _lockManager?.GetLockView(_colorId);
             if (lockView == null)
             {
                 // No lock view found, clean up key visual immediately
@@ -110,9 +103,10 @@ namespace VcGame.Gameplay
 
             Vector3 approachPos = targetPos - Vector3.forward * approachDistance;
             float travelDuration = approachDuration + insertDuration;
-
+            
             currentKey.transform.localScale = Vector3.one;
-
+            currentKey.transform.SetParent(null);
+            
             var seq = DOTween.Sequence();
             seq.Append(currentKey.transform.DOMove(approachPos, approachDuration).SetEase(Ease.OutQuad));
             seq.Append(currentKey.transform.DOMove(targetPos, insertDuration).SetEase(Ease.InQuad));
@@ -135,10 +129,7 @@ namespace VcGame.Gameplay
 
                         lockView.PlayUnlockAnimation(() =>
                         {
-                            if (LockManager.Instance != null)
-                            {
-                                LockManager.Instance.Unlock(_colorId);
-                            }
+                            _lockManager?.Unlock(_colorId);
 
                             if (spawner != null && currentKey != null)
                             {
@@ -181,7 +172,6 @@ namespace VcGame.Gameplay
 
             _view = null;
             _model = null;
-            _spawner = null;
         }
     }
 }

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class HolderCompletion
     {

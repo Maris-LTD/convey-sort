@@ -1,14 +1,16 @@
 using DG.Tweening;
 using System.Collections.Generic;
+using BallSort.Gameplay.Board;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Gameplay.Board;
-using VcGame.Gameplay.Events;
-using VcGame.Utils;
+using BallSort.Utils;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class MoverContainer : MonoBehaviour
     {
+        [Inject] private readonly IEventBus _eventBus;
         [SerializeField] private HolderView holderView;
         [SerializeField] private MoverMovementData movementData;
 
@@ -166,7 +168,7 @@ namespace VcGame.Gameplay
                     {
                         holderView.Holder.CompleteRelease();
                     }
-                    GameplayEventBus.Publish<MoverViewReleasedEvent>(new ()
+                    _eventBus.Publish<MoverViewReleasedEvent>(new ()
                     {
                         Holder =  holderView.Holder
                     });
@@ -228,17 +230,6 @@ namespace VcGame.Gameplay
             }
         }
 
-        private string GetHolderLayer(Holder holder)
-        {
-            if (holder == null) return "InHolder";
-            string layer = "InHolder";
-            foreach (var mod in holder.Modifiers)
-            {
-                layer = mod.GetHolderLayer(layer);
-            }
-            return layer;
-        }
-
         public void ReceiveMover(int index, MoverView moverView)
         {
             var seq = DOTween.Sequence();
@@ -251,10 +242,9 @@ namespace VcGame.Gameplay
             seq.OnComplete(() =>
             {
                 holderView.Holder.CompleteReceive();
-                GameplayEventBus.Publish<MoverViewArrivedInHolderEvent>(new ());
+                _eventBus.Publish<MoverViewArrivedInHolderEvent>(new ());
                 moverView.movement.StopMoving();
-                string holderLayer = GetHolderLayer(holderView.Holder);
-                int layerId = LayerMask.NameToLayer(holderLayer);
+                int layerId = LayerMask.NameToLayer(HolderLayers.Name(holderView.Holder));
                 if (layerId != -1)
                 {
                     moverView.SetLayerRecursively(layerId);

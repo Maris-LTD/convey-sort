@@ -1,4 +1,4 @@
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class StarHolderModifier : IHolderModifier, IExclusiveHolderModifier
     {

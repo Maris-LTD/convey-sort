@@ -1,4 +1,4 @@
-namespace VcGame.Global
+namespace BallSort.Global
 {
     public static class GlobalService
     {

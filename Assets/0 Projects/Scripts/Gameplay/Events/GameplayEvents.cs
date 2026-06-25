@@ -1,4 +1,4 @@
-namespace VcGame.Gameplay.Events
+namespace BallSort.Gameplay.Events
 {
     /// <summary>
     /// Event fired when a Mover starts being released from a Holder.

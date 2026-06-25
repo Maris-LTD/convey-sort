@@ -1,21 +1,23 @@
 using System;
+using BallSort.Gameplay.Events;
 using DG.Tweening;
+using Electron.Eject;
 using MNV;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     [PopupPath("UI/Popups/UndoBoosterPreUse")]
     public class UndoBoosterPreUI : BoosterPreUseUI
     {
+        [Inject] private readonly IEventBus _eventBus;
         [SerializeField] private Image mainIcon;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text desText;
         [SerializeField] private CanvasGroup background;
-        
+
         [Header("Animation Configs - Show")]
         [SerializeField] private AnimationCurve showMainIconCurve;
         [SerializeField] private AnimationCurve showTitleTextCurve;
@@ -68,7 +70,7 @@ namespace VcGame.Gameplay
         public override void Show(bool isFreeUse, Action onCancel, Action onUse = null)
         {
             cancelButton.gameObject.SetActive(!isFreeUse);
-            GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "InSplines"});
+            _eventBus.Publish<FocusObjectEvent>( new (){objType = "InSplines"});
 
             AnimationShow(isFreeUse).OnComplete(() =>
             {
@@ -83,7 +85,7 @@ namespace VcGame.Gameplay
 
         public override void Hide(Action onHideComplete = null)
         {
-            GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "UnFocus"});
+            _eventBus.Publish<FocusObjectEvent>( new (){objType = "UnFocus"});
 
             AnimationHide()?.OnComplete(() => base.Hide(onHideComplete));
         }

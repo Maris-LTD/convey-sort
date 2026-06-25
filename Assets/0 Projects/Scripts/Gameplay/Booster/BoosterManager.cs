@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using BallSort.Gameplay.Events;
+using BallSort.Gameplay.Services;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Gameplay.Events;
-using VcGame.Gameplay.Services;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
-    public class BoosterManager : IBoosterContext, System.IDisposable
+    public class BoosterManager : MonoBehaviour, IBoosterContext
     {
         private enum State
         {
@@ -18,26 +19,27 @@ namespace VcGame.Gameplay
         private ABaseBooster _active;
         private readonly Dictionary<BoosterType, BoosterPreUseUI> _preUseUIs = new();
 
-        private readonly Dictionary<BoosterType, ABaseBooster> _boosters;
-        private readonly IBoosterInventory _inventory;
-        private readonly IGamePause _gamePause;
+        private Dictionary<BoosterType, ABaseBooster> _boosters;
+        
+        [Inject] private readonly IBoosterInventory _inventory;
+        [Inject] private readonly IGamePause _gamePause;
+        [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IHolderService _holderService;
 
         private bool _isFreeBooster;
 
-        private readonly IHolderService _holderService;
         public IHolderService HolderService => _holderService;
 
         public IBoosterInventory Inventory => _inventory;
         public bool IsPreUse => _state == State.PreUse;
         public ABaseBooster ActiveBooster => _active;
 
-        public BoosterManager(IBoosterInventory inventory, IHolderService holderService, IGamePause gamePause = null)
+        public void Initialize()
         {
-            _state = State.Idle;
-            _inventory = inventory;
-            _holderService = holderService;
-            _gamePause = gamePause;
+            if (_boosters != null) return;
 
+            _state = State.Idle;
+        
             _boosters = new Dictionary<BoosterType, ABaseBooster>
             {
                 { BoosterType.Undo, new UndoBooster() },
@@ -51,10 +53,9 @@ namespace VcGame.Gameplay
                 kvp.Value.Initialize(this);
             }
 
-            // Subscribe to Use Request Event from views
-            GameplayEventBus.Subscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
-            GameplayEventBus.Subscribe<MoverPointerDownEvent>(OnMoverPointerDown);
-            GameplayEventBus.Subscribe<HolderPointerDownEvent>(OnHolderPointerDown);
+            _eventBus.Subscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
+            _eventBus.Subscribe<MoverPointerDownEvent>(OnMoverPointerDown);
+            _eventBus.Subscribe<HolderPointerDownEvent>(OnHolderPointerDown);
         }
 
         private void OnRequestUseBooster(RequestUseBoosterEvent evt)
@@ -145,7 +146,7 @@ namespace VcGame.Gameplay
                 }
                 else
                 {
-                    preUseUI.Show(isFreeUse, CancelBooster, null);
+                    preUseUI.Show(isFreeUse, CancelBooster);
                 }
             }
             else
@@ -211,7 +212,7 @@ namespace VcGame.Gameplay
             }
             else
             {
-                GameplayEventBus.Publish(new BoosterConsumedEvent
+                _eventBus.Publish(new BoosterConsumedEvent
                 {
                     type = type,
                     isFreeBooster = isFreeBooster
@@ -232,11 +233,13 @@ namespace VcGame.Gameplay
             _gamePause?.Resume();
         }
 
-        public void Dispose()
+        private void OnDestroy()
         {
-            GameplayEventBus.Unsubscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
-            GameplayEventBus.Unsubscribe<MoverPointerDownEvent>(OnMoverPointerDown);
-            GameplayEventBus.Unsubscribe<HolderPointerDownEvent>(OnHolderPointerDown);
+            if (_eventBus == null) return;
+
+            _eventBus.Unsubscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
+            _eventBus.Unsubscribe<MoverPointerDownEvent>(OnMoverPointerDown);
+            _eventBus.Unsubscribe<HolderPointerDownEvent>(OnHolderPointerDown);
         }
     }
 }

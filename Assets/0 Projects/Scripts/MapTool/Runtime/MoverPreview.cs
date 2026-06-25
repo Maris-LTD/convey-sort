@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace VcGame.MapTool
+namespace BallSort.MapTool
 {
     /// <summary>
     /// Marker placed on an editor-spawned mover preview so the tools can map a scene selection back to

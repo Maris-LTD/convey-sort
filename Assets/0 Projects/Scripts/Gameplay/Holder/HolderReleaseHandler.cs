@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
-using VcGame.Gameplay.Events;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class HolderReleaseHandler
     {
+        [Inject] private readonly IEventBus _eventBus;
         private readonly Holder _holder;
         private readonly MoverMovementData _movementData;
         private readonly HolderState _holderState;
@@ -58,7 +60,7 @@ namespace VcGame.Gameplay
                 }
             }
 
-            int allowedToRelease = _holder.getAllowedReleaseCount?.Invoke() ?? int.MaxValue;
+            int allowedToRelease = _holder.GetAllowedReleaseCount();
             if (allowedToRelease <= 0) return;
 
             if (indicesToRelease.Count > allowedToRelease)
@@ -80,7 +82,7 @@ namespace VcGame.Gameplay
                     movers[index] = null;
 
                     _onMoverReleasedCallback?.Invoke(index, delay);
-                    GameplayEventBus.Publish(new MoverReleasedFromHolderEvent
+                    _eventBus.Publish(new MoverReleasedFromHolderEvent
                         { Holder = _holder, SlotIndex = index, Mover = m, Delay = delay });
                     _holderState.RecordRelease();
                     delay += staggerTime;

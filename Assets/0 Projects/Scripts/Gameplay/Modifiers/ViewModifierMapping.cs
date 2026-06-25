@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 
-namespace VcGame.Gameplay.Modifiers
+namespace BallSort.Gameplay.Modifiers
 {
     public static class ViewModifierMapping
     {
         private static readonly Dictionary<Type, Type> Mapping = new();
         private static bool _initialized;
-        private const string Prefix = "VcGame.Gameplay."; 
+        private const string Prefix = "BallSort.Gameplay."; 
 
         private static void Initialize()
         {

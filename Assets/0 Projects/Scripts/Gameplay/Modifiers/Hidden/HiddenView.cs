@@ -1,12 +1,15 @@
 using System;
+using BallSort.Global;
 using DG.Tweening;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Global;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class HiddenView : MonoBehaviour
     {
+        [Inject] private readonly IVfxSpawnService _vfxSpawnService;
+
         [SerializeField] private Material _hiddenMaterial;
         [SerializeField] private SpriteRenderer questionMark;
         [SerializeField] private GameObject revealVfxPrefab;
@@ -55,10 +58,10 @@ namespace VcGame.Gameplay
 
         public void Open(Action onComplete = null)
         {
-            if (revealVfxPrefab != null)
+            if (revealVfxPrefab != null && _vfxSpawnService != null)
             {
                 var spawnPos = questionMark != null ? questionMark.transform.position : transform.position;
-                VfxSpawnService.Instance.Play(revealVfxPrefab, spawnPos);
+                _vfxSpawnService.Play(revealVfxPrefab, spawnPos);
             }
 
             if (questionMark == null)

@@ -346,6 +346,7 @@ MonoBehaviour:
   retryButton: {fileID: 1134951605492114266}
   uiCoin: {fileID: 1060423920942709358}
   animationHelper: {fileID: 62516468511758526}
+  uiElements: []
 --- !u!114 &62516468511758526
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1116,7 +1117,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7011213270059502935, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5749710114861652139}
   m_SourcePrefab: {fileID: 100100000, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
 --- !u!224 &3338163981035582377 stripped
 RectTransform:
@@ -1128,12 +1132,30 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1707381710040414418, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
   m_PrefabInstance: {fileID: 3394499436954909815}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 5645114878874300704}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!1 &5645114878874300704 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7011213270059502935, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
+  m_PrefabInstance: {fileID: 3394499436954909815}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5749710114861652139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5645114878874300704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8c5c524e1d06134abf778d23df54464, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VcGame.OutGame.SettingButton
+  button: {fileID: 4083210007812818085}
 --- !u!1001 &3737111371583241857
 PrefabInstance:
   m_ObjectHideFlags: 0

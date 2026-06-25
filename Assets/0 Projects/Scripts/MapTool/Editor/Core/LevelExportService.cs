@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.IO;
+using BallSort.GameData;
+using BallSort.MapTool.Modifiers;
 using Dreamteck.Splines;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.MapTool.Modifiers;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Concrete <see cref="ILevelExportService"/>. Maps the authored map to <see cref="LevelData"/> and writes

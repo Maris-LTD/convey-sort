@@ -1,6 +1,6 @@
-using VcGame.GameData;
+using BallSort.GameData;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>Builds/writes a <see cref="LevelData"/> from the authored map. (DIP for the window.)</summary>
     public interface ILevelExportService

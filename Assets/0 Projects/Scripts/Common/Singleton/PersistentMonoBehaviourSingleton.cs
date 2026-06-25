@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace VcGame.Common.Singleton
+namespace BallSort.Common.Singleton
 {
     /// <summary>
     /// Generic Singleton kế thừa từ MonoBehaviour và được giữ lại khi chuyển Scene (DontDestroyOnLoad).

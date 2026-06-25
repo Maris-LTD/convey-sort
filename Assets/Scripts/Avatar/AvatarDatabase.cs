@@ -1,57 +1,60 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public static class AvatarDatabase
+namespace MNV
 {
-    private static readonly Dictionary<int, Sprite> avatars =
-        new();
-
-    private static bool initialized;
-
-    public static void Initialize()
+    public static class AvatarDatabase
     {
-        if (initialized)
-            return;
+        private static readonly Dictionary<int, Sprite> avatars =
+            new();
 
-        initialized = true;
+        private static bool initialized;
 
-        Sprite[] sprites = Resources.LoadAll<Sprite>("UI/Avatars");
-
-        for (int i = 0; i < sprites.Length; i++)
+        public static void Initialize()
         {
-            Sprite sprite = sprites[i];
+            if (initialized)
+                return;
 
-            if (int.TryParse(
-                sprite.name,
-                out int id))
+            initialized = true;
+
+            Sprite[] sprites = Resources.LoadAll<Sprite>("UI/Avatars");
+
+            for (int i = 0; i < sprites.Length; i++)
             {
-                avatars[id] = sprite;
+                Sprite sprite = sprites[i];
+
+                if (int.TryParse(
+                    sprite.name,
+                    out int id))
+                {
+                    avatars[id] = sprite;
+                }
+                else
+                {
+                    Debug.LogWarning(
+                        $"Invalid avatar name: {sprite.name}");
+                }
             }
-            else
-            {
-                Debug.LogWarning(
-                    $"Invalid avatar name: {sprite.name}");
-            }
+
+            Debug.Log(
+                $"Loaded {avatars.Count} avatars");
         }
 
-        Debug.Log(
-            $"Loaded {avatars.Count} avatars");
-    }
-
-    public static Sprite GetAvatar(int id)
-    {
-        Initialize();
-
-        if (avatars.TryGetValue(
-            id,
-            out Sprite sprite))
+        public static Sprite GetAvatar(int id)
         {
-            return sprite;
+            Initialize();
+
+            if (avatars.TryGetValue(
+                id,
+                out Sprite sprite))
+            {
+                return sprite;
+            }
+
+            Debug.LogWarning(
+                $"Avatar {id} not found");
+
+            return null;
         }
-
-        Debug.LogWarning(
-            $"Avatar {id} not found");
-
-        return null;
     }
 }

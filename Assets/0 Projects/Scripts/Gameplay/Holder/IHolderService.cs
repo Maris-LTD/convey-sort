@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public interface IHolderService
     {
-        List<Holder> Holders { get; }
+        IReadOnlyList<Holder> Holders { get; }
         int MaxMoversOnSplines { get; }
         int TotalMoversCount { get; }
         int GetActiveMoversOnSplinesCount();
@@ -13,5 +13,7 @@ namespace VcGame.Gameplay
         bool RemoveMoversOnSplinesByColor(int colorId);
         Transform GetHolderPivot(Holder holder);
         HolderView GetHolderView(Holder holder);
+        void SpawnContinueHolders();
+        int GetReleasingHoldersCount();
     }
 }

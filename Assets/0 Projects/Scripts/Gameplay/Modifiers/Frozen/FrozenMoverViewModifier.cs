@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
+using BallSort.Common.Pooling;
+using BallSort.Global;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Common.Pooling;
-using VcGame.Global;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class FrozenMoverViewModifier : MonoBehaviour, IMoverViewModifier
     {
@@ -21,15 +22,31 @@ namespace VcGame.Gameplay
 
         private int _groupId;
         private MoverView _view;
-        private ISpawner _spawner;
         private FrozenGroup _frozenGroup;
         private GameObject _iceInstance;
         private GameObject _iceVfxPrefab;
 
-        public void Bind(MoverView view, Mover model, ISpawner spawner)
+        [Inject] private readonly ISpawner _spawner;
+        [Inject] private readonly IVfxSpawnService _vfxSpawnService;
+
+        // Static context survives scene/level boundaries; owner must reset on level teardown to avoid leaks + groupId collisions.
+        public static void ResetAll(ISpawner spawner)
+        {
+            foreach (var context in ActiveContexts.Values)
+            {
+                if (context.frozenViewInstance != null)
+                {
+                    if (spawner != null) spawner.Return(context.frozenViewInstance.gameObject);
+                    context.frozenViewInstance = null;
+                }
+                context.moverViews.Clear();
+            }
+            ActiveContexts.Clear();
+        }
+
+        public void Bind(MoverView view, Mover model)
         {
             _view = view;
-            _spawner = spawner;
 
             var groupMod = model.Modifiers.OfType<FrozenMoverModifier>().FirstOrDefault();
             if (groupMod == null) return;
@@ -54,8 +71,7 @@ namespace VcGame.Gameplay
                 var prefab = Resources.Load<GameObject>("Mechanics/Frozen");
                 if (prefab != null)
                 {
-                    // Spawn at the mover position initially
-                    var go = _spawner.Spawn(prefab, _view.transform.position, Quaternion.identity, FrozenManager.Instance.transform);
+                    var go = _spawner.Spawn(prefab, _view.transform.position, Quaternion.identity, null);
                     context.frozenViewInstance = go.GetComponent<FrozenView>();
                     if (context.frozenViewInstance != null)
                     {
@@ -92,8 +108,8 @@ namespace VcGame.Gameplay
 
         private void PlayMeltVfx()
         {
-            if (_iceVfxPrefab == null || _view == null) return;
-            VfxSpawnService.Instance.Play(_iceVfxPrefab, _view.transform.position - Vector3.forward);
+            if (_iceVfxPrefab == null || _view == null || _vfxSpawnService == null) return;
+            _vfxSpawnService.Play(_iceVfxPrefab, _view.transform.position - Vector3.forward);
         }
 
         private void HandleFrozenMelted()
@@ -141,7 +157,6 @@ namespace VcGame.Gameplay
             }
 
             _view = null;
-            _spawner = null;
         }
     }
 }

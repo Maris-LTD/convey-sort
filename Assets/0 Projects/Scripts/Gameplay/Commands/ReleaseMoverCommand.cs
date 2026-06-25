@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Common.Command;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
 using DG.Tweening;
-using VcGame.Common.Command;
-using VcGame.Gameplay.Events;
-using VcGame.Utils;
+using BallSort.Utils;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class ReleaseInfo
     {
@@ -26,14 +27,14 @@ namespace VcGame.Gameplay
         public event Action OnUndoComplete;
         private List<ReleaseInfo> ReleasedMovers { get; }
         
-        private readonly IHolderService _holderService;
         private readonly IGameplayRegistry _registry;
+        [Inject] private readonly IHolderService _holderService;
+        [Inject] private readonly IEventBus _eventBus;
 
-        public ReleaseMoverCommand(Holder sourceHolder, List<ReleaseInfo> releasedMovers, IHolderService holderService, IGameplayRegistry registry)
+        public ReleaseMoverCommand(Holder sourceHolder, List<ReleaseInfo> releasedMovers, IGameplayRegistry registry)
         {
             SourceHolder = sourceHolder;
             ReleasedMovers = releasedMovers ?? new List<ReleaseInfo>();
-            _holderService = holderService;
             _registry = registry;
         }
 
@@ -143,7 +144,7 @@ namespace VcGame.Gameplay
                     seq.Insert(0,mView.transform.DOScale(inScale, duration).SetDelay((count++) * 0.1f));
                 }
                 
-                GameplayEventBus.Publish(new MoverArrivedInHolderEvent()
+                _eventBus.Publish(new MoverArrivedInHolderEvent()
                 {
                     Holder =  SourceHolder,
                     Mover = info.Mover,

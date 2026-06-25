@@ -1,0 +1,136 @@
+using System;
+using BallSort.Gameplay;
+using Electron.Eject;
+using MNV;
+using UnityEngine;
+
+namespace BallSort
+{
+    public interface IGameUserData
+    {
+        string UserName { get; }
+        int Level { get; }
+        string WinRate { get; }
+        int FirstTryWinRate { get; }
+        int HighestWinStreak { get; }
+        int WinStreakCount { get; }
+        void LevelResult(bool isWin, bool firstTryWin);
+    }
+
+    public interface IGameCoinData
+    {
+        void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true);
+        bool SpendCoin(int amount);
+        event Action OnCoinChange;
+    }
+
+    public interface IGameLiveData
+    {
+        bool UseLife();
+        bool HasLife();
+        void AddLife(int amount, bool isEventCallLater = false);
+        TimeSpan GetLifeCountdown();
+        event Action OnLifeChange;
+    }
+
+    public interface IGameBoosterData
+    {
+        BoosterData GetBoosterData(BoosterType boosterType);
+        int GetBoosterAmount(BoosterType boosterType);
+        void AddQuantity(BoosterType boosterType, int quantity);
+        void SpendBooster(BoosterType boosterType, int quantity);
+    }
+
+    public class GameUserData : MonoBehaviour, IEjectable, IGameUserData, IGameCoinData, IGameLiveData, IGameBoosterData
+    {
+        public string UserName => UserData.UserName;
+        public int Level => UserData.Level;
+        public string WinRate => UserData.WinRate;
+        public int FirstTryWinRate => UserData.FirstTryWinRate;
+        public int HighestWinStreak => UserData.HighestWinStreak;
+        public int WinStreakCount => UserData.WinStreakCount;
+
+        public event Action OnCoinChange
+        {
+            add => UserData.OnCoinChange += value;
+            remove => UserData.OnCoinChange -= value;
+        }
+
+        public event Action OnLifeChange
+        {
+            add => UserData.OnLifeChange += value;
+            remove => UserData.OnLifeChange -= value;
+        }
+
+        public void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true)
+        {
+            UserData.AddCoin(amount, isEventCallLater, isSaveDataNow);
+        }
+
+        public bool SpendCoin(int amount)
+        {
+            return UserData.SpendCoin(amount);
+        }
+
+        public bool UseLife()
+        {
+            return UserData.UseLife();
+        }
+
+        public bool HasLife()
+        {
+            return UserData.Data.life > 0;
+        }
+
+        public void AddLife(int amount, bool isEventCallLater = false)
+        {
+            UserData.AddLife(amount, isEventCallLater);
+        }
+
+        public TimeSpan GetLifeCountdown()
+        {
+            return UserData.GetLifeCountdown();
+        }
+
+        public void LevelResult(bool isWin, bool firstTryWin)
+        {
+            UserData.LevelResult(isWin, firstTryWin);
+        }
+
+        public BoosterData GetBoosterData(BoosterType boosterType)
+        {
+            return UserData.GetBoosterData(boosterType);
+        }
+
+        public int GetBoosterAmount(BoosterType boosterType)
+        {
+            return UserData.GetBoosterAmount(boosterType);
+        }
+
+        public void AddQuantity(BoosterType boosterType, int quantity)
+        {
+            UserData.AddQuantity(boosterType, quantity);
+        }
+
+        public void SpendBooster(BoosterType boosterType, int quantity)
+        {
+            UserData.SpendBooster(boosterType, quantity);
+        }
+
+        public void Register(IScope scope)
+        {
+            scope.Register<IGameUserData>(this);
+            scope.Register<IGameCoinData>(this);
+            scope.Register<IGameLiveData>(this);
+            scope.Register<IGameBoosterData>(this);
+        }
+
+        public void Unregister(IScope scope)
+        {
+            scope.Unregister<IGameUserData>();
+            scope.Unregister<IGameCoinData>();
+            scope.Unregister<IGameLiveData>();
+            scope.Unregister<IGameBoosterData>();
+        }
+    }
+}

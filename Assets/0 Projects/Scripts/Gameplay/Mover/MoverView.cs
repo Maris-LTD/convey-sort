@@ -1,12 +1,12 @@
 using System.Collections.Generic;
+using BallSort.Common.Pooling;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using VcGame.Common.Pooling;
-using VcGame.Gameplay.Board;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class MoverView : MonoBehaviour, IPointerDownHandler
     {
@@ -16,18 +16,18 @@ namespace VcGame.Gameplay
         private Mover _mover;
         public Mover Mover => _mover;
         private bool _canInteract;
-        private ISpawner _spawner;
         public MoverDisplay Display => display;
+        
+        [Inject] private readonly ISpawner _spawner;
+        [Inject] private readonly IEventBus _eventBus;
 
         private readonly List<IMoverViewModifier> _viewModifiers = new();
         private readonly List<Component> _dynamicComponents = new();
 
-        public void Bind(Mover mover, IBoardService boardService, IHolderService holderService, IGameplayRegistry registry, ISpawner spawner)
+        public void Bind(Mover mover, IGameplayRegistry registry)
         {
             _mover = mover;
             transform.localScale = Vector3.one;
-            
-            _spawner = spawner;
 
             display.SetUp(mover);
 
@@ -39,7 +39,7 @@ namespace VcGame.Gameplay
                 registry.RegisterMovement(movement);
             }
 
-            movement.Initialize(mover, boardService, holderService);
+            movement.Initialize(mover);
 
             // Bind view modifiers using the Hybrid pattern
             foreach (var modelMod in mover.Modifiers)
@@ -57,7 +57,7 @@ namespace VcGame.Gameplay
 
                 if (viewMod != null)
                 {
-                    viewMod.Bind(this, mover, this._spawner);
+                    viewMod.Bind(this, mover);
                     _viewModifiers.Add(viewMod);
                 }
             }
@@ -100,7 +100,7 @@ namespace VcGame.Gameplay
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            GameplayEventBus.Publish(new MoverPointerDownEvent { Mover = _mover });
+            _eventBus.Publish(new MoverPointerDownEvent { Mover = _mover });
 
             if (!_canInteract)
                 return;

@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VcGame.Common.Singleton;
-using VcGame.Gameplay.Events;
+using BallSort.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class FrozenGroup
     {
@@ -14,21 +13,27 @@ namespace VcGame.Gameplay
         public Action OnFrozenMelted;
     }
 
-    public class FrozenManager : MonoBehaviourSingleton<FrozenManager>
+    public class FrozenManager : IFrozenManager, IDisposable
     {
         private readonly List<FrozenGroup> _frozenGroups = new();
-        
-        protected override void OnDestroy()
+        private readonly IEventBus _eventBus;
+
+        public FrozenManager(IEventBus eventBus)
         {
-            base.OnDestroy();
-            GameplayEventBus.Unsubscribe<HolderCompletedEvent>(OnHolderCompleted);
+            _eventBus = eventBus;
         }
 
         public void Initialize()
         {
             _frozenGroups.Clear();
-            GameplayEventBus.Unsubscribe<HolderCompletedEvent>(OnHolderCompleted);
-            GameplayEventBus.Subscribe<HolderCompletedEvent>(OnHolderCompleted);
+            _eventBus.Unsubscribe<HolderCompletedEvent>(OnHolderCompleted);
+            _eventBus.Subscribe<HolderCompletedEvent>(OnHolderCompleted);
+        }
+
+        public void Dispose()
+        {
+            _eventBus.Unsubscribe<HolderCompletedEvent>(OnHolderCompleted);
+            _frozenGroups.Clear();
         }
 
         public FrozenGroup GetFrozen(int frozenGroup)
@@ -36,10 +41,10 @@ namespace VcGame.Gameplay
             var tmp = _frozenGroups.FirstOrDefault(x => x.groupId == frozenGroup);
             if (tmp == null)
             {
-                tmp = new FrozenGroup(){groupId = frozenGroup};
+                tmp = new FrozenGroup() { groupId = frozenGroup };
                 _frozenGroups.Add(tmp);
             }
-            
+
             return tmp;
         }
 

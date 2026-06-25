@@ -1,11 +1,14 @@
 using UnityEngine;
 
-[System.Serializable]
-public class LeaderboardData
+namespace MNV
 {
-    public int Rank;
-    public string UserName;
-    public int Score;
-    public Sprite Avatar;
-    public bool IsMe;
+    [System.Serializable]
+    public class LeaderboardData
+    {
+        public int Rank;
+        public string UserName;
+        public int Score;
+        public Sprite Avatar;
+        public bool IsMe;
+    }
 }

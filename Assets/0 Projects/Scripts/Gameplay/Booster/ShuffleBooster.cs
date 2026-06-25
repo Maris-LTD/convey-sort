@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class ShuffleBooster : ABaseBooster
     {

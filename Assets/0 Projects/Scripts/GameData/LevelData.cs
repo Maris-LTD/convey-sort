@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VcGame.GameData
+namespace BallSort.GameData
 {
     [Serializable]
     public class LevelData

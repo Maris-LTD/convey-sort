@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay.Services
+namespace BallSort.Gameplay.Services
 {
     public enum GameStatus
     {
@@ -15,18 +16,14 @@ namespace VcGame.Gameplay.Services
 
     public class GameStatusService : MonoBehaviour, IGamePause, IGameStatusService
     {
-        private HolderManager _holderManager;
+        [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IHolderService _holderManager;
 
         public event Action OnGameWon;
         public event Action OnGameLost;
 
         [SerializeField] private GameStatus currentStatus = GameStatus.InGame;
         public GameStatus CurrentStatus => currentStatus;
-
-        public void Initialize(HolderManager holderManager)
-        {
-            this._holderManager = holderManager;
-        }
 
         private void Awake()
         {
@@ -40,11 +37,11 @@ namespace VcGame.Gameplay.Services
 
         private void Start()
         {
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverViewReleasedEvent>(HandleMoverReleasedEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverViewArrivedInHolderEvent>(HandleMoverArrivedEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<LevelSetUpEvent>(HandleLevelSetUpEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<ContinueGameEvent>(HandleContinueGameEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverViewReleasedEvent>(HandleMoverReleasedEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverViewArrivedInHolderEvent>(HandleMoverArrivedEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<LevelSetUpEvent>(HandleLevelSetUpEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<ContinueGameEvent>(HandleContinueGameEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
         }
 
         private void OnDestroy()
@@ -91,7 +88,7 @@ namespace VcGame.Gameplay.Services
 
         public int GetReleasingHoldersCount()
         {
-            return _holderManager != null ? _holderManager.GetReleasingHoldersCount() : 0;
+            return _holderManager?.GetReleasingHoldersCount() ?? 0;
         }
 
         private void HandleMoverReleased()
@@ -166,7 +163,7 @@ namespace VcGame.Gameplay.Services
                     currentStatus = GameStatus.GameWin;
                     Debug.Log("LEVEL WON! All holders are either completed or empty.");
                     OnGameWon?.Invoke();
-                    GameplayEventBus.Publish(new GameWonEvent());
+                    _eventBus.Publish(new GameWonEvent());
                     return;
                 }
             }
@@ -200,7 +197,7 @@ namespace VcGame.Gameplay.Services
                     currentStatus = GameStatus.GameLose;
                     Debug.Log("LEVEL LOST! Splines are full and no movers can enter any holder.");
                     OnGameLost?.Invoke();
-                    GameplayEventBus.Publish(new GameLostEvent()
+                    _eventBus.Publish(new GameLostEvent()
                     {
                         ReasonIds = new () {"no_move"}
                     });

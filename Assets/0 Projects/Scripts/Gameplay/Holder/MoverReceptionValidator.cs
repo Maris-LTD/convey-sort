@@ -1,9 +1,13 @@
 using System.Collections.Generic;
+using BallSort.Gameplay.Modifiers;
+using Electron.Eject;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class MoverReceptionValidator
     {
+        [Inject] private readonly IColorReservationService _colorReservation;
+
         public bool CanReceive(Mover mover,
             IReadOnlyList<Mover> holderMovers,
             IReadOnlyList<IHolderModifier> modifiers,
@@ -42,7 +46,7 @@ namespace VcGame.Gameplay
                 return false;
             }
 
-            if (ColorReservationService.Instance.IsColorReservedByOtherHolder(mover.ColorId, currentHolder))
+            if (_colorReservation.IsColorReservedByOtherHolder(mover.ColorId, currentHolder))
             {
                 return false;
             }

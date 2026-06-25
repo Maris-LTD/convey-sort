@@ -1,13 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
+using BallSort.Common.Pooling;
+using BallSort.GameData;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.Common.Pooling;
 
-namespace VcGame.Gameplay.Board
+namespace BallSort.Gameplay.Board
 {
     public class BoardPathManager
     {
+        [Inject] private readonly ISpawner _spawner;
+        
         private readonly Dictionary<int, PathTrack> _pathTracks = new();
 
         public IReadOnlyDictionary<int, PathTrack> PathTracks => _pathTracks;
@@ -17,15 +20,15 @@ namespace VcGame.Gameplay.Board
             return _pathTracks.Values.ToList();
         }
 
-        public void Clear(ISpawner spawner)
+        public void Clear()
         {
             foreach (var pair in _pathTracks)
             {
                 if (pair.Value != null)
                 {
-                    if (spawner != null)
+                    if (_spawner != null)
                     {
-                        spawner.Return(pair.Value.gameObject);
+                        _spawner.Return(pair.Value.gameObject);
                     }
                     else
                     {
@@ -36,9 +39,9 @@ namespace VcGame.Gameplay.Board
             _pathTracks.Clear();
         }
 
-        public void SetupTracks(List<TrackData> tracksData, ISpawner spawner, PathTrack pathTrackPrefab, Transform parent)
+        public void SetupTracks(List<TrackData> tracksData, PathTrack pathTrackPrefab, Transform parent)
         {
-            Clear(spawner);
+            Clear();
 
             foreach (var track in tracksData)
             {
@@ -51,9 +54,9 @@ namespace VcGame.Gameplay.Board
                 }
 
                 PathTrack pathObj;
-                if (spawner != null)
+                if (_spawner != null)
                 {
-                    var go = spawner.Spawn(pathTrackPrefab.gameObject, parent.position, parent.rotation, parent);
+                    var go = _spawner.Spawn(pathTrackPrefab.gameObject, parent.position, parent.rotation, parent);
                     pathObj = go.GetComponent<PathTrack>();
                 }
                 else

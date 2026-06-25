@@ -1,20 +1,22 @@
+using BallSort.Common.Pooling;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Common.Pooling;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class LockHolderViewModifier : MonoBehaviour, IHolderViewModifier
     {
         private const string LockViewPath = "Mechanics/Lock";
 
+        [Inject] private readonly ILockManager _lockManager;
+        [Inject] private readonly ISpawner _spawner;
+
         private LockHolderModifier _modelModifier;
-        private ISpawner _spawner;
         private LockView _lockInstance;
         private int _colorId;
 
-        public void Bind(HolderView view, Holder holder, IHolderModifier ownedModifier, ISpawner spawner)
+        public void Bind(HolderView view, IHolderModifier ownedModifier)
         {
-            _spawner = spawner;
             _modelModifier = ownedModifier as LockHolderModifier;
             if (_modelModifier == null) return;
 
@@ -24,16 +26,12 @@ namespace VcGame.Gameplay
             var prefab = Resources.Load<GameObject>(LockViewPath);
             if (prefab != null && _spawner != null)
             {
-                Transform parent = LockManager.Instance != null ? LockManager.Instance.transform : view.transform;
-                var go = _spawner.Spawn(prefab, view.transform.position, view.transform.rotation, parent);
+                var go = _spawner.Spawn(prefab, view.transform.position, view.transform.rotation, view.transform);
                 _lockInstance = go.GetComponent<LockView>();
                 if (_lockInstance != null)
                 {
                     _lockInstance.SetUp(_colorId);
-                    if (LockManager.Instance != null)
-                    {
-                        LockManager.Instance.RegisterLockView(_colorId, _lockInstance);
-                    }
+                    _lockManager?.RegisterLockView(_colorId, _lockInstance);
 
                     if (_modelModifier.IsUnlocked)
                     {
@@ -45,10 +43,7 @@ namespace VcGame.Gameplay
 
         private void HandleUnlocked()
         {
-            if (LockManager.Instance != null)
-            {
-                LockManager.Instance.UnregisterLockView(_colorId);
-            }
+            _lockManager?.UnregisterLockView(_colorId);
 
             if (_lockInstance != null)
             {
@@ -68,10 +63,7 @@ namespace VcGame.Gameplay
                 _modelModifier = null;
             }
 
-            if (LockManager.Instance != null)
-            {
-                LockManager.Instance.UnregisterLockView(_colorId);
-            }
+            _lockManager?.UnregisterLockView(_colorId);
 
             if (_lockInstance != null)
             {
@@ -81,7 +73,6 @@ namespace VcGame.Gameplay
                 }
                 _lockInstance = null;
             }
-            _spawner = null;
         }
     }
 }

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using VcGame.Gameplay;
+using BallSort.Gameplay;
 
 namespace MNV
 {
@@ -42,6 +42,11 @@ namespace MNV
             OnLifeChange?.Invoke();
         }
 
+        public static void UpdateCoinUI()
+        {
+            OnCoinChange?.Invoke();
+        }
+
         #region Save Load
 
         public static void Load()
@@ -55,7 +60,6 @@ namespace MNV
             if (_data == null)
             {
                 _data = new UserDataModel();
-                _data.playerName = _data.GenerateUsername();
                 Save();
             }
 
@@ -80,7 +84,7 @@ namespace MNV
 
         #region Coin
 
-        public static void AddCoin(int amount, bool isEventCallLater = false)
+        public static void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true)
         {
             Data.coin += amount;
             Save();
@@ -240,7 +244,7 @@ namespace MNV
             get
             {
                 if (Data.level > 1)
-                    return (float)Math.Round((float)Data.level / (Data.level + Data.matchFail) * 100f, 0) + "%";
+                    return (float)Math.Round((float)Data.level / (Data.level + Data.matchFail) * 100f, 2) + "%";
                 else
                     return "0%";
             }

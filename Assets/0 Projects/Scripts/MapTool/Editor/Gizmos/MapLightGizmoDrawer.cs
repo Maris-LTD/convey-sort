@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Labels the map's light marker with its number so designers can read the conveyor slot count at a

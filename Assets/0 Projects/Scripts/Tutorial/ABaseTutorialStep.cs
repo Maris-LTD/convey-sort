@@ -1,8 +1,8 @@
 using System;
 using UnityEngine;
-using VcGame.Gameplay.Services;
+using BallSort.Gameplay.Services;
 
-namespace VcGame.Tutorial
+namespace BallSort.Tutorial
 {
     public abstract class ABaseTutorialStep : MonoBehaviour
     {

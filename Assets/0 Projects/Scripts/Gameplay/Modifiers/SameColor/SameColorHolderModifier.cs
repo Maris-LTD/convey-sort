@@ -1,21 +1,26 @@
-namespace VcGame.Gameplay
+using BallSort.Gameplay.Modifiers;
+using Electron.Eject;
+
+namespace BallSort.Gameplay
 {
     public class SameColorHolderModifier : IHolderModifier
     {
+        [Inject] private readonly IColorReservationService _colorReservation;
+
         private Holder _holder;
         private readonly int _requiredColor;
 
-        public int RequiredColor => _requiredColor; 
-        
+        public int RequiredColor => _requiredColor;
+
         public SameColorHolderModifier(string data)
         {
             _requiredColor = int.Parse(data);
         }
-        
+
         public void Initialize(Holder holder)
         {
             _holder = holder;
-            ColorReservationService.Instance.RegisterColor(_requiredColor, holder);
+            _colorReservation.RegisterColor(_requiredColor, holder);
         }
 
         public bool ModifyCanReceiveMover(Mover mover, bool currentCanReceive)
@@ -44,7 +49,7 @@ namespace VcGame.Gameplay
 
         public void Dispose()
         {
-            ColorReservationService.Instance.UnregisterColor(_requiredColor);
+            _colorReservation.UnregisterColor(_requiredColor);
             _holder = null;
         }
 

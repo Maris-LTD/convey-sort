@@ -2,7 +2,7 @@ using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Custom editor for <see cref="MapAuthoringContext"/>: keeps the Odin inspector and adds Scene-view

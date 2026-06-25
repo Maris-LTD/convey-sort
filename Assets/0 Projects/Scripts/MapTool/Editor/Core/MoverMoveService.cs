@@ -1,8 +1,8 @@
+using BallSort.Gameplay;
 using UnityEditor;
 using UnityEngine;
-using VcGame.Gameplay;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Concrete <see cref="IMoverMoveService"/>. Owns the Undo/dirty/preview-refresh around moving one row

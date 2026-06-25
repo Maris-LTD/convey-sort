@@ -1,7 +1,8 @@
 using System;
+using Electron.Eject;
 using Newtonsoft.Json;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     [Serializable]
     public class FrozenMetaData
@@ -9,24 +10,26 @@ namespace VcGame.Gameplay
         public int groupId;
         public int remaining;
     }
-    
+
     public class FrozenMoverModifier : IMoverModifier
     {
+        [Inject] private readonly IFrozenManager _frozenManager;
+
         private FrozenGroup _frozenGroup;
         private readonly int _frozenGroupId;
         private Mover _mover;
         private bool _isMelted;
-        
+
         public int GroupId => _frozenGroup?.groupId ?? _frozenGroupId;
         public FrozenGroup FrozenGroup => _frozenGroup;
 
         public bool IsFrozen => _frozenGroup != null && _frozenGroup.remaining > 0;
-        
+
         public FrozenMoverModifier(string metaData)
         {
             FrozenMetaData data = JsonConvert.DeserializeObject<FrozenMetaData>(metaData);
             _frozenGroupId = data.groupId;
-            _frozenGroup = FrozenManager.Instance.GetFrozen(data.groupId);
+            _frozenGroup = _frozenManager.GetFrozen(data.groupId);
             _frozenGroup.remaining = data.remaining;
         }
         

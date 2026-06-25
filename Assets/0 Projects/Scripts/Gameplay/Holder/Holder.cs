@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
-using VcGame.GameData;
-using VcGame.Gameplay.Events;
+using BallSort.GameData;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class Holder
     {
+        [Inject] private readonly IEventBus _eventBus;
         public HolderData Data { get; private set; }
         public bool IsContinue { get; set; }
         
@@ -22,7 +24,7 @@ namespace VcGame.Gameplay
         private readonly MoverClickabilityCalculator _clickabilityCalculator;
         private readonly HolderReleaseHandler _releaseHandler;
 
-        public bool IsHolderFocus { get; set; } = false;
+        public bool IsHolderFocus { get; set; }
         public List<Mover> Movers => _movers;
         public IReadOnlyList<IHolderModifier> Modifiers => _modifiers;
 
@@ -32,11 +34,16 @@ namespace VcGame.Gameplay
         public event Action<int, float> OnMoverReleased;
         public event Action<int, Mover> OnMoverReceived;
         public event Action<int, Mover> OnMoverRemoved;
-        public Func<int> getAllowedReleaseCount;
         public event Action<Action> OnMoverRepositionedRequested;
-        public Action onLayerChanged;
-        
-        
+        public event Action OnLayerChanged;
+
+        private Func<int> _allowedReleaseCountProvider;
+
+        public void SetAllowedReleaseCountProvider(Func<int> provider) => _allowedReleaseCountProvider = provider;
+        public int GetAllowedReleaseCount() => _allowedReleaseCountProvider?.Invoke() ?? int.MaxValue;
+        public void RaiseLayerChanged() => OnLayerChanged?.Invoke();
+
+
         public Holder(HolderData data, MoverMovementData movementData, IGameStatusService gameStatusService,
                       IHolderShuffle holderShuffle = null, IMoverFactory moverFactory = null)
         {
@@ -51,7 +58,7 @@ namespace VcGame.Gameplay
             _holderState.OnReleaseCompleted += () =>
             {
                 UpdateClickableMovers();
-                GameplayEventBus.Publish(new HolderReleaseCompletedEvent(){Holder = this});
+                _eventBus.Publish(new HolderReleaseCompletedEvent() { Holder = this });
             };
 
             _holderState.OnReceiveCompleted += () =>
@@ -59,10 +66,10 @@ namespace VcGame.Gameplay
                 if (IsCompleted)
                 {
                     int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
-                    GameplayEventBus.Publish(new HolderCompletedEvent()
+                    _eventBus.Publish(new HolderCompletedEvent()
                     {
-                        Holder =  this,
-                        CompletedColor =  completedColor
+                        Holder = this,
+                        CompletedColor = completedColor
                     });
                 }
             };
@@ -216,7 +223,7 @@ namespace VcGame.Gameplay
 
                 _holderState.RecordReceive();
                 OnMoverReceived?.Invoke(slotIndex, mover);
-                GameplayEventBus.Publish(new MoverArrivedInHolderEvent
+                _eventBus.Publish(new MoverArrivedInHolderEvent
                     { Holder = this, SlotIndex = slotIndex, Mover = mover });
                 UpdateClickableMovers();
 
@@ -245,7 +252,7 @@ namespace VcGame.Gameplay
                     removedAny = true;
                     (vacatedSlots ??= new List<int>()).Add(i);
 
-                    GameplayEventBus.Publish(new MoverRemovedFromGameEvent { Mover = mover });
+                    _eventBus.Publish(new MoverRemovedFromGameEvent { Mover = mover });
                     OnMoverRemoved?.Invoke(i, mover);
                     mover.Dispose();
                 }

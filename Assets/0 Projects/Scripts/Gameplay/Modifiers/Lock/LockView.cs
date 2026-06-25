@@ -1,9 +1,9 @@
 using System;
 using System.Collections;
+using BallSort.GameData;
 using UnityEngine;
-using VcGame.GameData;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class LockView : MonoBehaviour
     {

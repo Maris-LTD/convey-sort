@@ -1,6 +1,6 @@
-using VcGame.Gameplay;
+using BallSort.Gameplay;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Editor-side relocation of a whole mover row between holders. Windows/tools depend on this

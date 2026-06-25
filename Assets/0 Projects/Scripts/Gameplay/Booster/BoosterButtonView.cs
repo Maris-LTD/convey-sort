@@ -1,11 +1,12 @@
 using System;
+using BallSort.Gameplay.Events;
+using BallSort.Gameplay.Services;
+using Electron.Eject;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using VcGame.Gameplay.Events;
-using VcGame.Gameplay.Services;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class BoosterButtonView : MonoBehaviour
     {
@@ -28,10 +29,12 @@ namespace VcGame.Gameplay
         
         private BoosterType _type;
         private IDisposable _quantitySubscription;
-        private IGameStatusService _gameStatusService;
         private int _levelUnlock;
         private bool _isFree;
 
+        [Inject] private readonly IGameStatusService _gameStatusService;
+        [Inject] private readonly IEventBus _eventBus;
+        
         private void Awake()
         {
             if (clickButton != null)
@@ -42,7 +45,7 @@ namespace VcGame.Gameplay
 
         private void Start()
         {
-            _quantitySubscription = GameplayEventBus.SubscribeAsDisposable<BoosterQuantityChangedEvent>(OnQuantityChanged);
+            _quantitySubscription = _eventBus.SubscribeAsDisposable<BoosterQuantityChangedEvent>(OnQuantityChanged);
         }
 
         private void OnDestroy()
@@ -54,10 +57,9 @@ namespace VcGame.Gameplay
             _quantitySubscription?.Dispose();
         }
 
-        public void Initialize(BoosterType type, BoosterConfig config, int levelUnlock, int initialQuantity, bool isUnlocked, bool isFree, IGameStatusService gameStatusService)
+        public void Initialize(BoosterType type, BoosterConfig config, int levelUnlock, int initialQuantity, bool isUnlocked, bool isFree)
         {
             _type = type;
-            _gameStatusService = gameStatusService;
             if (config != null)
             {
                 if (lockedMainIcon != null) lockedMainIcon.sprite = config.lockedIconSprite;
@@ -111,7 +113,7 @@ namespace VcGame.Gameplay
                 return;
             }
             // Request to use booster via Event Bus instead of calling singleton directly
-            GameplayEventBus.Publish(new RequestUseBoosterEvent
+            _eventBus.Publish(new RequestUseBoosterEvent
             {
                 type = _type,
                 isFreeBooster =  _isFree

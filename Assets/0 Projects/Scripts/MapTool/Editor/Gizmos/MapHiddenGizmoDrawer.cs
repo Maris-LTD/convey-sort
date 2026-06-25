@@ -1,8 +1,9 @@
+using BallSort.GameData;
+using BallSort.MapTool.Modifiers;
 using UnityEditor;
 using UnityEngine;
-using VcGame.MapTool.Modifiers;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Draws a small sphere gizmo in the real color of each hidden mover (whose preview shows the hidden
@@ -38,7 +39,7 @@ namespace VcGame.MapTool.Editor
             }
         }
 
-        private static bool HasColor(VcGame.GameData.ColorConfigDb colors, int colorId)
+        private static bool HasColor(ColorConfigDb colors, int colorId)
         {
             foreach (var config in colors.Configs)
             {

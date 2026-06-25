@@ -1,6 +1,6 @@
 using System;
 
-namespace VcGame.Gameplay.Events
+namespace BallSort.Gameplay.Events
 {
     /// <summary>
     /// A disposable subscription handle that automatically unsubscribes a listener when disposed.

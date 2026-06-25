@@ -1,10 +1,10 @@
-using MNV;
+using BallSort.Adapter;
+using BallSort.Global;
+using BallSort.OutGame;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Adapter;
-using VcGame.Global;
-using VcGame.OutGame;
 
-namespace VcGame.GameFlow
+namespace BallSort.GameFlow
 {
     public class PlaySceneController : MonoBehaviour
     {
@@ -12,6 +12,8 @@ namespace VcGame.GameFlow
         [SerializeField] private InGameManager inGameManager;
         [SerializeField] private int forcePlayLevel = 10;
 
+        [Inject] private readonly IGameUserData _gameUserData;
+        
         private void Awake()
         {
             forcePlayLevel = GameConfigAdapter.levelForcePlay;
@@ -36,13 +38,13 @@ namespace VcGame.GameFlow
 
         private void HandlePlayClicked()
         {
-            int currentLevel = UserData.Level;
+            int currentLevel = _gameUserData.Level;
             GotoInGame(currentLevel);
         }
 
         public void CheckNextLevel()
         {
-            int currentLevel = UserData.Level;
+            int currentLevel = _gameUserData.Level;
             if (currentLevel < forcePlayLevel || TestSession.HasPendingLevel)
             {
                 GotoInGame(currentLevel);

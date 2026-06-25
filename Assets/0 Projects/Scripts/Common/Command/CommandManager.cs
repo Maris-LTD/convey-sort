@@ -1,12 +1,14 @@
 using System.Collections.Generic;
+using BallSort.Gameplay;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Gameplay;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Common.Command
+namespace BallSort.Common.Command
 {
-    public class CommandManager : MonoBehaviour
+    public class CommandManager : MonoBehaviour, ICommandManager
     {
+        [Inject] private readonly IEventBus _eventBus;
         public static CommandManager Instance { get; private set; }
 
         private void Awake()
@@ -18,7 +20,10 @@ namespace VcGame.Common.Command
             else if (Instance != this)
             {
                 Destroy(gameObject);
+                return;
             }
+
+            EjectService<ICommandManager>.Register(this);
         }
 
         private readonly Stack<ICommand> _undoStack = new();
@@ -29,12 +34,18 @@ namespace VcGame.Common.Command
 
         private void Start()
         {
-            GameplayEventBus.Subscribe<MoverArrivedInHolderEvent>(OnMoverArrived);
+            _eventBus.Subscribe<MoverArrivedInHolderEvent>(OnMoverArrived);
         }
 
         private void OnDestroy()
         {
-            GameplayEventBus.Unsubscribe<MoverArrivedInHolderEvent>(OnMoverArrived);
+            _eventBus.Unsubscribe<MoverArrivedInHolderEvent>(OnMoverArrived);
+
+            if (Instance == this)
+            {
+                EjectService<ICommandManager>.Unregister();
+                Instance = null;
+            }
         }
 
         private void OnMoverArrived(MoverArrivedInHolderEvent evt)

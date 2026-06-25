@@ -1,25 +1,27 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Common.Pooling;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Common.Pooling;
 
-namespace VcGame.Gameplay.Board
+namespace BallSort.Gameplay.Board
 {
     public class BoardSlotManager
     {
+        [Inject] private readonly ISpawner _spawner;
         private readonly List<MovingSlotPoint> _slotPoints = new();
 
         public IReadOnlyList<MovingSlotPoint> SlotPoints => _slotPoints;
 
-        public void Clear(ISpawner spawner)
+        public void Clear()
         {
             foreach (var sp in _slotPoints)
             {
                 if (sp.gameObject != null)
                 {
-                    if (spawner != null)
+                    if (_spawner != null)
                     {
-                        spawner.Return(sp.gameObject);
+                        _spawner.Return(sp.gameObject);
                     }
                     else
                     {
@@ -30,16 +32,16 @@ namespace VcGame.Gameplay.Board
             _slotPoints.Clear();
         }
 
-        public void SetupSlots(int totalSlots, float segment, ISpawner spawner, GameObject slotPointPrefab, Transform parent)
+        public void SetupSlots(int totalSlots, float segment, GameObject slotPointPrefab, Transform parent)
         {
-            Clear(spawner);
+            Clear();
 
             if (totalSlots <= 0) return;
 
             for (int i = 0; i < totalSlots; i++)
             {
                 double startDist = i * segment;
-                var go = CreateSlotPointVisual(spawner, slotPointPrefab, parent);
+                var go = CreateSlotPointVisual(slotPointPrefab, parent);
                 _slotPoints.Add(new MovingSlotPoint
                 {
                     gameObject = go,
@@ -49,16 +51,16 @@ namespace VcGame.Gameplay.Board
             }
         }
 
-        private GameObject CreateSlotPointVisual(ISpawner spawner, GameObject slotPointPrefab, Transform parent)
+        private GameObject CreateSlotPointVisual(GameObject slotPointPrefab, Transform parent)
         {
             if (slotPointPrefab == null)
             {
                 throw new Exception("Slot point prefab is null");
             }
 
-            if (spawner != null)
+            if (_spawner != null)
             {
-                return spawner.Spawn(slotPointPrefab, parent.position, parent.rotation, parent);
+                return _spawner.Spawn(slotPointPrefab, parent.position, parent.rotation, parent);
             }
 
             return UnityEngine.Object.Instantiate(slotPointPrefab, parent);
@@ -97,7 +99,7 @@ namespace VcGame.Gameplay.Board
             }
         }
 
-        public void AddSlotRuntime(ISpawner spawner, GameObject slotPointPrefab, Transform parent, float totalLength)
+        public void AddSlotRuntime(GameObject slotPointPrefab, Transform parent, float totalLength)
         {
             if (totalLength <= 0f) return;
 
@@ -109,7 +111,7 @@ namespace VcGame.Gameplay.Board
             double oldSegment = _slotPoints.Count > 0 ? totalLength / _slotPoints.Count : totalLength;
             double initialDist = baseDistance + (_slotPoints.Count - 0.5) * oldSegment;
 
-            var go = CreateSlotPointVisual(spawner, slotPointPrefab, parent);
+            var go = CreateSlotPointVisual(slotPointPrefab, parent);
             var newSlot = new MovingSlotPoint
             {
                 gameObject = go,

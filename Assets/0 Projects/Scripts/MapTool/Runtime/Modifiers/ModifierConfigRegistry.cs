@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BallSort.Gameplay;
 using UnityEngine;
-using VcGame.Gameplay;
 
-namespace VcGame.MapTool.Modifiers
+namespace BallSort.MapTool.Modifiers
 {
     /// <summary>
     /// Reflection-built map of <see cref="MechanicType"/> -> concrete config type, used to reconstruct the

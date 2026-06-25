@@ -1,8 +1,9 @@
+using BallSort.Common.Pooling;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Common.Pooling;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Tutorial
+namespace BallSort.Tutorial
 {
     public class TutorialManager : MonoBehaviour
     {
@@ -10,17 +11,17 @@ namespace VcGame.Tutorial
 
         private TutorialInstance _activeTutorial;
         
-        private ISpawner _spawner;
+        [Inject] private readonly ISpawner _spawner;
+        [Inject] private readonly IEventBus _eventBus;
 
-        public void Initialize(ISpawner spawner)
+        public void Initialize()
         {
-            _spawner = spawner;
-            GameplayEventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
+            _eventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
         }
 
         private void OnDestroy()
         {
-            GameplayEventBus.Unsubscribe<PlayLevelEvent>(HandlePlayLevelEvent);
+            _eventBus.Unsubscribe<PlayLevelEvent>(HandlePlayLevelEvent);
         }
 
         public bool CheckLevelTutorial(int level)
@@ -49,7 +50,7 @@ namespace VcGame.Tutorial
 
             _activeTutorial.StartTutorial();
 
-            GameplayEventBus.Publish(new TutorialStartedEvent());
+            _eventBus.Publish(new TutorialStartedEvent());
         }
 
         private void HandlePlayLevelEvent(PlayLevelEvent evt)
@@ -58,7 +59,7 @@ namespace VcGame.Tutorial
 
         private void HandleTutorialCompleted()
         {
-            GameplayEventBus.Publish(new TutorialCompletedEvent());
+            _eventBus.Publish(new TutorialCompletedEvent());
             _activeTutorial = null;
         }
     }

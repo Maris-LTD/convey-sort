@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VcGame.MapTool.Editor.Validation
+namespace BallSort.MapTool.Editor.Validation
 {
     /// <summary>Runs every registered validator and aggregates their issues.</summary>
     public class MapValidationRunner

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace VcGame.Tutorial
+namespace BallSort.Tutorial
 {
     [System.Serializable]
     public class TutorialData

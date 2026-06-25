@@ -1,6 +1,6 @@
-using VcGame.Gameplay;
+using BallSort.Gameplay;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Editor-side management of the map's single light marker. Windows depend on this abstraction (DIP).

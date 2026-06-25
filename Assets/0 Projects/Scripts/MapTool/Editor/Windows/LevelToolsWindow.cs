@@ -1,11 +1,11 @@
 using System.Linq;
+using BallSort.MapTool.Editor.Validation;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEngine;
-using VcGame.MapTool.Editor.Validation;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Level tools: export the authored map to the gzip level format the runtime loads, and reload an

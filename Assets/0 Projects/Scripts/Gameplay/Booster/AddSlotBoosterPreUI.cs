@@ -1,12 +1,13 @@
 using System;
+using BallSort.Gameplay.Events;
 using DG.Tweening;
+using Electron.Eject;
 using MNV;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     [PopupPath("UI/Popups/AddSlotPreUse")]
     public class AddSlotBoosterPreUI : BoosterPreUseUI
@@ -54,6 +55,9 @@ namespace VcGame.Gameplay
         private bool _hasInitPositions;
 
         private Canvas _canvas;
+        
+        [Inject] private readonly IRequestBus _requestBus;
+        [Inject] private readonly IEventBus _eventBus;
 
         protected override void Awake()
         {
@@ -79,7 +83,7 @@ namespace VcGame.Gameplay
         public override void Show(bool isFreeUse, Action onCancel, Action onUse = null)
         {
             cancelButton.gameObject.SetActive(!isFreeUse);
-            GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "LightView"});
+            _eventBus.Publish<FocusObjectEvent>( new (){objType = "LightView"});
 
             AnimationShow(isFreeUse, onUse != null).OnComplete(() =>
             {
@@ -91,7 +95,7 @@ namespace VcGame.Gameplay
 
         public override void Hide(Action onHideComplete = null)
         {
-            GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "UnFocus"});
+            _eventBus.Publish<FocusObjectEvent>( new (){objType = "UnFocus"});
 
             AnimationHide()?.OnComplete(() => base.Hide(onHideComplete));
         }
@@ -226,7 +230,7 @@ namespace VcGame.Gameplay
             }
             if (maskRect == null || _canvas == null) return;
 
-            if (GameplayRequestBus.TryRequest<GetLightViewPositionRequest, Vector3>(new GetLightViewPositionRequest(), out var lightPos))
+            if (_requestBus.TryRequest<GetLightViewPositionRequest, Vector3>(new GetLightViewPositionRequest(), out var lightPos))
             {
                 Camera worldCam = Camera.main;
                 if (worldCam == null) worldCam = _canvas.worldCamera;

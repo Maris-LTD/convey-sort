@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VcGame.MapTool.Editor.Validation
+namespace BallSort.MapTool.Editor.Validation
 {
     /// <summary>Warns when the map has no continue holder defined.</summary>
     public class ContinueHolderValidator : IMapValidator

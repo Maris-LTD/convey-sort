@@ -1,11 +1,11 @@
+using BallSort.GameData;
+using BallSort.Global;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.Global;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     [InitializeOnLoad]
     public static class PlayTestReturnHook

@@ -1,16 +1,18 @@
 using System;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class AutoCameraFacing : MonoBehaviour
     {
+        [Inject] private readonly IEventBus _eventBus;
         private IDisposable _subscription;
         
         private void OnEnable()
         {
-            _subscription = GameplayEventBus.SubscribeAsDisposable<LevelSetUpEvent>(LevelSetUp);
+            _subscription = _eventBus.SubscribeAsDisposable<LevelSetUpEvent>(LevelSetUp);
         }
 
         private void OnDisable()

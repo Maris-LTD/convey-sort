@@ -1,7 +1,7 @@
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace VcGame.Global
+namespace BallSort.Global
 {
     // LogError luôn hiển thị để không nuốt lỗi nghiêm trọng.
     public static class GameLogger

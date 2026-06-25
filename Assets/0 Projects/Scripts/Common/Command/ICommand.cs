@@ -1,4 +1,4 @@
-namespace VcGame.Common.Command
+namespace BallSort.Common.Command
 {
     public interface ICommand
     {

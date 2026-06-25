@@ -1,8 +1,8 @@
 using System.Collections.Generic;
+using BallSort.Gameplay;
 using Newtonsoft.Json;
-using VcGame.Gameplay;
 
-namespace VcGame.MapTool.Modifiers
+namespace BallSort.MapTool.Modifiers
 {
     /// <summary>
     /// Converts modifier configs to/from the runtime <c>metaData</c> string used by HolderData/MoverData.

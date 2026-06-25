@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
-using VcGame.Gameplay.Events;
+using BallSort.Gameplay.Events;
 using Object = UnityEngine.Object;
 
 namespace MNV
@@ -76,7 +76,7 @@ namespace MNV
 
         private void OpenConfirmFailPopup()
         {
-            var inGameManager = FindFirstObjectByType<VcGame.GameFlow.InGameManager>();
+            var inGameManager = FindFirstObjectByType<BallSort.GameFlow.InGameManager>();
 
             var confirmFailPopup = PopupManager.Instance.Get<ConfirmFailPopup>();
             if (confirmFailPopup != null)
@@ -89,7 +89,7 @@ namespace MNV
             PopupManager.Instance.Show<ConfirmFailPopup>();
         }
 
-        private void OnConfirmFailPopup(VcGame.GameFlow.InGameManager inGameManager)
+        private void OnConfirmFailPopup(BallSort.GameFlow.InGameManager inGameManager)
         {
             PopupManager.Instance.Hide<LosePopup>();
             PopupManager.Instance.Hide<ConfirmFailPopup>();

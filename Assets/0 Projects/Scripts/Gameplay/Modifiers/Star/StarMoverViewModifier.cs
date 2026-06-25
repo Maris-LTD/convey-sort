@@ -1,14 +1,14 @@
+using BallSort.Common.Pooling;
 using UnityEngine;
-using VcGame.Common.Pooling;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class StarMoverViewModifier : MonoBehaviour, IMoverViewModifier
     {
         private MoverView _view;
         private Mover _model;
 
-        public void Bind(MoverView view, Mover model, ISpawner spawner)
+        public void Bind(MoverView view, Mover model)
         {
             _view = view;
             _model = model;

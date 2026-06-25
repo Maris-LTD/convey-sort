@@ -1,10 +1,11 @@
 using System;
+using BallSort.Gameplay;
+using BallSort.Gameplay.Events;
 using UnityEngine;
-using VcGame.Gameplay;
-using VcGame.Gameplay.Events;
-using VcGame.Gameplay.Services;
+using BallSort.Gameplay.Services;
+using Electron.Eject;
 
-namespace VcGame.Tutorial
+namespace BallSort.Tutorial
 {
     public class ClickBoosterButtonStep : ABaseTutorialStep
     {
@@ -14,6 +15,9 @@ namespace VcGame.Tutorial
         
         private CanvasGroup _maskCanvasGroup;
         private IDisposable _boosterClickSubscription;
+        
+        [Inject] private readonly IRequestBus _requestBus;
+        [Inject] private readonly IEventBus _eventBus;
 
         public override void Initialize()
         {
@@ -29,7 +33,7 @@ namespace VcGame.Tutorial
         {
             this.gameObject.SetActive(true);
 
-            var response = GameplayRequestBus.Request<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(
+            var response = _requestBus.Request<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(
                 new GetBoosterButtonRectRequest { BoosterType = boosterType });
 
             if (!response.Found)
@@ -39,7 +43,7 @@ namespace VcGame.Tutorial
             ShowUI();
 
             _boosterClickSubscription =
-                GameplayEventBus.SubscribeAsDisposable<RequestUseBoosterEvent>(OnBoosterButtonClick);
+                _eventBus.SubscribeAsDisposable<RequestUseBoosterEvent>(OnBoosterButtonClick);
         }
 
         public override void End()

@@ -165,6 +165,7 @@ GameObject:
   - component: {fileID: 4572305657816687408}
   - component: {fileID: 520152074478157409}
   - component: {fileID: 3720964133932583991}
+  - component: {fileID: 7267916545534740575}
   m_Layer: 5
   m_Name: Life
   m_TagString: Untagged
@@ -321,6 +322,18 @@ MonoBehaviour:
     offsetEuler: {x: 0, y: 0, z: 0}
     duration: 0.1
     ease: 6
+--- !u!114 &7267916545534740575
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1838659981445529419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eada39a799bc21b42b689ff0c9cd5c76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.MyButton
 --- !u!1 &1895916098427798689
 GameObject:
   m_ObjectHideFlags: 0

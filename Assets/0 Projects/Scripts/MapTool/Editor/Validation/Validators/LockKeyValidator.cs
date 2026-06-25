@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VcGame.MapTool.Modifiers;
+using BallSort.MapTool.Modifiers;
 
-namespace VcGame.MapTool.Editor.Validation
+namespace BallSort.MapTool.Editor.Validation
 {
     /// <summary>Lock holders and key movers must pair up by color: every lock needs a matching key and vice versa.</summary>
     public class LockKeyValidator : IMapValidator

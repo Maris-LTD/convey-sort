@@ -1,9 +1,9 @@
+using BallSort.Gameplay.Board;
 using Dreamteck.Splines;
 using UnityEditor;
 using UnityEngine;
-using VcGame.Gameplay.Board;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Scene visualization for holders: an index label and a dashed line to the track each holder

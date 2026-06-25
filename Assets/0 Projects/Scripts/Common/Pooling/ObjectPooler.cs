@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace VcGame.Common.Pooling
+namespace BallSort.Common.Pooling
 {
     public class ObjectPooler : MonoBehaviour, ISpawner
     {

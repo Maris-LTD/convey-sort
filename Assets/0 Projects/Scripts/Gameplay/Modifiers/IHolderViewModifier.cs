@@ -1,10 +1,10 @@
-using VcGame.Common.Pooling;
+using BallSort.Common.Pooling;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public interface IHolderViewModifier
     {
-        void Bind(HolderView view, Holder holder, IHolderModifier ownedModifier, ISpawner spawner);
+        void Bind(HolderView view, IHolderModifier ownedModifier);
         void Unbind();
     }
 }

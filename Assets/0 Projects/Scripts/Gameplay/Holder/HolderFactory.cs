@@ -1,6 +1,6 @@
-using VcGame.GameData;
+using BallSort.GameData;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
       public class HolderFactory : IHolderFactory
       {

@@ -1,15 +1,15 @@
 using System.Collections.Generic;
+using BallSort.Common.Pooling;
 using UnityEngine;
-using VcGame.Common.Pooling;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class SameColorViewHolderModifier : MonoBehaviour, IHolderViewModifier
     {
         private readonly List<Material> _mainMaterial = new();
         private HolderView _view;
         
-        public void Bind(HolderView view, Holder holder, IHolderModifier ownedModifier, ISpawner spawner)
+        public void Bind(HolderView view, IHolderModifier ownedModifier)
         {
             _view = view;
             if (ownedModifier is SameColorHolderModifier owned)

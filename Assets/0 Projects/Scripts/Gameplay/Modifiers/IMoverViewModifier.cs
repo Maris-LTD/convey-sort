@@ -1,10 +1,8 @@
-using VcGame.Common.Pooling;
-
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public interface IMoverViewModifier
     {
-        void Bind(MoverView view, Mover model, ISpawner spawner);
+        void Bind(MoverView view, Mover model);
         void Unbind();
     }
 }

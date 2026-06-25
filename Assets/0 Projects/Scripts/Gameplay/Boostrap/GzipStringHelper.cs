@@ -1,4 +1,4 @@
-namespace VcGame
+namespace BallSort
 {
     using System;
     using System.IO;

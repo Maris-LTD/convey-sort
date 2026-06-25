@@ -1,10 +1,8 @@
 using System.Collections.Generic;
-using UnityEngine;
-using VcGame.Common.Singleton;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
-    public class LockManager : MonoBehaviourSingleton<LockManager>
+    public class LockManager : ILockManager
     {
         private readonly List<LockHolderModifier> _locks = new();
         private readonly Dictionary<int, LockView> _lockViews = new();
@@ -49,7 +47,6 @@ namespace VcGame.Gameplay
 
         public void Unlock(int colorId)
         {
-            // Unlock all matching LockHolderModifiers in the model
             for (int i = 0; i < _locks.Count; i++)
             {
                 var lockMod = _locks[i];

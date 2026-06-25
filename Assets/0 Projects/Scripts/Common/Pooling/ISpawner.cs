@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace VcGame.Common.Pooling
+namespace BallSort.Common.Pooling
 {
     public interface ISpawner
     {

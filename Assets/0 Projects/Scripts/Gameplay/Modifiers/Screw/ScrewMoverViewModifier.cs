@@ -1,20 +1,20 @@
+using BallSort.Common.Pooling;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Common.Pooling;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class ScrewMoverViewModifier : MonoBehaviour, IMoverViewModifier
     {
         private const string ScrewViewPath = "Mechanics/ScrewView";
+        [Inject] private readonly ISpawner _spawner;
 
         private MoverView _view;
-        private ISpawner _spawner;
         private GameObject _screwInstance;
 
-        public void Bind(MoverView view, Mover model, ISpawner spawner)
+        public void Bind(MoverView view, Mover model)
         {
             _view = view;
-            _spawner = spawner;
 
             var prefab = Resources.Load<GameObject>(ScrewViewPath);
             if (prefab == null || _spawner == null) return;
@@ -31,7 +31,6 @@ namespace VcGame.Gameplay
             }
 
             _view = null;
-            _spawner = null;
         }
     }
 }

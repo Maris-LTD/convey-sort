@@ -1,9 +1,9 @@
 using System.Collections.Generic;
+using BallSort.GameData;
 using Dreamteck.Splines;
 using UnityEngine;
-using VcGame.GameData;
 
-namespace VcGame.Gameplay.Board
+namespace BallSort.Gameplay.Board
 {
     public class PathTrack : MonoBehaviour
     {

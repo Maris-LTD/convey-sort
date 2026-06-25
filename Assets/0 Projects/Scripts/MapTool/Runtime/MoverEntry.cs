@@ -1,7 +1,7 @@
 using System;
-using VcGame.MapTool.Modifiers;
+using BallSort.MapTool.Modifiers;
 
-namespace VcGame.MapTool
+namespace BallSort.MapTool
 {
     /// <summary>
     /// Authoring data for one mover in a holder's stack: its color and an optional modifier.

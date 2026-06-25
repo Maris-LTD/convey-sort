@@ -1,9 +1,9 @@
+using BallSort.Gameplay;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using VcGame.Gameplay;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Keeps selected authoring holders glued to their linked track while the designer drags them with the

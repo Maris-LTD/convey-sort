@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Common.Pooling;
+using BallSort.GameData;
+using BallSort.Gameplay.Events;
+using BallSort.Gameplay.Services;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.Common.Pooling;
-using VcGame.Gameplay.Events;
-using VcGame.Gameplay.Services;
 
-namespace VcGame.Gameplay.Board
+namespace BallSort.Gameplay.Board
 {
     public class BoardController : MonoBehaviour, IBoardService
     {
@@ -18,8 +19,10 @@ namespace VcGame.Gameplay.Board
         private readonly BoardPathManager _pathManager = new();
         private readonly BoardSlotManager _slotManager = new();
 
-        private ISpawner _spawner;
-        private GameStatusService _gameStatusService;
+        [Inject] private readonly ISpawner _spawner;
+        [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IGameStatusService _gameStatusService;
+        
         private float _v;
         private IDisposable _subscribeDisposable;
 
@@ -37,12 +40,9 @@ namespace VcGame.Gameplay.Board
             set => isForward = value;
         }
 
-        public void Initialize(ISpawner spawner, GameStatusService gameStatusService)
+        public void Initialize()
         {
-            _spawner = spawner;
-            _gameStatusService = gameStatusService;
-            _subscribeDisposable =
-                GameplayEventBus.SubscribeAsDisposable<AddSlotRuntimeEvent>(HandleAddSlotRuntimeEvent);
+            _subscribeDisposable = _eventBus.SubscribeAsDisposable<AddSlotRuntimeEvent>(HandleAddSlotRuntimeEvent);
         }
 
         public void Clear()
@@ -58,7 +58,7 @@ namespace VcGame.Gameplay.Board
         public void SetupPath(List<TrackData> tracksData, int totalSlots)
         {
             // Clear and setup path tracks
-            _pathManager.SetupTracks(tracksData, _spawner, pathTrackPrefab, transform);
+            _pathManager.SetupTracks(tracksData, pathTrackPrefab, transform);
 
             var totalLength = _pathManager.GetTotalPathLength();
             Segment = totalSlots > 0 ? totalLength / totalSlots : 0f;
@@ -69,7 +69,7 @@ namespace VcGame.Gameplay.Board
             }
 
             // Setup slot points
-            _slotManager.SetupSlots(totalSlots, Segment, _spawner, slotPointPrefab, transform);
+            _slotManager.SetupSlots(totalSlots, Segment, slotPointPrefab, transform);
 
             if (_pathManager.PathTracks.Count > 0 && totalSlots > 0 && totalLength > 0f)
             {
@@ -100,7 +100,7 @@ namespace VcGame.Gameplay.Board
 
             for (int i = 0; i < slotToAdd; i++)
             {
-                _slotManager.AddSlotRuntime(_spawner, slotPointPrefab, transform, totalLength);
+                _slotManager.AddSlotRuntime(slotPointPrefab, transform, totalLength);
             }
 
             // Recalculate Segment and update outOfHolderDuration
@@ -117,7 +117,7 @@ namespace VcGame.Gameplay.Board
                 _slotManager.UpdateSlotPositions(totalLength, isForward, _pathManager.GetOrderedTracks());
             }
             
-            GameplayEventBus.Publish(new MaxSlotChangedEvent(){NewMaxCount = totalSlots});
+            _eventBus.Publish(new MaxSlotChangedEvent(){NewMaxCount = totalSlots});
         }
 
         public PathTrack GetPath(int pathId) => _pathManager.GetPath(pathId);
@@ -139,8 +139,8 @@ namespace VcGame.Gameplay.Board
 
         private void OnDestroy()
         {
-            _slotManager.Clear(_spawner);
-            _pathManager.Clear(_spawner);
+            _slotManager.Clear();
+            _pathManager.Clear();
         }
 
         private void OnDrawGizmos()

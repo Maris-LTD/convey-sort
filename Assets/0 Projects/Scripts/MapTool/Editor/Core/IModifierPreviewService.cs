@@ -1,6 +1,6 @@
-using VcGame.Gameplay;
+using BallSort.Gameplay;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Manages the Scene preview of holder modifiers (spawned from <see cref="Modifiers.ModifierConfig"/>).

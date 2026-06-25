@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace VcGame.MapTool
+namespace BallSort.MapTool
 {
     /// <summary>
     /// Marker on an editor-spawned frozen-group preview (one per groupId, parented under the map root)

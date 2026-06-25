@@ -1,13 +1,17 @@
 using System;
+using BallSort.Adapter;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using VcGame.Adapter;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.GameFlow
+namespace BallSort.GameFlow
 {
     public class InGameManager : MonoBehaviour
     {
+        [Inject] readonly IGamePopup _gamePopup;
+        [Inject] private readonly IEventBus _eventBus;
+        
         public event Action OnGameWon;
         public event Action OnGameLost;
 
@@ -22,7 +26,7 @@ namespace VcGame.GameFlow
         public void StartLevel(int levelIndex)
         {
             _currentLevelIndex = levelIndex;
-            GameplayEventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
+            _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
             _levelTrackerManager.OnLevelStart(levelIndex);
         }
 
@@ -55,9 +59,9 @@ namespace VcGame.GameFlow
 
         private void Start()
         {
-            GameplayEventBus.Subscribe<GameWonEvent>(HandleGameWonEvent);
-            GameplayEventBus.Subscribe<GameLostEvent>(HandleGameLostEvent);
-            GameplayEventBus.Subscribe<GameRetryEvent>(HandleGameRetryEvent);
+            _eventBus.Subscribe<GameWonEvent>(HandleGameWonEvent);
+            _eventBus.Subscribe<GameLostEvent>(HandleGameLostEvent);
+            _eventBus.Subscribe<GameRetryEvent>(HandleGameRetryEvent);
         }
 
         private void Update()
@@ -72,14 +76,14 @@ namespace VcGame.GameFlow
 
         private void TestGameLost()
         {
-            GameplayEventBus.Publish(new GameLostEvent { ReasonIds = new () {"no_move"}});
+            _eventBus.Publish(new GameLostEvent { ReasonIds = new () {"no_move"}});
         }
 
         private void OnDestroy()
         {
-            GameplayEventBus.Unsubscribe<GameWonEvent>(HandleGameWonEvent);
-            GameplayEventBus.Unsubscribe<GameLostEvent>(HandleGameLostEvent);
-            GameplayEventBus.Unsubscribe<GameRetryEvent>(HandleGameRetryEvent);
+            _eventBus.Unsubscribe<GameWonEvent>(HandleGameWonEvent);
+            _eventBus.Unsubscribe<GameLostEvent>(HandleGameLostEvent);
+            _eventBus.Unsubscribe<GameRetryEvent>(HandleGameRetryEvent);
             
             if (_winPopupInstance != null)
             {
@@ -100,7 +104,7 @@ namespace VcGame.GameFlow
             Debug.Log("[InGameManager] Level Won Flow started.");
             OnGameWon?.Invoke();
 
-            _winPopupInstance = MNV.PopupManager.Instance.Get<MNV.WinPopup.WinPopup>();
+            _winPopupInstance = _gamePopup.Get<MNV.WinPopup.WinPopup>();
             if (_winPopupInstance != null)
             {
                 _winPopupInstance.Setup(_currentLevelIndex);
@@ -112,7 +116,7 @@ namespace VcGame.GameFlow
                 _winPopupInstance.OnClaimDefaultNext += HandleWinPopupClaimDefaultNext;
             }
 
-            MNV.PopupManager.Instance.Show<MNV.WinPopup.WinPopup>();
+            _gamePopup.Show<MNV.WinPopup.WinPopup>();
 
             _levelTrackerManager?.OnLevelComplete(_currentLevelIndex);
         }
@@ -132,13 +136,13 @@ namespace VcGame.GameFlow
             Debug.Log("[InGameManager] Level Lost Flow started.");
             OnGameLost?.Invoke();
 
-            _losePopupInstance = MNV.PopupManager.Instance.Get<MNV.LosePopup>();
+            _losePopupInstance = _gamePopup.Get<MNV.LosePopup>();
             if (_losePopupInstance != null)
             {
                 _losePopupInstance.Init(evt.ReasonIds);
             }
 
-            MNV.PopupManager.Instance.Show<MNV.LosePopup>();
+            _gamePopup.Show<MNV.LosePopup>();
         }
     }
 }

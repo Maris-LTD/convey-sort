@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
+using BallSort.GameData;
+using BallSort.Gameplay;
 using UnityEngine;
-using VcGame.GameData;
-using VcGame.Gameplay;
 using Object = UnityEngine.Object;
 
-namespace VcGame.MapTool.Modifiers
+namespace BallSort.MapTool.Modifiers
 {
     /// <summary>
     /// Base for an authoring-side modifier configuration. One concrete subclass per mechanic encapsulates

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace VcGame.MapTool
+namespace BallSort.MapTool
 {
     /// <summary>
     /// Marker on an editor-spawned holder-modifier preview so the tools can find and clear it on refresh.

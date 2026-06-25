@@ -1,10 +1,12 @@
 using System;
-using VcGame.Gameplay.Events;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class HiddenMoverModifier : IMoverModifier
     {
+        [Inject] private readonly IEventBus _eventBus;
         private Mover _mover;
         private bool _isRevealed;
 
@@ -17,10 +19,10 @@ namespace VcGame.Gameplay
         {
             _mover = mover;
 
-            _releaseCompletedSub = GameplayEventBus.SubscribeAsDisposable<HolderReleaseCompletedEvent>(OnHolderReleaseCompleted);
-            _setupSub = GameplayEventBus.SubscribeAsDisposable<LevelSetUpEvent>(OnLevelSetUp);
-            _spawnSub = GameplayEventBus.SubscribeAsDisposable<HolderSpawnedEvent>(OnHolderSpawned);
-            _removedSub = GameplayEventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(OnMoverRemoved);
+            _releaseCompletedSub = _eventBus.SubscribeAsDisposable<HolderReleaseCompletedEvent>(OnHolderReleaseCompleted);
+            _setupSub = _eventBus.SubscribeAsDisposable<LevelSetUpEvent>(OnLevelSetUp);
+            _spawnSub = _eventBus.SubscribeAsDisposable<HolderSpawnedEvent>(OnHolderSpawned);
+            _removedSub = _eventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(OnMoverRemoved);
         }
 
         public bool ModifyCanClick(bool currentCanClick)

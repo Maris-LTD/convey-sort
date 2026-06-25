@@ -1,6 +1,6 @@
-using VcGame.Gameplay;
+using BallSort.Gameplay;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Editor-side operations that mutate the set of authoring holders in a scene.

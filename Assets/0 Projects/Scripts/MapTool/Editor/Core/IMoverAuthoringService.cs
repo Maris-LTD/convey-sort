@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VcGame.Gameplay;
+using BallSort.Gameplay;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>A reference to one mover in the document: the holder it belongs to and its data index.</summary>
     public readonly struct MoverRef

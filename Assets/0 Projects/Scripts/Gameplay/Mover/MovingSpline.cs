@@ -1,12 +1,16 @@
 using System.Collections.Generic;
+using BallSort.Gameplay.Board;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
-using VcGame.Gameplay.Board;
-using VcGame.Gameplay.Events;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class MovingSpline : AbaseMovement, IPausable
     {
+        [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IBoardService _boardService;
+        [Inject] private readonly IHolderService _holderService;
         private int _currentTrackId;
         private PathTrack _currentPath;
         private bool _isMoving;
@@ -28,7 +32,7 @@ namespace VcGame.Gameplay
         private void UpdateTrackHolders()
         {
             _currentTrackHolders.Clear();
-            var holderService = movementContext.holderService;
+            var holderService = _holderService;
             if (holderService is { Holders: not null } && _currentPath != null && _currentPath.SplineComputer != null)
             {
                 foreach (var h in holderService.Holders)
@@ -45,7 +49,7 @@ namespace VcGame.Gameplay
 
         private int GetTrackIdOfPosition(Vector3 position)
         {
-            var board = movementContext.boardService;
+            var board = _boardService;
             if (board == null) return _currentTrackId;
 
             int bestTrackId = _currentTrackId;
@@ -81,7 +85,7 @@ namespace VcGame.Gameplay
 
         private Quaternion GetSampleRotation(Dreamteck.Splines.SplineSample sample)
         {
-            var board = movementContext.boardService;
+            var board = _boardService;
             float directionSign = board is { V: < 0f } ? -1f : 1f;
 
             Vector3 direction = sample.forward * directionSign;
@@ -103,7 +107,7 @@ namespace VcGame.Gameplay
                 return;
             }
 
-            if (movementContext.boardService == null)
+            if (_boardService == null)
             {
                 Debug.LogError("MovingSpline cannot enter: boardService is null in MovementContext.",
                     movementContext.movement);
@@ -111,7 +115,7 @@ namespace VcGame.Gameplay
             }
 
             _currentTrackId = movementContext.mover.LinkedTrack;
-            _currentPath = movementContext.boardService.GetPath(_currentTrackId);
+            _currentPath = _boardService.GetPath(_currentTrackId);
 
             _isMoving = true;
 
@@ -120,7 +124,7 @@ namespace VcGame.Gameplay
             _lastPosition = movementContext.movement.transform.position;
 
             _holderSpawnedSubscription =
-                GameplayEventBus.SubscribeAsDisposable<HolderSpawnedEvent>(HandleHolderSpawnedEvent);
+                _eventBus.SubscribeAsDisposable<HolderSpawnedEvent>(HandleHolderSpawnedEvent);
             UpdateTrackHolders();
 
             _transitionProgress = 0;
@@ -156,7 +160,7 @@ namespace VcGame.Gameplay
             {
                 // Check if target is behind the mover along the path loop
                 bool isTargetBehind = false;
-                var board = movementContext.boardService;
+                var board = _boardService;
                 if (board != null)
                 {
                     double totalLength = board.GetTotalPathLength();
@@ -296,7 +300,7 @@ namespace VcGame.Gameplay
                     foreach (var pair in _currentTrackHolders)
                     {
                         var h = pair.Key;
-                        Transform pivot = movementContext.holderService.GetHolderPivot(h);
+                        Transform pivot = _holderService.GetHolderPivot(h);
                         Vector3 targetPos = pivot != null
                             ? pivot.position
                             : new Vector3(h.Data.position.x, h.Data.position.y, h.Data.position.z);

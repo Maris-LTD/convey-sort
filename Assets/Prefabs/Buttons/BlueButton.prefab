@@ -68,7 +68,7 @@ MonoBehaviour:
   m_text: 2.99$
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0935bafc8b5f7404188ce9d0871e7512, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: eb890dc5551145a439ea0fb847e188ed, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 984fe607121f59c459dc25bbc547b112, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -150,6 +150,7 @@ GameObject:
   - component: {fileID: 6772234204266519841}
   - component: {fileID: 8534446548005029544}
   - component: {fileID: 6730227591248209244}
+  - component: {fileID: 6573118788152242809}
   m_Layer: 5
   m_Name: BlueButton
   m_TagString: Untagged
@@ -288,3 +289,15 @@ MonoBehaviour:
     offsetEuler: {x: 0, y: 0, z: 0}
     duration: 0.1
     ease: 6
+--- !u!114 &6573118788152242809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7496850587099339505}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eada39a799bc21b42b689ff0c9cd5c76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.MyButton

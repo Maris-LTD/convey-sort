@@ -1,10 +1,12 @@
 using System;
-using VcGame.Gameplay.Events;
+using BallSort.Gameplay.Events;
+using Electron.Eject;
 
-namespace VcGame.Gameplay
+namespace BallSort.Gameplay
 {
     public class ContainerHolderModifier : IHolderModifier, ILockableHolderModifier
     {
+        [Inject] private readonly IEventBus _eventBus;
         private Holder _holder;
         private IDisposable _completedSub;
         private IDisposable _setupSub;
@@ -23,7 +25,7 @@ namespace VcGame.Gameplay
         {
             _holder = holder;
 
-            _completedSub = GameplayEventBus.SubscribeAsDisposable<HolderCompletedEvent>(OnHolderCompleted);
+            _completedSub = _eventBus.SubscribeAsDisposable<HolderCompletedEvent>(OnHolderCompleted);
         }
 
         public bool ModifyCanReceiveMover(Mover mover, bool currentCanReceive)
@@ -67,7 +69,7 @@ namespace VcGame.Gameplay
             IsUnlocked = true;
 
             _holder.StartLevel();
-            _holder.onLayerChanged?.Invoke();
+            _holder.RaiseLayerChanged();
 
             OnUnlocked?.Invoke(immediate);
         }

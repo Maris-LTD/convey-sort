@@ -1,12 +1,12 @@
 using System.Collections.Generic;
+using BallSort.Gameplay.Board;
 using Dreamteck.Splines;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEngine;
-using VcGame.Gameplay.Board;
 
-namespace VcGame.MapTool.Editor
+namespace BallSort.MapTool.Editor
 {
     /// <summary>
     /// Inspector for the data of the path currently selected in the scene: trackId, closed state,
