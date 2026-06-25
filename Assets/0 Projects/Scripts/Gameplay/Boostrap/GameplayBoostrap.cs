@@ -4,6 +4,7 @@ using BallSort.GameData;
 using BallSort.Gameplay.Board;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.GameCamera;
+using BallSort.Gameplay.Modifiers;
 using BallSort.Gameplay.Services;
 using BallSort.Global;
 using BallSort.Tutorial;
@@ -28,17 +29,22 @@ namespace BallSort.Gameplay.Testing
 
         [Inject] private readonly IGameBoosterData _gameBoosterData;
         [Inject] private readonly IGameUserData _gameUserData;
+        [Inject] private readonly IEventBus _eventBus;
 
         private IBoosterInventory _boosterInventory;
         private BoosterManager _boosterManager;
 
         private void Awake()
         {
-            GameplayEventBus.Clear();
+            _eventBus.Clear();
             GameplayRequestBus.Clear();
             var registry = new GameplayRegistry();
 
-            _boosterInventory = new DefaultBoosterInventory(_gameBoosterData, _gameUserData);
+            EjectService<IColorReservationService>.Register(new ColorReservationService());
+            EjectService<IFrozenManager>.Register(new FrozenManager(_eventBus));
+            EjectService<ILockManager>.Register(new LockManager());
+
+            _boosterInventory = new DefaultBoosterInventory(_gameBoosterData, _gameUserData, _eventBus);
 
             if (pooler != null)
             {
@@ -72,9 +78,9 @@ namespace BallSort.Gameplay.Testing
                 tutorialManager.Initialize(pooler);
             }
 
-            GameplayEventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
-            GameplayEventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
-            GameplayEventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+            _eventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
+            _eventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
+            _eventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
 
             GameplayRequestBus.RegisterHandler<GetMapDimensionsRequest, MapDimensionsResponse>(HandleGetMapDimensionsRequest);
             GameplayRequestBus.RegisterHandler<GetHolderPositionRequest, HolderPositionResponse>(HandleGetHolderPositionRequest);
@@ -82,9 +88,9 @@ namespace BallSort.Gameplay.Testing
 
         private void OnDestroy()
         {
-            GameplayEventBus.Unsubscribe<PlayLevelEvent>(HandlePlayLevelEvent);
-            GameplayEventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
-            GameplayEventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+            _eventBus.Unsubscribe<PlayLevelEvent>(HandlePlayLevelEvent);
+            _eventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
+            _eventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
             GameplayRequestBus.UnregisterHandler<GetMapDimensionsRequest, MapDimensionsResponse>(HandleGetMapDimensionsRequest);
             GameplayRequestBus.UnregisterHandler<GetHolderPositionRequest, HolderPositionResponse>(HandleGetHolderPositionRequest);
             if (_boosterManager != null)
@@ -194,7 +200,7 @@ namespace BallSort.Gameplay.Testing
                 _boosterManager = null;
             }
 
-            _boosterManager = new BoosterManager(_boosterInventory, holderManager, gameStatusService);
+            _boosterManager = new BoosterManager(_boosterInventory, holderManager, _eventBus, gameStatusService);
 
             if (inGameUIManager != null)
             {

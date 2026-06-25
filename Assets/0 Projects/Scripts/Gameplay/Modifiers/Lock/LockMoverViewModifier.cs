@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using BallSort.Common.Pooling;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
 using DG.Tweening;
 
@@ -10,6 +11,8 @@ namespace BallSort.Gameplay
     public class LockMoverViewModifier : MonoBehaviour, IMoverViewModifier
     {
         private const string KeyViewPath = "Mechanics/Key";
+
+        [Inject] private readonly ILockManager _lockManager;
 
         private MoverView _view;
         private Mover _model;
@@ -46,8 +49,7 @@ namespace BallSort.Gameplay
             var prefab = Resources.Load<GameObject>(KeyViewPath);
             if (prefab != null && _spawner != null)
             {
-                Transform parent = LockManager.Instance != null ? LockManager.Instance.transform : _view.transform;
-                var go = _spawner.Spawn(prefab, _view.transform.position - view.transform.forward, _view.transform.rotation, parent);
+                var go = _spawner.Spawn(prefab, _view.transform.position - view.transform.forward, _view.transform.rotation, _view.transform);
                 _keyInstance = go.GetComponent<KeyView>();
                 if (_keyInstance != null)
                 {
@@ -88,7 +90,7 @@ namespace BallSort.Gameplay
             _isFlying = true;
 
             // Find target lock view
-            var lockView = LockManager.Instance != null ? LockManager.Instance.GetLockView(_colorId) : null;
+            var lockView = _lockManager?.GetLockView(_colorId);
             if (lockView == null)
             {
                 // No lock view found, clean up key visual immediately
@@ -135,10 +137,7 @@ namespace BallSort.Gameplay
 
                         lockView.PlayUnlockAnimation(() =>
                         {
-                            if (LockManager.Instance != null)
-                            {
-                                LockManager.Instance.Unlock(_colorId);
-                            }
+                            _lockManager?.Unlock(_colorId);
 
                             if (spawner != null && currentKey != null)
                             {

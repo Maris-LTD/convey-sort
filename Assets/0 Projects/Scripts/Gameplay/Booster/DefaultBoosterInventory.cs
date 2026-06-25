@@ -10,16 +10,18 @@ namespace BallSort.Gameplay
         private readonly Dictionary<BoosterType, int> _unlockLevels = new();
         private readonly IGameBoosterData _boosterData;
         private readonly IGameUserData _userData;
+        private readonly IEventBus _eventBus;
 
-        public DefaultBoosterInventory(IGameBoosterData boosterData, IGameUserData userData)
+        public DefaultBoosterInventory(IGameBoosterData boosterData, IGameUserData userData, IEventBus eventBus)
         {
             _boosterData = boosterData;
             _userData = userData;
+            _eventBus = eventBus;
 
             ParseUnlockLevels();
             InitialBoosterData();
 
-            GameplayEventBus.Subscribe<BoosterConsumedEvent>(OnBoosterConsumed);
+            _eventBus.Subscribe<BoosterConsumedEvent>(OnBoosterConsumed);
         }
 
         private void ParseUnlockLevels()
@@ -77,7 +79,7 @@ namespace BallSort.Gameplay
                 {
                     _boosterData.SpendBooster(evt.type, 1);
                 }
-                GameplayEventBus.Publish(new BoosterQuantityChangedEvent
+                _eventBus.Publish(new BoosterQuantityChangedEvent
                 {
                     type = evt.type,
                     quantity = GetQuantity(evt.type),
@@ -88,7 +90,7 @@ namespace BallSort.Gameplay
 
         public void Dispose()
         {
-            GameplayEventBus.Unsubscribe<BoosterConsumedEvent>(OnBoosterConsumed);
+            _eventBus.Unsubscribe<BoosterConsumedEvent>(OnBoosterConsumed);
         }
     }
 }

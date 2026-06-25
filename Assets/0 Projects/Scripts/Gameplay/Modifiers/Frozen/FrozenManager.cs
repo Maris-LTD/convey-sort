@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using BallSort.Common.Singleton;
 using BallSort.Gameplay.Events;
 
 namespace BallSort.Gameplay
@@ -14,21 +13,21 @@ namespace BallSort.Gameplay
         public Action OnFrozenMelted;
     }
 
-    public class FrozenManager : MonoBehaviourSingleton<FrozenManager>
+    public class FrozenManager : IFrozenManager
     {
         private readonly List<FrozenGroup> _frozenGroups = new();
-        
-        protected override void OnDestroy()
+        private readonly IEventBus _eventBus;
+
+        public FrozenManager(IEventBus eventBus)
         {
-            base.OnDestroy();
-            GameplayEventBus.Unsubscribe<HolderCompletedEvent>(OnHolderCompleted);
+            _eventBus = eventBus;
         }
 
         public void Initialize()
         {
             _frozenGroups.Clear();
-            GameplayEventBus.Unsubscribe<HolderCompletedEvent>(OnHolderCompleted);
-            GameplayEventBus.Subscribe<HolderCompletedEvent>(OnHolderCompleted);
+            _eventBus.Unsubscribe<HolderCompletedEvent>(OnHolderCompleted);
+            _eventBus.Subscribe<HolderCompletedEvent>(OnHolderCompleted);
         }
 
         public FrozenGroup GetFrozen(int frozenGroup)
@@ -36,10 +35,10 @@ namespace BallSort.Gameplay
             var tmp = _frozenGroups.FirstOrDefault(x => x.groupId == frozenGroup);
             if (tmp == null)
             {
-                tmp = new FrozenGroup(){groupId = frozenGroup};
+                tmp = new FrozenGroup() { groupId = frozenGroup };
                 _frozenGroups.Add(tmp);
             }
-            
+
             return tmp;
         }
 

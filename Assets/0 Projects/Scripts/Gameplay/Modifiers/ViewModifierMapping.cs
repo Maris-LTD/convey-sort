@@ -7,7 +7,7 @@ namespace BallSort.Gameplay.Modifiers
     {
         private static readonly Dictionary<Type, Type> Mapping = new();
         private static bool _initialized;
-        private const string Prefix = "VcGame.Gameplay."; 
+        private const string Prefix = "BallSort.Gameplay."; 
 
         private static void Initialize()
         {

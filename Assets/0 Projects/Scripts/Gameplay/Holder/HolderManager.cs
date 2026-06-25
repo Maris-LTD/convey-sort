@@ -4,7 +4,9 @@ using BallSort.Common.Pooling;
 using BallSort.GameData;
 using BallSort.Gameplay.Board;
 using BallSort.Gameplay.Events;
+using BallSort.Gameplay.Modifiers;
 using DG.Tweening;
+using Electron.Eject;
 using UnityEngine;
 using BallSort.Utils;
 using Random = UnityEngine.Random;
@@ -29,6 +31,10 @@ namespace BallSort.Gameplay
         private SplineMoverTracker _splineMoverTracker;
         private MoverReleaseBatcher _moverReleaseBatcher;
 
+        [Inject] private readonly IColorReservationService _colorReservationService;
+        [Inject] private readonly IFrozenManager _frozenManager;
+        [Inject] private readonly ILockManager _lockManager;
+
         private LevelData _levelData;
         private int _spawnedContinueHoldersCount;
 
@@ -38,7 +44,7 @@ namespace BallSort.Gameplay
         public int TotalMoversCount => _splineMoverTracker?.TotalMoversCount ?? 0;
 
         private IDisposable _disposable;
-        
+
         private void OnDestroy()
         {
             ClearAndDisposeHolders();
@@ -58,9 +64,9 @@ namespace BallSort.Gameplay
 
         public void SetUp(LevelData levelData)
         {
-            ColorReservationService.Instance.Reset();
-            FrozenManager.Instance.Initialize();
-            LockManager.Instance.Initialize();
+            _colorReservationService.Reset();
+            _frozenManager.Initialize();
+            _lockManager.Initialize();
             ClearAndDisposeHolders();
             _views.Clear();
 

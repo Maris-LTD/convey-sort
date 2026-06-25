@@ -54,8 +54,7 @@ namespace BallSort.Gameplay
                 var prefab = Resources.Load<GameObject>("Mechanics/Frozen");
                 if (prefab != null)
                 {
-                    // Spawn at the mover position initially
-                    var go = _spawner.Spawn(prefab, _view.transform.position, Quaternion.identity, FrozenManager.Instance.transform);
+                    var go = _spawner.Spawn(prefab, _view.transform.position, Quaternion.identity, null);
                     context.frozenViewInstance = go.GetComponent<FrozenView>();
                     if (context.frozenViewInstance != null)
                     {

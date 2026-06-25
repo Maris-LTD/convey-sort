@@ -1,13 +1,16 @@
 using System;
 using System.Collections.Generic;
 using BallSort.GameData;
+using Electron.Eject;
 
 namespace BallSort.Gameplay
 {
     public class LockHolderModifier : IHolderModifier, ILockableHolderModifier
     {
+        [Inject] private readonly ILockManager _lockManager;
+
         private Holder _holder;
-        
+
         public int LockColorId { get; }
         public bool IsUnlocked { get; private set; }
 
@@ -28,10 +31,7 @@ namespace BallSort.Gameplay
         public void Initialize(Holder holder)
         {
             _holder = holder;
-            if (LockManager.Instance != null)
-            {
-                LockManager.Instance.RegisterLock(this);
-            }
+            _lockManager?.RegisterLock(this);
         }
 
         public bool ModifyCanReceiveMover(Mover mover, bool currentCanReceive)
@@ -60,10 +60,7 @@ namespace BallSort.Gameplay
 
         public void Dispose()
         {
-            if (LockManager.Instance != null)
-            {
-                LockManager.Instance.UnregisterLock(this);
-            }
+            _lockManager?.UnregisterLock(this);
             _holder = null;
         }
 

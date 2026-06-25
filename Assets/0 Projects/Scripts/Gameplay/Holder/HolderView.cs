@@ -10,6 +10,7 @@ using BallSort.Gameplay.Modifiers;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using BallSort.Utils;
+using Electron.Eject;
 
 namespace BallSort.Gameplay
 {
@@ -22,6 +23,8 @@ namespace BallSort.Gameplay
         [SerializeField] private List<Renderer> holderRenderers;
 
         public ColorConfigDb colorConfig;
+
+        [Inject] private readonly IEventBus _eventBus;
 
         private ISpawner _spawner;
         private IBoardService _boardService;
@@ -48,7 +51,7 @@ namespace BallSort.Gameplay
         {
             if (_holder == null) return;
 
-            GameplayEventBus.Publish(new HolderPointerDownEvent { Holder = _holder });
+            _eventBus.Publish(new HolderPointerDownEvent { Holder = _holder });
 
             var firstClickableMover = _holder.Movers.FirstOrDefault(m => m is { CanClick: true });
             if (firstClickableMover != null)
@@ -393,7 +396,7 @@ namespace BallSort.Gameplay
                         if (tweenCount == totalTweens)
                         {
                             onComplete?.Invoke();
-                            GameplayEventBus.Publish<HolderReleaseCompletedEvent>(new()
+                            _eventBus.Publish<HolderReleaseCompletedEvent>(new()
                             {
                                 Holder = _holder
                             });

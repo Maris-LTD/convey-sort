@@ -1,20 +1,11 @@
 using System.Collections.Generic;
+using BallSort.Gameplay.Modifiers;
 
 namespace BallSort.Gameplay
 {
-    public class ColorReservationService
+    public class ColorReservationService : IColorReservationService
     {
-        private static ColorReservationService _instance;
         private readonly Dictionary<int, Holder> _reservedColors = new();
-
-        public static ColorReservationService Instance
-        {
-            get
-            {
-                _instance ??= new ColorReservationService();
-                return _instance;
-            }
-        }
 
         public void RegisterColor(int colorId, Holder holder)
         {
@@ -41,3 +32,4 @@ namespace BallSort.Gameplay
         }
     }
 }
+

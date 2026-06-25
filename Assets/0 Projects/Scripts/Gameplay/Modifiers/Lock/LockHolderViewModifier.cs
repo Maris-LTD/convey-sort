@@ -1,4 +1,5 @@
 using BallSort.Common.Pooling;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -6,6 +7,8 @@ namespace BallSort.Gameplay
     public class LockHolderViewModifier : MonoBehaviour, IHolderViewModifier
     {
         private const string LockViewPath = "Mechanics/Lock";
+
+        [Inject] private readonly ILockManager _lockManager;
 
         private LockHolderModifier _modelModifier;
         private ISpawner _spawner;
@@ -24,16 +27,12 @@ namespace BallSort.Gameplay
             var prefab = Resources.Load<GameObject>(LockViewPath);
             if (prefab != null && _spawner != null)
             {
-                Transform parent = LockManager.Instance != null ? LockManager.Instance.transform : view.transform;
-                var go = _spawner.Spawn(prefab, view.transform.position, view.transform.rotation, parent);
+                var go = _spawner.Spawn(prefab, view.transform.position, view.transform.rotation, view.transform);
                 _lockInstance = go.GetComponent<LockView>();
                 if (_lockInstance != null)
                 {
                     _lockInstance.SetUp(_colorId);
-                    if (LockManager.Instance != null)
-                    {
-                        LockManager.Instance.RegisterLockView(_colorId, _lockInstance);
-                    }
+                    _lockManager?.RegisterLockView(_colorId, _lockInstance);
 
                     if (_modelModifier.IsUnlocked)
                     {
@@ -45,10 +44,7 @@ namespace BallSort.Gameplay
 
         private void HandleUnlocked()
         {
-            if (LockManager.Instance != null)
-            {
-                LockManager.Instance.UnregisterLockView(_colorId);
-            }
+            _lockManager?.UnregisterLockView(_colorId);
 
             if (_lockInstance != null)
             {
@@ -68,10 +64,7 @@ namespace BallSort.Gameplay
                 _modelModifier = null;
             }
 
-            if (LockManager.Instance != null)
-            {
-                LockManager.Instance.UnregisterLockView(_colorId);
-            }
+            _lockManager?.UnregisterLockView(_colorId);
 
             if (_lockInstance != null)
             {

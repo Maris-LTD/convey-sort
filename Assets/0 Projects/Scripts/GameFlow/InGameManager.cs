@@ -10,6 +10,7 @@ namespace BallSort.GameFlow
     public class InGameManager : MonoBehaviour
     {
         [Inject] readonly IGamePopup _gamePopup;
+        [Inject] private readonly IEventBus _eventBus;
         
         public event Action OnGameWon;
         public event Action OnGameLost;
@@ -25,7 +26,7 @@ namespace BallSort.GameFlow
         public void StartLevel(int levelIndex)
         {
             _currentLevelIndex = levelIndex;
-            GameplayEventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
+            _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
             _levelTrackerManager.OnLevelStart(levelIndex);
         }
 
@@ -58,9 +59,9 @@ namespace BallSort.GameFlow
 
         private void Start()
         {
-            GameplayEventBus.Subscribe<GameWonEvent>(HandleGameWonEvent);
-            GameplayEventBus.Subscribe<GameLostEvent>(HandleGameLostEvent);
-            GameplayEventBus.Subscribe<GameRetryEvent>(HandleGameRetryEvent);
+            _eventBus.Subscribe<GameWonEvent>(HandleGameWonEvent);
+            _eventBus.Subscribe<GameLostEvent>(HandleGameLostEvent);
+            _eventBus.Subscribe<GameRetryEvent>(HandleGameRetryEvent);
         }
 
         private void Update()
@@ -75,14 +76,14 @@ namespace BallSort.GameFlow
 
         private void TestGameLost()
         {
-            GameplayEventBus.Publish(new GameLostEvent { ReasonIds = new () {"no_move"}});
+            _eventBus.Publish(new GameLostEvent { ReasonIds = new () {"no_move"}});
         }
 
         private void OnDestroy()
         {
-            GameplayEventBus.Unsubscribe<GameWonEvent>(HandleGameWonEvent);
-            GameplayEventBus.Unsubscribe<GameLostEvent>(HandleGameLostEvent);
-            GameplayEventBus.Unsubscribe<GameRetryEvent>(HandleGameRetryEvent);
+            _eventBus.Unsubscribe<GameWonEvent>(HandleGameWonEvent);
+            _eventBus.Unsubscribe<GameLostEvent>(HandleGameLostEvent);
+            _eventBus.Unsubscribe<GameRetryEvent>(HandleGameRetryEvent);
             
             if (_winPopupInstance != null)
             {

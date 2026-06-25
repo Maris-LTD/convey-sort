@@ -38,7 +38,7 @@ namespace BallSort.Gameplay
 
         public void UpdateView()
         {
-            LayoutCoverage(FrozenManager.Instance != null ? FrozenManager.Instance.transform : null);
+            LayoutCoverage(null);
         }
 
 #if UNITY_EDITOR

@@ -21,6 +21,7 @@ namespace BallSort.Gameplay
         private readonly Dictionary<BoosterType, ABaseBooster> _boosters;
         private readonly IBoosterInventory _inventory;
         private readonly IGamePause _gamePause;
+        private readonly IEventBus _eventBus;
 
         private bool _isFreeBooster;
 
@@ -31,12 +32,13 @@ namespace BallSort.Gameplay
         public bool IsPreUse => _state == State.PreUse;
         public ABaseBooster ActiveBooster => _active;
 
-        public BoosterManager(IBoosterInventory inventory, IHolderService holderService, IGamePause gamePause = null)
+        public BoosterManager(IBoosterInventory inventory, IHolderService holderService, IEventBus eventBus, IGamePause gamePause = null)
         {
             _state = State.Idle;
             _inventory = inventory;
             _holderService = holderService;
             _gamePause = gamePause;
+            _eventBus = eventBus;
 
             _boosters = new Dictionary<BoosterType, ABaseBooster>
             {
@@ -51,10 +53,9 @@ namespace BallSort.Gameplay
                 kvp.Value.Initialize(this);
             }
 
-            // Subscribe to Use Request Event from views
-            GameplayEventBus.Subscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
-            GameplayEventBus.Subscribe<MoverPointerDownEvent>(OnMoverPointerDown);
-            GameplayEventBus.Subscribe<HolderPointerDownEvent>(OnHolderPointerDown);
+            _eventBus.Subscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
+            _eventBus.Subscribe<MoverPointerDownEvent>(OnMoverPointerDown);
+            _eventBus.Subscribe<HolderPointerDownEvent>(OnHolderPointerDown);
         }
 
         private void OnRequestUseBooster(RequestUseBoosterEvent evt)
@@ -211,7 +212,7 @@ namespace BallSort.Gameplay
             }
             else
             {
-                GameplayEventBus.Publish(new BoosterConsumedEvent
+                _eventBus.Publish(new BoosterConsumedEvent
                 {
                     type = type,
                     isFreeBooster = isFreeBooster
@@ -234,9 +235,9 @@ namespace BallSort.Gameplay
 
         public void Dispose()
         {
-            GameplayEventBus.Unsubscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
-            GameplayEventBus.Unsubscribe<MoverPointerDownEvent>(OnMoverPointerDown);
-            GameplayEventBus.Unsubscribe<HolderPointerDownEvent>(OnHolderPointerDown);
+            _eventBus.Unsubscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
+            _eventBus.Unsubscribe<MoverPointerDownEvent>(OnMoverPointerDown);
+            _eventBus.Unsubscribe<HolderPointerDownEvent>(OnHolderPointerDown);
         }
     }
 }
