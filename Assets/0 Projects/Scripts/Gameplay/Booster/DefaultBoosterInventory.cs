@@ -2,22 +2,20 @@ using System;
 using System.Collections.Generic;
 using BallSort.Adapter;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 
 namespace BallSort.Gameplay
 {
     public class DefaultBoosterInventory : IBoosterInventory, IDisposable
     {
         private readonly Dictionary<BoosterType, int> _unlockLevels = new();
-        private readonly IGameBoosterData _boosterData;
-        private readonly IGameUserData _userData;
-        private readonly IEventBus _eventBus;
+        
+        [Inject] private readonly IGameBoosterData _boosterData;
+        [Inject] private readonly IGameUserData _userData;
+        [Inject] private readonly IEventBus _eventBus;
 
-        public DefaultBoosterInventory(IGameBoosterData boosterData, IGameUserData userData, IEventBus eventBus)
+        public DefaultBoosterInventory()
         {
-            _boosterData = boosterData;
-            _userData = userData;
-            _eventBus = eventBus;
-
             ParseUnlockLevels();
             InitialBoosterData();
 

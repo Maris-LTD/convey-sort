@@ -1,6 +1,7 @@
 using System;
 using BallSort.Gameplay.Events;
 using DG.Tweening;
+using Electron.Eject;
 using MNV;
 using TMPro;
 using UnityEngine;
@@ -54,6 +55,8 @@ namespace BallSort.Gameplay
         private bool _hasInitPositions;
 
         private Canvas _canvas;
+        
+        [Inject] private readonly IRequestBus _requestBus;
 
         protected override void Awake()
         {
@@ -226,7 +229,7 @@ namespace BallSort.Gameplay
             }
             if (maskRect == null || _canvas == null) return;
 
-            if (GameplayRequestBus.TryRequest<GetLightViewPositionRequest, Vector3>(new GetLightViewPositionRequest(), out var lightPos))
+            if (_requestBus.TryRequest<GetLightViewPositionRequest, Vector3>(new GetLightViewPositionRequest(), out var lightPos))
             {
                 Camera worldCam = Camera.main;
                 if (worldCam == null) worldCam = _canvas.worldCamera;

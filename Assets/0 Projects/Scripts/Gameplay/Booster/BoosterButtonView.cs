@@ -1,6 +1,7 @@
 using System;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
+using Electron.Eject;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,10 +29,11 @@ namespace BallSort.Gameplay
         
         private BoosterType _type;
         private IDisposable _quantitySubscription;
-        private IGameStatusService _gameStatusService;
         private int _levelUnlock;
         private bool _isFree;
 
+        [Inject] private readonly IGameStatusService _gameStatusService;
+        
         private void Awake()
         {
             if (clickButton != null)
@@ -54,10 +56,9 @@ namespace BallSort.Gameplay
             _quantitySubscription?.Dispose();
         }
 
-        public void Initialize(BoosterType type, BoosterConfig config, int levelUnlock, int initialQuantity, bool isUnlocked, bool isFree, IGameStatusService gameStatusService)
+        public void Initialize(BoosterType type, BoosterConfig config, int levelUnlock, int initialQuantity, bool isUnlocked, bool isFree)
         {
             _type = type;
-            _gameStatusService = gameStatusService;
             if (config != null)
             {
                 if (lockedMainIcon != null) lockedMainIcon.sprite = config.lockedIconSprite;

@@ -20,18 +20,21 @@ namespace BallSort.Gameplay
 
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameUserData _gameUserData;
+        [Inject] private readonly IRequestBus _requestBus;
+        [Inject] private readonly IBoosterInventory _inventory;
+        [Inject] private readonly BoosterManager _boosterManager;
         
         private void Awake()
         {
-            GameplayRequestBus.RegisterHandler<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(HandleGetBoosterButtonRect);
+            _requestBus.RegisterHandler<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(HandleGetBoosterButtonRect);
         }
 
         private void OnDestroy()
         {
-            GameplayRequestBus.UnregisterHandler<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(HandleGetBoosterButtonRect);
+            _requestBus.UnregisterHandler<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(HandleGetBoosterButtonRect);
         }
 
-        public void Initialize(BoosterManager boosterManager, IBoosterInventory inventory, IGameStatusService gameStatusService)
+        public void Initialize()
         {
             if (buttonMappings == null || configData == null) return;
 
@@ -41,17 +44,17 @@ namespace BallSort.Gameplay
                 if (button != null)
                 {
                     var data = configData.GetConfig(buttonMapping.type);
-                    int quantity = inventory?.GetQuantity(buttonMapping.type) ?? 0;
-                    int levelUnlock = inventory?.GetUnlockLevel(buttonMapping.type) ?? 0;
+                    int quantity = _inventory?.GetQuantity(buttonMapping.type) ?? 0;
+                    int levelUnlock = _inventory?.GetUnlockLevel(buttonMapping.type) ?? 0;
                     bool isUnlocked = levelUnlock <= _gameUserData.Level;
                     bool isFree = levelUnlock == _gameUserData.Level;
                     
-                    button.Initialize(buttonMapping.type, data, levelUnlock, quantity, isUnlocked, isFree, gameStatusService);
+                    button.Initialize(buttonMapping.type, data, levelUnlock, quantity, isUnlocked, isFree);
                 }
 
-                if (boosterManager != null)
+                if (_boosterManager != null)
                 {
-                    boosterManager.RegisterPreUseUI(buttonMapping.type, GetBoosterPreUseUI(buttonMapping.type));
+                    _boosterManager.RegisterPreUseUI(buttonMapping.type, GetBoosterPreUseUI(buttonMapping.type));
                 }
             }
         }

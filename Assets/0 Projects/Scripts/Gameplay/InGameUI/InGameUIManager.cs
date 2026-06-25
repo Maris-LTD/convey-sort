@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using BallSort.AnimationSequencer;
 using BallSort.GameFlow;
 using BallSort.Gameplay.Events;
-using BallSort.Gameplay.Services;
 using Electron.Eject;
 using MNV;
 using TMPro;
@@ -41,12 +40,12 @@ namespace BallSort.Gameplay
             GameplayEventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
         }
 
-        public void Initialize(BoosterManager boosterManager, IBoosterInventory boosterInventory, GameStatusService gameStatusService)
+        public void Initialize()
         {
             _levelTrackerManager = Object.FindAnyObjectByType<InGameManager>().LevelTrackerManager;
             if (boosterButtonContainer != null)
             {
-                boosterButtonContainer.Initialize(boosterManager, boosterInventory, gameStatusService);
+                boosterButtonContainer.Initialize();
             }
         }
 

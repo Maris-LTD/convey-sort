@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.Gameplay
 {
-    public class BoosterManager : IBoosterContext, System.IDisposable
+    public class BoosterManager : MonoBehaviour, IBoosterContext
     {
         private enum State
         {
@@ -18,28 +19,28 @@ namespace BallSort.Gameplay
         private ABaseBooster _active;
         private readonly Dictionary<BoosterType, BoosterPreUseUI> _preUseUIs = new();
 
-        private readonly Dictionary<BoosterType, ABaseBooster> _boosters;
-        private readonly IBoosterInventory _inventory;
-        private readonly IGamePause _gamePause;
-        private readonly IEventBus _eventBus;
+        private Dictionary<BoosterType, ABaseBooster> _boosters;
+        
+        [Inject] private readonly IBoosterInventory _inventory;
+        [Inject] private readonly IGamePause _gamePause;
+        [Inject] private readonly IEventBus _eventBus;
 
         private bool _isFreeBooster;
 
-        private readonly IHolderService _holderService;
+        private IHolderService _holderService;
         public IHolderService HolderService => _holderService;
 
         public IBoosterInventory Inventory => _inventory;
         public bool IsPreUse => _state == State.PreUse;
         public ABaseBooster ActiveBooster => _active;
 
-        public BoosterManager(IBoosterInventory inventory, IHolderService holderService, IEventBus eventBus, IGamePause gamePause = null)
+        public void Initialize(IHolderService holderService)
         {
-            _state = State.Idle;
-            _inventory = inventory;
-            _holderService = holderService;
-            _gamePause = gamePause;
-            _eventBus = eventBus;
+            if (_boosters != null) return;
 
+            _state = State.Idle;
+            _holderService = holderService;
+        
             _boosters = new Dictionary<BoosterType, ABaseBooster>
             {
                 { BoosterType.Undo, new UndoBooster() },
@@ -233,8 +234,10 @@ namespace BallSort.Gameplay
             _gamePause?.Resume();
         }
 
-        public void Dispose()
+        private void OnDestroy()
         {
+            if (_eventBus == null) return;
+
             _eventBus.Unsubscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
             _eventBus.Unsubscribe<MoverPointerDownEvent>(OnMoverPointerDown);
             _eventBus.Unsubscribe<HolderPointerDownEvent>(OnHolderPointerDown);

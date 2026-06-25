@@ -1,5 +1,6 @@
 using System;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 using TMPro;
 using UnityEngine;
 
@@ -14,11 +15,14 @@ namespace BallSort.Gameplay
 
         private IDisposable _subscription;
         private IDisposable _requestSubscription;
-
+        
+        [Inject] private readonly IRequestBus _requestBus;
+        [Inject] private readonly IEventBus _eventBus;
+        
         private void OnEnable()
         {
-            _subscription = GameplayEventBus.SubscribeAsDisposable<MoversCountChangedEvent>(UpdateMoversCount);
-            _requestSubscription = GameplayRequestBus.RegisterHandlerAsDisposable<GetLightViewPositionRequest, Vector3>(HandleGetPositionRequest);
+            _subscription = _eventBus.SubscribeAsDisposable<MoversCountChangedEvent>(UpdateMoversCount);
+            _requestSubscription = _requestBus.RegisterHandlerAsDisposable<GetLightViewPositionRequest, Vector3>(HandleGetPositionRequest);
         }
 
         private void OnDisable()

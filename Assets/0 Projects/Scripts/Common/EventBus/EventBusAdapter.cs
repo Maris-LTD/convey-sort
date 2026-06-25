@@ -22,6 +22,11 @@ namespace BallSort
             GameplayEventBus.Unsubscribe(handler);
         }
 
+        public IDisposable SubscribeAsDisposable<T>(Action<T> listener) where T : struct
+        {
+            return GameplayEventBus.SubscribeAsDisposable(listener);
+        }
+
         public void Clear()
         {
             GameplayEventBus.Clear();

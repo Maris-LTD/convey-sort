@@ -31,6 +31,7 @@ namespace BallSort.Gameplay
         private MoverReleaseBatcher _moverReleaseBatcher;
 
         [Inject] private readonly ISpawner _spawner;
+        [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IColorReservationService _colorReservationService;
         [Inject] private readonly IFrozenManager _frozenManager;
         [Inject] private readonly ILockManager _lockManager;
@@ -57,7 +58,7 @@ namespace BallSort.Gameplay
             _registry = registry;
             _holderFactory = new HolderFactory(statusService);
 
-            _disposable = GameplayEventBus.SubscribeAsDisposable<HolderFocusEvent>(OnHolderFocus);
+            _disposable = _eventBus.SubscribeAsDisposable<HolderFocusEvent>(OnHolderFocus);
         }
 
         public void SetUp(LevelData levelData)
@@ -111,7 +112,7 @@ namespace BallSort.Gameplay
                 holder.StartLevel();
             }
 
-            GameplayEventBus.Publish(new LevelSetUpEvent());
+            _eventBus.Publish(new LevelSetUpEvent());
             _splineMoverTracker.PublishCountChanged();
         }
 
@@ -138,7 +139,7 @@ namespace BallSort.Gameplay
             holder.StartLevel();
 
             // Publish the event that a new holder is spawned
-            GameplayEventBus.Publish(new HolderSpawnedEvent { Holder = holder });
+            _eventBus.Publish(new HolderSpawnedEvent { Holder = holder });
 
             _spawnedContinueHoldersCount++;
 

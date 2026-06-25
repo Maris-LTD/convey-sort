@@ -20,7 +20,9 @@ namespace BallSort.Gameplay.Board
         private readonly BoardSlotManager _slotManager = new();
 
         [Inject] private readonly ISpawner _spawner;
-        private GameStatusService _gameStatusService;
+        [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IGameStatusService _gameStatusService;
+        
         private float _v;
         private IDisposable _subscribeDisposable;
 
@@ -38,11 +40,9 @@ namespace BallSort.Gameplay.Board
             set => isForward = value;
         }
 
-        public void Initialize(GameStatusService gameStatusService)
+        public void Initialize()
         {
-            _gameStatusService = gameStatusService;
-            _subscribeDisposable =
-                GameplayEventBus.SubscribeAsDisposable<AddSlotRuntimeEvent>(HandleAddSlotRuntimeEvent);
+            _subscribeDisposable = _eventBus.SubscribeAsDisposable<AddSlotRuntimeEvent>(HandleAddSlotRuntimeEvent);
         }
 
         public void Clear()
@@ -117,7 +117,7 @@ namespace BallSort.Gameplay.Board
                 _slotManager.UpdateSlotPositions(totalLength, isForward, _pathManager.GetOrderedTracks());
             }
             
-            GameplayEventBus.Publish(new MaxSlotChangedEvent(){NewMaxCount = totalSlots});
+            _eventBus.Publish(new MaxSlotChangedEvent(){NewMaxCount = totalSlots});
         }
 
         public PathTrack GetPath(int pathId) => _pathManager.GetPath(pathId);

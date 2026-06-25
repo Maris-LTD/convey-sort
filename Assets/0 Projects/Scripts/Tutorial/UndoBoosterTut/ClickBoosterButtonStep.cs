@@ -3,6 +3,7 @@ using BallSort.Gameplay;
 using BallSort.Gameplay.Events;
 using UnityEngine;
 using BallSort.Gameplay.Services;
+using Electron.Eject;
 
 namespace BallSort.Tutorial
 {
@@ -14,6 +15,9 @@ namespace BallSort.Tutorial
         
         private CanvasGroup _maskCanvasGroup;
         private IDisposable _boosterClickSubscription;
+        
+        [Inject] private readonly IRequestBus _requestBus;
+        [Inject] private readonly IEventBus _eventBus;
 
         public override void Initialize()
         {
@@ -29,7 +33,7 @@ namespace BallSort.Tutorial
         {
             this.gameObject.SetActive(true);
 
-            var response = GameplayRequestBus.Request<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(
+            var response = _requestBus.Request<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(
                 new GetBoosterButtonRectRequest { BoosterType = boosterType });
 
             if (!response.Found)
@@ -39,7 +43,7 @@ namespace BallSort.Tutorial
             ShowUI();
 
             _boosterClickSubscription =
-                GameplayEventBus.SubscribeAsDisposable<RequestUseBoosterEvent>(OnBoosterButtonClick);
+                _eventBus.SubscribeAsDisposable<RequestUseBoosterEvent>(OnBoosterButtonClick);
         }
 
         public override void End()
