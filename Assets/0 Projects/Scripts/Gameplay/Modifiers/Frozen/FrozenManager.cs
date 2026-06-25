@@ -13,7 +13,7 @@ namespace BallSort.Gameplay
         public Action OnFrozenMelted;
     }
 
-    public class FrozenManager : IFrozenManager
+    public class FrozenManager : IFrozenManager, IDisposable
     {
         private readonly List<FrozenGroup> _frozenGroups = new();
         private readonly IEventBus _eventBus;
@@ -28,6 +28,12 @@ namespace BallSort.Gameplay
             _frozenGroups.Clear();
             _eventBus.Unsubscribe<HolderCompletedEvent>(OnHolderCompleted);
             _eventBus.Subscribe<HolderCompletedEvent>(OnHolderCompleted);
+        }
+
+        public void Dispose()
+        {
+            _eventBus.Unsubscribe<HolderCompletedEvent>(OnHolderCompleted);
+            _frozenGroups.Clear();
         }
 
         public FrozenGroup GetFrozen(int frozenGroup)

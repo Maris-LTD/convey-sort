@@ -33,6 +33,7 @@ namespace BallSort.Gameplay
         private bool _isFree;
 
         [Inject] private readonly IGameStatusService _gameStatusService;
+        [Inject] private readonly IEventBus _eventBus;
         
         private void Awake()
         {
@@ -44,7 +45,7 @@ namespace BallSort.Gameplay
 
         private void Start()
         {
-            _quantitySubscription = GameplayEventBus.SubscribeAsDisposable<BoosterQuantityChangedEvent>(OnQuantityChanged);
+            _quantitySubscription = _eventBus.SubscribeAsDisposable<BoosterQuantityChangedEvent>(OnQuantityChanged);
         }
 
         private void OnDestroy()
@@ -112,7 +113,7 @@ namespace BallSort.Gameplay
                 return;
             }
             // Request to use booster via Event Bus instead of calling singleton directly
-            GameplayEventBus.Publish(new RequestUseBoosterEvent
+            _eventBus.Publish(new RequestUseBoosterEvent
             {
                 type = _type,
                 isFreeBooster =  _isFree

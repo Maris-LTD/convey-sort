@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.Gameplay.Services
@@ -15,6 +16,7 @@ namespace BallSort.Gameplay.Services
 
     public class GameStatusService : MonoBehaviour, IGamePause, IGameStatusService
     {
+        [Inject] private readonly IEventBus _eventBus;
         private HolderManager _holderManager;
 
         public event Action OnGameWon;
@@ -40,11 +42,11 @@ namespace BallSort.Gameplay.Services
 
         private void Start()
         {
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverViewReleasedEvent>(HandleMoverReleasedEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverViewArrivedInHolderEvent>(HandleMoverArrivedEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<LevelSetUpEvent>(HandleLevelSetUpEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<ContinueGameEvent>(HandleContinueGameEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverViewReleasedEvent>(HandleMoverReleasedEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverViewArrivedInHolderEvent>(HandleMoverArrivedEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<LevelSetUpEvent>(HandleLevelSetUpEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<ContinueGameEvent>(HandleContinueGameEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
         }
 
         private void OnDestroy()
@@ -166,7 +168,7 @@ namespace BallSort.Gameplay.Services
                     currentStatus = GameStatus.GameWin;
                     Debug.Log("LEVEL WON! All holders are either completed or empty.");
                     OnGameWon?.Invoke();
-                    GameplayEventBus.Publish(new GameWonEvent());
+                    _eventBus.Publish(new GameWonEvent());
                     return;
                 }
             }
@@ -200,7 +202,7 @@ namespace BallSort.Gameplay.Services
                     currentStatus = GameStatus.GameLose;
                     Debug.Log("LEVEL LOST! Splines are full and no movers can enter any holder.");
                     OnGameLost?.Invoke();
-                    GameplayEventBus.Publish(new GameLostEvent()
+                    _eventBus.Publish(new GameLostEvent()
                     {
                         ReasonIds = new () {"no_move"}
                     });

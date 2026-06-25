@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
 namespace MNV
 {
@@ -15,16 +14,5 @@ namespace MNV
             btnGetMore.onClick.AddListener(() => UserData.AddLife(1));
             btnReFill.onClick.AddListener(() => UserData.AddLife(5));
         }
-
-        private void Update()
-        {
-#if UNITY_EDITOR
-            if (Input.GetKeyDown(KeyCode.S))
-            {
-                UserData.UseLife();
-            }
-#endif
-        }
     }
-
 }

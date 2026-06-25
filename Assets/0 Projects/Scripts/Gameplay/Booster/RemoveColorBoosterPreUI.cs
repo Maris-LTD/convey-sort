@@ -1,6 +1,7 @@
 using System;
 using BallSort.Gameplay.Events;
 using DG.Tweening;
+using Electron.Eject;
 using MNV;
 using TMPro;
 using UnityEngine;
@@ -11,11 +12,12 @@ namespace BallSort.Gameplay
     [PopupPath("UI/Popups/RemoveColorPreUse")]
     public class RemoveColorBoosterPreUI : BoosterPreUseUI
     {
+        [Inject] private readonly IEventBus _eventBus;
         [SerializeField] private Image mainIcon;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text desText;
         [SerializeField] private CanvasGroup background;
-        
+
         [Header("Animation Configs - Show")]
         [SerializeField] private AnimationCurve showMainIconCurve;
         [SerializeField] private AnimationCurve showTitleTextCurve;
@@ -68,7 +70,7 @@ namespace BallSort.Gameplay
         public override void Show(bool isFreeUse, Action onCancel, Action onUse = null)
         {
             cancelButton.gameObject.SetActive(!isFreeUse);
-            GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "InHolder,InSplines"});
+            _eventBus.Publish<FocusObjectEvent>( new (){objType = "InHolder,InSplines"});
 
             AnimationShow(isFreeUse, onUse != null).OnComplete(() =>
             {
@@ -80,7 +82,7 @@ namespace BallSort.Gameplay
 
         public override void Hide(Action onHideComplete = null)
         {
-            GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "UnFocus"});
+            _eventBus.Publish<FocusObjectEvent>( new (){objType = "UnFocus"});
             
             AnimationHide()?.OnComplete(() => base.Hide(onHideComplete));
         }

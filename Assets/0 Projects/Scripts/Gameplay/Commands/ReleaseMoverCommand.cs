@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using BallSort.Common.Command;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
 using DG.Tweening;
 using BallSort.Utils;
@@ -28,6 +29,7 @@ namespace BallSort.Gameplay
         
         private readonly IHolderService _holderService;
         private readonly IGameplayRegistry _registry;
+        [Inject] private readonly IEventBus _eventBus;
 
         public ReleaseMoverCommand(Holder sourceHolder, List<ReleaseInfo> releasedMovers, IHolderService holderService, IGameplayRegistry registry)
         {
@@ -143,7 +145,7 @@ namespace BallSort.Gameplay
                     seq.Insert(0,mView.transform.DOScale(inScale, duration).SetDelay((count++) * 0.1f));
                 }
                 
-                GameplayEventBus.Publish(new MoverArrivedInHolderEvent()
+                _eventBus.Publish(new MoverArrivedInHolderEvent()
                 {
                     Holder =  SourceHolder,
                     Mover = info.Mover,

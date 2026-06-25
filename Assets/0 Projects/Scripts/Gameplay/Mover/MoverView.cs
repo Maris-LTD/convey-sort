@@ -20,6 +20,7 @@ namespace BallSort.Gameplay
         public MoverDisplay Display => display;
         
         [Inject] private readonly ISpawner _spawner;
+        [Inject] private readonly IEventBus _eventBus;
 
         private readonly List<IMoverViewModifier> _viewModifiers = new();
         private readonly List<Component> _dynamicComponents = new();
@@ -100,7 +101,7 @@ namespace BallSort.Gameplay
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            GameplayEventBus.Publish(new MoverPointerDownEvent { Mover = _mover });
+            _eventBus.Publish(new MoverPointerDownEvent { Mover = _mover });
 
             if (!_canInteract)
                 return;

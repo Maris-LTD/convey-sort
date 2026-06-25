@@ -12,15 +12,16 @@ namespace BallSort.Tutorial
         private TutorialInstance _activeTutorial;
         
         [Inject] private readonly ISpawner _spawner;
+        [Inject] private readonly IEventBus _eventBus;
 
         public void Initialize()
         {
-            GameplayEventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
+            _eventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
         }
 
         private void OnDestroy()
         {
-            GameplayEventBus.Unsubscribe<PlayLevelEvent>(HandlePlayLevelEvent);
+            _eventBus.Unsubscribe<PlayLevelEvent>(HandlePlayLevelEvent);
         }
 
         public bool CheckLevelTutorial(int level)
@@ -49,7 +50,7 @@ namespace BallSort.Tutorial
 
             _activeTutorial.StartTutorial();
 
-            GameplayEventBus.Publish(new TutorialStartedEvent());
+            _eventBus.Publish(new TutorialStartedEvent());
         }
 
         private void HandlePlayLevelEvent(PlayLevelEvent evt)
@@ -58,7 +59,7 @@ namespace BallSort.Tutorial
 
         private void HandleTutorialCompleted()
         {
-            GameplayEventBus.Publish(new TutorialCompletedEvent());
+            _eventBus.Publish(new TutorialCompletedEvent());
             _activeTutorial = null;
         }
     }

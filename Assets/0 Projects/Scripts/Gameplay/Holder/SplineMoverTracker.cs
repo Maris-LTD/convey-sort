@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 
 namespace BallSort.Gameplay
 {
     public class SplineMoverTracker : IDisposable
     {
+        [Inject] private readonly IEventBus _eventBus;
         private readonly List<Mover> _allMovers = new();
         private int _totalMoversCount;
         private int _activeMoversOnSplinesCount;
@@ -32,11 +34,11 @@ namespace BallSort.Gameplay
             _getHolders = getHolders;
             _maxMoversOnSplines = initialMax;
 
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(HandleMoverReleasedEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverArrivedInHolderEvent>(HandleMoverReceivedEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MaxSlotChangedEvent>(HandleMaxSlotCountChanged));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
-            _subscriptions.Add(GameplayEventBus.SubscribeAsDisposable<MoverEnteredPlayEvent>(HandleMoverEnteredPlay));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(HandleMoverReleasedEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverArrivedInHolderEvent>(HandleMoverReceivedEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<MaxSlotChangedEvent>(HandleMaxSlotCountChanged));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverEnteredPlayEvent>(HandleMoverEnteredPlay));
         }
 
         private void HandleMoverEnteredPlay(MoverEnteredPlayEvent evt)
@@ -158,7 +160,7 @@ namespace BallSort.Gameplay
 
         public void PublishCountChanged()
         {
-            GameplayEventBus.Publish(new MoversCountChangedEvent
+            _eventBus.Publish(new MoversCountChangedEvent
             {
                 ActiveCount = _activeMoversOnSplinesCount,
                 MaxCount = _maxMoversOnSplines

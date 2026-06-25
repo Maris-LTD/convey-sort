@@ -1,11 +1,12 @@
 using System.Collections;
 using BallSort.Common.Pooling;
 using BallSort.Common.Singleton;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.Global
 {
-    public class VfxSpawnService : PersistentMonoBehaviourSingleton<VfxSpawnService>
+    public class VfxSpawnService : PersistentMonoBehaviourSingleton<VfxSpawnService>, IVfxSpawnService
     {
         private ObjectPooler _pooler;
 
@@ -16,6 +17,8 @@ namespace BallSort.Global
 
             _pooler = GetComponent<ObjectPooler>();
             if (_pooler == null) _pooler = gameObject.AddComponent<ObjectPooler>();
+
+            EjectService<IVfxSpawnService>.Register(this);
         }
 
         public GameObject Play(GameObject prefab, Vector3 position, Quaternion rotation, Transform parent = null)

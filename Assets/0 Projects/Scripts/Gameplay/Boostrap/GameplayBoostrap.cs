@@ -1,5 +1,4 @@
 using System;
-using BallSort.Common.Command;
 using BallSort.Common.Pooling;
 using BallSort.GameData;
 using BallSort.Gameplay.Board;
@@ -22,15 +21,12 @@ namespace BallSort.Gameplay
         [SerializeField] private BoardController boardController;
         [SerializeField] private CameraController cameraController;
         [SerializeField] private GameStatusService gameStatusService;
-        [SerializeField] private CommandManager commandManager;
         [SerializeField] private ObjectPooler pooler;
         [SerializeField] private InGameUIManager inGameUIManager;
         [SerializeField] private PostProcessingManager postProcessingManager;
         [SerializeField] private TutorialManager tutorialManager;
         [SerializeField] private BoosterManager boosterManager;
 
-        [Inject] private readonly IGameBoosterData _gameBoosterData;
-        [Inject] private readonly IGameUserData _gameUserData;
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IRequestBus _requestBus;
 
@@ -40,11 +36,8 @@ namespace BallSort.Gameplay
             _requestBus.Clear();
             var registry = new GameplayRegistry();
 
-            EjectService<IColorReservationService>.Register(new ColorReservationService());
-            EjectService<IFrozenManager>.Register(new FrozenManager(_eventBus));
-            EjectService<ILockManager>.Register(new LockManager());
-            EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory());
-            
+            RegisterServices();
+
             boardController?.Initialize();
             
             holderManager?.Initialize(boardController, registry, gameStatusService);
@@ -68,6 +61,28 @@ namespace BallSort.Gameplay
                 HandleGetMapDimensionsRequest);
             _requestBus.RegisterHandler<GetHolderPositionRequest, HolderPositionResponse>(
                 HandleGetHolderPositionRequest);
+        }
+
+        private void RegisterServices()
+        {
+            EjectService<IColorReservationService>.Register(new ColorReservationService());
+            EjectService<IFrozenManager>.Register(new FrozenManager(_eventBus));
+            EjectService<ILockManager>.Register(new LockManager());
+            EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory());
+        }
+
+        private void UnregisterServices()
+        {
+            DisposeAndUnregister<IColorReservationService>();
+            DisposeAndUnregister<IFrozenManager>();
+            DisposeAndUnregister<ILockManager>();
+            DisposeAndUnregister<IBoosterInventory>();
+        }
+
+        private static void DisposeAndUnregister<T>()
+        {
+            (Eject.GetService<T>() as IDisposable)?.Dispose();
+            EjectService<T>.Unregister();
         }
 
         public void Register(IScope scope)
@@ -98,13 +113,9 @@ namespace BallSort.Gameplay
 
             postProcessingManager?.Clear();
 
-            boardController.Clear();
-            
-            EjectService<IColorReservationService>.Unregister();
-            EjectService<IFrozenManager>.Unregister();
-            EjectService<ILockManager>.Unregister();
-            (Eject.GetService<IBoosterInventory>() as IDisposable)?.Dispose();
-            EjectService<IBoosterInventory>.Unregister();
+            boardController?.Clear();
+
+            UnregisterServices();
         }
 
         private void HandlePlayLevelEvent(PlayLevelEvent evt)

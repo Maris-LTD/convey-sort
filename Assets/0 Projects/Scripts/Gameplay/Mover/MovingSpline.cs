@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using BallSort.Gameplay.Board;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.Gameplay
 {
     public class MovingSpline : AbaseMovement, IPausable
     {
+        [Inject] private readonly IEventBus _eventBus;
         private int _currentTrackId;
         private PathTrack _currentPath;
         private bool _isMoving;
@@ -120,7 +122,7 @@ namespace BallSort.Gameplay
             _lastPosition = movementContext.movement.transform.position;
 
             _holderSpawnedSubscription =
-                GameplayEventBus.SubscribeAsDisposable<HolderSpawnedEvent>(HandleHolderSpawnedEvent);
+                _eventBus.SubscribeAsDisposable<HolderSpawnedEvent>(HandleHolderSpawnedEvent);
             UpdateTrackHolders();
 
             _transitionProgress = 0;

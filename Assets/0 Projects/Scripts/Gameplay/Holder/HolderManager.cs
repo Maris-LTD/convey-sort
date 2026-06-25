@@ -29,6 +29,7 @@ namespace BallSort.Gameplay
         private IHolderFactory _holderFactory;
         private SplineMoverTracker _splineMoverTracker;
         private MoverReleaseBatcher _moverReleaseBatcher;
+        private readonly List<Sequence> _removeSequences = new();
 
         [Inject] private readonly ISpawner _spawner;
         [Inject] private readonly IEventBus _eventBus;
@@ -220,9 +221,11 @@ namespace BallSort.Gameplay
                 0f);
 
             var seq = DOTween.Sequence();
+            _removeSequences.Add(seq);
             seq.Append(moverView.transform.DOJumpCustom(endValue, -Vector3.forward, 3f, 1, 0.8f));
             seq.OnComplete(() =>
             {
+                _removeSequences.Remove(seq);
                 moverView.Unbind(_registry);
                 if (_spawner != null)
                 {
@@ -235,6 +238,14 @@ namespace BallSort.Gameplay
         {
             _spawnedContinueHoldersCount = 0;
             _levelData = null;
+
+            for (int i = _removeSequences.Count - 1; i >= 0; i--)
+            {
+                _removeSequences[i]?.Kill();
+            }
+            _removeSequences.Clear();
+
+            FrozenMoverViewModifier.ResetAll(_spawner);
 
             if (_splineMoverTracker != null)
             {

@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 
 namespace BallSort.Gameplay
 {
     public class HolderReleaseHandler
     {
+        [Inject] private readonly IEventBus _eventBus;
         private readonly Holder _holder;
         private readonly MoverMovementData _movementData;
         private readonly HolderState _holderState;
@@ -80,7 +82,7 @@ namespace BallSort.Gameplay
                     movers[index] = null;
 
                     _onMoverReleasedCallback?.Invoke(index, delay);
-                    GameplayEventBus.Publish(new MoverReleasedFromHolderEvent
+                    _eventBus.Publish(new MoverReleasedFromHolderEvent
                         { Holder = _holder, SlotIndex = index, Mover = m, Delay = delay });
                     _holderState.RecordRelease();
                     delay += staggerTime;

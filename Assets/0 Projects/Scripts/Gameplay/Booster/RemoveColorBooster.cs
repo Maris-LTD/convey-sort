@@ -1,11 +1,13 @@
 using System.Linq;
 using BallSort.Gameplay.Events;
 using DG.Tweening;
+using Electron.Eject;
 
 namespace BallSort.Gameplay
 {
     public class RemoveColorBooster : ABaseBooster
     {
+        [Inject] private readonly IEventBus _eventBus;
         public override BoosterType BoosterType => BoosterType.RemoveColor;
         public override BoosterTargetKind TargetKind => BoosterTargetKind.None;
 
@@ -90,7 +92,7 @@ namespace BallSort.Gameplay
 
             if (anyRemoved)
             {
-                GameplayEventBus.Publish(new HolderCompletedEvent { Holder = null, CompletedColor = colorId });
+                _eventBus.Publish(new HolderCompletedEvent { Holder = null, CompletedColor = colorId });
             }
 
             DOVirtual.DelayedCall(1, () => onComplete?.Invoke());

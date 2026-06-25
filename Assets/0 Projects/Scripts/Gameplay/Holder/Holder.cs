@@ -2,11 +2,13 @@ using System;
 using System.Collections.Generic;
 using BallSort.GameData;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 
 namespace BallSort.Gameplay
 {
     public class Holder
     {
+        [Inject] private readonly IEventBus _eventBus;
         public HolderData Data { get; private set; }
         public bool IsContinue { get; set; }
         
@@ -22,7 +24,7 @@ namespace BallSort.Gameplay
         private readonly MoverClickabilityCalculator _clickabilityCalculator;
         private readonly HolderReleaseHandler _releaseHandler;
 
-        public bool IsHolderFocus { get; set; } = false;
+        public bool IsHolderFocus { get; set; }
         public List<Mover> Movers => _movers;
         public IReadOnlyList<IHolderModifier> Modifiers => _modifiers;
 
@@ -51,7 +53,7 @@ namespace BallSort.Gameplay
             _holderState.OnReleaseCompleted += () =>
             {
                 UpdateClickableMovers();
-                GameplayEventBus.Publish(new HolderReleaseCompletedEvent(){Holder = this});
+                if (_eventBus != null) _eventBus.Publish(new HolderReleaseCompletedEvent() { Holder = this });
             };
 
             _holderState.OnReceiveCompleted += () =>
@@ -59,11 +61,12 @@ namespace BallSort.Gameplay
                 if (IsCompleted)
                 {
                     int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
-                    GameplayEventBus.Publish(new HolderCompletedEvent()
-                    {
-                        Holder =  this,
-                        CompletedColor =  completedColor
-                    });
+                    if (_eventBus != null)
+                        _eventBus.Publish(new HolderCompletedEvent()
+                        {
+                            Holder = this,
+                            CompletedColor = completedColor
+                        });
                 }
             };
             
@@ -216,7 +219,7 @@ namespace BallSort.Gameplay
 
                 _holderState.RecordReceive();
                 OnMoverReceived?.Invoke(slotIndex, mover);
-                GameplayEventBus.Publish(new MoverArrivedInHolderEvent
+                _eventBus.Publish(new MoverArrivedInHolderEvent
                     { Holder = this, SlotIndex = slotIndex, Mover = mover });
                 UpdateClickableMovers();
 
@@ -245,7 +248,7 @@ namespace BallSort.Gameplay
                     removedAny = true;
                     (vacatedSlots ??= new List<int>()).Add(i);
 
-                    GameplayEventBus.Publish(new MoverRemovedFromGameEvent { Mover = mover });
+                    _eventBus.Publish(new MoverRemovedFromGameEvent { Mover = mover });
                     OnMoverRemoved?.Invoke(i, mover);
                     mover.Dispose();
                 }

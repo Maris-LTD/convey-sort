@@ -14,6 +14,7 @@ namespace BallSort.Gameplay
 
         [Inject] private readonly ILockManager _lockManager;
         [Inject] private readonly ISpawner _spawner;
+        [Inject] private readonly IEventBus _eventBus;
 
         private MoverView _view;
         private Mover _model;
@@ -42,8 +43,8 @@ namespace BallSort.Gameplay
 
             _colorId = keyMod.LockColorId;
 
-            _releaseSub = GameplayEventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(OnMoverReleasedEvent);
-            _removedSub = GameplayEventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(OnMoverRemovedEvent);
+            _releaseSub = _eventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(OnMoverReleasedEvent);
+            _removedSub = _eventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(OnMoverRemovedEvent);
 
             var prefab = Resources.Load<GameObject>(KeyViewPath);
             if (prefab != null && _spawner != null)

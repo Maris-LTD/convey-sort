@@ -1,7 +1,10 @@
+using Electron.Eject;
+
 namespace BallSort.Gameplay
 {
     public class TunnelHolderModifier : IHolderModifier
     {
+        [Inject] private readonly IEventBus _eventBus;
         private Holder _holder;
         private readonly System.Collections.Generic.Queue<Mover> _backlog = new();
 
@@ -41,7 +44,7 @@ namespace BallSort.Gameplay
                 _holder.Movers[index] = nextMover;
                 _holder.RegisterMover(nextMover);
                 _holder.UpdateClickableMovers();
-                Events.GameplayEventBus.Publish(new Events.MoverEnteredPlayEvent { Mover = nextMover });
+                _eventBus.Publish(new Events.MoverEnteredPlayEvent { Mover = nextMover });
                 OnMoverPushedOut?.Invoke(index, nextMover);
             }
         }

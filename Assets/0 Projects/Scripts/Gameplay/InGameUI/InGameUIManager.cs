@@ -22,6 +22,7 @@ namespace BallSort.Gameplay
 
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameUserData _gameUserData;
+        [Inject] private readonly IEventBus _eventBus;
         
         private ILevelTrackerManager _levelTrackerManager;
         private bool _isTutorialActive;
@@ -29,15 +30,15 @@ namespace BallSort.Gameplay
         private void Awake()
         {
             retryButton.onClick.AddListener(HandleRetryButtonClick);
-            GameplayEventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
-            GameplayEventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+            _eventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
+            _eventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
         }
 
         private void OnDestroy()
         {
             retryButton.onClick.RemoveAllListeners();
-            GameplayEventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
-            GameplayEventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+            _eventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
+            _eventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
         }
 
         public void Initialize()
@@ -72,7 +73,7 @@ namespace BallSort.Gameplay
             {
                 retryPopup.Initialize(() =>
                 {
-                    GameplayEventBus.Publish(new GameRetryEvent());
+                    _eventBus.Publish(new GameRetryEvent());
                     _levelTrackerManager.OnLevelFailed(_gameUserData.Level);
                 });
             }

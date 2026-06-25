@@ -1,10 +1,12 @@
 using System;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 
 namespace BallSort.Gameplay
 {
     public class GlassRoomHolderModifier : IHolderModifier, ILockableHolderModifier
     {
+        [Inject] private readonly IEventBus _eventBus;
         private Holder _holder;
         private IDisposable _completedSub;
 
@@ -25,7 +27,7 @@ namespace BallSort.Gameplay
         {
             _holder = holder;
 
-            _completedSub = GameplayEventBus.SubscribeAsDisposable<HolderCompletedEvent>(OnHolderCompleted);
+            _completedSub = _eventBus.SubscribeAsDisposable<HolderCompletedEvent>(OnHolderCompleted);
 
             if (RemainingCompletions <= 0)
             {

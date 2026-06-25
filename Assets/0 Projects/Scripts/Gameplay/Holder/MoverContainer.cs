@@ -2,6 +2,7 @@ using DG.Tweening;
 using System.Collections.Generic;
 using BallSort.Gameplay.Board;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
 using BallSort.Utils;
 
@@ -9,6 +10,7 @@ namespace BallSort.Gameplay
 {
     public class MoverContainer : MonoBehaviour
     {
+        [Inject] private readonly IEventBus _eventBus;
         [SerializeField] private HolderView holderView;
         [SerializeField] private MoverMovementData movementData;
 
@@ -166,7 +168,7 @@ namespace BallSort.Gameplay
                     {
                         holderView.Holder.CompleteRelease();
                     }
-                    GameplayEventBus.Publish<MoverViewReleasedEvent>(new ()
+                    _eventBus.Publish<MoverViewReleasedEvent>(new ()
                     {
                         Holder =  holderView.Holder
                     });
@@ -251,7 +253,7 @@ namespace BallSort.Gameplay
             seq.OnComplete(() =>
             {
                 holderView.Holder.CompleteReceive();
-                GameplayEventBus.Publish<MoverViewArrivedInHolderEvent>(new ());
+                _eventBus.Publish<MoverViewArrivedInHolderEvent>(new ());
                 moverView.movement.StopMoving();
                 string holderLayer = GetHolderLayer(holderView.Holder);
                 int layerId = LayerMask.NameToLayer(holderLayer);

@@ -27,7 +27,23 @@ namespace BallSort.Gameplay
         private GameObject _iceVfxPrefab;
 
         [Inject] private readonly ISpawner _spawner;
-        
+        [Inject] private readonly IVfxSpawnService _vfxSpawnService;
+
+        // Static context survives scene/level boundaries; owner must reset on level teardown to avoid leaks + groupId collisions.
+        public static void ResetAll(ISpawner spawner)
+        {
+            foreach (var context in ActiveContexts.Values)
+            {
+                if (context.frozenViewInstance != null)
+                {
+                    if (spawner != null) spawner.Return(context.frozenViewInstance.gameObject);
+                    context.frozenViewInstance = null;
+                }
+                context.moverViews.Clear();
+            }
+            ActiveContexts.Clear();
+        }
+
         public void Bind(MoverView view, Mover model)
         {
             _view = view;
@@ -92,8 +108,8 @@ namespace BallSort.Gameplay
 
         private void PlayMeltVfx()
         {
-            if (_iceVfxPrefab == null || _view == null) return;
-            VfxSpawnService.Instance.Play(_iceVfxPrefab, _view.transform.position - Vector3.forward);
+            if (_iceVfxPrefab == null || _view == null || _vfxSpawnService == null) return;
+            _vfxSpawnService.Play(_iceVfxPrefab, _view.transform.position - Vector3.forward);
         }
 
         private void HandleFrozenMelted()

@@ -57,6 +57,7 @@ namespace BallSort.Gameplay
         private Canvas _canvas;
         
         [Inject] private readonly IRequestBus _requestBus;
+        [Inject] private readonly IEventBus _eventBus;
 
         protected override void Awake()
         {
@@ -82,7 +83,7 @@ namespace BallSort.Gameplay
         public override void Show(bool isFreeUse, Action onCancel, Action onUse = null)
         {
             cancelButton.gameObject.SetActive(!isFreeUse);
-            GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "LightView"});
+            _eventBus.Publish<FocusObjectEvent>( new (){objType = "LightView"});
 
             AnimationShow(isFreeUse, onUse != null).OnComplete(() =>
             {
@@ -94,7 +95,7 @@ namespace BallSort.Gameplay
 
         public override void Hide(Action onHideComplete = null)
         {
-            GameplayEventBus.Publish<FocusObjectEvent>( new (){objType = "UnFocus"});
+            _eventBus.Publish<FocusObjectEvent>( new (){objType = "UnFocus"});
 
             AnimationHide()?.OnComplete(() => base.Hide(onHideComplete));
         }
