@@ -1,7 +1,7 @@
 using BallSort.Adapter;
 using BallSort.Global;
 using BallSort.OutGame;
-using MNV;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.GameFlow
@@ -12,6 +12,8 @@ namespace BallSort.GameFlow
         [SerializeField] private InGameManager inGameManager;
         [SerializeField] private int forcePlayLevel = 10;
 
+        [Inject] private readonly IGameUserData _gameUserData;
+        
         private void Awake()
         {
             forcePlayLevel = GameConfigAdapter.levelForcePlay;
@@ -36,13 +38,13 @@ namespace BallSort.GameFlow
 
         private void HandlePlayClicked()
         {
-            int currentLevel = UserData.Level;
+            int currentLevel = _gameUserData.Level;
             GotoInGame(currentLevel);
         }
 
         public void CheckNextLevel()
         {
-            int currentLevel = UserData.Level;
+            int currentLevel = _gameUserData.Level;
             if (currentLevel < forcePlayLevel || TestSession.HasPendingLevel)
             {
                 GotoInGame(currentLevel);

@@ -7,6 +7,7 @@ using BallSort.Gameplay.GameCamera;
 using BallSort.Gameplay.Services;
 using BallSort.Global;
 using BallSort.Tutorial;
+using Electron.Eject;
 using Newtonsoft.Json;
 using UnityEngine;
 
@@ -24,7 +25,10 @@ namespace BallSort.Gameplay.Testing
         [SerializeField] private InGameUIManager inGameUIManager;
         [SerializeField] private PostProcessingManager postProcessingManager;
         [SerializeField] private TutorialManager tutorialManager;
-        
+
+        [Inject] private readonly IGameBoosterData _gameBoosterData;
+        [Inject] private readonly IGameUserData _gameUserData;
+
         private IBoosterInventory _boosterInventory;
         private BoosterManager _boosterManager;
 
@@ -34,7 +38,7 @@ namespace BallSort.Gameplay.Testing
             GameplayRequestBus.Clear();
             var registry = new GameplayRegistry();
 
-            _boosterInventory = new DefaultBoosterInventory();
+            _boosterInventory = new DefaultBoosterInventory(_gameBoosterData, _gameUserData);
 
             if (pooler != null)
             {

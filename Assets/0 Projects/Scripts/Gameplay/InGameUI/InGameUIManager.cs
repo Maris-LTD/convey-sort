@@ -22,6 +22,7 @@ namespace BallSort.Gameplay
         [SerializeField] private List<Transform> uiElements;
 
         [Inject] private readonly IGamePopup _gamePopup;
+        [Inject] private readonly IGameUserData _gameUserData;
         
         private ILevelTrackerManager _levelTrackerManager;
         private bool _isTutorialActive;
@@ -73,7 +74,7 @@ namespace BallSort.Gameplay
                 retryPopup.Initialize(() =>
                 {
                     GameplayEventBus.Publish(new GameRetryEvent());
-                    _levelTrackerManager.OnLevelFailed(UserData.Level);
+                    _levelTrackerManager.OnLevelFailed(_gameUserData.Level);
                 });
             }
 

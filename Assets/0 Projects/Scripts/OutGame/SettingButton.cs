@@ -1,3 +1,4 @@
+using Electron.Eject;
 using MNV;
 using UnityEngine.UI;
 
@@ -9,9 +10,11 @@ namespace BallSort.OutGame
     {
         [SerializeField] private Button button;
 
+        [Inject] private readonly IGamePopup _gamePopup;
+        
         private void Awake()
         {
-            button.onClick.AddListener(() => PopupManager.Instance.Show<PopupSettings>());
+            button.onClick.AddListener(() => _gamePopup.Show<PopupSettings>());
         }
     }
 }

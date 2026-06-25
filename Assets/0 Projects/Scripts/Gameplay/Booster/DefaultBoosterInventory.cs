@@ -2,20 +2,23 @@ using System;
 using System.Collections.Generic;
 using BallSort.Adapter;
 using BallSort.Gameplay.Events;
-using MNV;
 
 namespace BallSort.Gameplay
 {
     public class DefaultBoosterInventory : IBoosterInventory, IDisposable
     {
         private readonly Dictionary<BoosterType, int> _unlockLevels = new();
+        private readonly IGameBoosterData _boosterData;
+        private readonly IGameUserData _userData;
 
-        public DefaultBoosterInventory()
+        public DefaultBoosterInventory(IGameBoosterData boosterData, IGameUserData userData)
         {
+            _boosterData = boosterData;
+            _userData = userData;
+
             ParseUnlockLevels();
             InitialBoosterData();
-            
-            // Subscribe to booster consumed event to spend from UserData
+
             GameplayEventBus.Subscribe<BoosterConsumedEvent>(OnBoosterConsumed);
         }
 
@@ -42,10 +45,10 @@ namespace BallSort.Gameplay
         {
             foreach (BoosterType boosterType in Enum.GetValues(typeof(BoosterType)))
             {
-                var boosterData = UserData.GetBoosterData(boosterType);
+                var boosterData = _boosterData.GetBoosterData(boosterType);
                 if (boosterData is { isCollectDefault: false })
                 {
-                    UserData.AddQuantity(boosterType, GameConfigAdapter.defaultBooster);
+                    _boosterData.AddQuantity(boosterType, GameConfigAdapter.defaultBooster);
                     boosterData.isCollectDefault = true;
                 }
             }
@@ -53,12 +56,12 @@ namespace BallSort.Gameplay
 
         public bool IsUnlocked(BoosterType type)
         {
-            return GetUnlockLevel(type) <= UserData.Level;
+            return GetUnlockLevel(type) <= _userData.Level;
         }
 
         public int GetQuantity(BoosterType type)
         {
-            return UserData.GetBoosterAmount(type);
+            return _boosterData.GetBoosterAmount(type);
         }
 
         public int GetUnlockLevel(BoosterType type)
@@ -72,7 +75,7 @@ namespace BallSort.Gameplay
             {
                 if (!evt.isFreeBooster)
                 {
-                    UserData.SpendBooster(evt.type, 1);
+                    _boosterData.SpendBooster(evt.type, 1);
                 }
                 GameplayEventBus.Publish(new BoosterQuantityChangedEvent
                 {

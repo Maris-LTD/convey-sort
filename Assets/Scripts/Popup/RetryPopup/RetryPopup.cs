@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using BallSort.Adapter;
 
 namespace MNV
 {
@@ -32,7 +31,7 @@ namespace MNV
 
         private void HandleRetryClicked()
         {
-            if (!GameDataAdapter.IsLiveRemain())
+            if (UserData.Data.life <= 0)
             {
                 PopupManager.Instance.Show<MoreLivesPopup>();
                 return;

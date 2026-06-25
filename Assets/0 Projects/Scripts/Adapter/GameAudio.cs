@@ -4,7 +4,7 @@ using MNV;
 namespace BallSort
 {
     using UnityEngine;
-    
+
     public interface IGameAudio
     {
         void Play(AudioClip clip);
@@ -13,9 +13,16 @@ namespace BallSort
 
     public class GameAudio : MonoBehaviour, IGameAudio, IEjectable
     {
+        private AudioManager _audioManager;
+
+        private void Awake()
+        {
+            _audioManager = AudioManager.Instance;
+        }
+
         public void Register(IScope scope)
         {
-            scope.Register<IGameAudio>(this);    
+            scope.Register<IGameAudio>(this);
         }
 
         public void Unregister(IScope scope)
@@ -25,12 +32,12 @@ namespace BallSort
 
         public void Play(AudioClip clip)
         {
-            AudioManager.Instance.PlayMusic(clip);
+            _audioManager.PlayMusic(clip);
         }
 
         public void Play(SfxId sfxId, float volume)
         {
-            AudioManager.Instance.PlaySfx(sfxId, volume);
+            _audioManager.PlaySfx(sfxId, volume);
         }
     }
 }

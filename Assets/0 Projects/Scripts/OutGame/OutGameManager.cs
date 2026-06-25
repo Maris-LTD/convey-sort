@@ -1,6 +1,5 @@
 using MNV;
 using System;
-using BallSort.Adapter;
 using Electron.Eject;
 using UnityEngine;
 
@@ -14,6 +13,7 @@ namespace BallSort.OutGame
         private LoadingPopup _loadingPopup;
         
         [Inject] readonly IGamePopup _gamePopup;
+        [Inject] private readonly IGameLiveData _gameLiveData;
         
         public event Action OnPlayClicked;
 
@@ -35,7 +35,7 @@ namespace BallSort.OutGame
 
         private void HandlePlayClicked()
         {
-            if (!GameDataAdapter.IsLiveRemain())
+            if (!_gameLiveData.HasLife())
             {
                 _gamePopup.Show<MoreLivesPopup>();
                 return;

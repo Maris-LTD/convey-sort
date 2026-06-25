@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
-using MNV;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -20,6 +19,7 @@ namespace BallSort.Gameplay
         [SerializeField] private List<ButtonMapping> buttonMappings;
 
         [Inject] private readonly IGamePopup _gamePopup;
+        [Inject] private readonly IGameUserData _gameUserData;
         
         private void Awake()
         {
@@ -43,8 +43,8 @@ namespace BallSort.Gameplay
                     var data = configData.GetConfig(buttonMapping.type);
                     int quantity = inventory?.GetQuantity(buttonMapping.type) ?? 0;
                     int levelUnlock = inventory?.GetUnlockLevel(buttonMapping.type) ?? 0;
-                    bool isUnlocked = levelUnlock <= UserData.Level;
-                    bool isFree = levelUnlock == UserData.Level;
+                    bool isUnlocked = levelUnlock <= _gameUserData.Level;
+                    bool isFree = levelUnlock == _gameUserData.Level;
                     
                     button.Initialize(buttonMapping.type, data, levelUnlock, quantity, isUnlocked, isFree, gameStatusService);
                 }

@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
-using BallSort.Adapter;
 using BallSort.AnimationSequencer;
 using BallSort.GameFlow;
 
@@ -62,7 +61,7 @@ namespace MNV
 
         private void OnRetryButtonClicked()
         {
-            if (!GameDataAdapter.IsLiveRemain())
+            if (UserData.Data.life <= 0)
             {
                 PopupManager.Instance.Show<MoreLivesPopup>();
                 return;

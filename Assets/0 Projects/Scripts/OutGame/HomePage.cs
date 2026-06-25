@@ -1,5 +1,6 @@
 using MNV;
 using System;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.OutGame
@@ -11,6 +12,8 @@ namespace BallSort.OutGame
         [SerializeField] private float sceneEntryDelay = 3f;
 
         public event Action OnPlayClicked;
+        
+        [Inject] private readonly IGameUserData _gameUserData;
 
         public void ShowSceneEntry()
         {
@@ -48,7 +51,7 @@ namespace BallSort.OutGame
 
         private void OnEnable()
         {
-            playButton.SetUp(UserData.Level);
+            playButton.SetUp(_gameUserData.Level);
         }
 
         private void HandlePlayButtonClicked()
