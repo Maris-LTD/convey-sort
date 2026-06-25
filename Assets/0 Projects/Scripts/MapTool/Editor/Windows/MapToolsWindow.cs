@@ -96,6 +96,28 @@ namespace BallSort.MapTool.Editor
             }
         }
 
+        [TabGroup("tabs", "Map"), LabelText("Mover Size"), MinValue(0.0001f), EnableIf(nameof(HasContext))]
+        [Tooltip("Physical length one mover occupies on a spline. Max movers = floor(total spline length / this).")]
+        [ShowInInspector]
+        private float MoverSize
+        {
+            get => HasContext ? context.MoverSize : 0f;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Mover Size");
+                context.SetMoverSize(value);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
+        [TabGroup("tabs", "Map"), ShowInInspector, ReadOnly, LabelText("Max Movers (length / size)")]
+        [EnableIf(nameof(HasContext))]
+        [InfoBox("Light Number must be LESS THAN Max Movers.", InfoMessageType.Error, nameof(LightExceedsMax))]
+        private int MaxMovers => HasContext ? SplineMoverCapacity.Max(context) : 0;
+
+        private bool LightExceedsMax => HasContext && context.LightNumber >= SplineMoverCapacity.Max(context);
+
         [TabGroup("tabs", "Map"), HorizontalGroup("tabs/Map/light")]
         [Button("Spawn / Select Light"), EnableIf(nameof(HasContext))]
         private void SpawnLight()

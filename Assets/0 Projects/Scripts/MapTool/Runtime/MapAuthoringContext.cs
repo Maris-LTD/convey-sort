@@ -57,6 +57,10 @@ namespace BallSort.MapTool
         [SerializeField, MinValue(0)]
         private int lightNumber = 8;
 
+        [Tooltip("Physical length one mover occupies on a spline. Max movers = floor(total spline length / this).")]
+        [SerializeField, MinValue(0.0001f)]
+        private float moverSize = 1.2f;
+
         [SerializeField, HideInInspector]
         private LightView lightView; // the single spawned light instance (position = its transform)
 
@@ -98,6 +102,10 @@ namespace BallSort.MapTool
         public int LightNumber => lightNumber;
 
         public void SetLightNumber(int value) => lightNumber = Mathf.Max(0, value);
+
+        public float MoverSize => moverSize;
+
+        public void SetMoverSize(float value) => moverSize = Mathf.Max(0.0001f, value);
 
         public void SetLightView(LightView value) => lightView = value;
 
