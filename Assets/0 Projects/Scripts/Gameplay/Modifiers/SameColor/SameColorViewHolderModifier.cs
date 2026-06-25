@@ -9,7 +9,7 @@ namespace BallSort.Gameplay
         private readonly List<Material> _mainMaterial = new();
         private HolderView _view;
         
-        public void Bind(HolderView view, Holder holder, IHolderModifier ownedModifier, ISpawner spawner)
+        public void Bind(HolderView view, IHolderModifier ownedModifier)
         {
             _view = view;
             if (ownedModifier is SameColorHolderModifier owned)

@@ -25,8 +25,8 @@ namespace BallSort.Gameplay
         public ColorConfigDb colorConfig;
 
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly ISpawner _spawner;
 
-        private ISpawner _spawner;
         private IBoardService _boardService;
         private IHolderService _holderService;
         private IGameplayRegistry _registry;
@@ -73,7 +73,7 @@ namespace BallSort.Gameplay
         }
 
         // Read-only capacity, used by the map authoring tools to bound the mover stack.
-        public int SlotCount => slots != null ? slots.Count : 0;
+        public int SlotCount => slots?.Count ?? 0;
 
         public MoverView GetMoverView(int i)
         {
@@ -107,14 +107,13 @@ namespace BallSort.Gameplay
         }
 
         public void Bind(Holder holder, IBoardService boardService, IHolderService holderService,
-            IGameplayRegistry registry, ISpawner spawner)
+            IGameplayRegistry registry)
         {
             _holder = holder;
             _boardService = boardService;
             _holderService = holderService;
             _registry = registry;
-            _spawner = spawner;
-
+            
             if (_moverContainer != null)
             {
                 _moverContainer.Initialize(boardService, registry);
@@ -145,7 +144,7 @@ namespace BallSort.Gameplay
 
                 if (viewMod != null)
                 {
-                    viewMod.Bind(this, holder, modelMod, _spawner);
+                    viewMod.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   Bind(this, modelMod);
                     _viewModifiers.Add(viewMod);
                 }
             }
@@ -162,7 +161,7 @@ namespace BallSort.Gameplay
                 }
 
                 var moverView = GetMoverViewInstance(i);
-                moverView.Bind(mover, _boardService, _holderService, _registry, _spawner);
+                moverView.Bind(mover, _boardService, _holderService, _registry);
                 _movers.Add(moverView);
             }
 

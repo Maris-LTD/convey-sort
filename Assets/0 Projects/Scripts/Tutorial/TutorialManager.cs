@@ -1,5 +1,6 @@
 using BallSort.Common.Pooling;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.Tutorial
@@ -10,11 +11,10 @@ namespace BallSort.Tutorial
 
         private TutorialInstance _activeTutorial;
         
-        private ISpawner _spawner;
+        [Inject] private readonly ISpawner _spawner;
 
-        public void Initialize(ISpawner spawner)
+        public void Initialize()
         {
-            _spawner = spawner;
             GameplayEventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
         }
 

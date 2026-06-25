@@ -1,4 +1,5 @@
 using BallSort.Common.Pooling;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -9,16 +10,15 @@ namespace BallSort.Gameplay
         private GameObject _hiddenPrefab;
         private HiddenView _hiddenPrefabInstance;
 
-        private ISpawner _spawner;
+        [Inject] private readonly ISpawner _spawner;
         private MoverView _view;
         private Mover _model;
-        
-        public void Bind(MoverView view, Mover model, ISpawner spawner)
+
+        public void Bind(MoverView view, Mover model)
         {
             _view = view;
             _model = model;
-            _spawner = spawner;
-
+            
             _model.OnStateChanged += HandleStateChanged;
 
             _hiddenPrefab = Resources.Load<GameObject>(_hiddenPrefabSource);

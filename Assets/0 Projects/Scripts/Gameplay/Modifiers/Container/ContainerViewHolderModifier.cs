@@ -1,4 +1,5 @@
 using BallSort.Common.Pooling;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -11,12 +12,11 @@ namespace BallSort.Gameplay
         private ContainerView _containerInstance;
 
         private ContainerHolderModifier _modelModifier;
-        private ISpawner _spawner;
+        
+        [Inject] private readonly ISpawner _spawner;
 
-        public void Bind(HolderView view, Holder holder, IHolderModifier ownedModifier, ISpawner spawner)
+        public void Bind(HolderView view, IHolderModifier ownedModifier)
         {
-            _spawner = spawner;
-
             _modelModifier = ownedModifier as ContainerHolderModifier;
             if (_modelModifier == null) return;
 
@@ -85,7 +85,6 @@ namespace BallSort.Gameplay
                 }
                 _containerInstance = null;
             }
-            _spawner = null;
         }
     }
 }

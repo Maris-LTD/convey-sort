@@ -13,10 +13,10 @@ namespace BallSort.Gameplay
         private const string KeyViewPath = "Mechanics/Key";
 
         [Inject] private readonly ILockManager _lockManager;
+        [Inject] private readonly ISpawner _spawner;
 
         private MoverView _view;
         private Mover _model;
-        private ISpawner _spawner;
         private KeyView _keyInstance;
         private IDisposable _releaseSub;
         private IDisposable _removedSub;
@@ -31,11 +31,10 @@ namespace BallSort.Gameplay
         [SerializeField] private float insertRotateY = 90f;
         [SerializeField] private float flyScalePeak = 1.3f;
 
-        public void Bind(MoverView view, Mover model, ISpawner spawner)
+        public void Bind(MoverView view, Mover model)
         {
             _view = view;
             _model = model;
-            _spawner = spawner;
             _isFlying = false;
 
             var keyMod = _model.Modifiers.OfType<LockMoverModifier>().FirstOrDefault();
@@ -57,15 +56,6 @@ namespace BallSort.Gameplay
                 }
             }
         }
-
-        // private void Update()
-        // {
-        //     if (!_isFlying && _keyInstance != null && _view != null)
-        //     {
-        //         _keyInstance.transform.position = _view.transform.position;
-        //         _keyInstance.transform.rotation = _view.transform.rotation;
-        //     }
-        // }
 
         private void OnMoverReleasedEvent(MoverReleasedFromHolderEvent evt)
         {
@@ -112,9 +102,10 @@ namespace BallSort.Gameplay
 
             Vector3 approachPos = targetPos - Vector3.forward * approachDistance;
             float travelDuration = approachDuration + insertDuration;
-
+            
             currentKey.transform.localScale = Vector3.one;
-
+            currentKey.transform.SetParent(null);
+            
             var seq = DOTween.Sequence();
             seq.Append(currentKey.transform.DOMove(approachPos, approachDuration).SetEase(Ease.OutQuad));
             seq.Append(currentKey.transform.DOMove(targetPos, insertDuration).SetEase(Ease.InQuad));
@@ -180,7 +171,6 @@ namespace BallSort.Gameplay
 
             _view = null;
             _model = null;
-            _spawner = null;
         }
     }
 }

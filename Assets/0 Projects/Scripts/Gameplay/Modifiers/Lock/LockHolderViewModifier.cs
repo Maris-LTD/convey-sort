@@ -9,15 +9,14 @@ namespace BallSort.Gameplay
         private const string LockViewPath = "Mechanics/Lock";
 
         [Inject] private readonly ILockManager _lockManager;
+        [Inject] private readonly ISpawner _spawner;
 
         private LockHolderModifier _modelModifier;
-        private ISpawner _spawner;
         private LockView _lockInstance;
         private int _colorId;
 
-        public void Bind(HolderView view, Holder holder, IHolderModifier ownedModifier, ISpawner spawner)
+        public void Bind(HolderView view, IHolderModifier ownedModifier)
         {
-            _spawner = spawner;
             _modelModifier = ownedModifier as LockHolderModifier;
             if (_modelModifier == null) return;
 
@@ -74,7 +73,6 @@ namespace BallSort.Gameplay
                 }
                 _lockInstance = null;
             }
-            _spawner = null;
         }
     }
 }

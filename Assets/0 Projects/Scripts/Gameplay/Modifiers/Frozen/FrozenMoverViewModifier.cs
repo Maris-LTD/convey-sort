@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using BallSort.Common.Pooling;
 using BallSort.Global;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -21,15 +22,15 @@ namespace BallSort.Gameplay
 
         private int _groupId;
         private MoverView _view;
-        private ISpawner _spawner;
         private FrozenGroup _frozenGroup;
         private GameObject _iceInstance;
         private GameObject _iceVfxPrefab;
 
-        public void Bind(MoverView view, Mover model, ISpawner spawner)
+        [Inject] private readonly ISpawner _spawner;
+        
+        public void Bind(MoverView view, Mover model)
         {
             _view = view;
-            _spawner = spawner;
 
             var groupMod = model.Modifiers.OfType<FrozenMoverModifier>().FirstOrDefault();
             if (groupMod == null) return;
@@ -140,7 +141,6 @@ namespace BallSort.Gameplay
             }
 
             _view = null;
-            _spawner = null;
         }
     }
 }

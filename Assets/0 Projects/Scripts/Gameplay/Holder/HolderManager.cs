@@ -26,11 +26,11 @@ namespace BallSort.Gameplay
 
         private IBoardService _boardService;
         private IGameplayRegistry _registry;
-        private ISpawner _spawner;
         private IHolderFactory _holderFactory;
         private SplineMoverTracker _splineMoverTracker;
         private MoverReleaseBatcher _moverReleaseBatcher;
 
+        [Inject] private readonly ISpawner _spawner;
         [Inject] private readonly IColorReservationService _colorReservationService;
         [Inject] private readonly IFrozenManager _frozenManager;
         [Inject] private readonly ILockManager _lockManager;
@@ -51,12 +51,10 @@ namespace BallSort.Gameplay
             _disposable?.Dispose();
         }
 
-        public void Initialize(IBoardService boardService, IGameplayRegistry registry, ISpawner spawner,
-            IGameStatusService statusService)
+        public void Initialize(IBoardService boardService, IGameplayRegistry registry, IGameStatusService statusService)
         {
             _boardService = boardService;
             _registry = registry;
-            _spawner = spawner;
             _holderFactory = new HolderFactory(statusService);
 
             _disposable = GameplayEventBus.SubscribeAsDisposable<HolderFocusEvent>(OnHolderFocus);
@@ -104,7 +102,7 @@ namespace BallSort.Gameplay
                 _splineMoverTracker.AddMovers(holder.Movers);
 
                 var view = GetHolderView();
-                view.Bind(holder, _boardService, this, _registry, _spawner);
+                view.Bind(holder, _boardService, this, _registry);
                 _views.Add(view);
             }
 
@@ -134,7 +132,7 @@ namespace BallSort.Gameplay
             _splineMoverTracker.AddMovers(holder.Movers);
 
             var view = GetHolderView(true);
-            view.Bind(holder, _boardService, this, _registry, _spawner);
+            view.Bind(holder, _boardService, this, _registry);
             _views.Add(view);
 
             holder.StartLevel();

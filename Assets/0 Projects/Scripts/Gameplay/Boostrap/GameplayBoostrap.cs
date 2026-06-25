@@ -12,9 +12,9 @@ using Electron.Eject;
 using Newtonsoft.Json;
 using UnityEngine;
 
-namespace BallSort.Gameplay.Testing
+namespace BallSort.Gameplay
 {
-    public class GameplayBoostrap : MonoBehaviour
+    public class GameplayBoostrap : MonoBehaviour, IEjectable
     {
         [SerializeField] private LevelData levelData;
         [SerializeField] private HolderManager holderManager;
@@ -50,12 +50,12 @@ namespace BallSort.Gameplay.Testing
             {
                 if (boardController != null)
                 {
-                    boardController.Initialize(pooler, gameStatusService);
+                    boardController.Initialize(gameStatusService);
                 }
 
                 if (holderManager != null)
                 {
-                    holderManager.Initialize(boardController, registry, pooler, gameStatusService);
+                    holderManager.Initialize(boardController, registry, gameStatusService);
                 }
             }
             else
@@ -75,7 +75,7 @@ namespace BallSort.Gameplay.Testing
 
             if (tutorialManager != null)
             {
-                tutorialManager.Initialize(pooler);
+                tutorialManager.Initialize();
             }
 
             _eventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
@@ -84,6 +84,16 @@ namespace BallSort.Gameplay.Testing
 
             GameplayRequestBus.RegisterHandler<GetMapDimensionsRequest, MapDimensionsResponse>(HandleGetMapDimensionsRequest);
             GameplayRequestBus.RegisterHandler<GetHolderPositionRequest, HolderPositionResponse>(HandleGetHolderPositionRequest);
+        }
+
+        public void Register(IScope scope)
+        {
+            scope.Register<ISpawner>(pooler);
+        }
+
+        public void Unregister(IScope scope)
+        {
+            scope.Unregister<ISpawner>();
         }
 
         private void OnDestroy()

@@ -4,6 +4,7 @@ using BallSort.Common.Pooling;
 using BallSort.GameData;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.Gameplay.Board
@@ -18,7 +19,7 @@ namespace BallSort.Gameplay.Board
         private readonly BoardPathManager _pathManager = new();
         private readonly BoardSlotManager _slotManager = new();
 
-        private ISpawner _spawner;
+        [Inject] private readonly ISpawner _spawner;
         private GameStatusService _gameStatusService;
         private float _v;
         private IDisposable _subscribeDisposable;
@@ -37,9 +38,8 @@ namespace BallSort.Gameplay.Board
             set => isForward = value;
         }
 
-        public void Initialize(ISpawner spawner, GameStatusService gameStatusService)
+        public void Initialize(GameStatusService gameStatusService)
         {
-            _spawner = spawner;
             _gameStatusService = gameStatusService;
             _subscribeDisposable =
                 GameplayEventBus.SubscribeAsDisposable<AddSlotRuntimeEvent>(HandleAddSlotRuntimeEvent);
@@ -58,7 +58,7 @@ namespace BallSort.Gameplay.Board
         public void SetupPath(List<TrackData> tracksData, int totalSlots)
         {
             // Clear and setup path tracks
-            _pathManager.SetupTracks(tracksData, _spawner, pathTrackPrefab, transform);
+            _pathManager.SetupTracks(tracksData, pathTrackPrefab, transform);
 
             var totalLength = _pathManager.GetTotalPathLength();
             Segment = totalSlots > 0 ? totalLength / totalSlots : 0f;
@@ -69,7 +69,7 @@ namespace BallSort.Gameplay.Board
             }
 
             // Setup slot points
-            _slotManager.SetupSlots(totalSlots, Segment, _spawner, slotPointPrefab, transform);
+            _slotManager.SetupSlots(totalSlots, Segment, slotPointPrefab, transform);
 
             if (_pathManager.PathTracks.Count > 0 && totalSlots > 0 && totalLength > 0f)
             {
@@ -100,7 +100,7 @@ namespace BallSort.Gameplay.Board
 
             for (int i = 0; i < slotToAdd; i++)
             {
-                _slotManager.AddSlotRuntime(_spawner, slotPointPrefab, transform, totalLength);
+                _slotManager.AddSlotRuntime(slotPointPrefab, transform, totalLength);
             }
 
             // Recalculate Segment and update outOfHolderDuration
@@ -139,8 +139,8 @@ namespace BallSort.Gameplay.Board
 
         private void OnDestroy()
         {
-            _slotManager.Clear(_spawner);
-            _pathManager.Clear(_spawner);
+            _slotManager.Clear();
+            _pathManager.Clear();
         }
 
         private void OnDrawGizmos()

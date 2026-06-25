@@ -4,7 +4,7 @@ namespace BallSort.Gameplay
 {
     public interface IHolderViewModifier
     {
-        void Bind(HolderView view, Holder holder, IHolderModifier ownedModifier, ISpawner spawner);
+        void Bind(HolderView view, IHolderModifier ownedModifier);
         void Unbind();
     }
 }

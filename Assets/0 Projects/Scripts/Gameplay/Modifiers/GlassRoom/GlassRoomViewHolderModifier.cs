@@ -1,4 +1,5 @@
 using BallSort.Common.Pooling;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -11,12 +12,10 @@ namespace BallSort.Gameplay
         private GlassRoomView _glassRoomInstance;
 
         private GlassRoomHolderModifier _modelModifier;
-        private ISpawner _spawner;
+        [Inject] private readonly ISpawner _spawner;
 
-        public void Bind(HolderView view, Holder holder, IHolderModifier ownedModifier, ISpawner spawner)
+        public void Bind(HolderView view, IHolderModifier ownedModifier)
         {
-            _spawner = spawner;
-
             _modelModifier = ownedModifier as GlassRoomHolderModifier;
             if (_modelModifier == null) return;
 
@@ -95,7 +94,6 @@ namespace BallSort.Gameplay
                 }
                 _glassRoomInstance = null;
             }
-            _spawner = null;
         }
     }
 }

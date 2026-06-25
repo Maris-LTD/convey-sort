@@ -1,23 +1,24 @@
 using BallSort.Common.Pooling;
 using UnityEngine;
 using DG.Tweening;
+using Electron.Eject;
 
 namespace BallSort.Gameplay
 {
     public class TunnelViewHolderModifier : MonoBehaviour, IHolderViewModifier
     {
+        [Inject] private readonly ISpawner _spawner;
+        
         private const string TunnelViewPath = "Mechanics/Tunnel";
         private GameObject _tunnelPrefab;
         private TunnelView _tunnelInstance;
 
-        private ISpawner _spawner;
         private HolderView _view;
         private TunnelHolderModifier _modelModifier;
         
-        public void Bind(HolderView view, Holder holder, IHolderModifier ownedModifier, ISpawner spawner)
+        public void Bind(HolderView view, IHolderModifier ownedModifier)
         {
             _view = view;
-            _spawner = spawner;
             _modelModifier = ownedModifier as TunnelHolderModifier;
             
             _tunnelPrefab = Resources.Load(TunnelViewPath) as GameObject;
@@ -66,7 +67,7 @@ namespace BallSort.Gameplay
             var moverView = go.GetComponent<MoverView>();
             if (moverView != null)
             {
-                moverView.Bind(mover, _view.BoardService, _view.HolderService, _view.Registry, _spawner);
+                moverView.Bind(mover, _view.BoardService, _view.HolderService, _view.Registry);
                 _view.SetMoverView(index, moverView);
                 moverView.transform.DOMove(slot.position, 0.4f).SetEase(Ease.OutQuad)
                     .SetDelay(0.1f * index);
@@ -88,7 +89,6 @@ namespace BallSort.Gameplay
             
             _tunnelPrefab = null;
             _tunnelInstance = null;
-            _spawner = null;
             
             _view.HolderRenderers.ForEach(x => x.enabled = true);
             _view = null;

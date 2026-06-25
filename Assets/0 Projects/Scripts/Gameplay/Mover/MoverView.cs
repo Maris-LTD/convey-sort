@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BallSort.Common.Pooling;
 using BallSort.Gameplay.Board;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -16,19 +17,18 @@ namespace BallSort.Gameplay
         private Mover _mover;
         public Mover Mover => _mover;
         private bool _canInteract;
-        private ISpawner _spawner;
         public MoverDisplay Display => display;
+        
+        [Inject] private readonly ISpawner _spawner;
 
         private readonly List<IMoverViewModifier> _viewModifiers = new();
         private readonly List<Component> _dynamicComponents = new();
 
-        public void Bind(Mover mover, IBoardService boardService, IHolderService holderService, IGameplayRegistry registry, ISpawner spawner)
+        public void Bind(Mover mover, IBoardService boardService, IHolderService holderService, IGameplayRegistry registry)
         {
             _mover = mover;
             transform.localScale = Vector3.one;
             
-            _spawner = spawner;
-
             display.SetUp(mover);
 
             _mover.OnClickableChanged += SetInteract;
@@ -57,7 +57,7 @@ namespace BallSort.Gameplay
 
                 if (viewMod != null)
                 {
-                    viewMod.Bind(this, mover, this._spawner);
+                    viewMod.Bind(this, mover);
                     _viewModifiers.Add(viewMod);
                 }
             }
