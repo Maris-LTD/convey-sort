@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace BallSort.GameFlow
 {
-    public class PlaySceneController : MonoBehaviour
+    public class PlaySceneController : MonoBehaviour, ILevelFlowService, IEjectable
     {
         [SerializeField] private OutGameManager outGameManager;
         [SerializeField] private InGameManager inGameManager;
@@ -35,6 +35,10 @@ namespace BallSort.GameFlow
                 outGameManager.OnPlayClicked -= HandlePlayClicked;
             }
         }
+
+        public void Register(IScope scope) => scope.Register<ILevelFlowService>(this);
+
+        public void Unregister(IScope scope) => scope.Unregister<ILevelFlowService>();
 
         private void HandlePlayClicked()
         {

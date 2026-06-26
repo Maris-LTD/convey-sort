@@ -108,7 +108,7 @@ namespace MNV.Advertising
             if (!IsInitialized)
                 return false;
 
-            return interstitialAd.Show();
+            return interstitialAd.Show(rewardCallback);
         }
 
         /// <summary>

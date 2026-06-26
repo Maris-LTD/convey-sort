@@ -1,7 +1,6 @@
 using BallSort.Common.Singleton;
 using BallSort.OutGame;
 using Electron.Eject;
-using UnityEngine;
 
 namespace BallSort
 {
@@ -10,11 +9,13 @@ namespace BallSort
         public void Register(IScope scope)
         {
             EjectService<IShopData>.Register(new IAPDataConfig());
+            EjectService<IGameAdsService>.Register(new GameAdsManager());
         }
 
         public void Unregister(IScope scope)
         {
             EjectService<IShopData>.Unregister();
+            EjectService<IGameAdsService>.Unregister();
         }
     }
 }
