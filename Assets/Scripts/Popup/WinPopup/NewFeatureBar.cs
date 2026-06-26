@@ -6,20 +6,12 @@ using UnityEngine.UI;
 
 namespace MNV.WinPopup
 {
-    [Serializable]
-    public class FeatureEntry
-    {
-        public int unlockAtLevel;
-        public Sprite icon;
-        public string featureName;
-    }
-
     public class NewFeatureBar : MonoBehaviour
     {
         [SerializeField] private Image mainIcon;
         [SerializeField] private Slider featureSlider;
 
-        [SerializeField] private FeatureEntry[] features;
+        [SerializeField] private FeatureDatabase featureDatabase;
 
         [SerializeField] private TMP_Text text;
             
@@ -28,12 +20,15 @@ namespace MNV.WinPopup
         [SerializeField] private Ease fillEase = Ease.OutCubic;
         [SerializeField] private float iconBounceScale = 1.3f;
         [SerializeField] private float iconBounceDuration = 0.25f;
+        [SerializeField] private float resetDuration = 0.4f;
 
         private Sequence _sequence;
+        private Tween _resetTween;
         private float _nextProgress;
         private bool _willUnlock;
         private int _range;
         private int _next;
+        private FeatureEntry _unlockingFeature;
 
         /// <summary>
         /// Call this every time WinPopup is about to show.
@@ -41,8 +36,6 @@ namespace MNV.WinPopup
         /// </summary>
         public void Initialize(int levelCompleted)
         {
-            int lastMilestone = GetLastMilestone(levelCompleted);
-            int nextMilestone = GetNextMilestone(levelCompleted);
             FeatureEntry nextFeature = GetNextFeature(levelCompleted);
 
             // Hide bar if all features unlocked
@@ -53,35 +46,38 @@ namespace MNV.WinPopup
             }
 
             gameObject.SetActive(true);
+            transform.localScale = Vector3.one;
+            _unlockingFeature = nextFeature;
 
             // Icon
             if (mainIcon != null && nextFeature.icon != null)
                 mainIcon.sprite = nextFeature.icon;
-            
-            // Progress before this level completion
-            int range = nextMilestone - lastMilestone;
-            float prevProgress = range > 0
-                ? Mathf.Clamp01((float)(levelCompleted - lastMilestone) / range)
-                : 0f;
 
-            // Progress after this level completion (one step ahead)
-            _nextProgress = range > 0
-                ? Mathf.Clamp01((float)(levelCompleted + 1 - lastMilestone) / range)
-                : 1f;
-            
-            _next = Mathf.Min(levelCompleted + 1 - lastMilestone, range);
+            int lastMilestone = GetLastMilestone(levelCompleted);
+            int nextMilestone = nextFeature.unlockAtLevel;
+            int range = nextMilestone - lastMilestone;
             _range = range;
 
-            _willUnlock = levelCompleted + 1 >= nextMilestone;
-            
+            // Progress before this win (one level back)
+            float prevProgress = range > 0
+                ? Mathf.Clamp01((float)(levelCompleted - 1 - lastMilestone) / range)
+                : 0f;
+
+            // Progress after this win
+            _nextProgress = range > 0
+                ? Mathf.Clamp01((float)(levelCompleted - lastMilestone) / range)
+                : 1f;
+
+            _next = Mathf.Clamp(levelCompleted - lastMilestone, 0, range);
+
+            _willUnlock = levelCompleted >= nextMilestone;
+
             // Snap to pre-win progress, animation plays in StartManually
             if (featureSlider != null)
                 featureSlider.value = prevProgress;
 
             if (text != null)
-            {
-                text.text = $"{levelCompleted - lastMilestone}/{range}";
-            }
+                text.text = $"{Mathf.Max(0, levelCompleted - 1 - lastMilestone)}/{range}";
         }
 
         /// <summary>
@@ -122,21 +118,68 @@ namespace MNV.WinPopup
             {
                 text.text = $"{_next}/{_range}";
                 onComplete?.Invoke();
+
+                if (_willUnlock)
+                    ShowNewFeaturePopup();
             });
+        }
+
+        private void ShowNewFeaturePopup()
+        {
+            if (_unlockingFeature == null) return;
+
+            var popup = PopupManager.Instance.Get<MNV.NewFeaturePopup.NewFeaturePopup>();
+            if (popup == null) return;
+
+            popup.Setup(
+                _unlockingFeature.icon,
+                _unlockingFeature.featureName,
+                _unlockingFeature.description,
+                OnFeatureUnlockedContinue);
+
+            PopupManager.Instance.Show<MNV.NewFeaturePopup.NewFeaturePopup>();
+        }
+
+        private void OnFeatureUnlockedContinue()
+        {
+            FeatureEntry next = _unlockingFeature != null
+                ? GetNextFeature(_unlockingFeature.unlockAtLevel + 1)
+                : null;
+
+            // No more mechanics: keep the bar full as-is
+            if (next == null)
+                return;
+
+            int newRange = next.unlockAtLevel - _unlockingFeature.unlockAtLevel;
+            _unlockingFeature = next;
+
+            if (mainIcon != null && next.icon != null)
+                mainIcon.sprite = next.icon;
+
+            if (text != null)
+                text.text = $"0/{newRange}";
+
+            if (featureSlider != null)
+            {
+                _resetTween?.Kill();
+                _resetTween = featureSlider.DOValue(0f, resetDuration).SetEase(fillEase);
+            }
         }
 
         // ─── Helpers ───────────────────────────────────────────────────────────
 
-        /// <summary>Returns the feature that will unlock next, null if all unlocked.</summary>
+        /// <summary>
+        /// Returns the feature that unlocks at or after completing currentLevel,
+        /// null if all unlocked. Completing a level == the unlock moment for that level.
+        /// </summary>
         private FeatureEntry GetNextFeature(int currentLevel)
         {
-            if (features == null) return null;
+            if (featureDatabase == null) return null;
             FeatureEntry best = null;
-            foreach (var f in features)
+            foreach (var f in featureDatabase.Features)
             {
                 if (f == null) continue;
-                // feature unlocks when player completes unlockAtLevel (i.e. currentLevel+1 == unlockAtLevel)
-                if (currentLevel < f.unlockAtLevel)
+                if (currentLevel <= f.unlockAtLevel)
                 {
                     if (best == null || f.unlockAtLevel < best.unlockAtLevel)
                         best = f;
@@ -147,31 +190,25 @@ namespace MNV.WinPopup
 
         /// <summary>
         /// The unlock level of the previously completed feature bracket
-        /// (acts as the start of the current progress range).
+        /// (acts as the start of the current progress range; 0 for the first bracket).
         /// </summary>
         private int GetLastMilestone(int currentLevel)
         {
-            if (features == null) return 0;
-            int result = 1;
-            foreach (var f in features)
+            if (featureDatabase == null) return 0;
+            int result = 0;
+            foreach (var f in featureDatabase.Features)
             {
                 if (f == null) continue;
-                if (f.unlockAtLevel <= currentLevel && f.unlockAtLevel > result)
+                if (f.unlockAtLevel < currentLevel && f.unlockAtLevel > result)
                     result = f.unlockAtLevel;
             }
             return result;
         }
 
-        /// <summary>The unlock level of the next feature.</summary>
-        private int GetNextMilestone(int currentLevel)
-        {
-            FeatureEntry next = GetNextFeature(currentLevel);
-            return next?.unlockAtLevel ?? (currentLevel + 1);
-        }
-
         private void OnDestroy()
         {
             _sequence?.Kill();
+            _resetTween?.Kill();
         }
     }
 }
