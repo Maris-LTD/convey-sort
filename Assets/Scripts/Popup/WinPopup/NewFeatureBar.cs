@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,6 +21,8 @@ namespace MNV.WinPopup
 
         [SerializeField] private FeatureEntry[] features;
 
+        [SerializeField] private TMP_Text text;
+            
         [Header("Animation")]
         [SerializeField] private float fillDuration = 0.5f;
         [SerializeField] private Ease fillEase = Ease.OutCubic;
@@ -29,6 +32,8 @@ namespace MNV.WinPopup
         private Sequence _sequence;
         private float _nextProgress;
         private bool _willUnlock;
+        private int _range;
+        private int _next;
 
         /// <summary>
         /// Call this every time WinPopup is about to show.
@@ -63,12 +68,20 @@ namespace MNV.WinPopup
             _nextProgress = range > 0
                 ? Mathf.Clamp01((float)(levelCompleted + 1 - lastMilestone) / range)
                 : 1f;
+            
+            _next = Mathf.Min(levelCompleted + 1 - lastMilestone, range);
+            _range = range;
 
             _willUnlock = levelCompleted + 1 >= nextMilestone;
             
             // Snap to pre-win progress, animation plays in StartManually
             if (featureSlider != null)
                 featureSlider.value = prevProgress;
+
+            if (text != null)
+            {
+                text.text = $"{levelCompleted - lastMilestone}/{range}";
+            }
         }
 
         /// <summary>
@@ -105,7 +118,11 @@ namespace MNV.WinPopup
                 }
             }
 
-            _sequence.OnComplete(() => onComplete?.Invoke());
+            _sequence.OnComplete(() =>
+            {
+                text.text = $"{_next}/{_range}";
+                onComplete?.Invoke();
+            });
         }
 
         // ─── Helpers ───────────────────────────────────────────────────────────
@@ -135,7 +152,7 @@ namespace MNV.WinPopup
         private int GetLastMilestone(int currentLevel)
         {
             if (features == null) return 0;
-            int result = 0;
+            int result = 1;
             foreach (var f in features)
             {
                 if (f == null) continue;
