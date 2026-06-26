@@ -13,7 +13,6 @@ GameObject:
   - component: {fileID: 2870045125686178162}
   - component: {fileID: 219503222246962118}
   - component: {fileID: 4960527096053453815}
-  - component: {fileID: 1179091429587632446}
   m_Layer: 5
   m_Name: Main
   m_TagString: Untagged
@@ -156,18 +155,6 @@ MonoBehaviour:
     offsetEuler: {x: 0, y: 0, z: 0}
     duration: 0.1
     ease: 6
---- !u!114 &1179091429587632446
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1561028925957246522}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eada39a799bc21b42b689ff0c9cd5c76, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MNV.MyButton
 --- !u!1 &3608395524449040527
 GameObject:
   m_ObjectHideFlags: 0

@@ -24,7 +24,9 @@ namespace MNV
 
         private Tween _animationTween;
         
-        private void OnEnable()
+        public string Id => bundleDetail.productId;
+        
+        private void SetActive()
         {
             gameObject.SetActive(bundleDetail.levelUnlock <= UserData.Level);
         }
@@ -34,8 +36,15 @@ namespace MNV
             buttonsBuy.ForEach(btnBuy => btnBuy.onClick.AddListener(OnClickBuy));
         }
 
+        public void SetUp(BundleDetail data)
+        {
+            bundleDetail = data;
+            SetActive();
+            SetVisual();
+        }
+
         // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
+        void SetVisual()
         {
             if (txtCoin != null)
                 txtCoin.text = FormatNumberWithSpaces(bundleDetail.coinAmount);

@@ -7,15 +7,22 @@ namespace BallSort.OutGame
     {
         private const string Config =
             "H4sIAAAAAAAA/22QTQrDIBCFTzQlM4kRl71BbxAkkSCNDZiflYevjkoT6MbNx+e898bVfl56fA84KAX4iE8DCBDGCmQCMgNxBdix0hWnuTJSiZHKjG6eYE8UT9w8xZ5S9c8EvXHraZ7TdotyJ5jjl/wELYRt1343fiBOkgBGgIBhc3pZ8jm+Vrsl5sxkD5f7McWahaJNYdF+Noxbxu2vooA+6rPOqzGVhfa8D3XhWHbr9G7+lJUxgABJsdVpTzPwSmWkNmX7AvrUHcOrAQAA";
+
+        private const string IapKey = "SHOP";
         
         public List<BundleDetail> GetBundleDetails()
         {
-            return DecodeBundleDetails();
+            var config = RemoteConfigManager.GetString(IapKey, Config);
+            if (config.Length == 0)
+            {
+                config = Config;
+            }
+            return DecodeBundleDetails(config);
         }
         
-        private List<BundleDetail> DecodeBundleDetails()
+        private List<BundleDetail> DecodeBundleDetails(string config)
         {
-            var mainString = GzipStringHelper.Decompress(Config);
+            var mainString = GzipStringHelper.Decompress(config);
             var bundleDatas = mainString.Split("|");
             List<BundleDetail> result = new();
             foreach (var data in bundleDatas)
