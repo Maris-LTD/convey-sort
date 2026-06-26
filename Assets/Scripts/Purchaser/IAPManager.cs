@@ -1,4 +1,5 @@
 using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -11,6 +12,8 @@ namespace MNV
     public class IAPManager : Singleton<IAPManager>
     {
         private StoreController m_StoreController;
+
+        private readonly Dictionary<string, Action> _onPurchaseSuccess = new();
 
         private static IIapService Service => Eject.GetService<IIapService>();
 
@@ -49,13 +52,16 @@ namespace MNV
             m_StoreController.FetchProducts(productDefinitions);
         }
 
-        public void BuyIAP(BundleDetail bundle)
+        public void BuyIAP(BundleDetail bundle, Action onSuccess = null)
         {
             if (m_StoreController == null)
             {
                 Debug.LogWarning($"[IAPManager] Store not ready, cannot buy {bundle?.productId}");
                 return;
             }
+
+            if (onSuccess != null)
+                _onPurchaseSuccess[bundle.productId] = onSuccess;
 
             m_StoreController.PurchaseProduct(bundle.productId);
         }
@@ -74,14 +80,25 @@ namespace MNV
                     RewardGranter.GrantAll(bundle.Rewards);
                     UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
                 }
+
+                InvokePurchaseSuccess(productId);
             }
 
             m_StoreController.ConfirmPurchase(order);
         }
 
+        private void InvokePurchaseSuccess(string productId)
+        {
+            if (_onPurchaseSuccess.Remove(productId, out var callback))
+                callback?.Invoke();
+        }
+
         private void OnPurchaseFailed(FailedOrder order)
         {
             var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
+            if (product != null)
+                _onPurchaseSuccess.Remove(product.definition.id);
+
             Debug.LogWarning($"[IAPManager] Purchase failed - Product: '{product?.definition.id}', " +
                 $"Reason: {order.FailureReason}, Details: {order.Details}");
         }

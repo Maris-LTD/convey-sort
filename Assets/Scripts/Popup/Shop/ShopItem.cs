@@ -9,6 +9,8 @@ using UnityEngine.UI;
 
 namespace MNV
 {
+    
+    
     public class ShopItem : MonoBehaviour
     {
         [Header("Inofrmation")]
@@ -22,14 +24,23 @@ namespace MNV
 
         [Header("Animations")] [SerializeField]
         private RectTransform mainContainer;
+        
+        [Header("Behaviour")]
+        [SerializeReference] private IPackBehaviour packBehaviour;
 
         private Tween _animationTween;
-        
+
+        public event Action OnBuySuccess;
         public string Id => bundleDetail.productId;
         
         private void SetActive()
         {
-            gameObject.SetActive(bundleDetail.levelUnlock <= UserData.Level);
+            var tmp = bundleDetail.levelUnlock <= UserData.Level;
+            if (packBehaviour != null)
+            {
+                tmp = packBehaviour.ValidateActiveSelf(tmp);
+            }
+            gameObject.SetActive(tmp);
         }
 
         private void Awake()
@@ -37,9 +48,15 @@ namespace MNV
             buttonsBuy.ForEach(btnBuy => btnBuy.onClick.AddListener(OnClickBuy));
         }
 
-        public void SetUp(BundleDetail data)
+        public void SetUp(BundleDetail data, Action callBack = null)
         {
             bundleDetail = data;
+            Refresh();
+            OnBuySuccess = callBack;
+        }
+
+        public void Refresh()
+        {
             SetActive();
             SetVisual();
         }
@@ -64,7 +81,7 @@ namespace MNV
 
         private void OnClickBuy()
         {
-            IAPManager.Instance.BuyIAP(bundleDetail);
+            IAPManager.Instance.BuyIAP(bundleDetail, OnBuySuccess);
         }
 
 

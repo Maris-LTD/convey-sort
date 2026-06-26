@@ -13,8 +13,16 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 1140964116381841274, guid: e0004698bbec8e84bbb307792792caca, type: 3}
+      propertyPath: packBehaviour
+      value: 5267854257633886405
+      objectReference: {fileID: 0}
+    - target: {fileID: 1140964116381841274, guid: e0004698bbec8e84bbb307792792caca, type: 3}
       propertyPath: bundleDetail.productId
       value: removeAds_7_99
+      objectReference: {fileID: 0}
+    - target: {fileID: 1140964116381841274, guid: e0004698bbec8e84bbb307792792caca, type: 3}
+      propertyPath: 'managedReferences[5267854257633886405]'
+      value: Assembly-CSharp MNV.RemoveAdsPackBehaviour
       objectReference: {fileID: 0}
     - target: {fileID: 1206291762120633660, guid: e0004698bbec8e84bbb307792792caca, type: 3}
       propertyPath: m_Pivot.x

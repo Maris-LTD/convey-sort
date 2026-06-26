@@ -25,7 +25,7 @@ namespace BallSort.OutGame
             _items ??=  GetComponentsInChildren<ShopItem>().ToList();
             foreach (var item in _items)
             {
-                item.SetUp(_iapService.GetBundle(item.Id));
+                item.SetUp(_iapService.GetBundle(item.Id), RefreshItems);
             }
         }
 
@@ -45,6 +45,20 @@ namespace BallSort.OutGame
                 _items[i].OnSweepAnimation(xOffset, iDelay, sweepDuration, curve);
             }
         }
-        
+
+        private void RefreshItems()
+        {
+            foreach (var item in _items)
+            {
+                item.Refresh();
+            }
+            scrollRect.verticalNormalizedPosition = 1;
+            _items = GetComponentsInChildren<ShopItem>(false).ToList();
+            for (int i = 0; i < _items.Count; i++)
+            {
+                var iDelay = i * delay;
+                _items[i].OnSweepAnimation(xOffset, iDelay, sweepDuration, curve);
+            }
+        }
     }
 }
