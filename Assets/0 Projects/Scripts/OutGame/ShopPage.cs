@@ -18,15 +18,14 @@ namespace BallSort.OutGame
         private List<ShopItem> _items;
         private bool _isInitialize;
         
-        [Inject] private readonly IShopData _shopData;
-        
+        [Inject] private readonly IIapService _iapService;
+
         private void OnEnable()
         {
-            var   bundleDatas = _shopData.GetBundleDetails();
             _items ??=  GetComponentsInChildren<ShopItem>().ToList();
             foreach (var item in _items)
             {
-                item.SetUp(bundleDatas.Find(x => x.productId == item.Id));
+                item.SetUp(_iapService.GetBundle(item.Id));
             }
         }
 

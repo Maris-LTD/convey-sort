@@ -8,12 +8,15 @@ namespace BallSort
     {
         public void Register(IScope scope)
         {
-            EjectService<IShopData>.Register(new IAPDataConfig());
+            var shopData = new IAPDataConfig();
+            EjectService<IShopData>.Register(shopData);
+            EjectService<IIapService>.Register(new IapService(shopData));
             EjectService<IGameAdsService>.Register(new GameAdsManager());
         }
 
         public void Unregister(IScope scope)
         {
+            EjectService<IIapService>.Unregister();
             EjectService<IShopData>.Unregister();
             EjectService<IGameAdsService>.Unregister();
         }
