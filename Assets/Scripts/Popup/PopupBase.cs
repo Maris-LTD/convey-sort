@@ -9,7 +9,7 @@ namespace MNV
         [SerializeField] protected CanvasGroup bgCanvasGroup;
         [SerializeField] protected RectTransform content;
         [SerializeField] protected Button[] closeButtons;
-        protected const int alphaPanel = 220;
+        [SerializeField] protected int alphaPanel = 220;
 
         public bool IsShowing { get; protected set; }
 
@@ -19,7 +19,9 @@ namespace MNV
             {
                 button.onClick.AddListener(Hide);
             }
-            bgCanvasGroup.GetComponent<Image>().color = new Color(0, 0, 0, alphaPanel / 255f);
+
+            var bg = bgCanvasGroup.GetComponent<Image>();
+            bg.color = new Color(bg.color.r, bg.color.g, bg.color.b, alphaPanel / 255f);
             Init();
         }
 
