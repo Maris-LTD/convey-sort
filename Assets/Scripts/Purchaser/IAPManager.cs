@@ -1,15 +1,16 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.Purchasing;
-using UnityEngine.Purchasing.Extension;
 using BallSort.OutGame;
 using Electron.Eject;
 
 namespace MNV
 {
-    public class IAPManager : Singleton<IAPManager>, IDetailedStoreListener
+    public class IAPManager : Singleton<IAPManager>
     {
-        private IStoreController m_StoreController;
+        private StoreController m_StoreController;
 
         private static IIapService Service => Eject.GetService<IIapService>();
 
@@ -18,14 +19,34 @@ namespace MNV
             InitializePurchasing();
         }
 
-        void InitializePurchasing()
+        async void InitializePurchasing()
         {
-            var builder = ConfigurationBuilder.Instance(StandardPurchasingModule.Instance());
+            try
+            {
+                m_StoreController = UnityIAPServices.StoreController();
 
-            foreach (var bundle in Service.GetBundles())
-                builder.AddProduct(bundle.productId, ProductType.Consumable);
+                m_StoreController.OnStoreConnected += OnStoreConnected;
+                m_StoreController.OnStoreDisconnected += OnStoreDisconnected;
+                m_StoreController.OnProductsFetched += OnProductsFetched;
+                m_StoreController.OnProductsFetchFailed += OnProductsFetchFailed;
+                m_StoreController.OnPurchasePending += OnPurchasePending;
+                m_StoreController.OnPurchaseFailed += OnPurchaseFailed;
 
-            UnityPurchasing.Initialize(this, builder);
+                await m_StoreController.Connect();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError(e.Message + "\n" + e.StackTrace);
+            }
+        }
+
+        private void OnStoreConnected()
+        {
+            var productDefinitions = Service.GetBundles()
+                .Select(bundle => new ProductDefinition(bundle.productId, ProductType.Consumable))
+                .ToList();
+
+            m_StoreController.FetchProducts(productDefinitions);
         }
 
         public void BuyIAP(BundleDetail bundle)
@@ -36,59 +57,46 @@ namespace MNV
                 return;
             }
 
-            m_StoreController.InitiatePurchase(bundle.productId);
+            m_StoreController.PurchaseProduct(bundle.productId);
         }
 
-        public void OnInitialized(IStoreController controller, IExtensionProvider extensions)
+        private void OnPurchasePending(PendingOrder order)
         {
-            Debug.Log("In-App Purchasing successfully initialized");
-            m_StoreController = controller;
-        }
-
-        public void OnInitializeFailed(InitializationFailureReason error)
-        {
-            OnInitializeFailed(error, null);
-        }
-
-        public void OnInitializeFailed(InitializationFailureReason error, string message)
-        {
-            var errorMessage = $"Purchasing failed to initialize. Reason: {error}.";
-
-            if (message != null)
+            var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
+            if (product != null)
             {
-                errorMessage += $" More details: {message}";
+                var productId = product.definition.id;
+                var bundle = Service.GetBundle(productId);
+
+                if (bundle != null)
+                {
+                    PopupManager.Instance.Show<RewardPopup>().Setup(bundle.Rewards.ToArray());
+                    RewardGranter.GrantAll(bundle.Rewards);
+                    UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
+                }
             }
 
-            Debug.Log(errorMessage);
+            m_StoreController.ConfirmPurchase(order);
         }
 
-        public PurchaseProcessingResult ProcessPurchase(PurchaseEventArgs args)
+        private void OnPurchaseFailed(FailedOrder order)
         {
-            var product = args.purchasedProduct;
-            var bundle = Service.GetBundle(product.definition.id);
-
-            if (bundle != null)
-            {
-                PopupManager.Instance.Show<RewardPopup>().Setup(bundle.Rewards.ToArray());
-                RewardGranter.GrantAll(bundle.Rewards);
-                UserData.AddProductBuyed(product.definition.id, bundle.price, 1, product.receipt, bundle.GetEV());
-            }
-
-            Debug.Log($"Purchase Complete - Product: {product.definition.id}");
-
-            return PurchaseProcessingResult.Complete;
+            var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
+            Debug.LogWarning($"[IAPManager] Purchase failed - Product: '{product?.definition.id}', " +
+                $"Reason: {order.FailureReason}, Details: {order.Details}");
         }
 
-        public void OnPurchaseFailed(Product product, PurchaseFailureReason failureReason)
+        // Subscribed only to silence SDK warnings about missing listeners on Connect/FetchProducts.
+        private void OnProductsFetched(List<Product> products) { }
+
+        private void OnProductsFetchFailed(ProductFetchFailed failure)
         {
-            Debug.Log($"Purchase failed - Product: '{product.definition.id}', PurchaseFailureReason: {failureReason}");
+            Debug.LogWarning($"[IAPManager] Products fetch failed: {failure.FailureReason}");
         }
 
-        public void OnPurchaseFailed(Product product, PurchaseFailureDescription failureDescription)
+        private void OnStoreDisconnected(StoreConnectionFailureDescription description)
         {
-            Debug.Log($"Purchase failed - Product: '{product.definition.id}'," +
-                $" Purchase failure reason: {failureDescription.reason}," +
-                $" Purchase failure details: {failureDescription.message}");
+            Debug.LogWarning($"[IAPManager] Store disconnected: {description.message}");
         }
     }
 }
