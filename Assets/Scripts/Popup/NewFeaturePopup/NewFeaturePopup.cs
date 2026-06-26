@@ -1,4 +1,6 @@
 using System;
+using BallSort.AnimationSequencer;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,6 +15,9 @@ namespace MNV.NewFeaturePopup
         [SerializeField] private TMP_Text featureDescription;
         [SerializeField] private Button continueButton;
 
+        [SerializeField] private AnimationHelper helper;
+        [SerializeField] private CanvasGroup canvas;
+        
         private Action _onContinue;
 
         public override void Init()
@@ -42,6 +47,44 @@ namespace MNV.NewFeaturePopup
 
             Hide();
             callback?.Invoke();
+        }
+
+        public override void Show()
+        {
+            if (IsShowing)
+                return;
+
+            IsShowing = true;
+
+            gameObject.SetActive(true);
+
+            Refresh();
+
+            helper.StartAnimation();
+        }
+
+        public override void Hide()
+        {
+            if (!IsShowing)
+                return;
+
+            IsShowing = false;
+
+            bgCanvasGroup.DOKill();
+            content.DOKill();
+            canvas.DOKill();
+
+            Sequence seq = DOTween.Sequence();
+
+            seq.Join(canvas.DOFade(0f, 0.15f));
+            seq.Join(bgCanvasGroup.DOFade(0f, 0.15f));
+
+            
+            seq.OnComplete(() =>
+            {
+                canvas.alpha = 1;
+                gameObject.SetActive(false);
+            });
         }
     }
 }
