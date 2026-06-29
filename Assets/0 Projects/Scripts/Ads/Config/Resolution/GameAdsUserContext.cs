@@ -1,12 +1,19 @@
 using System.Linq;
+using BallSort.UserSegment;
 using MNV;
 
 namespace BallSort
 {
     public class GameAdsUserContext : IAdsUserContext
     {
-        // TODO: build the real composite segment ("E1,B2,C3,D4") from user data.
-        public string Segment => "";
+        private readonly ISegmentService _segmentService;
+
+        public GameAdsUserContext(ISegmentService segmentService)
+        {
+            _segmentService = segmentService;
+        }
+
+        public string Segment => _segmentService.Segment;
 
         public bool IsIapUser
         {

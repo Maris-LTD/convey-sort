@@ -1,0 +1,113 @@
+using System;
+using System.Collections.Generic;
+
+namespace BallSort.UserSegment
+{
+    public class EngagementDimension : ISegmentDimension
+    {
+        private const string Newbie = "Newbie";
+        private const string Casual = "Casual";
+        private const string ActiveLoyal = "Active Loyal";
+        private const string HardCore = "Hard Core";
+        private const string Comeback = "Comeback";
+        private const string ChurnRisk = "Churn Risk";
+        private const string Unknown = "Unknown";
+
+        private const int ComebackGapDays = 5;
+        private const double ChurnRatio = 0.6d;
+        private const double LoyalLoginPercent = 0.7d;
+
+        public string Resolve(SegmentTrackingData data)
+        {
+            if (data.sessionTotal < 4)
+                return Newbie;
+
+            var now = DateTime.UtcNow;
+
+            if (IsComeback(data, now))
+                return Comeback;
+
+            if (IsChurnRisk(data))
+                return ChurnRisk;
+
+            double spd = SessionPerDay(data);
+
+            if (spd > 4d)
+                return HardCore;
+
+            if (spd >= 1.5d)
+                return PercentDayLogin(data, now) > LoyalLoginPercent ? ActiveLoyal : Unknown;
+
+            return Casual;
+        }
+
+        private static bool IsComeback(SegmentTrackingData data, DateTime now)
+        {
+            if (data.loginDays.Count < 2)
+                return false;
+
+            var install = new DateTime(data.installDayTicks);
+            var lastLogin = install.AddDays(data.loginDays[data.loginDays.Count - 2]);
+            return (now.Date - lastLogin.Date).Days > ComebackGapDays;
+        }
+
+        private static bool IsChurnRisk(SegmentTrackingData data)
+        {
+            int n = data.loginDays.Count;
+            if (n < 3)
+                return false;
+
+            double session2 = (data.sessionsByDays[n - 2] + data.sessionsByDays[n - 3]) / 2d;
+            double play2 = (data.playTimes[n - 2] + data.playTimes[n - 3]) / 2d;
+
+            double avgSession = AverageExceptToday(data.sessionsByDays);
+            double avgPlay = AverageExceptToday(data.playTimes);
+
+            return session2 < ChurnRatio * avgSession || play2 < ChurnRatio * avgPlay;
+        }
+
+        private static double SessionPerDay(SegmentTrackingData data)
+        {
+            if (data.dayTotal <= 0)
+                return 0d;
+
+            return (double)data.sessionTotal / data.dayTotal;
+        }
+
+        private static double PercentDayLogin(SegmentTrackingData data, DateTime now)
+        {
+            var install = new DateTime(data.installDayTicks);
+            int daysSinceInstall = (now.Date - install.Date).Days;
+            if (daysSinceInstall <= 0)
+                return 1d;
+
+            return (double)data.loginDays.Count / daysSinceInstall;
+        }
+
+        private static double AverageExceptToday(List<int> values)
+        {
+            int count = values.Count - 1;
+            if (count <= 0)
+                return 0d;
+
+            long sum = 0;
+            for (int i = 0; i < count; i++)
+                sum += values[i];
+
+            return (double)sum / count;
+        }
+
+        private static double AverageExceptToday(List<long> values)
+        {
+            int count = values.Count - 1;
+            if (count <= 0)
+                return 0d;
+
+            long sum = 0;
+            for (int i = 0; i < count; i++)
+                sum += values[i];
+
+            return (double)sum / count;
+        }
+    }
+}
