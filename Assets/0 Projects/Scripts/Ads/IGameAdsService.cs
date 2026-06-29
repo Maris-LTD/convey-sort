@@ -4,8 +4,9 @@ namespace BallSort
 {
     public interface IGameAdsService
     {
-        bool TryShowInter(Action onComplete, Action onFail);
-        bool TryShowReward(Action onComplete, Action onFail);
-        bool CanShowReward();
+        bool TryShowInter(InterPlacement placement, Action onComplete, Action onFail);
+        bool TryShowReward(RewardPlacement placement, Action onComplete, Action onFail);
+        bool CanShowReward(RewardPlacement placement);
+        bool CanShowInter(InterPlacement placement);
     }
 }

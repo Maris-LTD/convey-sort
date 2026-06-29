@@ -7,39 +7,46 @@ namespace BallSort
     public class GameAdsManager : IGameAdsService
     {
         [Inject] private readonly IGamePurchasedData _purchasedData;
+        [Inject] private readonly IAdsConfigService _adsConfigService;
 
-        public bool TryShowInter(Action onComplete, Action onFail)
+        public bool TryShowInter(InterPlacement placement, Action onComplete, Action onFail)
         {
-            if (AdsManager.Instance.IsInitialized && CanShowInter())
+            if (_purchasedData.IsRemoveAdsPurchased())
             {
-                AdsManager.Instance.ShowInterstitial(onComplete);
-                return true;
+                onComplete?.Invoke();
+                return false;
             }
 
-            onFail();
+            if (AdsManager.Instance.IsInterstitialReady && _adsConfigService.CanShowInter(placement))
+            {
+                if (AdsManager.Instance.ShowInterstitial(onComplete))
+                {
+                    _adsConfigService.NotifyInterShown();
+                    return true;
+                }
+            }
+
+            onFail?.Invoke();
             return false;
         }
 
-        private bool CanShowInter()
+        public bool TryShowReward(RewardPlacement placement, Action onComplete, Action onFail)
         {
-            return !_purchasedData.IsRemoveAdsPurchased();
-        }
-
-        public bool TryShowReward(Action onComplete, Action onFail)
-        {
-            if (AdsManager.Instance.IsRewardedReady && CanShowReward())
+            if (AdsManager.Instance.IsRewardedReady && _adsConfigService.CanShowReward(placement))
             {
-                AdsManager.Instance.ShowRewarded(onComplete);
-                return true;
+                if (AdsManager.Instance.ShowRewarded(onComplete))
+                {
+                    _adsConfigService.NotifyRewardShown();
+                    return true;
+                }
             }
 
-            onFail();
+            onFail?.Invoke();
             return false;
         }
 
-        public bool CanShowReward()
-        {
-            return true;
-        }
+        public bool CanShowReward(RewardPlacement placement) => _adsConfigService.CanShowReward(placement);
+
+        public bool CanShowInter(InterPlacement placement) => _adsConfigService.CanShowInter(placement);
     }
 }

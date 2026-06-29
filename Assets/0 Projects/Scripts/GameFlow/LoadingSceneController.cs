@@ -9,6 +9,7 @@ namespace BallSort.GameFlow
         [SerializeField] private string targetSceneName = "Play";
 
         [Inject] readonly IGamePopup _gamePopup;
+        [Inject] readonly IGameAdsService _gameAdsService;
         
         private void Awake()
         {
@@ -32,6 +33,8 @@ namespace BallSort.GameFlow
                 // Fallback to loading directly if popup is missing
                 UnityEngine.SceneManagement.SceneManager.LoadScene(targetSceneName);
             }
+
+            _gameAdsService.CanShowReward(RewardPlacement.Victory);
         }
     }
 }
