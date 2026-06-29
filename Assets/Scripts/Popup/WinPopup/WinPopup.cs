@@ -1,10 +1,11 @@
-using System;
+using BallSort;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using BallSort.Adapter;
 using BallSort.AnimationSequencer;
 using BallSort.GameFlow;
+using Electron.Eject;
 
 namespace MNV.WinPopup
 {
@@ -19,15 +20,14 @@ namespace MNV.WinPopup
 
         [SerializeField] private TMP_Text defaultCoin;
         [SerializeField] private TMP_Text adsCoin;
-
-        public event Action OnClaimAdsNext;
-        public event Action OnClaimDefaultNext;
-
+        
         private readonly float _coin = GameConfigAdapter.winCoin;
         private int _levelCompleted;
-        private PlaySceneController _playSceneController;
         private LoadingPopup _loadingPopup;
 
+        [Inject] private readonly IGameAdsService gameAdsService;
+        [Inject] private readonly ILevelFlowService levelFlowService;
+        
         protected override void Awake()
         {
             base.Awake();
@@ -45,6 +45,20 @@ namespace MNV.WinPopup
                 newFeatureBar = GetComponentInChildren<NewFeatureBar>(true);
 
             adsGroupDetector.OnMultiplierChanged += OnMultiplierChange;
+        }
+
+        private void OnEnable()
+        {
+            if (!gameAdsService.CanShowReward())
+            {
+                adsNextButton.gameObject.SetActive(false);
+                adsGroupDetector.gameObject.SetActive(false);
+            }
+            else
+            {
+                adsNextButton.gameObject.SetActive(true);
+                adsGroupDetector.gameObject.SetActive(true);
+            }
         }
 
         public override void Show()
@@ -80,11 +94,6 @@ namespace MNV.WinPopup
                 newFeatureBar.Initialize(_levelCompleted);
         }
 
-        public void SetPlaySceneController(PlaySceneController playSceneController)
-        {
-            _playSceneController = playSceneController;
-        }
-
         public override void Refresh()
         {
             base.Refresh();
@@ -98,15 +107,17 @@ namespace MNV.WinPopup
 
         private void OnClickAdsNext()
         {
-            if (adsGroupDetector != null)
+            gameAdsService.TryShowReward(() =>
             {
-                float multiplier = adsGroupDetector.StopRunning();
-                var ad = (int)(_coin * (multiplier - 1));
-                UserData.AddCoin(ad, true);
-            }
+                if (adsGroupDetector != null)
+                {
+                    float multiplier = adsGroupDetector.StopRunning();
+                    var ad = (int)(_coin * (multiplier - 1));
+                    UserData.AddCoin(ad, true);
+                }
 
-            ShowLoadingAndLoadNextLevel();
-            OnClaimAdsNext?.Invoke();
+                ShowLoadingAndLoadNextLevel();
+            }, null);
         }
 
         private void OnClickDefaultNext()
@@ -114,10 +125,7 @@ namespace MNV.WinPopup
             if (adsGroupDetector != null)
                 adsGroupDetector.StopRunning();
 
-            Debug.Log("[WinPopup] Claim default reward (1.0x)");
-
-            ShowLoadingAndLoadNextLevel();
-            OnClaimDefaultNext?.Invoke();
+            gameAdsService.TryShowInter(ShowLoadingAndLoadNextLevel, ShowLoadingAndLoadNextLevel);
         }
 
         private void ShowLoadingAndLoadNextLevel()
@@ -137,7 +145,7 @@ namespace MNV.WinPopup
         private void HandleLoadingPopupShowCompleted()
         {
             PopupManager.Instance.Hide<WinPopup>();
-            _playSceneController?.CheckNextLevel();
+            levelFlowService?.CheckNextLevel();
             _loadingPopup?.TweenProgress(1, 0.5f, () => PopupManager.Instance.Hide<LoadingPopup>());
         }
 

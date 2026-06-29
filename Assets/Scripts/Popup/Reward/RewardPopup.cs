@@ -24,6 +24,8 @@ namespace MNV
 
         [SerializeField] private Button btnClaim;
 
+        private const string NoAdsString = "No Ads";
+        
         private void Start()
         {
             btnClaim.onClick.AddListener(() =>
@@ -47,6 +49,10 @@ namespace MNV
                     int min = rewards[i].amount;
                     string timer = min < 60? min + "h" : min/60 + "h";
                     item.Setup(GetItemSize(rewards.Length), GetSprite(rewards[i].itemType), timer);
+                }
+                else if (rewards[i].itemType == ItemType.RemoveAds)
+                {
+                    item.Setup(GetItemSize(rewards[i].amount), GetSprite(rewards[i].itemType), NoAdsString);
                 }
                 else
                 {
@@ -137,7 +143,7 @@ namespace MNV
             };
         }
 
-        public static RewardData RemoveAds(int amount) => new(ItemType.Booster1, 1);
+        public static RewardData RemoveAds() => new(ItemType.RemoveAds, 1);
     }
 
     public enum ItemType

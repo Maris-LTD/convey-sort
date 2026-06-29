@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using DG.Tweening;
 using Dreamteck;
@@ -8,6 +9,8 @@ using UnityEngine.UI;
 
 namespace MNV
 {
+    
+    
     public class ShopItem : MonoBehaviour
     {
         [Header("Inofrmation")]
@@ -21,12 +24,23 @@ namespace MNV
 
         [Header("Animations")] [SerializeField]
         private RectTransform mainContainer;
+        
+        [Header("Behaviour")]
+        [SerializeReference] private IPackBehaviour packBehaviour;
 
         private Tween _animationTween;
+
+        public event Action OnBuySuccess;
+        public string Id => bundleDetail.productId;
         
-        private void OnEnable()
+        private void SetActive()
         {
-            gameObject.SetActive(bundleDetail.levelUnlock <= UserData.Level);
+            var tmp = bundleDetail.levelUnlock <= UserData.Level;
+            if (packBehaviour != null)
+            {
+                tmp = packBehaviour.ValidateActiveSelf(tmp);
+            }
+            gameObject.SetActive(tmp);
         }
 
         private void Awake()
@@ -34,8 +48,21 @@ namespace MNV
             buttonsBuy.ForEach(btnBuy => btnBuy.onClick.AddListener(OnClickBuy));
         }
 
+        public void SetUp(BundleDetail data, Action callBack = null)
+        {
+            bundleDetail = data;
+            Refresh();
+            OnBuySuccess = callBack;
+        }
+
+        public void Refresh()
+        {
+            SetActive();
+            SetVisual();
+        }
+
         // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
+        void SetVisual()
         {
             if (txtCoin != null)
                 txtCoin.text = FormatNumberWithSpaces(bundleDetail.coinAmount);
@@ -54,7 +81,7 @@ namespace MNV
 
         private void OnClickBuy()
         {
-            IAPManager.Instance.BuyIAP(bundleDetail);
+            IAPManager.Instance.BuyIAP(bundleDetail, OnBuySuccess);
         }
 
 
@@ -82,11 +109,42 @@ namespace MNV
         public int boostersAmount;
         public int timeLimitMin;
         public float price;
+
+        private List<RewardData> _rewards;
+
+        public IReadOnlyList<RewardData> Rewards => _rewards ??= BuildRewards();
+
         public float GetEV()
         {
             float realValue = coinAmount + (GameConstant.Booster1_price +  GameConstant.Booster2_price + GameConstant.Booster3_price + GameConstant.Booster4_price) * boostersAmount;
             float saleValue = price * GameConstant.UsdToCoinRate;
             return (float)Math.Round(realValue/saleValue * 100, 2) ;
+        }
+
+        private List<RewardData> BuildRewards()
+        {
+            var rewards = new List<RewardData>();
+
+            if (productId.Contains("removeAds"))
+            {
+                rewards.Add(RewardData.RemoveAds());
+            }
+            
+            if (coinAmount > 0)
+                rewards.Add(RewardData.Coin(coinAmount));
+
+            if (boostersAmount > 0)
+            {
+                rewards.Add(new RewardData(ItemType.Booster1, boostersAmount));
+                rewards.Add(new RewardData(ItemType.Booster2, boostersAmount));
+                rewards.Add(new RewardData(ItemType.Booster3, boostersAmount));
+                rewards.Add(new RewardData(ItemType.Booster4, boostersAmount));
+            }
+
+            if (timeLimitMin > 0)
+                rewards.Add(RewardData.Live(timeLimitMin));
+
+            return rewards;
         }
     }
 }

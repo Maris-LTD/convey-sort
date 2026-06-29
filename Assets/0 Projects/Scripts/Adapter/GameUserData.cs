@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using BallSort.Gameplay;
 using Electron.Eject;
 using MNV;
@@ -33,6 +34,11 @@ namespace BallSort
         event Action OnLifeChange;
     }
 
+    public interface IGamePurchasedData
+    {
+        bool IsRemoveAdsPurchased();
+    }
+
     public interface IGameBoosterData
     {
         BoosterData GetBoosterData(BoosterType boosterType);
@@ -41,7 +47,7 @@ namespace BallSort
         void SpendBooster(BoosterType boosterType, int quantity);
     }
 
-    public class GameUserData : MonoBehaviour, IEjectable, IGameUserData, IGameCoinData, IGameLiveData, IGameBoosterData
+    public class GameUserData : MonoBehaviour, IEjectable, IGameUserData, IGameCoinData, IGameLiveData, IGameBoosterData, IGamePurchasedData
     {
         public string UserName => UserData.UserName;
         public int Level => UserData.Level;
@@ -117,12 +123,20 @@ namespace BallSort
             UserData.SpendBooster(boosterType, quantity);
         }
 
+        public bool IsRemoveAdsPurchased()
+        {
+            var boughtProduct = UserData.Data.productBuyeds;
+            bool isRemoveAdsPurchased = boughtProduct.Any(x => x.productId.Contains("removeAds"));
+            return isRemoveAdsPurchased;
+        }
+
         public void Register(IScope scope)
         {
             scope.Register<IGameUserData>(this);
             scope.Register<IGameCoinData>(this);
             scope.Register<IGameLiveData>(this);
             scope.Register<IGameBoosterData>(this);
+            scope.Register<IGamePurchasedData>(this);
         }
 
         public void Unregister(IScope scope)
@@ -131,6 +145,7 @@ namespace BallSort
             scope.Unregister<IGameCoinData>();
             scope.Unregister<IGameLiveData>();
             scope.Unregister<IGameBoosterData>();
+            scope.Unregister<IGamePurchasedData>();
         }
     }
 }

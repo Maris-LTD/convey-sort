@@ -1,4 +1,3 @@
-using System;
 using BallSort.Adapter;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
@@ -11,12 +10,8 @@ namespace BallSort.GameFlow
     {
         [Inject] readonly IGamePopup _gamePopup;
         [Inject] private readonly IEventBus _eventBus;
-        
-        public event Action OnGameWon;
-        public event Action OnGameLost;
 
         private int _currentLevelIndex;
-        private MNV.WinPopup.WinPopup _winPopupInstance;
         private MNV.LosePopup _losePopupInstance;
         private PlaySceneController _playSceneController;
         private ILevelTrackerManager _levelTrackerManager;
@@ -28,11 +23,6 @@ namespace BallSort.GameFlow
             _currentLevelIndex = levelIndex;
             _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
             _levelTrackerManager.OnLevelStart(levelIndex);
-        }
-
-        public int GetCurrentLevelIndex()
-        {
-            return _currentLevelIndex;
         }
 
         public void QuitToHome()
@@ -84,14 +74,6 @@ namespace BallSort.GameFlow
             _eventBus.Unsubscribe<GameWonEvent>(HandleGameWonEvent);
             _eventBus.Unsubscribe<GameLostEvent>(HandleGameLostEvent);
             _eventBus.Unsubscribe<GameRetryEvent>(HandleGameRetryEvent);
-            
-            if (_winPopupInstance != null)
-            {
-                _winPopupInstance.OnClaimAdsNext -= HandleWinPopupClaimAdsNext;
-                _winPopupInstance.OnClaimDefaultNext -= HandleWinPopupClaimDefaultNext;
-            }
-
-            _losePopupInstance = null;
         }
 
         private void HandleGameRetryEvent(GameRetryEvent evt)
@@ -101,46 +83,16 @@ namespace BallSort.GameFlow
         
         private void HandleGameWonEvent(GameWonEvent evt)
         {
-            Debug.Log("[InGameManager] Level Won Flow started.");
-            OnGameWon?.Invoke();
-
-            _winPopupInstance = _gamePopup.Get<MNV.WinPopup.WinPopup>();
-            if (_winPopupInstance != null)
-            {
-                _winPopupInstance.Setup(_currentLevelIndex);
-                _winPopupInstance.SetPlaySceneController(_playSceneController);
-
-                _winPopupInstance.OnClaimAdsNext -= HandleWinPopupClaimAdsNext;
-                _winPopupInstance.OnClaimDefaultNext -= HandleWinPopupClaimDefaultNext;
-                _winPopupInstance.OnClaimAdsNext += HandleWinPopupClaimAdsNext;
-                _winPopupInstance.OnClaimDefaultNext += HandleWinPopupClaimDefaultNext;
-            }
+            _gamePopup.Get<MNV.WinPopup.WinPopup>()?.Setup(_currentLevelIndex);
 
             _gamePopup.Show<MNV.WinPopup.WinPopup>();
 
             _levelTrackerManager?.OnLevelComplete(_currentLevelIndex);
         }
-
-        private void HandleWinPopupClaimAdsNext()
-        {
-            
-        }
-
-        private void HandleWinPopupClaimDefaultNext()
-        {
-            // WinPopup handles loading popup and transition
-        }
-
+        
         private void HandleGameLostEvent(GameLostEvent evt)
         {
-            Debug.Log("[InGameManager] Level Lost Flow started.");
-            OnGameLost?.Invoke();
-
-            _losePopupInstance = _gamePopup.Get<MNV.LosePopup>();
-            if (_losePopupInstance != null)
-            {
-                _losePopupInstance.Init(evt.ReasonIds);
-            }
+            _gamePopup.Get<MNV.LosePopup>()?.Init(evt.ReasonIds);
 
             _gamePopup.Show<MNV.LosePopup>();
         }
