@@ -439,6 +439,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3465465183758060205, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+      propertyPath: m_Name
+      value: Full
+      objectReference: {fileID: 0}
+    - target: {fileID: 3864947774524783465, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+      propertyPath: m_Name
+      value: Ads
+      objectReference: {fileID: 0}
+    - target: {fileID: 3864947774524783465, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5297245461402456861, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
       propertyPath: m_text
       value: 1 MORE
@@ -454,6 +466,22 @@ PrefabInstance:
     - target: {fileID: 5491958399483503321, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
       propertyPath: m_text
       value: REFILL
+      objectReference: {fileID: 0}
+    - target: {fileID: 6012021955898450975, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6012021955898450975, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6258382402133120475, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6258382402133120475, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8072993334792071451, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
       propertyPath: m_Name
@@ -539,8 +567,10 @@ MonoBehaviour:
   content: {fileID: 391942617241610169}
   closeButtons:
   - {fileID: 6126396697750430255}
-  btnGetMore: {fileID: 1829752261453437090}
-  btnReFill: {fileID: 2076254276370835814}
+  alphaPanel: 220
+  btnGetMore: {fileID: 2076254276370835814}
+  btnReFill: {fileID: 1829752261453437090}
+  coinRefillText: {fileID: 8880633217299885199}
 --- !u!114 &9148832853363904740
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -567,3 +597,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &8880633217299885199 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5491958399483503321, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+  m_PrefabInstance: {fileID: 3965705126347165270}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI

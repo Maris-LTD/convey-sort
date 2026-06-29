@@ -23,7 +23,7 @@ namespace BallSort.Adapter
             if (TestSession.HasPendingLevel) return;
             LevelManager.Instance.OnLevelCompleted(level);
             
-            UserData.AddCoin(GameConfigAdapter.winCoin, true);
+            UserData.AddCoin(GameConfigAdapter.WinCoin, true);
         }
     }
 }

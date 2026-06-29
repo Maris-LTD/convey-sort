@@ -25,7 +25,7 @@ namespace BallSort.Gameplay
         private void ParseUnlockLevels()
         {
             _unlockLevels.Clear();
-            var configs = GameConfigAdapter.boosterUnlock.Split('|');
+            var configs = GameConfigAdapter.BoosterUnlock.Split('|');
 
             foreach (var config in configs)
             {
@@ -48,7 +48,7 @@ namespace BallSort.Gameplay
                 var boosterData = _boosterData.GetBoosterData(boosterType);
                 if (boosterData is { isCollectDefault: false })
                 {
-                    _boosterData.AddQuantity(boosterType, GameConfigAdapter.defaultBooster);
+                    _boosterData.AddQuantity(boosterType, GameConfigAdapter.DefaultBooster);
                     boosterData.isCollectDefault = true;
                 }
             }

@@ -21,7 +21,7 @@ namespace MNV.WinPopup
         [SerializeField] private TMP_Text defaultCoin;
         [SerializeField] private TMP_Text adsCoin;
         
-        private readonly float _coin = GameConfigAdapter.winCoin;
+        private readonly float _coin = GameConfigAdapter.WinCoin;
         private int _levelCompleted;
         private LoadingPopup _loadingPopup;
 

@@ -1,13 +1,57 @@
+using MNV;
+
 namespace BallSort.Adapter
 {
     public static class GameConfigAdapter
     {
-        public static int levelForcePlay = 10;
+        public static int LevelForcePlay
+        {
+            get
+            {
+                const int defaultValue = 10;
+                int remoteValue = RemoteConfigManager.GetInt("LevelForcePlay", defaultValue);
+                return remoteValue;
+            }
+        }
 
-        public static int winCoin = 10;
+        public static int WinCoin
+        {
+            get
+            {
+                const int defaultValue = 10;
+                int remoteValue = RemoteConfigManager.GetInt("WinCoin", defaultValue);
+                return remoteValue;
+            }
+        }
 
-        public static string boosterUnlock = "0_3|1_6|2_9|3_15";
+        public static string BoosterUnlock
+        {
+            get
+            {
+                const string defaultValue = "0_3|1_6|2_9|3_15";
+                string remoteValue = RemoteConfigManager.GetString("BoosterUnlock", defaultValue);
+                return remoteValue;
+            }
+        }
 
-        public static int defaultBooster = 1;
+        public static int DefaultBooster
+        {
+            get
+            {
+                const int defaultValue = 1;
+                int remoteValue = RemoteConfigManager.GetInt("DefaultBooster", defaultValue);
+                return remoteValue;
+            }
+        }
+
+        public static int CoinRefillLives
+        {
+            get
+            {
+                const int defaultValue = 900;
+                int remoteValue = RemoteConfigManager.GetInt("CoinRefillLives", defaultValue);
+                return remoteValue;
+            }
+        }
     }
 }
