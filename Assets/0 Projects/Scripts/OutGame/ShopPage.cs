@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Electron.Eject;
@@ -7,6 +8,13 @@ using UnityEngine.UI;
 
 namespace BallSort.OutGame
 {
+    [Serializable]
+    public class SpacingGroup
+    {
+        public GameObject spacingObject;
+        public List<GameObject> conditionObjects;
+    }
+    
     public class ShopPage : SlidePage
     {
         [SerializeField] private float xOffset;
@@ -14,6 +22,9 @@ namespace BallSort.OutGame
         [SerializeField] private float sweepDuration;
         [SerializeField] private AnimationCurve curve;
         [SerializeField] private ScrollRect scrollRect;
+        
+        [Header("Spacing")]
+        [SerializeField] private List<SpacingGroup> spacingGroups;
         
         private List<ShopItem> _items;
         private bool _isInitialize;
@@ -26,6 +37,11 @@ namespace BallSort.OutGame
             foreach (var item in _items)
             {
                 item.SetUp(_iapService.GetBundle(item.Id), RefreshItems);
+            }
+            
+            foreach (var spacingGroup in spacingGroups)
+            {
+                spacingGroup.spacingObject.SetActive(spacingGroup.conditionObjects.Any(x => x.activeSelf));
             }
         }
 
@@ -58,6 +74,11 @@ namespace BallSort.OutGame
             {
                 var iDelay = i * delay;
                 _items[i].OnSweepAnimation(xOffset, iDelay, sweepDuration, curve);
+            }
+
+            foreach (var spacingGroup in spacingGroups)
+            {
+                spacingGroup.spacingObject.SetActive(spacingGroup.conditionObjects.Any(x => x.activeSelf));
             }
         }
     }
