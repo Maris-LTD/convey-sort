@@ -93,6 +93,10 @@ namespace BallSort.MapTool.Modifiers
         /// </summary>
         public virtual List<Vector3> MoverPreviewLayout(HolderView holder, int moverCount) => null;
 
+        /// <summary>Uniform scale applied to each mover preview. Used by modifiers that show movers as small
+        /// markers off the slots (e.g. Container lays tiny balls on its roof). Default 1 (full size).</summary>
+        public virtual float MoverPreviewScale => 1f;
+
         /// <summary>Grid size (columns × rows) written to HolderData. Default 2×4; Star is 2×6.</summary>
         public virtual Vector2Int HolderSize => DefaultHolderSize;
 

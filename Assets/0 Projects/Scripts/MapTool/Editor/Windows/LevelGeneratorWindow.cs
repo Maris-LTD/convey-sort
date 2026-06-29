@@ -33,6 +33,11 @@ namespace BallSort.MapTool.Editor
         [SerializeField, ValueDropdown(nameof(ColorOptions)), ListDrawerSettings(ShowFoldout = false)]
         private List<int> holderColors = new();
 
+        [PropertySpace]
+        [SerializeField, ToggleLeft]
+        [InfoBox("On: no holder ends up with two consecutive same-color rows after shuffling.")]
+        private bool superShuffle = true;
+
         [ShowInInspector, ReadOnly, DisplayAsString, LabelText("Plan")]
         private string Plan
         {
@@ -50,14 +55,14 @@ namespace BallSort.MapTool.Editor
         [Button(ButtonSizes.Large), GUIColor(0.5f, 0.85f, 0.5f), EnableIf(nameof(CanApply))]
         private void Apply()
         {
-            if (_service.Generate(context, holderColors)) Repaint();
+            if (_service.Generate(context, holderColors, superShuffle)) Repaint();
         }
 
         [Button(ButtonSizes.Medium), GUIColor(0.6f, 0.8f, 1f), EnableIf(nameof(HasContext))]
         [InfoBox("Re-mixes the current movers by moving rows again (does not refill colors).")]
         private void ShuffleAgain()
         {
-            if (_service.ShuffleRows(context)) Repaint();
+            if (_service.ShuffleRows(context, superShuffle)) Repaint();
         }
 
         [Button(ButtonSizes.Medium), GUIColor(0.9f, 0.5f, 0.5f), EnableIf(nameof(HasContext))]

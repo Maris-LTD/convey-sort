@@ -19,7 +19,7 @@ namespace BallSort.MapTool.Editor
         private readonly IHolderAuthoringService _holderService = new HolderAuthoringService();
         private readonly ILightAuthoringService _lightService = new LightAuthoringService();
 
-        public bool Generate(MapAuthoringContext context, IReadOnlyList<int> holderColors)
+        public bool Generate(MapAuthoringContext context, IReadOnlyList<int> holderColors, bool superShuffle)
         {
             var holders = CollectHolders(context);
             if (holders.Count == 0)
@@ -45,20 +45,20 @@ namespace BallSort.MapTool.Editor
             var fillSet = PickRandom(holders, holderColors.Count);
             for (int i = 0; i < fillSet.Count; i++) FillHolder(fillSet[i], holderColors[i]);
 
-            RedistributeRows(holders);
+            RedistributeRows(holders, superShuffle);
 
             EditorUtility.SetDirty(context);
             _moverService.RefreshAll(context);
             return true;
         }
 
-        public bool ShuffleRows(MapAuthoringContext context)
+        public bool ShuffleRows(MapAuthoringContext context, bool superShuffle)
         {
             var holders = CollectHolders(context);
             if (holders.Count == 0) return false;
 
             Undo.RecordObject(context, "Shuffle Rows");
-            RedistributeRows(holders);
+            RedistributeRows(holders, superShuffle);
             EditorUtility.SetDirty(context);
             _moverService.RefreshAll(context);
             return true;
@@ -116,7 +116,7 @@ namespace BallSort.MapTool.Editor
             for (int i = 0; i < capacity; i++) entry.movers.Add(new MoverEntry(colorId));
         }
 
-        private static void RedistributeRows(List<HolderEntry> holders)
+        private static void RedistributeRows(List<HolderEntry> holders, bool superShuffle)
         {
             var rows = new List<HolderRow>();
             var slotCounts = new int[holders.Count];
@@ -133,7 +133,7 @@ namespace BallSort.MapTool.Editor
                 }
             }
 
-            var result = RowRedistributor.Redistribute(rows, slotCounts);
+            var result = RowRedistributor.Redistribute(rows, slotCounts, superShuffle);
             for (int hi = 0; hi < holders.Count; hi++)
             {
                 holders[hi].movers.Clear();

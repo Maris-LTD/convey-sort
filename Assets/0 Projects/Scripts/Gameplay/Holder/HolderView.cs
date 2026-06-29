@@ -32,6 +32,7 @@ namespace BallSort.Gameplay
         private MoverContainer _moverContainer;
 
         private List<Transform> _originalSlots;
+        private List<Material> _originalMaterials;
 
         private void Awake()
         {
@@ -78,6 +79,28 @@ namespace BallSort.Gameplay
         public void RestoreOriginalSlots()
         {
             if (_originalSlots != null) slots = new List<Transform>(_originalSlots);
+        }
+
+        // Edit-time tint preview (e.g. SameColor): swap every holder renderer to one material, capturing the
+        // prefab materials lazily so RestoreOriginalMaterials can revert when the modifier is cleared/switched.
+        public void OverrideMaterials(Material material)
+        {
+            if (holderRenderers == null || material == null) return;
+            _originalMaterials ??= holderRenderers.Select(r => r != null ? r.sharedMaterial : null).ToList();
+            foreach (var r in holderRenderers)
+            {
+                if (r != null) r.sharedMaterial = material;
+            }
+        }
+
+        public void RestoreOriginalMaterials()
+        {
+            if (_originalMaterials == null || holderRenderers == null) return;
+            for (int i = 0; i < holderRenderers.Count && i < _originalMaterials.Count; i++)
+            {
+                if (holderRenderers[i] != null) holderRenderers[i].sharedMaterial = _originalMaterials[i];
+            }
+            _originalMaterials = null;
         }
 
         public void SetMoverView(int index, MoverView moverView) => moverViewStack.Set(index, moverView);

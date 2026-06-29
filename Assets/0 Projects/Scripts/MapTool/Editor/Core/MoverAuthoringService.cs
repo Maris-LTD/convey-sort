@@ -123,13 +123,15 @@ namespace BallSort.MapTool.Editor
 
             // Custom layout (e.g. Tunnel): place EVERY mover by computed host-local position so none are hidden
             // behind the prefab's slot count.
+            float scale = entry.modifier?.MoverPreviewScale ?? 1f;
+
             var layout = entry.modifier?.MoverPreviewLayout(holder, entry.movers.Count);
             if (layout != null)
             {
                 int n = Mathf.Min(entry.movers.Count, layout.Count);
                 for (int i = 0; i < n; i++)
                 {
-                    SpawnOne(context, holder.transform, entry.movers[i], i, layout[i]);
+                    SpawnOne(context, holder.transform, entry.movers[i], i, layout[i], scale);
                 }
                 return;
             }
@@ -142,18 +144,18 @@ namespace BallSort.MapTool.Editor
             {
                 var slot = holder.GetSlot(offset + i);
                 if (slot == null) continue;
-                SpawnOne(context, slot, entry.movers[i], i, Vector3.zero);
+                SpawnOne(context, slot, entry.movers[i], i, Vector3.zero, scale);
             }
         }
 
         private static void SpawnOne(MapAuthoringContext context, Transform parent, MoverEntry mover, int index,
-            Vector3 localPos)
+            Vector3 localPos, float scale = 1f)
         {
             var go = Object.Instantiate(context.MoverViewPrefab.gameObject, parent);
             go.name = $"MoverPreview_{index}";
             go.transform.localPosition = localPos;
             go.transform.localRotation = Quaternion.identity;
-            go.transform.localScale = Vector3.one;
+            go.transform.localScale = Vector3.one * scale;
 
             go.AddComponent<MoverPreview>().index = index;
 

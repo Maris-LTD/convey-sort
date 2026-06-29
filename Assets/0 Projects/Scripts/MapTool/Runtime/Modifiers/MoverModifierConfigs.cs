@@ -75,6 +75,7 @@ namespace BallSort.MapTool.Modifiers
         public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
         {
             var go = SpawnView("Mechanics/Key", host);
+            go.transform.localPosition = new Vector3(0, 0, -0.7f);
             if (go != null && HasColor(colors, keyColorId))
                 SetUpPreservingScale(go, () => go.GetComponent<KeyView>()?.SetUp(keyColorId));
             return go;

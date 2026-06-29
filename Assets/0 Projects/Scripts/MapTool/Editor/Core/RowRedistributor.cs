@@ -26,7 +26,11 @@ namespace BallSort.MapTool.Editor
     public static class RowRedistributor
     {
         /// <summary>Returns the new mover list for every holder (index-aligned with <paramref name="slotCounts"/>).</summary>
-        public static List<MoverEntry>[] Redistribute(List<HolderRow> rows, int[] slotCounts)
+        /// <param name="noAdjacentSameColor">
+        /// When true, rows inside each holder are ordered so no two consecutive rows share a color
+        /// ("super shuffle"). Best-effort: falls back to fewest adjacencies if a color is too dominant.
+        /// </param>
+        public static List<MoverEntry>[] Redistribute(List<HolderRow> rows, int[] slotCounts, bool noAdjacentSameColor = false)
         {
             int n = slotCounts.Length;
             var result = new List<MoverEntry>[n];
@@ -48,11 +52,75 @@ namespace BallSort.MapTool.Editor
 
             RepairStuckRows(rows, assignment);
 
-            for (int r = 0; r < rows.Count; r++)
+            var perHolder = new List<HolderRow>[n];
+            for (int i = 0; i < n; i++) perHolder[i] = new List<HolderRow>();
+            for (int r = 0; r < rows.Count; r++) perHolder[assignment[r]].Add(rows[r]);
+
+            for (int h = 0; h < n; h++)
             {
-                result[assignment[r]].AddRange(rows[r].Movers);
+                var ordered = noAdjacentSameColor ? OrderNoAdjacent(perHolder[h]) : perHolder[h];
+                foreach (var row in ordered) result[h].AddRange(row.Movers);
             }
             return result;
+        }
+
+        private static int RowColor(HolderRow row) => row.Movers.Count > 0 ? row.Movers[0].colorId : -1;
+
+        // Greedy "rearrange so no two adjacent are equal": always emit the most frequent remaining color
+        // that differs from the one just placed. Optimal — yields zero adjacencies whenever feasible
+        // (i.e. when no color exceeds ceil(rowCount/2)); otherwise minimizes them.
+        private static List<HolderRow> OrderNoAdjacent(List<HolderRow> rows)
+        {
+            if (rows.Count <= 1) return rows;
+
+            var remaining = new List<HolderRow>(rows);
+            Shuffle(remaining); // randomize tie-breaks so equal-count colors vary run to run
+
+            var ordered = new List<HolderRow>(rows.Count);
+            int last = int.MinValue;
+            while (remaining.Count > 0)
+            {
+                int pick = ChooseNext(remaining, last);
+                var row = remaining[pick];
+                remaining.RemoveAt(pick);
+                ordered.Add(row);
+                last = RowColor(row);
+            }
+            return ordered;
+        }
+
+        private static int ChooseNext(List<HolderRow> remaining, int last)
+        {
+            var counts = new Dictionary<int, int>();
+            foreach (var row in remaining)
+            {
+                int c = RowColor(row);
+                counts.TryGetValue(c, out int v);
+                counts[c] = v + 1;
+            }
+
+            int bestIdx = -1, bestCount = -1;
+            int fallbackIdx = -1, fallbackCount = -1;
+            for (int i = 0; i < remaining.Count; i++)
+            {
+                int c = RowColor(remaining[i]);
+                int cnt = counts[c];
+                if (c != last)
+                {
+                    if (cnt > bestCount) { bestCount = cnt; bestIdx = i; }
+                }
+                else if (cnt > fallbackCount) { fallbackCount = cnt; fallbackIdx = i; }
+            }
+            return bestIdx >= 0 ? bestIdx : fallbackIdx;
+        }
+
+        private static void Shuffle(List<HolderRow> list)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                int j = Random.Range(i, list.Count);
+                (list[i], list[j]) = (list[j], list[i]);
+            }
         }
 
         // Picks a random holder with room for 'size', optionally excluding the row's source holder.

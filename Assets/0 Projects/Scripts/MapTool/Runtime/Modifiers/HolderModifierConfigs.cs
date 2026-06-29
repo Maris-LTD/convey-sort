@@ -16,6 +16,31 @@ namespace BallSort.MapTool.Modifiers
         public override string ToMechanicData() => requiredColorId.ToString();
         public override void FromMechanicData(string data) => int.TryParse(data, out requiredColorId);
 
+        public override float MoverPreviewScale => 0.4f;
+
+        // The container view covers the holder, hiding the movers inside. Lay tiny mover markers on the roof
+        // (local z = -1, toward the camera) in a compact grid so the contents stay visible/editable.
+        public override List<Vector3> MoverPreviewLayout(HolderView holder, int moverCount)
+        {
+            var positions = new List<Vector3>();
+            if (moverCount <= 0) return positions;
+
+            const float z = -1f;
+            const float spacing = 0.8f;
+            int width = Mathf.Max(1, HolderSize.x);
+            int rows = Mathf.CeilToInt(moverCount / (float)width);
+            float xStart = -(width - 1) * spacing * 0.5f;
+            float yStart = (rows - 1) * spacing * 0.5f - 2.5f;
+
+            for (int i = 0; i < moverCount; i++)
+            {
+                int row = i / width;
+                int col = i % width;
+                positions.Add(new Vector3(xStart + col * spacing, yStart - row * spacing, z));
+            }
+            return positions;
+        }
+
         public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
         {
             var go = SpawnView("Mechanics/ContainerView", host);
@@ -51,6 +76,15 @@ namespace BallSort.MapTool.Modifiers
         public override MechanicType Type => MechanicType.SameColor;
         public override string ToMechanicData() => requiredColorId.ToString();
         public override void FromMechanicData(string data) => int.TryParse(data, out requiredColorId);
+
+        // Mirrors SameColorViewHolderModifier: no spawned view, just tints the holder renderers with the
+        // required color's material. ModifierPreviewService restores them when the modifier is cleared.
+        public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
+        {
+            if (host == null || !HasColor(colors, requiredColorId)) return null;
+            host.GetComponent<HolderView>()?.OverrideMaterials(colors.GetMainMaterial(requiredColorId));
+            return null;
+        }
     }
 
     /// <summary>Queue-like holder: shows two movers, the rest queue in an unlimited backlog (no parameters).</summary>
