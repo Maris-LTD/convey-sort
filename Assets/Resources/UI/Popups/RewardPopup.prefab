@@ -1382,11 +1382,12 @@ MonoBehaviour:
   closeButtons:
   - {fileID: 7945384940423298417}
   - {fileID: 3285653100659954484}
+  alphaPanel: 220
   row1: {fileID: 8091195398768676119}
   row2: {fileID: 5039778301831934939}
   rewardItemPrefab: {fileID: -8200199125021493731, guid: 4bd8d8f037491de48951f591ce8a23fb, type: 3}
   sprs:
-  - {fileID: 0}
+  - {fileID: 21300000, guid: cd42db4807ad73a4d9903eac8ff78b51, type: 3}
   - {fileID: 21300000, guid: a9c9f7960a7d2994286233e7d448a54c, type: 3}
   - {fileID: 21300000, guid: 338656e69c2917549ab2c178dbd5df96, type: 2}
   - {fileID: 21300000, guid: f7742cda3e960c8438ee9ecddda1ab8e, type: 3}
@@ -1394,7 +1395,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: a444a0317f6b8c443a04b2731c15d0ab, type: 3}
   - {fileID: 21300000, guid: c49cedbbbdc865046bbdab69665c67f0, type: 3}
   btnClaim: {fileID: 3285653100659954484}
-  animationHelper: {fileID: 448606962985576723}
 --- !u!114 &448606962985576723
 MonoBehaviour:
   m_ObjectHideFlags: 0

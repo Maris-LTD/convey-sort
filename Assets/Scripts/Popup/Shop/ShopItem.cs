@@ -125,6 +125,11 @@ namespace MNV
         {
             var rewards = new List<RewardData>();
 
+            if (productId.Contains("removeAds"))
+            {
+                rewards.Add(RewardData.RemoveAds());
+            }
+            
             if (coinAmount > 0)
                 rewards.Add(RewardData.Coin(coinAmount));
 
