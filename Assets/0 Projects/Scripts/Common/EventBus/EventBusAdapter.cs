@@ -7,6 +7,12 @@ namespace BallSort
 {
     public class EventBusAdapter : PersistentMonoBehaviourSingleton<EventBusAdapter>, IEventBus, IEjectable
     {
+        protected override void Awake()
+        {
+            base.Awake();
+            Clear();
+        }
+
         public void Publish<T>(T evt) where T : struct
         {
             GameplayEventBus.Publish(evt);

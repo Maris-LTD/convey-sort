@@ -16,7 +16,7 @@ namespace BallSort.GameFlow
         
         private void Awake()
         {
-            forcePlayLevel = GameConfigAdapter.levelForcePlay;
+            forcePlayLevel = GameConfigAdapter.LevelForcePlay;
             if (outGameManager != null)
             {
                 outGameManager.OnPlayClicked += HandlePlayClicked;

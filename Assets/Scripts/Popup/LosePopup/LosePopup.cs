@@ -1,12 +1,14 @@
 using System;
+using BallSort;
 using DG.Tweening;
+using Electron.Eject;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
+using BallSort.Adapter;
 using BallSort.Gameplay.Events;
-using Object = UnityEngine.Object;
 
 namespace MNV
 {
@@ -21,12 +23,18 @@ namespace MNV
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private RectTransform reasonContainer;
 
+        [Inject] private readonly IGameAdsService _gameAdsService;
+        [Inject] private readonly IGameCoinData _gameCoinData;
+
         private Tween _hideTween;
         private Tween _sweepTween;
         private float _reasonWidth;
         private const float SweepDuration = 0.3f;
 
         private Action _onHideComplete;
+
+        private int continueCoinCost;
+        private bool _isUsingReward;
         
         protected override void Awake()
         {
@@ -40,10 +48,17 @@ namespace MNV
             adsContinueButton.onClick.AddListener(OnAdsContinueButtonClicked);
         }
 
+        private void OnEnable()
+        {
+            adsContinueButton.gameObject.SetActive(
+                _gameAdsService.CanShowReward(RewardPlacement.PlayOnContinue));
+        }
+
         public void Init(List<string> reasons)
         {
             loseReasonController.Init(reasons);
             _reasonWidth = reasonContainer.GetChild(0).GetComponent<RectTransform>().rect.width;
+            continueCoinCost = GameConfigAdapter.CoinContinue; 
             UpdateTitle();
         }
         
@@ -122,17 +137,31 @@ namespace MNV
 
         private void OnDefaultContinueButtonClicked()
         {
+            if (!_gameCoinData.SpendCoin(continueCoinCost))
+                return;
+
+            _isUsingReward = false;
             Hide();
         }
 
         private void OnAdsContinueButtonClicked()
         {
-            Hide();
+            _gameAdsService.TryShowReward(
+                RewardPlacement.PlayOnContinue,
+                () =>
+                {
+                    _isUsingReward = true;
+                    Hide();
+                },
+                null);
         }
 
         private void OnHideComplete()
         {
-            GameplayEventBus.Publish<ContinueGameEvent>(new());
+            GameplayEventBus.Publish<ContinueGameEvent>(new()
+            {
+                isReward = _isUsingReward
+            });
         }
 
         public override void Hide()

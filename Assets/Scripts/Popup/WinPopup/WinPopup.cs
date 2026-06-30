@@ -21,7 +21,7 @@ namespace MNV.WinPopup
         [SerializeField] private TMP_Text defaultCoin;
         [SerializeField] private TMP_Text adsCoin;
         
-        private readonly float _coin = GameConfigAdapter.winCoin;
+        private readonly float _coin = GameConfigAdapter.WinCoin;
         private int _levelCompleted;
         private LoadingPopup _loadingPopup;
 
@@ -49,7 +49,7 @@ namespace MNV.WinPopup
 
         private void OnEnable()
         {
-            if (!gameAdsService.CanShowReward())
+            if (!gameAdsService.CanShowReward(RewardPlacement.Victory))
             {
                 adsNextButton.gameObject.SetActive(false);
                 adsGroupDetector.gameObject.SetActive(false);
@@ -107,7 +107,7 @@ namespace MNV.WinPopup
 
         private void OnClickAdsNext()
         {
-            gameAdsService.TryShowReward(() =>
+            gameAdsService.TryShowReward(RewardPlacement.Victory, () =>
             {
                 if (adsGroupDetector != null)
                 {
@@ -125,7 +125,7 @@ namespace MNV.WinPopup
             if (adsGroupDetector != null)
                 adsGroupDetector.StopRunning();
 
-            gameAdsService.TryShowInter(ShowLoadingAndLoadNextLevel, ShowLoadingAndLoadNextLevel);
+            gameAdsService.TryShowInter(InterPlacement.WinLevel, ShowLoadingAndLoadNextLevel, ShowLoadingAndLoadNextLevel);
         }
 
         private void ShowLoadingAndLoadNextLevel()
