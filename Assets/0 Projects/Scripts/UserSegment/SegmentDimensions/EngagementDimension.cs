@@ -5,13 +5,15 @@ namespace BallSort.UserSegment
 {
     public class EngagementDimension : ISegmentDimension
     {
-        private const string Newbie = "Newbie";
-        private const string Casual = "Casual";
-        private const string ActiveLoyal = "Active Loyal";
-        private const string HardCore = "Hard Core";
-        private const string Comeback = "Comeback";
-        private const string ChurnRisk = "Churn Risk";
-        private const string Unknown = "Unknown";
+        private const string Prefix = "E_";
+        
+        private const string Newbie = Prefix + "Newbie";
+        private const string Casual = Prefix + "Casual";
+        private const string ActiveLoyal = Prefix + "Active Loyal";
+        private const string HardCore = Prefix + "Hard Core";
+        private const string Comeback = Prefix + "Comeback";
+        private const string ChurnRisk = Prefix + "Churn Risk";
+        private const string Unknown = Prefix + "Unknown";
 
         private readonly Thresholds _t;
 
