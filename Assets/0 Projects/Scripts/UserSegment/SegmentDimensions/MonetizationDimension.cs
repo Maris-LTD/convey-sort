@@ -11,10 +11,12 @@ namespace BallSort.UserSegment
         private const string Unknown = "Unknown";
 
         private readonly IMonetizationMetrics _metrics;
+        private readonly Thresholds _t;
 
-        public MonetizationDimension(IMonetizationMetrics metrics)
+        public MonetizationDimension(IMonetizationMetrics metrics, ISegmentConfig config)
         {
             _metrics = metrics;
+            _t = new Thresholds(config);
         }
 
         public string Resolve(SegmentTrackingData data)
@@ -25,21 +27,21 @@ namespace BallSort.UserSegment
 
             if (ltv > 0d)
             {
-                if (ltv > 100d)
+                if (ltv > _t.whaleLtv)
                     return Whale;
-                if (max < 7d && rwRate > 1d)
+                if (max < _t.minnowMaxPurchase && rwRate > _t.minnowRwRate)
                     return Minnow;
-                if (max < 10d && ltv < 100d)
+                if (max < _t.dolphinMaxPurchase && ltv < _t.whaleLtv)
                     return Dolphin;
                 return Unknown;
             }
 
-            if (rwRate > 5d)
+            if (rwRate > _t.potentialRwRate)
                 return PotentialBuyer;
-            if (rwRate > 1d && rwRate < 4d)
+            if (rwRate > _t.adWatcherRwMin && rwRate < _t.adWatcherRwMax)
                 return AdWatcher;
 
-            if (data.intertitialOpen > 0 && Ratio(data.intertitialClose, data.intertitialOpen) < 0.7d)
+            if (data.intertitialOpen > 0 && Ratio(data.intertitialClose, data.intertitialOpen) < _t.freeSilentCloseRate)
                 return FreeSilent;
 
             return Unknown;
@@ -51,6 +53,30 @@ namespace BallSort.UserSegment
                 return 0d;
 
             return numerator / denominator;
+        }
+
+        private readonly struct Thresholds
+        {
+            public readonly float whaleLtv;
+            public readonly float minnowMaxPurchase;
+            public readonly float minnowRwRate;
+            public readonly float dolphinMaxPurchase;
+            public readonly float potentialRwRate;
+            public readonly float adWatcherRwMin;
+            public readonly float adWatcherRwMax;
+            public readonly float freeSilentCloseRate;
+
+            public Thresholds(ISegmentConfig c)
+            {
+                whaleLtv = c.Get("monetization.whaleLtv", 100f);
+                minnowMaxPurchase = c.Get("monetization.minnowMaxPurchase", 7f);
+                minnowRwRate = c.Get("monetization.minnowRwRate", 1f);
+                dolphinMaxPurchase = c.Get("monetization.dolphinMaxPurchase", 10f);
+                potentialRwRate = c.Get("monetization.potentialRwRate", 5f);
+                adWatcherRwMin = c.Get("monetization.adWatcherRwMin", 1f);
+                adWatcherRwMax = c.Get("monetization.adWatcherRwMax", 4f);
+                freeSilentCloseRate = c.Get("monetization.freeSilentCloseRate", 0.7f);
+            }
         }
     }
 }

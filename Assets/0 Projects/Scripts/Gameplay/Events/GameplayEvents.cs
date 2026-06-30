@@ -81,6 +81,7 @@ namespace BallSort.Gameplay.Events
     /// </summary>
     public struct ContinueGameEvent
     {
+        public bool isReward;
     }
 
     /// <summary>
@@ -214,4 +215,37 @@ namespace BallSort.Gameplay.Events
         public UnityEngine.Vector2 SizeDelta;
         public bool Found;
     }
+
+
+    #region  Tracking Event
+
+    public struct TrackLevelStartedEvent
+    {
+        
+    }
+
+    public struct TrackLevelFailedEvent
+    {
+        
+    }
+
+    public struct TrackLevelCompletedEvent
+    {
+        
+    }
+
+    public struct TrackAdsImpressionEvent
+    {
+        public bool isInter;
+        public bool isOpen;
+        public InterPlacement interPlacement;
+        public RewardPlacement rewardPlacement;
+    }
+
+    public struct TrackLeaderBoardOpened
+    {
+        
+    }
+
+    #endregion
 }

@@ -12,7 +12,12 @@ namespace BallSort.UserSegment
         private const string Chicken = "Chicken";
         private const string Unknown = "Unknown";
 
-        private const double StrategistMinSessionSeconds = 900d;
+        private readonly Thresholds _t;
+
+        public SkillDimension(ISegmentConfig config)
+        {
+            _t = new Thresholds(config);
+        }
 
         public string Resolve(SegmentTrackingData data)
         {
@@ -27,22 +32,22 @@ namespace BallSort.UserSegment
             double firstTryRate = Ratio(data.firstTryWinNum, level);
             double avgSession = Ratio(SumPlayTimes(data), data.sessionTotal);
 
-            if (firstTryRate > 0.8d && failRate < 0.3d)
+            if (firstTryRate > _t.proFirstTry && failRate < _t.proFailRate)
                 return Pro;
 
-            if (avgMatchPlay > 6d && avgTryAgain > 3d && firstTryRate > 0.6d)
+            if (avgMatchPlay > _t.achieverMatchPlay && avgTryAgain > _t.achieverTryAgain && firstTryRate > _t.achieverFirstTry)
                 return Achiever;
 
-            if (avgTryAgain < 3d && failRate < 0.4d && avgSession > StrategistMinSessionSeconds)
+            if (avgTryAgain < _t.strategistTryAgain && failRate < _t.strategistFailRate && avgSession > _t.strategistMinSession)
                 return Strategist;
 
-            if (data.lastTryAgainNum > 5)
+            if (data.lastTryAgainNum > _t.blockedLastTryAgain)
                 return Blocked;
 
-            if (failRate > 0.7d && avgMatchPlay > 6d)
+            if (failRate > _t.chickenFailRate && avgMatchPlay > _t.chickenMatchPlay)
                 return Chicken;
 
-            if (failRate < 0.5d && avgTryAgain < 2d)
+            if (failRate < _t.relaxerFailRate && avgTryAgain < _t.relaxerTryAgain)
                 return Relaxer;
 
             return Unknown;
@@ -64,6 +69,40 @@ namespace BallSort.UserSegment
                 sum += list[i];
 
             return sum;
+        }
+
+        private readonly struct Thresholds
+        {
+            public readonly float proFirstTry;
+            public readonly float proFailRate;
+            public readonly float achieverMatchPlay;
+            public readonly float achieverTryAgain;
+            public readonly float achieverFirstTry;
+            public readonly float strategistTryAgain;
+            public readonly float strategistFailRate;
+            public readonly float strategistMinSession;
+            public readonly float blockedLastTryAgain;
+            public readonly float chickenFailRate;
+            public readonly float chickenMatchPlay;
+            public readonly float relaxerFailRate;
+            public readonly float relaxerTryAgain;
+
+            public Thresholds(ISegmentConfig c)
+            {
+                proFirstTry = c.Get("skill.proFirstTry", 0.8f);
+                proFailRate = c.Get("skill.proFailRate", 0.3f);
+                achieverMatchPlay = c.Get("skill.achieverMatchPlay", 6f);
+                achieverTryAgain = c.Get("skill.achieverTryAgain", 3f);
+                achieverFirstTry = c.Get("skill.achieverFirstTry", 0.6f);
+                strategistTryAgain = c.Get("skill.strategistTryAgain", 3f);
+                strategistFailRate = c.Get("skill.strategistFailRate", 0.4f);
+                strategistMinSession = c.Get("skill.strategistMinSession", 900f);
+                blockedLastTryAgain = c.Get("skill.blockedLastTryAgain", 5f);
+                chickenFailRate = c.Get("skill.chickenFailRate", 0.7f);
+                chickenMatchPlay = c.Get("skill.chickenMatchPlay", 6f);
+                relaxerFailRate = c.Get("skill.relaxerFailRate", 0.5f);
+                relaxerTryAgain = c.Get("skill.relaxerTryAgain", 2f);
+            }
         }
     }
 }

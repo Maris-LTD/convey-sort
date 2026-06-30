@@ -16,7 +16,8 @@ namespace BallSort
 
             var segmentStore = new SegmentTrackingStore();
             segmentStore.Load();
-            var segmentService = new SegmentService(segmentStore, new SegmentKeyBuilder(CreateSegmentDimensions()));
+            var segmentConfig = new SegmentConfig(new RemoteSegmentConfigSource().GetRawConfig());
+            var segmentService = new SegmentService(segmentStore, new SegmentKeyBuilder(CreateSegmentDimensions(segmentConfig)));
             EjectService<ISegmentTrackingStore>.Register(segmentStore);
             EjectService<ISegmentService>.Register(segmentService);
             EjectService<SegmentHook>.Register(new SegmentHook(segmentStore));
@@ -25,15 +26,15 @@ namespace BallSort
             EjectService<IGameAdsService>.Register(new GameAdsManager());
         }
 
-        private static IReadOnlyList<ISegmentDimension> CreateSegmentDimensions()
+        private static IReadOnlyList<ISegmentDimension> CreateSegmentDimensions(ISegmentConfig config)
         {
             return new ISegmentDimension[]
             {
-                new EngagementDimension(),
-                new SkillDimension(),
-                new MonetizationDimension(new GameMonetizationMetrics()),
-                new MotivationDimension(),
-                new BoosterUsageDimension(),
+                new EngagementDimension(config),
+                new SkillDimension(config),
+                new MonetizationDimension(new GameMonetizationMetrics(), config),
+                new MotivationDimension(config),
+                new BoosterUsageDimension(config),
             };
         }
 

@@ -9,6 +9,13 @@ namespace BallSort.UserSegment
         private const string Socializer = "Socializer";
         private const string Unknown = "Unknown";
 
+        private readonly Thresholds _t;
+
+        public MotivationDimension(ISegmentConfig config)
+        {
+            _t = new Thresholds(config);
+        }
+
         public string Resolve(SegmentTrackingData data)
         {
             double eventRate = Ratio(data.eventJoinNum, data.eventDisplay);
@@ -18,19 +25,19 @@ namespace BallSort.UserSegment
             double leaderRate = Ratio(data.leaderBoardVisitNum, data.sessionTotal);
             double rivalRate = Ratio(data.rivalEventJoinNum, data.rivalEventDisplayNum);
 
-            if (eventRate > 0.8d && claimRate > 0.8d && matchRate > 8d)
+            if (eventRate > _t.farmerEventRate && claimRate > _t.farmerClaimRate && matchRate > _t.farmerMatchRate)
                 return Farmer;
 
-            if (leaderRate > 0.9d || rivalRate > 0.8d)
+            if (leaderRate > _t.competitorLeaderRate || rivalRate > _t.competitorRivalRate)
                 return Competitor;
 
-            if (clanRate > 0.7d && data.clanHelp > 0.5d && data.clanRequest > 0.5d)
+            if (clanRate > _t.socializerClanRate && data.clanHelp > _t.socializerClanHelp && data.clanRequest > _t.socializerClanRequest)
                 return Socializer;
 
-            if (eventRate < 0.3d && matchRate > 8d)
+            if (eventRate < _t.corePuzzleEventRate && matchRate > _t.corePuzzleMatchRate)
                 return CorePuzzleLove;
 
-            if (eventRate < 0.1d && clanRate < 0.1d)
+            if (eventRate < _t.relaxerEventRate && clanRate < _t.relaxerClanRate)
                 return Relaxer;
 
             return Unknown;
@@ -42,6 +49,38 @@ namespace BallSort.UserSegment
                 return 0d;
 
             return numerator / denominator;
+        }
+
+        private readonly struct Thresholds
+        {
+            public readonly float farmerEventRate;
+            public readonly float farmerClaimRate;
+            public readonly float farmerMatchRate;
+            public readonly float competitorLeaderRate;
+            public readonly float competitorRivalRate;
+            public readonly float socializerClanRate;
+            public readonly float socializerClanHelp;
+            public readonly float socializerClanRequest;
+            public readonly float corePuzzleEventRate;
+            public readonly float corePuzzleMatchRate;
+            public readonly float relaxerEventRate;
+            public readonly float relaxerClanRate;
+
+            public Thresholds(ISegmentConfig c)
+            {
+                farmerEventRate = c.Get("motivation.farmerEventRate", 0.8f);
+                farmerClaimRate = c.Get("motivation.farmerClaimRate", 0.8f);
+                farmerMatchRate = c.Get("motivation.farmerMatchRate", 8f);
+                competitorLeaderRate = c.Get("motivation.competitorLeaderRate", 0.9f);
+                competitorRivalRate = c.Get("motivation.competitorRivalRate", 0.8f);
+                socializerClanRate = c.Get("motivation.socializerClanRate", 0.7f);
+                socializerClanHelp = c.Get("motivation.socializerClanHelp", 0.5f);
+                socializerClanRequest = c.Get("motivation.socializerClanRequest", 0.5f);
+                corePuzzleEventRate = c.Get("motivation.corePuzzleEventRate", 0.3f);
+                corePuzzleMatchRate = c.Get("motivation.corePuzzleMatchRate", 8f);
+                relaxerEventRate = c.Get("motivation.relaxerEventRate", 0.1f);
+                relaxerClanRate = c.Get("motivation.relaxerClanRate", 0.1f);
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using BallSort.Gameplay.Events;
 using Electron.Eject;
 using MNV.Advertising;
 
@@ -8,6 +9,7 @@ namespace BallSort
     {
         [Inject] private readonly IGamePurchasedData _purchasedData;
         [Inject] private readonly IAdsConfigService _adsConfigService;
+        [Inject] private readonly IEventBus _eventBus;
 
         public bool TryShowInter(InterPlacement placement, Action onComplete, Action onFail)
         {
@@ -19,8 +21,24 @@ namespace BallSort
 
             if (AdsManager.Instance.IsInterstitialReady && _adsConfigService.CanShowInter(placement))
             {
-                if (AdsManager.Instance.ShowInterstitial(onComplete))
+                if (AdsManager.Instance.ShowInterstitial(() =>
+                    {
+                        onComplete?.Invoke();
+                        _eventBus.Publish(new TrackAdsImpressionEvent()
+                        {
+                            interPlacement = placement,
+                            isInter =  true,
+                            isOpen =  false
+                        });
+                    }))
                 {
+                    _eventBus.Publish(new TrackAdsImpressionEvent()
+                    {
+                        interPlacement = placement,
+                        isInter =  true,
+                        isOpen =  true
+                    });
+                    
                     _adsConfigService.NotifyInterShown();
                     return true;
                 }
@@ -34,8 +52,24 @@ namespace BallSort
         {
             if (AdsManager.Instance.IsRewardedReady && _adsConfigService.CanShowReward(placement))
             {
-                if (AdsManager.Instance.ShowRewarded(onComplete))
+                if (AdsManager.Instance.ShowRewarded(() =>
+                    {
+                        onComplete?.Invoke();
+                        _eventBus.Publish(new TrackAdsImpressionEvent()
+                        {
+                            rewardPlacement = placement,
+                            isInter =  false,
+                            isOpen =  false
+                        });
+                    }))
                 {
+                    _eventBus.Publish(new TrackAdsImpressionEvent()
+                    {
+                        rewardPlacement = placement,
+                        isInter =  false,
+                        isOpen =  true
+                    });
+                    
                     _adsConfigService.NotifyRewardShown();
                     return true;
                 }

@@ -13,13 +13,16 @@ namespace BallSort.UserSegment
         private const string ChurnRisk = "Churn Risk";
         private const string Unknown = "Unknown";
 
-        private const int ComebackGapDays = 5;
-        private const double ChurnRatio = 0.6d;
-        private const double LoyalLoginPercent = 0.7d;
+        private readonly Thresholds _t;
+
+        public EngagementDimension(ISegmentConfig config)
+        {
+            _t = new Thresholds(config);
+        }
 
         public string Resolve(SegmentTrackingData data)
         {
-            if (data.sessionTotal < 4)
+            if (data.sessionTotal < _t.newbieSession)
                 return Newbie;
 
             var now = DateTime.UtcNow;
@@ -32,26 +35,26 @@ namespace BallSort.UserSegment
 
             double spd = SessionPerDay(data);
 
-            if (spd > 4d)
+            if (spd > _t.hardcoreSpd)
                 return HardCore;
 
-            if (spd >= 1.5d)
-                return PercentDayLogin(data, now) > LoyalLoginPercent ? ActiveLoyal : Unknown;
+            if (spd >= _t.loyalSpd)
+                return PercentDayLogin(data, now) > _t.loyalLoginPercent ? ActiveLoyal : Unknown;
 
             return Casual;
         }
 
-        private static bool IsComeback(SegmentTrackingData data, DateTime now)
+        private bool IsComeback(SegmentTrackingData data, DateTime now)
         {
             if (data.loginDays.Count < 2)
                 return false;
 
             var install = new DateTime(data.installDayTicks);
             var lastLogin = install.AddDays(data.loginDays[data.loginDays.Count - 2]);
-            return (now.Date - lastLogin.Date).Days > ComebackGapDays;
+            return (now.Date - lastLogin.Date).Days > _t.comebackGapDays;
         }
 
-        private static bool IsChurnRisk(SegmentTrackingData data)
+        private bool IsChurnRisk(SegmentTrackingData data)
         {
             int n = data.loginDays.Count;
             if (n < 3)
@@ -63,7 +66,7 @@ namespace BallSort.UserSegment
             double avgSession = AverageExceptToday(data.sessionsByDays);
             double avgPlay = AverageExceptToday(data.playTimes);
 
-            return session2 < ChurnRatio * avgSession || play2 < ChurnRatio * avgPlay;
+            return session2 < _t.churnRatio * avgSession || play2 < _t.churnRatio * avgPlay;
         }
 
         private static double SessionPerDay(SegmentTrackingData data)
@@ -108,6 +111,26 @@ namespace BallSort.UserSegment
                 sum += values[i];
 
             return (double)sum / count;
+        }
+
+        private readonly struct Thresholds
+        {
+            public readonly float newbieSession;
+            public readonly float comebackGapDays;
+            public readonly float churnRatio;
+            public readonly float loyalLoginPercent;
+            public readonly float hardcoreSpd;
+            public readonly float loyalSpd;
+
+            public Thresholds(ISegmentConfig c)
+            {
+                newbieSession = c.Get("engagement.newbieSession", 4f);
+                comebackGapDays = c.Get("engagement.comebackGapDays", 5f);
+                churnRatio = c.Get("engagement.churnRatio", 0.6f);
+                loyalLoginPercent = c.Get("engagement.loyalLoginPercent", 0.7f);
+                hardcoreSpd = c.Get("engagement.hardcoreSpd", 4f);
+                loyalSpd = c.Get("engagement.loyalSpd", 1.5f);
+            }
         }
     }
 }

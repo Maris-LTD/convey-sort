@@ -37,6 +37,8 @@ namespace BallSort
     public interface IGamePurchasedData
     {
         bool IsRemoveAdsPurchased();
+        double LTV { get; }
+        double MaxPurchase { get; }
     }
 
     public interface IGameBoosterData
@@ -128,6 +130,31 @@ namespace BallSort
             var boughtProduct = UserData.Data.productBuyeds;
             bool isRemoveAdsPurchased = boughtProduct.Any(x => x.productId.Contains("removeAds"));
             return isRemoveAdsPurchased;
+        }
+
+        public double LTV
+        {
+            get
+            {
+                var bought = UserData.Data.productBuyeds;
+                if (bought == null)
+                    return 0d;
+
+                double sum = 0d;
+                foreach (var t in bought)
+                    sum += t.price;
+
+                return sum;
+            }
+        }
+
+        public double MaxPurchase
+        {
+            get
+            {
+                var highest = UserData.GetHighestPurchasedPrice();
+                return highest?.price ?? 0d;
+            }
         }
 
         public void Register(IScope scope)

@@ -11,6 +11,13 @@ namespace BallSort.UserSegment
         private const string BoosterDependent = "Booster Dependent";
         private const string Unknown = "Unknown";
 
+        private readonly Thresholds _t;
+
+        public BoosterUsageDimension(ISegmentConfig config)
+        {
+            _t = new Thresholds(config);
+        }
+
         public string Resolve(SegmentTrackingData data)
         {
             if (data.matchPlayNum == 0)
@@ -25,25 +32,25 @@ namespace BallSort.UserSegment
             double reviveRate = Ratio(data.reviveBoosterUse + data.rwReviveBoosterUse, totalUse);
             double inFirstRate = Ratio(data.boosterUseInFirst, totalUse);
 
-            if (rate > 1d && inFirstRate > 0.7d)
+            if (rate > _t.dependentRate && inFirstRate > _t.dependentInFirst)
                 return BoosterDependent;
 
-            if (rate > 0.5d && failRate < 0.2d)
+            if (rate > _t.aggressiveRate && failRate < _t.aggressiveFailRate)
                 return AggressiveUser;
 
-            if (rate > 0.2d && rate < 0.5d && failRate < 0.5d)
+            if (rate > _t.strategicRateMin && rate < _t.strategicRateMax && failRate < _t.strategicFailRate)
                 return StrategicUser;
 
-            if (afterFailRate > 0.7d)
+            if (afterFailRate > _t.reactiveAfterFail)
                 return ReactiveUser;
 
-            if (reviveRate > 0.7d)
+            if (reviveRate > _t.onlyReviveRate)
                 return OnlyRevive;
 
-            if (rate < 0.2d && inventoryRate > 5d)
+            if (rate < _t.hoarderRateMax && inventoryRate > _t.hoarderInventory)
                 return BoosterHoarder;
 
-            if (rate < 0.1d && inventoryRate > 2d)
+            if (rate < _t.ignorerRateMax && inventoryRate > _t.ignorerInventory)
                 return BoosterIgnorer;
 
             return Unknown;
@@ -55,6 +62,40 @@ namespace BallSort.UserSegment
                 return 0d;
 
             return numerator / denominator;
+        }
+
+        private readonly struct Thresholds
+        {
+            public readonly float dependentRate;
+            public readonly float dependentInFirst;
+            public readonly float aggressiveRate;
+            public readonly float aggressiveFailRate;
+            public readonly float strategicRateMin;
+            public readonly float strategicRateMax;
+            public readonly float strategicFailRate;
+            public readonly float reactiveAfterFail;
+            public readonly float onlyReviveRate;
+            public readonly float hoarderRateMax;
+            public readonly float hoarderInventory;
+            public readonly float ignorerRateMax;
+            public readonly float ignorerInventory;
+
+            public Thresholds(ISegmentConfig c)
+            {
+                dependentRate = c.Get("booster.dependentRate", 1f);
+                dependentInFirst = c.Get("booster.dependentInFirst", 0.7f);
+                aggressiveRate = c.Get("booster.aggressiveRate", 0.5f);
+                aggressiveFailRate = c.Get("booster.aggressiveFailRate", 0.2f);
+                strategicRateMin = c.Get("booster.strategicRateMin", 0.2f);
+                strategicRateMax = c.Get("booster.strategicRateMax", 0.5f);
+                strategicFailRate = c.Get("booster.strategicFailRate", 0.5f);
+                reactiveAfterFail = c.Get("booster.reactiveAfterFail", 0.7f);
+                onlyReviveRate = c.Get("booster.onlyReviveRate", 0.7f);
+                hoarderRateMax = c.Get("booster.hoarderRateMax", 0.2f);
+                hoarderInventory = c.Get("booster.hoarderInventory", 5f);
+                ignorerRateMax = c.Get("booster.ignorerRateMax", 0.1f);
+                ignorerInventory = c.Get("booster.ignorerInventory", 2f);
+            }
         }
     }
 }

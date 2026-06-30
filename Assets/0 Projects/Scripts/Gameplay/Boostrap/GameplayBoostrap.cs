@@ -32,8 +32,6 @@ namespace BallSort.Gameplay
 
         private void Awake()
         {
-            _eventBus.Clear();
-            _requestBus.Clear();
             var registry = new GameplayRegistry();
 
             RegisterServices();

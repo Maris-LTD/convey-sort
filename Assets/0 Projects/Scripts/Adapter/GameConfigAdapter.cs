@@ -53,5 +53,15 @@ namespace BallSort.Adapter
                 return remoteValue;
             }
         }
+        
+        public static int CoinContinue
+        {
+            get
+            {
+                const int defaultValue = 900;
+                int remoteValue = RemoteConfigManager.GetInt("CoinContinue", defaultValue);
+                return remoteValue;
+            }
+        }
     }
 }

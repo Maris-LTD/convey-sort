@@ -7,6 +7,12 @@ namespace BallSort
 {
     public class RequestBusAdapter : PersistentMonoBehaviourSingleton<RequestBusAdapter>, IRequestBus, IEjectable
     {
+        protected override void Awake()
+        {
+            base.Awake();
+            Clear();
+        }
+
         public void RegisterHandler<TRequest, TResponse>(Func<TRequest, TResponse> handler)
         {
             GameplayRequestBus.RegisterHandler(handler);
