@@ -6,7 +6,7 @@ namespace BallSort.MapTool.Editor
     public readonly struct StepMetrics
     {
         public readonly int stepMax;       // total balls / 2
-        public readonly int stepAverage;   // stepMax - Σ bottom same-color run per holder
+        public readonly int stepAverage;   // stepMax - Σ(per bottom-color: max bottom run across holders)
         public readonly int stepMin;       // stepAverage - Σ A
         public readonly float roadPressure; // stepAverage / (lightNumber + empty slots)
 
@@ -31,9 +31,9 @@ namespace BallSort.MapTool.Editor
             if (context?.Holders == null) return default;
 
             int totalBalls = 0;
-            int bottomRunSum = 0;
             int aSum = 0;
             int emptySlots = 0;
+            var maxBottomRunByColor = new Dictionary<int, int>();
 
             foreach (var entry in context.Holders)
             {
@@ -47,12 +47,21 @@ namespace BallSort.MapTool.Editor
                 if (rows.Count == 0) continue;
 
                 int bottomRun = BottomRun(rows);
-                bottomRunSum += bottomRun;
+                int bottomColor = rows[rows.Count - 1];
+                if (bottomColor >= 0 &&
+                    (!maxBottomRunByColor.TryGetValue(bottomColor, out int prev) || bottomRun > prev))
+                {
+                    maxBottomRunByColor[bottomColor] = bottomRun;
+                }
+
                 aSum += ComputeA(rows, bottomRun);
             }
 
+            int bottomRunReduction = 0;
+            foreach (var run in maxBottomRunByColor.Values) bottomRunReduction += run;
+
             int stepMax = totalBalls / 2;
-            int stepAverage = stepMax - bottomRunSum;
+            int stepAverage = stepMax - bottomRunReduction;
             int stepMin = stepAverage - aSum;
 
             int denom = context.LightNumber + emptySlots;
@@ -79,16 +88,21 @@ namespace BallSort.MapTool.Editor
             return run;
         }
 
-        // Over the non-bottom rows, each color contributes (its row count - 1) = total non-bottom rows minus
-        // the distinct color count.
+        // Over the non-bottom rows, each consecutive same-color run contributes (run length - 1) =
+        // total non-bottom rows minus the number of runs.
         private static int ComputeA(List<int> rows, int bottomRun)
         {
             int nonBottom = rows.Count - bottomRun;
             if (nonBottom <= 0) return 0;
 
-            var colors = new HashSet<int>();
-            for (int i = 0; i < nonBottom; i++) colors.Add(rows[i]);
-            return nonBottom - colors.Count;
+            int runs = 0;
+            int prev = int.MinValue;
+            for (int i = 0; i < nonBottom; i++)
+            {
+                if (rows[i] != prev) runs++;
+                prev = rows[i];
+            }
+            return nonBottom - runs;
         }
     }
 }
