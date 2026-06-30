@@ -29,14 +29,14 @@ namespace BallSort.Gameplay
 
         private void Awake()
         {
-            retryButton.onClick.AddListener(HandleRetryButtonClick);
+            retryButton?.onClick.AddListener(HandleRetryButtonClick);
             _eventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             _eventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
         }
 
         private void OnDestroy()
         {
-            retryButton.onClick.RemoveAllListeners();
+            retryButton?.onClick.RemoveAllListeners();
             _eventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             _eventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
         }
@@ -52,8 +52,8 @@ namespace BallSort.Gameplay
 
         public void SetUp(int level, bool notOpenUI = false)
         {
-            levelText.text = $"Level {level}";
-            uiCoin.Refresh();
+            levelText.text = $"Lv. {level}";
+            uiCoin?.Refresh();
             if (!notOpenUI && !_isTutorialActive)
             {
                 uiElements.ForEach(x => x.gameObject.SetActive(true));

@@ -9,20 +9,26 @@ namespace BallSort.Gameplay
     public class LightView : MonoBehaviour
     {
         [SerializeField] private TMP_Text numberText;
+        [SerializeField] private bool isHandleGetPosition = true;
 
         // Read-only access for the map authoring tools to show a "0/number" preview at edit time.
         public TMP_Text NumberText => numberText;
 
         private IDisposable _subscription;
         private IDisposable _requestSubscription;
-        
+
         [Inject] private readonly IRequestBus _requestBus;
         [Inject] private readonly IEventBus _eventBus;
-        
+
         private void OnEnable()
         {
             _subscription = _eventBus.SubscribeAsDisposable<MoversCountChangedEvent>(UpdateMoversCount);
-            _requestSubscription = _requestBus.RegisterHandlerAsDisposable<GetLightViewPositionRequest, Vector3>(HandleGetPositionRequest);
+            if (isHandleGetPosition)
+            {
+                _requestSubscription =
+                    _requestBus.RegisterHandlerAsDisposable<GetLightViewPositionRequest, Vector3>(
+                        HandleGetPositionRequest);
+            }
         }
 
         private void OnDisable()

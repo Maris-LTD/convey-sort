@@ -241,9 +241,17 @@ PrefabInstance:
       propertyPath: m_Name
       value: BGCanvas
       objectReference: {fileID: 0}
-    - target: {fileID: 6675278458815946800, guid: 4646d3e5e9504a84ba79066cfb9220eb, type: 3}
-      propertyPath: m_BlockingMask.m_Bits
-      value: 1015
+    - target: {fileID: 993934727730640367, guid: 4646d3e5e9504a84ba79066cfb9220eb, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 993934727730640367, guid: 4646d3e5e9504a84ba79066cfb9220eb, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 993934727730640367, guid: 4646d3e5e9504a84ba79066cfb9220eb, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7800857752892718268, guid: 4646d3e5e9504a84ba79066cfb9220eb, type: 3}
       propertyPath: m_Pivot.x
