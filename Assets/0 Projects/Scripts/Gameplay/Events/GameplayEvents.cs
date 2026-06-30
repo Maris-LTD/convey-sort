@@ -131,6 +131,12 @@ namespace BallSort.Gameplay.Events
         public bool isFreeBooster;
     }
 
+    public struct BoosterPurchasedEvent
+    {
+        public BoosterType type;
+        public int quantity;
+    }
+
     public struct AddSlotRuntimeEvent
     {
         public int number;

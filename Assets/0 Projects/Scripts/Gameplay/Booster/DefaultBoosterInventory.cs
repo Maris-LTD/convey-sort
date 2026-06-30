@@ -20,6 +20,7 @@ namespace BallSort.Gameplay
             InitialBoosterData();
 
             _eventBus.Subscribe<BoosterConsumedEvent>(OnBoosterConsumed);
+            _eventBus.Subscribe<BoosterPurchasedEvent>(OnBoosterPurchased);
         }
 
         private void ParseUnlockLevels()
@@ -86,9 +87,24 @@ namespace BallSort.Gameplay
             }
         }
 
+        private void OnBoosterPurchased(BoosterPurchasedEvent evt)
+        {
+            if (evt.quantity <= 0)
+                return;
+
+            _boosterData.AddQuantity(evt.type, evt.quantity);
+            _eventBus.Publish(new BoosterQuantityChangedEvent
+            {
+                type = evt.type,
+                quantity = GetQuantity(evt.type),
+                unlocked = IsUnlocked(evt.type)
+            });
+        }
+
         public void Dispose()
         {
             _eventBus.Unsubscribe<BoosterConsumedEvent>(OnBoosterConsumed);
+            _eventBus.Unsubscribe<BoosterPurchasedEvent>(OnBoosterPurchased);
         }
     }
 }

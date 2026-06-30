@@ -2,6 +2,7 @@ using System;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
 using Electron.Eject;
+using MNV;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,9 +32,12 @@ namespace BallSort.Gameplay
         private IDisposable _quantitySubscription;
         private int _levelUnlock;
         private bool _isFree;
+        private bool _isUnlocked;
+        private int _quantity;
 
         [Inject] private readonly IGameStatusService _gameStatusService;
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IGamePopup _gamePopup;
         
         private void Awake()
         {
@@ -76,6 +80,9 @@ namespace BallSort.Gameplay
 
         private void UpdateVisuals(int quantity, int levelUnlock, bool isUnlocked, bool isFree = false)
         {
+            _quantity = quantity;
+            _isUnlocked = isUnlocked;
+
             if (lockedGroup != null) lockedGroup.SetActive(!isUnlocked);
             if (unlockedGroup != null) unlockedGroup.SetActive(isUnlocked);
 
@@ -112,12 +119,25 @@ namespace BallSort.Gameplay
             {
                 return;
             }
+
+            if (_isUnlocked && !_isFree && _quantity <= 0)
+            {
+                OpenBuyPopup();
+                return;
+            }
+
             // Request to use booster via Event Bus instead of calling singleton directly
             _eventBus.Publish(new RequestUseBoosterEvent
             {
                 type = _type,
                 isFreeBooster =  _isFree
             });
+        }
+
+        private void OpenBuyPopup()
+        {
+            _gamePopup.Get<BuyBoosterPopup>()?.Setup(_type);
+            _gamePopup.Show<BuyBoosterPopup>();
         }
 
         private void OnQuantityChanged(BoosterQuantityChangedEvent evt)

@@ -12,4 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 401e79e69d90477e86481c9af0d6a654, type: 3}
   m_Name: BoosterConfigData
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.BoosterConfigData
-  configs: []
+  configs:
+  - boosterType: 0
+    lockedIconSprite: {fileID: 21300000, guid: dfdac8bc434e05e4a9cf475773bc594f, type: 3}
+    unlockedIconSprite: {fileID: 21300000, guid: f7742cda3e960c8438ee9ecddda1ab8e, type: 3}
+    bgLockSprite: {fileID: 21300000, guid: eed1f39f79e3aad43a6dbae6e8858d68, type: 3}
+    bgUnlockedSprite: {fileID: 21300000, guid: ba6c0f65ffcc0fc478bf198529b22a24, type: 3}
+  - boosterType: 1
+    lockedIconSprite: {fileID: 21300000, guid: 82ca006a676f6c64797de5f0141c4795, type: 3}
+    unlockedIconSprite: {fileID: 21300000, guid: a15fa88dc19dcf343b48e1c6d335054b, type: 3}
+    bgLockSprite: {fileID: 21300000, guid: eed1f39f79e3aad43a6dbae6e8858d68, type: 3}
+    bgUnlockedSprite: {fileID: 21300000, guid: ba6c0f65ffcc0fc478bf198529b22a24, type: 3}
+  - boosterType: 2
+    lockedIconSprite: {fileID: 21300000, guid: d3bf05e84c7434d41b648243b4ee5905, type: 3}
+    unlockedIconSprite: {fileID: 21300000, guid: a444a0317f6b8c443a04b2731c15d0ab, type: 3}
+    bgLockSprite: {fileID: 21300000, guid: eed1f39f79e3aad43a6dbae6e8858d68, type: 3}
+    bgUnlockedSprite: {fileID: 21300000, guid: ba6c0f65ffcc0fc478bf198529b22a24, type: 3}
+  - boosterType: 3
+    lockedIconSprite: {fileID: 21300000, guid: 3408a768fb0f2484a9053a47ea2117d7, type: 3}
+    unlockedIconSprite: {fileID: 21300000, guid: c49cedbbbdc865046bbdab69665c67f0, type: 3}
+    bgLockSprite: {fileID: 21300000, guid: eed1f39f79e3aad43a6dbae6e8858d68, type: 3}
+    bgUnlockedSprite: {fileID: 21300000, guid: ba6c0f65ffcc0fc478bf198529b22a24, type: 3}
