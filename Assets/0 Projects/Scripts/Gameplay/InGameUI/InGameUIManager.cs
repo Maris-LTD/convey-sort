@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using BallSort.AnimationSequencer;
 using BallSort.GameFlow;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using MNV;
+using MNV.InGameSetting;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,13 +25,16 @@ namespace BallSort.Gameplay
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameUserData _gameUserData;
         [Inject] private readonly IEventBus _eventBus;
-        
-        private ILevelTrackerManager _levelTrackerManager;
+        [Inject] private readonly IGameNavigationService _gameNavigation;
+        [Inject] private readonly ILevelTrackerManager _levelTrackerManager;
+
+        private LoadingPopup _loadingPopup;
         private bool _isTutorialActive;
 
         private void Awake()
         {
             retryButton?.onClick.AddListener(HandleRetryButtonClick);
+            settingButton?.onClick.AddListener(HandleSettingButton);
             _eventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             _eventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
         }
@@ -37,13 +42,13 @@ namespace BallSort.Gameplay
         private void OnDestroy()
         {
             retryButton?.onClick.RemoveAllListeners();
+            settingButton?.onClick.RemoveAllListeners();
             _eventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             _eventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
         }
 
         public void Initialize()
         {
-            _levelTrackerManager = Object.FindAnyObjectByType<InGameManager>().LevelTrackerManager;
             if (boosterButtonContainer != null)
             {
                 boosterButtonContainer.Initialize();
@@ -81,6 +86,46 @@ namespace BallSort.Gameplay
             _gamePopup.Show<RetryPopup>();
         }
 
+        private void HandleHomeButtonClick()
+        {
+            var confirmFailPopup = _gamePopup.Get<ConfirmFailPopup>();
+            if (confirmFailPopup != null)
+            {
+                var resourceIds = new List<string> { "heart" };
+                var quantities = new Dictionary<string, int> { { "heart", 1 } };
+                confirmFailPopup.Init(resourceIds, quantities, () => ShowLoadingWithCallback(HandleQuitToHome));
+            }
+
+            _gamePopup.Show<ConfirmFailPopup>();
+        }
+
+        private void HandleQuitToHome()
+        {
+            _levelTrackerManager.OnLevelFailed(_gameUserData.Level);
+            _gamePopup.Hide<ConfirmFailPopup>();
+            _gameNavigation.QuitToHome();
+        }
+
+        private void ShowLoadingWithCallback(Action onLoadingComplete)
+        {
+            _loadingPopup = _gamePopup.Show<LoadingPopup>();
+            if (_loadingPopup != null)
+            {
+                _loadingPopup.SetOnShowComplete(() => HandleLoadingPopupShowCompleted(onLoadingComplete));
+                _loadingPopup.StartManualLoading();
+            }
+            else
+            {
+                onLoadingComplete?.Invoke();
+            }
+        }
+
+        private void HandleLoadingPopupShowCompleted(Action onLoadingComplete)
+        {
+            onLoadingComplete?.Invoke();
+            _loadingPopup.TweenProgress(1, 0.5f, () => _gamePopup.Hide<LoadingPopup>());
+        }
+
         private void HandleTutorialStartedEvent(TutorialStartedEvent evt)
         {
             _isTutorialActive = true;
@@ -89,6 +134,17 @@ namespace BallSort.Gameplay
         private void HandleTutorialCompletedEvent(TutorialCompletedEvent evt)
         {
             _isTutorialActive = false;
+        }
+
+        private void HandleSettingButton()
+        {
+            var inGameSettings = PopupManager.Instance.Get<InGameSettingsPopup>();
+            if (inGameSettings != null)
+            {
+                inGameSettings.OnClickRetry = HandleRetryButtonClick;
+                inGameSettings.OnClickHome = HandleHomeButtonClick;
+            }
+            PopupManager.Instance.Show<InGameSettingsPopup>();
         }
     }
 }
