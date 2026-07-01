@@ -2,13 +2,15 @@ namespace BallSort.UserSegment
 {
     public class MonetizationDimension : ISegmentDimension
     {
-        private const string FreeSilent = "Free Silent";
-        private const string AdWatcher = "Ad Watcher";
-        private const string PotentialBuyer = "Potential Buyer";
-        private const string Minnow = "Minnow";
-        private const string Dolphin = "Dolphin";
-        private const string Whale = "Whale";
-        private const string Unknown = "Unknown";
+        private const string Prefix = "M_";
+        
+        private const string FreeSilent = Prefix + "Free Silent";
+        private const string AdWatcher = Prefix + "Ad Watcher";
+        private const string PotentialBuyer = Prefix + "Potential Buyer";
+        private const string Minnow = Prefix + "Minnow";
+        private const string Dolphin = Prefix + "Dolphin";
+        private const string Whale = Prefix + "Whale";
+        private const string Unknown = Prefix + "Unknown";
 
         private readonly IMonetizationMetrics _metrics;
         private readonly Thresholds _t;

@@ -4,13 +4,15 @@ namespace BallSort.UserSegment
 {
     public class SkillDimension : ISegmentDimension
     {
-        private const string Relaxer = "Relaxer";
-        private const string Blocked = "Blocked";
-        private const string Achiever = "Achiever";
-        private const string Strategist = "Strategist";
-        private const string Pro = "Pro";
-        private const string Chicken = "Chicken";
-        private const string Unknown = "Unknown";
+        private const string Prefix = "S_";
+        
+        private const string Relaxer = Prefix + "Relaxer";
+        private const string Blocked = Prefix + "Blocked";
+        private const string Achiever = Prefix + "Achiever";
+        private const string Strategist = Prefix + "Strategist";
+        private const string Pro = Prefix + "Pro";
+        private const string Chicken = Prefix + "Chicken";
+        private const string Unknown = Prefix + "Unknown";
 
         private readonly Thresholds _t;
 

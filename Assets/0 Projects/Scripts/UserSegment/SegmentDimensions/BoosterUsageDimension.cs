@@ -2,14 +2,16 @@ namespace BallSort.UserSegment
 {
     public class BoosterUsageDimension : ISegmentDimension
     {
-        private const string BoosterIgnorer = "Booster Ignorer";
-        private const string BoosterHoarder = "Booster Hoarder";
-        private const string ReactiveUser = "Reactive User";
-        private const string OnlyRevive = "Only Revive";
-        private const string StrategicUser = "Strategic User";
-        private const string AggressiveUser = "Aggressive User";
-        private const string BoosterDependent = "Booster Dependent";
-        private const string Unknown = "Unknown";
+        private const string Prefix = "B_";
+        
+        private const string BoosterIgnorer = Prefix + "Booster Ignorer";
+        private const string BoosterHoarder = Prefix + "Booster Hoarder";
+        private const string ReactiveUser = Prefix + "Reactive User";
+        private const string OnlyRevive = Prefix + "Only Revive";
+        private const string StrategicUser = Prefix + "Strategic User";
+        private const string AggressiveUser = Prefix + "Aggressive User";
+        private const string BoosterDependent = Prefix + "Booster Dependent";
+        private const string Unknown = Prefix + "Unknown";
 
         private readonly Thresholds _t;
 
