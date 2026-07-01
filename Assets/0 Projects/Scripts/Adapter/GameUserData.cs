@@ -20,8 +20,11 @@ namespace BallSort
 
     public interface IGameCoinData
     {
-        void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true);
+        void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true, bool addToCache = false);
         bool SpendCoin(int amount);
+        int DisplayCoin { get; }
+        int CachedCoin { get; }
+        void ReleaseCache(int amount);
         event Action OnCoinChange;
     }
 
@@ -70,9 +73,26 @@ namespace BallSort
             remove => UserData.OnLifeChange -= value;
         }
 
-        public void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true)
+        private int _cachedCoin;
+
+        public int CachedCoin => _cachedCoin;
+        public int DisplayCoin => Mathf.Max(0, UserData.Data.coin - _cachedCoin);
+
+        public void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true, bool addToCache = false)
         {
+            if (addToCache && amount > 0)
+                _cachedCoin += amount;
+
             UserData.AddCoin(amount, isEventCallLater, isSaveDataNow);
+        }
+
+        public void ReleaseCache(int amount)
+        {
+            if (_cachedCoin <= 0)
+                return;
+
+            _cachedCoin = Mathf.Max(0, _cachedCoin - amount);
+            UserData.UpdateCoinUI();
         }
 
         public bool SpendCoin(int amount)

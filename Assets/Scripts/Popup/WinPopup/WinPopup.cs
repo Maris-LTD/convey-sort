@@ -27,6 +27,7 @@ namespace MNV.WinPopup
 
         [Inject] private readonly IGameAdsService gameAdsService;
         [Inject] private readonly ILevelFlowService levelFlowService;
+        [Inject] private readonly IGameCoinData _gameCoinData;
         
         protected override void Awake()
         {
@@ -105,6 +106,10 @@ namespace MNV.WinPopup
 
             if (newFeatureBar != null && newFeatureBar.gameObject.activeSelf)
                 newFeatureBar.StartManually(EnableButton);
+            else
+            {
+                EnableButton();
+            }
         }
 
         private void OnClickAdsNext()
@@ -116,7 +121,7 @@ namespace MNV.WinPopup
                 {
                     float multiplier = adsGroupDetector.StopRunning();
                     var ad = (int)(_coin * (multiplier - 1));
-                    UserData.AddCoin(ad, true);
+                    _gameCoinData.AddCoin(ad, true);
                 }
 
                 ShowLoadingAndLoadNextLevel();

@@ -47,7 +47,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6d7505b7db5944de974b13598105c1f9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.GameFlow.InGameManager
 --- !u!114 &3382234386505102167
 MonoBehaviour:
@@ -59,8 +59,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 073440214b0e47eda9742e291dd96225, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &230559793144357115
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -204,6 +204,10 @@ PrefabInstance:
     - target: {fileID: 3524426447355377781, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_Name
       value: InGameCanvas
+      objectReference: {fileID: 0}
+    - target: {fileID: 4152355234842031664, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_VertexColorAlwaysGammaSpace
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7861420486978729810, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_AnchorMax.y

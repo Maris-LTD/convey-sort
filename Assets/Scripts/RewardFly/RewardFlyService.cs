@@ -1,0 +1,73 @@
+using UnityEngine;
+
+namespace MNV.RewardFly
+{
+    public class RewardFlyService : IRewardFlyService
+    {
+        private readonly RewardCatalog _catalog;
+        private readonly RewardFlyAnimator _animator;
+        private readonly IRewardTargetRegistry _targets;
+        private readonly RectTransform _centerFallback;
+
+        public RewardFlyService(
+            RewardCatalog catalog,
+            RewardFlyAnimator animator,
+            IRewardTargetRegistry targets,
+            RectTransform centerFallback)
+        {
+            _catalog = catalog;
+            _animator = animator;
+            _targets = targets;
+            _centerFallback = centerFallback;
+        }
+
+        public void Fly(RewardFlyRequest request)
+        {
+            if (request == null)
+                return;
+
+            RewardDefinition def = _catalog.Get(request.RewardId);
+            if (def == null)
+            {
+                request.OnComplete?.Invoke();
+                return;
+            }
+
+            if (!_targets.TryGet(request.TargetId, out var target))
+            {
+                request.OnComplete?.Invoke();
+                return;
+            }
+
+            RewardSpawnPlan plan = RewardSpawnPlanner.Build(request.Amount, def.SpawnMode, def.MaxSpawnCount);
+            if (plan.IconCount == 0)
+            {
+                request.OnComplete?.Invoke();
+                return;
+            }
+
+            _animator.Preload(def);
+
+            RectTransform from = request.From != null ? request.From : _centerFallback;
+            float hold = request.PresentFirst ? request.PresentHold : 0f;
+            string rewardId = request.RewardId;
+
+            _animator.Fly(
+                def,
+                from,
+                target.Rect,
+                plan,
+                hold,
+                amount =>
+                {
+                    request.OnItemArrived?.Invoke(amount);
+                    target.NotifyArrived(rewardId);
+                },
+                () =>
+                {
+                    target.NotifyAllArrived(rewardId);
+                    request.OnComplete?.Invoke();
+                });
+        }
+    }
+}

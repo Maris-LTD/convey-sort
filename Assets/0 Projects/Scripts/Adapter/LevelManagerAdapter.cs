@@ -9,6 +9,7 @@ namespace BallSort.Adapter
     public class LevelManagerAdapter : ILevelTrackerManager
     {
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IGameCoinData _gameCoinData;
         
         public void OnLevelStart(int level)
         {
@@ -29,7 +30,7 @@ namespace BallSort.Adapter
             if (TestSession.HasPendingLevel) return;
             LevelManager.Instance.OnLevelCompleted(level);
             
-            UserData.AddCoin(GameConfigAdapter.WinCoin, true);
+            _gameCoinData.AddCoin(GameConfigAdapter.WinCoin, isEventCallLater: true, addToCache: true);
             _eventBus.Publish<TrackLevelCompletedEvent>(new());
         }
     }

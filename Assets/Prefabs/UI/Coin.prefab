@@ -86,6 +86,7 @@ GameObject:
   - component: {fileID: 2923822193205871334}
   - component: {fileID: 5163688348058299721}
   - component: {fileID: 69795626563937162}
+  - component: {fileID: 8855292401865176908}
   m_Layer: 5
   m_Name: Image
   m_TagString: Untagged
@@ -109,9 +110,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: -10.6, y: 0}
+  m_AnchoredPosition: {x: 49.4, y: 0}
   m_SizeDelta: {x: 120, y: 120}
-  m_Pivot: {x: 0, y: 0.5}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5163688348058299721
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -150,6 +151,23 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8855292401865176908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4865320225204984367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79909151b34aed14b8b2e40323b39fc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.RewardFly.PunchArrivalHandler
+  target: {fileID: 2923822193205871334}
+  punchScale: 0.13
+  punchDuration: 0.11
+  vibrato: 0
+  elasticity: 0.5
 --- !u!1 &5712313253247988289
 GameObject:
   m_ObjectHideFlags: 0
@@ -378,6 +396,7 @@ GameObject:
   - component: {fileID: 4425775155013698799}
   - component: {fileID: 1013407260879533161}
   - component: {fileID: 3369555607091683597}
+  - component: {fileID: 5007550246106038978}
   m_Layer: 5
   m_Name: Coin
   m_TagString: Untagged
@@ -544,3 +563,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eada39a799bc21b42b689ff0c9cd5c76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.MyButton
+--- !u!114 &5007550246106038978
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8909985312786983252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88f4e48b776f9fd41b2bd4dfe766f0ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.RewardFly.RewardTargetAnchor
+  id: 1
+  anchor: {fileID: 2923822193205871334}
+  arrivalHandlers:
+  - {fileID: 69795626563937162}
