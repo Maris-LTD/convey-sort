@@ -145,6 +145,16 @@ namespace BallSort.Gameplay.Events
         public int quantity;
     }
 
+    public struct BoosterItemArrivedEvent
+    {
+        public BoosterType type;
+    }
+
+    public struct BoosterFlyCompletedEvent
+    {
+        public BoosterType type;
+    }
+
     public struct AddSlotRuntimeEvent
     {
         public int number;

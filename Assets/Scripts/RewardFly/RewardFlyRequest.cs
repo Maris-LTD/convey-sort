@@ -13,6 +13,8 @@ namespace MNV.RewardFly
         public bool PresentFirst;
         public float PresentHold = 0.3f;
 
+        public Sprite IconOverride;
+
         public Action<int> OnItemArrived;
         public Action OnComplete;
     }

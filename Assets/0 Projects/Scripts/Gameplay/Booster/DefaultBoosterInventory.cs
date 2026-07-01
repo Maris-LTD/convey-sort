@@ -9,7 +9,8 @@ namespace BallSort.Gameplay
     public class DefaultBoosterInventory : IBoosterInventory, IDisposable
     {
         private readonly Dictionary<BoosterType, int> _unlockLevels = new();
-        
+        private readonly Dictionary<BoosterType, int> _displayCache = new();
+
         [Inject] private readonly IGameBoosterData _boosterData;
         [Inject] private readonly IGameUserData _userData;
         [Inject] private readonly IEventBus _eventBus;
@@ -21,6 +22,8 @@ namespace BallSort.Gameplay
 
             _eventBus.Subscribe<BoosterConsumedEvent>(OnBoosterConsumed);
             _eventBus.Subscribe<BoosterPurchasedEvent>(OnBoosterPurchased);
+            _eventBus.Subscribe<BoosterItemArrivedEvent>(OnBoosterItemArrived);
+            _eventBus.Subscribe<BoosterFlyCompletedEvent>(OnBoosterFlyCompleted);
         }
 
         private void ParseUnlockLevels()
@@ -65,6 +68,11 @@ namespace BallSort.Gameplay
             return _boosterData.GetBoosterAmount(type);
         }
 
+        public int GetDisplayQuantity(BoosterType type)
+        {
+            return Math.Max(0, GetQuantity(type) - _displayCache.GetValueOrDefault(type, 0));
+        }
+
         public int GetUnlockLevel(BoosterType type)
         {
             return _unlockLevels.GetValueOrDefault(type, 0);
@@ -78,12 +86,7 @@ namespace BallSort.Gameplay
                 {
                     _boosterData.SpendBooster(evt.type, 1);
                 }
-                _eventBus.Publish(new BoosterQuantityChangedEvent
-                {
-                    type = evt.type,
-                    quantity = GetQuantity(evt.type),
-                    unlocked = IsUnlocked(evt.type)
-                });
+                PublishQuantityChanged(evt.type);
             }
         }
 
@@ -93,11 +96,36 @@ namespace BallSort.Gameplay
                 return;
 
             _boosterData.AddQuantity(evt.type, evt.quantity);
+            _displayCache[evt.type] = _displayCache.GetValueOrDefault(evt.type, 0) + evt.quantity;
+            PublishQuantityChanged(evt.type);
+        }
+
+        private void OnBoosterItemArrived(BoosterItemArrivedEvent evt)
+        {
+            ReleaseCache(evt.type, 1);
+        }
+
+        private void OnBoosterFlyCompleted(BoosterFlyCompletedEvent evt)
+        {
+            ReleaseCache(evt.type, _displayCache.GetValueOrDefault(evt.type, 0));
+        }
+
+        private void ReleaseCache(BoosterType type, int amount)
+        {
+            if (_displayCache.GetValueOrDefault(type, 0) <= 0)
+                return;
+
+            _displayCache[type] = Math.Max(0, _displayCache[type] - amount);
+            PublishQuantityChanged(type);
+        }
+
+        private void PublishQuantityChanged(BoosterType type)
+        {
             _eventBus.Publish(new BoosterQuantityChangedEvent
             {
-                type = evt.type,
-                quantity = GetQuantity(evt.type),
-                unlocked = IsUnlocked(evt.type)
+                type = type,
+                quantity = GetDisplayQuantity(type),
+                unlocked = IsUnlocked(type)
             });
         }
 
@@ -105,6 +133,8 @@ namespace BallSort.Gameplay
         {
             _eventBus.Unsubscribe<BoosterConsumedEvent>(OnBoosterConsumed);
             _eventBus.Unsubscribe<BoosterPurchasedEvent>(OnBoosterPurchased);
+            _eventBus.Unsubscribe<BoosterItemArrivedEvent>(OnBoosterItemArrived);
+            _eventBus.Unsubscribe<BoosterFlyCompletedEvent>(OnBoosterFlyCompleted);
         }
     }
 }

@@ -3,6 +3,7 @@ using BallSort.Adapter;
 using BallSort.Gameplay;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
+using MNV.RewardFly;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -93,6 +94,44 @@ namespace MNV
                 type = _boosterType,
                 quantity = quantity
             });
+
+            Hide();
+            FlyBooster(quantity);
+        }
+
+        private void FlyBooster(int quantity)
+        {
+            if (GameServices.RewardFly == null)
+            {
+                _eventBus.Publish(new BoosterFlyCompletedEvent { type = _boosterType });
+                return;
+            }
+
+            BoosterType type = _boosterType;
+            Sprite icon = boosterConfigData != null ? boosterConfigData.GetConfig(type)?.unlockedIconSprite : null;
+
+            GameServices.RewardFly.Fly(new RewardFlyRequest
+            {
+                RewardId = RewardIds.Booster,
+                TargetId = ToRewardTargetId(type),
+                Amount = quantity,
+                PresentFirst = true,
+                IconOverride = icon,
+                OnItemArrived = _ => _eventBus.Publish(new BoosterItemArrivedEvent { type = type }),
+                OnComplete = () => _eventBus.Publish(new BoosterFlyCompletedEvent { type = type })
+            });
+        }
+
+        private static RewardTargetId ToRewardTargetId(BoosterType boosterType)
+        {
+            return boosterType switch
+            {
+                BoosterType.Undo => RewardTargetId.BoosterUndo,
+                BoosterType.Shuffle => RewardTargetId.BoosterShuffle,
+                BoosterType.AddSlot => RewardTargetId.BoosterAddSlot,
+                BoosterType.RemoveColor => RewardTargetId.BoosterRemoveColor,
+                _ => RewardTargetId.BoosterUndo
+            };
         }
 
         private static RewardPlacement ToRewardPlacement(BoosterType boosterType)

@@ -58,6 +58,7 @@ namespace MNV.RewardFly
                 target.Rect,
                 plan,
                 hold,
+                request.IconOverride,
                 amount =>
                 {
                     request.OnItemArrived?.Invoke(amount);

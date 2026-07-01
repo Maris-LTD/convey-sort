@@ -45,6 +45,7 @@ namespace MNV.RewardFly
             RectTransform to,
             RewardSpawnPlan plan,
             float presentHold,
+            Sprite iconOverride,
             Action<int> onItemArrived,
             Action onComplete)
         {
@@ -62,7 +63,7 @@ namespace MNV.RewardFly
             for (int i = 0; i < count; i++)
             {
                 int amount = plan.Amounts[i];
-                FlySingle(def, startPos, targetPos, i * def.PerItemDelay, presentHold, amount, plan.ShowAmountText, () =>
+                FlySingle(def, startPos, targetPos, i * def.PerItemDelay, presentHold, amount, plan.ShowAmountText, iconOverride, () =>
                 {
                     onItemArrived?.Invoke(amount);
                     completed++;
@@ -80,12 +81,16 @@ namespace MNV.RewardFly
             float presentHold,
             int amount,
             bool showAmountText,
+            Sprite iconOverride,
             Action onComplete)
         {
             RectTransform item = Get(def.Prefab);
 
             if (item.TryGetComponent(out RewardFlyItem flyItem))
+            {
                 flyItem.SetAmount(amount, showAmountText);
+                flyItem.SetSprite(iconOverride);
+            }
 
             item.anchoredPosition = startPos;
 
