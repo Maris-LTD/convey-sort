@@ -40,6 +40,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IGameStatusService _gameStatusService;
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGamePopup _gamePopup;
+        [Inject] private readonly IGameToast _toast;
         
         private void Awake()
         {
@@ -131,6 +132,12 @@ namespace BallSort.Gameplay
 
             if (_gameStatusService.IsInputLocked && !_isInputFocused)
             {
+                return;
+            }
+
+            if (!_isUnlocked)
+            {
+                _toast.Show("Booster will be unlocked at Lv. " + _levelUnlock);
                 return;
             }
 

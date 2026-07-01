@@ -177,7 +177,7 @@ MonoBehaviour:
   boosterType: 0
   maskRect: {fileID: 7606051692549323070}
   multiplier: 1
-  delayTime: 0
+  delayTime: 1
 --- !u!1 &1583317411391573024
 GameObject:
   m_ObjectHideFlags: 0
@@ -668,7 +668,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c2458e17c7a4667b22bc4a545d152f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Tutorial.ClickFirstMoverStep
-  delayAfterStep: 1
+  delayAfterStep: 0
   focusHolderId: 0
   maskRect: {fileID: 4331268030546199557}
   tutTextRect: {fileID: 857657636538619230}
