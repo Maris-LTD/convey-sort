@@ -36,9 +36,14 @@ namespace BallSort.Gameplay.Board
             }
             
             splineComputer.SetPoints(pathPoints);
+
+            var startForward = pathPoints[1].position - pathPoints[0].position;
+            var endForward = pathPoints[^2].position - pathPoints[^1].position;
+            var startUpward = Vector3.Cross(startForward, Vector3.forward);
+            var endUpward = Vector3.Cross(endForward, Vector3.forward);
             
-            startPoint.transform.rotation = Quaternion.LookRotation(pathPoints[1].position - pathPoints[0].position);
-            endPoint.transform.rotation = Quaternion.LookRotation(pathPoints[^2].position - pathPoints[^1].position);
+            startPoint.transform.rotation = Quaternion.LookRotation(startForward, startUpward);
+            endPoint.transform.rotation = Quaternion.LookRotation(endForward, endUpward);
             
             if (isClosed)
             {
