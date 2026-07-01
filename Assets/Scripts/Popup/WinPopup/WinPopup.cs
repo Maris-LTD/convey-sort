@@ -74,6 +74,8 @@ namespace MNV.WinPopup
 
             defaultCoin.text = $"+{_coin}";
             adsCoin.text = $"+{_coin * adsGroupDetector.GetCurrentMultiplier()}";
+            
+            DisableButton();
         }
 
         public override void Hide()
@@ -102,11 +104,12 @@ namespace MNV.WinPopup
                 adsGroupDetector.StartRunning();
 
             if (newFeatureBar != null && newFeatureBar.gameObject.activeSelf)
-                newFeatureBar.StartManually();
+                newFeatureBar.StartManually(EnableButton);
         }
 
         private void OnClickAdsNext()
         {
+            DisableButton();
             gameAdsService.TryShowReward(RewardPlacement.Victory, () =>
             {
                 if (adsGroupDetector != null)
@@ -122,6 +125,8 @@ namespace MNV.WinPopup
 
         private void OnClickDefaultNext()
         {
+            DisableButton();
+
             if (adsGroupDetector != null)
                 adsGroupDetector.StopRunning();
 
@@ -152,6 +157,18 @@ namespace MNV.WinPopup
         private void OnMultiplierChange(float multiplier)
         {
             adsCoin.text = $"+{multiplier * _coin}";
+        }
+
+        private void DisableButton()
+        {
+            adsNextButton.interactable = false;
+            defaultNextButton.interactable = false;
+        }
+
+        private void EnableButton()
+        {
+            adsNextButton.interactable = true;
+            defaultNextButton.interactable = true;
         }
     }
 }

@@ -82,6 +82,7 @@ namespace MNV.NewFeaturePopup
             
             seq.OnComplete(() =>
             {
+                bgCanvasGroup.alpha = 1;
                 canvas.alpha = 1;
                 gameObject.SetActive(false);
             });
