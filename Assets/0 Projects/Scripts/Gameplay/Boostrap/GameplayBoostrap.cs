@@ -148,12 +148,13 @@ namespace BallSort.Gameplay
                 string decompressed = GzipStringHelper.Decompress(levelAsset.text);
                 LevelData data = JsonConvert.DeserializeObject<LevelData>(decompressed);
                 Setup(data);
+
+                inGameUIManager.SetUp(levelIndex);
+                
                 if (tutorialManager != null && tutorialManager.CheckLevelTutorial(levelIndex))
                 {
                     tutorialManager.StartTutorial(levelIndex);
                 }
-
-                inGameUIManager.SetUp(levelIndex);
             }
             catch (Exception ex)
             {

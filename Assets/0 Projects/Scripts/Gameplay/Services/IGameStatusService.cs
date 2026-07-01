@@ -5,6 +5,7 @@ namespace BallSort.Gameplay
     public interface IGameStatusService
     {
         public GameStatus CurrentStatus { get; }
+        bool IsInputLocked { get; set; }
         int GetReleasingHoldersCount();
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using BallSort.Gameplay;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using UnityEngine;
@@ -21,9 +22,10 @@ namespace BallSort.Tutorial
         private CanvasGroup _tutTextCanvasGroup;
 
         private IDisposable _moverPointerDownSubscription;
-        
+
         [Inject] private readonly IRequestBus _requestBus;
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IGameStatusService _gameStatusService;
         
         public override void Initialize()
         {
@@ -38,6 +40,7 @@ namespace BallSort.Tutorial
 
         public override void Run()
         {
+            _gameStatusService.IsInputLocked = true;
             this.gameObject.SetActive(true);
             var mapDimensionsResponse = _requestBus.Request<GetMapDimensionsRequest, MapDimensionsResponse>(
                 new GetMapDimensionsRequest());
@@ -51,7 +54,7 @@ namespace BallSort.Tutorial
             SetupMaskRect(mapDimensionsResponse.Width, mapDimensionsResponse.Height);
             SetupHandPosition(holderPositionResponse.Position);
             ShowUI();
-            
+
             _eventBus.Publish<HolderFocusEvent>(new()
             {
                 holderId = focusHolderId,
@@ -65,6 +68,7 @@ namespace BallSort.Tutorial
         {
             this.gameObject.SetActive(false);
             _moverPointerDownSubscription.Dispose();
+            _gameStatusService.IsInputLocked = false;
             HideUI();
         }
 

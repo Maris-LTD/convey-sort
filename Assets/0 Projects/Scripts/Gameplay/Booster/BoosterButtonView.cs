@@ -30,10 +30,12 @@ namespace BallSort.Gameplay
         
         private BoosterType _type;
         private IDisposable _quantitySubscription;
+        private IDisposable _focusSubscription;
         private int _levelUnlock;
         private bool _isFree;
         private bool _isUnlocked;
         private int _quantity;
+        private bool _isInputFocused;
 
         [Inject] private readonly IGameStatusService _gameStatusService;
         [Inject] private readonly IEventBus _eventBus;
@@ -50,6 +52,7 @@ namespace BallSort.Gameplay
         private void Start()
         {
             _quantitySubscription = _eventBus.SubscribeAsDisposable<BoosterQuantityChangedEvent>(OnQuantityChanged);
+            _focusSubscription = _eventBus.SubscribeAsDisposable<BoosterFocusEvent>(OnBoosterFocus);
         }
 
         private void OnDestroy()
@@ -59,6 +62,12 @@ namespace BallSort.Gameplay
                 clickButton.onClick.RemoveListener(OnButtonClick);
             }
             _quantitySubscription?.Dispose();
+            _focusSubscription?.Dispose();
+        }
+
+        private void OnBoosterFocus(BoosterFocusEvent evt)
+        {
+            _isInputFocused = evt.Focused && evt.BoosterType == _type;
         }
 
         public void Initialize(BoosterType type, BoosterConfig config, int levelUnlock, int initialQuantity, bool isUnlocked, bool isFree)
@@ -116,6 +125,11 @@ namespace BallSort.Gameplay
         private void OnButtonClick()
         {
             if (_gameStatusService.CurrentStatus != GameStatus.InGame)
+            {
+                return;
+            }
+
+            if (_gameStatusService.IsInputLocked && !_isInputFocused)
             {
                 return;
             }

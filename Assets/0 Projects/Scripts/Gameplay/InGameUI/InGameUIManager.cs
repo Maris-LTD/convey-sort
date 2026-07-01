@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BallSort.AnimationSequencer;
 using BallSort.GameFlow;
 using BallSort.Gameplay.Events;
+using BallSort.Gameplay.Services;
 using Electron.Eject;
 using MNV;
 using MNV.InGameSetting;
@@ -27,7 +28,8 @@ namespace BallSort.Gameplay
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameNavigationService _gameNavigation;
         [Inject] private readonly ILevelTrackerManager _levelTrackerManager;
-
+        [Inject] private readonly IGameStatusService _gameStatusService;
+        
         private LoadingPopup _loadingPopup;
         private bool _isTutorialActive;
 
@@ -138,6 +140,11 @@ namespace BallSort.Gameplay
 
         private void HandleSettingButton()
         {
+            if (_gameStatusService.CurrentStatus != GameStatus.InGame || _gameStatusService.IsInputLocked)
+            {
+                return;
+            }
+            
             var inGameSettings = PopupManager.Instance.Get<InGameSettingsPopup>();
             if (inGameSettings != null)
             {
