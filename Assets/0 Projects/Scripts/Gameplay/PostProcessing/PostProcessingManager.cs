@@ -109,10 +109,13 @@ namespace BallSort.Gameplay
         {
             InitializeDefaults();
 
-            var cameraData = mainCamera?.GetUniversalAdditionalCameraData();
-            if (cameraData != null)
+            if (mainCamera)
             {
-                cameraData.renderPostProcessing = false;
+                var cameraData = mainCamera?.GetUniversalAdditionalCameraData();
+                if (cameraData != null)
+                {
+                    cameraData.renderPostProcessing = false;
+                }   
             }
             
             if (_colorAdjustments != null)
@@ -154,12 +157,15 @@ namespace BallSort.Gameplay
 
         private void ApplyFocus(string layerNames)
         {
-            var cameraData = mainCamera? .GetUniversalAdditionalCameraData();
-            if (cameraData != null)
+            if (mainCamera)
             {
-                cameraData.renderPostProcessing = true;
+                var cameraData = mainCamera?.GetUniversalAdditionalCameraData();
+                if (cameraData != null)
+                {
+                    cameraData.renderPostProcessing = true;
+                }   
             }
-            
+
             int mask = 0;
             string[] names = layerNames.Split(LayerSeparators, System.StringSplitOptions.RemoveEmptyEntries);
 
