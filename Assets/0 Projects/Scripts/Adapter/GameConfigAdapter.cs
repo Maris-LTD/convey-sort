@@ -30,7 +30,7 @@ namespace BallSort.Adapter
             {
                 const string defaultValue = "0_3|1_6|2_9|3_15";
                 string remoteValue = RemoteConfigManager.GetString("BoosterUnlock", defaultValue);
-                return remoteValue;
+                return string.IsNullOrEmpty(remoteValue) ? defaultValue : remoteValue;
             }
         }
 
@@ -61,6 +61,26 @@ namespace BallSort.Adapter
                 const int defaultValue = 900;
                 int remoteValue = RemoteConfigManager.GetInt("CoinContinue", defaultValue);
                 return remoteValue;
+            }
+        }
+
+        public static int BoosterPerPurchase
+        {
+            get
+            {
+                const int defaultValue = 3;
+                int remoteValue = RemoteConfigManager.GetInt("BoosterPerPurchase", defaultValue);
+                return remoteValue;
+            }
+        }
+
+        public static string BoosterCoinPrices
+        {
+            get
+            {
+                const string defaultValue = "Undo:300|Shuffle:400|Extra Capacity:700|Remove Color:1200";
+                string remoteValue = RemoteConfigManager.GetString("BoosterCoinPrices", defaultValue);
+                return string.IsNullOrEmpty(remoteValue) ? defaultValue : remoteValue;
             }
         }
     }

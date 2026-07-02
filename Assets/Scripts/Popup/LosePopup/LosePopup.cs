@@ -25,6 +25,8 @@ namespace MNV
 
         [Inject] private readonly IGameAdsService _gameAdsService;
         [Inject] private readonly IGameCoinData _gameCoinData;
+        [Inject] private readonly BallSort.GameFlow.IGameNavigationService _gameNavigation;
+        [Inject] private readonly BallSort.GameFlow.ILevelTrackerManager _levelTrackerManager;
 
         private Tween _hideTween;
         private Tween _sweepTween;
@@ -91,32 +93,30 @@ namespace MNV
 
         private void OpenConfirmFailPopup()
         {
-            var inGameManager = FindFirstObjectByType<BallSort.GameFlow.InGameManager>();
-
             var confirmFailPopup = PopupManager.Instance.Get<ConfirmFailPopup>();
             if (confirmFailPopup != null)
             {
                 var resourceIds = new List<string> { "heart" };
                 var quantities = new Dictionary<string, int> { { "heart", 1 } };
-                confirmFailPopup.Init(resourceIds, quantities, () => OnConfirmFailPopup(inGameManager));
+                confirmFailPopup.Init(resourceIds, quantities, OnConfirmFailPopup);
             }
 
             PopupManager.Instance.Show<ConfirmFailPopup>();
         }
 
-        private void OnConfirmFailPopup(BallSort.GameFlow.InGameManager inGameManager)
+        private void OnConfirmFailPopup()
         {
             PopupManager.Instance.Hide<LosePopup>();
             PopupManager.Instance.Hide<ConfirmFailPopup>();
 
             var quitPopup = PopupManager.Instance.Get<QuitPopup>();
-            if (quitPopup != null && inGameManager != null)
+            if (quitPopup != null)
             {
                 quitPopup.Init(
-                    inGameManager.QuitToHome,
-                    inGameManager.RetryLevel,
+                    _gameNavigation.QuitToHome,
+                    _gameNavigation.RetryLevel,
                     UserData.Level,
-                    inGameManager.LevelTrackerManager
+                    _levelTrackerManager
                 );
             }
 

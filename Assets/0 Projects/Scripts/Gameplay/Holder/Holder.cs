@@ -17,6 +17,7 @@ namespace BallSort.Gameplay
         private readonly HolderState _holderState;
         private readonly HolderEmptiness _holderEmptiness = new();
         private readonly HolderCompletion _holderChecker = new();
+        private readonly HolderMonoColor _holderMonoColor = new();
         private readonly MoverReceptionValidator _receptionValidator = new();
         private readonly IHolderShuffle _holderShuffle;
         private readonly IMoverFactory _moverFactory;
@@ -276,6 +277,7 @@ namespace BallSort.Gameplay
         public bool IsCompleted => _holderChecker.IsCompleted(_movers, _modifiers, IsContinue);
 
         public bool IsEmpty => _holderEmptiness.IsEmpty(_movers);
+        public bool IsSingleColor => _holderMonoColor.IsSingleColor(_movers);
         public bool IsReleasing => _holderState.IsReleasing;
         public bool IsReceiving => _holderState.IsReceiving;
         

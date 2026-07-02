@@ -25,6 +25,8 @@ namespace BallSort.Gameplay.Services
         [SerializeField] private GameStatus currentStatus = GameStatus.InGame;
         public GameStatus CurrentStatus => currentStatus;
 
+        public bool IsInputLocked { get; set; }
+
         private void Awake()
         {
             if (_holderManager == null)
@@ -42,6 +44,7 @@ namespace BallSort.Gameplay.Services
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<LevelSetUpEvent>(HandleLevelSetUpEvent));
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<ContinueGameEvent>(HandleContinueGameEvent));
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<HolderReleaseCompletedEvent>(HandleHolderReleaseCompletedEvent));
         }
 
         private void OnDestroy()
@@ -53,6 +56,7 @@ namespace BallSort.Gameplay.Services
         public void ResetGameStatus()
         {
             currentStatus = GameStatus.InGame;
+            IsInputLocked = false;
         }
 
         public void ContinueGame()
@@ -127,6 +131,11 @@ namespace BallSort.Gameplay.Services
             CheckGameStatus();
         }
 
+        private void HandleHolderReleaseCompletedEvent(HolderReleaseCompletedEvent evt)
+        {
+            CheckGameStatus();
+        }
+
         private void CheckGameStatus()
         {
             if (currentStatus != GameStatus.InGame) return;
@@ -139,6 +148,12 @@ namespace BallSort.Gameplay.Services
             // 1. Check Win Condition
             int currentOnSplines = _holderManager.GetActiveMoversOnSplinesCount();
             int activeMoversInHolders = totalMoversCount - currentOnSplines;
+
+            if (!IsInputLocked && currentOnSplines > 0 && IsGuaranteedWin(holders))
+            {
+                IsInputLocked = true;
+                _eventBus.Publish(new GuaranteedWinEvent());
+            }
 
             if (activeMoversInHolders == totalMoversCount)
             {
@@ -169,7 +184,7 @@ namespace BallSort.Gameplay.Services
             }
 
             // 2. Check Loss Condition
-            if (currentOnSplines >= maxMoversOnSplines)
+            if (!IsInputLocked && currentOnSplines >= maxMoversOnSplines)
             {
                 bool canEnter = false;
                 var moversOnSplines = _holderManager.GetMoversOnSplines();
@@ -203,6 +218,25 @@ namespace BallSort.Gameplay.Services
                     });
                 }
             }
+        }
+
+        // Forced-win: every holder is completed/empty except at most one still-filling
+        // holder that already holds a single color. Remaining movers are in flight and
+        // can only settle correctly, so no more player input is needed.
+        private bool IsGuaranteedWin(IReadOnlyList<Holder> holders)
+        {
+            int unfinished = 0;
+            foreach (var holder in holders)
+            {
+                if (holder.IsReceiving) return false;
+                if (holder.IsCompleted || holder.IsEmpty) continue;
+
+                unfinished++;
+                if (unfinished > 1) return false;
+                if (!holder.IsSingleColor) return false;
+            }
+
+            return true;
         }
     }
 }

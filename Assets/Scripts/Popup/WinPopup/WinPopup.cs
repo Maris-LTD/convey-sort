@@ -27,6 +27,7 @@ namespace MNV.WinPopup
 
         [Inject] private readonly IGameAdsService gameAdsService;
         [Inject] private readonly ILevelFlowService levelFlowService;
+        [Inject] private readonly IGameCoinData _gameCoinData;
         
         protected override void Awake()
         {
@@ -74,6 +75,8 @@ namespace MNV.WinPopup
 
             defaultCoin.text = $"+{_coin}";
             adsCoin.text = $"+{_coin * adsGroupDetector.GetCurrentMultiplier()}";
+            
+            DisableButton();
         }
 
         public override void Hide()
@@ -102,18 +105,23 @@ namespace MNV.WinPopup
                 adsGroupDetector.StartRunning();
 
             if (newFeatureBar != null && newFeatureBar.gameObject.activeSelf)
-                newFeatureBar.StartManually();
+                newFeatureBar.StartManually(EnableButton);
+            else
+            {
+                EnableButton();
+            }
         }
 
         private void OnClickAdsNext()
         {
+            DisableButton();
             gameAdsService.TryShowReward(RewardPlacement.Victory, () =>
             {
                 if (adsGroupDetector != null)
                 {
                     float multiplier = adsGroupDetector.StopRunning();
                     var ad = (int)(_coin * (multiplier - 1));
-                    UserData.AddCoin(ad, true);
+                    _gameCoinData.AddCoin(ad, true);
                 }
 
                 ShowLoadingAndLoadNextLevel();
@@ -122,6 +130,8 @@ namespace MNV.WinPopup
 
         private void OnClickDefaultNext()
         {
+            DisableButton();
+
             if (adsGroupDetector != null)
                 adsGroupDetector.StopRunning();
 
@@ -152,6 +162,18 @@ namespace MNV.WinPopup
         private void OnMultiplierChange(float multiplier)
         {
             adsCoin.text = $"+{multiplier * _coin}";
+        }
+
+        private void DisableButton()
+        {
+            adsNextButton.interactable = false;
+            defaultNextButton.interactable = false;
+        }
+
+        private void EnableButton()
+        {
+            adsNextButton.interactable = true;
+            defaultNextButton.interactable = true;
         }
     }
 }

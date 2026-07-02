@@ -1,5 +1,6 @@
 using MNV;
 using System;
+using System.Collections;
 using Electron.Eject;
 using UnityEngine;
 
@@ -9,6 +10,7 @@ namespace BallSort.OutGame
     {
         [SerializeField] private PlayButton playButton;
         [SerializeField] private LevelChainController levelChain;
+        [SerializeField] private CoinRewardFlyPresenter coinRewardPresenter;
         [SerializeField] private float sceneEntryDelay = 3f;
 
         public event Action OnPlayClicked;
@@ -21,6 +23,14 @@ namespace BallSort.OutGame
             {
                 levelChain.Show(sceneEntryDelay);
             }
+
+            if (coinRewardPresenter.CanPlayAnim())
+            {
+             
+                playButton.SetInteract(false);   
+            }
+            
+            StartCoroutine(StartCoin());
         }
 
         public override void Show(bool fromRight)
@@ -57,6 +67,18 @@ namespace BallSort.OutGame
         private void HandlePlayButtonClicked()
         {
             OnPlayClicked?.Invoke();
+        }
+
+        private IEnumerator StartCoin()
+        {
+            yield return new WaitForSeconds(sceneEntryDelay + 1f);
+            if (coinRewardPresenter != null)
+            {
+                coinRewardPresenter.Play();
+            }
+            
+            yield return new WaitForSeconds(2f);
+            playButton.SetInteract(true);
         }
     }
 }

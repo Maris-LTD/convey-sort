@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace BallSort.GameFlow
 {
-    public class InGameManager : MonoBehaviour
+    public class InGameManager : MonoBehaviour, IGameNavigationService, IEjectable
     {
         [Inject] readonly IGamePopup _gamePopup;
         [Inject] private readonly IEventBus _eventBus;
@@ -14,9 +14,19 @@ namespace BallSort.GameFlow
         private int _currentLevelIndex;
         private MNV.LosePopup _losePopupInstance;
         private PlaySceneController _playSceneController;
-        private ILevelTrackerManager _levelTrackerManager;
-        
-        public ILevelTrackerManager LevelTrackerManager => _levelTrackerManager;
+        private readonly ILevelTrackerManager _levelTrackerManager = new LevelManagerAdapter();
+
+        public void Register(IScope scope)
+        {
+            scope.Register<IGameNavigationService>(this);
+            scope.Register<ILevelTrackerManager>(_levelTrackerManager);
+        }
+
+        public void Unregister(IScope scope)
+        {
+            scope.Unregister<IGameNavigationService>();
+            scope.Unregister<ILevelTrackerManager>();
+        }
 
         public void StartLevel(int levelIndex)
         {
@@ -44,7 +54,6 @@ namespace BallSort.GameFlow
         private void Awake()
         {
             _playSceneController = GetComponent<PlaySceneController>() ?? FindFirstObjectByType<PlaySceneController>();
-            _levelTrackerManager = new LevelManagerAdapter();
         }
 
         private void Start()
