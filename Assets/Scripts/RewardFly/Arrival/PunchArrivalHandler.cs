@@ -17,8 +17,6 @@ namespace MNV.RewardFly
 
         public void OnRewardArrived(string rewardId)
         {
-            Debug.Log(rewardId);
-            
             if (_tween != null && _tween.IsActive() && _tween.IsPlaying())
                 return;
 
