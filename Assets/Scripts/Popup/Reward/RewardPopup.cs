@@ -17,8 +17,8 @@ namespace MNV
         [Header("Prefab")]
         [SerializeField] private RewardItemUI rewardItemPrefab;
 
-        [Header("Sprites")]
-        [SerializeField] private Sprite[] sprs;
+        [Header("Config")]
+        [SerializeField] private RewardSpriteConfig spriteConfig;
 
         private readonly List<RewardItemUI> itemPool = new();
 
@@ -89,7 +89,9 @@ namespace MNV
 
         private Sprite GetSprite(ItemType itemType)
         {
-            return sprs[(int)itemType];
+            if (spriteConfig != null)
+                return spriteConfig.GetSprite(itemType);
+            return null;
         }
 
         private ItemSize GetItemSize(int num)
