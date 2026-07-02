@@ -12,6 +12,7 @@ namespace BallSort.Gameplay
         [SerializeField] private Volume postProcessingVolume;
         [SerializeField] private RenderObjects highLightOpaque;
         [SerializeField] private RenderObjects highlightTransparent;
+        [SerializeField] private Camera mainCamera;
 
         private float _defaultPostExposure;
         private ColorAdjustments _colorAdjustments;
@@ -108,6 +109,12 @@ namespace BallSort.Gameplay
         {
             InitializeDefaults();
 
+            var cameraData = mainCamera?.GetUniversalAdditionalCameraData();
+            if (cameraData != null)
+            {
+                cameraData.renderPostProcessing = false;
+            }
+            
             if (_colorAdjustments != null)
             {
                 _colorAdjustments.postExposure.value = _defaultPostExposure;
@@ -147,6 +154,12 @@ namespace BallSort.Gameplay
 
         private void ApplyFocus(string layerNames)
         {
+            var cameraData = mainCamera? .GetUniversalAdditionalCameraData();
+            if (cameraData != null)
+            {
+                cameraData.renderPostProcessing = true;
+            }
+            
             int mask = 0;
             string[] names = layerNames.Split(LayerSeparators, System.StringSplitOptions.RemoveEmptyEntries);
 

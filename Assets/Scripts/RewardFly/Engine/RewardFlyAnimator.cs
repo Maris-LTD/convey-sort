@@ -58,12 +58,15 @@ namespace MNV.RewardFly
             Vector2 startPos = ToLocal(from);
             Vector2 targetPos = ToLocal(to);
 
+            Vector2 startSize = from.rect.size;
+            Vector2 targetSize = to.rect.size;
+
             int count = plan.IconCount;
             int completed = 0;
             for (int i = 0; i < count; i++)
             {
                 int amount = plan.Amounts[i];
-                FlySingle(def, startPos, targetPos, i * def.PerItemDelay, presentHold, amount, plan.ShowAmountText, iconOverride, () =>
+                FlySingle(def, startPos, targetPos, startSize, targetSize,i * def.PerItemDelay, presentHold, amount, plan.ShowAmountText, iconOverride, () =>
                 {
                     onItemArrived?.Invoke(amount);
                     completed++;
@@ -77,6 +80,8 @@ namespace MNV.RewardFly
             RewardDefinition def,
             Vector2 startPos,
             Vector2 targetPos,
+            Vector2 startSize,
+            Vector2 targetSize,
             float delay,
             float presentHold,
             int amount,
@@ -108,12 +113,16 @@ namespace MNV.RewardFly
                 item.localScale = Vector3.one;
             }
 
-            Vector2 scatterPos = startPos + UnityEngine.Random.insideUnitCircle * def.ScatterRadius;
-            seq.Append(item.DOAnchorPos(scatterPos, def.ScatterDuration).SetEase(Ease.OutQuad));
-            seq.Join(item.DOScale(1.15f, def.ScatterDuration));
+            Vector2 scatterPos = startPos + UnityEngine.Random.insideUnitCircle * (def.ScatterRadius * (showAmountText ? 0 : 1));
+
+            if (!showAmountText)
+            {
+                seq.Append(item.DOAnchorPos(scatterPos, def.ScatterDuration).SetEase(Ease.OutQuad));
+                seq.Join(item.DOSizeDelta(startSize * 1.15f, def.ScatterDuration));
+            }
 
             AppendFly(seq, def, item, scatterPos, targetPos);
-            seq.Join(item.DOScale(0.8f, def.FlyDuration));
+            seq.Join(item.DOSizeDelta(targetSize, def.FlyDuration));
 
             seq.OnComplete(() =>
             {

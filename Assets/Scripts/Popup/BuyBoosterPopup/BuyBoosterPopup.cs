@@ -116,6 +116,7 @@ namespace MNV
                 TargetId = ToRewardTargetId(type),
                 Amount = quantity,
                 PresentFirst = true,
+                From = boosterIcon.rectTransform,
                 IconOverride = icon,
                 OnItemArrived = _ => _eventBus.Publish(new BoosterItemArrivedEvent { type = type }),
                 OnComplete = () => _eventBus.Publish(new BoosterFlyCompletedEvent { type = type })
