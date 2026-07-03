@@ -10,12 +10,6 @@ namespace MNV
         private ISeasonProvider provider;
         private ILeaderboardRepository repository;
 
-        private void Awake()
-        {
-            provider = new WeeklySeasonProvider();
-            repository = new LocalLeaderboardRepository(new RandomBotProvider());
-        }
-
         public SeasonInfo CurrentSeason => provider.GetCurrentSeason();
 
         public async UniTask<SeasonIntro> PrepareSeasonAsync()
@@ -74,7 +68,20 @@ namespace MNV
             UserData.Save();
         }
 
-        public void Register(IScope scope) => scope.Register<ILeaderboardService>(this);
-        public void Unregister(IScope scope) => scope.Unregister<ILeaderboardService>();
+        public void Register(IScope scope)
+        {
+            // Construct here (not Awake): EjectScope.Awake runs Register before this component's Awake.
+            provider = new WeeklySeasonProvider();
+            repository = new LocalLeaderboardRepository(new RandomBotProvider());
+
+            scope.Register<ILeaderboardService>(this);
+            scope.Register<ISeasonProvider>(provider);
+        }
+
+        public void Unregister(IScope scope)
+        {
+            scope.Unregister<ILeaderboardService>();
+            scope.Unregister<ISeasonProvider>();
+        }
     }
 }

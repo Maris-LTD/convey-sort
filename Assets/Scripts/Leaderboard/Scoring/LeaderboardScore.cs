@@ -1,9 +1,15 @@
+using Electron.Eject;
+
 namespace MNV
 {
     public static class LeaderboardScore
     {
-        private static readonly ISeasonProvider provider = new WeeklySeasonProvider();
+        // Static class can't use [Inject] field weaving; resolve the registered provider when
+        // available (Home scene), fall back to a stateless instance for the gameplay scene.
+        private static readonly ISeasonProvider fallbackProvider = new WeeklySeasonProvider();
         private static readonly IScoreCalculator calculator = new DefaultScoreCalculator();
+
+        private static ISeasonProvider provider => Eject.GetService<ISeasonProvider>() ?? fallbackProvider;
 
         public static int Current
         {
