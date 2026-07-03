@@ -30,12 +30,22 @@ namespace MNV
         // UTC Ticks
         public long nextLifeRecoverTimeTicks;
 
+        public int leaderboardScore;
+        public long leaderboardSeasonId;
+        public long lastEndedSeasonId;
+        public int lastEndedScore;
+
         public UserDataModel()
         {
             coin = 0;
             level = 1;
             life = 5;
             nextLifeRecoverTimeTicks = 0;
+
+            leaderboardScore = 0;
+            leaderboardSeasonId = 0;
+            lastEndedSeasonId = 0;
+            lastEndedScore = 0;
 
             playerName = "Player";
             matchFail = 0;

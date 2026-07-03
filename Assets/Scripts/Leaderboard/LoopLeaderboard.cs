@@ -18,6 +18,9 @@ namespace MNV
         [Header("Top Rank")]
         [SerializeField] private LeaderboardItem[] top_leaderboard;
 
+        [Header("Debug")]
+        [SerializeField] private bool useFakeDataOnStart;
+
         private readonly List<LeaderboardItem> visibleItems =
             new();
 
@@ -37,7 +40,13 @@ namespace MNV
 
         private void Start()
         {
-            DataProcess(GenerateFakeData());
+            if (useFakeDataOnStart)
+                DataProcess(GenerateFakeData());
+        }
+
+        public void SetData(List<LeaderboardEntry> entries)
+        {
+            DataProcess(LeaderboardEntryMapper.ToDataList(entries));
         }
 
         private void OnDestroy()
@@ -93,6 +102,10 @@ namespace MNV
                 new Vector2(
                     scrollRect.content.sizeDelta.x,
                     datas.Count * itemHeight);
+
+            // Force re-Setup on next refresh (scores/ranks may have changed since last open)
+            for (int i = 0; i < visibleItems.Count; i++)
+                visibleItems[i].DataIndex = -1;
 
             RefreshVisibleItems();
         }

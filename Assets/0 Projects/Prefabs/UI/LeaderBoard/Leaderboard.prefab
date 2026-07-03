@@ -383,7 +383,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: -128.5}
-  m_SizeDelta: {x: 300, y: 119}
+  m_SizeDelta: {x: 250, y: 119}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6787739244732505534
 CanvasRenderer:
@@ -440,10 +440,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 50
+  m_fontSize: 55.4
   m_fontSizeBase: 50
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -457,7 +457,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -1114,7 +1114,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: -127.76}
-  m_SizeDelta: {x: 300, y: 83.519}
+  m_SizeDelta: {x: 250, y: 83.519}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2657037424654404791
 CanvasRenderer:
@@ -1188,7 +1188,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -1276,6 +1276,7 @@ MonoBehaviour:
   - {fileID: 8875166727017331064}
   - {fileID: 2729185911607597051}
   - {fileID: 50289511971126441}
+  useFakeDataOnStart: 0
 --- !u!1 &5036546673100505173
 GameObject:
   m_ObjectHideFlags: 0
@@ -1620,7 +1621,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: -128}
-  m_SizeDelta: {x: 300, y: 84}
+  m_SizeDelta: {x: 250, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &725631343426557832
 CanvasRenderer:
@@ -1677,10 +1678,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 50
+  m_fontSize: 55.4
   m_fontSizeBase: 50
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -1694,7 +1695,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -1791,7 +1792,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4987924666921948659}
-  - component: {fileID: 3480175941711902662}
+  - component: {fileID: 2784856035607933955}
+  - component: {fileID: 501246139869998410}
+  - component: {fileID: 4990130765407185233}
   m_Layer: 5
   m_Name: Leaderboard
   m_TagString: Untagged
@@ -1819,7 +1822,7 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &3480175941711902662
+--- !u!114 &2784856035607933955
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1828,10 +1831,35 @@ MonoBehaviour:
   m_GameObject: {fileID: 6117175842178660909}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 98d601927f3c0b44cb04e77850a882f3, type: 3}
+  m_Script: {fileID: 11500000, guid: 0f8427cd27fadbe4abeb1600343087af, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SlidePage
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.LeaderboardPage
   duration: 0.25
+  loop: {fileID: 5523101376295626980}
+--- !u!114 &501246139869998410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6117175842178660909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 073440214b0e47eda9742e291dd96225, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Electron.Eject::Electron.Eject.EjectScope
+--- !u!114 &4990130765407185233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6117175842178660909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d922b65314aeb7f4aa6234bc9d9b8966, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.LeaderboardService
 --- !u!1 &7698903608213414184
 GameObject:
   m_ObjectHideFlags: 0

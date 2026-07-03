@@ -23,6 +23,7 @@ namespace MNV
             // Save level result and progress to the next level
             UserData.LevelResult(true, _levelDataTracker.isFirstTry);
             UserData.AddLife(1);
+            LeaderboardScore.AddWin(_levelDataTracker.isFirstTry);
         }
 
         public void OnLevelFailed(int level)
