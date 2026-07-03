@@ -102,6 +102,6 @@ namespace BallSort.Adapter
             => RemoteConfigManager.GetInt("LeaderboardWinScore", 1);
 
         public static int LeaderboardBotCount
-            => RemoteConfigManager.GetInt("LeaderboardBotCount", 99);
+            => RemoteConfigManager.GetInt("LeaderboardBotCount", 29);
     }
 }
