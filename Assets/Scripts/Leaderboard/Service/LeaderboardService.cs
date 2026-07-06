@@ -10,10 +10,16 @@ namespace MNV
         private ISeasonProvider provider;
         private ILeaderboardRepository repository;
 
+        private IBotConfig config;
+
         public SeasonInfo CurrentSeason => provider.GetCurrentSeason();
 
         public async UniTask<SeasonIntro> PrepareSeasonAsync()
         {
+            Debug.Log("PrepareSeasonAsync");
+
+            config.GetDifficultyConfig();
+            
             LeaderboardScore.EnsureSeason();
 
             var intro = new SeasonIntro();
@@ -43,6 +49,7 @@ namespace MNV
 
         public void ClaimSeasonReward(RewardData[] rewards)
         {
+            Debug.Log("ClaimSeasonReward");
             if (rewards != null)
                 RewardGranter.GrantAll(rewards);
 
@@ -51,11 +58,13 @@ namespace MNV
 
         public UniTask<List<LeaderboardEntry>> LoadBoardAsync()
         {
+            Debug.Log("LoadBoardAsync");
             return repository.LoadAsync(provider.GetCurrentSeason(), LeaderboardScore.Current);
         }
 
         public async UniTask<List<LeaderboardEntry>> FindOpponentsAsync()
         {
+            Debug.Log("FindOpponentsAsync");
             await UniTask.Delay(1200);
             return await repository.LoadAsync(provider.GetCurrentSeason(), LeaderboardScore.Current);
         }
@@ -72,8 +81,11 @@ namespace MNV
         {
             // Construct here (not Awake): EjectScope.Awake runs Register before this component's Awake.
             provider = new WeeklySeasonProvider();
-            repository = new LocalLeaderboardRepository(new RandomBotProvider());
-
+            repository = new LocalLeaderboardRepository();
+            config = new BotConfig();
+            
+            scope.Register<IBotProvider>(new RandomBotProvider());
+            scope.Register<IBotConfig>(config);
             scope.Register<ILeaderboardService>(this);
             scope.Register<ISeasonProvider>(provider);
         }
@@ -82,6 +94,8 @@ namespace MNV
         {
             scope.Unregister<ILeaderboardService>();
             scope.Unregister<ISeasonProvider>();
+            scope.Unregister<IBotProvider>();
+            scope.Unregister<IBotConfig>();
         }
     }
 }

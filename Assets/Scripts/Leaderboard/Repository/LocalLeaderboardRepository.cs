@@ -1,18 +1,14 @@
 using System.Collections.Generic;
 using BallSort.Adapter;
 using Cysharp.Threading.Tasks;
+using Electron.Eject;
 
 namespace MNV
 {
     public class LocalLeaderboardRepository : ILeaderboardRepository
     {
-        private readonly IBotProvider botProvider;
-
-        public LocalLeaderboardRepository(IBotProvider botProvider)
-        {
-            this.botProvider = botProvider;
-        }
-
+        [Inject] private readonly IBotProvider botProvider;
+        
         public async UniTask<List<LeaderboardEntry>> LoadAsync(SeasonInfo season, int myScore)
         {
             await UniTask.Delay(300);
