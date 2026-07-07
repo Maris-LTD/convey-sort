@@ -15,6 +15,7 @@ namespace BallSort.Gameplay
         [SerializeField] private List<Transform> slots;
         [SerializeField] private Transform releasePivot;
         [SerializeField] private Transform receivePivot;
+        [SerializeField] private Transform targetReleasePivot;
         [SerializeField] private List<Renderer> holderRenderers;
         [SerializeField] private ViewModifierBinder viewModifierBinder;
         [SerializeField] private HolderAnimator holderAnimator;
@@ -28,6 +29,7 @@ namespace BallSort.Gameplay
 
         private Holder _holder;
         public Holder Holder => _holder;
+        public Transform TargetReleasePivot => targetReleasePivot;
         public List<Renderer> HolderRenderers => holderRenderers;
         private MoverContainer _moverContainer;
 
@@ -127,10 +129,15 @@ namespace BallSort.Gameplay
 
             moverViewStack.Spawn(holder);
 
-            var pos = receivePivot.position;
-            pos -= boardService.Segment * boardService.GetMovementDirection(pos, holder.Data.linkedTrack);
-
-            releasePivot.position = pos;
+            var pos = transform.position;
+            var moveDir = boardService.GetMovementDirection(pos, holder.Data.linkedTrack);
+            var targetReleasePos = pos + moveDir * 0.5f;
+            var releasePos = targetReleasePos - boardService.Segment * moveDir;
+            var receivePos = pos - moveDir;
+            
+            releasePivot.position = releasePos;
+            receivePivot.position = receivePos;
+            targetReleasePivot.position = targetReleasePos;
 
             HolderLayers.Apply(gameObject, holder);
         }

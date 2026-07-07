@@ -120,7 +120,7 @@ Material:
     - _AlphaClip: 0
     - _AlphaToMask: 0
     - _AmbientIntensity: 0.46
-    - _ApplyBase: 1
+    - _ApplyBase: 0.5
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
@@ -168,7 +168,7 @@ Material:
     - _RampSmooth: 0.2
     - _RampSmoothAdd: 0.75
     - _RampSmoothing: 1
-    - _RampThreshold: 0.621
+    - _RampThreshold: 0.098
     - _RampType: 0
     - _ReceiveShadows: 1
     - _ReceiveShadowsOff: 0
@@ -187,7 +187,7 @@ Material:
     - _SpecularHighlights: 1
     - _SpecularMapType: 0
     - _SpecularRoughness: 0.5
-    - _SpecularRoughnessPBR: 0.158
+    - _SpecularRoughnessPBR: 0.126
     - _SpecularToonSize: 0.25
     - _SpecularToonSmoothness: 0.05
     - _SpecularType: 0
@@ -228,10 +228,10 @@ Material:
     - _RimColor: {r: 0.8, g: 0.8, b: 0.8, a: 0.5}
     - _SColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
-    - _SpecularColor: {r: 0.75, g: 0.75, b: 0.75, a: 1}
+    - _SpecularColor: {r: 0.8490566, g: 0.8490566, b: 0.8490566, a: 1}
     - _TintB: {r: 0.98620903, g: 1, b: 0, a: 1}
     - _TintG: {r: 0.15395391, g: 1, b: 0, a: 1}
-    - _TintR: {r: 0.9339623, g: 0.118948035, b: 0.1892079, a: 1}
+    - _TintR: {r: 0.9622642, g: 0.28595585, b: 0.34588203, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &345557091264924618

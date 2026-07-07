@@ -19,5 +19,23 @@ namespace BallSort.Gameplay
         public float outOfHolderDuration = 0.3f;
         public float forwardDuration = 0.3f;
         public float backwardDuration = 0.3f;
+
+        [Header("Bezier Curve Config (Receive Animation)")]
+        public float bezierCurveHeight = 0.5f;
+        public float bezierOffsetDistance = 0.3f;
+        public Vector3 bezierOffsetDirection = Vector3.right;
+
+        [Header("Animation Curves (Receive Steps)")]
+        public AnimationCurve receiveToCurve = AnimationCurve.Linear(0, 0, 1, 1);
+        public AnimationCurve backwardCurve = AnimationCurve.Linear(0, 0, 1, 1);
+
+        [Header("Bezier Curve Config (Release Exit)")]
+        public float releaseBezierHeight = 0.5f;
+        public float releaseBezierOffsetDistance = 0.3f;
+        public Vector3 releaseBezierOffsetDirection = Vector3.right;
+        public AnimationCurve releaseExitCurve = AnimationCurve.Linear(0, 0, 1, 1);
+
+        [Header("Animation Curves (Release Forward Shift)")]
+        public AnimationCurve forwardCurve = AnimationCurve.Linear(0, 0, 1, 1);
     }
 }

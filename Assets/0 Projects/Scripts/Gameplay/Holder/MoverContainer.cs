@@ -106,6 +106,7 @@ namespace BallSort.Gameplay
                 float arriveTime = 0f;
 
                 // 1. Shift forward step by step
+                AnimationCurve fwdCurve = movementData != null ? movementData.forwardCurve : AnimationCurve.Linear(0, 0, 1, 1);
                 for (int s = 0; s < stepCount; s++)
                 {
                     int next = curr - width;
@@ -113,7 +114,7 @@ namespace BallSort.Gameplay
                     var targetPosition = holderView.GetSlot(next).position;
 
                     seq.Insert(shiftStartTime,
-                        moverView.transform.DOMove(targetPosition, forwardDuration).SetEase(Ease.Linear));
+                        moverView.transform.DOMove(targetPosition, forwardDuration).SetEase(fwdCurve));
 
                     // Update vacant time for the slot we just left
                     slotVacantTime[curr] = shiftStartTime;
@@ -154,12 +155,34 @@ namespace BallSort.Gameplay
                     }
                 });
 
-                var targetPos = holderView.transform.position;
+                var targetPos = holderView.TargetReleasePivot.position;
                 targetPos.z += 0.3f;
-                
-                seq.Insert(exitStartTime,
-                    moverView.transform.DOJumpCustom(targetPos , -Vector3.forward,
-                        movementData.jumpPower, 1, outDuration).SetEase(Ease.Linear));
+
+                float exitHeight = movementData != null ? movementData.releaseBezierHeight : 0.5f;
+                float exitOffset = movementData != null ? movementData.releaseBezierOffsetDistance : 0.3f;
+                Vector3 exitOffsetDir = movementData != null ? movementData.releaseBezierOffsetDirection : Vector3.right;
+                AnimationCurve exitCurve = movementData != null ? movementData.releaseExitCurve : AnimationCurve.Linear(0, 0, 1, 1);
+
+                (Vector3 startPos, Vector3 midPoint) exitState = default;
+
+                float exitT = 0f;
+                var exitTween = DOTween.To(() => exitT, x => exitT = x, 1f, outDuration)
+                    .OnStart(() =>
+                    {
+                        exitState.startPos = moverView.transform.position;
+                        exitState.midPoint = (exitState.startPos + targetPos) / 2f;
+                        exitState.midPoint += -Vector3.forward * exitHeight;
+                        exitState.midPoint += exitOffsetDir * exitOffset;
+                    })
+                    .OnUpdate(() =>
+                    {
+                        float curvedT = exitCurve.Evaluate(exitT);
+                        Vector3 pos = EvaluateQuadraticBezier(exitState.startPos, exitState.midPoint, targetPos, curvedT);
+                        moverView.transform.position = pos;
+                    })
+                    .SetEase(Ease.Linear);
+
+                seq.Insert(exitStartTime, exitTween);
                 seq.Insert(exitStartTime, moverView.transform.DOScale(movementData.outScale, outDuration).SetEase(Ease.Linear));
                 seq.OnComplete(() =>
                 {
@@ -255,17 +278,33 @@ namespace BallSort.Gameplay
         private Tween TweenMoverToHolder(int toIndex, MoverView moverView)
         {
             int targetIndex = toIndex % Width;
-
+            var startPos = moverView.transform.position;
             var targetPosition = holderView.GetSlot(targetIndex).position;
 
             float duration = movementData != null ? movementData.toHolderDuration : 0.2f;
+            float height = movementData != null ? movementData.bezierCurveHeight : 0.5f;
+            float offset = movementData != null ? movementData.bezierOffsetDistance : 0.3f;
+            Vector3 offsetDir = movementData != null ? movementData.bezierOffsetDirection : Vector3.right;
+            AnimationCurve curve = movementData != null ? movementData.receiveToCurve : AnimationCurve.Linear(0, 0, 1, 1);
+
+            Vector3 midPoint = (startPos + targetPosition) / 2f;
+            midPoint += -Vector3.forward * height;
+            midPoint += offsetDir * offset;
 
             var seq = DOTween.Sequence();
-            seq.Insert(0, moverView.transform.DOScale(movementData.inScale, duration).SetEase(Ease.Linear));
-            seq.Insert(0, moverView.transform
-                .DOJumpCustom(targetPosition, -Vector3.forward, movementData.jumpPower, 1, duration)
+
+            float t = 0f;
+            seq.Insert(0, DOTween.To(() => t, x => t = x, 1f, duration)
+                .OnUpdate(() =>
+                {
+                    float curvedT = curve.Evaluate(t);
+                    Vector3 pos = EvaluateQuadraticBezier(startPos, midPoint, targetPosition, curvedT);
+                    moverView.transform.position = pos;
+                })
                 .SetEase(Ease.Linear));
-            
+
+            seq.Insert(0, moverView.transform.DOScale(movementData.inScale, duration).SetEase(Ease.Linear));
+
             return seq;
         }
 
@@ -274,7 +313,15 @@ namespace BallSort.Gameplay
             var targetPosition = holderView.GetSlot(toIndex).position;
 
             float duration = movementData != null ? movementData.backwardDuration : 0.3f;
-            return moverView.transform.DOMove(targetPosition, duration).SetEase(Ease.Linear);
+            AnimationCurve curve = movementData != null ? movementData.backwardCurve : AnimationCurve.Linear(0, 0, 1, 1);
+
+            return moverView.transform.DOMove(targetPosition, duration).SetEase(curve);
+        }
+
+        private Vector3 EvaluateQuadraticBezier(Vector3 p0, Vector3 p1, Vector3 p2, float t)
+        {
+            float mt = 1f - t;
+            return mt * mt * p0 + 2f * mt * t * p1 + t * t * p2;
         }
     }
 }

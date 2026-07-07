@@ -283,6 +283,7 @@ Transform:
   - {fileID: 5542415843767338417}
   - {fileID: 1346629459716305742}
   - {fileID: 2640564819949764480}
+  - {fileID: 208719879997816991}
   - {fileID: 9178837866832914883}
   - {fileID: 3027705679112942110}
   m_Father: {fileID: 0}
@@ -311,6 +312,7 @@ MonoBehaviour:
   - {fileID: 4951975252245505673}
   releasePivot: {fileID: 2640564819949764480}
   receivePivot: {fileID: 1346629459716305742}
+  targetReleasePivot: {fileID: 208719879997816991}
   holderRenderers:
   - {fileID: 6463093040196299865}
   - {fileID: 8190067553220460637}
@@ -635,6 +637,37 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: -0.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5685808624546797743}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &9195735380011254953
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 208719879997816991}
+  m_Layer: 6
+  m_Name: ReleaseTargetPivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &208719879997816991
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9195735380011254953}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
