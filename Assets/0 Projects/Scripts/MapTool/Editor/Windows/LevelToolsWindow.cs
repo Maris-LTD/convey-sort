@@ -55,6 +55,17 @@ namespace BallSort.MapTool.Editor
                 if (!proceed) return;
             }
 
+            string file = fileName.EndsWith(".txt") ? fileName : fileName + ".txt";
+            string path = System.IO.Path.Combine(exportFolder, file);
+            if (System.IO.File.Exists(path))
+            {
+                bool overwrite = EditorUtility.DisplayDialog(
+                    "Overwrite File?",
+                    $"A file named '{file}' already exists. Do you want to overwrite it?",
+                    "Overwrite", "Cancel");
+                if (!overwrite) return;
+            }
+
             _exportService.Export(context, exportFolder, fileName);
         }
 
@@ -68,9 +79,26 @@ namespace BallSort.MapTool.Editor
             _playTestService.Play(context);
         }
 
+        private const string LevelAssetPrefsKey = "BallSort.MapTool.LevelToolsWindow.LevelAsset";
+
         [Title("Load (round-trip)")]
         [SerializeField, Tooltip("The gzip level text asset to load back into the scene.")]
+        [OnValueChanged(nameof(OnLevelAssetChanged))]
         private TextAsset levelAsset;
+
+        private void OnLevelAssetChanged()
+        {
+            if (levelAsset != null)
+            {
+                string path = AssetDatabase.GetAssetPath(levelAsset);
+                string guid = AssetDatabase.AssetPathToGUID(path);
+                EditorPrefs.SetString(LevelAssetPrefsKey, guid);
+            }
+            else
+            {
+                EditorPrefs.DeleteKey(LevelAssetPrefsKey);
+            }
+        }
 
         [Button(ButtonSizes.Large), GUIColor(0.6f, 0.8f, 1f), EnableIf(nameof(CanLoad))]
         private void LoadLevel()
@@ -94,6 +122,20 @@ namespace BallSort.MapTool.Editor
         {
             base.OnEnable();
             EnsureContext();
+            LoadLevelAssetFromPrefs();
+        }
+
+        private void LoadLevelAssetFromPrefs()
+        {
+            if (EditorPrefs.HasKey(LevelAssetPrefsKey))
+            {
+                string guid = EditorPrefs.GetString(LevelAssetPrefsKey);
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!string.IsNullOrEmpty(path))
+                {
+                    levelAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
+                }
+            }
         }
 
         private void EnsureContext()
