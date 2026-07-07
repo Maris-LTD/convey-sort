@@ -29,6 +29,7 @@ namespace BallSort.Gameplay
 
         private Holder _holder;
         public Holder Holder => _holder;
+        public HolderAnimator HolderAnimator => holderAnimator;
         public Transform TargetReleasePivot => targetReleasePivot;
         public List<Renderer> HolderRenderers => holderRenderers;
         private MoverContainer _moverContainer;
@@ -140,6 +141,7 @@ namespace BallSort.Gameplay
             targetReleasePivot.position = targetReleasePos;
 
             HolderLayers.Apply(gameObject, holder);
+            HolderAnimator.PlayIdle();
         }
 
         public void UnbindAndReturnToPool()

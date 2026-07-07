@@ -272,6 +272,11 @@ namespace BallSort.Gameplay
                 {
                     moverView.SetLayerRecursively(layerId);
                 }
+
+                if (holderView.Holder.IsCompleted)
+                {
+                    holderView.HolderAnimator.PlayCompletedAnimation();
+                }
             });
         }
 
