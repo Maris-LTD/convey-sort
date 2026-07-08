@@ -172,6 +172,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3627621760315254206}
+  - component: {fileID: 2277462028331296816}
   m_Layer: 5
   m_Name: Main
   m_TagString: Untagged
@@ -200,6 +201,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &2277462028331296816
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2042472666520213291}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2129463478508704877
 GameObject:
   m_ObjectHideFlags: 0
@@ -551,7 +564,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -979.9986}
+  m_AnchoredPosition: {x: 0, y: -979.99994}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &672150149503942826
@@ -830,7 +843,6 @@ GameObject:
   - component: {fileID: 5686651891035631070}
   - component: {fileID: 7872867054317637907}
   - component: {fileID: 7022467270275790650}
-  - component: {fileID: 7292781257142774973}
   m_Layer: 5
   m_Name: Content
   m_TagString: Untagged
@@ -902,18 +914,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RectMask2D
   m_Padding: {x: 0, y: 0, z: 0, w: 0}
   m_Softness: {x: 0, y: 0}
---- !u!225 &7292781257142774973
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5282649752548139814}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!1 &5433503095781484967
 GameObject:
   m_ObjectHideFlags: 0
@@ -1075,7 +1075,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.MiniShopPopup
   bgCanvasGroup: {fileID: 9217719677609253665}
-  content: {fileID: 5686651891035631070}
+  content: {fileID: 3627621760315254206}
   closeButtons:
   - {fileID: 5493281492156720722}
   alphaPanel: 255
