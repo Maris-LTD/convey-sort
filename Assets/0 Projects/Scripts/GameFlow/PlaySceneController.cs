@@ -6,13 +6,15 @@ using UnityEngine;
 
 namespace BallSort.GameFlow
 {
-    public class PlaySceneController : MonoBehaviour, ILevelFlowService, IEjectable
+    public class PlaySceneController : MonoBehaviour, ILevelFlowService, IGameContextService, IEjectable
     {
         [SerializeField] private OutGameManager outGameManager;
         [SerializeField] private InGameManager inGameManager;
         [SerializeField] private int forcePlayLevel = 10;
 
         [Inject] private readonly IGameUserData _gameUserData;
+
+        public bool IsInGame { get; private set; }
         
         private void Awake()
         {
@@ -36,9 +38,17 @@ namespace BallSort.GameFlow
             }
         }
 
-        public void Register(IScope scope) => scope.Register<ILevelFlowService>(this);
+        public void Register(IScope scope)
+        {
+            scope.Register<ILevelFlowService>(this);
+            scope.Register<IGameContextService>(this);
+        }
 
-        public void Unregister(IScope scope) => scope.Unregister<ILevelFlowService>();
+        public void Unregister(IScope scope)
+        {
+            scope.Unregister<ILevelFlowService>();
+            scope.Unregister<IGameContextService>();
+        }
 
         private void HandlePlayClicked()
         {
@@ -76,6 +86,8 @@ namespace BallSort.GameFlow
 
         private void ToggleInGame(int levelIndex)
         {
+            IsInGame = true;
+
             if (outGameManager != null)
             {
                 outGameManager.gameObject.SetActive(false);
@@ -90,6 +102,8 @@ namespace BallSort.GameFlow
 
         private void ToggleOutGame()
         {
+            IsInGame = false;
+
             if (inGameManager != null)
             {
                 inGameManager.gameObject.SetActive(false);

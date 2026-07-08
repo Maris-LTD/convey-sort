@@ -77,6 +77,10 @@ namespace MNV
             {
                 GrantBooster(_quantityPerPurchase);
             }
+            else
+            {
+                PopupManager.Instance.Show<MiniShopPopup>();
+            }
         }
 
         private void OnBuyAds()

@@ -1,5 +1,6 @@
 using BallSort;
 using BallSort.Adapter;
+using BallSort.GameFlow;
 using Electron.Eject;
 using TMPro;
 using UnityEngine;
@@ -18,6 +19,7 @@ namespace MNV
         [Inject] private readonly IGameAdsService _gameAdsService;
         [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IGameLiveData _gameLiveData;
+        [Inject] private readonly IGameContextService _gameContext;
         
         private int _refillCoin;
         
@@ -58,6 +60,22 @@ namespace MNV
                 UserData.AddLife(5);
                 if (_onHideComplete != null)
                     HideAndInvokeCallback();
+                return;
+            }
+
+            HandleNotEnoughCoin();
+        }
+
+        private void HandleNotEnoughCoin()
+        {
+            if (_gameContext.IsInGame)
+            {
+                PopupManager.Instance.Show<MiniShopPopup>();
+            }
+            else
+            {
+                Hide();
+                PageManager.Instance.Open(PageType.Shop);
             }
         }
 
