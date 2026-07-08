@@ -35,6 +35,27 @@ namespace MNV
 
         public static string UserName => Data.playerName;
         public static int Level => Data.level;
+        public static bool IsUnlimitedLife
+        {
+            get
+            {
+                if (Data == null)
+                    return false;
+
+                if (Data.unlimitedLifeEndTimeTicks <= DateTime.UtcNow.Ticks)
+                {
+                    if (Data.unlimitedLifeEndTimeTicks != 0)
+                    {
+                        Data.unlimitedLifeEndTimeTicks = 0;
+                        Save();
+                    }
+
+                    return false;
+                }
+
+                return true;
+            }
+        }
 
         public static void CallALlEvent()
         {
@@ -113,6 +134,9 @@ namespace MNV
         public static bool UseLife()
         {
             RefreshLife();
+
+            if (IsUnlimitedLife)
+                return true;
 
             if (Data.life <= 0)
                 return false;
@@ -209,6 +233,50 @@ namespace MNV
                 return TimeSpan.Zero;
 
             return new DateTime(Data.nextLifeRecoverTimeTicks)
+                   - DateTime.UtcNow;
+        }
+
+        public static void SetUnlimitedLife(int minutes, bool extendIfAlreadyActive = true)
+        {
+            DateTime now = DateTime.UtcNow;
+
+            if (extendIfAlreadyActive &&
+                Data.unlimitedLifeEndTimeTicks > now.Ticks)
+            {
+                Data.unlimitedLifeEndTimeTicks =
+                    new DateTime(Data.unlimitedLifeEndTimeTicks)
+                        .AddMinutes(minutes)
+                        .Ticks;
+            }
+            else
+            {
+                Data.unlimitedLifeEndTimeTicks =
+                    now.AddMinutes(minutes).Ticks;
+            }
+
+            Save();
+
+            OnLifeChange?.Invoke();
+        }
+
+        public static void ClearUnlimitedLife()
+        {
+            if (Data.unlimitedLifeEndTimeTicks == 0)
+                return;
+
+            Data.unlimitedLifeEndTimeTicks = 0;
+
+            Save();
+
+            OnLifeChange?.Invoke();
+        }
+
+        public static TimeSpan GetUnlimitedLifeRemaining()
+        {
+            if (!IsUnlimitedLife)
+                return TimeSpan.Zero;
+
+            return new DateTime(Data.unlimitedLifeEndTimeTicks)
                    - DateTime.UtcNow;
         }
 

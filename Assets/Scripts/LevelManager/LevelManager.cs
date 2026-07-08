@@ -1,7 +1,12 @@
+using BallSort;
+using Electron.Eject;
+
 namespace MNV
 {
     public class LevelManager : Singleton<LevelManager>
     {
+        [Inject] readonly IGameLiveData _gameLiveData;
+        
         private LevelDataTracker _levelDataTracker;
 
         public void OnLevelStarted(int level)
@@ -14,8 +19,8 @@ namespace MNV
             {
                 _levelDataTracker.isFirstTry = false;
             }
-            
-            UserData.UseLife();
+
+            _gameLiveData.UseLife();
         }
         
         public void OnLevelCompleted(int level)

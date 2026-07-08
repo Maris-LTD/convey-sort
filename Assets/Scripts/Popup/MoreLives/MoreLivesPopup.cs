@@ -13,9 +13,11 @@ namespace MNV
         [SerializeField] private Button btnGetMore;
         [SerializeField] private Button btnReFill;
         [SerializeField] private TMP_Text coinRefillText;
-
+        [SerializeField] private GameObject btnOk;
+        
         [Inject] private readonly IGameAdsService _gameAdsService;
         [Inject] private readonly IGameCoinData _gameCoinData;
+        [Inject] private readonly IGameLiveData _gameLiveData;
         
         private int _refillCoin;
         
@@ -29,6 +31,18 @@ namespace MNV
         private void OnEnable()
         {
             btnGetMore.gameObject.SetActive(_gameAdsService.CanShowReward(RewardPlacement.RefillLives));
+
+            if (_gameLiveData.IsUnlimitedLive)
+            {
+                btnReFill.gameObject.SetActive(false);
+                btnGetMore.gameObject.SetActive(false);
+                btnOk.gameObject.SetActive(true);
+            }
+            else
+            {
+                btnReFill.gameObject.SetActive(true);
+                btnOk.gameObject.SetActive(false);
+            }
         }
 
         private void Start()

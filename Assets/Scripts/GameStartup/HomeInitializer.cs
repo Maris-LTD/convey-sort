@@ -1,6 +1,7 @@
 using Firebase;
 using Firebase.Extensions;
 using MNV.Advertising;
+using MNV.Notification;
 using System.Collections;
 using UnityEngine;
 
@@ -50,6 +51,11 @@ namespace MNV
             {
                 AdsManager.Instance.Init();
             }
+
+            NotificationService.Init();
+
+            // Để tạm đây, sau này có thể check điều kiện để request permission
+            NotificationService.RequestPermission();
         }
 
         #region Firebase
@@ -128,9 +134,9 @@ namespace MNV
         {
             bool done = false;
 
-            RemoteConfigManager.Fetch(() =>
+            RemoteConfigManager.Fetch(success =>
             {
-                RemoteConfigReady = true;
+                RemoteConfigReady = success;
                 done = true;
             });
 

@@ -11,6 +11,9 @@ namespace MNV
         public int coin;
         public int level;
         public int life;
+        // UTC Ticks
+        public long nextLifeRecoverTimeTicks;
+        public long unlimitedLifeEndTimeTicks;
 
         public string playerName;
         public int matchFail;
@@ -26,10 +29,7 @@ namespace MNV
         
         public List<int> unlockedAvatarIds;
         public List<ProductBuyed> productBuyeds;
-
-        // UTC Ticks
-        public long nextLifeRecoverTimeTicks;
-
+        
         public int leaderboardScore;
         public long leaderboardSeasonId;
         public long lastEndedSeasonId;
