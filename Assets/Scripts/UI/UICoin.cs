@@ -1,5 +1,7 @@
 using UnityEngine;
 using TMPro;
+using BallSort;
+using Electron.Eject;
 
 namespace MNV
 {
@@ -7,6 +9,9 @@ namespace MNV
     {
         [SerializeField] private TextMeshProUGUI txtCoin;
         [SerializeField] private bool isOpenShop;
+
+        [Inject] private readonly IGameCoinData _gameCoinData;
+
         private void OnEnable()
         {
             UserData.OnCoinChange += Refresh;
@@ -31,7 +36,8 @@ namespace MNV
 
         public void Refresh()
         {
-            txtCoin.text = FormatNumber(UserData.Data.coin);
+            int coin = _gameCoinData != null ? _gameCoinData.DisplayCoin : UserData.Data.coin;
+            txtCoin.text = FormatNumber(coin);
         }
 
         private string FormatNumber(long value)

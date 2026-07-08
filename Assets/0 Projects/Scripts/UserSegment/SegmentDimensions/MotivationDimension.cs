@@ -2,12 +2,14 @@ namespace BallSort.UserSegment
 {
     public class MotivationDimension : ISegmentDimension
     {
-        private const string Relaxer = "Relaxer";
-        private const string CorePuzzleLove = "Core Puzzle Love";
-        private const string Farmer = "Farmer";
-        private const string Competitor = "Competitor";
-        private const string Socializer = "Socializer";
-        private const string Unknown = "Unknown";
+        private const string Prefix = "Mo_";
+        
+        private const string Relaxer = Prefix + "Relaxer";
+        private const string CorePuzzleLove = Prefix + "Core Puzzle Love";
+        private const string Farmer = Prefix + "Farmer";
+        private const string Competitor = Prefix + "Competitor";
+        private const string Socializer = Prefix + "Socializer";
+        private const string Unknown = Prefix + "Unknown";
 
         private readonly Thresholds _t;
 

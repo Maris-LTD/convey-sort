@@ -44,7 +44,7 @@ namespace BallSort.Gameplay
                 if (button != null)
                 {
                     var data = configData.GetConfig(buttonMapping.type);
-                    int quantity = _inventory?.GetQuantity(buttonMapping.type) ?? 0;
+                    int quantity = _inventory?.GetDisplayQuantity(buttonMapping.type) ?? 0;
                     int levelUnlock = _inventory?.GetUnlockLevel(buttonMapping.type) ?? 0;
                     bool isUnlocked = levelUnlock <= _gameUserData.Level;
                     bool isFree = levelUnlock == _gameUserData.Level;

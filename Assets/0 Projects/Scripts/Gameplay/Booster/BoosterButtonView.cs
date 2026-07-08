@@ -2,6 +2,7 @@ using System;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
 using Electron.Eject;
+using MNV;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,11 +30,17 @@ namespace BallSort.Gameplay
         
         private BoosterType _type;
         private IDisposable _quantitySubscription;
+        private IDisposable _focusSubscription;
         private int _levelUnlock;
         private bool _isFree;
+        private bool _isUnlocked;
+        private int _quantity;
+        private bool _isInputFocused;
 
         [Inject] private readonly IGameStatusService _gameStatusService;
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IGamePopup _gamePopup;
+        [Inject] private readonly IGameToast _toast;
         
         private void Awake()
         {
@@ -46,6 +53,7 @@ namespace BallSort.Gameplay
         private void Start()
         {
             _quantitySubscription = _eventBus.SubscribeAsDisposable<BoosterQuantityChangedEvent>(OnQuantityChanged);
+            _focusSubscription = _eventBus.SubscribeAsDisposable<BoosterFocusEvent>(OnBoosterFocus);
         }
 
         private void OnDestroy()
@@ -55,6 +63,12 @@ namespace BallSort.Gameplay
                 clickButton.onClick.RemoveListener(OnButtonClick);
             }
             _quantitySubscription?.Dispose();
+            _focusSubscription?.Dispose();
+        }
+
+        private void OnBoosterFocus(BoosterFocusEvent evt)
+        {
+            _isInputFocused = evt.Focused && evt.BoosterType == _type;
         }
 
         public void Initialize(BoosterType type, BoosterConfig config, int levelUnlock, int initialQuantity, bool isUnlocked, bool isFree)
@@ -76,6 +90,9 @@ namespace BallSort.Gameplay
 
         private void UpdateVisuals(int quantity, int levelUnlock, bool isUnlocked, bool isFree = false)
         {
+            _quantity = quantity;
+            _isUnlocked = isUnlocked;
+
             if (lockedGroup != null) lockedGroup.SetActive(!isUnlocked);
             if (unlockedGroup != null) unlockedGroup.SetActive(isUnlocked);
 
@@ -112,12 +129,36 @@ namespace BallSort.Gameplay
             {
                 return;
             }
+
+            if (_gameStatusService.IsInputLocked && !_isInputFocused)
+            {
+                return;
+            }
+
+            if (!_isUnlocked)
+            {
+                _toast.Show("Booster will be unlocked at Lv. " + _levelUnlock);
+                return;
+            }
+
+            if (_isUnlocked && !_isFree && _quantity <= 0)
+            {
+                OpenBuyPopup();
+                return;
+            }
+
             // Request to use booster via Event Bus instead of calling singleton directly
             _eventBus.Publish(new RequestUseBoosterEvent
             {
                 type = _type,
                 isFreeBooster =  _isFree
             });
+        }
+
+        private void OpenBuyPopup()
+        {
+            _gamePopup.Get<BuyBoosterPopup>()?.Setup(_type);
+            _gamePopup.Show<BuyBoosterPopup>();
         }
 
         private void OnQuantityChanged(BoosterQuantityChangedEvent evt)

@@ -24,7 +24,7 @@ namespace BallSort.OutGame
     {
         [SerializeField] private Button[] playButton;
         [SerializeField] private List<PlayButtonGroup> playButtonGroups;
-
+        
         public event Action OnButtonClick;
 
         private void Awake()
@@ -52,6 +52,11 @@ namespace BallSort.OutGame
             }
         }
 
+        public void SetInteract(bool interact)
+        {
+            playButton.ForEach(x => x.interactable = interact);
+        }
+        
         private int testing = 0;
         
         private LevelType GetLevelType(int levelIndex)

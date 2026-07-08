@@ -176,6 +176,8 @@ MonoBehaviour:
   delayAfterStep: 0
   boosterType: 0
   maskRect: {fileID: 7606051692549323070}
+  multiplier: 1
+  delayTime: 1
 --- !u!1 &1583317411391573024
 GameObject:
   m_ObjectHideFlags: 0
@@ -188,6 +190,7 @@ GameObject:
   - component: {fileID: 6925167565180861850}
   - component: {fileID: 415380237012370256}
   - component: {fileID: 5254738504016881150}
+  - component: {fileID: 8963589410294221252}
   m_Layer: 5
   m_Name: Mask
   m_TagString: Untagged
@@ -267,6 +270,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &8963589410294221252
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1583317411391573024}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1731374800784476256
 GameObject:
   m_ObjectHideFlags: 0
@@ -653,7 +668,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c2458e17c7a4667b22bc4a545d152f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Tutorial.ClickFirstMoverStep
-  delayAfterStep: 1
+  delayAfterStep: 0
   focusHolderId: 0
   maskRect: {fileID: 4331268030546199557}
   tutTextRect: {fileID: 857657636538619230}

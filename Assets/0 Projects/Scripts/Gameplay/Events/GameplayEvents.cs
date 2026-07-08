@@ -100,6 +100,14 @@ namespace BallSort.Gameplay.Events
     }
 
     /// <summary>
+    /// Fired the moment the outcome is a forced win (last group released, only correct
+    /// movers remain in flight). UI locks + time scale speeds up until the real GameWon.
+    /// </summary>
+    public struct GuaranteedWinEvent
+    {
+    }
+
+    /// <summary>
     /// Event fired when the game is lost.
     /// </summary>
     public struct GameLostEvent
@@ -129,6 +137,22 @@ namespace BallSort.Gameplay.Events
     {
         public BoosterType type;
         public bool isFreeBooster;
+    }
+
+    public struct BoosterPurchasedEvent
+    {
+        public BoosterType type;
+        public int quantity;
+    }
+
+    public struct BoosterItemArrivedEvent
+    {
+        public BoosterType type;
+    }
+
+    public struct BoosterFlyCompletedEvent
+    {
+        public BoosterType type;
     }
 
     public struct AddSlotRuntimeEvent
@@ -202,6 +226,14 @@ namespace BallSort.Gameplay.Events
     public struct HolderFocusEvent
     {
         public int holderId;
+    }
+
+    // Tutorial input focus for a booster button: while IsInputLocked is on, only the
+    // focused type stays clickable. Focused = false clears the exemption.
+    public struct BoosterFocusEvent
+    {
+        public BoosterType BoosterType;
+        public bool Focused;
     }
 
     public struct GetBoosterButtonRectRequest

@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8d0aa8cffbcc724cbba467401949b46, type: 3}
+  m_Name: RewardDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.RewardFly.RewardDefinition
+  id: booster
+  prefab: {fileID: 6570306759472385733, guid: 620b6f8fe6aef6d4b89592c67ec0457d, type: 3}
+  poolPreload: 20
+  spawnMode: 0
+  maxSpawnCount: 20
+  motion: 0
+  scatterRadius: 300
+  scatterDuration: 0.4
+  flyDuration: 0.9
+  perItemDelay: 0.05
+  flyCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.8169425
+      value: 0.61174774
+      inSlope: 1.7655998
+      outSlope: 1.7655998
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.51160705
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 2
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4

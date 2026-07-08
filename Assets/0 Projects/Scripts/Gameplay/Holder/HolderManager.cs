@@ -236,7 +236,13 @@ namespace BallSort.Gameplay
                 _holders.ForEach(x => x.IsHolderFocus = false);
                 return;
             }
-            
+
+            if (id == -2)
+            {
+                _holders.ForEach(x => x.IsHolderFocus = true);
+                return;
+            }
+
             if (id < 0 || id >= _holders.Count)
                 return;
             _holders.ForEach(x => x.IsHolderFocus = true);
