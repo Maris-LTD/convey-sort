@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using BallSort.Adapter;
 using Cysharp.Threading.Tasks;
 using Electron.Eject;
 using UnityEngine;
@@ -86,12 +88,13 @@ namespace MNV
 
         private async UniTask<List<LeaderboardEntry>> LoadWithPopupAsync(bool matchmaking)
         {
-            PopupManager.Instance.Show<FindOpponentPopup>();
+            PopupManager.Instance.Show<FindOpponentPopup>().Setup(GameConfigAdapter.LeaderboardBotCount);
 
             List<LeaderboardEntry> board = matchmaking
                 ? await leaderboard.FindOpponentsAsync()
                 : await leaderboard.LoadBoardAsync();
-
+            await UniTask.Delay(TimeSpan.FromSeconds(2.5f));
+            
             PopupManager.Instance.Hide<FindOpponentPopup>();
             return board;
         }
