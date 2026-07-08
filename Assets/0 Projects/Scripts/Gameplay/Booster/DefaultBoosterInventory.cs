@@ -18,7 +18,6 @@ namespace BallSort.Gameplay
         public DefaultBoosterInventory()
         {
             ParseUnlockLevels();
-            InitialBoosterData();
 
             _eventBus.Subscribe<BoosterConsumedEvent>(OnBoosterConsumed);
             _eventBus.Subscribe<BoosterPurchasedEvent>(OnBoosterPurchased);
@@ -45,7 +44,7 @@ namespace BallSort.Gameplay
             }
         }
 
-        private void InitialBoosterData()
+        public void InitialBoosterData()
         {
             foreach (BoosterType boosterType in Enum.GetValues(typeof(BoosterType)))
             {

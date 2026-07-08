@@ -33,10 +33,16 @@ namespace MNV
         {
             if (UserData.Data.life <= 0)
             {
-                PopupManager.Instance.Show<MoreLivesPopup>();
+                PopupManager.Instance.Show<MoreLivesPopup>()
+                    .SetOnClose(ExecuteRetry);
                 return;
             }
-            
+
+            ExecuteRetry();
+        }
+
+        private void ExecuteRetry()
+        {
             var confirmFailPopup = PopupManager.Instance.Get<ConfirmFailPopup>();
             if (confirmFailPopup != null)
             {

@@ -37,16 +37,22 @@ namespace BallSort.OutGame
         {
             if (!_gameLiveData.HasLife())
             {
-                _gamePopup.Show<MoreLivesPopup>();
+                _gamePopup.Show<MoreLivesPopup>()
+                    .SetOnClose(ExecutePlay);
                 return;
             }
-            
+
+            ExecutePlay();
+        }
+
+        private void ExecutePlay()
+        {
             _loadingPopup = _gamePopup.Get<LoadingPopup>();
             if (_loadingPopup != null)
             {
                 _loadingPopup.SetOnShowComplete(HandleOnPlayClicked);
             }
-            
+
             _gamePopup.Show<LoadingPopup>();
             _loadingPopup.StartManualLoading();
         }
