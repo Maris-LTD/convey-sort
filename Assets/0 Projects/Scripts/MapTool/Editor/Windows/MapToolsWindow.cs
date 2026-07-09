@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using BallSort.Gameplay;
+using BallSort.MapTool.Modifiers;
 using BallSort.Gameplay.Board;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
@@ -287,6 +289,173 @@ namespace BallSort.MapTool.Editor
         [Button("Rebuild All Previews"), EnableIf(nameof(HasContext))]
         private void RebuildPreviews() => _moverService.RefreshAll(context);
 
+        [TabGroup("tabs", "Movers"), Title("Swap Color")]
+        [ShowInInspector, ValueDropdown(nameof(ActiveColorsDropdown)), LabelText("Source Color"), EnableIf(nameof(HasContext))]
+        private int sourceColorId;
+
+        [TabGroup("tabs", "Movers")]
+        [ShowInInspector, ValueDropdown(nameof(UnusedColorsDropdown)), LabelText("Target Color (Unused)"), EnableIf(nameof(HasContext))]
+        private int targetColorId;
+
+        private List<int> GetActiveColorIds()
+        {
+            var activeColors = new HashSet<int>();
+            if (context == null) return new List<int>();
+            foreach (var holder in context.Holders)
+            {
+                if (holder == null) continue;
+                if (holder.movers != null)
+                {
+                    foreach (var mover in holder.movers)
+                    {
+                        if (mover != null)
+                        {
+                            activeColors.Add(mover.colorId);
+                            if (mover.modifier is LockMoverConfig lockMover)
+                            {
+                                activeColors.Add(lockMover.keyColorId);
+                            }
+                        }
+                    }
+                }
+
+                if (holder.modifier is ContainerConfig container)
+                {
+                    activeColors.Add(container.requiredColorId);
+                }
+                else if (holder.modifier is SameColorConfig sameColor)
+                {
+                    activeColors.Add(sameColor.requiredColorId);
+                }
+                else if (holder.modifier is LockHolderConfig lockHolder)
+                {
+                    activeColors.Add(lockHolder.lockColorId);
+                }
+            }
+            return activeColors.ToList();
+        }
+
+        private List<int> GetUnusedColorIds()
+        {
+            var unused = new List<int>();
+            if (context == null || context.ColorConfigDb == null) return unused;
+            var activeColors = new HashSet<int>(GetActiveColorIds());
+            foreach (var config in context.ColorConfigDb.Configs)
+            {
+                if (config != null && !activeColors.Contains(config.colorId))
+                {
+                    unused.Add(config.colorId);
+                }
+            }
+            return unused;
+        }
+
+        private ValueDropdownList<int> ActiveColorsDropdown()
+        {
+            var list = new ValueDropdownList<int>();
+            if (context == null || context.ColorConfigDb == null) return list;
+            var active = GetActiveColorIds();
+            foreach (int colorId in active)
+            {
+                list.Add($"Color {colorId}", colorId);
+            }
+            return list;
+        }
+
+        private ValueDropdownList<int> UnusedColorsDropdown()
+        {
+            var list = new ValueDropdownList<int>();
+            if (context == null || context.ColorConfigDb == null) return list;
+            var unused = GetUnusedColorIds();
+            foreach (int colorId in unused)
+            {
+                list.Add($"Color {colorId}", colorId);
+            }
+            return list;
+        }
+
+        [TabGroup("tabs", "Movers")]
+        [Button("Swap Colors"), GUIColor(0.5f, 0.85f, 0.5f), EnableIf(nameof(CanSwap))]
+        private void SwapColors()
+        {
+            if (context == null) return;
+
+            Undo.RecordObject(context, "Swap Colors");
+
+            int count = 0;
+            foreach (var holder in context.Holders)
+            {
+                if (holder == null) continue;
+                if (holder.movers != null)
+                {
+                    foreach (var mover in holder.movers)
+                    {
+                        if (mover == null) continue;
+                        if (mover.colorId == sourceColorId)
+                        {
+                            mover.colorId = targetColorId;
+                            count++;
+                        }
+                        if (mover.modifier is LockMoverConfig lockMover && lockMover.keyColorId == sourceColorId)
+                        {
+                            lockMover.keyColorId = targetColorId;
+                            count++;
+                        }
+                    }
+                }
+
+                if (holder.modifier is ContainerConfig container && container.requiredColorId == sourceColorId)
+                {
+                    container.requiredColorId = targetColorId;
+                    count++;
+                }
+                else if (holder.modifier is SameColorConfig sameColor && sameColor.requiredColorId == sourceColorId)
+                {
+                    sameColor.requiredColorId = targetColorId;
+                    count++;
+                }
+                else if (holder.modifier is LockHolderConfig lockHolder && lockHolder.lockColorId == sourceColorId)
+                {
+                    lockHolder.lockColorId = targetColorId;
+                    count++;
+                }
+            }
+
+            if (count > 0)
+            {
+                EditorUtility.SetDirty(context);
+                _moverService.RefreshAll(context);
+                Debug.Log($"[MapToolsWindow] Swapped Color {sourceColorId} to Color {targetColorId} on {count} objects.", context);
+                
+                Selection.objects = new UnityEngine.Object[0];
+
+                var active = GetActiveColorIds();
+                if (active.Count > 0 && !active.Contains(sourceColorId))
+                {
+                    sourceColorId = active[0];
+                }
+                var unused = GetUnusedColorIds();
+                if (unused.Count > 0 && !unused.Contains(targetColorId))
+                {
+                    targetColorId = unused[0];
+                }
+
+                Repaint();
+            }
+            else
+            {
+                Debug.LogWarning("[MapToolsWindow] No objects found with the selected source color.");
+            }
+        }
+
+        private bool CanSwap()
+        {
+            if (!HasContext) return false;
+            var active = GetActiveColorIds();
+            var unused = GetUnusedColorIds();
+            return active.Contains(sourceColorId) && unused.Contains(targetColorId);
+        }
+
         // ===================== Shared =====================
 
         private bool HasContext => context != null;
@@ -345,6 +514,17 @@ namespace BallSort.MapTool.Editor
             {
                 context.PruneNullPaths();
                 context.PruneNullHolders();
+
+                var active = GetActiveColorIds();
+                if (active.Count > 0 && !active.Contains(sourceColorId))
+                {
+                    sourceColorId = active[0];
+                }
+                var unused = GetUnusedColorIds();
+                if (unused.Count > 0 && !unused.Contains(targetColorId))
+                {
+                    targetColorId = unused[0];
+                }
             }
         }
 
