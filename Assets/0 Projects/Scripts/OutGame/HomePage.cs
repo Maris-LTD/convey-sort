@@ -1,8 +1,10 @@
 using MNV;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using Electron.Eject;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace BallSort.OutGame
 {
@@ -12,7 +14,8 @@ namespace BallSort.OutGame
         [SerializeField] private LevelChainController levelChain;
         [SerializeField] private CoinRewardFlyPresenter coinRewardPresenter;
         [SerializeField] private float sceneEntryDelay = 3f;
-
+        [SerializeField] private List<Button> blockedButtons = new();
+        
         public event Action OnPlayClicked;
         
         [Inject] private readonly IGameUserData _gameUserData;
@@ -76,8 +79,11 @@ namespace BallSort.OutGame
                 coinRewardPresenter.Play();
             }
             
+            blockedButtons.ForEach(b => b.interactable = false);
+            
             yield return new WaitForSeconds(2f);
             playButton.SetInteract(true);
+            blockedButtons.ForEach(b => b.interactable = true);
         }
     }
 }
