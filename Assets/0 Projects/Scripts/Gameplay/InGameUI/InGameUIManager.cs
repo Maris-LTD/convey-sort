@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Adapter;
 using BallSort.AnimationSequencer;
 using BallSort.GameFlow;
 using BallSort.Gameplay.Events;
@@ -29,7 +30,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IGameNavigationService _gameNavigation;
         [Inject] private readonly ILevelTrackerManager _levelTrackerManager;
         [Inject] private readonly IGameStatusService _gameStatusService;
-        
+
         private LoadingPopup _loadingPopup;
         private bool _isTutorialActive;
 
@@ -64,7 +65,11 @@ namespace BallSort.Gameplay
             if (!notOpenUI && !_isTutorialActive)
             {
                 uiElements.ForEach(x => x.gameObject.SetActive(true));
-                animationHelper.StartAnimation(1.5f);
+
+                if (level > GameConfigAdapter.QuickSpamLevel)
+                {
+                    animationHelper.StartAnimation(1.5f);
+                }
             }
             else
             {
@@ -128,15 +133,9 @@ namespace BallSort.Gameplay
             _loadingPopup.TweenProgress(1, 0.5f, () => _gamePopup.Hide<LoadingPopup>());
         }
 
-        private void HandleTutorialStartedEvent(TutorialStartedEvent evt)
-        {
-            _isTutorialActive = true;
-        }
+        private void HandleTutorialStartedEvent(TutorialStartedEvent evt) { _isTutorialActive = true; }
 
-        private void HandleTutorialCompletedEvent(TutorialCompletedEvent evt)
-        {
-            _isTutorialActive = false;
-        }
+        private void HandleTutorialCompletedEvent(TutorialCompletedEvent evt) { _isTutorialActive = false; }
 
         private void HandleSettingButton()
         {
@@ -144,13 +143,14 @@ namespace BallSort.Gameplay
             {
                 return;
             }
-            
+
             var inGameSettings = PopupManager.Instance.Get<InGameSettingsPopup>();
             if (inGameSettings != null)
             {
                 inGameSettings.OnClickRetry = HandleRetryButtonClick;
                 inGameSettings.OnClickHome = HandleHomeButtonClick;
             }
+
             PopupManager.Instance.Show<InGameSettingsPopup>();
         }
     }
