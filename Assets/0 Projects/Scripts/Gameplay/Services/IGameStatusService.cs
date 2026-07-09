@@ -7,5 +7,6 @@ namespace BallSort.Gameplay
         public GameStatus CurrentStatus { get; }
         bool IsInputLocked { get; set; }
         int GetReleasingHoldersCount();
+        void SetGameLose();
     }
 }

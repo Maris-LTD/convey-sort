@@ -38,6 +38,7 @@ namespace MNV
 
         private int continueCoinCost;
         private bool _isUsingReward;
+        private bool _isContinuing;
         
         protected override void Awake()
         {
@@ -63,6 +64,7 @@ namespace MNV
         private void OnRevivePurchased()
         {
             _isUsingReward = false;
+            _isContinuing = true;
             Hide();
         }
 
@@ -160,9 +162,13 @@ namespace MNV
         private void OnDefaultContinueButtonClicked()
         {
             if (!_gameCoinData.SpendCoin(continueCoinCost))
+            {
+                PopupManager.Instance.Show<MiniShopPopup>();
                 return;
+            }
 
             _isUsingReward = false;
+            _isContinuing = true;
             Hide();
         }
 
@@ -173,6 +179,7 @@ namespace MNV
                 () =>
                 {
                     _isUsingReward = true;
+                    _isContinuing = true;
                     Hide();
                 },
                 null);
@@ -180,6 +187,9 @@ namespace MNV
 
         private void OnHideComplete()
         {
+            if (!_isContinuing) return;
+            _isContinuing = false;
+
             GameplayEventBus.Publish<ContinueGameEvent>(new()
             {
                 isReward = _isUsingReward

@@ -63,9 +63,9 @@ namespace BallSort.Gameplay.Services
         {
             if (currentStatus != GameStatus.GameLose) return;
             currentStatus = GameStatus.InGame;
-            if (_holderManager != null)
+            if (_holderManager != null && !_holderManager.SpawnContinueHolders())
             {
-                _holderManager.SpawnContinueHolders();
+                _eventBus.Publish(new AddSlotRuntimeEvent { number = 2 });
             }
             CheckGameStatus();
         }
@@ -209,13 +209,7 @@ namespace BallSort.Gameplay.Services
 
                 if (!canEnter)
                 {
-                    currentStatus = GameStatus.GameLose;
-                    Debug.Log("LEVEL LOST! Splines are full and no movers can enter any holder.");
-                    OnGameLost?.Invoke();
-                    _eventBus.Publish(new GameLostEvent()
-                    {
-                        ReasonIds = new () {"no_move"}
-                    });
+                    SetGameLose();
                 }
             }
         }
@@ -237,6 +231,17 @@ namespace BallSort.Gameplay.Services
             }
 
             return true;
+        }
+
+        public void SetGameLose()
+        {
+            currentStatus = GameStatus.GameLose;
+            Debug.Log("LEVEL LOST! Splines are full and no movers can enter any holder.");
+            OnGameLost?.Invoke();
+            _eventBus.Publish(new GameLostEvent()
+            {
+                ReasonIds = new () {"no_move"}
+            });
         }
     }
 }
