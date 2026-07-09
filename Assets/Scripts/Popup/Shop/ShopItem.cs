@@ -33,6 +33,7 @@ namespace MNV
         public event Action OnBuySuccess;
         public string Id => bundleDetail.productId;
         public BundleDetail BundleDetail => bundleDetail;
+        public PackCategory Category => packBehaviour?.Category ?? PackCategory.Standard;
         
         private void SetActive()
         {

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DG.Tweening;
+using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -13,6 +14,7 @@ namespace BallSort.AnimationSequencer
 
         private Sequence _sequence;
         
+        [Button]
         public void StartAnimation(float delay = 0f)
         {
             _sequence?.Kill();

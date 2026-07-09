@@ -61,6 +61,7 @@ namespace BallSort.OutGame
         {
             if (homePage != null)
             {
+                homePage.gameObject.SetActive(true);
                 homePage.ShowSceneEntry();
             }
         }

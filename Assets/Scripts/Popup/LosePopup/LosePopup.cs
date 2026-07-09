@@ -22,6 +22,7 @@ namespace MNV
         [SerializeField] private CanvasGroup allCanvasGroup;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private RectTransform reasonContainer;
+        [SerializeField] private LoseGameShop loseGameShop;
 
         [Inject] private readonly IGameAdsService _gameAdsService;
         [Inject] private readonly IGameCoinData _gameCoinData;
@@ -48,12 +49,33 @@ namespace MNV
             }
             defaultContinueButton.onClick.AddListener(OnDefaultContinueButtonClicked);
             adsContinueButton.onClick.AddListener(OnAdsContinueButtonClicked);
+
+            if (loseGameShop != null)
+                loseGameShop.OnRevivePurchased += OnRevivePurchased;
+        }
+
+        private void OnDestroy()
+        {
+            if (loseGameShop != null)
+                loseGameShop.OnRevivePurchased -= OnRevivePurchased;
+        }
+
+        private void OnRevivePurchased()
+        {
+            _isUsingReward = false;
+            Hide();
         }
 
         private void OnEnable()
         {
             adsContinueButton.gameObject.SetActive(
                 _gameAdsService.CanShowReward(RewardPlacement.PlayOnContinue));
+        }
+
+        public override void Refresh()
+        {
+            if (loseGameShop != null)
+                loseGameShop.OnShown();
         }
 
         public void Init(List<string> reasons)
