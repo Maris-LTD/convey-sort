@@ -32,6 +32,8 @@ namespace MNV
 
         public event Action OnBuySuccess;
         public string Id => bundleDetail.productId;
+        public BundleDetail BundleDetail => bundleDetail;
+        public PackCategory Category => packBehaviour?.Category ?? PackCategory.Standard;
         
         private void SetActive()
         {
@@ -41,6 +43,12 @@ namespace MNV
                 tmp = packBehaviour.ValidateActiveSelf(tmp);
             }
             gameObject.SetActive(tmp);
+        }
+
+        public bool ValidateShow()
+        {
+            var levelValid = bundleDetail.levelUnlock <= UserData.Level;
+            return packBehaviour?.ValidateActiveSelf(levelValid) ?? levelValid;
         }
 
         private void Awake()
@@ -91,11 +99,15 @@ namespace MNV
                         .Replace(",", " ");
         }
 
-        public void OnSweepAnimation(float xOffset, float delay, float duration, AnimationCurve curve)
+        public void OnSweepAnimation(float xOffset, float delay, float duration, AnimationCurve curve, bool autoSetActive = false)
         {
             mainContainer.anchoredPosition = new Vector2(xOffset, mainContainer.anchoredPosition.y);
             _animationTween?.Kill();
             _animationTween = DOTween.Sequence();
+            if (autoSetActive)
+            {
+                gameObject.SetActive(true);
+            }
             _animationTween = mainContainer.DOAnchorPosX(0, duration).SetEase(curve).SetDelay(delay);
         }
     }

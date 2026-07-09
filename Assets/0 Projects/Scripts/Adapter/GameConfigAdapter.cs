@@ -78,10 +78,30 @@ namespace BallSort.Adapter
         {
             get
             {
-                const string defaultValue = "Undo:300|Shuffle:400|Extra Capacity:700|Remove Color:1200";
+                const string defaultValue = "Undo:500|Shuffle:500|Extra Capacity:900|Remove Color:900";
                 string remoteValue = RemoteConfigManager.GetString("BoosterCoinPrices", defaultValue);
                 return string.IsNullOrEmpty(remoteValue) ? defaultValue : remoteValue;
             }
         }
+
+        // Format: startDayOfWeek(1=Mon..7=Sun),durationDays,startHour
+        public static string LeaderboardSeasonConfig
+        {
+            get
+            {
+                const string defaultValue = "1,7,0";
+                string remoteValue = RemoteConfigManager.GetString("LeaderboardSeasonConfig", defaultValue);
+                return string.IsNullOrEmpty(remoteValue) ? defaultValue : remoteValue;
+            }
+        }
+
+        public static int LeaderboardFirstTryScore
+            => RemoteConfigManager.GetInt("LeaderboardFirstTryScore", 3);
+
+        public static int LeaderboardWinScore
+            => RemoteConfigManager.GetInt("LeaderboardWinScore", 1);
+
+        public static int LeaderboardBotCount
+            => RemoteConfigManager.GetInt("LeaderboardBotCount", 29);
     }
 }

@@ -13,7 +13,7 @@ namespace BallSort.Gameplay
         bool RemoveMoversOnSplinesByColor(int colorId);
         Transform GetHolderPivot(Holder holder);
         HolderView GetHolderView(Holder holder);
-        void SpawnContinueHolders();
+        bool SpawnContinueHolders();
         int GetReleasingHoldersCount();
     }
 }

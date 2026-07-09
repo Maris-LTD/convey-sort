@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1861085570820059926
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 329524294047910076}
+  m_Layer: 6
+  m_Name: TargetReleasePivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &329524294047910076
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1861085570820059926}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5685808624546797743}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2478602341426239594
 GameObject:
   m_ObjectHideFlags: 0
@@ -74,6 +105,7 @@ GameObject:
   - component: {fileID: 3844786392588511175}
   - component: {fileID: 3692325774082066313}
   - component: {fileID: 6862169129440242377}
+  - component: {fileID: 5725942727769913425}
   m_Layer: 6
   m_Name: ContinueHolder
   m_TagString: Untagged
@@ -97,6 +129,7 @@ Transform:
   - {fileID: 5542415843767338417}
   - {fileID: 1346629459716305742}
   - {fileID: 2640564819949764480}
+  - {fileID: 329524294047910076}
   - {fileID: 2106417431395679685}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -120,9 +153,11 @@ MonoBehaviour:
   - {fileID: 2983242406361936295}
   releasePivot: {fileID: 2640564819949764480}
   receivePivot: {fileID: 1346629459716305742}
+  targetReleasePivot: {fileID: 329524294047910076}
   holderRenderers: []
   viewModifierBinder: {fileID: 3692325774082066313}
   holderAnimator: {fileID: 6862169129440242377}
+  moverViewStack: {fileID: 5725942727769913425}
   colorConfig: {fileID: 11400000, guid: dcb14326c44059e41ad51eec45c5d7ec, type: 2}
 --- !u!114 &3692325774082066313
 MonoBehaviour:
@@ -148,6 +183,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0253ed7f42e72e4cb64078c6f3bfcb5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.HolderAnimator
+--- !u!114 &5725942727769913425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5767833138575036996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36e3edebfd75fa94c9b71262c58b3ed1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.MoverViewStack
 --- !u!1 &6281472761519227940
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,0 +1,746 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1401109672412747393
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5474801475223911441}
+  - component: {fileID: 4900133817296970017}
+  - component: {fileID: 3713402247304459327}
+  - component: {fileID: 2366396290151193009}
+  m_Layer: 0
+  m_Name: SubConveyor_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5474801475223911441
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1401109672412747393}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 23.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1606111419479568939}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4900133817296970017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1401109672412747393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineContainer
+  m_Spline:
+    m_EditModeType: 1
+    m_Knots: []
+    m_MetaData: []
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Splines:
+  - m_EditModeType: 1
+    m_Knots:
+    - Position:
+        x: -9.54
+        y: 0
+        z: 16.93
+      TangentIn:
+        x: 0
+        y: 0
+        z: -0.9386394
+      TangentOut:
+        x: 0
+        y: 0
+        z: 4.52008
+      Rotation:
+        value:
+          x: 0
+          y: 0.99999565
+          z: 0
+          w: 0.0029684822
+    - Position:
+        x: -6.86
+        y: 0
+        z: 5.620001
+      TangentIn:
+        x: 0
+        y: 0
+        z: -3.6977415
+      TangentOut:
+        x: 0
+        y: 0
+        z: 1.1166843
+      Rotation:
+        value:
+          x: 0
+          y: 0.9065417
+          z: 0
+          w: 0.42211616
+    m_MetaData:
+    - Mode: 3
+      Tension: 0.5
+    - Mode: 3
+      Tension: 0.5
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Knots:
+    m_KnotsLink: []
+--- !u!114 &3713402247304459327
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1401109672412747393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d6b59430f3a4040904889efff20632c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Gameplay.ConveyorPath
+--- !u!114 &2366396290151193009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1401109672412747393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 261b5f3911d2bc4428cf0f4fd70a8d12, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Gameplay.SubConveyor
+  m_colorGroups:
+  - color: 8
+    totalRow: 4
+    hidden: 0
+  - color: 2
+    totalRow: 2
+    hidden: 0
+  - color: 0
+    totalRow: 3
+    hidden: 0
+  - color: 5
+    totalRow: 2
+    hidden: 0
+  - color: 8
+    totalRow: 3
+    hidden: 0
+  - color: 4
+    totalRow: 4
+    hidden: 0
+  - color: 2
+    totalRow: 4
+    hidden: 0
+  - color: 11
+    totalRow: 3
+    hidden: 0
+  - color: 2
+    totalRow: 4
+    hidden: 0
+  - color: 2
+    totalRow: 2
+    hidden: 0
+  - color: 1
+    totalRow: 1
+    hidden: 0
+  - color: 4
+    totalRow: 6
+    hidden: 0
+  - color: 5
+    totalRow: 1
+    hidden: 0
+  - color: 11
+    totalRow: 4
+    hidden: 0
+  - color: 0
+    totalRow: 2
+    hidden: 0
+  - color: 2
+    totalRow: 3
+    hidden: 0
+  - color: 2
+    totalRow: 2
+    hidden: 0
+  - color: 0
+    totalRow: 4
+    hidden: 0
+--- !u!1 &1621542077894101198
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3203175005705825436}
+  m_Layer: 0
+  m_Name: Track
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3203175005705825436
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1621542077894101198}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 23.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4061224334366104905}
+  m_Father: {fileID: 1606111419479568939}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5977733663280752536
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3448873210666345043}
+  - component: {fileID: 9099103046081620213}
+  - component: {fileID: 3284289630796802463}
+  - component: {fileID: 7293782920080178617}
+  m_Layer: 0
+  m_Name: Conveyor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3448873210666345043
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5977733663280752536}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 23.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1606111419479568939}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9099103046081620213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5977733663280752536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineContainer
+  m_Spline:
+    m_EditModeType: 1
+    m_Knots: []
+    m_MetaData: []
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Splines:
+  - m_EditModeType: 1
+    m_Knots:
+    - Position:
+        x: 0.01
+        y: 0
+        z: 4.3200016
+      TangentIn:
+        x: -0
+        y: -0
+        z: -2.125373
+      TangentOut:
+        x: 0
+        y: 0
+        z: 2.151477
+      Rotation:
+        value:
+          x: 0
+          y: 0.69924754
+          z: 0
+          w: 0.7148796
+    - Position:
+        x: 6.57
+        y: 0
+        z: 1.4099998
+      TangentIn:
+        x: 0
+        y: 0
+        z: -2.771155
+      TangentOut:
+        x: 0
+        y: 0
+        z: 2.8213167
+      Rotation:
+        value:
+          x: 0
+          y: 0.9998837
+          z: 0
+          w: 0.015255053
+    - Position:
+        x: 0.12
+        y: 0
+        z: -1.8099995
+      TangentIn:
+        x: -0
+        y: -0
+        z: -2.1500607
+      TangentOut:
+        x: 0
+        y: 0
+        z: 2.126868
+      Rotation:
+        value:
+          x: 0
+          y: 0.711021
+          z: 0
+          w: -0.70317084
+    - Position:
+        x: -6.26
+        y: 0
+        z: 1.2000008
+      TangentIn:
+        x: 0
+        y: 0
+        z: -2.6001716
+      TangentOut:
+        x: 0
+        y: 0
+        z: 3.010814
+      Rotation:
+        value:
+          x: 0
+          y: 0.011625556
+          z: 0
+          w: 0.9999324
+    m_MetaData:
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 3
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 3
+      Tension: 0.5
+    m_Closed: 1
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Knots:
+    m_KnotsLink: []
+--- !u!114 &3284289630796802463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5977733663280752536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1aac383098b1b5e4a8936a718caefeff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Gameplay.Conveyor
+  m_busStopZone:
+    tStart: 0.45
+    tEnd: 0.57
+  m_subConveyorZones:
+  - tStart: 0.157
+    tEnd: 0.227
+    sub: {fileID: 3932996081899911672}
+  - tStart: 0.777
+    tEnd: 0.845
+    sub: {fileID: 2366396290151193009}
+  m_gizmoArcThickness: 4.5
+  m_gizmoArcSamples: 32
+--- !u!114 &7293782920080178617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5977733663280752536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d6b59430f3a4040904889efff20632c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Gameplay.ConveyorPath
+--- !u!1 &8306421900292604142
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1606111419479568939}
+  m_Layer: 0
+  m_Name: Track_34_Elipse
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1606111419479568939
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8306421900292604142}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3448873210666345043}
+  - {fileID: 6067444527392577260}
+  - {fileID: 5474801475223911441}
+  - {fileID: 3203175005705825436}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8649184249778070832
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6067444527392577260}
+  - component: {fileID: 2104932045735103352}
+  - component: {fileID: 4989223977878183611}
+  - component: {fileID: 3932996081899911672}
+  m_Layer: 0
+  m_Name: SubConveyor_0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6067444527392577260
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8649184249778070832}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 23.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1606111419479568939}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2104932045735103352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8649184249778070832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineContainer
+  m_Spline:
+    m_EditModeType: 1
+    m_Knots: []
+    m_MetaData: []
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Splines:
+  - m_EditModeType: 1
+    m_Knots:
+    - Position:
+        x: 9.33
+        y: 0
+        z: 16.73
+      TangentIn:
+        x: 0
+        y: 0
+        z: -0.9386394
+      TangentOut:
+        x: 0
+        y: 0
+        z: 4.5803905
+      Rotation:
+        value:
+          x: 0
+          y: 0.99997854
+          z: 0
+          w: -0.0065497416
+    - Position:
+        x: 6.86
+        y: 0
+        z: 5.6900005
+      TangentIn:
+        x: 0
+        y: 0
+        z: -4.1727943
+      TangentOut:
+        x: 0
+        y: 0
+        z: 1.1166843
+      Rotation:
+        value:
+          x: 0
+          y: 0.92772293
+          z: 0
+          w: -0.3732697
+    m_MetaData:
+    - Mode: 3
+      Tension: 0.5
+    - Mode: 3
+      Tension: 0.5
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Knots:
+    m_KnotsLink: []
+--- !u!114 &4989223977878183611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8649184249778070832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d6b59430f3a4040904889efff20632c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Gameplay.ConveyorPath
+--- !u!114 &3932996081899911672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8649184249778070832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 261b5f3911d2bc4428cf0f4fd70a8d12, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Gameplay.SubConveyor
+  m_colorGroups:
+  - color: 0
+    totalRow: 4
+    hidden: 0
+  - color: 11
+    totalRow: 2
+    hidden: 0
+  - color: 4
+    totalRow: 1
+    hidden: 0
+  - color: 8
+    totalRow: 1
+    hidden: 0
+  - color: 2
+    totalRow: 3
+    hidden: 0
+  - color: 0
+    totalRow: 1
+    hidden: 0
+  - color: 1
+    totalRow: 4
+    hidden: 0
+  - color: 0
+    totalRow: 2
+    hidden: 0
+  - color: 4
+    totalRow: 5
+    hidden: 0
+  - color: 2
+    totalRow: 2
+    hidden: 0
+  - color: 1
+    totalRow: 1
+    hidden: 0
+  - color: 5
+    totalRow: 5
+    hidden: 0
+  - color: 4
+    totalRow: 6
+    hidden: 0
+  - color: 11
+    totalRow: 8
+    hidden: 0
+  - color: 1
+    totalRow: 3
+    hidden: 0
+  - color: 11
+    totalRow: 8
+    hidden: 0
+  - color: 0
+    totalRow: 5
+    hidden: 0
+  - color: 2
+    totalRow: 2
+    hidden: 0
+  - color: 0
+    totalRow: 5
+    hidden: 0
+  - color: 11
+    totalRow: 5
+    hidden: 0
+  - color: 5
+    totalRow: 2
+    hidden: 0
+  - color: 8
+    totalRow: 3
+    hidden: 0
+  - color: 1
+    totalRow: 3
+    hidden: 0
+  - color: 0
+    totalRow: 2
+    hidden: 0
+  - color: 8
+    totalRow: 3
+    hidden: 0
+  - color: 1
+    totalRow: 2
+    hidden: 0
+  - color: 5
+    totalRow: 1
+    hidden: 0
+  - color: 8
+    totalRow: 5
+    hidden: 0
+  - color: 0
+    totalRow: 2
+    hidden: 0
+  - color: 8
+    totalRow: 5
+    hidden: 0
+  - color: 5
+    totalRow: 5
+    hidden: 0
+--- !u!1001 &4600118600805464738
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3203175005705825436}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 1873de1e441c69f418cbacc0cae15a12, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.10342169
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1873de1e441c69f418cbacc0cae15a12, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1873de1e441c69f418cbacc0cae15a12, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.2225494
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1873de1e441c69f418cbacc0cae15a12, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1873de1e441c69f418cbacc0cae15a12, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1873de1e441c69f418cbacc0cae15a12, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1873de1e441c69f418cbacc0cae15a12, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1873de1e441c69f418cbacc0cae15a12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1873de1e441c69f418cbacc0cae15a12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1873de1e441c69f418cbacc0cae15a12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 1873de1e441c69f418cbacc0cae15a12, type: 3}
+      propertyPath: m_Name
+      value: TrackModel
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1873de1e441c69f418cbacc0cae15a12, type: 3}
+--- !u!4 &4061224334366104905 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1873de1e441c69f418cbacc0cae15a12, type: 3}
+  m_PrefabInstance: {fileID: 4600118600805464738}
+  m_PrefabAsset: {fileID: 0}

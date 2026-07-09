@@ -11,6 +11,8 @@ namespace MNV
         [SerializeField] private TMP_Text txtScore;
         [SerializeField] private Image imgAvatar;
         [SerializeField] private GameObject meHighlight;
+        [SerializeField] private GameObject chestReward;
+
         public int DataIndex { get; set; } = -1;
 
         public RectTransform RectTransform
@@ -18,7 +20,6 @@ namespace MNV
             get;
             private set;
         }
-
 
         private void Awake()
         {
@@ -36,6 +37,30 @@ namespace MNV
 
             if (meHighlight != null)
                 meHighlight.SetActive(data.IsMe);
+
+            UpdateChestReward(data.Rank);
+        }
+
+        private void UpdateChestReward(int rank)
+        {
+            if (chestReward == null)
+                return;
+
+            bool hasReward = LeaderboardRewardConfig.HasReward(rank);
+            chestReward.SetActive(hasReward);
+
+            if (hasReward)
+            {
+                LeaderboardRewardData rewardData = LeaderboardRewardConfig.GetReward(rank);
+                if (rewardData != null)
+                {
+                    ChestUI chestUI = chestReward.GetComponent<ChestUI>();
+                    if (chestUI != null)
+                    {
+                        chestUI.SetupRewards(rewardData.ToRewardDataArray());
+                    }
+                }
+            }
         }
     }
 }

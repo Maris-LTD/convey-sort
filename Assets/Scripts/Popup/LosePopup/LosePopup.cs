@@ -22,6 +22,7 @@ namespace MNV
         [SerializeField] private CanvasGroup allCanvasGroup;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private RectTransform reasonContainer;
+        [SerializeField] private LoseGameShop loseGameShop;
 
         [Inject] private readonly IGameAdsService _gameAdsService;
         [Inject] private readonly IGameCoinData _gameCoinData;
@@ -37,6 +38,7 @@ namespace MNV
 
         private int continueCoinCost;
         private bool _isUsingReward;
+        private bool _isContinuing;
         
         protected override void Awake()
         {
@@ -48,12 +50,34 @@ namespace MNV
             }
             defaultContinueButton.onClick.AddListener(OnDefaultContinueButtonClicked);
             adsContinueButton.onClick.AddListener(OnAdsContinueButtonClicked);
+
+            if (loseGameShop != null)
+                loseGameShop.OnRevivePurchased += OnRevivePurchased;
+        }
+
+        private void OnDestroy()
+        {
+            if (loseGameShop != null)
+                loseGameShop.OnRevivePurchased -= OnRevivePurchased;
+        }
+
+        private void OnRevivePurchased()
+        {
+            _isUsingReward = false;
+            _isContinuing = true;
+            Hide();
         }
 
         private void OnEnable()
         {
             adsContinueButton.gameObject.SetActive(
                 _gameAdsService.CanShowReward(RewardPlacement.PlayOnContinue));
+        }
+
+        public override void Refresh()
+        {
+            if (loseGameShop != null)
+                loseGameShop.OnShown();
         }
 
         public void Init(List<string> reasons)
@@ -138,9 +162,13 @@ namespace MNV
         private void OnDefaultContinueButtonClicked()
         {
             if (!_gameCoinData.SpendCoin(continueCoinCost))
+            {
+                PopupManager.Instance.Show<MiniShopPopup>();
                 return;
+            }
 
             _isUsingReward = false;
+            _isContinuing = true;
             Hide();
         }
 
@@ -151,6 +179,7 @@ namespace MNV
                 () =>
                 {
                     _isUsingReward = true;
+                    _isContinuing = true;
                     Hide();
                 },
                 null);
@@ -158,6 +187,9 @@ namespace MNV
 
         private void OnHideComplete()
         {
+            if (!_isContinuing) return;
+            _isContinuing = false;
+
             GameplayEventBus.Publish<ContinueGameEvent>(new()
             {
                 isReward = _isUsingReward

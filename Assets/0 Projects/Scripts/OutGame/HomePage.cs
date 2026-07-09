@@ -28,9 +28,8 @@ namespace BallSort.OutGame
             {
              
                 playButton.SetInteract(false);   
+                StartCoroutine(StartCoin());
             }
-            
-            StartCoroutine(StartCoin());
         }
 
         public override void Show(bool fromRight)

@@ -11,11 +11,27 @@ namespace BallSort.Gameplay
 {
     public class HolderAnimator : MonoBehaviour
     {
+        
+        [SerializeField] private Animator animator;
+        
         [Inject] private readonly ISpawner _spawner;
         [Inject] private readonly IEventBus _eventBus;
 
+        private readonly int _completed = Animator.StringToHash("Completed");
         private readonly List<Tween> _activeTweens = new();
 
+        public void PlayIdle()
+        {
+            if (animator == null) return;
+            animator.ResetTrigger(_completed);
+        }
+
+        public void PlayCompletedAnimation()
+        {
+            if (animator == null) return;
+            animator.SetTrigger(_completed);
+        }
+        
         public void AnimateRemove(MoverView moverView, int index, IGameplayRegistry registry)
         {
             if (moverView == null) return;

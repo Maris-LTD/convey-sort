@@ -103,12 +103,12 @@ namespace BallSort.Gameplay
             return holder;
         }
 
-        public void SpawnContinueHolders()
+        public bool SpawnContinueHolders()
         {
-            if (_levelData == null || _levelData.continueHolders == null) return;
+            if (_levelData == null || _levelData.continueHolders == null) return false;
 
             int nextIndex = _spawnedContinueHoldersCount;
-            if (nextIndex >= _levelData.continueHolders.Count) return;
+            if (nextIndex >= _levelData.continueHolders.Count) return false;
 
             var holder = AddHolder(_levelData.continueHolders[nextIndex], true);
             holder.StartLevel();
@@ -119,6 +119,7 @@ namespace BallSort.Gameplay
             _spawnedContinueHoldersCount++;
 
             _splineMoverTracker.PublishCountChanged();
+            return true;
         }
 
         public int GetActiveMoversOnSplinesCount()

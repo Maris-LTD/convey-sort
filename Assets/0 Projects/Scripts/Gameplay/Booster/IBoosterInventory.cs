@@ -6,5 +6,6 @@ namespace BallSort.Gameplay
         int GetQuantity(BoosterType type);
         int GetDisplayQuantity(BoosterType type);
         int GetUnlockLevel(BoosterType type);
+        void InitialBoosterData();
     }
 }
