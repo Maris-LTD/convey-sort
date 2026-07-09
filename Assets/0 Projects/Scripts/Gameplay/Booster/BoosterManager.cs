@@ -25,6 +25,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IGamePause _gamePause;
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IHolderService _holderService;
+        [Inject] private readonly IGameToast _toast;
 
         private bool _isFreeBooster;
 
@@ -38,6 +39,8 @@ namespace BallSort.Gameplay
         {
             if (_boosters != null) return;
 
+            _inventory.InitialBoosterData();
+            
             _state = State.Idle;
         
             _boosters = new Dictionary<BoosterType, ABaseBooster>
@@ -105,6 +108,7 @@ namespace BallSort.Gameplay
             if (_state != State.Idle)
             {
                 Debug.LogWarning($"[BoosterManager] Cannot use booster in current state: {_state}");
+                _toast.Show("Cannot use booster in current state!");
                 return;
             }
 
@@ -126,7 +130,7 @@ namespace BallSort.Gameplay
                 return;
             }
 
-            if (_inventory.GetQuantity(type) <= 0)
+            if (_inventory.GetQuantity(type) <= 0 && !_isFreeBooster)
             {
                 Debug.LogWarning($"[BoosterManager] Booster {type} has 0 quantity!");
                 return;

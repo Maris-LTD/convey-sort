@@ -62,6 +62,7 @@ namespace BallSort.Gameplay
             EjectService<IFrozenManager>.Register(new FrozenManager(_eventBus));
             EjectService<ILockManager>.Register(new LockManager());
             EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory());
+            EjectService<MNV.IReviveOfferService>.Register(new MNV.ReviveOfferService());
         }
 
         private void UnregisterServices()
@@ -70,6 +71,7 @@ namespace BallSort.Gameplay
             DisposeAndUnregister<IFrozenManager>();
             DisposeAndUnregister<ILockManager>();
             DisposeAndUnregister<IBoosterInventory>();
+            DisposeAndUnregister<MNV.IReviveOfferService>();
         }
 
         private static void DisposeAndUnregister<T>()
@@ -131,9 +133,9 @@ namespace BallSort.Gameplay
 
             int loadLevelIndex = levelIndex;
 
-            if (loadLevelIndex > 9)
+            if (loadLevelIndex > 50)
             {
-                loadLevelIndex = 15;
+                loadLevelIndex = 50;
             }
 
             TextAsset levelAsset = Resources.Load<TextAsset>($"Levels/{loadLevelIndex}");

@@ -9,6 +9,7 @@ namespace MNV
     {
         [SerializeField] private string productId;
 
+        public PackCategory Category => PackCategory.OneTime;
 
         public bool ValidateActiveSelf(bool validate)
         {

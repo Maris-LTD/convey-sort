@@ -57,16 +57,17 @@ namespace BallSort.OutGame
             playButton.ForEach(x => x.interactable = interact);
         }
         
-        private int testing = 0;
+        private int testing;
         
         private LevelType GetLevelType(int levelIndex)
         {
-            testing = (testing + 1) % 3;
+            if (levelIndex < 14) return LevelType.Normal;
+            
+            testing = levelIndex % 10;
             return testing switch
             {
-                0 => LevelType.Normal,
-                1 => LevelType.Hard,
-                2 => LevelType.SuperHard,
+                4 => LevelType.Hard,
+                9 => LevelType.SuperHard,
                 _ => LevelType.Normal
             };
         }

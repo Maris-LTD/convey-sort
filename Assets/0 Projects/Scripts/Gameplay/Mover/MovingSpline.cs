@@ -19,6 +19,7 @@ namespace BallSort.Gameplay
         private float _traveledDistance;
         private Vector3 _lastPosition;
         private readonly Dictionary<Holder, double> _currentTrackHolders = new();
+        private readonly Dictionary<Holder, (double pivotCumDist, double holderCumDist)> _holderReceivingRanges = new();
         private System.IDisposable _holderSpawnedSubscription;
 
         private float _transitionProgress;
@@ -32,7 +33,10 @@ namespace BallSort.Gameplay
         private void UpdateTrackHolders()
         {
             _currentTrackHolders.Clear();
+            _holderReceivingRanges.Clear();
             var holderService = _holderService;
+            var board = _boardService;
+
             if (holderService is { Holders: not null } && _currentPath != null && _currentPath.SplineComputer != null)
             {
                 foreach (var h in holderService.Holders)
@@ -42,6 +46,17 @@ namespace BallSort.Gameplay
                         Vector3 holderPos = new Vector3(h.Data.position.x, h.Data.position.y, h.Data.position.z);
                         var sample = _currentPath.SplineComputer.Project(holderPos);
                         _currentTrackHolders.TryAdd(h, sample.percent);
+
+                        if (board != null)
+                        {
+                            Transform receivePivot = holderService.GetHolderPivot(h);
+                            Vector3 pivotPos = receivePivot != null ? receivePivot.position : holderPos;
+
+                            double pivotCumDist = board.GetCumulativeDistance(pivotPos);
+                            double holderCumDist = board.GetCumulativeDistance(holderPos);
+
+                            _holderReceivingRanges[h] = (pivotCumDist, holderCumDist);
+                        }
                     }
                 }
             }
@@ -137,6 +152,8 @@ namespace BallSort.Gameplay
             _isMoving = false;
             _holderSpawnedSubscription?.Dispose();
             _holderSpawnedSubscription = null;
+            _currentTrackHolders.Clear();
+            _holderReceivingRanges.Clear();
         }
 
         private void HandleHolderSpawnedEvent(HolderSpawnedEvent evt)
@@ -155,12 +172,12 @@ namespace BallSort.Gameplay
             _traveledDistance += Vector3.Distance(currentPos, _lastPosition);
             _lastPosition = currentPos;
 
+            var board = _boardService;
             Transform target = movementContext.movement.TargetObject;
             if (target != null)
             {
                 // Check if target is behind the mover along the path loop
                 bool isTargetBehind = false;
-                var board = _boardService;
                 if (board != null)
                 {
                     double totalLength = board.GetTotalPathLength();
@@ -297,27 +314,26 @@ namespace BallSort.Gameplay
                 // Check entry crossing
                 if (_traveledDistance >= _preventDistance)
                 {
-                    foreach (var pair in _currentTrackHolders)
+                    if (board != null)
                     {
-                        var h = pair.Key;
-                        Transform pivot = _holderService.GetHolderPivot(h);
-                        Vector3 targetPos = pivot != null
-                            ? pivot.position
-                            : new Vector3(h.Data.position.x, h.Data.position.y, h.Data.position.z);
+                        double moverCumDist = board.GetCumulativeDistance(movementContext.movement.transform.position);
 
-                        var p1 = movementContext.movement.transform.position;
-                        var p2 = targetPos;
-
-                        var d = (p1.x - p2.x) * (p1.x - p2.x) + (p1.y - p2.y) * (p1.y - p2.y);
-
-                        float distance = Mathf.Sqrt(d);
-                        if (distance <= 0.2f)
+                        foreach (var h in _currentTrackHolders.Keys)
                         {
-                            if (h.CanReceiveMover(movementContext.mover, out int targetSlotIndex))
+                            if (_holderReceivingRanges.TryGetValue(h, out var range))
                             {
-                                h.ReceiveMover(movementContext.mover, targetSlotIndex);
-                                movementContext.movement.StopMoving();
-                                return;
+                                double minDist = Mathf.Min((float)range.pivotCumDist, (float)range.holderCumDist);
+                                double maxDist = Mathf.Max((float)range.pivotCumDist, (float)range.holderCumDist);
+
+                                if (moverCumDist >= minDist && moverCumDist <= maxDist)
+                                {
+                                    if (h.CanReceiveMover(movementContext.mover, out int targetSlotIndex))
+                                    {
+                                        h.ReceiveMover(movementContext.mover, targetSlotIndex);
+                                        movementContext.movement.StopMoving();
+                                        return;
+                                    }
+                                }
                             }
                         }
                     }

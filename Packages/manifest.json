@@ -5,12 +5,14 @@
       "url": "https://package.openupm.com",
       "scopes": [
         "com.google.external-dependency-manager",
-        "io.appmetrica.analytics"
+        "io.appmetrica.analytics",
+        "com.cysharp.unitask"
       ]
     }
   ],
   "dependencies": {
     "com.coffee.ui-effect": "https://github.com/mob-sakai/UIEffect.git?path=Packages/src#5.9.0",
+    "com.cysharp.unitask": "2.5.11",
     "com.google.external-dependency-manager": "1.2.187",
     "com.unity.ai.navigation": "2.0.12",
     "com.unity.collab-proxy": "2.12.4",
