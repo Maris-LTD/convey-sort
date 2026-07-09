@@ -17,6 +17,7 @@ namespace BallSort.GameFlow
         private MNV.LosePopup _losePopupInstance;
         private PlaySceneController _playSceneController;
         private readonly ILevelTrackerManager _levelTrackerManager = new LevelManagerAdapter();
+        [SerializeField] private WinSequenceController winSequenceController;
 
         public void Register(IScope scope)
         {
@@ -95,11 +96,28 @@ namespace BallSort.GameFlow
         
         private void HandleGameWonEvent(GameWonEvent evt)
         {
-            _gamePopup.Get<MNV.WinPopup.WinPopup>()?.Setup(_currentLevelIndex);
-
-            _gamePopup.Show<MNV.WinPopup.WinPopup>();
-
             _levelTrackerManager?.OnLevelComplete(_currentLevelIndex);
+            
+            if (winSequenceController != null)
+            {
+                winSequenceController.StartSequence();
+            }
+            else
+            {
+                ShowWinPopup();
+            }
+        }
+
+        public void ShowWinPopup()
+        {
+            if (_currentLevelIndex < GameConfigAdapter.QuickSpamLevel)
+            {
+                LoadNextLevel();
+                return;
+            }
+
+            _gamePopup.Get<MNV.WinPopup.WinPopup>()?.Setup(_currentLevelIndex);
+            _gamePopup.Show<MNV.WinPopup.WinPopup>();
         }
         
         private void HandleGameLostEvent(GameLostEvent evt)

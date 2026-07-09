@@ -103,5 +103,15 @@ namespace BallSort.Adapter
 
         public static int LeaderboardBotCount
             => RemoteConfigManager.GetInt("LeaderboardBotCount", 29);
+
+        public static int QuickSpamLevel
+        {
+            get
+            {
+                const int defaultValue = 5;
+                int remoteValue = RemoteConfigManager.GetInt("QuickSpamLevel", defaultValue);
+                return remoteValue;
+            }
+        }
     }
 }
