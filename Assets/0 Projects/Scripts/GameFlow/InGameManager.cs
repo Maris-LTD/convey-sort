@@ -1,4 +1,5 @@
 using BallSort.Adapter;
+using BallSort.Gameplay;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace BallSort.GameFlow
     {
         [Inject] readonly IGamePopup _gamePopup;
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IGameStatusService  _gameStatusService;
 
         private int _currentLevelIndex;
         private MNV.LosePopup _losePopupInstance;
@@ -75,7 +77,8 @@ namespace BallSort.GameFlow
 
         private void TestGameLost()
         {
-            _eventBus.Publish(new GameLostEvent { ReasonIds = new () {"no_move"}});
+            // _eventBus.Publish(new GameLostEvent { ReasonIds = new () {"no_move"}});
+            _gameStatusService.SetGameLose();
         }
 
         private void OnDestroy()

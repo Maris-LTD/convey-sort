@@ -1,0 +1,111 @@
+// =============================================================================
+// TintRGB Instanced — Toony Colors Pro 2 / SG2 Code Injection
+// =============================================================================
+// Variant của TintRGB.txt với _TintR/G/B trong UNITY_INSTANCING_BUFFER thay vì
+// CBUFFER → cho phép per-instance color qua MaterialPropertyBlock + batching
+// thành 1 instanced draw call.
+//
+// Dùng cho: person/stickman/anything cần SetColor runtime + batch nhiều instance.
+// Static color (BG/environment): dùng TintRGB.txt (per-material) thay thế.
+//
+// KHÁC TintRGB.txt:
+//   - Block CBuffer: bỏ _TintR/G/B (chỉ còn _ApplyBase per-material)
+//   - Block mới Instancing Buffer: 3 tint color qua UNITY_INSTANCING_BUFFER(TintRGBProps)
+//   - REPLACE: access tint qua UNITY_ACCESS_INSTANCED_PROP thay vì global var
+//
+// Yêu cầu setup:
+//   1. Material PHẢI tick "Enable GPU Instancing"
+//   2. Person.SetColor() push qua MaterialPropertyBlock (VATAnimator.cs:114-118 đã làm đúng)
+//   3. Tên prop trong MPB phải khớp _TintR (VATShaderBinding.cs:17 default = "_TintR" — match)
+//
+// LƯU Ý: KHÔNG dùng cùng shader với TintRGB.txt — conflict declaration. Choose ONE.
+//
+// Cấu trúc 5 block (auto-bind):
+//   1. TintRGB Properties        → Properties/End
+//   2. TintRGB CBuffer           → Variables/Inside CBuffer (chỉ _ApplyBase)
+//   3. TintRGB Sampler           → Variables/Outside CBuffer
+//   4. TintRGB Instancing Buffer → Variables/Outside CBuffer (per-instance tint)
+//   5. TintRGB Apply Albedo      → REPLACE 'albedo *= __mainColor.rgb;'
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// Block 1: Properties — material-level slots
+// _TintR/G/B vẫn có entry để Material Inspector hiện slot + default value
+// (Unity route: nếu MPB không push → dùng material value; nếu có MPB → MPB override).
+// -----------------------------------------------------------------------------
+//# BLOCK: TintRGB Properties
+//# inject @ Properties/End
+
+		[HDR] _TintR    ("Tint R - mask R channel", Color) = (1,0,0,1)
+		[HDR] _TintG    ("Tint G - mask G channel", Color) = (0,1,0,1)
+		[HDR] _TintB    ("Tint B - mask B channel", Color) = (0,0,1,1)
+		[NoScaleOffset] _MaskTex ("Tint Mask (RGB channels tint)", 2D) = "black" {}
+		_ApplyBase ("Apply Base (bleach albedo before tint)", Range(0,1)) = 1
+
+
+// -----------------------------------------------------------------------------
+// Block 2: CBUFFER per-material — CHỈ _ApplyBase
+// _TintR/G/B đã move sang instancing buffer (Block 4). _MaskTex sampler ngoài CBUFFER (Block 3).
+// -----------------------------------------------------------------------------
+//# BLOCK: TintRGB CBuffer
+//# inject @ Variables/Inside CBuffer
+
+			half _ApplyBase;
+
+
+// -----------------------------------------------------------------------------
+// Block 3: Sampler outside CBUFFER cho mask texture
+// Texture không thể vào UNITY_INSTANCING_BUFFER — giữ per-material (mọi person
+// share cùng mask texture, OK case typical).
+// -----------------------------------------------------------------------------
+//# BLOCK: TintRGB Sampler
+//# inject @ Variables/Outside CBuffer
+
+		TCP2_TEX2D_WITH_SAMPLER(_MaskTex);
+
+
+// -----------------------------------------------------------------------------
+// Block 4: UNITY_INSTANCING_BUFFER cho 3 tint color
+// Mỗi instance có TintR/G/B riêng → batch thành 1 instanced draw call.
+// Buffer name "TintRGBProps" độc lập với "VATProps" (VAT_Sampling.hlsl) — Unity
+// allow nhiều instancing buffer, không conflict.
+// -----------------------------------------------------------------------------
+//# BLOCK: TintRGB Instancing Buffer
+//# inject @ Variables/Outside CBuffer
+
+		UNITY_INSTANCING_BUFFER_START(TintRGBProps)
+		    UNITY_DEFINE_INSTANCED_PROP(half4, _TintR)
+		    UNITY_DEFINE_INSTANCED_PROP(half4, _TintG)
+		    UNITY_DEFINE_INSTANCED_PROP(half4, _TintB)
+		UNITY_INSTANCING_BUFFER_END(TintRGBProps)
+
+
+// -----------------------------------------------------------------------------
+// Block 5: REPLACE tint logic - access tint qua UNITY_ACCESS_INSTANCED_PROP
+// Khác TintRGB.txt: gọi UNITY_ACCESS_INSTANCED_PROP(TintRGBProps, _TintX) thay vì
+// dùng _TintX trực tiếp. Macro expand thành lookup instancing buffer slot tương
+// ứng với instance ID hiện tại.
+// -----------------------------------------------------------------------------
+//# REPLACE: TintRGB Apply Albedo Instanced
+//# info: TintRGB instanced - tint colors per-instance via MPB, batch GPU Instancing.
+				albedo *= __mainColor.rgb;
+//# WITH:
+				albedo *= __mainColor.rgb;
+
+				// TintRGB on albedo (pre-lighting, per-instance tints).
+				half4 _tintMaskV = TCP2_TEX2D_SAMPLE(_MaskTex, _MaskTex, input.pack0.xy);
+				half3 _tintMul = half3(1, 1, 1);
+				if (_tintMaskV.a > 0.0)
+				{
+				    half4 _tR = UNITY_ACCESS_INSTANCED_PROP(TintRGBProps, _TintR);
+				    half4 _tG = UNITY_ACCESS_INSTANCED_PROP(TintRGBProps, _TintG);
+				    half4 _tB = UNITY_ACCESS_INSTANCED_PROP(TintRGBProps, _TintB);
+
+				    if      (_tintMaskV.g > 0.01) _tintMul = _tG.rgb;
+				    else if (_tintMaskV.b > 0.01) _tintMul = _tB.rgb;
+				    else if (_tintMaskV.r > 0.01) _tintMul = _tR.rgb;
+
+				    albedo.rgb = lerp(albedo.rgb, half3(1, 1, 1), _ApplyBase);
+				    albedo.rgb *= _tintMul;
+				}

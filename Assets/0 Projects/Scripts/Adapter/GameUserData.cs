@@ -35,6 +35,7 @@ namespace BallSort
         void AddLife(int amount, bool isEventCallLater = false);
         TimeSpan GetLifeCountdown();
         event Action OnLifeChange;
+        bool IsUnlimitedLive { get; }
     }
 
     public interface IGamePurchasedData
@@ -73,6 +74,8 @@ namespace BallSort
             remove => UserData.OnLifeChange -= value;
         }
 
+        public bool IsUnlimitedLive => UserData.IsUnlimitedLife;
+
         private int _cachedCoin;
 
         public int CachedCoin => _cachedCoin;
@@ -102,12 +105,16 @@ namespace BallSort
 
         public bool UseLife()
         {
+            if (IsUnlimitedLive)
+            {
+                return false;
+            }
             return UserData.UseLife();
         }
 
         public bool HasLife()
         {
-            return UserData.Data.life > 0;
+            return IsUnlimitedLive || UserData.Data.life > 0;
         }
 
         public void AddLife(int amount, bool isEventCallLater = false)

@@ -63,14 +63,22 @@ namespace MNV
         {
             if (UserData.Data.life <= 0)
             {
-                PopupManager.Instance.Show<MoreLivesPopup>();
+                PopupManager.Instance.Show<MoreLivesPopup>()
+                    .SetOnClose(ExecuteRetryAfterPurchase);
                 return;
             }
-            
-            ShowLoadingWithCallback(() =>
-            {
-                _onRetry?.Invoke();
-            });
+
+            ExecuteRetryAfterPurchase();
+        }
+
+        private void ExecuteRetryAfterPurchase()
+        {
+            ShowLoadingWithCallback(ExecuteRetry);
+        }
+
+        private void ExecuteRetry()
+        {
+            _onRetry?.Invoke();
         }
 
         private void ShowLoadingWithCallback(Action onLoadingComplete)

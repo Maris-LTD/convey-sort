@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using BallSort;
+using Electron.Eject;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,6 +12,8 @@ namespace MNV
     {
         [SerializeField] private Button retryButton;
 
+        [Inject] private readonly IGameLiveData _gameLiveData;
+        
         private Action _onRetry;
         private LoadingPopup _loadingPopup;
 
@@ -31,9 +35,21 @@ namespace MNV
 
         private void HandleRetryClicked()
         {
-            if (UserData.Data.life <= 0)
+            if (!_gameLiveData.HasLife())
             {
-                PopupManager.Instance.Show<MoreLivesPopup>();
+                PopupManager.Instance.Show<MoreLivesPopup>()
+                    .SetOnClose(ExecuteRetry);
+                return;
+            }
+
+            ExecuteRetry();
+        }
+
+        private void ExecuteRetry()
+        {
+            if (_gameLiveData.IsUnlimitedLive)
+            {
+                ShowLoadingWithCallback(HandleRetry);
                 return;
             }
             

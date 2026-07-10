@@ -1,4 +1,4 @@
-using System;
+using AdjustSdk;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,6 +12,7 @@ namespace MNV
     public class IAPManager : Singleton<IAPManager>
     {
         private StoreController m_StoreController;
+        private Dictionary<string, (BundleDetail bundle, PendingOrder order)> _pendingValidation = new();
 
         private readonly Dictionary<string, Action> _onPurchaseSuccess = new();
 
@@ -34,6 +35,8 @@ namespace MNV
                 m_StoreController.OnProductsFetchFailed += OnProductsFetchFailed;
                 m_StoreController.OnPurchasePending += OnPurchasePending;
                 m_StoreController.OnPurchaseFailed += OnPurchaseFailed;
+                m_StoreController.OnPurchaseConfirmed += OnPurchaseConfirmed;
+                m_StoreController.OnPurchaseDeferred += OnPurchaseDeferred;
 
                 await m_StoreController.Connect();
             }
@@ -76,15 +79,10 @@ namespace MNV
 
                 if (bundle != null)
                 {
-                    PopupManager.Instance.Show<RewardPopup>().Setup(bundle.Rewards.ToArray());
-                    RewardGranter.GrantAll(bundle.Rewards);
-                    UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
+                    _pendingValidation[productId] = (bundle, order);
+                    ValidatePurchase(productId, bundle, order);
                 }
-
-                InvokePurchaseSuccess(productId);
             }
-
-            m_StoreController.ConfirmPurchase(order);
         }
 
         private void InvokePurchaseSuccess(string productId)
@@ -97,10 +95,28 @@ namespace MNV
         {
             var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
             if (product != null)
+            {
                 _onPurchaseSuccess.Remove(product.definition.id);
+                _pendingValidation.Remove(product.definition.id);
+            }
 
             Debug.LogWarning($"[IAPManager] Purchase failed - Product: '{product?.definition.id}', " +
                 $"Reason: {order.FailureReason}, Details: {order.Details}");
+        }
+
+        private void OnPurchaseConfirmed(Order order)
+        {
+            var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
+            if (product != null)
+            {
+                InvokePurchaseSuccess(product.definition.id);
+                _pendingValidation.Remove(product.definition.id);
+            }
+        }
+
+        private void OnPurchaseDeferred(DeferredOrder order)
+        {
+            Debug.Log("[IAPManager] Purchase deferred");
         }
 
         // Subscribed only to silence SDK warnings about missing listeners on Connect/FetchProducts.
@@ -114,6 +130,40 @@ namespace MNV
         private void OnStoreDisconnected(StoreConnectionFailureDescription description)
         {
             Debug.LogWarning($"[IAPManager] Store disconnected: {description.message}");
+        }
+
+        private void ValidatePurchase(string productId, BundleDetail bundle, PendingOrder order)
+        {
+#if UNITY_EDITOR
+            GrantPurchaseReward(bundle, productId, order);
+            m_StoreController.ConfirmPurchase(order);
+#else
+            AdjustPlayStorePurchase purchase = new AdjustPlayStorePurchase(productId, order.Info.Receipt);
+            Adjust.VerifyPlayStorePurchase(purchase, (verificationResult) =>
+            {
+                Debug.Log("Verification status: " + verificationResult.VerificationStatus);
+                Debug.Log("Code: " + verificationResult.Code);
+                Debug.Log("Message: " + verificationResult.Message);
+
+                var status = verificationResult?.VerificationStatus?.Trim().ToLowerInvariant() ?? "no_result";
+                if (status == "passed" || status == "success" || status == "verified")
+                {
+                    GrantPurchaseReward(bundle, productId, order);
+                    m_StoreController.ConfirmPurchase(order);
+                }
+                else
+                {
+                    Debug.Log("Purchase verification failed.");
+                }
+            });
+#endif
+        }
+
+        private void GrantPurchaseReward(BundleDetail bundle, string productId, PendingOrder order)
+        {
+            PopupManager.Instance.Show<RewardPopup>().Setup(bundle.Rewards.ToArray());
+            RewardGranter.GrantAll(bundle.Rewards);
+            UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
         }
     }
 }

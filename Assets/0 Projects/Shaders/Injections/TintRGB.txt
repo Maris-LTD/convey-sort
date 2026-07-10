@@ -1,0 +1,111 @@
+// =============================================================================
+// TintRGB — Toony Colors Pro 2 / SG2 Code Injection (Albedo mode)
+// =============================================================================
+// Mask 3 kênh RGB → 3 tint color riêng. Single-channel priority G > B > R,
+// gated bởi alpha của mask.
+//
+// Áp dụng vào ALBEDO trước lighting (Albedo mode). Spec dùng _SpecularColor
+// riêng → KHÔNG bị tint, highlight giữ đúng màu HDR/spec.
+// Khớp behavior gốc trong Assets/_Game/Shaders/Toon/ToonTintRGB_Include.cginc:875-882.
+//
+// _ApplyBase (0..1):
+//   0 = tint nhân với texture color (texture filter tint).
+//   1 = bleach albedo về trắng → tint thuần (mất chi tiết texture).
+//
+// =============================================================================
+// LIMITATION TCP2: CodeInjection.cs:669-673 — parser SKIP mọi shader property
+// declaration ('//# fragment color ...' v.v.) trong REPLACE block với comment
+// "Prevent Shader Properties for Replace blocks, it's more complicated than I
+// initially thought to implement...". → Properties phải declare RAW HLSL qua
+// các BLOCK phụ inject vào Properties/CBUFFER/Sampler.
+// =============================================================================
+//
+// Cấu trúc 4 block (auto-bind nhờ '//# inject @'):
+//   1. TintRGB Properties      → Properties/End  — Material Inspector slots
+//   2. TintRGB CBuffer         → Variables/Inside CBuffer — uniform decl
+//   3. TintRGB Sampler         → Variables/Outside CBuffer — texture+sampler
+//   4. TintRGB Apply Albedo    → REPLACE 'albedo *= __mainColor.rgb;' — tint logic
+//
+// Cách dùng:
+//   1. SG2 → Tab Code Injection → Add Injected File → trỏ TintRGB.txt
+//   2. 4 block auto-bind. KHÔNG cần wire gì trong Shader Properties tab —
+//      properties expose qua Properties block raw, hiện tự động ở Material Inspector.
+//   3. Update Shader.
+//   4. Material Inspector → set 5 field:
+//        Tint R/G/B  (Color, có [HDR] nên slider intensity > 1 được)
+//        Tint Mask   (2D texture, NoScaleOffset)
+//        Apply Base  (Range 0..1)
+//
+// Fragility:
+//   - REPLACE search string: '\t\t\t\talbedo *= __mainColor.rgb;' (4 tabs).
+//     TCP2 update template đổi indent / đổi tên `__mainColor` → silent fail.
+//     Verify sau khi generate: grep `// Replaced through Code Injection` trong .shader.
+//   - Sample UV trong REPLACE dùng `input.pack0.xy`. Nếu shader có nhiều texture
+//     dùng UV channel khác nhau, TCP2 có thể đổi tên thành input.pack1, pack2, etc.
+//     Verify: tìm dòng `__albedo = ( TCP2_TEX2D_SAMPLE(_BaseMap, ...) )` trong
+//     shader gen, xem tham số UV. Nếu khác `input.pack0.xy` → update REPLACE block.
+//   - Tên prop hardcode (_TintR, _MaskTex, _ApplyBase) — collision nếu shader
+//     có sẵn name trùng. Unique enough cho casual use.
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// Block 1: Properties — material-level slots
+// -----------------------------------------------------------------------------
+//# BLOCK: TintRGB Properties
+//# inject @ Properties/End
+
+		[HDR] _TintR    ("Tint R - mask R channel", Color) = (1,0,0,1)
+		[HDR] _TintG    ("Tint G - mask G channel", Color) = (0,1,0,1)
+		[HDR] _TintB    ("Tint B - mask B channel", Color) = (0,0,1,1)
+		[NoScaleOffset] _MaskTex ("Tint Mask (RGB channels tint)", 2D) = "black" {}
+		_ApplyBase ("Apply Base (bleach albedo before tint)", Range(0,1)) = 1
+
+
+// -----------------------------------------------------------------------------
+// Block 2: CBUFFER uniforms (per-material) — _TintR/G/B + _ApplyBase
+// _MaskTex texture sampler declare OUTSIDE CBUFFER ở Block 3.
+// -----------------------------------------------------------------------------
+//# BLOCK: TintRGB CBuffer
+//# inject @ Variables/Inside CBuffer
+
+			half4 _TintR;
+			half4 _TintG;
+			half4 _TintB;
+			half  _ApplyBase;
+
+
+// -----------------------------------------------------------------------------
+// Block 3: Sampler outside CBUFFER cho mask texture
+// TCP2_TEX2D_WITH_SAMPLER macro expand thành TEXTURE2D + SAMPLER pair (xem
+// generated shader line 52-55).
+// -----------------------------------------------------------------------------
+//# BLOCK: TintRGB Sampler
+//# inject @ Variables/Outside CBuffer
+
+		TCP2_TEX2D_WITH_SAMPLER(_MaskTex);
+
+
+// -----------------------------------------------------------------------------
+// Block 4: REPLACE tint logic vào albedo trước lighting
+// Search: `\t\t\t\talbedo *= __mainColor.rgb;` (4 tabs).
+// Replace: line đó + tint logic mutate albedo.rgb.
+// -----------------------------------------------------------------------------
+//# REPLACE: TintRGB Apply Albedo
+//# info: TintRGB - tint áp vào albedo TRƯỚC lighting (spec không bị tint).
+				albedo *= __mainColor.rgb;
+//# WITH:
+				albedo *= __mainColor.rgb;
+
+				// TintRGB on albedo (pre-lighting). Spec dùng _SpecularColor riêng → không bị tint.
+				half4 _tintMaskV = TCP2_TEX2D_SAMPLE(_MaskTex, _MaskTex, input.pack0.xy);
+				half3 _tintMul = half3(1, 1, 1);
+				if (_tintMaskV.a > 0.0)
+				{
+				    if      (_tintMaskV.g > 0.01) _tintMul = _TintG.rgb;
+				    else if (_tintMaskV.b > 0.01) _tintMul = _TintB.rgb;
+				    else if (_tintMaskV.r > 0.01) _tintMul = _TintR.rgb;
+
+				    albedo.rgb = lerp(albedo.rgb, half3(1, 1, 1), _ApplyBase);
+				    albedo.rgb *= _tintMul;
+				}

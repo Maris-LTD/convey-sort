@@ -7,6 +7,7 @@ namespace BallSort.GameFlow
     public class LoadingSceneController : MonoBehaviour
     {
         [SerializeField] private string targetSceneName = "Play";
+        [SerializeField] private ShaderVariantCollection shaderVariantCollection;
 
         [Inject] readonly IGamePopup _gamePopup;
         [Inject] readonly IGameAdsService _gameAdsService;
@@ -14,6 +15,11 @@ namespace BallSort.GameFlow
         private void Awake()
         {
             Application.targetFrameRate = 60;
+
+            if (shaderVariantCollection != null && !shaderVariantCollection.isWarmedUp)
+            {
+                shaderVariantCollection.WarmUp();
+            }
         }
         
         private void Start()

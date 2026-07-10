@@ -11,8 +11,23 @@ namespace MNV
         [SerializeField] private TMP_Text txtLife;
         [SerializeField] private TMP_Text txtTimer;
         [SerializeField] private bool isPopup;
-
+        [SerializeField] private GameObject timeLives;
+        [SerializeField] private GameObject numberLives;
+        
         private Coroutine timerCoroutine;
+
+        private void Awake()
+        {
+            if (!isPopup)
+            {
+                Button btn = GetComponent<Button>();
+                if (btn != null)
+                {
+                    btn.onClick.AddListener(() =>
+                        PopupManager.Instance.Show<MoreLivesPopup>());
+                }
+            }
+        }
 
         private void OnEnable()
         {
@@ -23,24 +38,15 @@ namespace MNV
             timerCoroutine = StartCoroutine(CoUpdateTimer());
         }
 
-        private void Awake()
-        {
-            if (!isPopup)
-            {
-                Button btn = GetComponent<Button>();
-                if (btn != null)
-                {
-                    btn.onClick.AddListener(() => PopupManager.Instance.Show<MoreLivesPopup>());
-                }
-            }
-        }
-
         private void OnDisable()
         {
             UserData.OnLifeChange -= Refresh;
 
             if (timerCoroutine != null)
+            {
                 StopCoroutine(timerCoroutine);
+                timerCoroutine = null;
+            }
         }
 
         private IEnumerator CoUpdateTimer()
@@ -50,36 +56,63 @@ namespace MNV
             while (true)
             {
                 UpdateTimer();
-
                 yield return wait;
             }
         }
 
         private void Refresh()
         {
-            txtLife.text =
-                $"{UserData.Data.life}";
+            if (UserData.IsUnlimitedLife)
+            {
+                // txtLife.text = "∞";
+                numberLives.SetActive(false);
+                timeLives.SetActive(true);
+            }
+            else
+            {
+                numberLives.SetActive(true);
+                timeLives.SetActive(false);
+                txtLife.text = $"{UserData.Data.life}";
+            }
 
             UpdateTimer();
         }
 
         private void UpdateTimer()
         {
-            TimeSpan remain = UserData.GetLifeCountdown();
+            if (UserData.IsUnlimitedLife)
+            {
+                TimeSpan remain = UserData.GetUnlimitedLifeRemaining();
+
+                if (isPopup)
+                {
+                    txtTimer.text =
+                        $"Unlimited Lives:\n{remain.Minutes:D2}:{remain.Seconds:D2}";
+                }
+                else
+                {
+                    txtTimer.text =
+                        $"{remain.Minutes:D2}:{remain.Seconds:D2}";
+                }
+
+                return;
+            }
+
+            TimeSpan lifeRemain = UserData.GetLifeCountdown();
 
             if (isPopup)
             {
                 txtTimer.text =
-                    remain == TimeSpan.Zero
+                    lifeRemain == TimeSpan.Zero
                         ? "You already have Max Lives."
-                        : $"Time to next life: \n{remain.Minutes:D2}:{remain.Seconds:D2}";
+                        : $"Time to next life:\n{lifeRemain.Minutes:D2}:{lifeRemain.Seconds:D2}";
             }
             else
             {
                 txtTimer.text =
-                   remain == TimeSpan.Zero
-                       ? "FULL"
-                       : $"{remain.Minutes:D2}:{remain.Seconds:D2}";
+                    lifeRemain == TimeSpan.Zero
+                        ? "FULL"
+                        : $"{lifeRemain.Minutes:D2}:{lifeRemain.Seconds:D2}";
             }
         }
     }

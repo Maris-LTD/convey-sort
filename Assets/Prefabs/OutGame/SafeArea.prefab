@@ -70,7 +70,7 @@ MonoBehaviour:
   - pageType: 0
     page: {fileID: 7660192446603941137}
   - pageType: 2
-    page: {fileID: 3063153901100478202}
+    page: {fileID: 4353670658549902655}
   tabVisuals:
   - {fileID: 9093028840080254332}
   - {fileID: 2449494126469832678}
@@ -808,6 +808,10 @@ PrefabInstance:
     - target: {fileID: 476295940035154112, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
       propertyPath: m_SizeDelta.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 476295940035154112, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -4339.266
       objectReference: {fileID: 0}
     - target: {fileID: 488379953262874705, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1674,17 +1678,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
---- !u!114 &3063153901100478202 stripped
+--- !u!114 &4353670658549902655 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6806292747260959011, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
+  m_CorrespondingSourceObject: {fileID: 5232361891201080038, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
   m_PrefabInstance: {fileID: 8428008481012627417}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 98d601927f3c0b44cb04e77850a882f3, type: 3}
+  m_Script: {fileID: 11500000, guid: 0f8427cd27fadbe4abeb1600343087af, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SlidePage
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.LeaderboardPage
 --- !u!224 &5587537652951086738 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4142369287534297419, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}

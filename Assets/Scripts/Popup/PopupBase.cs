@@ -13,6 +13,9 @@ namespace MNV
 
         public bool IsShowing { get; protected set; }
 
+        protected System.Action _onHideComplete;
+        protected bool _invokeCallbackOnHide;
+
         protected virtual void Awake()
         {
             foreach (var button in closeButtons)
@@ -72,7 +75,24 @@ namespace MNV
             seq.OnComplete(() =>
             {
                 gameObject.SetActive(false);
+                if (_invokeCallbackOnHide)
+                {
+                    _onHideComplete?.Invoke();
+                    _invokeCallbackOnHide = false;
+                }
+                _onHideComplete = null;
             });
+        }
+
+        public virtual void SetOnHideComplete(System.Action callback)
+        {
+            _onHideComplete = callback;
+        }
+
+        protected virtual void HideAndInvokeCallback()
+        {
+            _invokeCallbackOnHide = true;
+            Hide();
         }
 
         public virtual void Init()

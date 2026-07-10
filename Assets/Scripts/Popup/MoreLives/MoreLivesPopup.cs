@@ -1,5 +1,6 @@
 using BallSort;
 using BallSort.Adapter;
+using BallSort.GameFlow;
 using Electron.Eject;
 using TMPro;
 using UnityEngine;
@@ -13,9 +14,12 @@ namespace MNV
         [SerializeField] private Button btnGetMore;
         [SerializeField] private Button btnReFill;
         [SerializeField] private TMP_Text coinRefillText;
-
+        [SerializeField] private GameObject btnOk;
+        
         [Inject] private readonly IGameAdsService _gameAdsService;
         [Inject] private readonly IGameCoinData _gameCoinData;
+        [Inject] private readonly IGameLiveData _gameLiveData;
+        [Inject] private readonly IGameContextService _gameContext;
         
         private int _refillCoin;
         
@@ -29,6 +33,18 @@ namespace MNV
         private void OnEnable()
         {
             btnGetMore.gameObject.SetActive(_gameAdsService.CanShowReward(RewardPlacement.RefillLives));
+
+            if (_gameLiveData.IsUnlimitedLive)
+            {
+                btnReFill.gameObject.SetActive(false);
+                btnGetMore.gameObject.SetActive(false);
+                btnOk.gameObject.SetActive(true);
+            }
+            else
+            {
+                btnReFill.gameObject.SetActive(true);
+                btnOk.gameObject.SetActive(false);
+            }
         }
 
         private void Start()
@@ -42,6 +58,24 @@ namespace MNV
             if (_gameCoinData.SpendCoin(_refillCoin))
             {
                 UserData.AddLife(5);
+                if (_onHideComplete != null)
+                    HideAndInvokeCallback();
+                return;
+            }
+
+            HandleNotEnoughCoin();
+        }
+
+        private void HandleNotEnoughCoin()
+        {
+            if (_gameContext.IsInGame)
+            {
+                PopupManager.Instance.Show<MiniShopPopup>();
+            }
+            else
+            {
+                Hide();
+                PageManager.Instance.Open(PageType.Shop);
             }
         }
 
@@ -49,8 +83,18 @@ namespace MNV
         {
             _gameAdsService.TryShowReward(
                 RewardPlacement.RefillLives,
-                () => UserData.AddLife(1),
+                () => {
+                    UserData.AddLife(1);
+                    if (_onHideComplete != null)
+                        HideAndInvokeCallback();
+                },
                 null);
+        }
+
+        public MoreLivesPopup SetOnClose(System.Action callback)
+        {
+            SetOnHideComplete(callback);
+            return this;
         }
     }
 }
