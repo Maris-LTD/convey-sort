@@ -88,7 +88,7 @@ GameObject:
   - component: {fileID: 6634453420101045569}
   - component: {fileID: 2894774210563713985}
   - component: {fileID: 7188200196801528130}
-  - component: {fileID: 4771545826646132354}
+  - component: {fileID: 941777558685329959}
   m_Layer: 5
   m_Name: toggleVibration
   m_TagString: Untagged
@@ -214,7 +214,7 @@ MonoBehaviour:
   button: {fileID: 2894774210563713985}
   onState: {fileID: 9065174424720962433}
   offState: {fileID: 8841912768535209258}
---- !u!114 &4771545826646132354
+--- !u!114 &941777558685329959
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -223,9 +223,26 @@ MonoBehaviour:
   m_GameObject: {fileID: 673256526731082008}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eada39a799bc21b42b689ff0c9cd5c76, type: 3}
+  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MNV.MyButton
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.ButtonAnimator
+  trigger: 0
+  ignoreTimeScale: 1
+  scale:
+    enabled: 1
+    multiplier: {x: 0.9, y: 0.9, z: 0.9}
+    duration: 0.1
+    ease: 6
+  move:
+    enabled: 0
+    offset: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+  rotation:
+    enabled: 0
+    offsetEuler: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
 --- !u!1 &709968252378786618
 GameObject:
   m_ObjectHideFlags: 0
@@ -469,7 +486,7 @@ GameObject:
   - component: {fileID: 2201755630732677908}
   - component: {fileID: 1947695850169758860}
   - component: {fileID: 6556346504116435}
-  - component: {fileID: 5124744782945203905}
+  - component: {fileID: 1229047515666412886}
   m_Layer: 5
   m_Name: toggleSound
   m_TagString: Untagged
@@ -595,7 +612,7 @@ MonoBehaviour:
   button: {fileID: 1947695850169758860}
   onState: {fileID: 1357412194024685046}
   offState: {fileID: 2690865958775685222}
---- !u!114 &5124744782945203905
+--- !u!114 &1229047515666412886
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -604,9 +621,26 @@ MonoBehaviour:
   m_GameObject: {fileID: 1701544417637869735}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eada39a799bc21b42b689ff0c9cd5c76, type: 3}
+  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MNV.MyButton
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.ButtonAnimator
+  trigger: 0
+  ignoreTimeScale: 1
+  scale:
+    enabled: 1
+    multiplier: {x: 0.9, y: 0.9, z: 0.9}
+    duration: 0.1
+    ease: 6
+  move:
+    enabled: 0
+    offset: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+  rotation:
+    enabled: 0
+    offsetEuler: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
 --- !u!1 &1808971525242868930
 GameObject:
   m_ObjectHideFlags: 0
@@ -908,7 +942,7 @@ GameObject:
   - component: {fileID: 6111516939918533361}
   - component: {fileID: 8230619448285368211}
   - component: {fileID: 557830158440698494}
-  - component: {fileID: 7790883562413021525}
+  - component: {fileID: 1812268142665189177}
   m_Layer: 5
   m_Name: toggleMusic
   m_TagString: Untagged
@@ -1034,7 +1068,7 @@ MonoBehaviour:
   button: {fileID: 8230619448285368211}
   onState: {fileID: 709968252378786618}
   offState: {fileID: 5303448875366689667}
---- !u!114 &7790883562413021525
+--- !u!114 &1812268142665189177
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1043,9 +1077,26 @@ MonoBehaviour:
   m_GameObject: {fileID: 3851365121070878900}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eada39a799bc21b42b689ff0c9cd5c76, type: 3}
+  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MNV.MyButton
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.ButtonAnimator
+  trigger: 0
+  ignoreTimeScale: 1
+  scale:
+    enabled: 1
+    multiplier: {x: 0.9, y: 0.9, z: 0.9}
+    duration: 0.1
+    ease: 6
+  move:
+    enabled: 0
+    offset: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+  rotation:
+    enabled: 0
+    offsetEuler: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
 --- !u!1 &3986680804844675051
 GameObject:
   m_ObjectHideFlags: 0
@@ -2029,7 +2080,8 @@ GameObject:
   - component: {fileID: 5686051990782320343}
   - component: {fileID: 2777308303535546470}
   - component: {fileID: 5880098814377545784}
-  - component: {fileID: 8491948717101166173}
+  - component: {fileID: 7324810136452401150}
+  - component: {fileID: 8542834204691701746}
   m_Layer: 5
   m_Name: toggleVibration
   m_TagString: Untagged
@@ -2155,7 +2207,7 @@ MonoBehaviour:
   button: {fileID: 2777308303535546470}
   onState: {fileID: 1808971525242868930}
   offState: {fileID: 6257678283320598233}
---- !u!114 &8491948717101166173
+--- !u!114 &7324810136452401150
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2164,9 +2216,55 @@ MonoBehaviour:
   m_GameObject: {fileID: 8694171759146117978}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eada39a799bc21b42b689ff0c9cd5c76, type: 3}
+  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MNV.MyButton
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.ButtonAnimator
+  trigger: 0
+  ignoreTimeScale: 1
+  scale:
+    enabled: 1
+    multiplier: {x: 0.9, y: 0.9, z: 0.9}
+    duration: 0.1
+    ease: 6
+  move:
+    enabled: 0
+    offset: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+  rotation:
+    enabled: 0
+    offsetEuler: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+--- !u!114 &8542834204691701746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8694171759146117978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.ButtonAnimator
+  trigger: 0
+  ignoreTimeScale: 1
+  scale:
+    enabled: 1
+    multiplier: {x: 0.9, y: 0.9, z: 0.9}
+    duration: 0.1
+    ease: 6
+  move:
+    enabled: 0
+    offset: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+  rotation:
+    enabled: 0
+    offsetEuler: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
 --- !u!1 &8841912768535209258
 GameObject:
   m_ObjectHideFlags: 0

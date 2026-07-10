@@ -1,4 +1,5 @@
 using System;
+using BallSort.Adapter;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
 using Electron.Eject;
@@ -24,6 +25,7 @@ namespace BallSort.Gameplay
         [SerializeField] private TMP_Text numberText;
         [SerializeField] private GameObject plusIcon;
         [SerializeField] private GameObject freeTag;
+        [SerializeField] private TMP_Text priceText;
 
         [Header("Refs")]
         [SerializeField] private Button clickButton;
@@ -42,12 +44,19 @@ namespace BallSort.Gameplay
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameToast _toast;
         
+        private int _quantityPerPurchase;
+        private int _totalCoinCost;
+        
         private void Awake()
         {
             if (clickButton != null)
             {
                 clickButton.onClick.AddListener(OnButtonClick);
             }
+            
+            _quantityPerPurchase = GameConfigAdapter.BoosterPerPurchase;
+            _totalCoinCost = _quantityPerPurchase * BoosterPriceConfig.GetCoinPrice(_type);
+            priceText.text = "<sprite=0>" + _totalCoinCost;
         }
 
         private void Start()
