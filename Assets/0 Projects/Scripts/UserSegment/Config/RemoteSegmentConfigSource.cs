@@ -11,7 +11,13 @@ namespace BallSort.UserSegment
 
         public string GetRawConfig()
         {
-            return RemoteConfigManager.GetString(SegmentConfigKey, DefaultString);
+            var remoteString = RemoteConfigManager.GetString(SegmentConfigKey, DefaultString);
+            if (string.IsNullOrEmpty(remoteString))
+            {
+                return DefaultString;
+            }
+
+            return remoteString;
         }
     }
 }

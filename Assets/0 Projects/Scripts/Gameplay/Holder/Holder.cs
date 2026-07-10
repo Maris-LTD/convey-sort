@@ -270,6 +270,7 @@ namespace BallSort.Gameplay
                 }
 
                 UpdateClickableMovers();
+                _eventBus.Publish(new HolderReleaseCompletedEvent { Holder = this });
             }
             return removedAny;
         }
