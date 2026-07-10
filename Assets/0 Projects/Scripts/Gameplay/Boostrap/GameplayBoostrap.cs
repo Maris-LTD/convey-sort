@@ -133,9 +133,9 @@ namespace BallSort.Gameplay
 
             int loadLevelIndex = levelIndex;
 
-            if (loadLevelIndex > 50)
+            if (loadLevelIndex > 99)
             {
-                loadLevelIndex = 50;
+                loadLevelIndex = 99;
             }
 
             TextAsset levelAsset = Resources.Load<TextAsset>($"Levels/{loadLevelIndex}");
