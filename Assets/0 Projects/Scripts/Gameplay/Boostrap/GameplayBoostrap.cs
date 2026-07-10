@@ -208,6 +208,12 @@ namespace BallSort.Gameplay
             {
                 inGameUIManager.Initialize();
             }
+
+            if (gameStatusService != null)
+            {
+                gameStatusService.Clear();
+                gameStatusService.SetUp();
+            }
         }
 
         private void HandleTutorialStartedEvent(TutorialStartedEvent evt)

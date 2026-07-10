@@ -675,6 +675,84 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5685808624546797743}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &699101767925487897
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3027705679112942110}
+    m_Modifications:
+    - target: {fileID: 634135441852001101, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_Name
+      value: InGame-FX-impack
+      objectReference: {fileID: 0}
+    - target: {fileID: 634135441852001101, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+--- !u!4 &8230707621907615149 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8902188901258269876, guid: f2727c2a2fe22994c8a877afd002d4a7, type: 3}
+  m_PrefabInstance: {fileID: 699101767925487897}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &3282608712703333877
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -766,6 +844,9 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 002ce5e24fed10b4b8a26cf42212d3f0, type: 3}
+      insertIndex: 0
+      addedObject: {fileID: 8230707621907615149}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 002ce5e24fed10b4b8a26cf42212d3f0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3678729272209890293}

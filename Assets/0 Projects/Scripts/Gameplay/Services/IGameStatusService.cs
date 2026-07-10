@@ -8,5 +8,7 @@ namespace BallSort.Gameplay
         bool IsInputLocked { get; set; }
         int GetReleasingHoldersCount();
         void SetGameLose();
+        void SetUp();
+        void Clear();
     }
 }
