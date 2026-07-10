@@ -161,7 +161,7 @@ namespace MNV.WinPopup
 
         private void OnMultiplierChange(float multiplier)
         {
-            adsCoin.text = $"+{multiplier * _coin}";
+            adsCoin.text = $"+{multiplier * _coin}<sprite=0>";
         }
 
         private void DisableButton()
