@@ -73,8 +73,8 @@ namespace MNV.WinPopup
 
             animationHelper.StartAnimation();
 
-            defaultCoin.text = $"+{_coin}";
-            adsCoin.text = $"+{_coin * adsGroupDetector.GetCurrentMultiplier()}";
+            defaultCoin.text = $"+{_coin}<sprite=0>";
+            adsCoin.text = $"+{_coin * adsGroupDetector.GetCurrentMultiplier()}<sprite=0>";
             
             DisableButton();
         }

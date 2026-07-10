@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: InGameSettings
       objectReference: {fileID: 0}
+    - target: {fileID: 1235754972334026913, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3097583678140949619, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -43,22 +47,18 @@ PrefabInstance:
     - target: {fileID: 3406991048541328823, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3463748885451576177, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
-      propertyPath: m_text
-      value: RETRY
       objectReference: {fileID: 0}
     - target: {fileID: 3865626685120537269, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
       propertyPath: m_text
-      value: HOME
+      value: Retry
       objectReference: {fileID: 0}
     - target: {fileID: 3865626685120537269, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
       propertyPath: m_fontSize
-      value: 85
+      value: 72
       objectReference: {fileID: 0}
     - target: {fileID: 3865626685120537269, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
       propertyPath: m_enableAutoSizing
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5925768348475771774, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
       propertyPath: m_Pivot.x
@@ -140,6 +140,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7315683294374349617, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7599596704567809027, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 6460215499819624990, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
     m_RemovedGameObjects: []
@@ -173,8 +181,8 @@ MonoBehaviour:
   alphaPanel: 220
   musicToggle: {fileID: 981386903785216298}
   sfxToggle: {fileID: 735233894121206663}
-  retryButton: {fileID: 6370378781745867784}
-  homeButton: {fileID: 6763529777073331660}
+  retryButton: {fileID: 6763529777073331660}
+  homeButton: {fileID: 6047855971299657519}
 --- !u!114 &735233894121206663 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6556346504116435, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
@@ -213,9 +221,9 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5647399745191893063, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
   m_PrefabInstance: {fileID: 730526119795428180}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &6370378781745867784 stripped
+--- !u!114 &6047855971299657519 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5929965699872647004, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
+  m_CorrespondingSourceObject: {fileID: 6470851690853010555, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
   m_PrefabInstance: {fileID: 730526119795428180}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}

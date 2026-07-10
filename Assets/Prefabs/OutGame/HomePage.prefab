@@ -58,6 +58,7 @@ MonoBehaviour:
   levelChain: {fileID: 2532379264059706632}
   coinRewardPresenter: {fileID: 7051966410356460355}
   sceneEntryDelay: 1
+  blockedButtons: []
 --- !u!114 &9197894988014282748
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143,14 +144,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3529412, g: 0.33333334, b: 0.7764706, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 483030174, guid: e34662ce2448cc34093146cd1a649cfd, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -202,7 +203,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3095918515527864720, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 332
+      value: 296
       objectReference: {fileID: 0}
     - target: {fileID: 3095918515527864720, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -252,58 +253,27 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8845202005668380568, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
-      propertyPath: m_IsActive
-      value: 1
+    - target: {fileID: 3329436006864059484, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+      propertyPath: levelTexts.Array.size
+      value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 3329436006864059484, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+      propertyPath: 'levelTexts.Array.data[0]'
+      value: 
+      objectReference: {fileID: 6599133497948845738}
+    - target: {fileID: 3329436006864059484, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+      propertyPath: 'levelTexts.Array.data[1]'
+      value: 
+      objectReference: {fileID: 7949065070732722978}
+    - target: {fileID: 3329436006864059484, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+      propertyPath: 'levelTexts.Array.data[2]'
+      value: 
+      objectReference: {fileID: 3172521542125651035}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 418606809814157813, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 7795574808039939932}
-    - targetCorrespondingSourceObject: {fileID: 4336355704701174959, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 5305129082910392968}
-    - targetCorrespondingSourceObject: {fileID: 4827875681111593041, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2107951442032169184}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
---- !u!1 &921543778527501237 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 418606809814157813, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
-  m_PrefabInstance: {fileID: 650430963654988352}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &7795574808039939932
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 921543778527501237}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Utils.ButtonAnimator
-  trigger: 0
-  ignoreTimeScale: 1
-  scale:
-    enabled: 1
-    multiplier: {x: 0.9, y: 0.9, z: 0.9}
-    duration: 0.1
-    ease: 6
-  move:
-    enabled: 0
-    offset: {x: 0, y: 0, z: 0}
-    duration: 0.1
-    ease: 6
-  rotation:
-    enabled: 0
-    offsetEuler: {x: 0, y: 0, z: 0}
-    duration: 0.1
-    ease: 6
 --- !u!224 &2589608265424159696 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3095918515527864720, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
@@ -320,74 +290,39 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 488c6e6c3afb466db18a257ebb0fd33c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.OutGame.PlayButton
---- !u!1 &3831190036857083631 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4336355704701174959, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+--- !u!114 &3172521542125651035 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2666628007031903771, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
   m_PrefabInstance: {fileID: 650430963654988352}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &5305129082910392968
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3831190036857083631}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Utils.ButtonAnimator
-  trigger: 0
-  ignoreTimeScale: 1
-  scale:
-    enabled: 1
-    multiplier: {x: 0.9, y: 0.9, z: 0.9}
-    duration: 0.1
-    ease: 6
-  move:
-    enabled: 0
-    offset: {x: 0, y: 0, z: 0}
-    duration: 0.1
-    ease: 6
-  rotation:
-    enabled: 0
-    offsetEuler: {x: 0, y: 0, z: 0}
-    duration: 0.1
-    ease: 6
---- !u!1 &5334167248107291153 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4827875681111593041, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &6599133497948845738 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5949852623758501098, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
   m_PrefabInstance: {fileID: 650430963654988352}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2107951442032169184
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5334167248107291153}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VcGame.Utils.ButtonAnimator
-  trigger: 0
-  ignoreTimeScale: 1
-  scale:
-    enabled: 1
-    multiplier: {x: 0.9, y: 0.9, z: 0.9}
-    duration: 0.1
-    ease: 6
-  move:
-    enabled: 0
-    offset: {x: 0, y: 0, z: 0}
-    duration: 0.1
-    ease: 6
-  rotation:
-    enabled: 0
-    offsetEuler: {x: 0, y: 0, z: 0}
-    duration: 0.1
-    ease: 6
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &7949065070732722978 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7446151211057631586, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+  m_PrefabInstance: {fileID: 650430963654988352}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1001 &3279668574485770335
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -483,6 +418,10 @@ PrefabInstance:
     - target: {fileID: 3727901512013285576, guid: 2b9cecc1acf77c54c86ea8bdef42dc97, type: 3}
       propertyPath: m_Name
       value: LevelChain
+      objectReference: {fileID: 0}
+    - target: {fileID: 3727901512013285576, guid: 2b9cecc1acf77c54c86ea8bdef42dc97, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6046735121179699632, guid: 2b9cecc1acf77c54c86ea8bdef42dc97, type: 3}
       propertyPath: m_Pivot.y

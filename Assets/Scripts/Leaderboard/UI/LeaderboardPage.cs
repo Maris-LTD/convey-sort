@@ -88,12 +88,15 @@ namespace MNV
 
         private async UniTask<List<LeaderboardEntry>> LoadWithPopupAsync(bool matchmaking)
         {
-            PopupManager.Instance.Show<FindOpponentPopup>().Setup(GameConfigAdapter.LeaderboardBotCount);
+            PopupManager.Instance.Show<FindOpponentPopup>().Setup(GameConfigAdapter.LeaderboardBotCount, matchmaking);
 
             List<LeaderboardEntry> board = matchmaking
                 ? await leaderboard.FindOpponentsAsync()
                 : await leaderboard.LoadBoardAsync();
-            await UniTask.Delay(TimeSpan.FromSeconds(2.5f));
+            if (matchmaking)
+            {
+                await UniTask.Delay(TimeSpan.FromSeconds(2.5f));
+            }
             
             PopupManager.Instance.Hide<FindOpponentPopup>();
             return board;

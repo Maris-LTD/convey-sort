@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Dreamteck;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,6 +25,7 @@ namespace BallSort.OutGame
     {
         [SerializeField] private Button[] playButton;
         [SerializeField] private List<PlayButtonGroup> playButtonGroups;
+        [SerializeField] private List<TMP_Text> levelTexts;
         
         public event Action OnButtonClick;
 
@@ -50,6 +52,8 @@ namespace BallSort.OutGame
             {
                 playButtonGroup.group.SetActive(playButtonGroup.levelType == levelType);
             }
+            
+            levelTexts.ForEach(x => x.text = "Level " + levelIndex);
         }
 
         public void SetInteract(bool interact)

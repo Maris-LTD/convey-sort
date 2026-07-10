@@ -18,7 +18,7 @@ namespace MNV
                 fakeImg.DOKill();
                 fakeImg.sizeDelta = new Vector2(rect.rect.width * Ratio, fakeImg.sizeDelta.y);
                 fakeImg.SetParent(rect, true);
-                fakeImg.SetAsFirstSibling();
+                fakeImg.SetSiblingIndex(1);
                 fakeImg.DOAnchorPosX(0, tweenTime).SetEase(Ease.OutCubic);
             }
 

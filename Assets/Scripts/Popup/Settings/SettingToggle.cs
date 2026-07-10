@@ -1,5 +1,3 @@
-using MNV;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,8 +6,8 @@ namespace MNV
     public class SettingToggle : MonoBehaviour
     {
         [SerializeField] private Button button;
-        [SerializeField] private Sprite onState;
-        [SerializeField] private Sprite offState;
+        [SerializeField] private GameObject onState;
+        [SerializeField] private GameObject offState;
 
         private bool isOn;
 
@@ -49,7 +47,9 @@ namespace MNV
             {
                 button = GetComponent<Button>();
             }
-            button.image.sprite = IsOn ? onState : offState;
+            // button.image.sprite = IsOn ? onState : offState;
+            onState.SetActive(isOn);
+            offState.SetActive(!isOn);
         }
     }
 }
