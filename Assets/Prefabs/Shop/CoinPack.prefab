@@ -217,6 +217,13 @@ MonoBehaviour:
   - {fileID: 7441255336874001346}
   - {fileID: 3951846434644909051}
   mainContainer: {fileID: 4233410736969311233}
+  packBehaviour:
+    rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
 --- !u!1 &8642492436483888045
 GameObject:
   m_ObjectHideFlags: 0
@@ -516,6 +523,10 @@ PrefabInstance:
     - target: {fileID: 825031501349598275, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6772234204266519841, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
+      propertyPath: m_PixelsPerUnitMultiplier
+      value: 1.75
       objectReference: {fileID: 0}
     - target: {fileID: 7496850587099339505, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_Name
