@@ -23,7 +23,7 @@ namespace MNV
         public static void AddWin(bool firstTryWin)
         {
             EnsureSeason();
-            UserData.Data.leaderboardScore += calculator.GetPoints(firstTryWin);
+            UserData.Data.leaderboardScore += calculator.GetPoints(firstTryWin, System.DateTime.UtcNow);
             UserData.Save();
         }
 

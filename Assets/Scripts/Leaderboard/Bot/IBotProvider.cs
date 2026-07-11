@@ -1,9 +1,10 @@
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 
 namespace MNV
 {
     public interface IBotProvider
     {
-        List<LeaderboardEntry> GenerateOpponents(SeasonInfo season, int count);
+        UniTask<List<LeaderboardEntry>> GenerateOpponentsAsync(SeasonInfo season, int count);
     }
 }

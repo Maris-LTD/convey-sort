@@ -16,8 +16,6 @@ namespace MNV
 
         public async UniTask<SeasonIntro> PrepareSeasonAsync()
         {
-            Debug.Log("PrepareSeasonAsync");
-
             config.GetDifficultyConfig();
             
             LeaderboardScore.EnsureSeason();
@@ -49,7 +47,6 @@ namespace MNV
 
         public void ClaimSeasonReward(RewardData[] rewards)
         {
-            Debug.Log("ClaimSeasonReward");
             if (rewards != null)
                 RewardGranter.GrantAll(rewards);
 
@@ -58,13 +55,11 @@ namespace MNV
 
         public UniTask<List<LeaderboardEntry>> LoadBoardAsync()
         {
-            Debug.Log("LoadBoardAsync");
             return repository.LoadAsync(provider.GetCurrentSeason(), LeaderboardScore.Current);
         }
 
         public async UniTask<List<LeaderboardEntry>> FindOpponentsAsync()
         {
-            Debug.Log("FindOpponentsAsync");
             await UniTask.Delay(1200);
             return await repository.LoadAsync(provider.GetCurrentSeason(), LeaderboardScore.Current);
         }
@@ -86,6 +81,7 @@ namespace MNV
             
             scope.Register<IBotProvider>(new RandomBotProvider());
             scope.Register<IBotConfig>(config);
+            scope.Register<IBotStorage>(new LocalBotStorage());
             scope.Register<ILeaderboardService>(this);
             scope.Register<ISeasonProvider>(provider);
         }
@@ -96,6 +92,7 @@ namespace MNV
             scope.Unregister<ISeasonProvider>();
             scope.Unregister<IBotProvider>();
             scope.Unregister<IBotConfig>();
+            scope.Unregister<IBotStorage>();
         }
     }
 }

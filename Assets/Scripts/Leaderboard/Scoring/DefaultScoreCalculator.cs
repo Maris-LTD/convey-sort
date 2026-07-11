@@ -1,4 +1,4 @@
-using BallSort.Adapter;
+using System;
 
 namespace MNV
 {
@@ -6,9 +6,12 @@ namespace MNV
     {
         public int GetPoints(bool firstTryWin)
         {
-            return firstTryWin
-                ? GameConfigAdapter.LeaderboardFirstTryScore
-                : GameConfigAdapter.LeaderboardWinScore;
+            return LeaderboardScoring.GetPoints(firstTryWin, DateTime.UtcNow);
+        }
+
+        public int GetPoints(bool firstTryWin, DateTime utcTime)
+        {
+            return LeaderboardScoring.GetPoints(firstTryWin, utcTime);
         }
     }
 }

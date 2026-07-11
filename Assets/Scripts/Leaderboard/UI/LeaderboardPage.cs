@@ -30,7 +30,6 @@ namespace MNV
 
             if (intro.IsNewSeason || !loaded)
             {
-                // New season fetches opponents; first open uses the same popup as a loading cover.
                 board = await LoadWithPopupAsync(intro.IsNewSeason);
             }
             else

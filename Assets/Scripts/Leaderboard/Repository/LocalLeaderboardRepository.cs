@@ -12,14 +12,13 @@ namespace MNV
         public async UniTask<List<LeaderboardEntry>> LoadAsync(SeasonInfo season, int myScore)
         {
             await UniTask.Delay(300);
-            return BuildBoard(season, myScore);
+            return await BuildBoardAsync(season, myScore);
         }
 
         public async UniTask<int> GetMyRankAsync(SeasonInfo season, int myScore)
         {
-            await UniTask.CompletedTask;
-
-            var opponents = botProvider.GenerateOpponents(season, GameConfigAdapter.LeaderboardBotCount);
+            var provider = Eject.GetService<IBotProvider>() ?? botProvider ?? new RandomBotProvider();
+            var opponents = await provider.GenerateOpponentsAsync(season, GameConfigAdapter.LeaderboardBotCount);
 
             int rank = 1;
             for (int i = 0; i < opponents.Count; i++)
@@ -36,9 +35,10 @@ namespace MNV
             return UniTask.CompletedTask;
         }
 
-        private List<LeaderboardEntry> BuildBoard(SeasonInfo season, int myScore)
+        private async UniTask<List<LeaderboardEntry>> BuildBoardAsync(SeasonInfo season, int myScore)
         {
-            var list = botProvider.GenerateOpponents(season, GameConfigAdapter.LeaderboardBotCount);
+            var provider = Eject.GetService<IBotProvider>() ?? botProvider ?? new RandomBotProvider();
+            var list = await provider.GenerateOpponentsAsync(season, GameConfigAdapter.LeaderboardBotCount);
 
             list.Add(new LeaderboardEntry
             {
@@ -48,7 +48,13 @@ namespace MNV
                 IsMe = true
             });
 
-            list.Sort((a, b) => b.Score.CompareTo(a.Score));
+            list.Sort((a, b) =>
+            {
+                int cmp = b.Score.CompareTo(a.Score);
+                if (cmp != 0) return cmp;
+                if (a.IsMe != b.IsMe) return a.IsMe ? -1 : 1;
+                return a.UserName.CompareTo(b.UserName);
+            });
 
             for (int i = 0; i < list.Count; i++)
                 list[i].Rank = i + 1;
