@@ -1887,6 +1887,7 @@ GameObject:
   - component: {fileID: 2784856035607933955}
   - component: {fileID: 501246139869998410}
   - component: {fileID: 4990130765407185233}
+  - component: {fileID: 4759515976626048250}
   m_Layer: 5
   m_Name: Leaderboard
   m_TagString: Untagged
@@ -1952,6 +1953,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d922b65314aeb7f4aa6234bc9d9b8966, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.LeaderboardService
+--- !u!114 &4759515976626048250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6117175842178660909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7b80ed310cee2549ba2b96b1783103f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.LeaderboardTestHelper
 --- !u!1 &7698903608213414184
 GameObject:
   m_ObjectHideFlags: 0

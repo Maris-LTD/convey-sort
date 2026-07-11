@@ -13,7 +13,7 @@ namespace MNV
         [Inject] private readonly IBotConfig botConfigField;
         [Inject] private readonly IBotStorage botStorageField;
 
-        private static bool _sessionOpened;
+        public static bool SessionOpened;
 
         public async UniTask<List<LeaderboardEntry>> GenerateOpponentsAsync(SeasonInfo season, int count)
         {
@@ -52,7 +52,7 @@ namespace MNV
                 activityHandler.Simulate(bot, bot.LastSimulatedUtc, nowTime, i, season.Id);
             }
 
-            if (!_sessionOpened || isNewSeasonInit)
+            if (!SessionOpened || isNewSeasonInit)
             {
                 int playerRank = 1;
                 var otherScores = new List<int>();
@@ -78,7 +78,7 @@ namespace MNV
 
                 if (!isNewSeasonInit)
                 {
-                    _sessionOpened = true;
+                    SessionOpened = true;
                 }
             }
 
@@ -321,25 +321,18 @@ namespace MNV
             Dictionary<BotType, BotActivity> prevSeasonActivities,
             System.Random rng)
         {
-            var activities = new List<BotActivity>
-            {
-                BotActivity.DailyGrinder,
-                BotActivity.Casual,
-                BotActivity.NightOwl,
-                BotActivity.MorningPlayer,
-                BotActivity.WeekendWarrior,
-                BotActivity.BingePlayer,
-                BotActivity.FallenKing,
-                BotActivity.Dead,
-                BotActivity.Shadow,
-                BotActivity.Nemesis
-            };
+            var activities = GetAllowedActivities(botType);
+            int N = activities.Count;
 
-            int n = activities.Count;
+            if (N == 1)
+            {
+                return activities[0];
+            }
+
             var probs = new Dictionary<BotActivity, float>();
             foreach (var act in activities)
             {
-                probs[act] = 100.0f / n;
+                probs[act] = 100.0f / N;
             }
 
             if (prevSeasonActivities != null && prevSeasonActivities.TryGetValue(botType, out BotActivity prevAct))
@@ -349,7 +342,7 @@ namespace MNV
                     float reducedAmount = 20.0f;
                     probs[prevAct] -= reducedAmount;
 
-                    float addAmount = reducedAmount / (n - 1);
+                    float addAmount = reducedAmount / (N - 1);
                     foreach (var act in activities)
                     {
                         if (act != prevAct)
@@ -363,7 +356,7 @@ namespace MNV
                         float remainingProb = probs[prevAct];
                         probs[prevAct] = 0.0f;
 
-                        int activeCount = n - 1;
+                        int activeCount = N - 1;
                         float redistributeAmount = remainingProb / activeCount;
                         foreach (var act in activities)
                         {
@@ -393,7 +386,52 @@ namespace MNV
                 }
             }
 
-            return BotActivity.Casual;
+            return activities[0];
+        }
+
+        private static List<BotActivity> GetAllowedActivities(BotType botType)
+        {
+            return botType switch
+            {
+                BotType.HardCore => new List<BotActivity>
+                {
+                    BotActivity.DailyGrinder,
+                    BotActivity.NightOwl,
+                    BotActivity.MorningPlayer,
+                    BotActivity.WeekendWarrior,
+                    BotActivity.BingePlayer
+                },
+                BotType.Dead => new List<BotActivity>
+                {
+                    BotActivity.Dead
+                },
+                BotType.Special => new List<BotActivity>
+                {
+                    BotActivity.Shadow,
+                    BotActivity.Nemesis,
+                    BotActivity.Dead
+                },
+                BotType.Average => new List<BotActivity>
+                {
+                    BotActivity.DailyGrinder,
+                    BotActivity.NightOwl,
+                    BotActivity.MorningPlayer,
+                    BotActivity.WeekendWarrior,
+                    BotActivity.BingePlayer
+                },
+                BotType.Casual => new List<BotActivity>
+                {
+                    BotActivity.Casual,
+                    BotActivity.FallenKing
+                },
+                BotType.Skilled => new List<BotActivity>
+                {
+                    BotActivity.DailyGrinder,
+                    BotActivity.NightOwl,
+                    BotActivity.MorningPlayer
+                },
+                _ => new List<BotActivity> { BotActivity.Casual }
+            };
         }
     }
 }
