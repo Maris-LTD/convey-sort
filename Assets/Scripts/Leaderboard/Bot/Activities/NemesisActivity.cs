@@ -9,7 +9,7 @@ namespace MNV
             BotData bot, 
             DifficultyConfigData difficulty, 
             BotTimeConfig botTimeConfig, 
-            Random rng)
+            System.Random rng)
         {
         }
 
@@ -27,11 +27,14 @@ namespace MNV
             int playerScore, 
             int playerRank, 
             List<int> otherScores, 
-            Random rng)
+            System.Random rng)
         {
-            if (playerRank > 5)
+            if (rng.Next(100) < 70)
             {
-                bot.score = playerScore + rng.Next(1, 3);
+                if (playerRank > 5)
+                {
+                    bot.score = playerScore + rng.Next(1, 3);
+                }
             }
         }
     }
