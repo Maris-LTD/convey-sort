@@ -113,5 +113,15 @@ namespace BallSort.Adapter
                 return remoteValue;
             }
         }
+
+        public static int LeaderboardUnlockLevel
+        {
+            get
+            {
+                const int defaultValue = 15;
+                int remoteValue = RemoteConfigManager.GetInt("LeaderboardUnlockLevel", defaultValue);
+                return remoteValue;
+            }
+        }
     }
 }

@@ -20,6 +20,9 @@ namespace MNV
         [Header("Debug")]
         [SerializeField] private bool useFakeDataOnStart;
 
+        [Header("Settings")]
+        [SerializeField] private float bottomOffset = 0f;
+
         private readonly List<LeaderboardItem> visibleItems = new();
         private List<LeaderboardData> datas;
         private float spacing = 0;
@@ -85,7 +88,7 @@ namespace MNV
 
             scrollRect.content.sizeDelta = new Vector2(
                 scrollRect.content.sizeDelta.x,
-                datas.Count * itemHeight);
+                datas.Count * itemHeight + bottomOffset);
 
             for (int i = 0; i < visibleItems.Count; i++)
                 visibleItems[i].DataIndex = -1;

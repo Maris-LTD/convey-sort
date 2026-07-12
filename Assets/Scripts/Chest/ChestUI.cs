@@ -10,6 +10,9 @@ namespace MNV
     {
         [SerializeField] private Button chestButton;
         [SerializeField] private Animator animator;
+        [SerializeField] private Image chestImage;
+
+        [SerializeField] private List<Sprite> rankChest;
 
         private List<RewardData> listReward;
 
@@ -33,8 +36,11 @@ namespace MNV
             listReward = rewards;
         }
 
-        public void SetupRewards(params RewardData[] rewards)
+        public void SetupRewards(int rank, params RewardData[] rewards)
         {
+            var sprite = rank - 1 < rankChest.Count ? rankChest[rank - 1] : rankChest[^1];
+            chestImage.sprite = sprite;
+            chestImage.SetNativeSize();
             listReward = new List<RewardData>(rewards);
         }
 
@@ -67,7 +73,7 @@ namespace MNV
             if (listReward == null || listReward.Count == 0)
             {
                 SetupRewards(
-                    RewardData.Coin(100),
+                    0, RewardData.Coin(100),
                     RewardData.Live(24),
                     RewardData.Booster1(5)
                 );
