@@ -79,6 +79,7 @@ namespace MNV
 
                 if (bundle != null)
                 {
+                    PopupManager.Instance.Show<PurchaseProcessingPopup>();
                     _pendingValidation[productId] = (bundle, order);
                     ValidatePurchase(productId, bundle, order);
                 }
@@ -100,6 +101,8 @@ namespace MNV
                 _pendingValidation.Remove(product.definition.id);
             }
 
+            ShowPurchaseFailed();
+
             Debug.LogWarning($"[IAPManager] Purchase failed - Product: '{product?.definition.id}', " +
                 $"Reason: {order.FailureReason}, Details: {order.Details}");
         }
@@ -116,7 +119,20 @@ namespace MNV
 
         private void OnPurchaseDeferred(DeferredOrder order)
         {
+            HidePurchaseProcessing();
             Debug.Log("[IAPManager] Purchase deferred");
+        }
+
+        private void HidePurchaseProcessing()
+        {
+            PopupManager.Instance.Hide<PurchaseProcessingPopup>();
+        }
+
+        private void ShowPurchaseFailed()
+        {
+            HidePurchaseProcessing();
+            PopupManager.Instance.Get<PurchaseFailedPopup>().Setup();
+            PopupManager.Instance.Show<PurchaseFailedPopup>();
         }
 
         // Subscribed only to silence SDK warnings about missing listeners on Connect/FetchProducts.
@@ -153,6 +169,9 @@ namespace MNV
                 }
                 else
                 {
+                    _onPurchaseSuccess.Remove(productId);
+                    _pendingValidation.Remove(productId);
+                    ShowPurchaseFailed();
                     Debug.Log("Purchase verification failed.");
                 }
             });
@@ -161,6 +180,7 @@ namespace MNV
 
         private void GrantPurchaseReward(BundleDetail bundle, string productId, PendingOrder order)
         {
+            HidePurchaseProcessing();
             PopupManager.Instance.Show<RewardPopup>().Setup(bundle.Rewards.ToArray());
             RewardGranter.GrantAll(bundle.Rewards);
             UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
