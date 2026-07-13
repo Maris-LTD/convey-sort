@@ -11,8 +11,7 @@ namespace BallSort.GameFlow
     {
         [Inject] readonly IGamePopup _gamePopup;
         [Inject] private readonly IEventBus _eventBus;
-        [Inject] private readonly IGameStatusService  _gameStatusService;
-
+        
         private int _currentLevelIndex;
         private MNV.LosePopup _losePopupInstance;
         private PlaySceneController _playSceneController;
@@ -65,23 +64,7 @@ namespace BallSort.GameFlow
             _eventBus.Subscribe<GameLostEvent>(HandleGameLostEvent);
             _eventBus.Subscribe<GameRetryEvent>(HandleGameRetryEvent);
         }
-
-        private void Update()
-        {
-            #if UNITY_EDITOR
-            if (Keyboard.current.lKey.wasPressedThisFrame)
-            {
-                TestGameLost();
-            }
-            #endif
-        }
-
-        private void TestGameLost()
-        {
-            // _eventBus.Publish(new GameLostEvent { ReasonIds = new () {"no_move"}});
-            _gameStatusService.SetGameLose();
-        }
-
+        
         private void OnDestroy()
         {
             _eventBus.Unsubscribe<GameWonEvent>(HandleGameWonEvent);
