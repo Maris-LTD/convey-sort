@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Electron.Eject;
+using MNV.Monetization;
 using MNV.WelcomeBack;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,10 +17,12 @@ namespace BallSort.OutGame
         [SerializeField] private CoinRewardFlyPresenter coinRewardPresenter;
         [SerializeField] private float sceneEntryDelay = 3f;
         [SerializeField] private List<Button> blockedButtons = new();
+        [SerializeField] private List<OfferButton> offerButtons = new();
         
         public event Action OnPlayClicked;
         
         [Inject] private readonly IGameUserData _gameUserData;
+        [Inject] private readonly HomeOfferPresenter _offerPresenter;
 
         private WelcomeBackService _welcomeBackService;
         private WelcomeBackService WelcomeBackService =>
@@ -39,7 +42,17 @@ namespace BallSort.OutGame
                 StartCoroutine(StartCoin());
             }
             
+            RefreshOfferButtons();
             CheckWelcomeBackGift();
+        }
+
+        private void RefreshOfferButtons()
+        {
+            foreach (var offerButton in offerButtons)
+            {
+                if (offerButton != null)
+                    offerButton.Refresh();
+            }
         }
 
         public override void Show(bool fromRight)
@@ -99,9 +112,13 @@ namespace BallSort.OutGame
             RewardData[] rewards = currentConfig.ToRewards();
             WelcomeBackService.Claim(currentConfig);
             PopupManager.Instance.Show<RewardPopup>().Setup("Daily Reward!", rewards);
+
+            yield return null;
+            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
+            _offerPresenter?.Present();
         }
-        
-                
+
+
         private void CheckWelcomeBackGift()
         {
             WelcomeBackConfig currentConfig = WelcomeBackService.GetAvailableReward();
@@ -109,10 +126,17 @@ namespace BallSort.OutGame
             if (currentConfig == null)
             {
                 WelcomeBackService.MarkLoginNow();
+                StartCoroutine(PresentOffersAfter(sceneEntryDelay + 0.5f));
                 return;
             }
 
             StartCoroutine(ShowGiftWelcomeBack(currentConfig));
+        }
+
+        private IEnumerator PresentOffersAfter(float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            _offerPresenter?.Present();
         }
     }
 }
