@@ -1,18 +1,12 @@
 using System;
 using System.Collections.Generic;
+using BallSort.GameData;
 using Dreamteck;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace BallSort.OutGame
 {
-    public enum LevelType
-    {
-        Normal,
-        Hard,
-        SuperHard
-    }
-
     [Serializable]
     public class PlayButtonGroup
     {
@@ -57,19 +51,10 @@ namespace BallSort.OutGame
             playButton.ForEach(x => x.interactable = interact);
         }
         
-        private int testing;
-        
         private LevelType GetLevelType(int levelIndex)
         {
-            if (levelIndex < 14) return LevelType.Normal;
-            
-            testing = levelIndex % 10;
-            return testing switch
-            {
-                4 => LevelType.Hard,
-                9 => LevelType.SuperHard,
-                _ => LevelType.Normal
-            };
+            var data = LevelLoader.Load(levelIndex);
+            return data?.levelType ?? LevelType.Normal;
         }
     }
 }

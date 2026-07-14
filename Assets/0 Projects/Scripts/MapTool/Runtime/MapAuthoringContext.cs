@@ -69,6 +69,15 @@ namespace BallSort.MapTool
         [SerializeField, ValueDropdown(nameof(MoveDirOptions))]
         private int moveDir = 1;
 
+        [Tooltip("Mover speed on the conveyor (LevelData.speedMoving). Set as MovingPointVelocity when the level loads.")]
+        [SerializeField, MinValue(0.0001f)]
+        private float speedMoving = 10f;
+
+        [Title("Level")]
+        [Tooltip("Difficulty tag (LevelData.levelType). Drives the play-button style in the home screen.")]
+        [SerializeField]
+        private LevelType levelType = LevelType.Normal;
+
         [Title("Paths (order = track flow order)")]
         [Tooltip("Ordered list of tracks. The index is the trackId; sheep flow track0 -> track1 -> ...")]
         [SerializeField, ListDrawerSettings(IsReadOnly = true, ShowFoldout = false), LabelText("Tracks")]
@@ -114,6 +123,14 @@ namespace BallSort.MapTool
         public int MoveDir => moveDir;
 
         public void SetMoveDir(int value) => moveDir = value >= 0 ? 1 : -1;
+
+        public float SpeedMoving => speedMoving;
+
+        public void SetSpeedMoving(float value) => speedMoving = Mathf.Max(0.0001f, value);
+
+        public LevelType LevelType => levelType;
+
+        public void SetLevelType(LevelType value) => levelType = value;
 
         public float Width => width;
 
