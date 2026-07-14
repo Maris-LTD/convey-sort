@@ -174,11 +174,11 @@ namespace BallSort.Gameplay
 
             if (_spawner != null)
             {
-                var go = _spawner.Spawn(prefab.gameObject, slot.position, slot.rotation, slot);
+                var go = _spawner.Spawn(prefab.gameObject, slot.position, Quaternion.identity, slot);
                 return go.GetComponent<MoverView>();
             }
 
-            return Instantiate(prefab, slot.position, slot.rotation, slot);
+            return Instantiate(prefab, slot.position, Quaternion.identity, slot);
         }
     }
 }
