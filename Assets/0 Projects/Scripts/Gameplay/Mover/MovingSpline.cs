@@ -19,7 +19,7 @@ namespace BallSort.Gameplay
         private float _traveledDistance;
         private Vector3 _lastPosition;
         private readonly Dictionary<Holder, double> _currentTrackHolders = new();
-        private readonly Dictionary<Holder, (double pivotCumDist, double holderCumDist)> _holderReceivingRanges = new();
+        private readonly Dictionary<Holder, (double minDist, double maxDist)> _holderReceivingRanges = new();
         private System.IDisposable _holderSpawnedSubscription;
 
         private float _transitionProgress;
@@ -35,10 +35,10 @@ namespace BallSort.Gameplay
             _currentTrackHolders.Clear();
             _holderReceivingRanges.Clear();
             var holderService = _holderService;
-            var board = _boardService;
 
             if (holderService is { Holders: not null } && _currentPath != null && _currentPath.SplineComputer != null)
             {
+                float trackLen = _currentPath.Length();
                 foreach (var h in holderService.Holders)
                 {
                     if (h is { Data: not null } && h.Data.linkedTrack == _currentTrackId)
@@ -47,16 +47,22 @@ namespace BallSort.Gameplay
                         var sample = _currentPath.SplineComputer.Project(holderPos);
                         _currentTrackHolders.TryAdd(h, sample.percent);
 
-                        if (board != null)
-                        {
-                            Transform receivePivot = holderService.GetHolderPivot(h);
-                            Vector3 pivotPos = receivePivot != null ? receivePivot.position : holderPos;
+                        // Build the receive window ALONG the arc, not by projecting the receive pivot:
+                        // the pivot is a straight-line offset (pos - moveDir) that mis-projects onto a
+                        // different arm at bends/corners, inflating the window across the whole edge.
+                        // Only the scalar width is taken from the pivot; the side is decided by flow direction.
+                        Transform receivePivot = holderService.GetHolderPivot(h);
+                        double receiveWidth = receivePivot != null
+                            ? Vector3.Distance(holderPos, receivePivot.position)
+                            : 1.0;
 
-                            double pivotCumDist = board.GetCumulativeDistance(pivotPos);
-                            double holderCumDist = board.GetCumulativeDistance(holderPos);
+                        double holderCumDist = sample.percent * trackLen;
+                        bool approachFromHigher = _boardService != null && !_boardService.IsForward;
 
-                            _holderReceivingRanges[h] = (pivotCumDist, holderCumDist);
-                        }
+                        double minDist = approachFromHigher ? holderCumDist : holderCumDist - receiveWidth;
+                        double maxDist = approachFromHigher ? holderCumDist + receiveWidth : holderCumDist;
+
+                        _holderReceivingRanges[h] = (minDist, maxDist);
                     }
                 }
             }
@@ -314,18 +320,17 @@ namespace BallSort.Gameplay
                 // Check entry crossing
                 if (_traveledDistance >= _preventDistance)
                 {
-                    if (board != null)
+                    if (_currentPath != null && _currentPath.SplineComputer != null)
                     {
-                        double moverCumDist = board.GetCumulativeDistance(movementContext.movement.transform.position);
+                        float trackLen = _currentPath.Length();
+                        double moverCumDist = _currentPath.SplineComputer
+                            .Project(movementContext.movement.transform.position).percent * trackLen;
 
                         foreach (var h in _currentTrackHolders.Keys)
                         {
                             if (_holderReceivingRanges.TryGetValue(h, out var range))
                             {
-                                double minDist = Mathf.Min((float)range.pivotCumDist, (float)range.holderCumDist);
-                                double maxDist = Mathf.Max((float)range.pivotCumDist, (float)range.holderCumDist);
-
-                                if (moverCumDist >= minDist && moverCumDist <= maxDist)
+                                if (moverCumDist >= range.minDist && moverCumDist <= range.maxDist)
                                 {
                                     if (h.CanReceiveMover(movementContext.mover, out int targetSlotIndex))
                                     {
