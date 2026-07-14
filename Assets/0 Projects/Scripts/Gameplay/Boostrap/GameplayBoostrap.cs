@@ -188,7 +188,7 @@ namespace BallSort.Gameplay
             if (boardController != null && levelData.pathData != null)
             {
                 boardController.IsForward = levelData.moveDir != -1;
-                boardController.SetupPath(levelData.pathData, levelData.lightData.number);
+                boardController.SetupPath(levelData.pathData, levelData.lightData.number, levelData.speedMoving);
             }
             else
             {
