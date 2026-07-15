@@ -67,8 +67,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Remove all balls of a random color
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0935bafc8b5f7404188ce9d0871e7512, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: eb890dc5551145a439ea0fb847e188ed, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: e6c40f686159c254c94860af26ff3476, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -193,6 +193,7 @@ MonoBehaviour:
   bgCanvasGroup: {fileID: 310791850427321770}
   content: {fileID: 747975800899956253}
   closeButtons: []
+  alphaPanel: 220
   cancelButton: {fileID: 8662027530933459771}
   useButton: {fileID: 2090083359634637131}
   mainIcon: {fileID: 214298072648600542}
@@ -516,8 +517,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Remove Color
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0935bafc8b5f7404188ce9d0871e7512, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: eb890dc5551145a439ea0fb847e188ed, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: e6c40f686159c254c94860af26ff3476, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -685,7 +686,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -270, y: 651.0005}
-  m_SizeDelta: {x: 250, y: 250}
+  m_SizeDelta: {x: 300, y: 300}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &3415856192387500236
 CanvasRenderer:
@@ -851,7 +852,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 825031501349598275, guid: 2726f617ab64eba4cacb81fbd30c995a, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 139.4171
+      value: 150
       objectReference: {fileID: 0}
     - target: {fileID: 825031501349598275, guid: 2726f617ab64eba4cacb81fbd30c995a, type: 3}
       propertyPath: m_LocalPosition.x
@@ -904,6 +905,14 @@ PrefabInstance:
     - target: {fileID: 1453181413253837445, guid: 2726f617ab64eba4cacb81fbd30c995a, type: 3}
       propertyPath: m_text
       value: Cancel
+      objectReference: {fileID: 0}
+    - target: {fileID: 1453181413253837445, guid: 2726f617ab64eba4cacb81fbd30c995a, type: 3}
+      propertyPath: m_fontSize
+      value: 70
+      objectReference: {fileID: 0}
+    - target: {fileID: 1453181413253837445, guid: 2726f617ab64eba4cacb81fbd30c995a, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 70
       objectReference: {fileID: 0}
     - target: {fileID: 7496850587099339505, guid: 2726f617ab64eba4cacb81fbd30c995a, type: 3}
       propertyPath: m_Name
@@ -1021,6 +1030,14 @@ PrefabInstance:
     - target: {fileID: 1453181413253837445, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_text
       value: Use
+      objectReference: {fileID: 0}
+    - target: {fileID: 1453181413253837445, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
+      propertyPath: m_fontSize
+      value: 70
+      objectReference: {fileID: 0}
+    - target: {fileID: 1453181413253837445, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 70
       objectReference: {fileID: 0}
     - target: {fileID: 7496850587099339505, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_Name

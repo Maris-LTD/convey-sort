@@ -315,7 +315,7 @@ MonoBehaviour:
   targetReleasePivot: {fileID: 208719879997816991}
   holderRenderers:
   - {fileID: 8126288624109351306}
-  - {fileID: 8190067553220460637}
+  - {fileID: 6403164120713568502}
   viewModifierBinder: {fileID: 6493913093379430884}
   holderAnimator: {fileID: 4668575121123541004}
   moverViewStack: {fileID: 8834313660216381969}
@@ -900,6 +900,11 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!23 &6403164120713568502 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6639806127943362768, guid: 650bb009a7353f2449edaf418eb9a058, type: 3}
+  m_PrefabInstance: {fileID: 358545970716084262}
+  m_PrefabAsset: {fileID: 0}
 --- !u!23 &8126288624109351306 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 8376607191267539372, guid: 650bb009a7353f2449edaf418eb9a058, type: 3}
@@ -1063,10 +1068,5 @@ PrefabInstance:
 --- !u!4 &7053723159202593586 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a40deef6b8ffb004eaa97f417658f1d9, type: 3}
-  m_PrefabInstance: {fileID: 7379537947488034009}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &8190067553220460637 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: a40deef6b8ffb004eaa97f417658f1d9, type: 3}
   m_PrefabInstance: {fileID: 7379537947488034009}
   m_PrefabAsset: {fileID: 0}
