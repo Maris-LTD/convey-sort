@@ -37,5 +37,10 @@ namespace BallSort.Gameplay
 
         [Header("Animation Curves (Release Forward Shift)")]
         public AnimationCurve forwardCurve = AnimationCurve.Linear(0, 0, 1, 1);
+
+        [Header("Jump Scale Punch (In/Out)")]
+        public float jumpScalePeak = 1.2f;
+        public AnimationCurve jumpScaleCurve =
+            new(new Keyframe(0f, 0f), new Keyframe(0.5f, 1f), new Keyframe(1f, 0f));
     }
 }

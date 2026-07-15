@@ -166,6 +166,10 @@ namespace BallSort.Gameplay
                 float exitOffset = movementData != null ? movementData.releaseBezierOffsetDistance : 0.3f;
                 AnimationCurve exitCurve = movementData != null ? movementData.releaseExitCurve : AnimationCurve.Linear(0, 0, 1, 1);
 
+                float exitBaseScale = movementData != null ? movementData.inScale : 1f;
+                float exitScalePeak = movementData != null ? movementData.jumpScalePeak : 1.2f;
+                AnimationCurve exitScaleCurve = movementData != null ? movementData.jumpScaleCurve : AnimationCurve.Constant(0, 1, 0);
+
                 (Vector3 startPos, Vector3 midPoint) exitState = default;
 
                 float exitT = 0f;
@@ -182,11 +186,13 @@ namespace BallSort.Gameplay
                         float curvedT = exitCurve.Evaluate(exitT);
                         Vector3 pos = EvaluateQuadraticBezier(exitState.startPos, exitState.midPoint, targetPos, curvedT);
                         moverView.transform.position = pos;
+
+                        float scale = Mathf.LerpUnclamped(exitBaseScale, exitScalePeak, exitScaleCurve.Evaluate(exitT));
+                        moverView.transform.localScale = Vector3.one * scale;
                     })
                     .SetEase(Ease.Linear);
 
                 seq.Insert(exitStartTime, exitTween);
-                seq.Insert(exitStartTime, moverView.transform.DOScale(movementData.outScale, outDuration).SetEase(Ease.Linear));
                 seq.OnComplete(() =>
                 {
                     moverView.movement.StartMoving();
@@ -296,6 +302,10 @@ namespace BallSort.Gameplay
                                 * _releaseSideSign;
             AnimationCurve curve = movementData != null ? movementData.receiveToCurve : AnimationCurve.Linear(0, 0, 1, 1);
 
+            float baseScale = movementData != null ? movementData.inScale : 1f;
+            float scalePeak = movementData != null ? movementData.jumpScalePeak : 1.2f;
+            AnimationCurve scaleCurve = movementData != null ? movementData.jumpScaleCurve : AnimationCurve.Constant(0, 1, 0);
+
             Vector3 midPoint = (startPos + targetPosition) / 2f;
             midPoint += -Vector3.forward * height;
             midPoint += offsetDir * offset;
@@ -309,10 +319,11 @@ namespace BallSort.Gameplay
                     float curvedT = curve.Evaluate(t);
                     Vector3 pos = EvaluateQuadraticBezier(startPos, midPoint, targetPosition, curvedT);
                     moverView.transform.position = pos;
+
+                    float scale = Mathf.LerpUnclamped(baseScale, scalePeak, scaleCurve.Evaluate(t));
+                    moverView.transform.localScale = Vector3.one * scale;
                 })
                 .SetEase(Ease.Linear));
-
-            seq.Insert(0, moverView.transform.DOScale(movementData.inScale, duration).SetEase(Ease.Linear));
 
             return seq;
         }
