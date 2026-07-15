@@ -59,6 +59,11 @@ namespace MNV
             _shownItems.Clear();
             _allItems.ForEach(x => x.gameObject.SetActive(false));
 
+            foreach (var item in _allItems)
+            {
+                item.SetUp(_iapService.GetBundle(item.Id), () => OnPackPurchased(item));
+            }
+            
             var packIds = shopPackProvider.GetInitialPackIds(_allItems).Take(MaxPacks);
 
             foreach (var id in packIds)
@@ -67,7 +72,6 @@ namespace MNV
                 if (item == null)
                     continue;
 
-                item.SetUp(_iapService.GetBundle(item.Id), () => OnPackPurchased(item));
                 item.transform.SetSiblingIndex(_shownItems.Count);
                 item.gameObject.SetActive(true);
                 _shownItems.Add(item);

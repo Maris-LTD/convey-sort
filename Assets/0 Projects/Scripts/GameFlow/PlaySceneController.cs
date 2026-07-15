@@ -84,7 +84,7 @@ namespace BallSort.GameFlow
             GotoOutGame();
         }
 
-        private void ToggleInGame(int levelIndex)
+        public void ToggleInGame(int levelIndex)
         {
             IsInGame = true;
 

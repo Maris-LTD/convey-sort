@@ -61,7 +61,7 @@ namespace BallSort.Gameplay
             EjectService<IColorReservationService>.Register(new ColorReservationService());
             EjectService<IFrozenManager>.Register(new FrozenManager(_eventBus));
             EjectService<ILockManager>.Register(new LockManager());
-            EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory());
+            EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory(_eventBus));
             EjectService<MNV.IReviveOfferService>.Register(new MNV.ReviveOfferService());
         }
 
@@ -188,7 +188,7 @@ namespace BallSort.Gameplay
             if (boardController != null && levelData.pathData != null)
             {
                 boardController.IsForward = levelData.moveDir != -1;
-                boardController.SetupPath(levelData.pathData, levelData.lightData.number);
+                boardController.SetupPath(levelData.pathData, levelData.lightData.number, levelData.speedMoving);
             }
             else
             {

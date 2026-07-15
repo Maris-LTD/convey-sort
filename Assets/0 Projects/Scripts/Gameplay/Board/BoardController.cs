@@ -55,10 +55,15 @@ namespace BallSort.Gameplay.Board
             AddSlotRuntime(e.number);
         }
 
-        public void SetupPath(List<TrackData> tracksData, int totalSlots)
+        public void SetupPath(List<TrackData> tracksData, int totalSlots, float movingSpeed)
         {
             // Clear and setup path tracks
             _pathManager.SetupTracks(tracksData, pathTrackPrefab, transform);
+
+            if (movementData != null && movingSpeed > 0f)
+            {
+                movementData.movingPointVelocity = movingSpeed;
+            }
 
             var totalLength = _pathManager.GetTotalPathLength();
             Segment = totalSlots > 0 ? totalLength / totalSlots : 0f;

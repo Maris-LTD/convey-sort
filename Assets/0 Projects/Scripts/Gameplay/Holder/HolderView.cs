@@ -140,6 +140,8 @@ namespace BallSort.Gameplay
             receivePivot.position = receivePos;
             targetReleasePivot.position = targetReleasePos;
 
+            if (_moverContainer != null) _moverContainer.CacheReleaseSide();
+
             HolderLayers.Apply(gameObject, holder);
             HolderAnimator.PlayIdle();
         }

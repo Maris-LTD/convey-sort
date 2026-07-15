@@ -46,7 +46,7 @@ namespace BallSort.Gameplay
         {
             if (_tunnelInstance != null && _modelModifier != null)
             {
-                _tunnelInstance.SetRemainingCount(_modelModifier.BacklogCount);
+                _tunnelInstance.SetRemainingCount(_modelModifier.BacklogCount / 2);
             }
         }
 
@@ -71,7 +71,9 @@ namespace BallSort.Gameplay
                 _view.SetMoverView(index, moverView);
                 moverView.transform.DOMove(slot.position, 0.4f).SetEase(Ease.OutQuad)
                     .SetDelay(0.1f * index);
+                moverView.SetLayerRecursively(moverView.transform.parent.gameObject.layer);
             }
+            
         }
 
         public void Unbind()

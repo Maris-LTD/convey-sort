@@ -1,5 +1,7 @@
-using System;
 using System.Collections.Generic;
+using System.Linq;
+using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,6 +11,8 @@ namespace MNV
     public class RewardPopup : PopupBase
     {
         private const int maxItemPerRow = 3;
+
+        [SerializeField] private TMP_Text title;
 
         [Header("Parents")]
         [SerializeField] private HorizontalLayoutGroup row1;
@@ -20,12 +24,25 @@ namespace MNV
         [Header("Config")]
         [SerializeField] private RewardSpriteConfig spriteConfig;
 
+        [Header("Animation - Background")]
+        [SerializeField] private float bgFadeDuration = 0.2f;
+        [SerializeField] private Ease bgFadeEase = Ease.OutQuad;
+
+        [Header("Animation - Elements")]
+        [SerializeField] private float elementStartDelay = 0.05f;
+        [SerializeField] private float elementDuration = 0.3f;
+        [SerializeField] private float elementStagger = 0.07f;
+        [SerializeField] private Ease showEase = Ease.OutBack;
+        [SerializeField] private float showOvershoot = 1.7f;
+        [SerializeField] private Ease hideEase = Ease.InBack;
+
         private readonly List<RewardItemUI> itemPool = new();
+        private readonly List<Transform> animTargets = new();
 
         [SerializeField] private Button btnClaim;
 
         private const string NoAdsString = "No Ads";
-        
+
         private void Start()
         {
             btnClaim.onClick.AddListener(() =>
@@ -34,35 +51,154 @@ namespace MNV
             });
         }
 
-        public void Setup(params RewardData[] rewards)
+        public override void Show()
+        {
+            if (IsShowing)
+                return;
+
+            IsShowing = true;
+            gameObject.SetActive(true);
+            Refresh();
+
+            content.localScale = Vector3.one;
+            HideElementsInstant();
+            KillElementTweens();
+
+            bgCanvasGroup.DOKill();
+            bgCanvasGroup.alpha = 0f;
+            bgCanvasGroup.DOFade(1f, bgFadeDuration).SetEase(bgFadeEase);
+        }
+
+        public override void Hide()
+        {
+            if (!IsShowing)
+                return;
+
+            IsShowing = false;
+
+            KillElementTweens();
+            bgCanvasGroup.DOKill();
+            CollectAnimTargets();
+
+            Sequence seq = DOTween.Sequence();
+            float t = 0f;
+            foreach (var target in animTargets)
+            {
+                seq.Insert(t, target.DOScale(0f, elementDuration).SetEase(hideEase));
+                t += elementStagger;
+            }
+
+            float bgStart = animTargets.Count > 0 ? t - elementStagger + elementDuration : 0f;
+            seq.Insert(bgStart, bgCanvasGroup.DOFade(0f, bgFadeDuration).SetEase(bgFadeEase));
+
+            seq.OnComplete(() =>
+            {
+                gameObject.SetActive(false);
+                if (_invokeCallbackOnHide)
+                {
+                    _onHideComplete?.Invoke();
+                    _invokeCallbackOnHide = false;
+                }
+                _onHideComplete = null;
+            });
+        }
+
+        public void Setup(string titleString, params RewardData[] rewards)
         {
             HideAllItems();
-            SetSpacing(GetItemSize(rewards.Length));
+
+            title.text = titleString;
+
+            ItemSize size = GetItemSize(rewards.Length);
+            SetSpacing(size);
+
+            var boosterCount = rewards.Count(r => IsBooster(r.itemType));
+
+            var boosterSize = GetItemSize(boosterCount);
+            var defaultSize = GetItemSize(rewards.Length - boosterCount);
+
             for (int i = 0; i < rewards.Length; i++)
             {
                 RewardItemUI item = GetItem(i);
 
-                item.transform.SetParent( i < maxItemPerRow ? row1.transform : row2.transform,  false);
+                item.transform.SetParent(IsBooster(rewards[i].itemType) ? row2.transform : row1.transform, false);
 
-                if (rewards[i].itemType == ItemType.Live)
-                {
-                    int min = rewards[i].amount;
-                    string timer = min < 60? min + "h" : min/60 + "h";
-                    item.Setup(GetItemSize(rewards.Length), GetSprite(rewards[i].itemType), timer);
-                }
-                else if (rewards[i].itemType == ItemType.RemoveAds)
-                {
-                    item.Setup(GetItemSize(rewards[i].amount), GetSprite(rewards[i].itemType), NoAdsString);
-                }
-                else
-                {
-                    item.Setup(GetItemSize(rewards.Length), GetSprite(rewards[i].itemType), rewards[i].amount.ToString());
-                }
+                SetupItem(item, rewards[i], IsBooster(rewards[i].itemType) ? boosterSize : defaultSize);
 
                 item.gameObject.SetActive(true);
             }
 
-            row2.gameObject.SetActive(rewards.Length > maxItemPerRow);
+            row2.gameObject.SetActive(HasBooster(rewards));
+
+            PlayShowElements();
+        }
+
+        private void PlayShowElements()
+        {
+            KillElementTweens();
+            CollectAnimTargets();
+
+            Sequence seq = DOTween.Sequence();
+            float t = elementStartDelay;
+            foreach (var target in animTargets)
+            {
+                target.localScale = Vector3.zero;
+                seq.Insert(t, target.DOScale(1f, elementDuration).SetEase(showEase, showOvershoot));
+                t += elementStagger;
+            }
+        }
+
+        private void CollectAnimTargets()
+        {
+            animTargets.Clear();
+            if (title != null && title.gameObject.activeSelf) animTargets.Add(title.transform);
+            if (row1 != null && row1.gameObject.activeSelf) animTargets.Add(row1.transform);
+            if (row2 != null && row2.gameObject.activeSelf) animTargets.Add(row2.transform);
+            if (btnClaim != null && btnClaim.gameObject.activeSelf) animTargets.Add(btnClaim.transform);
+        }
+
+        private void HideElementsInstant()
+        {
+            if (title != null) title.transform.localScale = Vector3.zero;
+            if (row1 != null) row1.transform.localScale = Vector3.zero;
+            if (row2 != null) row2.transform.localScale = Vector3.zero;
+            if (btnClaim != null) btnClaim.transform.localScale = Vector3.zero;
+        }
+
+        private void KillElementTweens()
+        {
+            if (title != null) title.transform.DOKill();
+            if (row1 != null) row1.transform.DOKill();
+            if (row2 != null) row2.transform.DOKill();
+            if (btnClaim != null) btnClaim.transform.DOKill();
+        }
+
+        private void SetupItem(RewardItemUI item, RewardData reward, ItemSize size)
+        {
+            if (reward.itemType == ItemType.Live)
+            {
+                int min = reward.amount;
+                string timer = min < 60 ? min + "h" : min / 60 + "h";
+                item.Setup(size, GetSprite(reward.itemType), timer);
+            }
+            else if (reward.itemType == ItemType.RemoveAds)
+            {
+                item.Setup(size, GetSprite(reward.itemType), NoAdsString);
+            }
+            else
+            {
+                item.Setup(size, GetSprite(reward.itemType), reward.amount.ToString());
+            }
+        }
+
+        private static bool IsBooster(ItemType type) =>
+            type is ItemType.Booster1 or ItemType.Booster2 or ItemType.Booster3 or ItemType.Booster4;
+
+        private static bool HasBooster(RewardData[] rewards)
+        {
+            foreach (var r in rewards)
+                if (IsBooster(r.itemType)) return true;
+            return false;
         }
 
         private RewardItemUI GetItem(int index)
@@ -96,8 +232,8 @@ namespace MNV
 
         private ItemSize GetItemSize(int num)
         {
-            if (num < 3) return ItemSize.large;
-            if(num < 6) return ItemSize.medium;
+            if (num < 2) return ItemSize.large;
+            if(num < 3) return ItemSize.medium;
             if(num < 10) return ItemSize.small;
 
             return ItemSize.medium;
@@ -109,53 +245,5 @@ namespace MNV
             else if(itemSize == ItemSize.medium) row1.spacing = row2.spacing = 100;
             else if (itemSize == ItemSize.small) row1.spacing = row2.spacing = 50;
         }
-    }
-
-    public struct RewardData
-    {
-        public ItemType itemType;
-        public int amount;
-
-        public RewardData(ItemType itemType, int amount)
-        {
-            this.itemType = itemType;
-            this.amount = amount;
-        }
-
-        public static RewardData Coin(int amount) => new(ItemType.Coin, amount);
-
-        public static RewardData Live(int amount) => new(ItemType.Live, amount);
-
-        public static RewardData Booster1(int amount) => new(ItemType.Booster1, amount);
-
-        public static RewardData Booster2(int amount) => new(ItemType.Booster1, amount);
-
-        public static RewardData Booster3(int amount) => new(ItemType.Booster1, amount);
-
-        public static RewardData Booster4(int amount) => new(ItemType.Booster1, amount);
-
-        public static RewardData[] AllBooster(int amount)
-        {
-            return new[]
-            {
-                new RewardData(ItemType.Booster1, amount),
-                new RewardData(ItemType.Booster2, amount),
-                new RewardData(ItemType.Booster3, amount),
-                new RewardData(ItemType.Booster4, amount),
-            };
-        }
-
-        public static RewardData RemoveAds() => new(ItemType.RemoveAds, 1);
-    }
-
-    public enum ItemType
-    {
-        RemoveAds,
-        Coin,
-        Live,
-        Booster1,
-        Booster2,
-        Booster3,
-        Booster4
     }
 }

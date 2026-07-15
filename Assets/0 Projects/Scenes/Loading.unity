@@ -370,6 +370,7 @@ GameObject:
   m_Component:
   - component: {fileID: 746518756}
   - component: {fileID: 746518755}
+  - component: {fileID: 746518757}
   m_Layer: 0
   m_Name: SegmentTracking
   m_TagString: Untagged
@@ -404,6 +405,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &746518757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 746518754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a72b60d7066ec945b2b71fde9a440e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.Monetization.InterstitialWatchRelay
 --- !u!1 &786087149
 GameObject:
   m_ObjectHideFlags: 0
@@ -659,7 +672,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 27
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: -1714703847
-  m_SortingOrder: 0
+  m_SortingOrder: 1000
   m_TargetDisplay: 0
 --- !u!224 &957289848
 RectTransform:
@@ -741,7 +754,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 22400762, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0.00002670288
+      value: -0.000015258789
       objectReference: {fileID: 0}
     - target: {fileID: 22426080, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_AnchorMax.x
@@ -1696,6 +1709,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd013c6495f3456c8c1d662a4079a6fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.ServiceRegister
+  offerCatalog: {fileID: 11400000, guid: c2faae81d27363546801f1842dabb813, type: 2}
 --- !u!114 &1860573727
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -16,7 +16,7 @@ namespace MNV.RewardFly
 
             amountLabel.gameObject.SetActive(show);
             if (show)
-                amountLabel.text = amount.ToString();
+                amountLabel.text = "x" + amount;
         }
 
         public void SetSprite(Sprite sprite)

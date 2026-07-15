@@ -9,6 +9,9 @@ namespace MNV
         [SerializeField] private CanvasGroup canvasGroup;
         [SerializeField] private TextMeshProUGUI txtMessage;
 
+        [SerializeField] private Vector2 idlePos;
+        [SerializeField] private Vector2 endPos;
+        
         private Sequence _sequence;
 
         public string Message { get; private set; }
@@ -33,13 +36,7 @@ namespace MNV
 
             // vị trí bắt đầu thấp hơn một chút
             Vector2 startPos = Vector2.zero;
-
-            // vị trí hiển thị chính thức
-            Vector2 idlePos = new Vector2(0, 1000);
-
-            // vị trí kết thúc bay nhẹ lên trên
-            Vector2 endPos = new Vector2(0, 1300);
-
+            
             rect.anchoredPosition = startPos;
             rect.localScale = Vector2.zero;
 

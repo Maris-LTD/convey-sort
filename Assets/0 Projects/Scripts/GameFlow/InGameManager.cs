@@ -1,9 +1,8 @@
 using BallSort.Adapter;
-using BallSort.Gameplay;
+using BallSort.GameData;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace BallSort.GameFlow
 {
@@ -11,8 +10,7 @@ namespace BallSort.GameFlow
     {
         [Inject] readonly IGamePopup _gamePopup;
         [Inject] private readonly IEventBus _eventBus;
-        [Inject] private readonly IGameStatusService  _gameStatusService;
-
+        
         private int _currentLevelIndex;
         private MNV.LosePopup _losePopupInstance;
         private PlaySceneController _playSceneController;
@@ -35,7 +33,7 @@ namespace BallSort.GameFlow
         {
             _currentLevelIndex = levelIndex;
             _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
-            _levelTrackerManager.OnLevelStart(levelIndex);
+            _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
         }
 
         public void QuitToHome()
@@ -65,23 +63,7 @@ namespace BallSort.GameFlow
             _eventBus.Subscribe<GameLostEvent>(HandleGameLostEvent);
             _eventBus.Subscribe<GameRetryEvent>(HandleGameRetryEvent);
         }
-
-        private void Update()
-        {
-            #if UNITY_EDITOR
-            if (Keyboard.current.lKey.wasPressedThisFrame)
-            {
-                TestGameLost();
-            }
-            #endif
-        }
-
-        private void TestGameLost()
-        {
-            // _eventBus.Publish(new GameLostEvent { ReasonIds = new () {"no_move"}});
-            _gameStatusService.SetGameLose();
-        }
-
+        
         private void OnDestroy()
         {
             _eventBus.Unsubscribe<GameWonEvent>(HandleGameWonEvent);
@@ -96,7 +78,7 @@ namespace BallSort.GameFlow
         
         private void HandleGameWonEvent(GameWonEvent evt)
         {
-            _levelTrackerManager?.OnLevelComplete(_currentLevelIndex);
+            _levelTrackerManager?.OnLevelComplete(_currentLevelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
             
             if (winSequenceController != null)
             {
@@ -116,7 +98,7 @@ namespace BallSort.GameFlow
                 return;
             }
 
-            _gamePopup.Get<MNV.WinPopup.WinPopup>()?.Setup(_currentLevelIndex);
+            _gamePopup.Get<MNV.WinPopup.WinPopup>()?.Setup(_currentLevelIndex, LevelLoader.Load(_currentLevelIndex).levelType );
             _gamePopup.Show<MNV.WinPopup.WinPopup>();
         }
         

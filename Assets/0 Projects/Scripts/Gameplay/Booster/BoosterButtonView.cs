@@ -33,6 +33,8 @@ namespace BallSort.Gameplay
         private BoosterType _type;
         private IDisposable _quantitySubscription;
         private IDisposable _focusSubscription;
+        private IDisposable _consumedSubscription;
+        private IDisposable _purchasedSubscription;
         private int _levelUnlock;
         private bool _isFree;
         private bool _isUnlocked;
@@ -53,16 +55,14 @@ namespace BallSort.Gameplay
             {
                 clickButton.onClick.AddListener(OnButtonClick);
             }
-            
-            _quantityPerPurchase = GameConfigAdapter.BoosterPerPurchase;
-            _totalCoinCost = _quantityPerPurchase * BoosterPriceConfig.GetCoinPrice(_type);
-            priceText.text = "<sprite=0>" + _totalCoinCost;
         }
 
         private void Start()
         {
             _quantitySubscription = _eventBus.SubscribeAsDisposable<BoosterQuantityChangedEvent>(OnQuantityChanged);
             _focusSubscription = _eventBus.SubscribeAsDisposable<BoosterFocusEvent>(OnBoosterFocus);
+            _consumedSubscription = _eventBus.SubscribeAsDisposable<BoosterConsumedEvent>(OnBoosterConsumed);
+            _purchasedSubscription = _eventBus.SubscribeAsDisposable<BoosterPurchasedEvent>(OnBoosterPurchased);
         }
 
         private void OnDestroy()
@@ -73,6 +73,8 @@ namespace BallSort.Gameplay
             }
             _quantitySubscription?.Dispose();
             _focusSubscription?.Dispose();
+            _consumedSubscription?.Dispose();
+            _purchasedSubscription?.Dispose();
         }
 
         private void OnBoosterFocus(BoosterFocusEvent evt)
@@ -95,6 +97,10 @@ namespace BallSort.Gameplay
             _isFree = isFree;
 
             UpdateVisuals(initialQuantity, levelUnlock, isUnlocked, isFree);
+            
+            _quantityPerPurchase = GameConfigAdapter.BoosterPerPurchase;
+            _totalCoinCost = _quantityPerPurchase * BoosterPriceConfig.GetCoinPrice(_type);
+            priceText.text = "<sprite=0>" + _totalCoinCost;
         }
 
         private void UpdateVisuals(int quantity, int levelUnlock, bool isUnlocked, bool isFree = false)
@@ -174,8 +180,28 @@ namespace BallSort.Gameplay
         {
             if (evt.type == _type)
             {
-                _isFree = false;
+                if (evt.quantity > 0)
+                {
+                    _isFree = false;
+                }
                 UpdateVisuals(evt.quantity, _levelUnlock, evt.unlocked, _isFree);
+            }
+        }
+
+        private void OnBoosterConsumed(BoosterConsumedEvent evt)
+        {
+            if (evt.type == _type && _isFree)
+            {
+                _isFree = false;
+                UpdateVisuals(_quantity, _levelUnlock, _isUnlocked, false);
+            }
+        }
+
+        private void OnBoosterPurchased(BoosterPurchasedEvent evt)
+        {
+            if (evt.type == _type)
+            {
+                _isFree = false;
             }
         }
     }

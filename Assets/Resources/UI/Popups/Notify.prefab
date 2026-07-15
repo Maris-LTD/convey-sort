@@ -819,8 +819,8 @@ MonoBehaviour:
   - {fileID: 3345495239048042228}
   - {fileID: 3159650684461541168}
   txtButtons:
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 5491958399483503321}
+  - {fileID: 5297245461402456861}
 --- !u!1 &8169788305695889152
 GameObject:
   m_ObjectHideFlags: 0
@@ -1018,6 +1018,10 @@ PrefabInstance:
       value: 85
       objectReference: {fileID: 0}
     - target: {fileID: 1453181413253837445, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
+      propertyPath: m_fontStyle
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1453181413253837445, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_fontSizeBase
       value: 85
       objectReference: {fileID: 0}
@@ -1045,6 +1049,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &5491958399483503321 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1453181413253837445, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
+  m_PrefabInstance: {fileID: 6349485976797974620}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!224 &6012021955898450975 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 825031501349598275, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
@@ -1147,6 +1162,10 @@ PrefabInstance:
       value: 85
       objectReference: {fileID: 0}
     - target: {fileID: 1453181413253837445, guid: 6a84732aafc336b40b6ef7b6f89bc9fa, type: 3}
+      propertyPath: m_fontStyle
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1453181413253837445, guid: 6a84732aafc336b40b6ef7b6f89bc9fa, type: 3}
       propertyPath: m_fontSizeBase
       value: 85
       objectReference: {fileID: 0}
@@ -1174,6 +1193,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &5297245461402456861 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1453181413253837445, guid: 6a84732aafc336b40b6ef7b6f89bc9fa, type: 3}
+  m_PrefabInstance: {fileID: 6748965535314108824}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!224 &6258382402133120475 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 825031501349598275, guid: 6a84732aafc336b40b6ef7b6f89bc9fa, type: 3}

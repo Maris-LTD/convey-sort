@@ -1,9 +1,11 @@
+using BallSort.GameData;
+
 namespace BallSort.GameFlow
 {
     public interface ILevelTrackerManager
     {
-        public void OnLevelStart(int level);
-        public void OnLevelFailed(int level);
-        public void OnLevelComplete(int level);
+        public void OnLevelStart(int level, LevelType levelType);
+        public void OnLevelFailed(int level, LevelType levelType);
+        public void OnLevelComplete(int level, LevelType levelType);
     }
 }

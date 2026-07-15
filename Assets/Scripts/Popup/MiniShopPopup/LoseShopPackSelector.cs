@@ -24,9 +24,9 @@ namespace MNV
 
             float lastPrice = GetLastPurchasedPrice(valid);
             ordered.AddRange(valid
-                .Where(p => !ordered.Contains(p))
-                .OrderBy(p => Mathf.Abs(p.BundleDetail.price - lastPrice)));
-
+                .Where(p => !ordered.Contains(p) && p.BundleDetail.price - lastPrice >= 0)
+                .OrderBy(p => p.BundleDetail.price - lastPrice));
+            
             return ordered
                 .Select(p => p.Id)
                 .Distinct()
@@ -36,12 +36,11 @@ namespace MNV
 
         private float GetLastPurchasedPrice(List<ShopItem> valid)
         {
-            var lastId = UserData.Data.productBuyeds?
+            var lastPack = UserData.Data.productBuyeds?
                 .OrderByDescending(p => p.date)
-                .FirstOrDefault()?
-                .productId;
+                .FirstOrDefault();
 
-            return valid.FirstOrDefault(p => p.Id == lastId)?.BundleDetail.price ?? 0f;
+            return lastPack?.price ?? 0f;
         }
     }
 }

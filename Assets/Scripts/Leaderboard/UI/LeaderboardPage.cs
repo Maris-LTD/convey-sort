@@ -121,7 +121,7 @@ namespace MNV
 
         private async UniTask PlayRewardAsync(SeasonIntro intro)
         {
-            PopupManager.Instance.Show<RewardPopup>().Setup(intro.Rewards);
+            PopupManager.Instance.Show<RewardPopup>().Setup("Season Reward!",intro.Rewards);
             await UniTask.WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
             leaderboard.ClaimSeasonReward(intro.Rewards);
         }

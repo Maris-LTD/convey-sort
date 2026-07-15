@@ -8,7 +8,7 @@ namespace BallSort.Adapter
         {
             get
             {
-                const int defaultValue = 10;
+                const int defaultValue = 19;
                 int remoteValue = RemoteConfigManager.GetInt("LevelForcePlay", defaultValue);
                 return remoteValue;
             }
@@ -20,6 +20,26 @@ namespace BallSort.Adapter
             {
                 const int defaultValue = 20;
                 int remoteValue = RemoteConfigManager.GetInt("WinCoin", defaultValue);
+                return remoteValue;
+            }
+        }
+
+        public static int HardMultiplier
+        {
+            get
+            {
+                const int defaultValue = 3;
+                int remoteValue = RemoteConfigManager.GetInt("HardMultiplier", defaultValue);
+                return remoteValue;
+            }
+        }
+
+        public static int SuperHardMultiplier
+        {
+            get
+            {
+                const int defaultValue = 5;
+                int remoteValue = RemoteConfigManager.GetInt("SuperHardMultiplier", defaultValue);
                 return remoteValue;
             }
         }
@@ -78,7 +98,7 @@ namespace BallSort.Adapter
         {
             get
             {
-                const string defaultValue = "Undo:500|Shuffle:500|Extra Capacity:900|Remove Color:900";
+                const string defaultValue = "Undo:300|Shuffle:300|Extra Capacity:600|Remove Color:600";
                 string remoteValue = RemoteConfigManager.GetString("BoosterCoinPrices", defaultValue);
                 return string.IsNullOrEmpty(remoteValue) ? defaultValue : remoteValue;
             }

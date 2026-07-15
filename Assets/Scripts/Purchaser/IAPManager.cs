@@ -181,7 +181,7 @@ namespace MNV
         private void GrantPurchaseReward(BundleDetail bundle, string productId, PendingOrder order)
         {
             HidePurchaseProcessing();
-            PopupManager.Instance.Show<RewardPopup>().Setup(bundle.Rewards.ToArray());
+            PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!",bundle.Rewards.ToArray());
             RewardGranter.GrantAll(bundle.Rewards);
             UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
         }

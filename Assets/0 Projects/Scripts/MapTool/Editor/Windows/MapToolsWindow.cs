@@ -82,6 +82,35 @@ namespace BallSort.MapTool.Editor
             }
         }
 
+        [TabGroup("tabs", "Map"), Title("Level")]
+        [ShowInInspector, LabelText("Speed Moving"), MinValue(0.0001f), EnableIf(nameof(HasContext))]
+        [Tooltip("Mover speed on the conveyor (LevelData.speedMoving). Applied to MovingPointVelocity on level load.")]
+        private float SpeedMoving
+        {
+            get => HasContext ? context.SpeedMoving : 0f;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Speed Moving");
+                context.SetSpeedMoving(value);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
+        [TabGroup("tabs", "Map"), ShowInInspector, LabelText("Level Type"), EnableIf(nameof(HasContext))]
+        [Tooltip("Difficulty tag (LevelData.levelType). Drives the play-button style in the home screen.")]
+        private GameData.LevelType LevelType
+        {
+            get => HasContext ? context.LevelType : GameData.LevelType.Normal;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Level Type");
+                context.SetLevelType(value);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
         [TabGroup("tabs", "Map"), Title("Light")]
         [ShowInInspector, LabelText("Light Number"), MinValue(0), EnableIf(nameof(HasContext))]
         [Tooltip("Total slots/lights on the conveyor (max movers on the splines).")]
