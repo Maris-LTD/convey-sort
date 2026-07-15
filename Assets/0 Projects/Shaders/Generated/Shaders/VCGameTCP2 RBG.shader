@@ -1,5 +1,5 @@
 ﻿// Toony Colors Pro+Mobile 2
-// (c) 2014-2023 Jean Moreno
+// (c) 2014-2025 Jean Moreno
 
 Shader "VCGame/TCP2 RBG"
 {
@@ -80,11 +80,6 @@ Shader "VCGame/TCP2 RBG"
 			fixed4 _SpecularColor;
 		CBUFFER_END
 
-		#if defined(UNITY_INSTANCING_ENABLED) || defined(UNITY_DOTS_INSTANCING_ENABLED)
-			#define unity_ObjectToWorld UNITY_MATRIX_M
-			#define unity_WorldToObject UNITY_MATRIX_I_M
-		#endif
-
 		// Instancing support for this shader. You need to check 'Enable Instancing' on materials that use the shader.
 		// See https://docs.unity3d.com/Manual/GPUInstancing.html for more information about instancing.
 		// #pragma instancing_options assumeuniformscaling
@@ -148,10 +143,12 @@ Shader "VCGame/TCP2 RBG"
 			#pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
 			#pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
 			#pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
-			#pragma multi_compile_fragment _ _SHADOWS_SOFT
+			#pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+
 			#pragma multi_compile _ LIGHTMAP_SHADOW_MIXING
 			#pragma multi_compile _ SHADOWS_SHADOWMASK
-			#pragma multi_compile _ _FORWARD_PLUS
+			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+			#include_with_pragmas "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl"
 
 			// -------------------------------------
 
@@ -188,7 +185,7 @@ Shader "VCGame/TCP2 RBG"
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
-			#if USE_FORWARD_PLUS
+			#if USE_FORWARD_PLUS || USE_CLUSTER_LIGHT_LOOP
 				// Fake InputData struct needed for Forward+ macro
 				struct InputDataForwardPlusDummy
 				{
@@ -208,7 +205,7 @@ Shader "VCGame/TCP2 RBG"
 				// Texture Coordinates
 				output.pack0.xy.xy = input.texcoord0.xy * _BaseMap_ST.xy + _BaseMap_ST.zw;
 
-				float3 worldPos = mul(unity_ObjectToWorld, input.vertex).xyz;
+				float3 worldPos = mul(UNITY_MATRIX_M, input.vertex).xyz;
 				VertexPositionInputs vertexInput = GetVertexPositionInputs(input.vertex.xyz);
 			#if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
 				output.shadowCoord = GetShadowCoord(vertexInput);
@@ -240,7 +237,7 @@ Shader "VCGame/TCP2 RBG"
 
 				float3 positionWS = input.worldPosAndFog.xyz;
 				float3 normalWS = normalize(input.normal);
-				half3 viewDirWS = SafeNormalize(GetCameraPositionWS() - positionWS);
+				half3 viewDirWS = GetWorldSpaceNormalizeViewDir(positionWS);
 
 				// Shader Properties Sampling
 				float4 __albedo = ( TCP2_TEX2D_SAMPLE(_BaseMap, _BaseMap, input.pack0.xy).rgba );
@@ -285,7 +282,7 @@ Shader "VCGame/TCP2 RBG"
 				Light mainLight = GetMainLight(shadowCoord);
 			#endif
 
-			#if defined(_SCREEN_SPACE_OCCLUSION) || defined(USE_FORWARD_PLUS)
+			#if defined(_SCREEN_SPACE_OCCLUSION) || defined(USE_FORWARD_PLUS) || defined(USE_CLUSTER_LIGHT_LOOP)
 				float2 normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
 			#endif
 
@@ -345,11 +342,11 @@ Shader "VCGame/TCP2 RBG"
 			#ifdef _ADDITIONAL_LIGHTS
 				uint pixelLightCount = GetAdditionalLightsCount();
 
-				#if USE_FORWARD_PLUS
+				#if USE_FORWARD_PLUS || USE_CLUSTER_LIGHT_LOOP
 					// Additional directional lights in Forward+
 					for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
 					{
-						FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
+						CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
 
 						Light light = GetAdditionalLight(lightIndex, positionWS, shadowMask);
 
@@ -512,6 +509,9 @@ Shader "VCGame/TCP2 RBG"
 			struct Varyings
 			{
 				float4 positionCS     : SV_POSITION;
+			#if defined(DEPTH_NORMALS_PASS)
+				float3 normalWS : TEXCOORD0;
+			#endif
 				float3 pack0 : TEXCOORD1; /* pack0.xyz = positionWS */
 				float2 pack1 : TEXCOORD2; /* pack1.xy = texcoord0 */
 			#if defined(DEPTH_ONLY_PASS)
@@ -552,12 +552,16 @@ Shader "VCGame/TCP2 RBG"
 				// Texture Coordinates
 				output.pack1.xy.xy = input.texcoord0.xy * _BaseMap_ST.xy + _BaseMap_ST.zw;
 
-				float3 worldPos = mul(unity_ObjectToWorld, input.vertex).xyz;
+				float3 worldPos = mul(UNITY_MATRIX_M, input.vertex).xyz;
 				VertexPositionInputs vertexInput = GetVertexPositionInputs(input.vertex.xyz);
 				output.pack0.xyz = vertexInput.positionWS;
 
 				#if defined(DEPTH_ONLY_PASS)
 					output.positionCS = TransformObjectToHClip(input.vertex.xyz);
+					#if defined(DEPTH_NORMALS_PASS)
+						float3 normalWS = TransformObjectToWorldNormal(input.normal);
+						output.normalWS = normalWS; // already normalized in TransformObjectToWorldNormal
+					#endif
 				#elif defined(SHADOW_CASTER_PASS)
 					output.positionCS = GetShadowPositionHClip(input);
 				#else
@@ -569,6 +573,13 @@ Shader "VCGame/TCP2 RBG"
 
 			half4 ShadowDepthPassFragment(
 				Varyings input
+	#if defined(DEPTH_NORMALS_PASS) && defined(_WRITE_RENDERING_LAYERS)
+		#if UNITY_VERSION >= 60020000
+				, out uint outRenderingLayers : SV_Target1
+		#else
+				, out float4 outRenderingLayers : SV_Target1
+		#endif
+	#endif
 			) : SV_TARGET
 			{
 				#if defined(DEPTH_ONLY_PASS)
@@ -582,10 +593,26 @@ Shader "VCGame/TCP2 RBG"
 				float4 __mainColor = ( _BaseColor.rgba );
 				float __alpha = ( __albedo.a * __mainColor.a );
 
-				half3 viewDirWS = SafeNormalize(GetCameraPositionWS() - positionWS);
+				half3 viewDirWS = GetWorldSpaceNormalizeViewDir(positionWS);
 				half3 albedo = half3(1,1,1);
 				half alpha = __alpha;
 				half3 emission = half3(0,0,0);
+
+				#if defined(DEPTH_NORMALS_PASS)
+					#if defined(_WRITE_RENDERING_LAYERS)
+						#if UNITY_VERSION >= 60020000
+							outRenderingLayers = EncodeMeshRenderingLayer();
+						#else
+							outRenderingLayers = float4(EncodeMeshRenderingLayer(GetMeshRenderingLayer()), 0, 0, 0);
+						#endif
+					#endif
+
+					#if defined(URP_12_OR_NEWER)
+						return float4(input.normalWS.xyz, 0.0);
+					#else
+						return float4(PackNormalOctRectEncode(TransformWorldToViewDir(input.normalWS, true)), 0.0, 0.0);
+					#endif
+				#endif
 
 				return 0;
 			}
@@ -658,11 +685,37 @@ Shader "VCGame/TCP2 RBG"
 			ENDHLSL
 		}
 
+		Pass
+		{
+			Name "DepthNormals"
+			Tags
+			{
+				"LightMode" = "DepthNormals"
+			}
+
+			ZWrite On
+
+			HLSLPROGRAM
+			#pragma exclude_renderers gles gles3 glcore
+			#pragma target 2.0
+
+			#pragma multi_compile_instancing
+
+			// using simple #define doesn't work, we have to use this instead
+			#pragma multi_compile DEPTH_ONLY_PASS
+			#pragma multi_compile DEPTH_NORMALS_PASS
+
+			#pragma vertex ShadowDepthPassVertex
+			#pragma fragment ShadowDepthPassFragment
+
+			ENDHLSL
+		}
+
 	}
 
 	FallBack "Hidden/InternalErrorShader"
 	CustomEditor "ToonyColorsPro.ShaderGenerator.MaterialInspector_SG2"
 }
 
-/* TCP_DATA u config(ver:"2.9.10";unity:"6000.3.6f1";tmplt:"SG2_Template_URP";features:list["UNITY_5_4","UNITY_5_5","UNITY_5_6","UNITY_2017_1","UNITY_2018_1","UNITY_2018_2","UNITY_2018_3","UNITY_2019_1","UNITY_2019_2","UNITY_2019_3","UNITY_2019_4","UNITY_2020_1","UNITY_2021_1","UNITY_2021_2","UNITY_2022_2","SHADOW_COLOR_MAIN_DIR","SPEC_PBR_GGX","SPECULAR","ENABLE_FORWARD_PLUS","TEMPLATE_LWRP"];flags:list[];flags_extra:dict[];keywords:dict[RENDER_TYPE="Opaque",RampTextureDrawer="[TCP2Gradient]",RampTextureLabel="Ramp Texture",SHADER_TARGET="3.0"];shaderProperties:list[,,,sp(name:"Ambient Intensity";imps:list[imp_mp_float(def:0.5;prop:"_AmbientIntensity";md:"";gbv:False;custom:False;refs:"";pnlock:False;guid:"809afd9a-54e1-452d-b0b1-6635b5a34861";op:Multiply;lbl:"Ambient Intensity";gpu_inst:True;dots_inst:False;locked:False;impl_index:-1)];layers:list[];unlocked:list[];layer_blend:dict[];custom_blend:dict[];clones:dict[];isClone:False),sp(name:"Ramp Threshold";imps:list[imp_mp_range(def:0.5;min:0.01;max:1;prop:"_RampThreshold";md:"";gbv:False;custom:False;refs:"";pnlock:False;guid:"465950c7-ad69-446d-9dc0-a09c68369e70";op:Multiply;lbl:"Threshold";gpu_inst:True;dots_inst:False;locked:False;impl_index:0)];layers:list[];unlocked:list[];layer_blend:dict[];custom_blend:dict[];clones:dict[];isClone:False),sp(name:"Ramp Smoothing";imps:list[imp_mp_range(def:0.5;min:0.001;max:1;prop:"_RampSmoothing";md:"";gbv:False;custom:False;refs:"";pnlock:False;guid:"b64cedec-5b70-4071-ac07-e4e58a39de07";op:Multiply;lbl:"Smoothing";gpu_inst:True;dots_inst:False;locked:False;impl_index:0)];layers:list[];unlocked:list[];layer_blend:dict[];custom_blend:dict[];clones:dict[];isClone:False),sp(name:"Highlight Color";imps:list[imp_mp_color(def:RGBA(0.75, 0.75, 0.75, 1);hdr:True;cc:3;chan:"RGB";prop:"_HColor";md:"";gbv:False;custom:False;refs:"";pnlock:False;guid:"7246be5f-8dc7-4445-93a7-fd5d00a851ba";op:Multiply;lbl:"Highlight Color";gpu_inst:True;dots_inst:False;locked:False;impl_index:0)];layers:list[];unlocked:list[];layer_blend:dict[];custom_blend:dict[];clones:dict[];isClone:False)];customTextures:list[];codeInjection:codeInjection(injectedFiles:list[];mark:False);matLayers:list[]) */
-/* TCP_HASH a987bebd76fbe1e1d399e434c13a555f */
+/* TCP_DATA u config(ver:"2.9.20";unity:"6000.3.6f1";tmplt:"SG2_Template_URP";features:list["UNITY_5_4","UNITY_5_5","UNITY_5_6","UNITY_2017_1","UNITY_2018_1","UNITY_2018_2","UNITY_2018_3","UNITY_2019_1","UNITY_2019_2","UNITY_2019_3","UNITY_2019_4","UNITY_2020_1","UNITY_2021_1","UNITY_2021_2","UNITY_2022_2","SHADOW_COLOR_MAIN_DIR","SPEC_PBR_GGX","SPECULAR","ENABLE_FORWARD_PLUS","UNITY_6000_2","UNITY_6000_1","UNITY_6000_0","ENABLE_DEPTH_NORMALS_PASS","TEMPLATE_LWRP"];flags:list[];flags_extra:dict[];keywords:dict[RENDER_TYPE="Opaque",RampTextureDrawer="[TCP2Gradient]",RampTextureLabel="Ramp Texture",SHADER_TARGET="3.0"];shaderProperties:list[,,,sp(name:"Ambient Intensity";imps:list[imp_mp_float(def:0.5;prop:"_AmbientIntensity";md:"";gbv:False;custom:False;refs:"";pnlock:False;guid:"809afd9a-54e1-452d-b0b1-6635b5a34861";op:Multiply;lbl:"Ambient Intensity";gpu_inst:True;dots_inst:False;locked:False;impl_index:-1)];layers:list[];unlocked:list[];layer_blend:dict[];custom_blend:dict[];clones:dict[];isClone:False),sp(name:"Ramp Threshold";imps:list[imp_mp_range(def:0.5;min:0.01;max:1;prop:"_RampThreshold";md:"";gbv:False;custom:False;refs:"";pnlock:False;guid:"465950c7-ad69-446d-9dc0-a09c68369e70";op:Multiply;lbl:"Threshold";gpu_inst:True;dots_inst:False;locked:False;impl_index:0)];layers:list[];unlocked:list[];layer_blend:dict[];custom_blend:dict[];clones:dict[];isClone:False),sp(name:"Ramp Smoothing";imps:list[imp_mp_range(def:0.5;min:0.001;max:1;prop:"_RampSmoothing";md:"";gbv:False;custom:False;refs:"";pnlock:False;guid:"b64cedec-5b70-4071-ac07-e4e58a39de07";op:Multiply;lbl:"Smoothing";gpu_inst:True;dots_inst:False;locked:False;impl_index:0)];layers:list[];unlocked:list[];layer_blend:dict[];custom_blend:dict[];clones:dict[];isClone:False),sp(name:"Highlight Color";imps:list[imp_mp_color(def:RGBA(0.75, 0.75, 0.75, 1);hdr:True;cc:3;chan:"RGB";prop:"_HColor";md:"";gbv:False;custom:False;refs:"";pnlock:False;guid:"7246be5f-8dc7-4445-93a7-fd5d00a851ba";op:Multiply;lbl:"Highlight Color";gpu_inst:True;dots_inst:False;locked:False;impl_index:0)];layers:list[];unlocked:list[];layer_blend:dict[];custom_blend:dict[];clones:dict[];isClone:False)];customTextures:list[];codeInjection:codeInjection(injectedFiles:list[];mark:False);matLayers:list[]) */
+/* TCP_HASH a8862985879fa1795c2266cfbf53305a */
