@@ -98,7 +98,7 @@ namespace BallSort.Adapter
         {
             get
             {
-                const string defaultValue = "Undo:500|Shuffle:500|Extra Capacity:900|Remove Color:900";
+                const string defaultValue = "Undo:300|Shuffle:300|Extra Capacity:600|Remove Color:600";
                 string remoteValue = RemoteConfigManager.GetString("BoosterCoinPrices", defaultValue);
                 return string.IsNullOrEmpty(remoteValue) ? defaultValue : remoteValue;
             }
