@@ -212,6 +212,7 @@ namespace BallSort.Gameplay
             if (!result.success)
             {
                 OnBoosterAnimationComplete();
+                _toast.Show(result.failMessage);
                 Debug.LogWarning($"[BoosterManager] Failed to apply booster {type}: {result.failMessage}");
             }
             else
