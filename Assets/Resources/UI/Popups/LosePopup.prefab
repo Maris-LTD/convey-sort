@@ -1686,14 +1686,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.LoseGameShop
   shopPackProvider:
-    rid: 343572300721291347
+    rid: 343572435823493205
   pager: {fileID: 5083809826493831272}
   indicator: {fileID: 4041931752214981683}
   references:
     version: 2
     RefIds:
-    - rid: 343572300721291347
-      type: {class: MiniShopPackSelector, ns: MNV, asm: Assembly-CSharp}
+    - rid: 343572435823493205
+      type: {class: LoseShopPackSelector, ns: MNV, asm: Assembly-CSharp}
       data: 
 --- !u!1001 &130786347001474909
 PrefabInstance:

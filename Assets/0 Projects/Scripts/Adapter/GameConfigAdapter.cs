@@ -8,7 +8,7 @@ namespace BallSort.Adapter
         {
             get
             {
-                const int defaultValue = 10;
+                const int defaultValue = 18;
                 int remoteValue = RemoteConfigManager.GetInt("LevelForcePlay", defaultValue);
                 return remoteValue;
             }

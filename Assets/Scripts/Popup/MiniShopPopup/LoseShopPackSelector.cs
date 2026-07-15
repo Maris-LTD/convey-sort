@@ -36,12 +36,11 @@ namespace MNV
 
         private float GetLastPurchasedPrice(List<ShopItem> valid)
         {
-            var lastId = UserData.Data.productBuyeds?
+            var lastPack = UserData.Data.productBuyeds?
                 .OrderByDescending(p => p.date)
-                .FirstOrDefault()?
-                .productId;
+                .FirstOrDefault();
 
-            return valid.FirstOrDefault(p => p.Id == lastId)?.BundleDetail.price ?? 0f;
+            return lastPack?.price ?? 0f;
         }
     }
 }
