@@ -24,6 +24,7 @@ namespace BallSort.Gameplay
         [SerializeField] private UICoin uiCoin;
         [SerializeField] private AnimationHelper animationHelper;
         [SerializeField] private AddSlotBoosterAnimation addSlotBoosterAnimation;
+        [SerializeField] private RemoveColorBoosterAnimation removeColorBoosterAnimation;
         [SerializeField] private List<Transform> uiElements;
 
         [Inject] private readonly IGamePopup _gamePopup;
@@ -43,6 +44,7 @@ namespace BallSort.Gameplay
             _eventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             _eventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
             _eventBus.Subscribe<PlayAddSlotBoosterAnimationEvent>(HandlePlayAddSlotBoosterAnimationEvent);
+            _eventBus.Subscribe<PlayRemoveColorBoosterAnimationEvent>(HandlePlayRemoveColorBoosterAnimationEvent);
         }
 
         private void OnDestroy()
@@ -52,6 +54,7 @@ namespace BallSort.Gameplay
             _eventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             _eventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
             _eventBus.Unsubscribe<PlayAddSlotBoosterAnimationEvent>(HandlePlayAddSlotBoosterAnimationEvent);
+            _eventBus.Unsubscribe<PlayRemoveColorBoosterAnimationEvent>(HandlePlayRemoveColorBoosterAnimationEvent);
         }
 
         public void Initialize()
@@ -163,6 +166,18 @@ namespace BallSort.Gameplay
             if (addSlotBoosterAnimation != null)
             {
                 addSlotBoosterAnimation.Play(evt.FromRect, evt.OnComplete);
+            }
+            else
+            {
+                evt.OnComplete?.Invoke();
+            }
+        }
+
+        private void HandlePlayRemoveColorBoosterAnimationEvent(PlayRemoveColorBoosterAnimationEvent evt)
+        {
+            if (removeColorBoosterAnimation != null)
+            {
+                removeColorBoosterAnimation.Play(evt.FromRect, evt.OnComplete);
             }
             else
             {

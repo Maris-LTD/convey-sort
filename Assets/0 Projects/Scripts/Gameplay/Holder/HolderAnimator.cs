@@ -36,26 +36,14 @@ namespace BallSort.Gameplay
         {
             if (moverView == null) return;
 
-            Vector3 collectionPivot = Vector3.zero;
-            Camera mainCam = Camera.main;
-            if (mainCam != null)
-            {
-                collectionPivot = mainCam.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, 10f));
-                collectionPivot.z = moverView.transform.position.z;
-            }
-
-            Vector3 offset = new Vector3(
-                UnityEngine.Random.Range(-0.4f, 0.4f),
-                UnityEngine.Random.Range(-0.4f, 0.4f),
-                0f);
-            Vector3 endValue = collectionPivot + offset;
-
             float delay = index * 0.08f + UnityEngine.Random.Range(0f, 0.05f);
+            Vector3 targetPos = moverView.transform.position - Vector3.forward * 1.5f;
 
             var seq = DOTween.Sequence();
             _activeTweens.Add(seq);
             seq.SetDelay(delay);
-            seq.Append(moverView.transform.DOJumpCustom(endValue, -Vector3.forward, 3f, 1, 0.8f));
+            seq.Append(moverView.transform.DOMove(targetPos, 0.4f).SetEase(Ease.OutQuad));
+            seq.Append(moverView.transform.DOScale(Vector3.zero, 0.4f).SetEase(Ease.InBack));
             seq.OnComplete(() =>
             {
                 _activeTweens.Remove(seq);

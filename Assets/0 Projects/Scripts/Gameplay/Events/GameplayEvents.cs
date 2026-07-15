@@ -167,6 +167,12 @@ namespace BallSort.Gameplay.Events
         public System.Action OnComplete;
     }
 
+    public struct PlayRemoveColorBoosterAnimationEvent
+    {
+        public UnityEngine.RectTransform FromRect;
+        public System.Action OnComplete;
+    }
+
     public struct MoverPointerDownEvent
     {
         public Mover Mover;
