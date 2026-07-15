@@ -85,22 +85,52 @@ namespace BallSort.Gameplay
                 moverView.transform.SetParent(slot);
                 moverView.transform.rotation = Quaternion.Euler(0, 0, 0);
                 moverView.transform.SetAsFirstSibling();
-                moverView.transform.localPosition = oldWorldPos - slot.position;
 
-                Tween moveTween = null;
-                moveTween = moverView.transform.DOLocalMove(Vector3.zero, 0.5f)
-                    .SetEase(Ease.OutQuad)
-                    .OnComplete(() =>
+                Vector3 startLocalPos = slot.InverseTransformPoint(oldWorldPos);
+                moverView.transform.localPosition = startLocalPos;
+
+                bool isGoingDown = startLocalPos.y > 0.05f;
+                float offsetDir = startLocalPos.x >= 0f ? 1f : -1f;
+                float tempLocalX = startLocalPos.x + offsetDir * 1.0f;
+
+                float liftHeight = 0.6f;
+                float durationLift = 0.15f;
+                float durationX1 = 0.15f;
+                float durationY = 0.2f;
+                float durationX2 = 0.15f;
+                float durationDrop = 0.15f;
+
+                var seq = DOTween.Sequence();
+
+                seq.Append(moverView.transform.DOLocalMoveZ(-liftHeight, durationLift).SetEase(Ease.OutQuad));
+
+                if (isGoingDown)
+                {
+                    seq.Append(moverView.transform.DOLocalMoveX(tempLocalX, durationX1).SetEase(Ease.InOutQuad));
+                }
+                else
+                {
+                    seq.AppendInterval(durationX1);
+                }
+
+                seq.Append(moverView.transform.DOLocalMoveY(0f, durationY).SetEase(Ease.InOutQuad));
+
+                seq.Append(moverView.transform.DOLocalMoveX(0f, durationX2).SetEase(Ease.InOutQuad));
+
+                seq.Append(moverView.transform.DOLocalMoveZ(0f, durationDrop).SetEase(Ease.InQuad));
+
+                seq.OnComplete(() =>
+                {
+                    _activeTweens.Remove(seq);
+                    done++;
+                    if (done == total)
                     {
-                        _activeTweens.Remove(moveTween);
-                        done++;
-                        if (done == total)
-                        {
-                            onComplete?.Invoke();
-                            _eventBus.Publish(new HolderReleaseCompletedEvent { Holder = holder });
-                        }
-                    });
-                _activeTweens.Add(moveTween);
+                        onComplete?.Invoke();
+                        _eventBus.Publish(new HolderReleaseCompletedEvent { Holder = holder });
+                    }
+                });
+
+                _activeTweens.Add(seq);
             }
         }
 

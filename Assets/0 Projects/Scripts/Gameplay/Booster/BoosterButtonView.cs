@@ -166,7 +166,8 @@ namespace BallSort.Gameplay
             _eventBus.Publish(new RequestUseBoosterEvent
             {
                 type = _type,
-                isFreeBooster =  _isFree
+                isFreeBooster =  _isFree,
+                sourceRect = transform as RectTransform
             });
         }
 

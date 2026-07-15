@@ -23,6 +23,7 @@ namespace BallSort.Gameplay
         [SerializeField] private Button retryButton;
         [SerializeField] private UICoin uiCoin;
         [SerializeField] private AnimationHelper animationHelper;
+        [SerializeField] private AddSlotBoosterAnimation addSlotBoosterAnimation;
         [SerializeField] private List<Transform> uiElements;
 
         [Inject] private readonly IGamePopup _gamePopup;
@@ -41,6 +42,7 @@ namespace BallSort.Gameplay
             settingButton?.onClick.AddListener(HandleSettingButton);
             _eventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             _eventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+            _eventBus.Subscribe<PlayAddSlotBoosterAnimationEvent>(HandlePlayAddSlotBoosterAnimationEvent);
         }
 
         private void OnDestroy()
@@ -49,6 +51,7 @@ namespace BallSort.Gameplay
             settingButton?.onClick.RemoveAllListeners();
             _eventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             _eventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+            _eventBus.Unsubscribe<PlayAddSlotBoosterAnimationEvent>(HandlePlayAddSlotBoosterAnimationEvent);
         }
 
         public void Initialize()
@@ -153,6 +156,18 @@ namespace BallSort.Gameplay
             }
 
             PopupManager.Instance.Show<InGameSettingsPopup>();
+        }
+
+        private void HandlePlayAddSlotBoosterAnimationEvent(PlayAddSlotBoosterAnimationEvent evt)
+        {
+            if (addSlotBoosterAnimation != null)
+            {
+                addSlotBoosterAnimation.Play(evt.FromRect, evt.OnComplete);
+            }
+            else
+            {
+                evt.OnComplete?.Invoke();
+            }
         }
     }
 }
