@@ -2525,6 +2525,7 @@ GameObject:
   - component: {fileID: 1936163394}
   - component: {fileID: 1936163396}
   - component: {fileID: 1936163395}
+  - component: {fileID: 1936163397}
   m_Layer: 5
   m_Name: ToastManager
   m_TagString: Untagged
@@ -2591,6 +2592,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 073440214b0e47eda9742e291dd96225, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Electron.Eject::Electron.Eject.EjectScope
+--- !u!223 &1936163397
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1936163392}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: -1714703847
+  m_SortingOrder: 1005
+  m_TargetDisplay: 0
 --- !u!1 &2061999640
 GameObject:
   m_ObjectHideFlags: 0
