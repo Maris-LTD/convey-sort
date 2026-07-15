@@ -24,9 +24,9 @@ namespace MNV
 
             float lastPrice = GetLastPurchasedPrice(valid);
             ordered.AddRange(valid
-                .Where(p => !ordered.Contains(p))
-                .OrderBy(p => Mathf.Abs(p.BundleDetail.price - lastPrice)));
-
+                .Where(p => !ordered.Contains(p) && p.BundleDetail.price - lastPrice >= 0)
+                .OrderBy(p => p.BundleDetail.price - lastPrice));
+            
             return ordered
                 .Select(p => p.Id)
                 .Distinct()
