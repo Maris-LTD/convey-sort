@@ -34,6 +34,7 @@ namespace BallSort.Gameplay
         private IDisposable _quantitySubscription;
         private IDisposable _focusSubscription;
         private IDisposable _consumedSubscription;
+        private IDisposable _purchasedSubscription;
         private int _levelUnlock;
         private bool _isFree;
         private bool _isUnlocked;
@@ -61,6 +62,7 @@ namespace BallSort.Gameplay
             _quantitySubscription = _eventBus.SubscribeAsDisposable<BoosterQuantityChangedEvent>(OnQuantityChanged);
             _focusSubscription = _eventBus.SubscribeAsDisposable<BoosterFocusEvent>(OnBoosterFocus);
             _consumedSubscription = _eventBus.SubscribeAsDisposable<BoosterConsumedEvent>(OnBoosterConsumed);
+            _purchasedSubscription = _eventBus.SubscribeAsDisposable<BoosterPurchasedEvent>(OnBoosterPurchased);
         }
 
         private void OnDestroy()
@@ -72,6 +74,7 @@ namespace BallSort.Gameplay
             _quantitySubscription?.Dispose();
             _focusSubscription?.Dispose();
             _consumedSubscription?.Dispose();
+            _purchasedSubscription?.Dispose();
         }
 
         private void OnBoosterFocus(BoosterFocusEvent evt)
@@ -177,6 +180,10 @@ namespace BallSort.Gameplay
         {
             if (evt.type == _type)
             {
+                if (evt.quantity > 0)
+                {
+                    _isFree = false;
+                }
                 UpdateVisuals(evt.quantity, _levelUnlock, evt.unlocked, _isFree);
             }
         }
@@ -187,6 +194,14 @@ namespace BallSort.Gameplay
             {
                 _isFree = false;
                 UpdateVisuals(_quantity, _levelUnlock, _isUnlocked, false);
+            }
+        }
+
+        private void OnBoosterPurchased(BoosterPurchasedEvent evt)
+        {
+            if (evt.type == _type)
+            {
+                _isFree = false;
             }
         }
     }
