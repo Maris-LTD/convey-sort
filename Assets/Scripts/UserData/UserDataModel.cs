@@ -35,6 +35,13 @@ namespace MNV
         public long lastEndedSeasonId;
         public int lastEndedScore;
 
+        // MagicStreak
+        public int magicStreakCount;
+        public int magicStreakProgress;
+        public int magicStreakClaimedMilestones;
+        public long magicStreakEventStartTimeTicks;
+        public bool magicStreakEventCompleted;
+
         public UserDataModel()
         {
             coin = 0;
@@ -46,6 +53,12 @@ namespace MNV
             leaderboardSeasonId = 0;
             lastEndedSeasonId = 0;
             lastEndedScore = 0;
+
+            magicStreakCount = 0;
+            magicStreakProgress = 0;
+            magicStreakClaimedMilestones = 0;
+            magicStreakEventStartTimeTicks = 0;
+            magicStreakEventCompleted = false;
 
             playerName = "Player";
             matchFail = 0;

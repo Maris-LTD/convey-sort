@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Electron.Eject;
+using BallSort.MagicStreak;
 using MNV.WelcomeBack;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,15 +17,16 @@ namespace BallSort.OutGame
         [SerializeField] private CoinRewardFlyPresenter coinRewardPresenter;
         [SerializeField] private float sceneEntryDelay = 3f;
         [SerializeField] private List<Button> blockedButtons = new();
-        
+        [SerializeField] private UIMagicStreakSlider magicStreakSlider;
+
         public event Action OnPlayClicked;
-        
+
         [Inject] private readonly IGameUserData _gameUserData;
 
         private WelcomeBackService _welcomeBackService;
         private WelcomeBackService WelcomeBackService =>
             _welcomeBackService ??= new WelcomeBackService(new WelcomeBackConfigFactory().Create());
-        
+
         public void ShowSceneEntry()
         {
             if (levelChain != null)
@@ -34,12 +36,13 @@ namespace BallSort.OutGame
 
             if (coinRewardPresenter.CanPlayAnim())
             {
-             
-                playButton.SetInteract(false);   
+                playButton.SetInteract(false);
                 StartCoroutine(StartCoin());
             }
-            
-            CheckWelcomeBackGift();
+
+            RefreshMagicStreakSlider();
+
+            StartCoroutine(HomeEntryPopupSequence());
         }
 
         public override void Show(bool fromRight)
@@ -49,6 +52,7 @@ namespace BallSort.OutGame
             {
                 levelChain.Show(0f);
             }
+            RefreshMagicStreakSlider();
         }
 
         protected override void Awake()
@@ -85,34 +89,85 @@ namespace BallSort.OutGame
             {
                 coinRewardPresenter.Play();
             }
-            
+
             blockedButtons.ForEach(b => b.interactable = false);
-            
+
             yield return new WaitForSeconds(2f);
             playButton.SetInteract(true);
             blockedButtons.ForEach(b => b.interactable = true);
         }
-        
-        private IEnumerator ShowGiftWelcomeBack(WelcomeBackConfig currentConfig)
+
+        /// <summary>
+        /// Chuỗi popup khi vào Home: Daily Reward trước, MagicStreak sau.
+        /// Nếu Daily Reward có show thì đợi user đóng rồi mới show MagicStreak.
+        /// </summary>
+        private IEnumerator HomeEntryPopupSequence()
         {
             yield return new WaitForSeconds(sceneEntryDelay);
-            RewardData[] rewards = currentConfig.ToRewards();
-            WelcomeBackService.Claim(currentConfig);
-            PopupManager.Instance.Show<RewardPopup>().Setup("Daily Reward!", rewards);
+
+            bool shownGift = TryShowWelcomeBackGift();
+
+            if (shownGift)
+            {
+                yield return null;
+                yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
+            }
+
+            TryShowMagicStreak();
         }
-        
-                
-        private void CheckWelcomeBackGift()
+
+        /// <summary>
+        /// Show Daily Reward nếu có. Trả về true nếu đã show.
+        /// </summary>
+        private bool TryShowWelcomeBackGift()
         {
             WelcomeBackConfig currentConfig = WelcomeBackService.GetAvailableReward();
 
             if (currentConfig == null)
             {
                 WelcomeBackService.MarkLoginNow();
-                return;
+                return false;
             }
 
-            StartCoroutine(ShowGiftWelcomeBack(currentConfig));
+            RewardData[] rewards = currentConfig.ToRewards();
+            WelcomeBackService.Claim(currentConfig);
+            PopupManager.Instance.Show<RewardPopup>().Setup("Daily Reward!", rewards);
+            return true;
+        }
+
+        /// <summary>
+        /// Kiểm tra & show MagicStreakPopUp khi có event pending (vừa mở / vừa kết thúc).
+        /// </summary>
+        private void TryShowMagicStreak()
+        {
+            var controller = MagicStreakEventController.Instance;
+            if (controller == null)
+                return;
+
+            controller.TryStartEvent();
+
+            RefreshMagicStreakSlider();
+
+            if (controller.PendingIntroPopup || controller.PendingCompletePopup)
+            {
+                controller.PendingIntroPopup = false;
+                controller.PendingCompletePopup = false;
+                PopupManager.Instance.Show<MagicStreakPopUp>();
+            }
+        }
+
+        /// <summary>
+        /// Slider chỉ hiện khi event đang active.
+        /// </summary>
+        private void RefreshMagicStreakSlider()
+        {
+            if (magicStreakSlider == null)
+                return;
+
+            var controller = MagicStreakEventController.Instance;
+            bool shouldShow = controller != null && controller.IsEventActive;
+            magicStreakSlider.gameObject.SetActive(shouldShow);
+            magicStreakSlider.RefreshAll(true,true);
         }
     }
 }
