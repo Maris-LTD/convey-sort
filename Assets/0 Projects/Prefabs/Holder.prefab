@@ -867,6 +867,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 650bb009a7353f2449edaf418eb9a058, type: 3}
       insertIndex: -1
       addedObject: {fileID: 140147641877031536}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 650bb009a7353f2449edaf418eb9a058, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2255346131031313018}
   m_SourcePrefab: {fileID: 100100000, guid: 650bb009a7353f2449edaf418eb9a058, type: 3}
 --- !u!4 &248673058860265421 stripped
 Transform:
@@ -900,6 +903,20 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &2255346131031313018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 592406388549039479}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2f40e3fb2db4d1280455b7bb29cf33a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.HolderAnimationEvent
+  textFx: {fileID: 1540909835879075779, guid: 5dfe964832a2c744ca63578f31e8c930, type: 3}
+  offset: {x: 0, y: 0, z: -2.25}
 --- !u!23 &6403164120713568502 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 6639806127943362768, guid: 650bb009a7353f2449edaf418eb9a058, type: 3}
