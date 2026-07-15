@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using BallSort.Adapter;
 using BallSort.AnimationSequencer;
+using BallSort.GameData;
 using BallSort.GameFlow;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
@@ -86,7 +87,7 @@ namespace BallSort.Gameplay
                 retryPopup.Initialize(() =>
                 {
                     _eventBus.Publish(new GameRetryEvent());
-                    _levelTrackerManager.OnLevelFailed(_gameUserData.Level);
+                    _levelTrackerManager.OnLevelFailed(_gameUserData.Level, LevelLoader.Load(_gameUserData.Level).levelType);
                 });
             }
 
@@ -108,7 +109,7 @@ namespace BallSort.Gameplay
 
         private void HandleQuitToHome()
         {
-            _levelTrackerManager.OnLevelFailed(_gameUserData.Level);
+            _levelTrackerManager.OnLevelFailed(_gameUserData.Level, LevelLoader.Load(_gameUserData.Level).levelType);
             _gamePopup.Hide<ConfirmFailPopup>();
             _gameNavigation.QuitToHome();
         }

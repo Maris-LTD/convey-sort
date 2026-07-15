@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 using BallSort.AnimationSequencer;
+using BallSort.GameData;
 using BallSort.GameFlow;
 
 namespace MNV
@@ -34,7 +35,7 @@ namespace MNV
         {
             base.Refresh();
             animationHelper?.StartAnimation();
-            _levelTrackerManager.OnLevelFailed(_levelIndex);
+            _levelTrackerManager.OnLevelFailed(_levelIndex, LevelLoader.Load(_levelIndex).levelType);
         }
 
         public void Init(Action onHome, Action onRetry, int levelIndex, ILevelTrackerManager levelTrackerManager)

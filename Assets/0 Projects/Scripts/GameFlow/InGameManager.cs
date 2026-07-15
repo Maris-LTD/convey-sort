@@ -1,9 +1,8 @@
 using BallSort.Adapter;
-using BallSort.Gameplay;
+using BallSort.GameData;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace BallSort.GameFlow
 {
@@ -34,7 +33,7 @@ namespace BallSort.GameFlow
         {
             _currentLevelIndex = levelIndex;
             _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
-            _levelTrackerManager.OnLevelStart(levelIndex);
+            _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
         }
 
         public void QuitToHome()
@@ -79,7 +78,7 @@ namespace BallSort.GameFlow
         
         private void HandleGameWonEvent(GameWonEvent evt)
         {
-            _levelTrackerManager?.OnLevelComplete(_currentLevelIndex);
+            _levelTrackerManager?.OnLevelComplete(_currentLevelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
             
             if (winSequenceController != null)
             {
@@ -99,7 +98,7 @@ namespace BallSort.GameFlow
                 return;
             }
 
-            _gamePopup.Get<MNV.WinPopup.WinPopup>()?.Setup(_currentLevelIndex);
+            _gamePopup.Get<MNV.WinPopup.WinPopup>()?.Setup(_currentLevelIndex, LevelLoader.Load(_currentLevelIndex).levelType );
             _gamePopup.Show<MNV.WinPopup.WinPopup>();
         }
         

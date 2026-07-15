@@ -24,6 +24,26 @@ namespace BallSort.Adapter
             }
         }
 
+        public static int HardMultiplier
+        {
+            get
+            {
+                const int defaultValue = 3;
+                int remoteValue = RemoteConfigManager.GetInt("HardMultiplier", defaultValue);
+                return remoteValue;
+            }
+        }
+
+        public static int SuperHardMultiplier
+        {
+            get
+            {
+                const int defaultValue = 5;
+                int remoteValue = RemoteConfigManager.GetInt("SuperHardMultiplier", defaultValue);
+                return remoteValue;
+            }
+        }
+
         public static string BoosterUnlock
         {
             get
