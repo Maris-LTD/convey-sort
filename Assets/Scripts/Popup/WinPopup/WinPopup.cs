@@ -137,7 +137,7 @@ namespace MNV.WinPopup
                 {
                     float multiplier = adsGroupDetector.StopRunning();
                     var ad = (int)(_coin * _coinMultiplier * (multiplier - 1));
-                    _gameCoinData.AddCoin(ad, true);
+                    _gameCoinData.AddCoin(ad, true, addToCache: true);
                 }
 
                 ShowLoadingAndLoadNextLevel();
