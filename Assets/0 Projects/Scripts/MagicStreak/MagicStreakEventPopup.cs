@@ -51,21 +51,35 @@ namespace BallSort.MagicStreak
             var rewardCtrl = _magicStreakController.RewardController;
             int totalMilestones = rewardCtrl.GetTotalMilestones();
 
-            foreach (Transform child in _rewardGridContainer)
-                Destroy(child.gameObject);
-            _rewardCells.Clear();
-
-            // Fake cell đầu tiên: chỉ vẽ đoạn tiến trình [0 → mốc 0]. Không add vào _rewardCells
-            // để _rewardCells[i] vẫn khớp milestoneIndex i.
-            _fakeCell = Instantiate(_rewardCellPrefab, _rewardGridContainer);
+            // Fake cell đầu tiên: tái dùng nếu đã có, tạo mới nếu chưa có
+            if (_fakeCell == null)
+            {
+                _fakeCell = Instantiate(_rewardCellPrefab, _rewardGridContainer);
+                _fakeCell.transform.SetSiblingIndex(0);
+            }
+            _fakeCell.gameObject.SetActive(true);
             _fakeCell.Setup(-1, null);
 
+            // Update / tạo thêm / ẩn bớt các reward cells
             for (int i = 0; i < totalMilestones; i++)
             {
-                var cell = Instantiate(_rewardCellPrefab, _rewardGridContainer);
+                UIRewardMagicStreak cell;
+                if (i < _rewardCells.Count)
+                {
+                    cell = _rewardCells[i];
+                }
+                else
+                {
+                    cell = Instantiate(_rewardCellPrefab, _rewardGridContainer);
+                    _rewardCells.Add(cell);
+                }
+                cell.gameObject.SetActive(true);
                 cell.Setup(i, OnCellClaim);
-                _rewardCells.Add(cell);
             }
+
+            // Ẩn các cell thừa
+            for (int i = totalMilestones; i < _rewardCells.Count; i++)
+                _rewardCells[i].gameObject.SetActive(false);
         }
 
         public override void Refresh()
@@ -124,7 +138,10 @@ namespace BallSort.MagicStreak
                 _fakeCell.Refresh(animate);
 
             foreach (var cell in _rewardCells)
-                cell.Refresh(animate);
+            {
+                if (cell.gameObject.activeSelf)
+                    cell.Refresh(animate);
+            }
         }
 
         private void OnCellClaim(UIRewardMagicStreak cell, int milestoneIndex)
