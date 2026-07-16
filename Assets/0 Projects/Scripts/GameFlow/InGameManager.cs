@@ -1,3 +1,4 @@
+using System.Collections;
 using BallSort.Adapter;
 using BallSort.GameData;
 using BallSort.Gameplay.Events;
@@ -104,6 +105,12 @@ namespace BallSort.GameFlow
         
         private void HandleGameLostEvent(GameLostEvent evt)
         {
+            StartCoroutine(CoShowLoseGamePopup(evt));
+        }
+
+        private IEnumerator CoShowLoseGamePopup(GameLostEvent evt)
+        {
+            yield return new WaitForSeconds(0.5f);
             _gamePopup.Get<MNV.LosePopup>()?.Init(evt.ReasonIds);
 
             _gamePopup.Show<MNV.LosePopup>();
