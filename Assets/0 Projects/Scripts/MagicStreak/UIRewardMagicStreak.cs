@@ -180,7 +180,7 @@ namespace BallSort.MagicStreak
             }
             else if (isClaimable || isCurrent)
             {
-                
+                _canShowPreview = false;
             }
             else
             {
