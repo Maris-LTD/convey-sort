@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace BallSort.GameFlow
 {
     public class WinPlayVfxStep : ABaseWinSequenceStep
     {
-        [SerializeField] private ParticleSystem vfxPrefab;
+        [SerializeField] private List<ParticleSystem> vfxPrefab;
 
         public override void Run(Action onComplete)
         {
@@ -16,7 +17,7 @@ namespace BallSort.GameFlow
                 return;
             }
 
-            vfxPrefab.Play();
+            vfxPrefab.ForEach(x => x.Play());
             onComplete?.Invoke();
         }
     }

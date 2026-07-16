@@ -99,8 +99,8 @@ namespace BallSort.GameFlow
                 return;
             }
 
-            _gamePopup.Get<MNV.WinPopup.WinPopup>()?.Setup(_currentLevelIndex, LevelLoader.Load(_currentLevelIndex).levelType );
-            _gamePopup.Show<MNV.WinPopup.WinPopup>();
+            _gamePopup.Get<MNV.WinPopup.NewWinPopup>()?.Setup(_currentLevelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
+            _gamePopup.Show<MNV.WinPopup.NewWinPopup>();
         }
         
         private void HandleGameLostEvent(GameLostEvent evt)
