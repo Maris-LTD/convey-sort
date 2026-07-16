@@ -39,18 +39,16 @@ namespace BallSort.Gameplay
                     _hiddenPrefabInstance = null;
                     instance.Open(() => _spawner.Return(instance.gameObject));
                 }
+                _view.Display.DisplayRenderer.enabled = true;
             }
             else
             {
+                _view.Display.DisplayRenderer.enabled = false;
                 // If not revealed and we haven't spawned the hidden visual cover yet:
                 if (_hiddenPrefabInstance == null && _hiddenPrefab != null)
                 {
                     var go = _spawner.Spawn(_hiddenPrefab, _view.transform.position, _view.transform);
                     _hiddenPrefabInstance = go.GetComponent<HiddenView>();
-                    if (_hiddenPrefabInstance != null)
-                    {
-                        _view.Display.DisplayRenderer.sharedMaterial = _hiddenPrefabInstance.HiddenMaterial;
-                    }
                 }
             }
         }
