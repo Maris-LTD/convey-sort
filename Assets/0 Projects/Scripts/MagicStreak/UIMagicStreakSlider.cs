@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using Electron.Eject;
 using MNV;
 using TMPro;
 using UnityEngine;
@@ -12,35 +13,60 @@ namespace BallSort.MagicStreak
     {
         [SerializeField] private Slider _slider;
         [SerializeField] private TextMeshProUGUI _streakValueText;
+        [SerializeField] private GameObject _multiplierObject;
         [SerializeField] private Transform[] _itemMultipliers;
         [SerializeField] private TextMeshProUGUI _progressText;
         [SerializeField] private GameObject _giftObject;
         [SerializeField] private TextMeshProUGUI _rewardText;
 
         [Header("Animation")]
-        [SerializeField] private float _fillDuration = 0.5f;
+        [SerializeField] private float _fillDuration = 1f;
         [SerializeField] private Ease _fillEase = Ease.OutCubic;
         [SerializeField] private float _itemScaleActive = 1.2f;
         [SerializeField] private float _itemScaleInactive = 1f;
         [SerializeField] private float _itemScaleDuration = 0.3f;
+        
+        [Inject] private readonly IMagicStreakController _magicStreakController;
 
         private int _lastStreak = -1;
         private int _lastProgress = -1;
 
         private void OnEnable()
         {
-            MagicStreakEventController.OnRewardClaim += RefreshAll;
+            _magicStreakController.OnRewardClaim += RefreshAll;
         }
 
         private void OnDisable()
         {
             KillTweens();
-            MagicStreakEventController.OnRewardClaim -= RefreshAll;
+            _magicStreakController.OnRewardClaim -= RefreshAll;
+        }
+
+        private void Awake()
+        {
+            RefreshAll();
         }
 
         private void RefreshAll()
         {
-            RefreshAll(true, true);
+            RefreshAll(false, true);
+        }
+
+        /// <summary>
+        /// Hiển thị trạng thái hiện tại NHƯNG giữ nguyên thanh fill cũ (không tween, không sync
+        /// _lastProgress). Dùng lúc bật slider / đang transition để chờ PlayEnterAnimation.
+        /// </summary>
+        public void ShowKeepFill()
+        {
+            RefreshAll(animate: false, updateSliderFill: false);
+        }
+
+        /// <summary>
+        /// Gọi SAU khi Home transition kết thúc → tween fill từ giá trị cũ → mới.
+        /// </summary>
+        public void PlayEnterAnimation()
+        {
+            RefreshAll(animate: true, updateSliderFill: true);
         }
         
         /// <param name="animate">Tween slider/streak thay vì set tức thì.</param>
@@ -100,10 +126,14 @@ namespace BallSort.MagicStreak
 
             _slider.DOKill();
 
-            bool progressChanged = _lastProgress >= 0 && _lastProgress != UserData.Data.magicStreakProgress;
+            // Tween khi được yêu cầu animate và giá trị đích khác giá trị đang hiển thị.
+            bool hasDelta = !Mathf.Approximately(_slider.value, value);
 
-            if (animate && progressChanged)
-                _slider.DOValue(value, _fillDuration).SetEase(_fillEase);
+            if (animate && hasDelta)
+                _slider.DOValue(value, _fillDuration)
+                    .SetEase(_fillEase)
+                    .SetLink(_slider.gameObject)
+                    .SetTarget(_slider).SetDelay(2f);
             else
                 _slider.value = value;
         }
@@ -137,7 +167,7 @@ namespace BallSort.MagicStreak
                 _itemMultipliers[i].DOKill();
 
                 if (animate && streakChanged)
-                    _itemMultipliers[i].DOScale(targetScale, _itemScaleDuration).SetEase(Ease.OutBack);
+                    _itemMultipliers[i].DOScale(targetScale, _itemScaleDuration).SetEase(Ease.OutBack).SetLink(_itemMultipliers[i].gameObject).SetTarget(_itemMultipliers[i]).SetDelay(2f);
                 else
                     _itemMultipliers[i].localScale = Vector3.one * targetScale;
             }

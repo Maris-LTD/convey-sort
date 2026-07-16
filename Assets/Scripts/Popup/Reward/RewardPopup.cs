@@ -178,7 +178,7 @@ namespace MNV
             if (reward.itemType == ItemType.Live)
             {
                 int min = reward.amount;
-                string timer = min < 60 ? min + "h" : min / 60 + "h";
+                string timer = min < 60 ? min + "m" : min / 60 + "h";
                 item.Setup(size, GetSprite(reward.itemType), timer);
             }
             else if (reward.itemType == ItemType.RemoveAds)

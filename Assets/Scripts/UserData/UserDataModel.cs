@@ -54,7 +54,7 @@ namespace MNV
             lastEndedSeasonId = 0;
             lastEndedScore = 0;
 
-            magicStreakCount = 0;
+            magicStreakCount = 1;
             magicStreakProgress = 0;
             magicStreakClaimedMilestones = 0;
             magicStreakEventStartTimeTicks = 0;

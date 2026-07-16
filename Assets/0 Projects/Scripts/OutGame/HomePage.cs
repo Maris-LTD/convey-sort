@@ -22,6 +22,7 @@ namespace BallSort.OutGame
         public event Action OnPlayClicked;
 
         [Inject] private readonly IGameUserData _gameUserData;
+        [Inject] private readonly IMagicStreakController _magicStreakController;
 
         private WelcomeBackService _welcomeBackService;
         private WelcomeBackService WelcomeBackService =>
@@ -42,6 +43,10 @@ namespace BallSort.OutGame
 
             RefreshMagicStreakSlider();
 
+            // Vào scene lần đầu (không qua slide transition) → animate sau 1 frame.
+            if (magicStreakSlider != null && magicStreakSlider.gameObject.activeSelf)
+                magicStreakSlider.PlayEnterAnimation();
+
             StartCoroutine(HomeEntryPopupSequence());
         }
 
@@ -53,6 +58,17 @@ namespace BallSort.OutGame
                 levelChain.Show(0f);
             }
             RefreshMagicStreakSlider();
+        }
+
+        /// <summary>
+        /// Transition trượt vào Home xong → tween tăng tiến độ slider từ giá trị cũ → mới.
+        /// </summary>
+        protected override void OnShowComplete()
+        {
+            base.OnShowComplete();
+
+            if (magicStreakSlider != null && magicStreakSlider.gameObject.activeSelf)
+                magicStreakSlider.PlayEnterAnimation();
         }
 
         protected override void Awake()
@@ -140,18 +156,19 @@ namespace BallSort.OutGame
         /// </summary>
         private void TryShowMagicStreak()
         {
-            var controller = MagicStreakEventController.Instance;
-            if (controller == null)
+            if (_magicStreakController == null)
                 return;
 
-            controller.TryStartEvent();
+            // Bắt kịp event vừa hết hạn (set PendingCompletePopup nếu còn reward chưa nhận).
+            _magicStreakController.CheckExpiredNow();
+            _magicStreakController.TryStartEvent();
 
             RefreshMagicStreakSlider();
 
-            if (controller.PendingIntroPopup || controller.PendingCompletePopup)
+            if (_magicStreakController.PendingIntroPopup || _magicStreakController.PendingCompletePopup)
             {
-                controller.PendingIntroPopup = false;
-                controller.PendingCompletePopup = false;
+                _magicStreakController.PendingIntroPopup = false;
+                _magicStreakController.PendingCompletePopup = false;
                 PopupManager.Instance.Show<MagicStreakPopUp>();
             }
         }
@@ -164,10 +181,12 @@ namespace BallSort.OutGame
             if (magicStreakSlider == null)
                 return;
 
-            var controller = MagicStreakEventController.Instance;
-            bool shouldShow = controller != null && controller.IsEventActive;
+            bool shouldShow = _magicStreakController != null && _magicStreakController.IsEventActive;
             magicStreakSlider.gameObject.SetActive(shouldShow);
-            magicStreakSlider.RefreshAll(true,true);
+
+            // Giữ nguyên fill cũ; đợi transition xong (OnShowComplete) mới tween tăng dần.
+            if (shouldShow)
+                magicStreakSlider.ShowKeepFill();
         }
     }
 }

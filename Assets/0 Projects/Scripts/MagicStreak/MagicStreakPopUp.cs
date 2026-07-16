@@ -19,6 +19,7 @@ namespace BallSort.MagicStreak
         [SerializeField] private Button _continueButton;
 
         [Inject] private readonly IGamePopup _gamePopup;
+        [Inject] private readonly IMagicStreakController _magicStreakController;
 
         public override void Init()
         {
@@ -36,18 +37,17 @@ namespace BallSort.MagicStreak
 
         public override void Refresh()
         {
-            bool isCompleted = MagicStreakEventController.Instance != null && MagicStreakEventController.Instance.IsEventCompleted;
+            bool isCompleted = _magicStreakController != null && _magicStreakController.IsEventCompleted;
             _eventStart.SetActive(!isCompleted);
             _eventComplete.SetActive(isCompleted);
         }
 
         private void OnContinueClicked()
         {
-            var controller = MagicStreakEventController.Instance;
-            if (controller == null)
+            if (_magicStreakController == null)
                 return;
 
-            var rewards = controller.RewardController.ClaimAllAvailable(UserData.Data.magicStreakProgress);
+            var rewards = _magicStreakController.RewardController.ClaimAllAvailable(UserData.Data.magicStreakProgress);
 
             if (rewards.Count == 0)
             {

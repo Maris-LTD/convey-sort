@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using Electron.Eject;
 using MNV;
 using TMPro;
 using UnityEngine;
@@ -30,6 +31,8 @@ namespace BallSort.MagicStreak
         [SerializeField] private TextMeshProUGUI[] _previewRewardText;
         [SerializeField] private GameObject _previewReward;
         [SerializeField] private TextMeshProUGUI _previewText;
+        
+        [Inject] private readonly IMagicStreakController _magicStreakController;
 
         private int _milestoneIndex;
         private bool _isFake;
@@ -67,7 +70,7 @@ namespace BallSort.MagicStreak
         {
             foreach (var item in _rewardItems) item.SetActive(false);
             _previewPanel.gameObject.SetActive(false);
-            var rewards = MagicStreakEventController.Instance.RewardController.GetRewardsForMilestone(milestoneIndex);
+            var rewards = _magicStreakController.RewardController.GetRewardsForMilestone(milestoneIndex);
             if (rewards.Count < 3)
             {
                 foreach (var reward in rewards)
@@ -144,10 +147,9 @@ namespace BallSort.MagicStreak
 
         public void Refresh(bool animate = false)
         {
-            var ctrl = MagicStreakEventController.Instance;
-            if (ctrl == null) return;
+            if (_magicStreakController == null) return;
 
-            var rewardCtrl = ctrl.RewardController;
+            var rewardCtrl = _magicStreakController.RewardController;
             int currentProgress = UserData.Data.magicStreakProgress;
 
             // Fake cell: chỉ vẽ đoạn tiến trình [0 → mốc 0], không có state/preview.
@@ -178,8 +180,7 @@ namespace BallSort.MagicStreak
             }
             else if (isClaimable || isCurrent)
             {
-                _previewReward.gameObject.SetActive(true);
-                SetUpPreviewReward(_milestoneIndex);
+                
             }
             else
             {
@@ -210,7 +211,7 @@ namespace BallSort.MagicStreak
 
         private void SetUpPreviewReward(int milestoneIndex)
         {
-            var rewards = MagicStreakEventController.Instance.RewardController.GetRewardsForMilestone(milestoneIndex);
+            var rewards = _magicStreakController.RewardController.GetRewardsForMilestone(milestoneIndex);
             if (rewards.Count < 3) return;
             _canShowPreview = true;
             foreach (var reward in rewards)

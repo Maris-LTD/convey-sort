@@ -7,11 +7,11 @@ using UnityEngine;
 
 namespace BallSort.MagicStreak
 {
-    public class MagicStreakEventController : SingletonDontDestroy<MagicStreakEventController>
+    public class MagicStreakEventController : SingletonDontDestroy<MagicStreakEventController>, IMagicStreakController, IEjectable
     {
         [Inject] private readonly IEventBus _eventBus;
 
-        public static event Action OnRewardClaim;
+        public event Action OnRewardClaim;
 
         private const int TRIGGER_LEVEL = 20;
         private const int MAX_STREAK = 5;
@@ -97,6 +97,11 @@ namespace BallSort.MagicStreak
             return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
         }
 
+        /// <summary>
+        /// Ép kiểm tra hết hạn ngay (gọi khi về Home để bắt kịp trước khi hiện popup).
+        /// </summary>
+        public void CheckExpiredNow() => CheckEventExpired();
+
         private void CheckEventExpired()
         {
             // Đã kết thúc → dừng tick.
@@ -171,7 +176,10 @@ namespace BallSort.MagicStreak
             UserData.Data.magicStreakCount = 0;
             UserData.Save();
 
-            PendingCompletePopup = true;
+            // Chỉ show complete popup khi còn reward chưa nhận (còn mốc claimable).
+            bool hasUnclaimedReward =
+                RewardController.GetClaimableMilestones(UserData.Data.magicStreakProgress).Count > 0;
+            PendingCompletePopup = hasUnclaimedReward;
         }
 
         #endregion
@@ -201,7 +209,6 @@ namespace BallSort.MagicStreak
 
         private void OnLevelFailed(TrackLevelFailedEvent evt)
         {
-
             if (!IsEventActive)
                 return;
 
@@ -226,5 +233,9 @@ namespace BallSort.MagicStreak
         {
             OnRewardClaim?.Invoke();
         }
+
+        public void Register(IScope scope) => scope.Register<IMagicStreakController>(this);
+
+        public void Unregister(IScope scope) => scope.Unregister<IMagicStreakController>();
     }
 }

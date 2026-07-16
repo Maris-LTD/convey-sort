@@ -34,6 +34,8 @@ namespace BallSort.MagicStreak
         private List<UIRewardMagicStreak> _rewardCells = new();
         private UIRewardMagicStreak _fakeCell;
 
+        [Inject] private readonly IMagicStreakController _magicStreakController;
+        
         public override void Init()
         {
             base.Init();
@@ -44,10 +46,9 @@ namespace BallSort.MagicStreak
         
         private void InitRewardCells()
         {
-            var ctrl = MagicStreakEventController.Instance;
-            if (ctrl == null) return;
+            if (_magicStreakController == null) return;
 
-            var rewardCtrl = ctrl.RewardController;
+            var rewardCtrl = _magicStreakController.RewardController;
             int totalMilestones = rewardCtrl.GetTotalMilestones();
 
             foreach (Transform child in _rewardGridContainer)
@@ -75,12 +76,11 @@ namespace BallSort.MagicStreak
         
         private void RefreshProgressUI()
         {
-            var ctrl = MagicStreakEventController.Instance;
-            if (ctrl == null) return;
+            if (_magicStreakController == null) return;
 
-            var rewardCtrl = ctrl.RewardController;
+            var rewardCtrl = _magicStreakController.RewardController;
             int currentProgress = UserData.Data.magicStreakProgress;
-            int currentStreak = ctrl.CurrentStreak;
+            int currentStreak = _magicStreakController.CurrentStreak;
             int nextClaimedIdx = rewardCtrl.GetNextClaimableMilestone();
 
             if (nextClaimedIdx >= 0)
@@ -129,10 +129,9 @@ namespace BallSort.MagicStreak
 
         private void OnCellClaim(UIRewardMagicStreak cell, int milestoneIndex)
         {
-            var ctrl = MagicStreakEventController.Instance;
-            if (ctrl == null) return;
+            if (_magicStreakController == null) return;
 
-            var rewards = ctrl.RewardController.ClaimUpTo(milestoneIndex, UserData.Data.magicStreakProgress);
+            var rewards = _magicStreakController.RewardController.ClaimUpTo(milestoneIndex, UserData.Data.magicStreakProgress);
             if (rewards.Count == 0)
             {
                 Debug.LogWarning($"Cannot claim milestone {milestoneIndex}");
@@ -143,7 +142,7 @@ namespace BallSort.MagicStreak
             RefreshRewardCells(animate: true);
             GiveReward(rewards.ToArray());
             ShowRewardPopup(rewards);
-            MagicStreakEventController.Instance.RefreshSlider();
+            _magicStreakController.RefreshSlider();
         }
         
         private void GiveReward(RewardData[] rewards)
@@ -212,8 +211,7 @@ namespace BallSort.MagicStreak
 
         private void TickUI()
         {
-            var controller = MagicStreakEventController.Instance;
-            if (controller == null || !controller.IsEventActive)
+            if (_magicStreakController == null || !_magicStreakController.IsEventActive)
                 return;
 
             RefreshProgressUI();

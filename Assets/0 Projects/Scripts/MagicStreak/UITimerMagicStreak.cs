@@ -1,4 +1,5 @@
 ﻿using System;
+using Electron.Eject;
 using TMPro;
 using UnityEngine;
 
@@ -8,6 +9,8 @@ namespace BallSort.MagicStreak
     public class UITimerMagicStreak : MonoBehaviour
     {
         [SerializeField,HideInInspector] private TextMeshProUGUI _timerText;
+        
+        [Inject] private readonly IMagicStreakController _magicStreakController;
 
         private void OnValidate()
         {
@@ -21,7 +24,7 @@ namespace BallSort.MagicStreak
 
         private void TickTimer()
         {
-            _timerText.text = MagicStreakEventController.Instance.RemainingTimeString;
+            _timerText.text = _magicStreakController.RemainingTimeString;
         }
     }
 }
