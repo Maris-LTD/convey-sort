@@ -104,17 +104,9 @@ namespace BallSort.MagicStreak
 
         private void CheckEventExpired()
         {
-            // Đã kết thúc → dừng tick.
-            if (UserData.Data.magicStreakEventCompleted)
-            {
-                CancelInvoke(nameof(CheckEventExpired));
-                return;
-            }
-
             if (UserData.Data.level < TRIGGER_LEVEL)
                 return;
 
-            // Chưa start: chờ TryStartEvent kích hoạt (không tự start ở đây).
             if (UserData.Data.magicStreakEventStartTimeTicks == 0)
             {
                 _remainingTime = TimeSpan.Zero;
