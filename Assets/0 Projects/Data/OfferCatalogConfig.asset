@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23ea7f25f587fa647be300304052d2f5, type: 3}
+  m_Name: OfferCatalogConfig
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.Monetization.OfferCatalogConfig
+  offers:
+  - offerId: starter_2_99
+    priority: 0
+    popupKind: 0
+    productIds:
+    - starter_2_99
+    showRule:
+      levelUnlock: 0
+      sessionShowLimit: 0
+      hideIfPurchased: 1
+      dayIntervals:
+      - dayFrom: 0
+        intervalSeconds: -1
+      - dayFrom: 1
+        intervalSeconds: 480
+      - dayFrom: 2
+        intervalSeconds: 300
+    conditions: []
+  - offerId: remove_ads
+    priority: 1
+    popupKind: 1
+    productIds:
+    - removeAds_7_99
+    - removeAds_11_99
+    showRule:
+      levelUnlock: 25
+      sessionShowLimit: 0
+      hideIfPurchased: 1
+      dayIntervals:
+      - dayFrom: 0
+        intervalSeconds: -1
+      - dayFrom: 1
+        intervalSeconds: 600
+      - dayFrom: 2
+        intervalSeconds: 300
+    conditions:
+    - rid: 5000000000000000001
+  references:
+    version: 2
+    RefIds:
+    - rid: 5000000000000000001
+      type: {class: AfterInterstitialCondition, ns: MNV.Monetization, asm: Assembly-CSharp}
+      data:
+        appliesUntilDay: 0

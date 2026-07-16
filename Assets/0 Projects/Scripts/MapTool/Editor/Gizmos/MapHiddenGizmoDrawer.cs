@@ -6,8 +6,8 @@ using UnityEngine;
 namespace BallSort.MapTool.Editor
 {
     /// <summary>
-    /// Draws a small sphere gizmo in the real color of each hidden mover (whose preview shows the hidden
-    /// material), so the author can still tell what colour is underneath.
+    /// Draws a small sphere gizmo in the real color of each hidden mover (whose preview is covered by the
+    /// HiddenView), so the author can still tell what colour is underneath.
     /// </summary>
     public static class MapHiddenGizmoDrawer
     {

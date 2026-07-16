@@ -14,8 +14,15 @@ namespace BallSort.Gameplay
         public override BoosterResult Apply(in BoosterTarget t, Action onComplete)
         {
             Debug.Log($"[Booster] Applied booster: {BoosterType} on Holder with linked track");
-            _eventBus.Publish(new AddSlotRuntimeEvent(){number =  2});
-            onComplete?.Invoke();
+            _eventBus.Publish(new PlayAddSlotBoosterAnimationEvent()
+            {
+                FromRect = t.sourceRect,
+                OnComplete = () =>
+                {
+                    _eventBus.Publish(new AddSlotRuntimeEvent() { number = 2 });
+                    onComplete?.Invoke();
+                }
+            });
             return BoosterResult.Ok;
         }
     }

@@ -13,39 +13,39 @@ MonoBehaviour:
   m_Name: FeatureDatabase
   m_EditorClassIdentifier: Assembly-CSharp::MNV.WinPopup.FeatureDatabase
   features:
-  - unlockAtLevel: 6
+  - unlockAtLevel: 4
     icon: {fileID: 21300000, guid: 0eb5f04ae8aded14c897da4e160f038d, type: 2}
     featureName: Hidden
     description: Tap out the cars in front to reveal the Hidden Cars!
-  - unlockAtLevel: 19
-    icon: {fileID: 21300000, guid: f4674e170fe070e4d86db27865d7aa96, type: 2}
+  - unlockAtLevel: 9
+    icon: {fileID: 21300000, guid: 2215549cb2d105241889324a9a01f3b4, type: 2}
     featureName: Container
     description: Sort the required color to open the container!
-  - unlockAtLevel: 40
-    icon: {fileID: 21300000, guid: 8f624287dd891454bade8d8f6aea9bfc, type: 2}
-    featureName: Vault
-    description: Sort the required number of cars to open it.
-  - unlockAtLevel: 60
+  - unlockAtLevel: 19
     icon: {fileID: 21300000, guid: 4a611274e0003a242801de6580d3a323, type: 2}
     featureName: 'Colored Park   '
     description: Sort only matching colored cars here.
-  - unlockAtLevel: 90
+  - unlockAtLevel: 29
+    icon: {fileID: 21300000, guid: 8f624287dd891454bade8d8f6aea9bfc, type: 2}
+    featureName: Vault
+    description: Sort the required number of cars to open it.
+  - unlockAtLevel: 39
     icon: {fileID: 21300000, guid: 574c30443826f2445b8fafa0c945d2b3, type: 2}
     featureName: 'Tunnel   '
     description: Tap the tunnel to release cars onto the road.
-  - unlockAtLevel: 130
+  - unlockAtLevel: 59
     icon: {fileID: 21300000, guid: f4674e170fe070e4d86db27865d7aa96, type: 2}
     featureName: 'Locked - Key   '
     description: Tap out the key to unlock the matching parking slot.
-  - unlockAtLevel: 160
-    icon: {fileID: 21300000, guid: 9a66867683424e040b4b73b27b600b4f, type: 2}
-    featureName: 'Frozen Car   '
-    description: Sort the required number of cars to unfreeze.
-  - unlockAtLevel: 200
+  - unlockAtLevel: 79
     icon: {fileID: 21300000, guid: 47e5b03b5a566b840bced79cf87ce7a0, type: 2}
     featureName: 'Star Car   '
     description: Sort only star cars into the star park.
-  - unlockAtLevel: 250
+  - unlockAtLevel: 109
+    icon: {fileID: 21300000, guid: 9a66867683424e040b4b73b27b600b4f, type: 2}
+    featureName: 'Frozen Car   '
+    description: Sort the required number of cars to unfreeze.
+  - unlockAtLevel: 139
     icon: {fileID: 21300000, guid: 1d609f668e3d0aa4e8e5b52189a706b4, type: 2}
     featureName: 'Screw Car   '
     description: Special cars cannot be tapped out.

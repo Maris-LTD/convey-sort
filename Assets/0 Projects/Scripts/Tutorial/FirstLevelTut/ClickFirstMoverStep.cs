@@ -12,11 +12,15 @@ namespace BallSort.Tutorial
         [SerializeField] private int focusHolderId;
         [SerializeField] private RectTransform maskRect;
         [SerializeField] private RectTransform tutTextRect;
-        [SerializeField] private CanvasGroup handCanvas;
-        [SerializeField] private RectTransform handRotate;
+        [SerializeField] private Transform handTransform;
+        [SerializeField] private SpriteRenderer handSprite;
+        [SerializeField] private Transform handRotate;
         [SerializeField] private float textSpacing = 20f;
         [SerializeField] private float multiplier = 80f;
         [SerializeField] private UnityEvent onClick;
+
+        [SerializeField] private Vector2 sizeOffset;
+        [SerializeField] private Vector3 handOffset;
         
         private CanvasGroup _maskCanvasGroup;
         private CanvasGroup _tutTextCanvasGroup;
@@ -26,6 +30,8 @@ namespace BallSort.Tutorial
         [Inject] private readonly IRequestBus _requestBus;
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameStatusService _gameStatusService;
+        
+        private Transform _cacheHandParent;
         
         public override void Initialize()
         {
@@ -74,32 +80,18 @@ namespace BallSort.Tutorial
 
         private void SetupMaskRect(float mapWidth, float mapHeight)
         {
-            maskRect.sizeDelta = new Vector2(mapWidth * multiplier, mapHeight * multiplier);
+            maskRect.sizeDelta = new Vector2(mapWidth * multiplier, mapHeight * multiplier) + sizeOffset;
             maskRect.anchoredPosition = Vector2.zero;
         }
 
         private void SetupHandPosition(Vector3 holderWorldPosition)
         {
-            if (Camera.main != null)
+            _cacheHandParent = handTransform.parent;
+            handTransform.SetParent(null);
+            handTransform.localScale = Vector3.one;
+            if (handTransform != null)
             {
-                var screenPos = Camera.main.WorldToScreenPoint(holderWorldPosition);
-
-                var canvas = handCanvas.GetComponentInParent<Canvas>();
-                var handRect = handCanvas.GetComponent<RectTransform>();
-
-                if (canvas != null && canvas.renderMode == RenderMode.ScreenSpaceOverlay)
-                {
-                    handRect.position = screenPos;
-                }
-                else if (canvas != null)
-                {
-                    RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                        canvas.GetComponent<RectTransform>(),
-                        screenPos,
-                        canvas.worldCamera,
-                        out Vector2 localPos);
-                    handRect.anchoredPosition = localPos;
-                }
+                handTransform.position = holderWorldPosition + handOffset;
             }
 
             SetupTutTextPosition();
@@ -109,21 +101,29 @@ namespace BallSort.Tutorial
         {
             maskRect.gameObject.SetActive(true);
             tutTextRect.gameObject.SetActive(true);
-            handCanvas.gameObject.SetActive(true);
+            if (handTransform != null)
+                handTransform.gameObject.SetActive(true);
 
             if (_maskCanvasGroup != null)
                 _maskCanvasGroup.alpha = 1f;
             if (_tutTextCanvasGroup != null)
                 _tutTextCanvasGroup.alpha = 1f;
-            if (handCanvas != null)
-                handCanvas.alpha = 1f;
+            if (handSprite != null)
+            {
+                var color = handSprite.color;
+                color.a = 1f;
+                handSprite.color = color;
+            }
         }
 
         private void HideUI()
         {
             maskRect.gameObject.SetActive(false);
             tutTextRect.gameObject.SetActive(false);
-            handCanvas.gameObject.SetActive(false);
+            handTransform.SetParent(_cacheHandParent);
+            handTransform.localScale = Vector3.one;
+            if (handTransform != null)
+                handTransform.gameObject.SetActive(false);
         }
 
         private void SetupTutTextPosition()

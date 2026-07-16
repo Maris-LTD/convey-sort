@@ -27,7 +27,7 @@ namespace MNV
         {
             base.Awake();
             _refillCoin = GameConfigAdapter.CoinRefillLives;
-            coinRefillText.text = _refillCoin.ToString();
+            coinRefillText.text = "<sprite=0>" + _refillCoin;
         }
 
         private void OnEnable()

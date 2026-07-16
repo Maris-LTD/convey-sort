@@ -2,6 +2,8 @@ using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Electron.Eject;
+using BallSort;
 
 namespace MNV
 {
@@ -13,6 +15,7 @@ namespace MNV
         [SerializeField] private AvatarCell[] cells;
         [SerializeField] private Button btnSave;
         private int idClicked;
+        [Inject] private readonly IGameToast _toast;
 
         private void OnEnable()
         {
@@ -27,7 +30,7 @@ namespace MNV
                 cell.Init(this);
             }
 
-            usernameInput.characterLimit = 50;
+            usernameInput.characterLimit = 16;
             usernameInput.onValueChanged.AddListener(OnUsernameChanged);
 
             btnSave.onClick.AddListener(OnClickSave);
@@ -45,6 +48,18 @@ namespace MNV
 
         public void OnClickSave()
         {
+            string username = usernameInput.text;
+            if (string.IsNullOrEmpty(username))
+            {
+                _toast.Show("Username cannot be empty!");
+                return;
+            }
+            if (username.Length > 16)
+            {
+                _toast.Show("Username cannot exceed 16 characters!");
+                return;
+            }
+
             if (idClicked != UserData.Data.avatarId || usernameInput.text != UserData.Data.playerName)
                 UserData.UserChange(idClicked, img.sprite, usernameInput.text);
 

@@ -22,9 +22,10 @@ namespace MNV
         private float findElapsed;
         private int currentFound = -1;
 
-        public void Setup(int total)
+        public void Setup(int total, bool matchmaking)
         {
             totalOpponents = Mathf.Max(1, total);
+            findingText.gameObject.SetActive(matchmaking);
         }
 
         public override void Show()

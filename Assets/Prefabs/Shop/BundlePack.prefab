@@ -220,7 +220,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: a9c9f7960a7d2994286233e7d448a54c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a51431a1335de674a8c29e9d10767d02, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -300,7 +300,7 @@ MonoBehaviour:
   m_StartCorner: 0
   m_StartAxis: 0
   m_CellSize: {x: 125, y: 125}
-  m_Spacing: {x: 50, y: 10}
+  m_Spacing: {x: 50, y: 0}
   m_Constraint: 2
   m_ConstraintCount: 2
 --- !u!1 &4513879288063332319
@@ -870,7 +870,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 50}
-  m_SizeDelta: {x: 156, y: 129}
+  m_SizeDelta: {x: 174, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &749140582549796033
 CanvasRenderer:
@@ -900,7 +900,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: c4326a18d43e6714aacaa88f987439d8, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 96d36bab6d80b434eafb065fac098cb1, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1300,7 +1300,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6772234204266519841, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_PixelsPerUnitMultiplier
-      value: 1.5
+      value: 1.74
       objectReference: {fileID: 0}
     - target: {fileID: 7496850587099339505, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_Name

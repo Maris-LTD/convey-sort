@@ -100,6 +100,9 @@ namespace BallSort.Gameplay
             _isRevealed = true;
             _mover.NotifyStateChanged();
             _mover.SetClickable(true);
+
+            var holder = FindMyHolder();
+            holder?.UpdateClickableMovers();
         }
 
         public void Dispose()

@@ -76,26 +76,34 @@ namespace BallSort.Gameplay
                 return BoosterResult.Fail("No active sheeps to remove.");
             }
 
-            bool anyRemoved = false;
-            foreach (var holder in accessibleHolders)
+            _eventBus.Publish(new PlayRemoveColorBoosterAnimationEvent()
             {
-                if (holder.RemoveMoversByColor(colorId))
+                FromRect = t.sourceRect,
+                OnComplete = () =>
                 {
-                    anyRemoved = true;
+                    bool anyRemoved = false;
+                    foreach (var holder in accessibleHolders)
+                    {
+                        if (holder.RemoveMoversByColor(colorId))
+                        {
+                            anyRemoved = true;
+                        }
+                    }
+
+                    if (holderService.RemoveMoversOnSplinesByColor(colorId))
+                    {
+                        anyRemoved = true;
+                    }
+
+                    if (anyRemoved)
+                    {
+                        _eventBus.Publish(new HolderCompletedEvent { Holder = null, CompletedColor = colorId });
+                    }
+
+                    DOVirtual.DelayedCall(1f, () => onComplete?.Invoke());
                 }
-            }
+            });
 
-            if (holderService.RemoveMoversOnSplinesByColor(colorId))
-            {
-                anyRemoved = true;
-            }
-
-            if (anyRemoved)
-            {
-                _eventBus.Publish(new HolderCompletedEvent { Holder = null, CompletedColor = colorId });
-            }
-
-            DOVirtual.DelayedCall(1, () => onComplete?.Invoke());
             return BoosterResult.Ok;
         }
         private static bool IsHolderLocked(Holder holder)

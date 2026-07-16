@@ -14,7 +14,14 @@ namespace MNV
         public void Setup(ItemSize itemSize, Sprite spr, string amount)
         {
             icon.sprite = spr;
-            txtAmount.text = amount;
+            if (amount.Contains("Ads"))
+            {
+                txtAmount.text = "";
+            }
+            else
+            {
+                txtAmount.text = "x" +  amount;
+            }
 
             RewardItemSizeConfig config = sizeData.GetConfig(itemSize);
             if (config == null)

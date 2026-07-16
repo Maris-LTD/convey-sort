@@ -5,7 +5,7 @@ namespace BallSort
     public class InterCadenceTracker : IInterCadenceTracker
     {
         private float _lastShownTime = float.NegativeInfinity;
-        private int _lastShownLevel = int.MinValue;
+        private int _lastShownLevel = 0;
 
         public bool IsReady(InterAdsConfig config, int level)
         {

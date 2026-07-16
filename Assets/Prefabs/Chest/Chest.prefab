@@ -32,7 +32,7 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -69,7 +69,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 9252922f209449346a9864bcee63c3fc, type: 2}
+  m_Sprite: {fileID: 21300000, guid: 5f0661a1ba4cff1438ed93c4e1d437f8, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -137,6 +137,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MNV.ChestUI
   chestButton: {fileID: 1958540877627587050}
   animator: {fileID: 0}
+  chestImage: {fileID: 6852715949300911704}
+  rankChest:
+  - {fileID: 21300000, guid: 5f0661a1ba4cff1438ed93c4e1d437f8, type: 3}
+  - {fileID: 21300000, guid: 4d73200fa3c8ab046af7bcff47ceb143, type: 3}
+  - {fileID: 21300000, guid: d0bc4cee420e3aa41b39fe854ae44845, type: 3}
 --- !u!114 &4483201492742955802
 MonoBehaviour:
   m_ObjectHideFlags: 0

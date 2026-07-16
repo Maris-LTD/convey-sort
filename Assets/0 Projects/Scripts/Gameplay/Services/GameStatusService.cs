@@ -37,7 +37,7 @@ namespace BallSort.Gameplay.Services
 
         private readonly List<IDisposable> _subscriptions = new();
 
-        private void Start()
+        public void SetUp()
         {
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverViewReleasedEvent>(HandleMoverReleasedEvent));
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverViewArrivedInHolderEvent>(HandleMoverArrivedEvent));
@@ -49,10 +49,15 @@ namespace BallSort.Gameplay.Services
 
         private void OnDestroy()
         {
+            Clear();
+        }
+
+        public void Clear()
+        {
             foreach (var sub in _subscriptions) sub.Dispose();
             _subscriptions.Clear();
         }
-
+        
         public void ResetGameStatus()
         {
             currentStatus = GameStatus.InGame;

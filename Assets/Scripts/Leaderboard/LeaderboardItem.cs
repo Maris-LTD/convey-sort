@@ -10,8 +10,12 @@ namespace MNV
         [SerializeField] private TMP_Text txtName;
         [SerializeField] private TMP_Text txtScore;
         [SerializeField] private Image imgAvatar;
-        [SerializeField] private GameObject meHighlight;
         [SerializeField] private GameObject chestReward;
+        
+        [Header("MyRows")]
+        [SerializeField] private GameObject meHighlight;
+        [SerializeField] private Color myTextColor;
+        [SerializeField] private GameObject cursorHighlight;
 
         public int DataIndex { get; set; } = -1;
 
@@ -38,6 +42,16 @@ namespace MNV
             if (meHighlight != null)
                 meHighlight.SetActive(data.IsMe);
 
+            if (txtName != null)
+            {
+                txtName.color = data.IsMe ? myTextColor : Color.white;
+            }
+
+            if (cursorHighlight != null)
+            {
+                cursorHighlight.SetActive(data.IsMe);
+            }
+            
             UpdateChestReward(data.Rank);
         }
 
@@ -57,7 +71,7 @@ namespace MNV
                     ChestUI chestUI = chestReward.GetComponent<ChestUI>();
                     if (chestUI != null)
                     {
-                        chestUI.SetupRewards(rewardData.ToRewardDataArray());
+                        chestUI.SetupRewards(rank, rewardData.ToRewardDataArray());
                     }
                 }
             }

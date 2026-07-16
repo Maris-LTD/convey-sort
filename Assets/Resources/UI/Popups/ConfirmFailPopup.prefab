@@ -290,6 +290,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3712349994814234856, guid: 63609572178b38946a26adc830ff70c3, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: e6c40f686159c254c94860af26ff3476, type: 2}
     - target: {fileID: 7646907180930139317, guid: 63609572178b38946a26adc830ff70c3, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -513,7 +517,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5463992127819978378, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
       propertyPath: m_fontSize
-      value: 67.85
+      value: 105.2
       objectReference: {fileID: 0}
     - target: {fileID: 5491958399483503321, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
       propertyPath: m_text
@@ -609,7 +613,7 @@ MonoBehaviour:
   content: {fileID: 6676665209215058855}
   closeButtons:
   - {fileID: 927010690210104881}
-  alphaPanel: 220
+  alphaPanel: 250
   confirmButton: {fileID: 6062995351009708419}
   holdOnController: {fileID: 7809916055054202006}
   resourceContainer: {fileID: 4354405097905267427}

@@ -8,8 +8,8 @@ namespace BallSort.Gameplay
 {
     public class ContainerView : MonoBehaviour
     {
-        private const string IdleState = "Holder_Cover_Idle";
-        private const string OpenState = "Holder_Cover_Close";
+        private const string IdleState = "ContainerIdle";
+        private const string OpenState = "ContainerClose";
 
         [SerializeField] private Renderer mainRequiredColor;
         [SerializeField] private ColorConfigDb colorConfigDb;

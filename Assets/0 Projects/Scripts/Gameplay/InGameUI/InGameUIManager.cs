@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Adapter;
 using BallSort.AnimationSequencer;
+using BallSort.GameData;
 using BallSort.GameFlow;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
@@ -21,6 +23,8 @@ namespace BallSort.Gameplay
         [SerializeField] private Button retryButton;
         [SerializeField] private UICoin uiCoin;
         [SerializeField] private AnimationHelper animationHelper;
+        [SerializeField] private AddSlotBoosterAnimation addSlotBoosterAnimation;
+        [SerializeField] private RemoveColorBoosterAnimation removeColorBoosterAnimation;
         [SerializeField] private List<Transform> uiElements;
 
         [Inject] private readonly IGamePopup _gamePopup;
@@ -29,7 +33,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IGameNavigationService _gameNavigation;
         [Inject] private readonly ILevelTrackerManager _levelTrackerManager;
         [Inject] private readonly IGameStatusService _gameStatusService;
-        
+
         private LoadingPopup _loadingPopup;
         private bool _isTutorialActive;
 
@@ -39,6 +43,8 @@ namespace BallSort.Gameplay
             settingButton?.onClick.AddListener(HandleSettingButton);
             _eventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             _eventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+            _eventBus.Subscribe<PlayAddSlotBoosterAnimationEvent>(HandlePlayAddSlotBoosterAnimationEvent);
+            _eventBus.Subscribe<PlayRemoveColorBoosterAnimationEvent>(HandlePlayRemoveColorBoosterAnimationEvent);
         }
 
         private void OnDestroy()
@@ -47,6 +53,8 @@ namespace BallSort.Gameplay
             settingButton?.onClick.RemoveAllListeners();
             _eventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             _eventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
+            _eventBus.Unsubscribe<PlayAddSlotBoosterAnimationEvent>(HandlePlayAddSlotBoosterAnimationEvent);
+            _eventBus.Unsubscribe<PlayRemoveColorBoosterAnimationEvent>(HandlePlayRemoveColorBoosterAnimationEvent);
         }
 
         public void Initialize()
@@ -64,7 +72,11 @@ namespace BallSort.Gameplay
             if (!notOpenUI && !_isTutorialActive)
             {
                 uiElements.ForEach(x => x.gameObject.SetActive(true));
-                animationHelper.StartAnimation(1.5f);
+
+                if (level > GameConfigAdapter.QuickSpamLevel)
+                {
+                    animationHelper.StartAnimation(1.5f);
+                }
             }
             else
             {
@@ -81,7 +93,7 @@ namespace BallSort.Gameplay
                 retryPopup.Initialize(() =>
                 {
                     _eventBus.Publish(new GameRetryEvent());
-                    _levelTrackerManager.OnLevelFailed(_gameUserData.Level);
+                    _levelTrackerManager.OnLevelFailed(_gameUserData.Level, LevelLoader.Load(_gameUserData.Level).levelType);
                 });
             }
 
@@ -103,7 +115,7 @@ namespace BallSort.Gameplay
 
         private void HandleQuitToHome()
         {
-            _levelTrackerManager.OnLevelFailed(_gameUserData.Level);
+            _levelTrackerManager.OnLevelFailed(_gameUserData.Level, LevelLoader.Load(_gameUserData.Level).levelType);
             _gamePopup.Hide<ConfirmFailPopup>();
             _gameNavigation.QuitToHome();
         }
@@ -128,15 +140,9 @@ namespace BallSort.Gameplay
             _loadingPopup.TweenProgress(1, 0.5f, () => _gamePopup.Hide<LoadingPopup>());
         }
 
-        private void HandleTutorialStartedEvent(TutorialStartedEvent evt)
-        {
-            _isTutorialActive = true;
-        }
+        private void HandleTutorialStartedEvent(TutorialStartedEvent evt) { _isTutorialActive = true; }
 
-        private void HandleTutorialCompletedEvent(TutorialCompletedEvent evt)
-        {
-            _isTutorialActive = false;
-        }
+        private void HandleTutorialCompletedEvent(TutorialCompletedEvent evt) { _isTutorialActive = false; }
 
         private void HandleSettingButton()
         {
@@ -144,14 +150,39 @@ namespace BallSort.Gameplay
             {
                 return;
             }
-            
+
             var inGameSettings = PopupManager.Instance.Get<InGameSettingsPopup>();
             if (inGameSettings != null)
             {
                 inGameSettings.OnClickRetry = HandleRetryButtonClick;
                 inGameSettings.OnClickHome = HandleHomeButtonClick;
             }
+
             PopupManager.Instance.Show<InGameSettingsPopup>();
+        }
+
+        private void HandlePlayAddSlotBoosterAnimationEvent(PlayAddSlotBoosterAnimationEvent evt)
+        {
+            if (addSlotBoosterAnimation != null)
+            {
+                addSlotBoosterAnimation.Play(evt.FromRect, evt.OnComplete);
+            }
+            else
+            {
+                evt.OnComplete?.Invoke();
+            }
+        }
+
+        private void HandlePlayRemoveColorBoosterAnimationEvent(PlayRemoveColorBoosterAnimationEvent evt)
+        {
+            if (removeColorBoosterAnimation != null)
+            {
+                removeColorBoosterAnimation.Play(evt.FromRect, evt.OnComplete);
+            }
+            else
+            {
+                evt.OnComplete?.Invoke();
+            }
         }
     }
 }

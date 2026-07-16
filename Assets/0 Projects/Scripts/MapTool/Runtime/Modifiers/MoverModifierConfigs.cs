@@ -12,20 +12,16 @@ namespace BallSort.MapTool.Modifiers
         public override string ToMechanicData() => string.Empty;
         public override void FromMechanicData(string data) { }
 
-        // No spawned visual: Hidden paints the mover with the hidden material. The host is a freshly
-        // regenerated mover preview, so applying it directly is safe. The real color is shown by a gizmo
-        // (see MapHiddenGizmoDrawer).
+        // Mirrors runtime HiddenMoverView: hide the mover's own display and cover it with the HiddenView.
+        // The host is a freshly regenerated mover preview (destroyed on refresh), so disabling its renderer
+        // needs no restore. The real color underneath is shown by a gizmo (see MapHiddenGizmoDrawer).
         public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
         {
-            var prefab = Resources.Load<GameObject>("Mechanics/HiddenView");
-            var hidden = prefab != null ? prefab.GetComponent<HiddenView>() : null;
             var mover = host.GetComponent<MoverView>();
             var renderer = mover != null && mover.Display != null ? mover.Display.DisplayRenderer : null;
-            if (hidden != null && hidden.HiddenMaterial != null && renderer != null)
-            {
-                renderer.sharedMaterial = hidden.HiddenMaterial;
-            }
-            return null;
+            if (renderer != null) renderer.enabled = false;
+
+            return SpawnView("Mechanics/HiddenView", host);
         }
     }
 

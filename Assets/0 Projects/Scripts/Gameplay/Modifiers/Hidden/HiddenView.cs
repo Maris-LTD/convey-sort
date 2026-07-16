@@ -10,15 +10,13 @@ namespace BallSort.Gameplay
     {
         [Inject] private readonly IVfxSpawnService _vfxSpawnService;
 
-        [SerializeField] private Material _hiddenMaterial;
+        [SerializeField] private GameObject hiddenVisual;
         [SerializeField] private SpriteRenderer questionMark;
         [SerializeField] private GameObject revealVfxPrefab;
 
         [Header("Reveal Animation")]
         [SerializeField] private float revealDuration = 0.3f;
         [SerializeField] private float scaleUpFactor = 1.3f;
-
-        public Material HiddenMaterial => _hiddenMaterial;
 
         private Vector3 _initialScale;
         private Color _initialColor;
@@ -54,6 +52,7 @@ namespace BallSort.Gameplay
             if (!_cached) return;
             questionMark.transform.localScale = _initialScale;
             questionMark.color = _initialColor;
+            hiddenVisual.SetActive(true);
         }
 
         public void Open(Action onComplete = null)
@@ -69,6 +68,8 @@ namespace BallSort.Gameplay
                 onComplete?.Invoke();
                 return;
             }
+            
+            hiddenVisual.SetActive(false);
 
             _revealSequence?.Kill();
             _revealSequence = DOTween.Sequence();

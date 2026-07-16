@@ -46,10 +46,10 @@ namespace MNV
             _boosterType = boosterType;
             _quantityPerPurchase = GameConfigAdapter.BoosterPerPurchase;
             _totalCoinCost = _quantityPerPurchase * BoosterPriceConfig.GetCoinPrice(boosterType);
-            coinBuyText.text = _totalCoinCost.ToString();
+            coinBuyText.text = "<sprite=0>" + _totalCoinCost;
 
             if (boosterQuantityText != null)
-                boosterQuantityText.text = $"x{_quantityPerPurchase}";
+                boosterQuantityText.text = $"+{_quantityPerPurchase}";
 
             if (boosterIcon != null)
             {
