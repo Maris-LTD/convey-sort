@@ -41,7 +41,14 @@ namespace BallSort.MagicStreak
 
             yield return null;
 
-            _canvasGroup.alpha = _magicStreakController.IsEventActive ? 1f : 0f;
+            if (!_magicStreakController.IsEventActive)
+            {
+                _canvasGroup.alpha = 0f;
+                yield break;
+            }
+
+            _canvasGroup.alpha = 1f;
+
 
             var newStreak = _magicStreakController.CurrentStreak;
             if (_currentStreak == newStreak) yield break;

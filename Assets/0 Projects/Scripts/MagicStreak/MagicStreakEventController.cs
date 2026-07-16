@@ -181,10 +181,7 @@ namespace BallSort.MagicStreak
         private void OnLevelCompleted(TrackLevelCompletedEvent evt)
         {
             if (!IsEventActive)
-            {
-                TryStartEvent();
                 return;
-            }
 
             int currentStreak = UserData.Data.magicStreakCount;
             int multiplier = GetMultiplier(currentStreak);
