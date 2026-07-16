@@ -49,6 +49,7 @@ namespace BallSort.Gameplay
             else
             {
                 displayRenderer.sharedMaterial = colorConfigDb.GetMainMaterial(colorId);
+                displayRenderer.enabled = true;
             }
         }
 

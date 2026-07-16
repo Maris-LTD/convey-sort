@@ -21,11 +21,11 @@ namespace BallSort.MapTool.Modifiers
             var hidden = prefab != null ? prefab.GetComponent<HiddenView>() : null;
             var mover = host.GetComponent<MoverView>();
             var renderer = mover != null && mover.Display != null ? mover.Display.DisplayRenderer : null;
-            if (hidden != null && hidden.HiddenMaterial != null && renderer != null)
-            {
-                renderer.sharedMaterial = hidden.HiddenMaterial;
-            }
-            return null;
+            // if (hidden != null && hidden.HiddenMaterial != null && renderer != null)
+            // {
+            //     renderer.sharedMaterial = hidden.HiddenMaterial;
+            // }
+             return null;
         }
     }
 
