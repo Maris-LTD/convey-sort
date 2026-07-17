@@ -26,6 +26,7 @@ namespace BallSort.Gameplay
         [SerializeField] private PostProcessingManager postProcessingManager;
         [SerializeField] private TutorialManager tutorialManager;
         [SerializeField] private BoosterManager boosterManager;
+        [SerializeField] private NewFeatureIntroPresenter newFeatureIntro;
 
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IRequestBus _requestBus;
@@ -152,10 +153,10 @@ namespace BallSort.Gameplay
                 Setup(data);
 
                 inGameUIManager.SetUp(levelIndex);
-                
-                if (tutorialManager != null && tutorialManager.CheckLevelTutorial(levelIndex))
+
+                if (newFeatureIntro == null || !newFeatureIntro.TryShow(levelIndex, gameStatusService, () => StartLevelTutorial(levelIndex)))
                 {
-                    tutorialManager.StartTutorial(levelIndex);
+                    StartLevelTutorial(levelIndex);
                 }
             }
             catch (Exception ex)
@@ -163,6 +164,14 @@ namespace BallSort.Gameplay
                 Debug.LogError(
                     $"[GameplayBoostrap] Failed to decompress/deserialize level {levelIndex}: {ex.Message} \n {ex.StackTrace}",
                     this);
+            }
+        }
+
+        private void StartLevelTutorial(int levelIndex)
+        {
+            if (tutorialManager != null && tutorialManager.CheckLevelTutorial(levelIndex))
+            {
+                tutorialManager.StartTutorial(levelIndex);
             }
         }
 

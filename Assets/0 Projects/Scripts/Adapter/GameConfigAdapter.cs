@@ -48,7 +48,7 @@ namespace BallSort.Adapter
         {
             get
             {
-                const string defaultValue = "0_3|1_6|2_9|3_15";
+                const string defaultValue = "0_3|1_6|2_15|3_18";
                 string remoteValue = RemoteConfigManager.GetString("BoosterUnlock", defaultValue);
                 return string.IsNullOrEmpty(remoteValue) ? defaultValue : remoteValue;
             }

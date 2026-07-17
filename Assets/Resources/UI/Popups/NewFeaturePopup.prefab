@@ -175,6 +175,7 @@ GameObject:
   - component: {fileID: 5506533730510784083}
   - component: {fileID: 6879435543066328371}
   - component: {fileID: 7083706626508414049}
+  - component: {fileID: 7492623132509519382}
   m_Layer: 5
   m_Name: Title1
   m_TagString: Untagged
@@ -232,7 +233,7 @@ MonoBehaviour:
   m_text: NEW FEATURE!
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: b9fe3c25cbfcedd48bd42d6d349129d9, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: e6c40f686159c254c94860af26ff3476, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -256,13 +257,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 90
-  m_fontSizeBase: 90
+  m_fontSize: 95
+  m_fontSizeBase: 95
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -432,7 +433,7 @@ MonoBehaviour:
   m_SamplingWidth: 1
   m_SamplingScale: 1
   m_TransitionFilter: 4
-  m_TransitionRate: 0.5
+  m_TransitionRate: 0.043
   m_TransitionReverse: 1
   m_TransitionTex: {fileID: 2800000, guid: 242ced0b0a24b475d9571071bb8e6b6a, type: 3}
   m_TransitionTexScale: {x: 1, y: 1}
@@ -440,13 +441,13 @@ MonoBehaviour:
   m_TransitionTexSpeed: {x: 0, y: 0}
   m_TransitionRotation: 0
   m_TransitionKeepAspectRatio: 1
-  m_TransitionWidth: 0.1
+  m_TransitionWidth: 0.056
   m_TransitionSoftness: 0
   m_TransitionRange:
     m_Min: 0
     m_Max: 1
   m_TransitionColorFilter: 4
-  m_TransitionColor: {r: 1, g: 0.92926645, b: 0, a: 1}
+  m_TransitionColor: {r: 1, g: 1, b: 1, a: 1}
   m_TransitionColorGlow: 1
   m_TransitionPatternReverse: 0
   m_TransitionAutoPlaySpeed: 1
@@ -482,7 +483,7 @@ MonoBehaviour:
     m_NumAlphaKeys: 2
   m_TargetMode: 0
   m_TargetColor: {r: 1, g: 1, b: 1, a: 1}
-  m_TargetRange: 1
+  m_TargetRange: 0.1
   m_TargetSoftness: 0.5
   m_BlendType: 1
   m_SrcBlendMode: 1
@@ -494,13 +495,13 @@ MonoBehaviour:
   m_ShadowMirrorScale: 0.5
   m_ShadowBlurIntensity: 1
   m_ShadowColorFilter: 4
-  m_ShadowColor: {r: 0.030995142, g: 0.3301887, b: 0, a: 1}
+  m_ShadowColor: {r: 0.16078432, g: 0.003921565, b: 0.15426604, a: 1}
   m_ShadowColorGlow: 0
-  m_GradationMode: 0
+  m_GradationMode: 3
   m_GradationIntensity: 1
   m_GradationColorFilter: 1
-  m_GradationColor1: {r: 1, g: 1, b: 1, a: 1}
-  m_GradationColor2: {r: 1, g: 1, b: 1, a: 1}
+  m_GradationColor1: {r: 0.8396226, g: 0.76266325, b: 0.30495724, a: 1}
+  m_GradationColor2: {r: 0.61049575, g: 0.5332766, b: 0.010960094, a: 1}
   m_GradationColor3: {r: 1, g: 1, b: 1, a: 1}
   m_GradationColor4: {r: 1, g: 1, b: 1, a: 1}
   m_GradationGradient:
@@ -534,8 +535,8 @@ MonoBehaviour:
     m_NumColorKeys: 2
     m_NumAlphaKeys: 2
   m_GradationOffset: 0
-  m_GradationScale: 1
-  m_GradationRotation: 0
+  m_GradationScale: 0.06723357
+  m_GradationRotation: 45
   m_GradationWrapMode: 0
   m_GradationReverse: 0
   m_AllowToModifyMeshShape: 1
@@ -560,6 +561,22 @@ MonoBehaviour:
   m_DetailTexSpeed: {x: 0, y: 0}
   m_CustomRoot: {fileID: 0}
   m_Flip: 0
+--- !u!114 &7492623132509519382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1726454760593423632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7e176b01107c6d4c8b1c3e8eeae51f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.TMPArchText
+  radius: 3000
+  arcAngle: 15
+  inverted: 1
+  updateEveryFrame: 0
 --- !u!1 &3668763313082444859
 GameObject:
   m_ObjectHideFlags: 0
@@ -619,7 +636,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0, g: 0, b: 0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -715,7 +732,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 9ebd3b23b4e70af4f9ebaeeca6509048, type: 2}
+  m_Sprite: {fileID: 21300000, guid: 77b8994a3de6a8946bcf65fb28b63175, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -903,7 +920,7 @@ MonoBehaviour:
   m_text: Hidden!
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: b9fe3c25cbfcedd48bd42d6d349129d9, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: e6c40f686159c254c94860af26ff3476, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -927,8 +944,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 80
-  m_fontSizeBase: 80
+  m_fontSize: 90
+  m_fontSizeBase: 90
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1103,7 +1120,7 @@ MonoBehaviour:
   m_SamplingWidth: 1
   m_SamplingScale: 1
   m_TransitionFilter: 4
-  m_TransitionRate: 0.5
+  m_TransitionRate: 0.043
   m_TransitionReverse: 1
   m_TransitionTex: {fileID: 2800000, guid: 242ced0b0a24b475d9571071bb8e6b6a, type: 3}
   m_TransitionTexScale: {x: 1, y: 1}
@@ -1111,13 +1128,13 @@ MonoBehaviour:
   m_TransitionTexSpeed: {x: 0, y: 0}
   m_TransitionRotation: 0
   m_TransitionKeepAspectRatio: 1
-  m_TransitionWidth: 0.1
+  m_TransitionWidth: 0.056
   m_TransitionSoftness: 0
   m_TransitionRange:
     m_Min: 0
     m_Max: 1
   m_TransitionColorFilter: 4
-  m_TransitionColor: {r: 1, g: 0.92926645, b: 0, a: 1}
+  m_TransitionColor: {r: 1, g: 1, b: 1, a: 1}
   m_TransitionColorGlow: 1
   m_TransitionPatternReverse: 0
   m_TransitionAutoPlaySpeed: 1
@@ -1153,7 +1170,7 @@ MonoBehaviour:
     m_NumAlphaKeys: 2
   m_TargetMode: 0
   m_TargetColor: {r: 1, g: 1, b: 1, a: 1}
-  m_TargetRange: 1
+  m_TargetRange: 0.1
   m_TargetSoftness: 0.5
   m_BlendType: 1
   m_SrcBlendMode: 1
@@ -1165,13 +1182,13 @@ MonoBehaviour:
   m_ShadowMirrorScale: 0.5
   m_ShadowBlurIntensity: 1
   m_ShadowColorFilter: 4
-  m_ShadowColor: {r: 0.030995142, g: 0.3301887, b: 0, a: 1}
+  m_ShadowColor: {r: 0.16078432, g: 0.003921569, b: 0.15294118, a: 1}
   m_ShadowColorGlow: 0
-  m_GradationMode: 0
+  m_GradationMode: 3
   m_GradationIntensity: 1
   m_GradationColorFilter: 1
-  m_GradationColor1: {r: 1, g: 1, b: 1, a: 1}
-  m_GradationColor2: {r: 1, g: 1, b: 1, a: 1}
+  m_GradationColor1: {r: 0.8396226, g: 0.76266325, b: 0.30495724, a: 1}
+  m_GradationColor2: {r: 0.61049575, g: 0.5332766, b: 0.010960094, a: 1}
   m_GradationColor3: {r: 1, g: 1, b: 1, a: 1}
   m_GradationColor4: {r: 1, g: 1, b: 1, a: 1}
   m_GradationGradient:
@@ -1205,8 +1222,8 @@ MonoBehaviour:
     m_NumColorKeys: 2
     m_NumAlphaKeys: 2
   m_GradationOffset: 0
-  m_GradationScale: 1
-  m_GradationRotation: 0
+  m_GradationScale: 0.06723357
+  m_GradationRotation: 45
   m_GradationWrapMode: 0
   m_GradationReverse: 0
   m_AllowToModifyMeshShape: 1
@@ -1450,7 +1467,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -120, y: -160}
+  m_SizeDelta: {x: -120, y: -60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2900634944480393778
 CanvasRenderer:
@@ -1483,7 +1500,7 @@ MonoBehaviour:
   m_text: "Hehehehe Hehehehe Hehehehe \nHehehehe Hehehehe Hehehehe"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 6fe3b989ebb57b2439cd926895db15bf, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 9e84827e2170d0a498f2f3813e26d430, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1606,7 +1623,7 @@ MonoBehaviour:
   bgCanvasGroup: {fileID: 4474090758525010612}
   content: {fileID: 376281758274689074}
   closeButtons: []
-  alphaPanel: 255
+  alphaPanel: 240
   featureIcon: {fileID: 8837651820267043287}
   featureName: {fileID: 7478293466541653509}
   featureDescription: {fileID: 8876797374274961586}
@@ -1672,7 +1689,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 825031501349598275, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 450
+      value: 480
       objectReference: {fileID: 0}
     - target: {fileID: 825031501349598275, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_SizeDelta.y

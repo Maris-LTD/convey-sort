@@ -229,6 +229,7 @@ MonoBehaviour:
   postProcessingVolume: {fileID: 5034737497659122999}
   highLightOpaque: {fileID: 397680740630967285, guid: 65bc7dbf4170f435aa868c779acfb082, type: 2}
   highlightTransparent: {fileID: -7303173095473421130, guid: 65bc7dbf4170f435aa868c779acfb082, type: 2}
+  mainCamera: {fileID: 0}
 --- !u!1 &6825756605719502337
 GameObject:
   m_ObjectHideFlags: 0
@@ -240,6 +241,7 @@ GameObject:
   - component: {fileID: 1677345822716406550}
   - component: {fileID: 983816107185691017}
   - component: {fileID: 5473087127103868882}
+  - component: {fileID: 553008950733195959}
   m_Layer: 0
   m_Name: MainGameplay
   m_TagString: Untagged
@@ -286,6 +288,8 @@ MonoBehaviour:
     width: 8
     height: 14
     moveDir: 1
+    speedMoving: 10
+    levelType: 0
     holders:
     - linkedTrack: 0
       position:
@@ -589,6 +593,7 @@ MonoBehaviour:
   postProcessingManager: {fileID: 6763510369312073107}
   tutorialManager: {fileID: 0}
   boosterManager: {fileID: 5083686567708499698}
+  newFeatureIntro: {fileID: 553008950733195959}
 --- !u!114 &5473087127103868882
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -601,6 +606,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 073440214b0e47eda9742e291dd96225, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Electron.Eject::Electron.Eject.EjectScope
+--- !u!114 &553008950733195959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6825756605719502337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9ed6073e78c31648a80e49ba4e0a9ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.NewFeatureIntroPresenter
+  featureDatabase: {fileID: 11400000, guid: 5e2eb857c20e20a4d85ed337be08ef68, type: 2}
+  extraDelay: 0.75
 --- !u!1 &6852682732079285101
 GameObject:
   m_ObjectHideFlags: 0
