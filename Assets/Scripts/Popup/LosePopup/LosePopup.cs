@@ -1,4 +1,3 @@
-using System;
 using BallSort;
 using DG.Tweening;
 using Electron.Eject;
@@ -18,7 +17,6 @@ namespace MNV
         [SerializeField] private Button defaultContinueButton;
         [SerializeField] private Button adsContinueButton;
         [SerializeField] private LoseReasonController loseReasonController;
-        [SerializeField] private Button holdButton;
         [SerializeField] private CanvasGroup allCanvasGroup;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private RectTransform reasonContainer;
@@ -34,12 +32,8 @@ namespace MNV
         private float _reasonWidth;
         private const float SweepDuration = 0.3f;
 
-        private Action _onHideComplete;
-
         private int continueCoinCost;
-        private bool _isUsingReward;
-        private bool _isContinuing;
-        
+
         protected override void Awake()
         {
             bgCanvasGroup.GetComponent<Image>().color = new Color(0, 0, 0, alphaPanel / 255f);
@@ -63,9 +57,7 @@ namespace MNV
 
         private void OnRevivePurchased()
         {
-            _isUsingReward = false;
-            _isContinuing = true;
-            Hide();
+            ContinueAndHide(false);
         }
 
         private void OnEnable()
@@ -83,8 +75,10 @@ namespace MNV
         public void Init(List<string> reasons)
         {
             loseReasonController.Init(reasons);
+            _sweepTween?.Kill();
+            reasonContainer.anchoredPosition = Vector2.zero;
             _reasonWidth = reasonContainer.GetChild(0).GetComponent<RectTransform>().rect.width;
-            continueCoinCost = GameConfigAdapter.CoinContinue; 
+            continueCoinCost = GameConfigAdapter.CoinContinue;
             UpdateTitle();
         }
         
@@ -167,61 +161,24 @@ namespace MNV
                 return;
             }
 
-            _isUsingReward = false;
-            _isContinuing = true;
-            Hide();
+            ContinueAndHide(false);
         }
 
         private void OnAdsContinueButtonClicked()
         {
             _gameAdsService.TryShowReward(
                 RewardPlacement.PlayOnContinue,
-                () =>
-                {
-                    _isUsingReward = true;
-                    _isContinuing = true;
-                    Hide();
-                },
+                () => ContinueAndHide(true),
                 null);
         }
 
-        private void OnHideComplete()
+        private void ContinueAndHide(bool reward)
         {
-            if (!_isContinuing) return;
-            _isContinuing = false;
-
-            GameplayEventBus.Publish<ContinueGameEvent>(new()
+            _onHideComplete = () => GameplayEventBus.Publish<ContinueGameEvent>(new()
             {
-                isReward = _isUsingReward
+                isReward = reward
             });
-        }
-
-        public override void Hide()
-        {
-            if (!IsShowing)
-                return;
-
-            IsShowing = false;
-
-            bgCanvasGroup.DOKill();
-            content.DOKill();
-
-            Sequence seq = DOTween.Sequence();
-
-            seq.Join(
-                bgCanvasGroup.DOFade(0f, 0.15f)
-            );
-
-            seq.Join(
-                content.DOScale(0f, 0.18f)
-                    .SetEase(Ease.InBack)
-            );
-
-            seq.OnComplete(() =>
-            {
-                gameObject.SetActive(false);
-                OnHideComplete();
-            });
+            HideAndInvokeCallback();
         }
     }
 }

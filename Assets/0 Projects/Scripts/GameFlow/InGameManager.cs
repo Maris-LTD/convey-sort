@@ -111,9 +111,9 @@ namespace BallSort.GameFlow
         private IEnumerator CoShowLoseGamePopup(GameLostEvent evt)
         {
             yield return new WaitForSeconds(0.5f);
-            _gamePopup.Get<MNV.LosePopup>()?.Init(evt.ReasonIds);
+            _gamePopup.Get<MNV.NoMovesPopup>()?.Init(evt.ReasonIds);
 
-            _gamePopup.Show<MNV.LosePopup>();
+            _gamePopup.Show<MNV.NoMovesPopup>();
         }
     }
 }
