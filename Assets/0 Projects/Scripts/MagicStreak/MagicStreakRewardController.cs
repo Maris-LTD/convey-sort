@@ -192,7 +192,7 @@ namespace BallSort.MagicStreak
                 M(50, RewardData.Booster4(1)),
                 M(50, RewardData.Coin(600)),
                 M(50, RewardData.Live(360)),
-                M(50, RewardData.Coin(1000)),
+                M(50, RewardData.Coin(10000)),
 #else
                 // Mốc 1-5
                 M(5,  RewardData.Live(30)),
@@ -220,7 +220,7 @@ namespace BallSort.MagicStreak
                 M(800, RewardData.Booster4(1)),
                 M(800, RewardData.Coin(600)),
                 M(1000, RewardData.Live(360)),
-                M(1200, RewardData.Coin(1000)),
+                M(1200, RewardData.Coin(10000)),
 #endif
             };
 

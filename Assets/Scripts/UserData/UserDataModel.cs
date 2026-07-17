@@ -41,6 +41,11 @@ namespace MNV
         public int magicStreakClaimedMilestones;
         public long magicStreakEventStartTimeTicks;
         public bool magicStreakEventCompleted;
+        
+        // Journey
+        public int journeyRewardClaimed;
+        public int journeyImageIndex;
+        
 
         public UserDataModel()
         {
@@ -59,6 +64,9 @@ namespace MNV
             magicStreakClaimedMilestones = 0;
             magicStreakEventStartTimeTicks = 0;
             magicStreakEventCompleted = false;
+
+            journeyRewardClaimed = 0;
+            journeyImageIndex = 0;
 
             playerName = "Player";
             matchFail = 0;
