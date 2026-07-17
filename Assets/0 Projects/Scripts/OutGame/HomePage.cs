@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Electron.Eject;
+using MNV.WelcomeBack;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,6 +21,10 @@ namespace BallSort.OutGame
         
         [Inject] private readonly IGameUserData _gameUserData;
 
+        private WelcomeBackService _welcomeBackService;
+        private WelcomeBackService WelcomeBackService =>
+            _welcomeBackService ??= new WelcomeBackService(new WelcomeBackConfigFactory().Create());
+        
         public void ShowSceneEntry()
         {
             if (levelChain != null)
@@ -33,6 +38,8 @@ namespace BallSort.OutGame
                 playButton.SetInteract(false);   
                 StartCoroutine(StartCoin());
             }
+            
+            CheckWelcomeBackGift();
         }
 
         public override void Show(bool fromRight)
@@ -84,6 +91,28 @@ namespace BallSort.OutGame
             yield return new WaitForSeconds(2f);
             playButton.SetInteract(true);
             blockedButtons.ForEach(b => b.interactable = true);
+        }
+        
+        private IEnumerator ShowGiftWelcomeBack(WelcomeBackConfig currentConfig)
+        {
+            yield return new WaitForSeconds(sceneEntryDelay);
+            RewardData[] rewards = currentConfig.ToRewards();
+            WelcomeBackService.Claim(currentConfig);
+            PopupManager.Instance.Show<RewardPopup>().Setup("Daily Reward!", rewards);
+        }
+        
+                
+        private void CheckWelcomeBackGift()
+        {
+            WelcomeBackConfig currentConfig = WelcomeBackService.GetAvailableReward();
+
+            if (currentConfig == null)
+            {
+                WelcomeBackService.MarkLoginNow();
+                return;
+            }
+
+            StartCoroutine(ShowGiftWelcomeBack(currentConfig));
         }
     }
 }
