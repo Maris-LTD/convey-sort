@@ -32,6 +32,7 @@ namespace BallSort.Gameplay
 
         private readonly List<ReleaseRequest> _currentBatch = new();
         private bool _batchScheduled;
+        private float _releaseSideSign = 1f;
 
         private int Width => holderView != null && holderView.Holder != null ? holderView.Holder.Width : 2;
 
@@ -93,6 +94,9 @@ namespace BallSort.Gameplay
             }
 
             float nextExitAllowedTime = 0f;
+
+            Vector3 exitOffsetDir = (movementData != null ? movementData.releaseBezierOffsetDirection : Vector3.right)
+                                    * _releaseSideSign;
 
             foreach (var req in _currentBatch)
             {
@@ -160,7 +164,6 @@ namespace BallSort.Gameplay
 
                 float exitHeight = movementData != null ? movementData.releaseBezierHeight : 0.5f;
                 float exitOffset = movementData != null ? movementData.releaseBezierOffsetDistance : 0.3f;
-                Vector3 exitOffsetDir = movementData != null ? movementData.releaseBezierOffsetDirection : Vector3.right;
                 AnimationCurve exitCurve = movementData != null ? movementData.releaseExitCurve : AnimationCurve.Linear(0, 0, 1, 1);
 
                 (Vector3 startPos, Vector3 midPoint) exitState = default;
@@ -289,7 +292,8 @@ namespace BallSort.Gameplay
             float duration = movementData != null ? movementData.toHolderDuration : 0.2f;
             float height = movementData != null ? movementData.bezierCurveHeight : 0.5f;
             float offset = movementData != null ? movementData.bezierOffsetDistance : 0.3f;
-            Vector3 offsetDir = movementData != null ? movementData.bezierOffsetDirection : Vector3.right;
+            Vector3 offsetDir = (movementData != null ? movementData.bezierOffsetDirection : Vector3.right)
+                                * _releaseSideSign;
             AnimationCurve curve = movementData != null ? movementData.receiveToCurve : AnimationCurve.Linear(0, 0, 1, 1);
 
             Vector3 midPoint = (startPos + targetPosition) / 2f;
@@ -321,6 +325,24 @@ namespace BallSort.Gameplay
             AnimationCurve curve = movementData != null ? movementData.backwardCurve : AnimationCurve.Linear(0, 0, 1, 1);
 
             return moverView.transform.DOMove(targetPosition, duration).SetEase(curve);
+        }
+
+        public void CacheReleaseSide()
+        {
+            var holder = holderView != null ? holderView.Holder : null;
+            if (_boardService == null || holder == null) return;
+
+            Vector3 forward = _boardService.GetMovementDirection(holderView.transform.position, holder.Data.linkedTrack);
+            if (forward.sqrMagnitude < 1e-6f) return;
+
+            // Board nằm trên mặt XY, trục nhìn là Z. Âm => holder bên trái chiều chạy, dương => bên phải.
+            float signedAngle = Vector3.SignedAngle(holderView.transform.up, forward, Vector3.forward);
+            _releaseSideSign = signedAngle < 0f ? -1f : 1f;
+
+            // Holder luôn vuông góc spline: spline dọc (holder ngang) thì dấu theo up bị đảo.
+            // So lớn/nhỏ thay vì so bằng vì trục spline không đúng tuyệt đối.
+            if (Mathf.Abs(forward.y) > Mathf.Abs(forward.x))
+                _releaseSideSign = -_releaseSideSign;
         }
 
         private Vector3 EvaluateQuadraticBezier(Vector3 p0, Vector3 p1, Vector3 p2, float t)
