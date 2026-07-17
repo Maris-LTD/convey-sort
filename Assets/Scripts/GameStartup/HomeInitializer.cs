@@ -1,9 +1,11 @@
+using BallSort.Adapter;
 using Firebase;
 using Firebase.Extensions;
 using MNV.Advertising;
 using MNV.Notification;
 using System.Collections;
 using UnityEngine;
+using VCGames.LiveOps;
 
 namespace MNV
 {
@@ -15,6 +17,7 @@ namespace MNV
         public static bool ATTReady { get; private set; }
         public static bool MAXReady { get; private set; }
         public static bool RemoteConfigReady { get; private set; }
+        public static bool LiveOpsReady { get; private set; }
 
         private void Start()
         {
@@ -31,6 +34,8 @@ namespace MNV
             StartCoroutine(InitFirebase());
 
             StartCoroutine(InitRemoteConfig());
+
+            StartCoroutine(InitLiveOps());
 
             InitAdjust();
 
@@ -143,6 +148,26 @@ namespace MNV
             yield return WaitUntilOrTimeout(() => done, 20f);
 
             Debug.Log($"RemoteConfig Ready: {RemoteConfigReady}");
+        }
+
+        #endregion
+
+        #region LiveOps
+
+        private IEnumerator InitLiveOps()
+        {
+            // Không throw vì mạng — offline vẫn hoàn tất (cache → seed → bundled fallback).
+            var initTask = LiveOps.Init(new LiveOpsOptions
+            {
+                GameId = "ballsort",
+                LevelAdapter = new BallSortLevelAdapter(),
+            });
+
+            yield return WaitUntilOrTimeout(() => initTask.IsCompleted, 20f);
+
+            LiveOpsReady = initTask.IsCompletedSuccessfully;
+
+            Debug.Log($"LiveOps Ready: {LiveOpsReady} (levels: {LiveOps.Levels.Count})");
         }
 
         #endregion

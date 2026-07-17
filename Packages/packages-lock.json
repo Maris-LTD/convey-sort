@@ -423,6 +423,14 @@
       },
       "url": "https://packages.unity.com"
     },
+    "com.vcgames.liveops": {
+      "version": "file:../../../sdk-unity/com.vcgames.liveops",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.unity.nuget.newtonsoft-json": "3.2.1"
+      }
+    },
     "io.appmetrica.analytics": {
       "version": "6.8.0",
       "depth": 0,

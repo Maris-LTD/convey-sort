@@ -9,7 +9,6 @@ using BallSort.Gameplay.Services;
 using BallSort.Global;
 using BallSort.Tutorial;
 using Electron.Eject;
-using Newtonsoft.Json;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -122,7 +121,7 @@ namespace BallSort.Gameplay
             Setup(evt.LevelIndex);
         }
 
-        private void Setup(int levelIndex)
+        private async void Setup(int levelIndex)
         {
             if (TestSession.HasPendingLevel)
             {
@@ -131,38 +130,22 @@ namespace BallSort.Gameplay
                 return;
             }
 
-            int loadLevelIndex = levelIndex;
-
-            if (loadLevelIndex > 150)
+            // Lineup platform (LiveOps) trước, LevelLoader tự fallback bundled Resources;
+            // vị trí vượt lineup được clamp về level cuối (thay clamp 150 cứng cũ).
+            LevelData data = await LevelLoader.LoadAsync(levelIndex);
+            if (data == null)
             {
-                loadLevelIndex = 150;
-            }
-
-            TextAsset levelAsset = Resources.Load<TextAsset>($"Levels/{loadLevelIndex}");
-            if (levelAsset == null)
-            {
-                Debug.LogError($"[GameplayBoostrap] Level {loadLevelIndex} asset not found in Resources/Levels.", this);
+                Debug.LogError($"[GameplayBoostrap] Level {levelIndex} not available (no lineup, no bundled asset).", this);
                 return;
             }
 
-            try
-            {
-                string decompressed = GzipStringHelper.Decompress(levelAsset.text);
-                LevelData data = JsonConvert.DeserializeObject<LevelData>(decompressed);
-                Setup(data);
+            Setup(data);
 
-                inGameUIManager.SetUp(levelIndex);
-                
-                if (tutorialManager != null && tutorialManager.CheckLevelTutorial(levelIndex))
-                {
-                    tutorialManager.StartTutorial(levelIndex);
-                }
-            }
-            catch (Exception ex)
+            inGameUIManager.SetUp(levelIndex);
+
+            if (tutorialManager != null && tutorialManager.CheckLevelTutorial(levelIndex))
             {
-                Debug.LogError(
-                    $"[GameplayBoostrap] Failed to decompress/deserialize level {levelIndex}: {ex.Message} \n {ex.StackTrace}",
-                    this);
+                tutorialManager.StartTutorial(levelIndex);
             }
         }
 

@@ -33,8 +33,11 @@ namespace BallSort.GameFlow
         public void StartLevel(int levelIndex)
         {
             _currentLevelIndex = levelIndex;
-            _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
+            // Track trước khi publish: bus sync nên GameplayBoostrap consume TestSession pending
+            // ngay trong Publish — check HasPendingLevel của tracker phải chạy khi pending còn đó,
+            // không thì level test (MapTool/preview capture) vẫn bị track + UseLife.
             _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
+            _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
         }
 
         public void QuitToHome()
