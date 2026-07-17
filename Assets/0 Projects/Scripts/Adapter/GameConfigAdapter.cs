@@ -88,7 +88,7 @@ namespace BallSort.Adapter
         {
             get
             {
-                const int defaultValue = 3;
+                const int defaultValue = 1;
                 int remoteValue = RemoteConfigManager.GetInt("BoosterPerPurchase", defaultValue);
                 return remoteValue;
             }

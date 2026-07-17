@@ -130,7 +130,7 @@ namespace BallSort.OutGame
             yield return new WaitForSeconds(sceneEntryDelay);
             RewardData[] rewards = currentConfig.ToRewards();
             WelcomeBackService.Claim(currentConfig);
-            PopupManager.Instance.Show<RewardPopup>().Setup("Daily Reward!", rewards);
+            PopupManager.Instance.Show<RewardPopup>().Setup("Welcome back!", rewards);
 
             yield return null;
             yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
