@@ -28,6 +28,7 @@ namespace BallSort
 
         private static IReadOnlyList<ISegmentDimension> CreateSegmentDimensions(ISegmentConfig config)
         {
+            var device = new UnityDeviceInfoProvider();
             return new ISegmentDimension[]
             {
                 new EngagementDimension(config),
@@ -35,6 +36,8 @@ namespace BallSort
                 new MonetizationDimension(new GameMonetizationMetrics(), config),
                 new MotivationDimension(config),
                 new BoosterUsageDimension(config),
+                new PlatformDimension(device),
+                new GeoDimension(device),
             };
         }
 
