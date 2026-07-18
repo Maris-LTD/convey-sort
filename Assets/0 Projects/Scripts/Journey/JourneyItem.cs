@@ -9,6 +9,8 @@ namespace BallSort.Journey
         [SerializeField] private ChapterJourneyItem _chapterRewardItem;
 
         [SerializeField, HideInInspector] private RectTransform _rectTransform;
+        
+        public RectTransform RectTransform => _rectTransform;
 
         private void OnValidate()
         {
@@ -19,11 +21,14 @@ namespace BallSort.Journey
 
         public void SetUp(RewardJourney data, int index, bool isClaim)
         {
+            int userLevel = UserData.Data.level;
+
             if (data is ChapterRewardJourney chapterData)
             {
                 _chapterRewardItem.gameObject.SetActive(true);
                 float progress = CalculateChapterProgress(chapterData, index);
-                _chapterRewardItem.SetUp(chapterData, progress, isClaim);
+                bool isUnlocked = userLevel >= chapterData.end;
+                _chapterRewardItem.SetUp(chapterData, progress, isUnlocked, isClaim);
             }
             else
             {
@@ -35,7 +40,8 @@ namespace BallSort.Journey
                 _levelRewardItem.gameObject.SetActive(true);
                 int displayLevel = CalculateDisplayLevel(levelData, index);
                 float progress = CalculateLevelProgress(index, displayLevel);
-                _levelRewardItem.SetUp(levelData, displayLevel, progress, isClaim);
+                bool isUnlocked = userLevel >= displayLevel;
+                _levelRewardItem.SetUp(levelData, displayLevel, progress, isUnlocked, isClaim);
             }
             else
             {

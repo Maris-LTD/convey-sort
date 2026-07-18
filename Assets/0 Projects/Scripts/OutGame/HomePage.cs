@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Electron.Eject;
 using BallSort.MagicStreak;
+using BallSort.Journey;
 using MNV.WelcomeBack;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,6 +24,8 @@ namespace BallSort.OutGame
 
         [Inject] private readonly IGameUserData _gameUserData;
         [Inject] private readonly IMagicStreakController _magicStreakController;
+        [Inject] private readonly IJourneyController _journeyController;
+        [Inject] private readonly IGamePopup _gamePopup;
 
         private WelcomeBackService _welcomeBackService;
         private WelcomeBackService WelcomeBackService =>
@@ -130,6 +133,48 @@ namespace BallSort.OutGame
             }
 
             TryShowMagicStreak();
+
+            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<MagicStreakPopUp>());
+
+            TryHandleJourneyReward();
+        }
+
+        /// <summary>
+        /// Journey reward khi về Home:
+        /// - Có pending chapter → show popup nhận chapter (popup tự nhận cả level sau đó).
+        /// - Chỉ pending level → grant thẳng, không show popup chapter.
+        /// </summary>
+        private void TryHandleJourneyReward()
+        {
+            if (_journeyController == null)
+                return;
+
+            _journeyController.RefreshPendingRewards();
+
+            if (_journeyController.PendingChapterReward)
+            {
+                int chapterIndex = _journeyController.GetPendingChapterIndex();
+                if (chapterIndex >= 0)
+                {
+                    var popup = _gamePopup.Show<JourneyRewardChapterPopup>();
+                    popup.SetUpReward(chapterIndex);
+                    return;
+                }
+            }
+
+            // Chỉ có level reward → grant thẳng, không show popup chapter.
+            if (_journeyController.PendingLevelReward)
+            {
+                var rewards = _journeyController.BuildLevelReward();
+                _journeyController.OnClaimReward();
+
+                if (rewards != null && rewards.Count > 0)
+                {
+                    var rewardPopup = _gamePopup.Show<RewardPopup>();
+                    rewardPopup.Setup("Journey Rewards!", rewards.ToArray());
+                    RewardGranter.GrantAll(rewards);
+                }
+            }
         }
 
         /// <summary>

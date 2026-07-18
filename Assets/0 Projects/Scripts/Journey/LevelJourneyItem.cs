@@ -15,9 +15,9 @@ namespace BallSort.Journey
         [SerializeField] private GameObject[] _rewardItems;
         [SerializeField] private TextMeshProUGUI[] _rewardText;
 
-        public void SetUp(LevelRewardJourney data, int displayLevel, float progress, bool isClaim)
+        public void SetUp(LevelRewardJourney data, int displayLevel, float progress, bool isUnlocked, bool isClaim)
         {
-            _lockObject.SetActive(!isClaim);
+            _lockObject.SetActive(!isUnlocked);
             _tickObject.SetActive(isClaim);
             _levelText.text = displayLevel.ToString();
             _levelProgressImage.fillAmount = progress;

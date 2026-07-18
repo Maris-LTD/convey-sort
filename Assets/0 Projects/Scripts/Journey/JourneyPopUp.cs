@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Electron.Eject;
 using MNV;
@@ -35,6 +36,11 @@ namespace BallSort.Journey
 
         private float _viewportHeight;
 
+        // Guard: chặn CheckItemRecycling trong lúc đang reset/layout toàn bộ,
+        // tránh trường hợp content.anchoredPosition còn cũ (lệch xa) khiến
+        // toàn bộ item vừa spawn bị hiểu nhầm là ngoài viewport và bị recycle hết.
+        private bool _isLayouting;
+
         private void Start()
         {
             _viewportHeight = _scrollView.viewport.rect.height;
@@ -54,7 +60,47 @@ namespace BallSort.Journey
         public override void Refresh()
         {
             base.Refresh();
-            InitialLayout(UserData.Data.journeyRewardClaimed);
+            ScrollToCurrent();
+        }
+
+        /// Tìm dataIndex của item tương ứng với level hiện tại của user.
+        /// Trả về item đầu tiên có displayLevel >= userLevel.
+        private int FindCurrentLevelDataIndex()
+        {
+            int userLevel = UserData.Data.level;
+            var controller = _journeyController;
+            var rewards = controller.RewardData.rewards;
+            int nonLoopCount = rewards.Length;
+
+            // Scan non-loop (hữu hạn, thường < 500)
+            for (int i = 0; i < nonLoopCount; i++)
+            {
+                int itemLevel = rewards[i] switch
+                {
+                    LevelRewardJourney lvl => lvl.level,
+                    ChapterRewardJourney chap => chap.end,
+                    _ => 0
+                };
+
+                if (itemLevel >= userLevel)
+                    return i;
+            }
+
+            // User vượt quá toàn bộ non-loop → tính trực tiếp trong loop
+            int lastNonLoopLevel = 0;
+            for (int i = nonLoopCount - 1; i >= 0; i--)
+            {
+                if (rewards[i] is LevelRewardJourney last)
+                {
+                    lastNonLoopLevel = last.level;
+                    break;
+                }
+            }
+
+            // Loop item level = lastNonLoopLevel + (loopIndex + 1) * 10
+            int loopOffset = userLevel - lastNonLoopLevel;
+            int loopIndex = Mathf.Max(0, Mathf.CeilToInt(loopOffset / 10f) - 1);
+            return Mathf.Min(nonLoopCount + loopIndex, GetTotalRewardCount() - 1);
         }
 
         // ─── Pool Management ────────────────────────────────────────────────────
@@ -90,42 +136,44 @@ namespace BallSort.Journey
         /// Khởi tạo: recycle hết, spawn window nhỏ quanh focusDataIndex, set content size, scroll
         private void InitialLayout(int focusDataIndex)
         {
-            int total = GetTotalRewardCount();
-            focusDataIndex = Mathf.Clamp(focusDataIndex, 0, total - 1);
+            _isLayouting = true;
+            try
+            {
+                int total = GetTotalRewardCount();
+                focusDataIndex = Mathf.Clamp(focusDataIndex, 0, total - 1);
 
-            // Trả hết item về pool
-            foreach (var kvp in _activeItems)
-                ReturnItemToPool(kvp.Value);
-            _activeItems.Clear();
-            _itemHeights.Clear();
-            _itemPositions.Clear();
-            _minIndex = 0;
-            _maxIndex = -1;
+                // Trả hết item về pool
+                foreach (var kvp in _activeItems)
+                    ReturnItemToPool(kvp.Value);
+                _activeItems.Clear();
+                _itemHeights.Clear();
+                _itemPositions.Clear();
+                _minIndex = 0;
+                _maxIndex = -1;
 
-            // Content size estimate (để scrollbar đúng) — sẽ tinh chỉnh khi cuộn
-            _scrollView.content.sizeDelta = new Vector2(
-                _scrollView.content.sizeDelta.x,
-                total * AVG_ITEM_HEIGHT
-            );
+                // Content size estimate (để scrollbar đúng) — sẽ tinh chỉnh khi cuộn
+                _scrollView.content.sizeDelta = new Vector2(_scrollView.content.sizeDelta.x, total * AVG_ITEM_HEIGHT);
 
-            // Spawn window nhỏ quanh focusDataIndex
-            int windowSize = POOL_SIZE - 5;
-            int winStart = Mathf.Max(0, focusDataIndex - windowSize / 2);
-            int winEnd = Mathf.Min(total - 1, winStart + windowSize - 1);
-            winStart = Mathf.Max(0, winEnd - windowSize + 1);
+                // Spawn window nhỏ quanh focusDataIndex
+                int windowSize = POOL_SIZE - 5;
+                int winStart = Mathf.Max(0, focusDataIndex - windowSize / 2);
+                int winEnd = Mathf.Min(total - 1, winStart + windowSize - 1);
+                winStart = Mathf.Max(0, winEnd - windowSize + 1);
 
-            // Tính bottomY của winStart dựa trên estimate
-            float startY = winStart * AVG_ITEM_HEIGHT;
-            SpawnRange(winStart, winEnd, startY);
-
-            // Scroll tới focus
-            ScrollToItem(focusDataIndex);
+                // Tính bottomY của winStart dựa trên estimate
+                float startY = winStart * AVG_ITEM_HEIGHT;
+                SpawnRange(winStart, winEnd, startY);
+                ScrollToItem(focusDataIndex);
+            }
+            finally
+            {
+                _isLayouting = false;
+            }
         }
 
         /// Spawn các item [startIndex, endIndex] lên content, bắt đầu từ startY
         private void SpawnRange(int startIndex, int endIndex, float startY)
         {
-            int total = GetTotalRewardCount();
             int claimedIndex = UserData.Data.journeyRewardClaimed;
             float currentY = startY;
 
@@ -134,7 +182,7 @@ namespace BallSort.Journey
                 if (_activeItems.ContainsKey(dataIndex)) continue;
 
                 var item = GetItemFromPool();
-                var rt = item.GetComponent<RectTransform>();
+                var rt = item.RectTransform;
                 rt.anchorMin = new Vector2(0, 0);
                 rt.anchorMax = new Vector2(1, 0);
                 rt.pivot = new Vector2(0.5f, 0);
@@ -178,7 +226,7 @@ namespace BallSort.Journey
 
         private void CheckItemRecycling()
         {
-            if (_activeItems.Count == 0) return;
+            if (_isLayouting || _activeItems.Count == 0) return;
 
             float viewportBottomY = -_scrollView.content.anchoredPosition.y;
             float viewportTopY = viewportBottomY + _viewportHeight;
@@ -192,8 +240,7 @@ namespace BallSort.Journey
             if (_minIndex > _maxIndex || _activeItems.Count == 0) return;
 
             // ── Recycle item dưới màn hình ────────────────────────────────────
-            while (_activeItems.ContainsKey(_minIndex)
-                   && _itemPositions[_minIndex] + _itemHeights[_minIndex] < viewportBottomY - buffer)
+            while (_activeItems.ContainsKey(_minIndex) && _itemPositions[_minIndex] + _itemHeights[_minIndex] < viewportBottomY - buffer)
             {
                 ReturnItemToPool(_activeItems[_minIndex]);
                 _activeItems.Remove(_minIndex);
@@ -201,8 +248,7 @@ namespace BallSort.Journey
             }
 
             // ── Recycle item trên màn hình ────────────────────────────────────
-            while (_activeItems.ContainsKey(_maxIndex)
-                   && _itemPositions[_maxIndex] > viewportTopY + buffer)
+            while (_activeItems.ContainsKey(_maxIndex) && _itemPositions[_maxIndex] > viewportTopY + buffer)
             {
                 ReturnItemToPool(_activeItems[_maxIndex]);
                 _activeItems.Remove(_maxIndex);
@@ -212,8 +258,7 @@ namespace BallSort.Journey
             if (!_activeItems.ContainsKey(_minIndex) || !_activeItems.ContainsKey(_maxIndex)) return;
 
             // ── Spawn thêm phía trên nếu gần top viewport ────────────────────
-            while (_maxIndex + 1 < total
-                   && _itemPositions[_maxIndex] + _itemHeights[_maxIndex] < viewportTopY + buffer)
+            while (_maxIndex + 1 < total && _itemPositions[_maxIndex] + _itemHeights[_maxIndex] < viewportTopY + buffer)
             {
                 float startY = _itemPositions[_maxIndex] + _itemHeights[_maxIndex];
                 SpawnSingle(_maxIndex + 1, startY);
@@ -221,8 +266,7 @@ namespace BallSort.Journey
             }
 
             // ── Spawn thêm phía dưới nếu gần bottom viewport ─────────────────
-            while (_minIndex - 1 >= 0
-                   && _itemPositions[_minIndex] > viewportBottomY - buffer)
+            while (_minIndex - 1 >= 0 && _itemPositions[_minIndex] > viewportBottomY - buffer)
             {
                 int prev = _minIndex - 1;
                 // Spawn tạm ở y=0 để lấy height thực
@@ -268,10 +312,14 @@ namespace BallSort.Journey
 
         // ─── Scroll ────────────────────────────────────────────────────────────
 
+        private void ScrollToCurrent()
+        {
+            InitialLayout(FindCurrentLevelDataIndex());
+        }
+
         private void ScrollToTop()
         {
-            int total = GetTotalRewardCount();
-            JumpToIndex(total - 1);
+            ScrollToCurrent();
         }
 
         private void ScrollToBottom()
@@ -303,15 +351,9 @@ namespace BallSort.Journey
             float startY = winStart * AVG_ITEM_HEIGHT;
             SpawnRange(winStart, winEnd, startY);
 
-            // Scroll đến item
+            // Scroll đến item — căn giữa viewport
             if (_itemPositions.ContainsKey(dataIndex))
-            {
-                float contentHeight = _scrollView.content.rect.height;
-                float maxScroll = Mathf.Max(0, contentHeight - _viewportHeight);
-                float targetScrollY = Mathf.Clamp(_itemPositions[dataIndex], 0, maxScroll);
-                float normalized = maxScroll > 0 ? targetScrollY / maxScroll : 0f;
-                _scrollView.verticalNormalizedPosition = normalized;
-            }
+                ApplyScrollToCenterItem(dataIndex);
         }
 
         private void ScrollToItem(int dataIndex)
@@ -319,19 +361,36 @@ namespace BallSort.Journey
             int total = GetTotalRewardCount();
             dataIndex = Mathf.Clamp(dataIndex, 0, total - 1);
 
-            // Nếu item đã active → scroll thẳng
             if (_itemPositions.ContainsKey(dataIndex))
             {
-                float contentHeight = _scrollView.content.rect.height;
-                float maxScroll = Mathf.Max(0, contentHeight - _viewportHeight);
-                float targetScrollY = Mathf.Clamp(_itemPositions[dataIndex], 0, maxScroll);
-                float normalized = maxScroll > 0 ? targetScrollY / maxScroll : 0f;
-                _scrollView.verticalNormalizedPosition = normalized;
+                ApplyScrollToCenterItem(dataIndex);
                 return;
             }
 
-            // Item chưa có → jump
             JumpToIndex(dataIndex);
+        }
+
+        /// Đặt scroll position sao cho item nằm giữa viewport.
+        private void ApplyScrollToCenterItem(int dataIndex)
+        {
+            float itemBottomY = _itemPositions[dataIndex];
+            float itemHeight = _itemHeights.TryGetValue(dataIndex, out float h) ? h : AVG_ITEM_HEIGHT;
+            float itemCenterY = itemBottomY + itemHeight * 0.5f;
+
+            // targetScrollY = vị trí đáy viewport (content-space) để item center = giữa viewport
+            float targetScrollY = itemCenterY - _viewportHeight * 0.5f;
+
+            float contentHeight = _scrollView.content.rect.height;
+            float maxScroll = Mathf.Max(0, contentHeight - _viewportHeight);
+            targetScrollY = Mathf.Clamp(targetScrollY, 0, maxScroll);
+
+            // Set anchoredPosition trực tiếp thay vì verticalNormalizedPosition —
+            // tránh phụ thuộc vào bounds cache của ScrollRect (bị stale khi popup mới mở lại).
+            // viewportBottomY = -content.anchoredPosition.y  →  anchoredPosition.y = -targetScrollY
+            _scrollView.velocity = Vector2.zero;  // triệt tiêu quán tính kéo còn sót
+            var pos = _scrollView.content.anchoredPosition;
+            pos.y = -targetScrollY;
+            _scrollView.content.anchoredPosition = pos;
         }
 
         public void OnValueChanged(Vector2 value)
@@ -346,6 +405,16 @@ namespace BallSort.Journey
             if (_journeyController.RewardDataLoop != null && _journeyController.RewardDataLoop.rewards.Length > 0)
                 return 10000;
             return _journeyController.RewardData.rewards.Length;
+        }
+
+        IEnumerator DoAnimation()
+        {
+            yield return null;
+        }
+        
+        private void ClaimReward()
+        {
+            
         }
     }
 }

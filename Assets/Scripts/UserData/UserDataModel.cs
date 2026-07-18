@@ -65,8 +65,8 @@ namespace MNV
             magicStreakEventStartTimeTicks = 0;
             magicStreakEventCompleted = false;
 
-            journeyRewardClaimed = 0;
-            journeyImageIndex = 0;
+            journeyRewardClaimed = -1;
+            journeyImageIndex = -1;
 
             playerName = "Player";
             matchFail = 0;

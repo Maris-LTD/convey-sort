@@ -15,10 +15,10 @@ namespace BallSort.Journey
         [SerializeField] private Image _chapterRewardImage;
         [SerializeField] private Button _buttonUseChapterReward;
 
-        public void SetUp(ChapterRewardJourney data, float progress, bool isClaim)
+        public void SetUp(ChapterRewardJourney data, float progress, bool isUnlocked, bool isClaim)
         {
             _progressImage.fillAmount = progress;
-            _lockObject.SetActive(!isClaim);
+            _lockObject.SetActive(!isUnlocked);
             _tickObject.SetActive(isClaim);
             _chapterNameText.text = data.name;
             _levelText.text = $"Level {data.start} - {data.end}";
