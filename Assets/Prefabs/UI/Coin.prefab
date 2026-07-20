@@ -457,6 +457,41 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &6035354414232939531
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4628428138331124945}
+  m_Layer: 5
+  m_Name: FX PIvot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &4628428138331124945
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6035354414232939531}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5285797204555052328}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -100.600006, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &6351645630612220484
 GameObject:
   m_ObjectHideFlags: 0
@@ -510,6 +545,7 @@ GameObject:
   - component: {fileID: 3369555607091683597}
   - component: {fileID: 5007550246106038978}
   - component: {fileID: 8839011233774687873}
+  - component: {fileID: 2749947776977942060}
   m_Layer: 5
   m_Name: Coin
   m_TagString: Untagged
@@ -530,6 +566,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6919959566155309661}
+  - {fileID: 4628428138331124945}
   - {fileID: 2923822193205871334}
   - {fileID: 4499269920883436802}
   m_Father: {fileID: 0}
@@ -649,6 +686,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Utils.ButtonAnimator
   trigger: 0
   ignoreTimeScale: 1
+  target: {fileID: 0}
   scale:
     enabled: 1
     multiplier: {x: 0.9, y: 0.9, z: 0.9}
@@ -692,6 +730,21 @@ MonoBehaviour:
   anchor: {fileID: 2923822193205871334}
   arrivalHandlers:
   - {fileID: 69795626563937162}
+  onEachArrived:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2749947776977942060}
+        m_TargetAssemblyTypeName: BallSort.Gameplay.FXSpawner, Assembly-CSharp
+        m_MethodName: SpawnVFX
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &8839011233774687873
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -843,3 +896,18 @@ MonoBehaviour:
   m_DetailTexSpeed: {x: 0, y: 0}
   m_CustomRoot: {fileID: 0}
   m_Flip: 0
+--- !u!114 &2749947776977942060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8909985312786983252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84be1ae0c536458bb64237e7a7202edd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.FXSpawner
+  vfxPrefab: {fileID: 5646688555168850317, guid: 69f20da30966ad741845d6758e9e3a98, type: 3}
+  thisParent: {fileID: 4628428138331124945}
+  delay: 0.2
