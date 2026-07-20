@@ -13,6 +13,10 @@ namespace BallSort.GameFlow
             StartCoroutine(DelayCoroutine(onComplete));
         }
 
+        public override void ResetStep()
+        {
+        }
+
         private IEnumerator DelayCoroutine(Action onComplete)
         {
             yield return new WaitForSeconds(duration);

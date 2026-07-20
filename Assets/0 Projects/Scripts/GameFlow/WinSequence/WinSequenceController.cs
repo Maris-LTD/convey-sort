@@ -14,8 +14,15 @@ namespace BallSort.GameFlow
         private int _currentStepIndex;
         private Action _onSequenceCompletedCallback;
         
+
+        private void Start()
+        {
+            steps.ForEach( x => x.ResetStep());
+        }
+        
         public void StartSequence(Action onComplete = null)
         {
+            steps.ForEach( x => x.ResetStep());
             _onSequenceCompletedCallback = onComplete;
             onSequenceStart?.Invoke();
 
@@ -58,6 +65,7 @@ namespace BallSort.GameFlow
         {
             onSequenceComplete?.Invoke();
             _onSequenceCompletedCallback?.Invoke();
+            steps.ForEach( x => x.ResetStep());
         }
     }
 }

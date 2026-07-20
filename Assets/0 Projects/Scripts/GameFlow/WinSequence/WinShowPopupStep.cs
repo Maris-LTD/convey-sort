@@ -27,5 +27,10 @@ namespace BallSort.GameFlow
             }
             onComplete?.Invoke();
         }
+
+        public override void ResetStep()
+        {
+            
+        }
     }
 }
