@@ -27,6 +27,7 @@ namespace MNV
         private int poolSize;
         private int myRankIndex = -1;
         private bool initialized;
+        private LeaderboardData myData;
 
         private void Start()
         {
@@ -50,6 +51,8 @@ namespace MNV
         private void DataProcess(List<LeaderboardData> leaderboardDatas)
         {
             leaderboardDatas.Sort((a, b) => a.Rank.CompareTo(b.Rank));
+
+            myData = leaderboardDatas.Find(d => d.IsMe);
 
             for (int i = 0; i < top_leaderboard.Length; i++)
             {
@@ -107,14 +110,18 @@ namespace MNV
         {
             myRankIndex = -1;
 
-            for (int i = 0; i < datas.Count; i++)
+            if (myData != null)
             {
-                if (datas[i].IsMe)
+                myRankTop.Setup(myData);
+                myRankBottom.Setup(myData);
+
+                for (int i = 0; i < datas.Count; i++)
                 {
-                    myRankIndex = i;
-                    myRankTop.Setup(datas[i]);
-                    myRankBottom.Setup(datas[i]);
-                    break;
+                    if (datas[i].IsMe)
+                    {
+                        myRankIndex = i;
+                        break;
+                    }
                 }
             }
         }
@@ -156,7 +163,12 @@ namespace MNV
 
         private void UpdateMyRankIndicator()
         {
-            if (myRankIndex < 0) return;
+            if (myData == null || myRankIndex < 0)
+            {
+                myRankTop.gameObject.SetActive(false);
+                myRankBottom.gameObject.SetActive(false);
+                return;
+            }
 
             float scrollY = scrollRect.content.anchoredPosition.y;
             float viewportHeight = scrollRect.viewport.rect.height;

@@ -12,14 +12,48 @@ namespace MNV
         [Inject] private readonly ILeaderboardService leaderboard;
 
         private bool loaded;
+        private System.Threading.CancellationTokenSource loopCts;
 
         public override void Show(bool fromRight)
         {
             base.Show(fromRight);
+            
+            loopCts?.Cancel();
+            loopCts = new System.Threading.CancellationTokenSource();
+
             RunSeasonFlow().Forget();
+            StartSeasonCheckLoop(loopCts.Token).Forget();
         }
 
-        private async UniTaskVoid RunSeasonFlow()
+        private void OnDisable()
+        {
+            loopCts?.Cancel();
+        }
+
+        private void OnDestroy()
+        {
+            loopCts?.Cancel();
+            loopCts?.Dispose();
+        }
+
+        private async UniTaskVoid StartSeasonCheckLoop(System.Threading.CancellationToken cancellationToken)
+        {
+            while (!cancellationToken.IsCancellationRequested && gameObject.activeInHierarchy)
+            {
+                await UniTask.Delay(1000, cancellationToken: cancellationToken);
+
+                if (UserData.Data != null && UserData.Data.leaderboardSeasonId != 0)
+                {
+                    long activeSeasonId = leaderboard.CurrentSeason.Id;
+                    if (UserData.Data.leaderboardSeasonId != activeSeasonId)
+                    {
+                        await RunSeasonFlow();
+                    }
+                }
+            }
+        }
+
+        private async UniTask RunSeasonFlow()
         {
             SeasonIntro intro = await leaderboard.PrepareSeasonAsync();
 

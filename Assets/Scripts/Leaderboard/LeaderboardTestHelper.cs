@@ -22,6 +22,26 @@ namespace MNV
         [ShowInInspector]
         public string SeasonId => UserData.Data != null ? UserData.Data.leaderboardSeasonId.ToString() : "0";
 
+        [ShowInInspector]
+        public string SeasonStartUtc
+        {
+            get
+            {
+                var seasonProvider = Eject.GetService<ISeasonProvider>() ?? new WeeklySeasonProvider();
+                return seasonProvider.GetCurrentSeason().StartUtc.ToString("yyyy-MM-dd HH:mm:ss") + " UTC";
+            }
+        }
+
+        [ShowInInspector]
+        public string SeasonEndUtc
+        {
+            get
+            {
+                var seasonProvider = Eject.GetService<ISeasonProvider>() ?? new WeeklySeasonProvider();
+                return seasonProvider.GetCurrentSeason().EndUtc.ToString("yyyy-MM-dd HH:mm:ss") + " UTC";
+            }
+        }
+
         [Title("Bots Database")]
         [ShowInInspector, ReadOnly]
         private List<BotData> activeBots;
