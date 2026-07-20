@@ -1,9 +1,11 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using BallSort;
 using BallSort.AnimationSequencer;
 using BallSort.GameData;
 using BallSort.GameFlow;
+using Electron.Eject;
 using TMPro;
 
 namespace MNV
@@ -25,6 +27,8 @@ namespace MNV
         
         private LoadingPopup _loadingPopup;
         private ILevelTrackerManager  _levelTrackerManager;
+
+        [Inject] private readonly IGameAdsService gameAdsService;
         
         protected override void Awake()
         {
@@ -70,6 +74,11 @@ namespace MNV
 
         private void OnHomeButtonClicked()
         {
+            gameAdsService.TryShowInter(InterPlacement.QuitLevel, ShowHomeLoading, ShowHomeLoading);
+        }
+
+        private void ShowHomeLoading()
+        {
             ShowLoadingWithCallback(() =>
             {
                 _onHome?.Invoke();
@@ -89,6 +98,11 @@ namespace MNV
         }
 
         private void ExecuteRetryAfterPurchase()
+        {
+            gameAdsService.TryShowInter(InterPlacement.TryLevelAgain, ShowRetryLoading, ShowRetryLoading);
+        }
+
+        private void ShowRetryLoading()
         {
             ShowLoadingWithCallback(ExecuteRetry);
         }
