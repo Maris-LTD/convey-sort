@@ -4,11 +4,12 @@ using DG.Tweening;
 using MNV;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace BallSort.Journey
 {
-    public class LevelJourneyItem : MonoBehaviour, IJourneyItemAnimation
+    public class LevelJourneyItem : MonoBehaviour, IJourneyItemAnimation, IPointerClickHandler
     {
         // Map ItemType → slot index trong _rewardItems / _rewardText.
         private static readonly Dictionary<ItemType, int> RewardSlot = new()
@@ -28,14 +29,18 @@ namespace BallSort.Journey
         [SerializeField] private GameObject _tickObject;
         [SerializeField] private GameObject[] _rewardItems;
         [SerializeField] private TextMeshProUGUI[] _rewardText;
+        [SerializeField] private Transform _previewLabel;
+        [SerializeField] private TextMeshProUGUI _textPreview;
 
         private int _index;
         private int _displayLevel;
+        private bool _canShowPreview;
 
         public void SetUp(LevelRewardJourney data, int displayLevel, float progress, bool isUnlocked, bool isClaim, int index)
         {
             DOTween.Kill(_levelProgressImage);
             DOTween.Kill(_sliderDoneImage);
+            DOTween.Kill(_previewLabel);
             _index = index;
             _displayLevel = displayLevel;
             _lockObject.SetActive(!isUnlocked);
@@ -43,7 +48,9 @@ namespace BallSort.Journey
             _levelText.text = displayLevel.ToString();
             _levelProgressImage.fillAmount = progress;
             _sliderDoneImage.fillAmount = progress >= 1f ? 1f : 0f;
-
+            _previewLabel.localScale = Vector3.zero;
+            _textPreview.text = isUnlocked ? "This reward has already been collected!" : "Pass this level to get this reward!";
+            _canShowPreview = true;
             SetUpRewards(data);
 
             // Tránh double-subscribe khi item được tái sử dụng từ pool.
@@ -95,6 +102,18 @@ namespace BallSort.Journey
                     .SetLink(_sliderDoneImage.gameObject).SetTarget(_sliderDoneImage);
                 yield return new WaitForSeconds(0.4f);
             }
+        }
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (string.IsNullOrEmpty(_textPreview.text)) return;
+            AudioManager.Instance.PlaySfx(SfxId.ButtonClick);
+            if (!_canShowPreview) return;
+            _canShowPreview = false;
+            DOTween.Sequence().
+                Append(_previewLabel.DOScale(1f,0.3f).SetEase(Ease.OutBack).SetLink(_previewLabel.gameObject).SetTarget(_previewLabel)).
+                AppendInterval(1f).
+                Append(_previewLabel.DOScale(0f, 0.3f).SetEase(Ease.InBack).SetLink(_previewLabel.gameObject).SetTarget(_previewLabel)).
+                AppendCallback(()=>_canShowPreview = true);
         }
     }
 }
