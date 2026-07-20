@@ -7,27 +7,30 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Holder_01 2
-  m_Shader: {fileID: 4800000, guid: f5d5de226f932a44c82bfeb07ee529de, type: 3}
+  m_Name: FrozenBall
+  m_Shader: {fileID: -6465566751694194690, guid: edd7abf643fa4bc4e8561d4c280c97cf, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
+  - TCP2_MOBILE
+  - TCP2_REFLECTIONS_FRESNEL
+  - TCP2_RIM_LIGHTING
+  - TCP2_RIM_LIGHTING_LIGHTMASK
+  - TCP2_SHADOW_LIGHT_COLOR
+  - TCP2_SPECULAR
+  - _ALPHAPREMULTIPLY_ON
+  - _ALPHATEST_ON
   - _RECEIVE_SHADOWS_OFF
   m_InvalidKeywords:
   - TCP2_DISABLE_WRAPPED_LIGHT
-  - TCP2_MOBILE
-  - TCP2_REFLECTIONS_FRESNEL
-  - TCP2_RIM_LIGHTING_LIGHTMASK
-  - TCP2_SHADOW_LIGHT_COLOR
   - TCP2_UV_NORMALS_FULL
-  - _ALPHAPREMULTIPLY_ON
-  - _ALPHATEST_ON
   - _GLOSSYREFLECTIONS_OFF
-  m_LightmapFlags: 4
+  m_LightmapFlags: 1
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: 2000
-  stringTagMap: {}
+  m_CustomRenderQueue: 3000
+  stringTagMap:
+    RenderType: TransparentCutout
   disabledShaderPasses:
   - MOTIONVECTORS
   m_LockedProperties: 
@@ -35,11 +38,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 60939f612f09dd246bf76116047ffc26, type: 3}
+        m_Texture: {fileID: 2800000, guid: a40e14aa61ea89541aa932a390e98a7e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: a1f1a5ffa22a88d4f826751671ce234c, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailAlbedoMap:
@@ -59,11 +62,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 60939f612f09dd246bf76116047ffc26, type: 3}
+        m_Texture: {fileID: 2800000, guid: 30113bd9dc0d45346ab9e4af0b6d7413, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MaskTex:
-        m_Texture: {fileID: 2800000, guid: eca809abe436a4c419569c36e70e9a8b, type: 3}
+        m_Texture: {fileID: 2800000, guid: bb583b960b660e049abcb3c8f0e92022, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MatCapMask:
@@ -119,15 +122,15 @@ Material:
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
     - _AlphaToMask: 0
-    - _AmbientIntensity: 1
-    - _ApplyBase: 0.12
+    - _AmbientIntensity: 1.52
+    - _ApplyBase: 0.5
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
-    - _Cutoff: 0.5
+    - _Cutoff: 0
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DirectIntensityOutline: 1
@@ -168,15 +171,15 @@ Material:
     - _RampSmooth: 0.2
     - _RampSmoothAdd: 0.75
     - _RampSmoothing: 1
-    - _RampThreshold: 0.29
+    - _RampThreshold: 0.01
     - _RampType: 0
     - _ReceiveShadows: 1
     - _ReceiveShadowsOff: 0
     - _ReflectionMapType: 0
-    - _ReflectionSmoothness: 0.5
-    - _RenderingMode: 0
-    - _RimMax: 1
-    - _RimMin: 0.5
+    - _ReflectionSmoothness: 0.54
+    - _RenderingMode: 2
+    - _RimMax: 0.8
+    - _RimMin: 0
     - _RimStrength: 0.5
     - _ShadowColorLightAtten: 1
     - _SingleIndirectColor: 0
@@ -187,7 +190,7 @@ Material:
     - _SpecularHighlights: 1
     - _SpecularMapType: 0
     - _SpecularRoughness: 0.5
-    - _SpecularRoughnessPBR: 0.125
+    - _SpecularRoughnessPBR: 0.304
     - _SpecularToonSize: 0.25
     - _SpecularToonSmoothness: 0.05
     - _SpecularType: 0
@@ -209,13 +212,13 @@ Material:
     - _UseOcclusion: 0
     - _UseOutline: 0
     - _UseReflections: 0
-    - _UseRim: 0
+    - _UseRim: 1
     - _UseRimLightMask: 1
     - _UseShadowTexture: 0
-    - _UseSpecular: 0
+    - _UseSpecular: 1
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
-    - _ZWrite: 0
+    - _ZWrite: 1
     - __dummy__: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
@@ -225,13 +228,13 @@ Material:
     - _MatCapColor: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
     - _ReflectionColor: {r: 1, g: 1, b: 1, a: 1}
-    - _RimColor: {r: 0.8, g: 0.8, b: 0.8, a: 0.5}
-    - _SColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
+    - _RimColor: {r: 0, g: 0.79497576, b: 1, a: 0.5}
+    - _SColor: {r: 0.020689487, g: 0, b: 1, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
-    - _SpecularColor: {r: 1, g: 0.9787736, b: 0.9575472, a: 1}
-    - _TintB: {r: 0.6805174, g: 1.1006119, b: 2.1919198, a: 1}
+    - _SpecularColor: {r: 0, g: 0.96981126, b: 0.77353996, a: 1}
+    - _TintB: {r: 1.4142135, g: 1.4142135, b: 1.4142135, a: 1}
     - _TintG: {r: 1, g: 1, b: 1, a: 1}
-    - _TintR: {r: 0.11583482, g: 0.13157307, b: 0.3283019, a: 1}
+    - _TintR: {r: 1.4142135, g: 1.4142135, b: 1.4142135, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &345557091264924618
