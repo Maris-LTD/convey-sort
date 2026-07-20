@@ -315,6 +315,7 @@ GameObject:
   - component: {fileID: 3692325774082066313}
   - component: {fileID: 6862169129440242377}
   - component: {fileID: 5725942727769913425}
+  - component: {fileID: 8043477200190646509}
   m_Layer: 6
   m_Name: ContinueHolder
   m_TagString: Untagged
@@ -409,6 +410,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 36e3edebfd75fa94c9b71262c58b3ed1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.MoverViewStack
+--- !u!114 &8043477200190646509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5767833138575036996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9fa952e53372434784f4527b701769e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.ContinueHolderView
+  holderView: {fileID: 3844786392588511175}
+  mode4: {fileID: 4029719309909400962}
+  mode6: {fileID: 4535598203252928932}
+  mode8: {fileID: 5993525089244294482}
+  slots4:
+  - {fileID: 5382882850751651159}
+  - {fileID: 117332672279748279}
+  - {fileID: 5291515484121448304}
+  - {fileID: 5065437240522525139}
+  slots6:
+  - {fileID: 5382882850751651159}
+  - {fileID: 117332672279748279}
+  - {fileID: 5291515484121448304}
+  - {fileID: 5065437240522525139}
+  - {fileID: 7637332017700516412}
+  - {fileID: 7834045018659557769}
+  slots8:
+  - {fileID: 5382882850751651159}
+  - {fileID: 117332672279748279}
+  - {fileID: 5291515484121448304}
+  - {fileID: 5065437240522525139}
+  - {fileID: 7637332017700516412}
+  - {fileID: 7834045018659557769}
+  - {fileID: 8362090883054328075}
+  - {fileID: 5554025741312778324}
 --- !u!1 &6850268084652080215
 GameObject:
   m_ObjectHideFlags: 0
@@ -899,6 +937,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8151ec8cd380adf4c885dce6b9189089, type: 3}
   m_PrefabInstance: {fileID: 3616609685320715509}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &4535598203252928932 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8151ec8cd380adf4c885dce6b9189089, type: 3}
+  m_PrefabInstance: {fileID: 3616609685320715509}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &4125537531515259796
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1065,6 +1108,11 @@ PrefabInstance:
       addedObject: {fileID: 7176766081250748757}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 600ebddf34a78de4394cf8b7bacbb971, type: 3}
+--- !u!1 &4029719309909400962 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 600ebddf34a78de4394cf8b7bacbb971, type: 3}
+  m_PrefabInstance: {fileID: 4264092516906934483}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &4370638916863051576 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 600ebddf34a78de4394cf8b7bacbb971, type: 3}
@@ -1158,6 +1206,11 @@ PrefabInstance:
       addedObject: {fileID: 3719509170834019116}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 650bb009a7353f2449edaf418eb9a058, type: 3}
+--- !u!1 &5993525089244294482 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 650bb009a7353f2449edaf418eb9a058, type: 3}
+  m_PrefabInstance: {fileID: 6911950662590861315}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6369945835081070568 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 650bb009a7353f2449edaf418eb9a058, type: 3}
