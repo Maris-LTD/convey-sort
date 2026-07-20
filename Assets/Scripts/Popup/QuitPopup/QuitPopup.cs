@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using BallSort.AnimationSequencer;
 using BallSort.GameData;
 using BallSort.GameFlow;
+using TMPro;
 
 namespace MNV
 {
@@ -14,6 +15,9 @@ namespace MNV
         [SerializeField] private Button retryButton;
         [SerializeField] private AnimationHelper animationHelper;
 
+        [SerializeField] private TMP_Text levelText;
+        [SerializeField] private TMP_Text levelTypeText;
+        
         private Action _onHome;
         private Action _onRetry;
 
@@ -38,12 +42,24 @@ namespace MNV
             _levelTrackerManager.OnLevelFailed(_levelIndex, LevelLoader.Load(_levelIndex).levelType);
         }
 
-        public void Init(Action onHome, Action onRetry, int levelIndex, ILevelTrackerManager levelTrackerManager)
+        public void Init(Action onHome, Action onRetry, int levelIndex, LevelType levelType, ILevelTrackerManager levelTrackerManager)
         {
             _onHome = onHome;
             _onRetry = onRetry;
             _levelTrackerManager = levelTrackerManager;
             _levelIndex = levelIndex;
+            
+            levelText.text = $"Level {_levelIndex}";
+            levelTypeText.gameObject.SetActive(levelType != LevelType.Normal);
+
+            if (levelType == LevelType.Hard)
+            {
+                levelTypeText.text = "Hard";
+            }
+            else if (levelType == LevelType.SuperHard)
+            {
+                levelTypeText.text = "Super Hard";
+            }
         }
         
         public void OnDestroy()

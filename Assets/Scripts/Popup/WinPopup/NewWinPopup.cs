@@ -140,14 +140,36 @@ namespace MNV.WinPopup
             {
                 var extra = (int)(_coin * _coinMultiplier * (AdsMultiplier - 1));
                 _gameCoinData.AddCoin(extra, true, addToCache: true);
-                ShowLoadingAndLoadNextLevel();
+                ProceedAfterClaim();
             }, null);
         }
 
         private void OnClickDefaultNext()
         {
             DisableButton();
-            gameAdsService.TryShowInter(InterPlacement.WinLevel, ShowLoadingAndLoadNextLevel, ShowLoadingAndLoadNextLevel);
+            gameAdsService.TryShowInter(InterPlacement.WinLevel, ProceedAfterClaim, ProceedAfterClaim);
+        }
+
+        private void ProceedAfterClaim()
+        {
+            if (AdsConfirmGate.ShouldShow(_levelIndex))
+            {
+                AdsConfirmGate.MarkShown();
+                PopupManager.Instance.Get<AdsConfirmPopup>()
+                    .Init(ShowLoadingAndLoadNextLevel, ShowMiniShopThenNextLevel);
+                PopupManager.Instance.Hide<NewWinPopup>();
+                PopupManager.Instance.Show<AdsConfirmPopup>();
+                return;
+            }
+
+            ShowLoadingAndLoadNextLevel();
+        }
+
+        private void ShowMiniShopThenNextLevel()
+        {
+            var miniShop = PopupManager.Instance.Get<MiniShopPopup>();
+            miniShop.SetOnClose(ShowLoadingAndLoadNextLevel);
+            PopupManager.Instance.Show<MiniShopPopup>();
         }
 
         private void ShowLoadingAndLoadNextLevel()

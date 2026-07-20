@@ -20,9 +20,11 @@ namespace BallSort.Gameplay
         [SerializeField] private ViewModifierBinder viewModifierBinder;
         [SerializeField] private HolderAnimator holderAnimator;
         [SerializeField] private MoverViewStack moverViewStack;
-
+        
         public ColorConfigDb colorConfig;
-
+        public Renderer BoxOut => holderRenderers[0];
+        public Renderer BoxIn => holderRenderers[1];
+        
         [Inject] private readonly IEventBus _eventBus;
 
         private IGameplayRegistry _registry;

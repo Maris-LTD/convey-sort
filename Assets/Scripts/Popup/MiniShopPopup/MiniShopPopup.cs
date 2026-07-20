@@ -49,6 +49,12 @@ namespace MNV
             SetupInitialPacks();
         }
 
+        public void SetOnClose(System.Action callback)
+        {
+            _onHideComplete = callback;
+            _invokeCallbackOnHide = true;
+        }
+
         private void SetupInitialPacks()
         {
             _isFullShown = false;

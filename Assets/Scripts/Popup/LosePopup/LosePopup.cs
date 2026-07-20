@@ -7,6 +7,7 @@ using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
 using BallSort.Adapter;
+using BallSort.GameData;
 using BallSort.Gameplay.Events;
 
 namespace MNV
@@ -134,6 +135,7 @@ namespace MNV
                     _gameNavigation.QuitToHome,
                     _gameNavigation.RetryLevel,
                     UserData.Level,
+                    LevelLoader.Load(UserData.Level).levelType,
                     _levelTrackerManager
                 );
             }

@@ -136,6 +136,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Utils.ButtonAnimator
   trigger: 0
   ignoreTimeScale: 1
+  target: {fileID: 0}
   scale:
     enabled: 1
     multiplier: {x: 0.9, y: 0.9, z: 0.9}
@@ -220,6 +221,8 @@ MonoBehaviour:
   homeButton: {fileID: 1464404839743868959}
   retryButton: {fileID: 2393831984417326737}
   animationHelper: {fileID: 0}
+  levelText: {fileID: 5149676015766055948}
+  levelTypeText: {fileID: 3174091365710640275}
 --- !u!1 &907397889411486516
 GameObject:
   m_ObjectHideFlags: 0

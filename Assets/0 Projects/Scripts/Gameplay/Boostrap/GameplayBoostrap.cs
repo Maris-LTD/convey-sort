@@ -25,6 +25,7 @@ namespace BallSort.Gameplay
         [SerializeField] private PostProcessingManager postProcessingManager;
         [SerializeField] private TutorialManager tutorialManager;
         [SerializeField] private BoosterManager boosterManager;
+        [SerializeField] private NewFeatureIntroPresenter newFeatureIntro;
 
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IRequestBus _requestBus;
@@ -130,19 +131,36 @@ namespace BallSort.Gameplay
                 return;
             }
 
-            // Lineup platform (LiveOps) trước, LevelLoader tự fallback bundled Resources;
-            // vị trí vượt lineup được clamp về level cuối (thay clamp 150 cứng cũ).
-            LevelData data = await LevelLoader.LoadAsync(levelIndex);
-            if (data == null)
+            try
             {
-                Debug.LogError($"[GameplayBoostrap] Level {levelIndex} not available (no lineup, no bundled asset).", this);
-                return;
+                // Lineup platform (LiveOps) trước, LevelLoader tự fallback bundled Resources;
+                // vị trí vượt lineup được clamp về level cuối (thay clamp 150 cứng cũ).
+                LevelData data = await LevelLoader.LoadAsync(levelIndex);
+                if (data == null)
+                {
+                    Debug.LogError($"[GameplayBoostrap] Level {levelIndex} not available (no lineup, no bundled asset).", this);
+                    return;
+                }
+
+                Setup(data);
+
+                inGameUIManager.SetUp(levelIndex);
+
+                if (newFeatureIntro == null || !newFeatureIntro.TryShow(levelIndex, gameStatusService, () => StartLevelTutorial(levelIndex)))
+                {
+                    StartLevelTutorial(levelIndex);
+                }
             }
+            catch (Exception ex)
+            {
+                Debug.LogError(
+                    $"[GameplayBoostrap] Failed to load level {levelIndex}: {ex.Message} \n {ex.StackTrace}",
+                    this);
+            }
+        }
 
-            Setup(data);
-
-            inGameUIManager.SetUp(levelIndex);
-
+        private void StartLevelTutorial(int levelIndex)
+        {
             if (tutorialManager != null && tutorialManager.CheckLevelTutorial(levelIndex))
             {
                 tutorialManager.StartTutorial(levelIndex);
