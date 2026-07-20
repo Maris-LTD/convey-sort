@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using MNV;
@@ -19,11 +18,35 @@ namespace BallSort.Journey
         public JourneyRewardData RewardData => _data;
         public JourneyRewardData RewardDataLoop => _dataLoop;
 
+        private Sprite _image;
+
+        public Sprite Image
+        {
+            get
+            {
+                if (_image == null)
+                {
+                    var index = UserData.Data.journeyImageIndex;
+                    if (GetRewardJourney(index) is ChapterRewardJourney chapterReward) 
+                        _image = chapterReward.Sprite;
+                }
+
+                return _image;
+            }
+        }
+
+
         public bool PendingChapterReward { get; private set; }
         public bool PendingLevelReward { get; private set; }
 
+        // Progress của journey luôn tính tại level-1 (mốc = level hiện tại chưa được coi là đạt).
+        private static int ProgressLevel => Mathf.Max(0, UserData.Data.level - 1);
+
         public RewardJourney GetRewardJourney(int index)
         {
+            if (index < 0 || _data == null || _data.rewards == null)
+                return null;
+
             int nonLoopCount = _data.rewards.Length;
 
             if (index < nonLoopCount)
@@ -35,6 +58,29 @@ namespace BallSort.Journey
 
             int loopIndex = (index - nonLoopCount) % _dataLoop.rewards.Length;
             return _dataLoop.rewards[loopIndex];
+        }
+
+        public static Action OnImageChange;
+        public static Action OnRewardClaimed;
+
+        /// Duyệt tuần tự các reward chưa claim mà user đã đạt tới (level <= ProgressLevel),
+        /// bắt đầu từ journeyRewardClaimed. Dừng khi hết data hoặc gặp item chưa đạt.
+        private IEnumerable<(int index, RewardJourney reward)> GetReachedUnclaimedRewards()
+        {
+            int progressLevel = ProgressLevel;
+            int claimedIndex = UserData.Data.journeyRewardClaimed;
+
+            for (int index = claimedIndex >= 0 ? claimedIndex : 0;; index++)
+            {
+                var reward = GetRewardJourney(index);
+                if (reward == null)
+                    yield break;
+
+                if (progressLevel < GetLevelByIndex(index))
+                    yield break;
+
+                yield return (index, reward);
+            }
         }
 
         public int GetLevelByIndex(int index)
@@ -104,31 +150,14 @@ namespace BallSort.Journey
         /// Quét các item chưa claim mà user đã đạt tới → set cờ pending theo từng loại reward.
         public void RefreshPendingRewards()
         {
-            int userLevel = UserData.Data.level;
-            int claimedIndex = UserData.Data.journeyRewardClaimed;
-
             bool pendingChapter = false;
             bool pendingLevel = false;
 
-            // Duyệt từ item chưa claim tiếp theo, dừng khi gặp item chưa đạt.
-            for (int index = claimedIndex; ; index++)
+            foreach (var (_, reward) in GetReachedUnclaimedRewards())
             {
-                int itemLevel = GetLevelByIndex(index);
-                if (userLevel < itemLevel)
-                    break;
+                if (reward is ChapterRewardJourney) pendingChapter = true;
+                else if (reward is LevelRewardJourney) pendingLevel = true;
 
-                var reward = GetRewardJourney(index);
-                switch (reward)
-                {
-                    case ChapterRewardJourney:
-                        pendingChapter = true;
-                        break;
-                    case LevelRewardJourney:
-                        pendingLevel = true;
-                        break;
-                }
-
-                // Cả 2 loại đã pending → không cần quét tiếp.
                 if (pendingChapter && pendingLevel)
                     break;
             }
@@ -141,15 +170,9 @@ namespace BallSort.Journey
         /// Trả về -1 nếu không có.
         public int GetPendingChapterIndex()
         {
-            int userLevel = UserData.Data.level;
-            int claimedIndex = UserData.Data.journeyRewardClaimed;
-
-            for (int index = claimedIndex; ; index++)
+            foreach (var (index, reward) in GetReachedUnclaimedRewards())
             {
-                if (userLevel < GetLevelByIndex(index))
-                    break;
-
-                if (GetRewardJourney(index) is ChapterRewardJourney)
+                if (reward is ChapterRewardJourney)
                     return index;
             }
 
@@ -159,25 +182,17 @@ namespace BallSort.Journey
         /// Tổng hợp tất cả LevelReward chưa claim mà user đã đạt, cộng dồn theo ItemType.
         public List<RewardData> BuildLevelReward()
         {
-            int userLevel = UserData.Data.level;
-            int claimedIndex = UserData.Data.journeyRewardClaimed;
-
-            // itemType → tổng amount
             var totals = new Dictionary<ItemType, int>();
 
-            for (int index = claimedIndex; ; index++)
+            foreach (var (_, reward) in GetReachedUnclaimedRewards())
             {
-                int itemLevel = GetLevelByIndex(index);
-                if (userLevel < itemLevel)
-                    break;
+                if (reward is not LevelRewardJourney levelReward)
+                    continue;
 
-                if (GetRewardJourney(index) is LevelRewardJourney levelReward)
+                foreach (var r in levelReward.rewardData)
                 {
-                    foreach (var r in levelReward.rewardData)
-                    {
-                        totals.TryGetValue(r.itemType, out int cur);
-                        totals[r.itemType] = cur + r.amount;
-                    }
+                    totals.TryGetValue(r.itemType, out int cur);
+                    totals[r.itemType] = cur + r.amount;
                 }
             }
 
@@ -188,20 +203,12 @@ namespace BallSort.Journey
             return result;
         }
 
-        /// Đánh dấu đã claim tới reward có level lớn nhất mà vẫn <= level hiện tại của user.
+        /// Đánh dấu đã claim tới reward có level lớn nhất mà vẫn <= progress hiện tại (level-1).
         public void OnClaimReward()
         {
-            int userLevel = UserData.Data.level;
-            int claimedIndex = UserData.Data.journeyRewardClaimed;
-
-            // Tìm index cuối cùng mà user đã đạt (level <= userLevel)
             int lastReachedIndex = -1;
-            for (int index = claimedIndex; ; index++)
-            {
-                if (userLevel < GetLevelByIndex(index))
-                    break;
+            foreach (var (index, _) in GetReachedUnclaimedRewards())
                 lastReachedIndex = index;
-            }
 
             if (lastReachedIndex >= 0)
             {
@@ -209,7 +216,19 @@ namespace BallSort.Journey
                 UserData.Save();
             }
 
+            OnRewardClaimed?.Invoke();
             RefreshPendingRewards();
+        }
+
+        public void ChangeImage(int index)
+        {
+            if (GetRewardJourney(index) is ChapterRewardJourney chapterReward)
+            {
+                _image = chapterReward.Sprite;
+                UserData.Data.journeyImageIndex = index;
+                UserData.Save();
+                OnImageChange?.Invoke();
+            }
         }
 
         public void Register(IScope scope) => scope.Register<IJourneyController>(this);

@@ -1,3 +1,6 @@
+using System.Collections;
+using System.Collections.Generic;
+using DG.Tweening;
 using MNV;
 using TMPro;
 using UnityEngine;
@@ -5,54 +8,92 @@ using UnityEngine.UI;
 
 namespace BallSort.Journey
 {
-    public class LevelJourneyItem : MonoBehaviour
+    public class LevelJourneyItem : MonoBehaviour, IJourneyItemAnimation
     {
+        // Map ItemType → slot index trong _rewardItems / _rewardText.
+        private static readonly Dictionary<ItemType, int> RewardSlot = new()
+        {
+            { ItemType.Coin, 0 },
+            { ItemType.Live, 1 },
+            { ItemType.Booster1, 2 },
+            { ItemType.Booster2, 3 },
+            { ItemType.Booster3, 4 },
+            { ItemType.Booster4, 5 },
+        };
+
         [SerializeField] private TextMeshProUGUI _levelText;
         [SerializeField] private Image _levelProgressImage;
-        [SerializeField] private GameObject _sliderDoneImage;
+        [SerializeField] private Image _sliderDoneImage;
         [SerializeField] private GameObject _lockObject;
         [SerializeField] private GameObject _tickObject;
         [SerializeField] private GameObject[] _rewardItems;
         [SerializeField] private TextMeshProUGUI[] _rewardText;
 
-        public void SetUp(LevelRewardJourney data, int displayLevel, float progress, bool isUnlocked, bool isClaim)
+        private int _index;
+        private int _displayLevel;
+
+        public void SetUp(LevelRewardJourney data, int displayLevel, float progress, bool isUnlocked, bool isClaim, int index)
         {
+            DOTween.Kill(_levelProgressImage);
+            DOTween.Kill(_sliderDoneImage);
+            _index = index;
+            _displayLevel = displayLevel;
             _lockObject.SetActive(!isUnlocked);
             _tickObject.SetActive(isClaim);
             _levelText.text = displayLevel.ToString();
             _levelProgressImage.fillAmount = progress;
-            _sliderDoneImage.SetActive(progress >= 1f);
+            _sliderDoneImage.fillAmount = progress >= 1f ? 1f : 0f;
 
+            SetUpRewards(data);
+
+            // Tránh double-subscribe khi item được tái sử dụng từ pool.
+            JourneyController.OnRewardClaimed -= RefreshItem;
+            JourneyController.OnRewardClaimed += RefreshItem;
+        }
+
+        private void SetUpRewards(LevelRewardJourney data)
+        {
             foreach (var item in _rewardItems) item.SetActive(false);
+
             foreach (var reward in data.rewardData)
             {
-                switch (reward.itemType)
-                {
-                    case ItemType.Coin:
-                        _rewardItems[0].SetActive(true);
-                        _rewardText[0].text = $"x{reward.amount}";
-                        break;
-                    case ItemType.Live:
-                        _rewardItems[1].SetActive(true);
-                        _rewardText[1].text = $"x{reward.amount}";
-                        break;
-                    case ItemType.Booster1:
-                        _rewardItems[2].SetActive(true);
-                        _rewardText[2].text = $"x{reward.amount}";
-                        break;
-                    case ItemType.Booster2:
-                        _rewardItems[3].SetActive(true);
-                        _rewardText[3].text = $"x{reward.amount}";
-                        break;
-                    case ItemType.Booster3:
-                        _rewardItems[4].SetActive(true);
-                        _rewardText[4].text = $"x{reward.amount}";
-                        break;
-                    case ItemType.Booster4:
-                        _rewardItems[5].SetActive(true);
-                        _rewardText[5].text = $"x{reward.amount}";
-                        break;
-                }
+                if (!RewardSlot.TryGetValue(reward.itemType, out int slot))
+                    continue;
+
+                _rewardItems[slot].SetActive(true);
+                _rewardText[slot].text = reward.itemType == ItemType.Live
+                    ? (reward.amount < 60 ? $"{reward.amount}m" : $"{reward.amount / 60}h")
+                    : $"x{reward.amount}";
+            }
+        }
+
+        /// Cập nhật trạng thái tick/lock sau khi user claim reward.
+        private void RefreshItem()
+        {
+            int progressLevel = Mathf.Max(0, UserData.Level - 1);
+            _lockObject.SetActive(progressLevel < _displayLevel);
+            _tickObject.SetActive(_index < UserData.Data.journeyRewardClaimed);
+        }
+
+        private void OnDisable()
+        {
+            JourneyController.OnRewardClaimed -= RefreshItem;
+        }
+
+        public IEnumerator DoSliderAnimation(float value)
+        {
+            StopAllCoroutines();
+            if (_levelProgressImage.fillAmount >= value) yield break;
+
+            yield return _levelProgressImage.DOFillAmount(value, 0.3f).SetEase(Ease.Linear)
+                .SetLink(_levelProgressImage.gameObject).SetTarget(_levelProgressImage);
+            yield return new WaitForSeconds(0.3f);
+
+            if (value >= 1f)
+            {
+                yield return _sliderDoneImage.DOFillAmount(1f, 0.4f).SetEase(Ease.Linear)
+                    .SetLink(_sliderDoneImage.gameObject).SetTarget(_sliderDoneImage);
+                yield return new WaitForSeconds(0.4f);
             }
         }
     }

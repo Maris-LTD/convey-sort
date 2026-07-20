@@ -19,16 +19,33 @@ namespace BallSort.Journey
 
         public int ItemIndex { get; set; }
 
-        public void SetUp(RewardJourney data, int index, bool isClaim)
+        /// Component animation đang active (level hoặc chapter).
+        public IJourneyItemAnimation ActiveAnimation
         {
-            int userLevel = UserData.Data.level;
+            get
+            {
+                if (_levelRewardItem.gameObject.activeSelf) return _levelRewardItem;
+                if (_chapterRewardItem.gameObject.activeSelf) return _chapterRewardItem;
+                return null;
+            }
+        }
+
+        /// Setup item. Slider fill được đặt theo progress tại <paramref name="startLevel"/> (trạng thái cũ).
+        /// Nếu startLevel < 0 (chưa cache) → set fill = target (không cần animate lần đầu).
+        /// Trả về target progress tại level hiện tại của user (dùng để animate tới).
+        public float SetUp(RewardJourney data, int index, bool isClaim, int startLevel)
+        {
+            int progressLevel = Mathf.Max(0, UserData.Level - 1); // progress tính tại level-1
+            int startProgressLevel = Mathf.Max(0, startLevel - 1);
+            float targetProgress = 0f;
 
             if (data is ChapterRewardJourney chapterData)
             {
                 _chapterRewardItem.gameObject.SetActive(true);
-                float progress = CalculateChapterProgress(chapterData, index);
-                bool isUnlocked = userLevel >= chapterData.end;
-                _chapterRewardItem.SetUp(chapterData, progress, isUnlocked, isClaim);
+                targetProgress = CalculateChapterProgress(chapterData, index, progressLevel);
+                float startProgress = startLevel < 0 ? targetProgress : CalculateChapterProgress(chapterData, index, startProgressLevel);
+                bool isUnlocked = progressLevel >= chapterData.end;
+                _chapterRewardItem.SetUp(chapterData, startProgress, isUnlocked, isClaim, index);
             }
             else
             {
@@ -39,14 +56,17 @@ namespace BallSort.Journey
             {
                 _levelRewardItem.gameObject.SetActive(true);
                 int displayLevel = CalculateDisplayLevel(levelData, index);
-                float progress = CalculateLevelProgress(index, displayLevel);
-                bool isUnlocked = userLevel >= displayLevel;
-                _levelRewardItem.SetUp(levelData, displayLevel, progress, isUnlocked, isClaim);
+                targetProgress = CalculateLevelProgress(index, displayLevel, progressLevel);
+                float startProgress = startLevel < 0 ? targetProgress : CalculateLevelProgress(index, displayLevel, startProgressLevel);
+                bool isUnlocked = progressLevel >= displayLevel;
+                _levelRewardItem.SetUp(levelData, displayLevel, startProgress, isUnlocked, isClaim, index);
             }
             else
             {
                 _levelRewardItem.gameObject.SetActive(false);
             }
+
+            return targetProgress;
         }
 
         // ─── Level calculations ─────────────────────────────────────────────────
@@ -100,15 +120,13 @@ namespace BallSort.Journey
 
         // ─── Progress calculations ──────────────────────────────────────────────
 
-        /// Progress (fillAmount 0..1) cho level item.
-        /// - userLevel >= itemLevel                 → 1 (hoàn thành)
-        /// - userLevel < prevItemLevel              → 0 (chưa tới)
-        /// - prevItemLevel <= userLevel < itemLevel → linear giữa 2 level
-        private float CalculateLevelProgress(int dataIndex, int displayLevel)
+        /// Progress (fillAmount 0..1) cho level item, tính theo <paramref name="atLevel"/>.
+        /// - atLevel >= itemLevel                 → 1 (hoàn thành)
+        /// - atLevel < prevItemLevel              → 0 (chưa tới)
+        /// - prevItemLevel <= atLevel < itemLevel → linear giữa 2 level
+        private float CalculateLevelProgress(int dataIndex, int displayLevel, int atLevel)
         {
-            int userLevel = UserData.Data.level;
-
-            if (userLevel >= displayLevel)
+            if (atLevel >= displayLevel)
                 return 1f;
 
             if (dataIndex == 0)
@@ -116,37 +134,35 @@ namespace BallSort.Journey
 
             int prevItemLevel = CalculateDisplayLevelByIndex(dataIndex - 1);
 
-            if (userLevel < prevItemLevel)
+            if (atLevel < prevItemLevel)
                 return 0f;
 
             int deltaLevel = displayLevel - prevItemLevel;
             if (deltaLevel <= 0)
                 return 0f;
 
-            return Mathf.Clamp01((float)(userLevel - prevItemLevel) / deltaLevel);
+            return Mathf.Clamp01((float)(atLevel - prevItemLevel) / deltaLevel);
         }
 
         /// Progress (fillAmount 0..1) cho chapter item, tính từ mốc item trước đó (level hoặc chapter) tới data.end.
-        /// - userLevel >= end           → 1 (hoàn thành)
-        /// - userLevel <= prevItemLevel → 0 (chưa tới)
-        /// - prevItemLevel < userLevel < end → linear
-        private float CalculateChapterProgress(ChapterRewardJourney data, int dataIndex)
+        /// - atLevel >= end           → 1 (hoàn thành)
+        /// - atLevel <= prevItemLevel → 0 (chưa tới)
+        /// - prevItemLevel < atLevel < end → linear
+        private float CalculateChapterProgress(ChapterRewardJourney data, int dataIndex, int atLevel)
         {
-            int userLevel = UserData.Data.level;
-
-            if (userLevel >= data.end)
+            if (atLevel >= data.end)
                 return 1f;
 
             int prevItemLevel = dataIndex == 0 ? data.start : CalculateDisplayLevelByIndex(dataIndex - 1);
 
-            if (userLevel <= prevItemLevel)
+            if (atLevel <= prevItemLevel)
                 return 0f;
 
             int delta = data.end - prevItemLevel;
             if (delta <= 0)
                 return 0f;
 
-            return Mathf.Clamp01((float)(userLevel - prevItemLevel) / delta);
+            return Mathf.Clamp01((float)(atLevel - prevItemLevel) / delta);
         }
     }
 }

@@ -17,6 +17,7 @@ namespace BallSort.Journey
         [SerializeField] private ScrollRect _scrollView;
         [SerializeField] private Button _topButton;
         [SerializeField] private Button _bottomButton;
+        [SerializeField] private GameObject blockRayCast;
 
         [Inject] private readonly IJourneyController _journeyController;
 
@@ -35,6 +36,9 @@ namespace BallSort.Journey
         private int _maxIndex = -1;
 
         private float _viewportHeight;
+
+        private int _cachedLevel = -1;                              // userLevel lần Refresh trước (-1 = chưa cache)
+        private Dictionary<int, float> _targetProgress = new();  // dataIndex → target fillAmount
 
         // Guard: chặn CheckItemRecycling trong lúc đang reset/layout toàn bộ,
         // tránh trường hợp content.anchoredPosition còn cũ (lệch xa) khiến
@@ -60,14 +64,14 @@ namespace BallSort.Journey
         public override void Refresh()
         {
             base.Refresh();
-            ScrollToCurrent();
+            StartCoroutine(nameof(DoAnimation));
         }
 
         /// Tìm dataIndex của item tương ứng với level hiện tại của user.
         /// Trả về item đầu tiên có displayLevel >= userLevel.
         private int FindCurrentLevelDataIndex()
         {
-            int userLevel = UserData.Data.level;
+            int userLevel = UserData.Level;
             var controller = _journeyController;
             var rewards = controller.RewardData.rewards;
             int nonLoopCount = rewards.Length;
@@ -139,6 +143,9 @@ namespace BallSort.Journey
             _isLayouting = true;
             try
             {
+                // Refresh viewport height — lần đầu Start() có thể chạy trước khi layout Canvas dựng xong (height = 0).
+                _viewportHeight = _scrollView.viewport.rect.height;
+
                 int total = GetTotalRewardCount();
                 focusDataIndex = Mathf.Clamp(focusDataIndex, 0, total - 1);
 
@@ -148,6 +155,7 @@ namespace BallSort.Journey
                 _activeItems.Clear();
                 _itemHeights.Clear();
                 _itemPositions.Clear();
+                _targetProgress.Clear();
                 _minIndex = 0;
                 _maxIndex = -1;
 
@@ -192,7 +200,8 @@ namespace BallSort.Journey
                 RewardJourney reward = _journeyController.GetRewardJourney(dataIndex);
                 bool isClaim = dataIndex < claimedIndex;
                 item.ItemIndex = dataIndex;
-                item.SetUp(reward, dataIndex, isClaim);
+                float target = item.SetUp(reward, dataIndex, isClaim, _cachedLevel);
+                _targetProgress[dataIndex] = target;
 
                 // Rebuild để ContentSizeFitter ra height thực
                 LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
@@ -271,12 +280,41 @@ namespace BallSort.Journey
                 int prev = _minIndex - 1;
                 // Spawn tạm ở y=0 để lấy height thực
                 float h = SpawnSingle(prev, 0f);
-                // Đặt sát dưới _minIndex hiện tại
                 float newY = _itemPositions[_minIndex] - h;
+
+                // Item đầu tiên (index 0) phải nằm đúng y=0. Sai lệch ở đây là do
+                // startY ban đầu (InitialLayout) chỉ là ước tính (AVG_ITEM_HEIGHT), lệch tích lũy
+                // với height thực. Dịch toàn bộ active items + content để bù trừ, giữ nguyên hình ảnh trên màn hình.
+                if (prev == 0 && !Mathf.Approximately(newY, 0f))
+                {
+                    float delta = -newY;
+                    ShiftActiveItems(delta);
+                    newY = 0f;
+                }
+
                 _itemPositions[prev] = newY;
                 _activeItems[prev].GetComponent<RectTransform>().anchoredPosition = new Vector2(0, newY);
                 _minIndex = prev;
             }
+        }
+
+        /// Dịch toàn bộ item đang active (và content scroll) theo delta để bù sai lệch tích lũy từ ước tính height.
+        /// Giữ nguyên vị trí hiển thị trên màn hình.
+        private void ShiftActiveItems(float delta)
+        {
+            foreach (var kvp in _activeItems)
+            {
+                int idx = kvp.Key;
+                _itemPositions[idx] += delta;
+                var rt = kvp.Value.GetComponent<RectTransform>();
+                var pos = rt.anchoredPosition;
+                pos.y += delta;
+                rt.anchoredPosition = pos;
+            }
+
+            var contentPos = _scrollView.content.anchoredPosition;
+            contentPos.y -= delta;
+            _scrollView.content.anchoredPosition = contentPos;
         }
 
         /// Spawn đúng 1 item tại startY, trả về height thực
@@ -297,7 +335,8 @@ namespace BallSort.Journey
             RewardJourney reward = _journeyController.GetRewardJourney(dataIndex);
             bool isClaim = dataIndex < claimedIndex;
             item.ItemIndex = dataIndex;
-            item.SetUp(reward, dataIndex, isClaim);
+            float target = item.SetUp(reward, dataIndex, isClaim, _cachedLevel);
+            _targetProgress[dataIndex] = target;
 
             LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
 
@@ -339,6 +378,7 @@ namespace BallSort.Journey
             _activeItems.Clear();
             _itemHeights.Clear();
             _itemPositions.Clear();
+            _targetProgress.Clear();
             _minIndex = 0;
             _maxIndex = -1;
 
@@ -387,10 +427,28 @@ namespace BallSort.Journey
             // Set anchoredPosition trực tiếp thay vì verticalNormalizedPosition —
             // tránh phụ thuộc vào bounds cache của ScrollRect (bị stale khi popup mới mở lại).
             // viewportBottomY = -content.anchoredPosition.y  →  anchoredPosition.y = -targetScrollY
-            _scrollView.velocity = Vector2.zero;  // triệt tiêu quán tính kéo còn sót
+            _scrollView.StopMovement();  // triệt tiêu quán tính + trạng thái kéo còn sót
             var pos = _scrollView.content.anchoredPosition;
             pos.y = -targetScrollY;
             _scrollView.content.anchoredPosition = pos;
+
+            // ScrollRect (MovementType.Elastic) tự chạy LateUpdate mỗi frame, tính lại bounds
+            // và nếu thấy vị trí vừa set "lệch" so với bounds nó tự tính (dù rất nhỏ, do sai số
+            // làm tròn / rebuild layout chưa kịp ổn định) sẽ tự animate (SmoothDamp) content về
+            // vị trí "đúng" theo nó — gây hiệu ứng cuộn dài, giật lag khi mở popup.
+            // Fix: chuyển tạm sang Clamped (correction tức thời, không smooth) trong 1 frame,
+            // rồi trả lại Elastic để giữ cảm giác bounce khi user tự kéo tay.
+            if (_scrollView.movementType == ScrollRect.MovementType.Elastic)
+            {
+                _scrollView.movementType = ScrollRect.MovementType.Clamped;
+                StartCoroutine(RestoreElasticMovementNextFrame());
+            }
+        }
+
+        private IEnumerator RestoreElasticMovementNextFrame()
+        {
+            yield return new WaitForEndOfFrame();
+            _scrollView.movementType = ScrollRect.MovementType.Elastic;
         }
 
         public void OnValueChanged(Vector2 value)
@@ -409,12 +467,63 @@ namespace BallSort.Journey
 
         IEnumerator DoAnimation()
         {
+            blockRayCast.SetActive(true);
+            // Chờ 1 frame để Canvas/viewport layout dựng xong (lần đầu mở popup viewport rect có thể = 0).
             yield return null;
+            ScrollToCurrent();
+            yield return null;
+
+            int userLevel = UserData.Level;
+
+            // Lần đầu mở popup (chưa có cache): fill đã = target trong SetUp, không cần animate.
+            if (_cachedLevel >= 0)
+            {
+                // Animate từng item trong viewport từ progress@_cachedLevel → progress@userLevel.
+                for (int index = _minIndex; index <= _maxIndex; index++)
+                {
+                    if (!_activeItems.ContainsKey(index)) continue;
+                    if (!_targetProgress.TryGetValue(index, out float target)) continue;
+
+                    var animator = _activeItems[index].ActiveAnimation;
+                    if (animator == null) continue;
+
+                    yield return StartCoroutine(animator.DoSliderAnimation(target));
+                }
+            }
+
+            _cachedLevel = userLevel;
+            blockRayCast.SetActive(false);
+            yield return AutoClaimLevelRewards();
         }
-        
-        private void ClaimReward()
+
+        /// Khi vào popup: có ChapterReward pending → show ChapterPopup (nó tự claim cả chapter + level).
+        /// Ngược lại nếu có LevelReward → tự động claim luôn.
+        private IEnumerator AutoClaimLevelRewards()
         {
-            
+            yield return new WaitForSeconds(0.5f);
+
+            // Ưu tiên chapter reward — popup này tự claim cả level reward đi kèm.
+            if (_journeyController.PendingChapterReward)
+            {
+                int chapterIndex = _journeyController.GetPendingChapterIndex();
+                if (chapterIndex >= 0)
+                {
+                    PopupManager.Instance.Show<JourneyRewardChapterPopup>().SetUpReward(chapterIndex);
+                }
+
+                yield break;
+            }
+
+            if (!_journeyController.PendingLevelReward) yield break;
+
+            var rewards = _journeyController.BuildLevelReward();
+            _journeyController.OnClaimReward();
+
+            if (rewards != null && rewards.Count > 0)
+            {
+                PopupManager.Instance.Show<RewardPopup>().Setup("Journey Rewards!", rewards.ToArray());
+                RewardGranter.GrantAll(rewards);
+            }
         }
     }
 }

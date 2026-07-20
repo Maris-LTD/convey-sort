@@ -28,6 +28,7 @@ namespace BallSort.OutGame
         [Inject] private readonly IGamePopup _gamePopup;
 
         private WelcomeBackService _welcomeBackService;
+
         private WelcomeBackService WelcomeBackService =>
             _welcomeBackService ??= new WelcomeBackService(new WelcomeBackConfigFactory().Create());
 
@@ -60,6 +61,7 @@ namespace BallSort.OutGame
             {
                 levelChain.Show(0f);
             }
+
             RefreshMagicStreakSlider();
         }
 
@@ -153,27 +155,7 @@ namespace BallSort.OutGame
 
             if (_journeyController.PendingChapterReward)
             {
-                int chapterIndex = _journeyController.GetPendingChapterIndex();
-                if (chapterIndex >= 0)
-                {
-                    var popup = _gamePopup.Show<JourneyRewardChapterPopup>();
-                    popup.SetUpReward(chapterIndex);
-                    return;
-                }
-            }
-
-            // Chỉ có level reward → grant thẳng, không show popup chapter.
-            if (_journeyController.PendingLevelReward)
-            {
-                var rewards = _journeyController.BuildLevelReward();
-                _journeyController.OnClaimReward();
-
-                if (rewards != null && rewards.Count > 0)
-                {
-                    var rewardPopup = _gamePopup.Show<RewardPopup>();
-                    rewardPopup.Setup("Journey Rewards!", rewards.ToArray());
-                    RewardGranter.GrantAll(rewards);
-                }
+                _gamePopup.Show<JourneyPopUp>();
             }
         }
 
