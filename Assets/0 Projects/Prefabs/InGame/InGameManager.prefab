@@ -49,7 +49,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d7505b7db5944de974b13598105c1f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.GameFlow.InGameManager
-  winSequenceController: {fileID: 8921068356321671046}
+  winSequenceController: {fileID: 268994570539691407}
+  quickSpamWinSequenceController: {fileID: 3858641789303114011}
 --- !u!114 &3382234386505102167
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -70,6 +71,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6122704794361101186}
     m_Modifications:
+    - target: {fileID: 38480484448963956, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: onSequenceComplete.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 3382234386505102166}
+    - target: {fileID: 38480484448963956, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: onSequenceComplete.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: ShowWinPopup
+      objectReference: {fileID: 0}
     - target: {fileID: 125402096285690228, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -86,14 +95,42 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 546201102148018991, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 596062308643090574, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 647638003597062644, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 744899834639288377, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 869166906326635499, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 869166906326635499, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 869166906326635499, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1179185052560103421, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -150
       objectReference: {fileID: 0}
+    - target: {fileID: 1243960476965083588, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1381004307045975539, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_LocalScale.x
       value: 0
@@ -106,6 +143,10 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1418660971718675758, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1614058654866499393, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_LocalScale.x
       value: 0
@@ -116,6 +157,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1614058654866499393, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1714161396980424138, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1801152323576138503, guid: ce1b7936318068742902d69698467e05, type: 3}
@@ -238,6 +283,18 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2633916598683741512, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2948104285450818354, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: duration
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3378285866850398716, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3384660583945837495, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -258,13 +315,57 @@ PrefabInstance:
       propertyPath: m_Name
       value: InGameCanvas
       objectReference: {fileID: 0}
+    - target: {fileID: 3945077039638817248, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: onSequenceComplete.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 3382234386505102166}
+    - target: {fileID: 3945077039638817248, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: onSequenceComplete.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: ShowWinPopup
+      objectReference: {fileID: 0}
     - target: {fileID: 4260882312308781755, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: -122
       objectReference: {fileID: 0}
+    - target: {fileID: 4839037180697550508, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5077587259317517746, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 5579233517232390160, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5799241054488638755, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6712707162512962549, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6786266126368631583, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6916548638421794249, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7700430142857345507, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7700430142857345507, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7700430142857345507, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7861420486978729810, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_AnchorMax.y
@@ -282,8 +383,16 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7912125951732530696, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8255738221994694176, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8285311575892203403, guid: ce1b7936318068742902d69698467e05, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8393991611431124959, guid: ce1b7936318068742902d69698467e05, type: 3}
@@ -299,11 +408,33 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ce1b7936318068742902d69698467e05, type: 3}
+--- !u!114 &268994570539691407 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 38480484448963956, guid: ce1b7936318068742902d69698467e05, type: 3}
+  m_PrefabInstance: {fileID: 230559793144357115}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93ec32c7504536f48926d4ca7710bd1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.GameFlow.WinSequenceController
 --- !u!224 &2123709953292521765 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2183104639252902366, guid: ce1b7936318068742902d69698467e05, type: 3}
   m_PrefabInstance: {fileID: 230559793144357115}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &3858641789303114011 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3945077039638817248, guid: ce1b7936318068742902d69698467e05, type: 3}
+  m_PrefabInstance: {fileID: 230559793144357115}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93ec32c7504536f48926d4ca7710bd1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.GameFlow.WinSequenceController
 --- !u!114 &7591214891863073320 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7668070303804424915, guid: ce1b7936318068742902d69698467e05, type: 3}
@@ -315,17 +446,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58e059d97edc4ccf8557f8e4849028d6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.InGameUIManager
---- !u!114 &8921068356321671046 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8718155851788752765, guid: ce1b7936318068742902d69698467e05, type: 3}
-  m_PrefabInstance: {fileID: 230559793144357115}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 93ec32c7504536f48926d4ca7710bd1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BallSort.GameFlow.WinSequenceController
 --- !u!1001 &598722002880252964
 PrefabInstance:
   m_ObjectHideFlags: 0

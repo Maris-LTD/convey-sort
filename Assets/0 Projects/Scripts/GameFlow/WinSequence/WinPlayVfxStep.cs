@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using MNV;
 using Electron.Eject;
@@ -29,6 +30,7 @@ namespace BallSort.GameFlow
             vfxPrefab.ForEach(x =>
             {
                 x.gameObject.SetActive(true);
+                x.Stop();
                 x.Play();
             });
             onComplete?.Invoke();

@@ -12,6 +12,7 @@ namespace BallSort
         void Play(SfxId sfxId, float volume = 1);
         void PlayHomeMusic();
         void PlayLvMusic(LevelType levelType);
+        void StopMusic();
     }
 
     public class GameAudio : MonoBehaviour, IGameAudio, IEjectable
@@ -55,6 +56,11 @@ namespace BallSort
         public void PlayLvMusic(LevelType levelType)
         {
             _audioManager.PlayMusic(levelType == LevelType.Normal ? lvMusicClip : lvHardMusicClip);
+        }
+
+        public void StopMusic()
+        {
+            _audioManager.StopMusic();
         }
     }
 }
