@@ -1,9 +1,12 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using BallSort;
 using BallSort.AnimationSequencer;
 using BallSort.GameData;
 using BallSort.GameFlow;
+using Electron.Eject;
+using TMPro;
 
 namespace MNV
 {
@@ -13,7 +16,11 @@ namespace MNV
         [SerializeField] private Button homeButton;
         [SerializeField] private Button retryButton;
         [SerializeField] private AnimationHelper animationHelper;
+        [SerializeField] private LoseGameShop loseGameShop;
 
+        [SerializeField] private TMP_Text levelText;
+        [SerializeField] private TMP_Text levelTypeText;
+        
         private Action _onHome;
         private Action _onRetry;
 
@@ -21,6 +28,9 @@ namespace MNV
         
         private LoadingPopup _loadingPopup;
         private ILevelTrackerManager  _levelTrackerManager;
+
+        [Inject] private readonly IGameAdsService gameAdsService;
+        [Inject] private readonly IGameAudio _gameAudio;
         
         protected override void Awake()
         {
@@ -36,14 +46,28 @@ namespace MNV
             base.Refresh();
             animationHelper?.StartAnimation();
             _levelTrackerManager.OnLevelFailed(_levelIndex, LevelLoader.Load(_levelIndex).levelType);
+            _gameAudio.Play(SfxId.Lose);
+            loseGameShop?.OnShown();
         }
 
-        public void Init(Action onHome, Action onRetry, int levelIndex, ILevelTrackerManager levelTrackerManager)
+        public void Init(Action onHome, Action onRetry, int levelIndex, LevelType levelType, ILevelTrackerManager levelTrackerManager)
         {
             _onHome = onHome;
             _onRetry = onRetry;
             _levelTrackerManager = levelTrackerManager;
             _levelIndex = levelIndex;
+            
+            levelText.text = $"Level {_levelIndex}";
+            levelTypeText.gameObject.SetActive(levelType != LevelType.Normal);
+
+            if (levelType == LevelType.Hard)
+            {
+                levelTypeText.text = "Hard";
+            }
+            else if (levelType == LevelType.SuperHard)
+            {
+                levelTypeText.text = "Super Hard";
+            }
         }
         
         public void OnDestroy()
@@ -53,6 +77,11 @@ namespace MNV
         }
 
         private void OnHomeButtonClicked()
+        {
+            gameAdsService.TryShowInter(InterPlacement.QuitLevel, ShowHomeLoading, ShowHomeLoading);
+        }
+
+        private void ShowHomeLoading()
         {
             ShowLoadingWithCallback(() =>
             {
@@ -73,6 +102,11 @@ namespace MNV
         }
 
         private void ExecuteRetryAfterPurchase()
+        {
+            gameAdsService.TryShowInter(InterPlacement.TryLevelAgain, ShowRetryLoading, ShowRetryLoading);
+        }
+
+        private void ShowRetryLoading()
         {
             ShowLoadingWithCallback(ExecuteRetry);
         }

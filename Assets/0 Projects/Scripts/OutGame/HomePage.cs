@@ -18,7 +18,7 @@ namespace BallSort.OutGame
         [SerializeField] private float sceneEntryDelay = 3f;
         [SerializeField] private List<Button> blockedButtons = new();
         [SerializeField] private List<OfferButton> offerButtons = new();
-        
+
         public event Action OnPlayClicked;
         
         [Inject] private readonly IGameUserData _gameUserData;
@@ -88,7 +88,26 @@ namespace BallSort.OutGame
 
         private void HandlePlayButtonClicked()
         {
+            if (AdsConfirmGate.ShouldShow(_gameUserData.Level))
+            {
+                AdsConfirmGate.MarkShown();
+                PopupManager.Instance.Get<AdsConfirmPopup>()
+                    .Init(ContinueToPlay, GoToShop);
+                PopupManager.Instance.Show<AdsConfirmPopup>();
+                return;
+            }
+
+            ContinueToPlay();
+        }
+
+        private void ContinueToPlay()
+        {
             OnPlayClicked?.Invoke();
+        }
+
+        private void GoToShop()
+        {
+            PageManager.Instance.Open(PageType.Shop);
         }
 
         private IEnumerator StartCoin()
@@ -111,7 +130,7 @@ namespace BallSort.OutGame
             yield return new WaitForSeconds(sceneEntryDelay);
             RewardData[] rewards = currentConfig.ToRewards();
             WelcomeBackService.Claim(currentConfig);
-            PopupManager.Instance.Show<RewardPopup>().Setup("Daily Reward!", rewards);
+            PopupManager.Instance.Show<RewardPopup>().Setup("Welcome back!", rewards);
 
             yield return null;
             yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());

@@ -36,6 +36,7 @@ namespace BallSort
         TimeSpan GetLifeCountdown();
         event Action OnLifeChange;
         bool IsUnlimitedLive { get; }
+        bool IsMaxLive { get; }
     }
 
     public interface IGamePurchasedData
@@ -75,6 +76,7 @@ namespace BallSort
         }
 
         public bool IsUnlimitedLive => UserData.IsUnlimitedLife;
+        public bool IsMaxLive => UserData.Data.life >= UserData.MAX_LIFE;
 
         private int _cachedCoin;
 

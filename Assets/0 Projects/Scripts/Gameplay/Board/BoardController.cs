@@ -5,6 +5,7 @@ using BallSort.GameData;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
 using Electron.Eject;
+using MNV;
 using UnityEngine;
 
 namespace BallSort.Gameplay.Board
@@ -22,6 +23,7 @@ namespace BallSort.Gameplay.Board
         [Inject] private readonly ISpawner _spawner;
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameStatusService _gameStatusService;
+        [Inject] private readonly IGameAudio _gameAudio;
         
         private float _v;
         private IDisposable _subscribeDisposable;
@@ -121,7 +123,8 @@ namespace BallSort.Gameplay.Board
             {
                 _slotManager.UpdateSlotPositions(totalLength, isForward, _pathManager.GetOrderedTracks());
             }
-            
+
+            _gameAudio.Play(SfxId.Add2);
             _eventBus.Publish(new MaxSlotChangedEvent(){NewMaxCount = totalSlots});
         }
 
