@@ -51,6 +51,8 @@ namespace BallSort.GameFlow
                 ExecuteCurrentStep();
                 return;
             }
+            
+            Debug.Log("Executing " + step.GetType().Name +  " " + step.name);
 
             step.Run(OnStepComplete);
         }
