@@ -16,6 +16,7 @@ namespace MNV
         [SerializeField] private Button homeButton;
         [SerializeField] private Button retryButton;
         [SerializeField] private AnimationHelper animationHelper;
+        [SerializeField] private LoseGameShop loseGameShop;
 
         [SerializeField] private TMP_Text levelText;
         [SerializeField] private TMP_Text levelTypeText;
@@ -46,6 +47,7 @@ namespace MNV
             animationHelper?.StartAnimation();
             _levelTrackerManager.OnLevelFailed(_levelIndex, LevelLoader.Load(_levelIndex).levelType);
             _gameAudio.Play(SfxId.Lose);
+            loseGameShop?.OnShown();
         }
 
         public void Init(Action onHome, Action onRetry, int levelIndex, LevelType levelType, ILevelTrackerManager levelTrackerManager)
