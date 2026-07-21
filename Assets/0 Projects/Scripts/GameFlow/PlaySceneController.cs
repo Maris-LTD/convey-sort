@@ -13,7 +13,8 @@ namespace BallSort.GameFlow
         [SerializeField] private int forcePlayLevel = 10;
 
         [Inject] private readonly IGameUserData _gameUserData;
-
+        [Inject] private readonly IGameAudio _gameAudio;
+        
         public bool IsInGame { get; private set; }
         
         private void Awake()
@@ -77,6 +78,7 @@ namespace BallSort.GameFlow
         private void GotoOutGame()
         {
             ToggleOutGame();
+            _gameAudio.PlayHomeMusic();
         }
 
         public void GotoHome()

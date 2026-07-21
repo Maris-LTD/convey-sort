@@ -29,10 +29,6 @@ namespace MNV
             limiter.Register(
                 SfxId.CoinCollect,
                 0.05f);
-
-            limiter.Register(
-                SfxId.Match,
-                0.03f);
         }
 
         public void Play(

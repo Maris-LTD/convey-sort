@@ -803,7 +803,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 22400762, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0.00005722046
+      value: -0.00002670288
       objectReference: {fileID: 0}
     - target: {fileID: 22426080, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_AnchorMax.x
@@ -1083,7 +1083,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2369662702609791303, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_fontSize
-      value: 2
+      value: 8.55
       objectReference: {fileID: 0}
     - target: {fileID: 2369662702609791303, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
@@ -1119,7 +1119,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8949468901311314302, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_fontSize
-      value: 15.35
+      value: 16
       objectReference: {fileID: 0}
     - target: {fileID: 8949468901311314302, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
@@ -1711,6 +1711,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a4ad49c49a954ea3bc242d4a13f3dccf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.GameAudio
+  homeMusicClip: {fileID: 8300000, guid: cc4267bc6ca956e4fbed4a307d5c13e3, type: 3}
+  lvMusicClip: {fileID: 8300000, guid: 3c9a78cfd3415d042a50597065172e65, type: 3}
+  lvHardMusicClip: {fileID: 8300000, guid: 6460e332f16835f49ae079cda3918a5e, type: 3}
 --- !u!1 &1860573724
 GameObject:
   m_ObjectHideFlags: 0

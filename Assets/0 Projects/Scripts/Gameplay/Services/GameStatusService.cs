@@ -68,10 +68,8 @@ namespace BallSort.Gameplay.Services
         {
             if (currentStatus != GameStatus.GameLose) return;
             currentStatus = GameStatus.InGame;
-            if (_holderManager != null && !_holderManager.SpawnContinueHolders())
-            {
-                _eventBus.Publish(new AddSlotRuntimeEvent { number = 2 });
-            }
+            _holderManager?.ApplyContinue();
+            _eventBus.Publish(new AddSlotRuntimeEvent { number = 2 });
             CheckGameStatus();
         }
 

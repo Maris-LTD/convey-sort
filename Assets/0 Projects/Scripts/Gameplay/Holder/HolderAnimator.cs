@@ -135,5 +135,21 @@ namespace BallSort.Gameplay
         {
             KillAll();
         }
+
+        private Animator _originalAnimator;
+        
+        public void OverrideAnimator(Animator newAnimator)
+        {
+            _originalAnimator = animator;
+            animator = newAnimator;
+        }
+
+        public void ResetAnimator()
+        {
+            if (_originalAnimator != null)
+            {
+                animator = _originalAnimator;
+            }
+        }
     }
 }

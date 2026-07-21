@@ -5,12 +5,15 @@ using BallSort.Gameplay.Events;
 using Electron.Eject;
 using UnityEngine;
 using BallSort.Utils;
+using MNV;
 
 namespace BallSort.Gameplay
 {
     public class MoverContainer : MonoBehaviour
     {
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IGameAudio _gameAudio;
+        
         [SerializeField] private HolderView holderView;
         [SerializeField] private MoverMovementData movementData;
 
@@ -264,6 +267,8 @@ namespace BallSort.Gameplay
 
         public void ReceiveMover(int index, MoverView moverView)
         {
+                            
+            _gameAudio.Play(SfxId.BallToPark);
             var seq = DOTween.Sequence();
             seq.Append(TweenMoverToHolder(index, moverView));
             if (index >= Width)

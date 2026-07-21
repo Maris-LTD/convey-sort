@@ -131,6 +131,21 @@ namespace BallSort.Gameplay
             UpdateClickableMovers();
         }
 
+        // Mở rộng số slot: chèn slot trống ở đầu list => mover hiện có dồn xuống các index lớn (đáy holder)
+        public void GrowSlots(int slotCount)
+        {
+            if (slotCount <= 0) return;
+            for (int i = 0; i < slotCount; i++) _movers.Insert(0, null);
+            if (Data != null) Data.height = (_movers.Count + Width - 1) / Width;
+            UpdateClickableMovers();
+        }
+
+        public void RequestReposition(Action onComplete = null)
+        {
+            if (OnMoverRepositionedRequested != null) OnMoverRepositionedRequested.Invoke(onComplete);
+            else onComplete?.Invoke();
+        }
+
         private void ExecuteMovement(IHolderShuffle strategy, Action onComplete = null)
         {
             strategy.Execute(_movers, Width, () =>

@@ -37,6 +37,8 @@ namespace MNV
         [SerializeField] private float buttonStagger = 0.1f;
 
         [Inject] private readonly IGameCoinData _gameCoinData;
+        [Inject] private readonly IGameAdsService _gameAdsService;
+        [Inject] private readonly IGameAudio _gameAudio;
 
         private int _continueCoinCost;
         private List<string> _reasons;
@@ -100,6 +102,8 @@ namespace MNV
             float halfMove = titleMoveDuration * 0.5f;
             float buttonStart = moveStart + buttonStartDelay;
 
+            _gameAudio.Play(SfxId.FailLevel);
+            
             _showSequence = DOTween.Sequence();
 
             _showSequence.Insert(0f,
@@ -119,6 +123,9 @@ namespace MNV
                 continueButton.transform.DOScale(1f, buttonScaleDuration).SetEase(buttonScaleEase));
             _showSequence.Insert(buttonStart + buttonStagger,
                 giveUpButton.transform.DOScale(1f, buttonScaleDuration).SetEase(buttonScaleEase));
+
+            _showSequence.OnComplete(() =>
+                _gameAdsService.TryShowInter(InterPlacement.LoseLevel, null, null));
         }
 
         [Button("Preview Show Animation")]

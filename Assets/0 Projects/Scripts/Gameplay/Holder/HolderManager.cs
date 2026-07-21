@@ -32,7 +32,8 @@ namespace BallSort.Gameplay
         [Inject] private readonly ILockManager _lockManager;
 
         private LevelData _levelData;
-        private int _spawnedContinueHoldersCount;
+        private int _continueCount;
+        private Holder _continueHolder;
 
         public IReadOnlyList<Holder> Holders => _holders;
 
@@ -103,23 +104,47 @@ namespace BallSort.Gameplay
             return holder;
         }
 
-        public bool SpawnContinueHolders()
+        // Lần 1: sinh continue holder (mode 4). Lần 2-3: grow 4->6->8. Lần 4+: không đụng holder (chỉ splines).
+        public void ApplyContinue()
         {
-            if (_levelData == null || _levelData.continueHolders == null) return false;
+            if (_levelData?.continueHolders == null || _levelData.continueHolders.Count == 0)
+            {
+                _continueCount++;
+                return;
+            }
 
-            int nextIndex = _spawnedContinueHoldersCount;
-            if (nextIndex >= _levelData.continueHolders.Count) return false;
+            if (_continueCount == 0)
+            {
+                SpawnContinueHolder(_levelData.continueHolders[0]);
+            }
+            else if (_continueCount <= 2 && _continueHolder != null)
+            {
+                GrowContinueHolder(2);
+            }
 
-            var holder = AddHolder(_levelData.continueHolders[nextIndex], true);
-            holder.StartLevel();
+            _continueCount++;
+            _splineMoverTracker?.PublishCountChanged();
+        }
 
-            // Publish the event that a new holder is spawned
-            _eventBus.Publish(new HolderSpawnedEvent { Holder = holder });
+        private void SpawnContinueHolder(HolderData data)
+        {
+            _continueHolder = AddHolder(data, true);
+            _continueHolder.StartLevel();
 
-            _spawnedContinueHoldersCount++;
+            var continueView = GetHolderView(_continueHolder)?.GetComponent<ContinueHolderView>();
+            if (continueView != null) continueView.SetMode(_continueHolder.Movers.Count);
 
-            _splineMoverTracker.PublishCountChanged();
-            return true;
+            _eventBus.Publish(new HolderSpawnedEvent { Holder = _continueHolder });
+        }
+
+        private void GrowContinueHolder(int slotCount)
+        {
+            _continueHolder.GrowSlots(slotCount);
+
+            var continueView = GetHolderView(_continueHolder)?.GetComponent<ContinueHolderView>();
+            if (continueView != null) continueView.SetMode(_continueHolder.Movers.Count);
+
+            _continueHolder.RequestReposition();
         }
 
         public int GetActiveMoversOnSplinesCount()
@@ -139,7 +164,8 @@ namespace BallSort.Gameplay
 
         private void ClearAndDisposeHolders()
         {
-            _spawnedContinueHoldersCount = 0;
+            _continueCount = 0;
+            _continueHolder = null;
             _levelData = null;
 
             if (splineMoverRemover != null) splineMoverRemover.KillAll();

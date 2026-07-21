@@ -11,6 +11,7 @@ namespace BallSort.GameFlow
     {
         [Inject] readonly IGamePopup _gamePopup;
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IGameAudio _gameAudio;
         
         private int _currentLevelIndex;
         private MNV.LosePopup _losePopupInstance;
@@ -35,6 +36,7 @@ namespace BallSort.GameFlow
             _currentLevelIndex = levelIndex;
             _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
             _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
+            _gameAudio.PlayLvMusic(LevelLoader.Load(_currentLevelIndex).levelType);
         }
 
         public void QuitToHome()

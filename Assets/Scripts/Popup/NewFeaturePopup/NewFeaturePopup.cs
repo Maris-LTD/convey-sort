@@ -1,6 +1,8 @@
 using System;
+using BallSort;
 using BallSort.AnimationSequencer;
 using DG.Tweening;
+using Electron.Eject;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,6 +21,8 @@ namespace MNV.NewFeaturePopup
         [SerializeField] private CanvasGroup canvas;
         
         private Action _onContinue;
+
+        [Inject] private readonly IGameAudio _gameAudio;
 
         public override void Init()
         {
@@ -61,6 +65,8 @@ namespace MNV.NewFeaturePopup
             Refresh();
 
             helper.StartAnimation();
+            
+            _gameAudio.Play(SfxId.FeatureScreen);
         }
 
         public override void Hide()
