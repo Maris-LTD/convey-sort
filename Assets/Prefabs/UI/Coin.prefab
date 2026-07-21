@@ -745,6 +745,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  rewardSfxId: 40
 --- !u!114 &8839011233774687873
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -911,3 +912,18 @@ MonoBehaviour:
   vfxPrefab: {fileID: 5646688555168850317, guid: 69f20da30966ad741845d6758e9e3a98, type: 3}
   thisParent: {fileID: 4628428138331124945}
   delay: 0.2
+  onSpawnFx:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 5007550246106038978}
+        m_TargetAssemblyTypeName: MNV.RewardFly.RewardTargetAnchor, Assembly-CSharp
+        m_MethodName: PlayReceiveSfx
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
