@@ -38,6 +38,7 @@ namespace MNV
 
         [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IGameAdsService _gameAdsService;
+        [Inject] private readonly IGameAudio _gameAudio;
 
         private int _continueCoinCost;
         private List<string> _reasons;
@@ -101,6 +102,8 @@ namespace MNV
             float halfMove = titleMoveDuration * 0.5f;
             float buttonStart = moveStart + buttonStartDelay;
 
+            _gameAudio.Play(SfxId.FailLevel);
+            
             _showSequence = DOTween.Sequence();
 
             _showSequence.Insert(0f,

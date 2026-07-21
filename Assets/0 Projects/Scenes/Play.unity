@@ -1224,7 +1224,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 71.399994, y: 166}
+  m_AnchoredPosition: {x: 71.400024, y: 166}
   m_SizeDelta: {x: 120, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &758154776
@@ -2134,8 +2134,8 @@ MonoBehaviour:
   gameplayCam: {fileID: 1534175022}
   uiTopPercent: 0.12
   uiBottomPercent: 0.13
-  uiTopOffset: 259.19998
-  uiBottomOffset: 280.8
+  uiTopOffset: 303.84
+  uiBottomOffset: 329.15997
 --- !u!114 &1534175025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3367,18 +3367,6 @@ PrefabInstance:
     - target: {fileID: 3416309197429934261, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 2.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 3433952194963558580, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3433952194963558580, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3433952194963558580, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3690465627463305363, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_AnchorMax.y

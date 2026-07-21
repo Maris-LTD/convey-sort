@@ -29,6 +29,7 @@ namespace MNV
         private ILevelTrackerManager  _levelTrackerManager;
 
         [Inject] private readonly IGameAdsService gameAdsService;
+        [Inject] private readonly IGameAudio _gameAudio;
         
         protected override void Awake()
         {
@@ -44,6 +45,7 @@ namespace MNV
             base.Refresh();
             animationHelper?.StartAnimation();
             _levelTrackerManager.OnLevelFailed(_levelIndex, LevelLoader.Load(_levelIndex).levelType);
+            _gameAudio.Play(SfxId.Lose);
         }
 
         public void Init(Action onHome, Action onRetry, int levelIndex, LevelType levelType, ILevelTrackerManager levelTrackerManager)

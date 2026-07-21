@@ -233,7 +233,6 @@ RectTransform:
   m_Children:
   - {fileID: 3829521159773966955}
   - {fileID: 3314279540851464389}
-  - {fileID: 8717808205383011541}
   m_Father: {fileID: 6211484942169330871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -515,6 +514,7 @@ GameObject:
   - component: {fileID: 3829521159773966955}
   - component: {fileID: 6137043442201037598}
   - component: {fileID: 6609224088262940508}
+  - component: {fileID: 98792006644259164}
   m_Layer: 5
   m_Name: Background
   m_TagString: Untagged
@@ -533,7 +533,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 8717808205383011541}
   m_Father: {fileID: 4685309102422909027}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -579,6 +580,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &98792006644259164
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3624381389064331469}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00c646e2c64d457fb78238c8c6793566, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.AutoFitScreen
+  image: {fileID: 6609224088262940508}
 --- !u!1 &6583879905587325723
 GameObject:
   m_ObjectHideFlags: 0
@@ -792,11 +806,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4685309102422909027}
+  m_Father: {fileID: 3829521159773966955}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 750}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -330}
   m_SizeDelta: {x: 904, y: 572}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3336510223645421605
