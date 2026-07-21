@@ -2112,7 +2112,7 @@ Transform:
   m_GameObject: {fileID: 1534175019}
   serializedVersion: 2
   m_LocalRotation: {x: -0.17364825, y: 0, z: 0, w: 0.9848078}
-  m_LocalPosition: {x: 0, y: -3.78, z: -10}
+  m_LocalPosition: {x: 0, y: -7.4, z: -20}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2134,8 +2134,8 @@ MonoBehaviour:
   gameplayCam: {fileID: 1534175022}
   uiTopPercent: 0.12
   uiBottomPercent: 0.13
-  uiTopOffset: 303.84
-  uiBottomOffset: 329.15997
+  uiTopOffset: 230.4
+  uiBottomOffset: 249.59999
 --- !u!114 &1534175025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3367,6 +3367,18 @@ PrefabInstance:
     - target: {fileID: 3416309197429934261, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3433952194963558580, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3433952194963558580, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3433952194963558580, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3690465627463305363, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_AnchorMax.y
@@ -4809,6 +4821,10 @@ PrefabInstance:
       propertyPath: m_Camera
       value: 
       objectReference: {fileID: 1534175022}
+    - target: {fileID: 4220785441338906315, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
+      propertyPath: m_PlaneDistance
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 6122704794361101186, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
