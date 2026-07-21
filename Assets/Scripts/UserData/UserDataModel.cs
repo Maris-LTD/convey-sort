@@ -54,7 +54,7 @@ namespace MNV
             highestWinStreak = 0;
             avatarId = 1;
             unlockedAvatarIds = new List<int>();
-            for (int i = 1; i < 6; i++)
+            for (int i = 1; i <= 6; i++)
             {
                 unlockedAvatarIds.Add(i);
             }
