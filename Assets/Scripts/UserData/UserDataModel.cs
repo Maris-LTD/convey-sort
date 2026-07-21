@@ -59,6 +59,11 @@ namespace MNV
                 unlockedAvatarIds.Add(i);
             }
             productBuyeds = new List<ProductBuyed>();
+
+            undoBooster = new();
+            shuffleBooster = new();
+            addSlotBooster = new();
+            removeColorBooster = new();
         }
 
 
