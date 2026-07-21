@@ -1,4 +1,5 @@
 using System;
+using BallSort;
 using BallSort.Adapter;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
@@ -24,6 +25,7 @@ namespace BallSort.Gameplay
         [SerializeField] private Image unlockedBg;
         [SerializeField] private TMP_Text numberText;
         [SerializeField] private GameObject plusIcon;
+        [SerializeField] private GameObject plusImage;
         [SerializeField] private GameObject freeTag;
         [SerializeField] private TMP_Text priceText;
 
@@ -45,6 +47,8 @@ namespace BallSort.Gameplay
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameToast _toast;
+        [Inject] private readonly IGameAdsService _gameAdsService;
+        [Inject] private readonly IGameCoinData _gameCoinData;
         
         private int _quantityPerPurchase;
         private int _totalCoinCost;
@@ -128,7 +132,9 @@ namespace BallSort.Gameplay
                 }
                 if (plusIcon != null)
                 {
-                    plusIcon.SetActive(quantity <= 0 && !isFree);
+                    bool showPlus = quantity <= 0 && !isFree;
+                    plusIcon.SetActive(showPlus);
+                    if (showPlus) RefreshPlusContent();
                 }
 
                 if (freeTag != null)
@@ -158,7 +164,14 @@ namespace BallSort.Gameplay
 
             if (_isUnlocked && !_isFree && _quantity <= 0)
             {
-                OpenBuyPopup();
+                if (_gameAdsService.CanShowReward(ToRewardPlacement(_type)))
+                {
+                    OpenBuyPopup();
+                }
+                else
+                {
+                    BuyWithCoinAndUse();
+                }
                 return;
             }
 
@@ -176,6 +189,41 @@ namespace BallSort.Gameplay
             _gamePopup.Get<BuyBoosterPopup>()?.Setup(_type);
             _gamePopup.Show<BuyBoosterPopup>();
         }
+
+        private void RefreshPlusContent()
+        {
+            bool canShowReward = _gameAdsService.CanShowReward(ToRewardPlacement(_type));
+            if (plusImage != null) plusImage.SetActive(canShowReward);
+            if (priceText != null) priceText.transform.parent.gameObject.SetActive(!canShowReward);
+        }
+
+        private void BuyWithCoinAndUse()
+        {
+            if (!_gameCoinData.SpendCoin(_totalCoinCost))
+            {
+                PopupManager.Instance.Show<MiniShopPopup>();
+                return;
+            }
+
+            _eventBus.Publish(new BoosterPurchasedEvent { type = _type, quantity = _quantityPerPurchase });
+            // No fly animation on direct buy: release the display-cache so quantity shows immediately.
+            _eventBus.Publish(new BoosterFlyCompletedEvent { type = _type });
+            _eventBus.Publish(new RequestUseBoosterEvent
+            {
+                type = _type,
+                isFreeBooster = false,
+                sourceRect = transform as RectTransform
+            });
+        }
+
+        private static RewardPlacement ToRewardPlacement(BoosterType type) => type switch
+        {
+            BoosterType.Undo => RewardPlacement.BoosterUndo,
+            BoosterType.Shuffle => RewardPlacement.BoosterShuffle,
+            BoosterType.AddSlot => RewardPlacement.BoosterAddSlot,
+            BoosterType.RemoveColor => RewardPlacement.BoosterRemoveColor,
+            _ => RewardPlacement.BoosterUndo
+        };
 
         private void OnQuantityChanged(BoosterQuantityChangedEvent evt)
         {
