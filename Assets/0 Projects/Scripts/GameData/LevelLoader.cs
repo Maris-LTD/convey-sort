@@ -5,7 +5,7 @@ namespace BallSort.GameData
 {
     public static class LevelLoader
     {
-        public const int MaxLevelIndex = 150;
+        public const int MaxLevelIndex = 179;
 
         public static LevelData Load(int levelIndex)
         {
