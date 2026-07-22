@@ -23,7 +23,7 @@ namespace BallSort.Journey
 
         private int _poolSize;
         private const int DEFAULT_POOL_SIZE = 20;                 // Số item được pool
-        private const float BUFFER_MULTIPLIER = 0.5f;     // Buffer khi recycle
+        private const float BUFFER_MULTIPLIER = 1f;     // Buffer khi recycle
         private const float AVG_ITEM_HEIGHT = 350f;       // Estimate cho content size (scrollbar)
 
         // Pool & active items
@@ -221,9 +221,11 @@ namespace BallSort.Journey
                 rt.anchoredPosition = new Vector2(0, currentY);
 
                 _activeItems[dataIndex] = item;
-                UpdateItemChildIndex(dataIndex);
                 currentY += h;
             }
+
+            // Re-sort tất cả items theo Y position sau khi spawn batch
+            ReSortAllItemsByPosition();
 
             // Cập nhật _minIndex / _maxIndex
             if (_activeItems.Count > 0)
@@ -355,7 +357,8 @@ namespace BallSort.Journey
             _itemPositions[dataIndex] = startY;
             rt.anchoredPosition = new Vector2(0, startY);
             _activeItems[dataIndex] = item;
-            UpdateItemChildIndex(dataIndex);
+            // Re-sort khi spawn single (có thể spawn vào giữa items cũ)
+            ReSortAllItemsByPosition();
 
             return h;
         }
@@ -486,6 +489,15 @@ namespace BallSort.Journey
             }
 
             item.transform.SetSiblingIndex(insertIndex);
+        }
+
+        /// Re-sort tất cả active items theo Y position (dùng sau khi spawn nhiều items hoặc recycle)
+        private void ReSortAllItemsByPosition()
+        {
+            foreach (var kvp in _activeItems)
+            {
+                UpdateItemChildIndex(kvp.Key);
+            }
         }
 
         private int GetTotalRewardCount()

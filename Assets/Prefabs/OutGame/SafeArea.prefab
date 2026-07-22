@@ -1268,6 +1268,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &5326547948357098552 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8388626574449496617, guid: 610b1b26e94c97640829a25f5df27d2c, type: 3}
+  m_PrefabInstance: {fileID: 4432052550184717841}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!114 &5390668873164182306 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8596897285909716275, guid: 610b1b26e94c97640829a25f5df27d2c, type: 3}
@@ -1611,6 +1622,22 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2213578034287076040, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
+      propertyPath: offerButtons.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2213578034287076040, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
+      propertyPath: blockedButtons.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 2213578034287076040, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
+      propertyPath: 'offerButtons.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8177794185973739771}
+    - target: {fileID: 2213578034287076040, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
+      propertyPath: 'offerButtons.Array.data[1]'
+      value: 
+      objectReference: {fileID: 8008410580724033367}
+    - target: {fileID: 2213578034287076040, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
       propertyPath: 'blockedButtons.Array.data[0]'
       value: 
       objectReference: {fileID: 9013073299697068646}
@@ -1622,6 +1649,10 @@ PrefabInstance:
       propertyPath: 'blockedButtons.Array.data[2]'
       value: 
       objectReference: {fileID: 626011312165796300}
+    - target: {fileID: 2213578034287076040, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
+      propertyPath: 'blockedButtons.Array.data[3]'
+      value: 
+      objectReference: {fileID: 5326547948357098552}
     - target: {fileID: 2347581867596968418, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -2488,3 +2519,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e52a44b5105f2840aebfa44f09366dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.OutGame.HomePage
+--- !u!114 &8008410580724033367 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2005751039297687694, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
+  m_PrefabInstance: {fileID: 8428008481012627417}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 907e9fb0a2d88584f93e74f0e71b0949, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.Monetization.OfferButton
+--- !u!114 &8177794185973739771 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 399432184676779810, guid: ebf3e28bd4c5db140a7c72c1557bbce1, type: 3}
+  m_PrefabInstance: {fileID: 8428008481012627417}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 907e9fb0a2d88584f93e74f0e71b0949, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.Monetization.OfferButton

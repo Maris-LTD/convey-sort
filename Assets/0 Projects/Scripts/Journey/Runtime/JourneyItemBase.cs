@@ -56,8 +56,10 @@ namespace BallSort.Journey
             _previewLabel.localScale = Vector3.zero;
             _canShowPreview = true;
 
-            // Nếu sẽ có animation (startLevel >= 0), ẩn label → animation sẽ tự hiện nó
-            if (startLevel >= 0)
+            // Ẩn label khi CÓ animation sẽ chạy (startLevel >= 0 VÀ nhỏ hơn userLevel).
+            // Nếu startLevel == userLevel (recycle, không tăng) → hiện label ngay.
+            bool willAnimate = startLevel >= 0 && startLevel < UserData.Level;
+            if (willAnimate)
                 _levelValueText.transform.parent.gameObject.SetActive(false);
             else
                 UpdateLevelValueTextVisibility();
