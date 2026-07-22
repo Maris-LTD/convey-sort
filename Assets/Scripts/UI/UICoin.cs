@@ -11,6 +11,7 @@ namespace MNV
         [SerializeField] private bool isOpenShop;
 
         [Inject] private readonly IGameCoinData _gameCoinData;
+        [Inject] private readonly IGamePopup _gamePopup;
 
         private void OnEnable()
         {
@@ -29,7 +30,14 @@ namespace MNV
             {
                 GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() =>
                 {
-                    PageManager.Instance.Open(PageType.Shop);
+                    if (PageManager.Instance.gameObject.activeInHierarchy)
+                    {
+                        PageManager.Instance.Open(PageType.Shop);
+                    }
+                    else
+                    {
+                        _gamePopup.Show<MiniShopPopup>();
+                    }
                 });
             }
         }

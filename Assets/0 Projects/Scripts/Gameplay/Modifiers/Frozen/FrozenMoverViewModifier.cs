@@ -3,6 +3,7 @@ using System.Linq;
 using BallSort.Common.Pooling;
 using BallSort.Global;
 using Electron.Eject;
+using MNV;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -28,6 +29,7 @@ namespace BallSort.Gameplay
 
         [Inject] private readonly ISpawner _spawner;
         [Inject] private readonly IVfxSpawnService _vfxSpawnService;
+        [Inject] private readonly IGameAudio _gameAudio;
 
         // Static context survives scene/level boundaries; owner must reset on level teardown to avoid leaks + groupId collisions.
         public static void ResetAll(ISpawner spawner)
@@ -116,6 +118,8 @@ namespace BallSort.Gameplay
         {
             PlayMeltVfx();
             ReturnIce();
+            
+            _gameAudio.Play(SfxId.Frozen2);
 
             if (ActiveContexts.TryGetValue(_groupId, out var context))
             {

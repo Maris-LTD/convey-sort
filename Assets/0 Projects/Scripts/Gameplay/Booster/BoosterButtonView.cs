@@ -1,4 +1,5 @@
 using System;
+using BallSort;
 using BallSort.Adapter;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
@@ -24,6 +25,7 @@ namespace BallSort.Gameplay
         [SerializeField] private Image unlockedBg;
         [SerializeField] private TMP_Text numberText;
         [SerializeField] private GameObject plusIcon;
+        [SerializeField] private GameObject plusImage;
         [SerializeField] private GameObject freeTag;
         [SerializeField] private TMP_Text priceText;
 
@@ -33,6 +35,8 @@ namespace BallSort.Gameplay
         private BoosterType _type;
         private IDisposable _quantitySubscription;
         private IDisposable _focusSubscription;
+        private IDisposable _consumedSubscription;
+        private IDisposable _purchasedSubscription;
         private int _levelUnlock;
         private bool _isFree;
         private bool _isUnlocked;
@@ -43,6 +47,8 @@ namespace BallSort.Gameplay
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameToast _toast;
+        [Inject] private readonly IGameAdsService _gameAdsService;
+        [Inject] private readonly IGameCoinData _gameCoinData;
         
         private int _quantityPerPurchase;
         private int _totalCoinCost;
@@ -53,16 +59,14 @@ namespace BallSort.Gameplay
             {
                 clickButton.onClick.AddListener(OnButtonClick);
             }
-            
-            _quantityPerPurchase = GameConfigAdapter.BoosterPerPurchase;
-            _totalCoinCost = _quantityPerPurchase * BoosterPriceConfig.GetCoinPrice(_type);
-            priceText.text = "<sprite=0>" + _totalCoinCost;
         }
 
         private void Start()
         {
             _quantitySubscription = _eventBus.SubscribeAsDisposable<BoosterQuantityChangedEvent>(OnQuantityChanged);
             _focusSubscription = _eventBus.SubscribeAsDisposable<BoosterFocusEvent>(OnBoosterFocus);
+            _consumedSubscription = _eventBus.SubscribeAsDisposable<BoosterConsumedEvent>(OnBoosterConsumed);
+            _purchasedSubscription = _eventBus.SubscribeAsDisposable<BoosterPurchasedEvent>(OnBoosterPurchased);
         }
 
         private void OnDestroy()
@@ -73,6 +77,8 @@ namespace BallSort.Gameplay
             }
             _quantitySubscription?.Dispose();
             _focusSubscription?.Dispose();
+            _consumedSubscription?.Dispose();
+            _purchasedSubscription?.Dispose();
         }
 
         private void OnBoosterFocus(BoosterFocusEvent evt)
@@ -95,6 +101,10 @@ namespace BallSort.Gameplay
             _isFree = isFree;
 
             UpdateVisuals(initialQuantity, levelUnlock, isUnlocked, isFree);
+            
+            _quantityPerPurchase = GameConfigAdapter.BoosterPerPurchase;
+            _totalCoinCost = _quantityPerPurchase * BoosterPriceConfig.GetCoinPrice(_type);
+            priceText.text = "<sprite=0>" + _totalCoinCost;
         }
 
         private void UpdateVisuals(int quantity, int levelUnlock, bool isUnlocked, bool isFree = false)
@@ -122,7 +132,9 @@ namespace BallSort.Gameplay
                 }
                 if (plusIcon != null)
                 {
-                    plusIcon.SetActive(quantity <= 0 && !isFree);
+                    bool showPlus = quantity <= 0 && !isFree;
+                    plusIcon.SetActive(showPlus);
+                    if (showPlus) RefreshPlusContent();
                 }
 
                 if (freeTag != null)
@@ -152,7 +164,14 @@ namespace BallSort.Gameplay
 
             if (_isUnlocked && !_isFree && _quantity <= 0)
             {
-                OpenBuyPopup();
+                if (_gameAdsService.CanShowReward(ToRewardPlacement(_type)))
+                {
+                    OpenBuyPopup();
+                }
+                else
+                {
+                    BuyWithCoinAndUse();
+                }
                 return;
             }
 
@@ -160,7 +179,8 @@ namespace BallSort.Gameplay
             _eventBus.Publish(new RequestUseBoosterEvent
             {
                 type = _type,
-                isFreeBooster =  _isFree
+                isFreeBooster =  _isFree,
+                sourceRect = transform as RectTransform
             });
         }
 
@@ -170,12 +190,67 @@ namespace BallSort.Gameplay
             _gamePopup.Show<BuyBoosterPopup>();
         }
 
+        private void RefreshPlusContent()
+        {
+            bool canShowReward = _gameAdsService.CanShowReward(ToRewardPlacement(_type));
+            if (plusImage != null) plusImage.SetActive(canShowReward);
+            if (priceText != null) priceText.transform.parent.gameObject.SetActive(!canShowReward);
+        }
+
+        private void BuyWithCoinAndUse()
+        {
+            if (!_gameCoinData.SpendCoin(_totalCoinCost))
+            {
+                PopupManager.Instance.Show<MiniShopPopup>();
+                return;
+            }
+
+            _eventBus.Publish(new BoosterPurchasedEvent { type = _type, quantity = _quantityPerPurchase });
+            // No fly animation on direct buy: release the display-cache so quantity shows immediately.
+            _eventBus.Publish(new BoosterFlyCompletedEvent { type = _type });
+            _eventBus.Publish(new RequestUseBoosterEvent
+            {
+                type = _type,
+                isFreeBooster = false,
+                sourceRect = transform as RectTransform
+            });
+        }
+
+        private static RewardPlacement ToRewardPlacement(BoosterType type) => type switch
+        {
+            BoosterType.Undo => RewardPlacement.BoosterUndo,
+            BoosterType.Shuffle => RewardPlacement.BoosterShuffle,
+            BoosterType.AddSlot => RewardPlacement.BoosterAddSlot,
+            BoosterType.RemoveColor => RewardPlacement.BoosterRemoveColor,
+            _ => RewardPlacement.BoosterUndo
+        };
+
         private void OnQuantityChanged(BoosterQuantityChangedEvent evt)
         {
             if (evt.type == _type)
             {
-                _isFree = false;
+                if (evt.quantity > 0)
+                {
+                    _isFree = false;
+                }
                 UpdateVisuals(evt.quantity, _levelUnlock, evt.unlocked, _isFree);
+            }
+        }
+
+        private void OnBoosterConsumed(BoosterConsumedEvent evt)
+        {
+            if (evt.type == _type && _isFree)
+            {
+                _isFree = false;
+                UpdateVisuals(_quantity, _levelUnlock, _isUnlocked, false);
+            }
+        }
+
+        private void OnBoosterPurchased(BoosterPurchasedEvent evt)
+        {
+            if (evt.type == _type)
+            {
+                _isFree = false;
             }
         }
     }

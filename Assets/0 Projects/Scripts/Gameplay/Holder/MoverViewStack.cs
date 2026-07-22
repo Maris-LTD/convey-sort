@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using BallSort.Common.Pooling;
 using Electron.Eject;
+using MNV;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -9,6 +10,7 @@ namespace BallSort.Gameplay
     public class MoverViewStack : MonoBehaviour
     {
         [Inject] private readonly ISpawner _spawner;
+        [Inject] private readonly IGameAudio _gameAudio;
 
         private readonly List<MoverView> _movers = new();
 
@@ -164,6 +166,7 @@ namespace BallSort.Gameplay
                 }
             }
 
+            _gameAudio.Play(SfxId.Shuffle);
             _animator.AnimateReposition(moves, holder, onComplete);
         }
 
@@ -174,11 +177,11 @@ namespace BallSort.Gameplay
 
             if (_spawner != null)
             {
-                var go = _spawner.Spawn(prefab.gameObject, slot.position, slot.rotation, slot);
+                var go = _spawner.Spawn(prefab.gameObject, slot.position, Quaternion.identity, slot);
                 return go.GetComponent<MoverView>();
             }
 
-            return Instantiate(prefab, slot.position, slot.rotation, slot);
+            return Instantiate(prefab, slot.position, Quaternion.identity, slot);
         }
     }
 }

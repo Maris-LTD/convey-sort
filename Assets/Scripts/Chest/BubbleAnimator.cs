@@ -1,4 +1,6 @@
+using BallSort;
 using DG.Tweening;
+using Electron.Eject;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -29,6 +31,8 @@ namespace MNV
         private Sequence showSequence;
         private Sequence hideSequence;
 
+        [Inject] private readonly IGameAudio _gameAudio;
+        
         private void Awake()
         {
             if (scaleTransform == null)
@@ -50,6 +54,8 @@ namespace MNV
         public void Show()
         {
             KillSequences();
+            
+            _gameAudio.Play(SfxId.ToolTipOpen);
 
             if (canvasGroup != null)
                 canvasGroup.alpha = 0f;
@@ -77,6 +83,8 @@ namespace MNV
             hideSequence.Join(canvasGroup.DOFade(0f, fadeDuration).SetEase(fadeEase).SetDelay(fadeDelay));
 
             hideSequence.Join(rectTransform.DOAnchorPosX(startPosition.x + moveDistance, moveDuration).SetEase(moveEase));
+            
+            hideSequence.OnComplete(() => gameObject.SetActive(false));
         }
 
         private void KillSequences()

@@ -13,6 +13,8 @@ ShaderVariantCollection:
       variants:
       - keywords: COLOR_FILTER
         passType: 0
+      - keywords: COLOR_FILTER GRADATION_COLOR2 TRANSITION_SHINY
+        passType: 0
       - keywords: EDGE_PLAIN
         passType: 0
       - keywords: EDGE_SHINY
@@ -20,6 +22,8 @@ ShaderVariantCollection:
       - keywords: EDGE_SHINY TRANSITION_SHINY
         passType: 0
       - keywords: GRADATION_COLOR2
+        passType: 0
+      - keywords: GRADATION_COLOR2 TRANSITION_SHINY
         passType: 0
       - keywords: GRADATION_COLOR4
         passType: 0
@@ -50,6 +54,8 @@ ShaderVariantCollection:
         passType: 0
       - keywords: COLOR_FILTER EDGE_SHINY
         passType: 0
+      - keywords: COLOR_FILTER EDGE_SHINY GRADATION_COLOR2 TRANSITION_SHINY
+        passType: 0
       - keywords: COLOR_FILTER GRADATION_COLOR2
         passType: 0
       - keywords: COLOR_FILTER GRADATION_COLOR2 SAMPLING_BLUR_FAST TRANSITION_SHINY
@@ -57,6 +63,8 @@ ShaderVariantCollection:
       - keywords: COLOR_FILTER GRADATION_COLOR2 SAMPLING_EDGE_ALPHA TRANSITION_SHINY
         passType: 0
       - keywords: COLOR_FILTER GRADATION_COLOR2 TRANSITION_SHINY
+        passType: 0
+      - keywords: COLOR_FILTER GRADATION_COLOR2 TRANSITION_SHINY UNDERLAY_ON
         passType: 0
       - keywords: COLOR_FILTER SAMPLING_BLUR_DETAIL TRANSITION_SHINY
         passType: 0

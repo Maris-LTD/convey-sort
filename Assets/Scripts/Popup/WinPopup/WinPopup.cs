@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using BallSort.Adapter;
 using BallSort.AnimationSequencer;
+using BallSort.GameData;
 using BallSort.GameFlow;
 using Electron.Eject;
 
@@ -23,6 +24,7 @@ namespace MNV.WinPopup
         
         private readonly float _coin = GameConfigAdapter.WinCoin;
         private int _levelCompleted;
+        private int _coinMultiplier;
         private LoadingPopup _loadingPopup;
 
         [Inject] private readonly IGameAdsService gameAdsService;
@@ -73,8 +75,8 @@ namespace MNV.WinPopup
 
             animationHelper.StartAnimation();
 
-            defaultCoin.text = $"+{_coin}<sprite=0>";
-            adsCoin.text = $"+{_coin * adsGroupDetector.GetCurrentMultiplier()}<sprite=0>";
+            defaultCoin.text = $"+{_coin * _coinMultiplier}<sprite=0>";
+            adsCoin.text = $"+{_coin * _coinMultiplier * adsGroupDetector.GetCurrentMultiplier()}<sprite=0>";
             
             DisableButton();
         }
@@ -90,11 +92,25 @@ namespace MNV.WinPopup
             adsGroupDetector.ResetMoving();
         }
 
-        public void Setup(int levelCompleted)
+        public void Setup(int levelCompleted, LevelType levelType)
         {
             _levelCompleted = levelCompleted;
             if (newFeatureBar != null)
                 newFeatureBar.Initialize(_levelCompleted);
+            
+            switch (levelType)
+            {
+                case LevelType.Hard:
+                    _coinMultiplier = GameConfigAdapter.HardMultiplier;
+                    return;
+                case LevelType.SuperHard:
+                    _coinMultiplier = GameConfigAdapter.SuperHardMultiplier;
+                    return;
+                default:
+                    _coinMultiplier = 1;
+                    return;
+            }   
+
         }
 
         public override void Refresh()
@@ -120,8 +136,8 @@ namespace MNV.WinPopup
                 if (adsGroupDetector != null)
                 {
                     float multiplier = adsGroupDetector.StopRunning();
-                    var ad = (int)(_coin * (multiplier - 1));
-                    _gameCoinData.AddCoin(ad, true);
+                    var ad = (int)(_coin * _coinMultiplier * (multiplier - 1));
+                    _gameCoinData.AddCoin(ad, true, addToCache: true);
                 }
 
                 ShowLoadingAndLoadNextLevel();
@@ -161,7 +177,7 @@ namespace MNV.WinPopup
 
         private void OnMultiplierChange(float multiplier)
         {
-            adsCoin.text = $"+{multiplier * _coin}<sprite=0>";
+            adsCoin.text = $"+{multiplier * _coin * _coinMultiplier}<sprite=0>";
         }
 
         private void DisableButton()

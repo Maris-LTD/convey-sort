@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using BallSort;
 using DG.Tweening;
+using Electron.Eject;
 using UnityEngine;
 
 namespace MNV
@@ -8,6 +10,8 @@ namespace MNV
     public class LeaderboardInfoPopup : PopupBase
     {
         [SerializeField] private List<GameObject> scaleObjects;
+        
+        [Inject] private readonly IGameAudio _gameAudio;
         
         public override void Show()
         {
@@ -26,10 +30,19 @@ namespace MNV
 
             seq.Join(bgCanvasGroup.DOFade(1f, 0.15f));
 
+            int count = 0;
+            
             for (int i = 0; i < scaleObjects.Count; i++)
             {
                 var delay = i * 0.1f + 0.15f;
                 seq.Insert(delay, scaleObjects[i].transform.DOScale(Vector3.one, 0.15f).SetEase(Ease.OutBack));
+                if (count ++ % 2 ==0)
+                {
+                    seq.InsertCallback(delay, () =>
+                    {
+                        _gameAudio.Play(SfxId.ToolTipOpen);
+                    });
+                }
             }
         }
 

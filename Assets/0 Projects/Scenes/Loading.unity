@@ -119,63 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &7830978
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7830980}
-  - component: {fileID: 7830979}
-  - component: {fileID: 7830981}
-  m_Layer: 0
-  m_Name: MagicStreakEventController
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &7830979
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7830978}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e28cbf2950e9430b8ec1d527f28cef1c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BallSort.MagicStreak.MagicStreakEventController
---- !u!4 &7830980
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7830978}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7830981
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7830978}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 073440214b0e47eda9742e291dd96225, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Electron.Eject::Electron.Eject.EjectScope
 --- !u!1 &55209028
 GameObject:
   m_ObjectHideFlags: 0
@@ -427,6 +370,7 @@ GameObject:
   m_Component:
   - component: {fileID: 746518756}
   - component: {fileID: 746518755}
+  - component: {fileID: 746518757}
   m_Layer: 0
   m_Name: SegmentTracking
   m_TagString: Untagged
@@ -461,65 +405,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &774600886
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 774600889}
-  - component: {fileID: 774600888}
-  - component: {fileID: 774600887}
-  m_Layer: 0
-  m_Name: JourneyController
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &774600887
+--- !u!114 &746518757
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 774600886}
+  m_GameObject: {fileID: 746518754}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 75d92f1c80b54783a59a3798167012c2, type: 3}
+  m_Script: {fileID: 11500000, guid: 6a72b60d7066ec945b2b71fde9a440e2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Journey.JourneyController
-  _data: {fileID: 11400000, guid: 90595920e9b1d904eb77535392ce0b26, type: 2}
-  _dataLoop: {fileID: 11400000, guid: 4c00b7f277639dc4385c14018cb9c038, type: 2}
---- !u!114 &774600888
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 774600886}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 073440214b0e47eda9742e291dd96225, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Electron.Eject::Electron.Eject.EjectScope
---- !u!4 &774600889
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 774600886}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.Monetization.InterstitialWatchRelay
 --- !u!1 &786087149
 GameObject:
   m_ObjectHideFlags: 0
@@ -775,7 +672,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 27
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: -1714703847
-  m_SortingOrder: 0
+  m_SortingOrder: 1000
   m_TargetDisplay: 0
 --- !u!224 &957289848
 RectTransform:
@@ -857,7 +754,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 22400762, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.0000038146973
+      value: -0.00002670288
       objectReference: {fileID: 0}
     - target: {fileID: 22426080, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_AnchorMax.x
@@ -1137,7 +1034,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2369662702609791303, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_fontSize
-      value: 4.35
+      value: 8.55
       objectReference: {fileID: 0}
     - target: {fileID: 2369662702609791303, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
@@ -1173,7 +1070,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8949468901311314302, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_fontSize
-      value: 13.2
+      value: 16
       objectReference: {fileID: 0}
     - target: {fileID: 8949468901311314302, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
@@ -1431,13 +1328,6 @@ MonoBehaviour:
     leaderboardSeasonId: 0
     lastEndedSeasonId: 0
     lastEndedScore: 0
-    magicStreakCount: 0
-    magicStreakProgress: 0
-    magicStreakClaimedMilestones: 0
-    magicStreakEventStartTimeTicks: 0
-    magicStreakEventCompleted: 0
-    journeyRewardClaimed: 0
-    journeyImageIndex: 0
 --- !u!4 &1379399220
 Transform:
   m_ObjectHideFlags: 0
@@ -1772,6 +1662,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a4ad49c49a954ea3bc242d4a13f3dccf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.GameAudio
+  homeMusicClip: {fileID: 8300000, guid: cc4267bc6ca956e4fbed4a307d5c13e3, type: 3}
+  lvMusicClip: {fileID: 8300000, guid: 3c9a78cfd3415d042a50597065172e65, type: 3}
+  lvHardMusicClip: {fileID: 8300000, guid: 6460e332f16835f49ae079cda3918a5e, type: 3}
 --- !u!1 &1860573724
 GameObject:
   m_ObjectHideFlags: 0
@@ -1819,6 +1712,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd013c6495f3456c8c1d662a4079a6fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.ServiceRegister
+  offerCatalog: {fileID: 11400000, guid: c2faae81d27363546801f1842dabb813, type: 2}
 --- !u!114 &1860573727
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1870,6 +1764,4 @@ SceneRoots:
   - {fileID: 1860573725}
   - {fileID: 1315333201}
   - {fileID: 746518756}
-  - {fileID: 7830980}
-  - {fileID: 774600889}
   - {fileID: 1170387174}

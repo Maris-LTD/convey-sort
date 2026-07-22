@@ -8,8 +8,8 @@ namespace BallSort.Gameplay
 {
     public class GlassRoomView : MonoBehaviour
     {
-        private const string IdleState = "Vault_Idle";
-        private const string OpenState = "Vault_Close";
+        private const string IdleState = "GlassRoomIdle";
+        private const string OpenState = "GlassRoomClose";
 
         [SerializeField] private TextMeshPro countText;
         [SerializeField] private Animator animator;

@@ -1,9 +1,9 @@
+using System.Collections;
 using BallSort.Adapter;
-using BallSort.Gameplay;
+using BallSort.GameData;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace BallSort.GameFlow
 {
@@ -11,13 +11,15 @@ namespace BallSort.GameFlow
     {
         [Inject] readonly IGamePopup _gamePopup;
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IGameAudio _gameAudio;
         
         private int _currentLevelIndex;
         private MNV.LosePopup _losePopupInstance;
         private PlaySceneController _playSceneController;
         private readonly ILevelTrackerManager _levelTrackerManager = new LevelManagerAdapter();
         [SerializeField] private WinSequenceController winSequenceController;
-
+        [SerializeField] private WinSequenceController quickSpamWinSequenceController;
+        
         public void Register(IScope scope)
         {
             scope.Register<IGameNavigationService>(this);
@@ -34,7 +36,8 @@ namespace BallSort.GameFlow
         {
             _currentLevelIndex = levelIndex;
             _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
-            _levelTrackerManager.OnLevelStart(levelIndex);
+            _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
+            _gameAudio.PlayLvMusic(LevelLoader.Load(_currentLevelIndex).levelType);
         }
 
         public void QuitToHome()
@@ -79,7 +82,14 @@ namespace BallSort.GameFlow
         
         private void HandleGameWonEvent(GameWonEvent evt)
         {
-            _levelTrackerManager?.OnLevelComplete(_currentLevelIndex);
+            _levelTrackerManager?.OnLevelComplete(_currentLevelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
+            _gameAudio.StopMusic();
+            
+            if (_currentLevelIndex < GameConfigAdapter.QuickSpamLevel)
+            {
+                quickSpamWinSequenceController.StartSequence();
+                return;
+            }
             
             if (winSequenceController != null)
             {
@@ -99,15 +109,21 @@ namespace BallSort.GameFlow
                 return;
             }
 
-            _gamePopup.Get<MNV.WinPopup.WinPopup>()?.Setup(_currentLevelIndex);
-            _gamePopup.Show<MNV.WinPopup.WinPopup>();
+            _gamePopup.Get<MNV.WinPopup.NewWinPopup>()?.Setup(_currentLevelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
+            _gamePopup.Show<MNV.WinPopup.NewWinPopup>();
         }
         
         private void HandleGameLostEvent(GameLostEvent evt)
         {
-            _gamePopup.Get<MNV.LosePopup>()?.Init(evt.ReasonIds);
+            StartCoroutine(CoShowLoseGamePopup(evt));
+        }
 
-            _gamePopup.Show<MNV.LosePopup>();
+        private IEnumerator CoShowLoseGamePopup(GameLostEvent evt)
+        {
+            yield return new WaitForSeconds(0.5f);
+            _gamePopup.Get<MNV.NoMovesPopup>()?.Init(evt.ReasonIds);
+
+            _gamePopup.Show<MNV.NoMovesPopup>();
         }
     }
 }

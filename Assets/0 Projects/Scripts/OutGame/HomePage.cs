@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Electron.Eject;
 using BallSort.MagicStreak;
 using BallSort.Journey;
+using MNV.Monetization;
 using MNV.WelcomeBack;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,11 +19,14 @@ namespace BallSort.OutGame
         [SerializeField] private CoinRewardFlyPresenter coinRewardPresenter;
         [SerializeField] private float sceneEntryDelay = 3f;
         [SerializeField] private List<Button> blockedButtons = new();
+        [SerializeField] private List<OfferButton> offerButtons = new();
+
         [SerializeField] private UIMagicStreakSlider magicStreakSlider;
 
         public event Action OnPlayClicked;
 
         [Inject] private readonly IGameUserData _gameUserData;
+        [Inject] private readonly HomeOfferPresenter _offerPresenter;
         [Inject] private readonly IMagicStreakController _magicStreakController;
         [Inject] private readonly IJourneyController _journeyController;
         [Inject] private readonly IGamePopup _gamePopup;
@@ -45,6 +49,7 @@ namespace BallSort.OutGame
                 StartCoroutine(StartCoin());
             }
 
+            RefreshOfferButtons();
             RefreshMagicStreakSlider();
 
             // Vào scene lần đầu (không qua slide transition) → animate sau 1 frame.
@@ -52,6 +57,15 @@ namespace BallSort.OutGame
                 magicStreakSlider.PlayEnterAnimation();
 
             StartCoroutine(HomeEntryPopupSequence());
+        }
+
+        private void RefreshOfferButtons()
+        {
+            foreach (var offerButton in offerButtons)
+            {
+                if (offerButton != null)
+                    offerButton.Refresh();
+            }
         }
 
         public override void Show(bool fromRight)
@@ -100,7 +114,26 @@ namespace BallSort.OutGame
 
         private void HandlePlayButtonClicked()
         {
+            if (AdsConfirmGate.ShouldShow(_gameUserData.Level))
+            {
+                AdsConfirmGate.MarkShown();
+                PopupManager.Instance.Get<AdsConfirmPopup>()
+                    .Init(ContinueToPlay, GoToShop);
+                PopupManager.Instance.Show<AdsConfirmPopup>();
+                return;
+            }
+
+            ContinueToPlay();
+        }
+
+        private void ContinueToPlay()
+        {
             OnPlayClicked?.Invoke();
+        }
+
+        private void GoToShop()
+        {
+            PageManager.Instance.Open(PageType.Shop);
         }
 
         private IEnumerator StartCoin()
@@ -119,8 +152,8 @@ namespace BallSort.OutGame
         }
 
         /// <summary>
-        /// Chuỗi popup khi vào Home: Daily Reward trước, MagicStreak sau.
-        /// Nếu Daily Reward có show thì đợi user đóng rồi mới show MagicStreak.
+        /// Chuỗi popup khi vào Home: Daily Reward trước, offer, MagicStreak sau.
+        /// Nếu Daily Reward có show thì đợi user đóng rồi mới present offer / show MagicStreak.
         /// </summary>
         private IEnumerator HomeEntryPopupSequence()
         {
@@ -133,6 +166,12 @@ namespace BallSort.OutGame
                 yield return null;
                 yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
             }
+            else
+            {
+                yield return new WaitForSeconds(0.5f);
+            }
+
+            _offerPresenter?.Present();
 
             TryShowMagicStreak();
 

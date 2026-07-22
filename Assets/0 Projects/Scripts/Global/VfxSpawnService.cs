@@ -29,6 +29,7 @@ namespace BallSort.Global
             if (go == null) return null;
 
             RestartParticles(go);
+            RestartAnimators(go);
             StartCoroutine(ReturnWhenFinished(go));
             return go;
         }
@@ -48,33 +49,64 @@ namespace BallSort.Global
             }
         }
 
+        private static void RestartAnimators(GameObject go)
+        {
+            var animators = go.GetComponentsInChildren<Animator>(true);
+            for (int i = 0; i < animators.Length; i++)
+            {
+                animators[i].Rebind();
+                animators[i].Update(0f);
+            }
+        }
+
         private IEnumerator ReturnWhenFinished(GameObject go)
         {
             var systems = go.GetComponentsInChildren<ParticleSystem>(true);
+            var animators = go.GetComponentsInChildren<Animator>(true);
 
-            if (systems.Length == 0)
+            if (systems.Length == 0 && animators.Length == 0)
             {
                 yield return null;
                 if (go.activeSelf) _pooler.Return(go);
                 yield break;
             }
 
-            bool anyAlive = true;
-            while (anyAlive && go.activeInHierarchy)
+            while (go.activeInHierarchy && (AnyParticleAlive(systems) || AnyAnimatorPlaying(animators)))
             {
-                anyAlive = false;
-                for (int i = 0; i < systems.Length; i++)
-                {
-                    if (systems[i].IsAlive(true))
-                    {
-                        anyAlive = true;
-                        break;
-                    }
-                }
                 yield return null;
             }
 
             if (go.activeSelf) _pooler.Return(go);
+        }
+
+        private static bool AnyParticleAlive(ParticleSystem[] systems)
+        {
+            for (int i = 0; i < systems.Length; i++)
+            {
+                if (systems[i].IsAlive(true)) return true;
+            }
+
+            return false;
+        }
+
+        private static bool AnyAnimatorPlaying(Animator[] animators)
+        {
+            for (int i = 0; i < animators.Length; i++)
+            {
+                var animator = animators[i];
+                if (animator == null || !animator.gameObject.activeInHierarchy) continue;
+
+                for (int layer = 0; layer < animator.layerCount; layer++)
+                {
+                    if (animator.IsInTransition(layer)) return true;
+
+                    var state = animator.GetCurrentAnimatorStateInfo(layer);
+                    if (state.loop) continue;
+                    if (state.normalizedTime < 1f) return true;
+                }
+            }
+
+            return false;
         }
     }
 }

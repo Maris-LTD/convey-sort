@@ -137,6 +137,7 @@ namespace BallSort.Gameplay.Events
     {
         public BoosterType type;
         public bool isFreeBooster;
+        public UnityEngine.RectTransform sourceRect;
     }
 
     public struct BoosterPurchasedEvent
@@ -158,6 +159,18 @@ namespace BallSort.Gameplay.Events
     public struct AddSlotRuntimeEvent
     {
         public int number;
+    }
+
+    public struct PlayAddSlotBoosterAnimationEvent
+    {
+        public UnityEngine.RectTransform FromRect;
+        public System.Action OnComplete;
+    }
+
+    public struct PlayRemoveColorBoosterAnimationEvent
+    {
+        public UnityEngine.RectTransform FromRect;
+        public System.Action OnComplete;
     }
 
     public struct MoverPointerDownEvent

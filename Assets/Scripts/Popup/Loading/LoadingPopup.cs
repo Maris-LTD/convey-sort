@@ -14,6 +14,7 @@ namespace MNV
     {
         [SerializeField] private Image maskImage;
         [SerializeField] private CanvasGroup loadingCanvasGroup;
+        [SerializeField] private GameObject logo;
         [SerializeField] private Slider progressBar;
         [SerializeField] private TextMeshProUGUI loadingText;
         
@@ -63,6 +64,7 @@ namespace MNV
             maskImage.rectTransform.sizeDelta = new Vector2(3000, 3000);
             loadingCanvasGroup.alpha = 0;
             loadingCanvasGroup.transform.localScale = Vector3.zero;
+            logo.transform.localScale = Vector3.zero;
             
             UpdateProgress(0f);
             
@@ -72,6 +74,7 @@ namespace MNV
             
             _showSequence.Append(bgCanvasGroup.DOFade(1, 0.2f));
             _showSequence.Insert(0, maskImage.rectTransform.DOSizeDelta(Vector2.zero, 0.7f).SetEase(Ease.Linear));
+            _showSequence.Insert(0.5f, logo.transform.DOScale(1, 0.3f).SetEase(Ease.OutBack));
             _showSequence.Insert(0.7f, loadingCanvasGroup.DOFade(1, 0.5f));
             _showSequence.Insert(0.7f, loadingCanvasGroup.transform.DOScale(1, 0.5f).SetEase(Ease.OutBack));
 
@@ -95,6 +98,7 @@ namespace MNV
             loadingCanvasGroup.alpha = 1;
             bgCanvasGroup.alpha = 1;
             loadingCanvasGroup.transform.localScale = Vector3.one;
+            logo.transform.localScale = Vector3.one;
             
             gameObject.SetActive(true);
             IsShowing = true;

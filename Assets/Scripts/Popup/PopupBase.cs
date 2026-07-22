@@ -37,6 +37,9 @@ namespace MNV
 
             gameObject.SetActive(true);
 
+            // Refresh (pager/layout đo vị trí world) phải chạy ở scale cuối, nếu không
+            // scale=0 còn sót từ lần Hide trước làm phép đo collapse -> pager hỏng.
+            content.localScale = Vector3.one;
             Refresh();
 
             content.localScale = Vector3.zero;

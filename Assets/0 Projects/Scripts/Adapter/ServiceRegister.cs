@@ -3,16 +3,22 @@ using BallSort.Common.Singleton;
 using BallSort.OutGame;
 using BallSort.UserSegment;
 using Electron.Eject;
+using MNV.Monetization;
+using UnityEngine;
 
 namespace BallSort
 {
     public class ServiceRegister : PersistentMonoBehaviourSingleton<ServiceRegister>, IEjectable
     {
+        [SerializeField] private OfferCatalogConfig offerCatalog;
+
         public void Register(IScope scope)
         {
             var shopData = new IAPDataConfig();
             EjectService<IShopData>.Register(shopData);
             EjectService<IIapService>.Register(new IapService(shopData));
+
+            RegisterOfferServices();
 
             var segmentStore = new SegmentTrackingStore();
             segmentStore.Load();
@@ -24,6 +30,29 @@ namespace BallSort
 
             EjectService<IAdsConfigService>.Register(CreateAdsConfigService(segmentService));
             EjectService<IGameAdsService>.Register(new GameAdsManager());
+        }
+
+        private void RegisterOfferServices()
+        {
+            var history = new PrefsOfferHistory();
+            var session = new OfferSessionTracker();
+            var interstitial = new InterstitialWatchTracker();
+            var context = new OfferContext(history, session, interstitial);
+            var provider = new OfferEligibilityService(offerCatalog);
+            var queue = new PopupQueueService();
+            var router = new OfferPopupRouter();
+            var offerService = new OfferService(offerCatalog, context, history, session, router, queue);
+            var presenter = new HomeOfferPresenter(provider, queue, context, history, session, router, offerService);
+
+            EjectService<IOfferHistory>.Register(history);
+            EjectService<IOfferSessionTracker>.Register(session);
+            EjectService<IInterstitialWatchTracker>.Register(interstitial);
+            EjectService<IOfferContext>.Register(context);
+            EjectService<IOfferProvider>.Register(provider);
+            EjectService<IPopupQueue>.Register(queue);
+            EjectService<IOfferPopupRouter>.Register(router);
+            EjectService<IOfferService>.Register(offerService);
+            EjectService<HomeOfferPresenter>.Register(presenter);
         }
 
         private static IReadOnlyList<ISegmentDimension> CreateSegmentDimensions(ISegmentConfig config)
@@ -56,6 +85,16 @@ namespace BallSort
 
         public void Unregister(IScope scope)
         {
+            EjectService<HomeOfferPresenter>.Unregister();
+            EjectService<IOfferService>.Unregister();
+            EjectService<IOfferPopupRouter>.Unregister();
+            EjectService<IPopupQueue>.Unregister();
+            EjectService<IOfferProvider>.Unregister();
+            EjectService<IOfferContext>.Unregister();
+            EjectService<IInterstitialWatchTracker>.Unregister();
+            EjectService<IOfferSessionTracker>.Unregister();
+            EjectService<IOfferHistory>.Unregister();
+
             EjectService<IIapService>.Unregister();
             EjectService<IShopData>.Unregister();
             EjectService<SegmentHook>.Unregister();

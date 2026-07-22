@@ -33,6 +33,8 @@ namespace BallSort.MapTool.Editor
                 width = context.Width,
                 height = context.Height,
                 moveDir = context.MoveDir,
+                speedMoving = context.SpeedMoving,
+                levelType = context.LevelType,
                 holders = holders,
                 continueHolders = continueHolders,
                 pathData = BuildTracks(context),

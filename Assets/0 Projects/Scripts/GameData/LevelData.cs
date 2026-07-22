@@ -3,12 +3,21 @@ using System.Collections.Generic;
 
 namespace BallSort.GameData
 {
+    public enum LevelType
+    {
+        Normal,
+        Hard,
+        SuperHard
+    }
+
     [Serializable]
     public class LevelData
     {
         public float width;
         public float height;
         public int moveDir;
+        public float speedMoving = 10f;
+        public LevelType levelType = LevelType.Normal;
         public List<HolderData> holders;
         public List<HolderData> continueHolders;
 

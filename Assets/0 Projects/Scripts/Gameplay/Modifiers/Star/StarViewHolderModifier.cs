@@ -28,6 +28,7 @@ namespace BallSort.Gameplay
                 if (_starInstance.Slots != null && _starInstance.Slots.Count > 0)
                 {
                     _view.OverrideSlots(_starInstance.Slots);
+                    _view.OverrideAnimator(_starInstance.Animator);
                 }
             }
 

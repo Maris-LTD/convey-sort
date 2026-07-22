@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using BallSort;
 using DG.Tweening;
+using Electron.Eject;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -43,6 +45,8 @@ namespace MNV
 
         private const string NoAdsString = "No Ads";
 
+        [Inject] private readonly IGameAudio _gameAudio;
+        
         private void Start()
         {
             btnClaim.onClick.AddListener(() =>
@@ -140,6 +144,8 @@ namespace MNV
 
             Sequence seq = DOTween.Sequence();
             float t = elementStartDelay;
+            
+            _gameAudio.Play(SfxId.RewardAppear);
             foreach (var target in animTargets)
             {
                 target.localScale = Vector3.zero;

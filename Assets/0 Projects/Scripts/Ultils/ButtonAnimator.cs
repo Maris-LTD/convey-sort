@@ -63,7 +63,8 @@ namespace BallSort.Utils
         [Header("Trigger")]
         [SerializeField] private ButtonAnimTrigger trigger = ButtonAnimTrigger.OnPress;
         [SerializeField] private bool ignoreTimeScale = true;
-
+        [SerializeField] private Transform target;
+        
         [Header("Tweens")]
         [SerializeField] private ButtonScaleTween scale = new ButtonScaleTween();
         [SerializeField] private ButtonMoveTween move = new ButtonMoveTween();
@@ -78,7 +79,7 @@ namespace BallSort.Utils
 
         private void Awake()
         {
-            _t = transform;
+            _t = target == null ? transform : target;
             _button = GetComponent<Button>();
             _baseScale = _t.localScale;
             _basePosition = _t.localPosition;

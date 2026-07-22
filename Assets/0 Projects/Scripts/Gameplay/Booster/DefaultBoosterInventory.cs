@@ -13,10 +13,11 @@ namespace BallSort.Gameplay
 
         [Inject] private readonly IGameBoosterData _boosterData;
         [Inject] private readonly IGameUserData _userData;
-        [Inject] private readonly IEventBus _eventBus;
+        private readonly IEventBus _eventBus;
 
-        public DefaultBoosterInventory()
+        public DefaultBoosterInventory(IEventBus eventBus)
         {
+            _eventBus = eventBus;
             ParseUnlockLevels();
 
             _eventBus.Subscribe<BoosterConsumedEvent>(OnBoosterConsumed);
