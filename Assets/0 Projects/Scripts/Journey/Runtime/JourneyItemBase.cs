@@ -84,7 +84,11 @@ namespace BallSort.Journey
         {
             StopAllCoroutines();
             var slider = GetProgressSlider();
-            if (slider.value >= value) yield break;
+            if (slider.value >= value)
+            {
+                UpdateLevelValueTextVisibility();
+                yield break;
+            }
 
             int endLevel = UserData.Level;
             _cachedLevel = endLevel;

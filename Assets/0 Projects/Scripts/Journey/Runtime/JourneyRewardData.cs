@@ -54,7 +54,7 @@ namespace BallSort.Journey
             get
             {
                 if (_rewardBackgroundSprite == null)
-                    _rewardBackgroundSprite = Resources.Load<Sprite>("UI/Journey/ChapterBackground/" + backgroundIndex);
+                    _rewardBackgroundSprite = Resources.Load<Sprite>("UI/Journey/Background/" + backgroundIndex);
                 return _rewardBackgroundSprite;
             }
         }
