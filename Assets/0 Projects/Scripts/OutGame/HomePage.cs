@@ -3,9 +3,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using BallSort.Adapter;
-using Electron.Eject;
-using BallSort.MagicStreak;
 using BallSort.Journey;
+using BallSort.MagicStreak;
+using Electron.Eject;
 using MNV.Monetization;
 using MNV.Notification;
 using MNV.WelcomeBack;
@@ -22,7 +22,6 @@ namespace BallSort.OutGame
         [SerializeField] private float sceneEntryDelay = 3f;
         [SerializeField] private List<Button> blockedButtons = new();
         [SerializeField] private List<OfferButton> offerButtons = new();
-
         [SerializeField] private UIMagicStreakSlider magicStreakSlider;
 
         public event Action OnPlayClicked;
@@ -32,10 +31,8 @@ namespace BallSort.OutGame
         [Inject] private readonly HomeOfferPresenter _offerPresenter;
         [Inject] private readonly IMagicStreakController _magicStreakController;
         [Inject] private readonly IJourneyController _journeyController;
-        [Inject] private readonly IGamePopup _gamePopup;
 
         private WelcomeBackService _welcomeBackService;
-
         private WelcomeBackService WelcomeBackService =>
             _welcomeBackService ??= new WelcomeBackService(new WelcomeBackConfigFactory().Create());
 
@@ -46,20 +43,31 @@ namespace BallSort.OutGame
                 levelChain.Show(sceneEntryDelay);
             }
 
-            if (coinRewardPresenter.CanPlayAnim())
-            {
-                playButton.SetInteract(false);
-                StartCoroutine(StartCoin());
-            }
-
             RefreshOfferButtons();
             RefreshMagicStreakSlider();
 
-            // Vào scene lần đầu (không qua slide transition) → animate sau 1 frame.
+            // Vào scene lần đầu (không qua slide transition) → animate ngay.
             if (magicStreakSlider != null && magicStreakSlider.gameObject.activeSelf)
                 magicStreakSlider.PlayEnterAnimation();
 
-            StartCoroutine(HomeEntryPopupSequence());
+            playButton.SetInteract(false);
+            blockedButtons.ForEach(b => b.interactable = false);
+            StartCoroutine(EntrySequence());
+        }
+
+        private IEnumerator EntrySequence()
+        {
+            yield return new WaitForSeconds(sceneEntryDelay);
+
+            yield return CollectDefaultCoin();
+            yield return ClaimWelcomeBack();
+            yield return PresentOffers();
+            yield return ShowMagicStreak();
+            yield return PlayCoinFly();
+
+            playButton.SetInteract(true);
+            blockedButtons.ForEach(b => b.interactable = true);
+            yield return ShowJourneyReward();
         }
 
         private void RefreshOfferButtons()
@@ -139,24 +147,9 @@ namespace BallSort.OutGame
             PageManager.Instance.Open(PageType.Shop);
         }
 
-        private IEnumerator StartCoin()
-        {
-            yield return new WaitForSeconds(sceneEntryDelay + 1f);
-            if (coinRewardPresenter != null)
-            {
-                coinRewardPresenter.Play();
-            }
-
-            blockedButtons.ForEach(b => b.interactable = false);
-
-            yield return new WaitForSeconds(2f);
-            playButton.SetInteract(true);
-            blockedButtons.ForEach(b => b.interactable = true);
-        }
-
         private IEnumerator CollectDefaultCoin()
         {
-            if (_gameCoinData == null || _gameCoinData.IsCollectDefaultCoin)
+            if (_gameCoinData.IsCollectDefaultCoin)
                 yield break;
 
             _gameCoinData.IsCollectDefaultCoin = true;
@@ -165,7 +158,7 @@ namespace BallSort.OutGame
             NotificationService.RequestPermission();
 
             var rewardPopup = PopupManager.Instance.Get<RewardPopup>();
-            _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache: true);
+            _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache:true);
             rewardPopup.Setup("Collect Reward!", new RewardData(ItemType.Coin, GameConfigAdapter.DefaultCoin));
             PopupManager.Instance.Show<RewardPopup>();
 
@@ -173,95 +166,82 @@ namespace BallSort.OutGame
             yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
         }
 
-        /// <summary>
-        /// Chuỗi popup khi vào Home: Daily Reward trước, offer, MagicStreak sau.
-        /// Nếu Daily Reward có show thì đợi user đóng rồi mới present offer / show MagicStreak.
-        /// </summary>
-        private IEnumerator HomeEntryPopupSequence()
-        {
-            yield return new WaitForSeconds(sceneEntryDelay);
-
-            yield return CollectDefaultCoin();
-
-            bool shownGift = TryShowWelcomeBackGift();
-
-            if (shownGift)
-            {
-                yield return null;
-                yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
-            }
-            else
-            {
-                yield return new WaitForSeconds(0.5f);
-            }
-
-            _offerPresenter?.Present();
-
-            TryShowMagicStreak();
-
-            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<MagicStreakPopUp>());
-
-            TryHandleJourneyReward();
-        }
-
-        /// <summary>
-        /// Journey reward khi về Home:
-        /// - Có pending chapter → show popup nhận chapter (popup tự nhận cả level sau đó).
-        /// - Chỉ pending level → grant thẳng, không show popup chapter.
-        /// </summary>
-        private void TryHandleJourneyReward()
-        {
-            if (_journeyController == null)
-                return;
-
-            _journeyController.RefreshPendingRewards();
-
-            if (_journeyController.PendingChapterReward)
-            {
-                // _gamePopup.Show<JourneyPopUp>();
-                PageManager.Instance.Open(PageType.Journey);
-            }
-        }
-
-        /// <summary>
-        /// Show Daily Reward nếu có. Trả về true nếu đã show.
-        /// </summary>
-        private bool TryShowWelcomeBackGift()
+        private IEnumerator ClaimWelcomeBack()
         {
             WelcomeBackConfig currentConfig = WelcomeBackService.GetAvailableReward();
-
             if (currentConfig == null)
             {
                 WelcomeBackService.MarkLoginNow();
-                return false;
+                yield break;
             }
 
             RewardData[] rewards = currentConfig.ToRewards();
             WelcomeBackService.Claim(currentConfig);
-            PopupManager.Instance.Show<RewardPopup>().Setup("Daily Reward!", rewards);
-            return true;
+            PopupManager.Instance.Show<RewardPopup>().Setup("Welcome back!", rewards);
+
+            yield return null;
+            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
+        }
+
+        private IEnumerator PresentOffers()
+        {
+            if (_offerPresenter == null)
+                yield break;
+
+            _offerPresenter.Present();
+            yield return null;
+            yield return new WaitUntil(() => !_offerPresenter.IsRunning);
         }
 
         /// <summary>
-        /// Kiểm tra & show MagicStreakPopUp khi có event pending (vừa mở / vừa kết thúc).
+        /// Kiểm tra & show MagicStreakPopUp. Đợi user đóng rồi mới tiếp tục sequence.
         /// </summary>
-        private void TryShowMagicStreak()
+        private IEnumerator ShowMagicStreak()
         {
             if (_magicStreakController == null)
-                return;
+                yield break;
 
-            // Bắt kịp event vừa hết hạn (set PendingCompletePopup nếu còn reward chưa nhận).
             _magicStreakController.CheckExpiredNow();
             _magicStreakController.TryStartEvent();
 
             RefreshMagicStreakSlider();
 
-            if (_magicStreakController.PendingIntroPopup || _magicStreakController.PendingCompletePopup)
-            {
-                _magicStreakController.PendingIntroPopup = false;
-                _magicStreakController.PendingCompletePopup = false;
-                PopupManager.Instance.Show<MagicStreakPopUp>();
-            }
+            if (!_magicStreakController.PendingIntroPopup && !_magicStreakController.PendingCompletePopup)
+                yield break;
+
+            _magicStreakController.PendingIntroPopup = false;
+            _magicStreakController.PendingCompletePopup = false;
+            PopupManager.Instance.Show<MagicStreakPopUp>();
+
+            yield return null;
+            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<MagicStreakPopUp>());
+        }
+
+        /// <summary>
+        /// Journey reward khi về Home:
+        /// - Có pending chapter → mở trang Journey.
+        /// </summary>
+        private IEnumerator ShowJourneyReward()
+        {
+            if (_journeyController == null)
+                yield break;
+
+            _journeyController.RefreshPendingRewards();
+
+            if (_journeyController.PendingChapterReward)
+                PageManager.Instance.Open(PageType.Journey);
+
+            yield break;
+        }
+
+        private IEnumerator PlayCoinFly()
+        {
+            if (coinRewardPresenter == null || !coinRewardPresenter.CanPlayAnim())
+                yield break;
+
+            bool done = false;
+            coinRewardPresenter.Play(() => done = true);
+            yield return new WaitUntil(() => done);
         }
 
         /// <summary>
