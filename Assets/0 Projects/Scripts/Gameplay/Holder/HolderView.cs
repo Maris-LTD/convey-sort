@@ -6,6 +6,7 @@ using BallSort.Gameplay.Board;
 using BallSort.Gameplay.Events;
 using UnityEngine.EventSystems;
 using Electron.Eject;
+using MNV;
 
 namespace BallSort.Gameplay
 {
@@ -20,11 +21,15 @@ namespace BallSort.Gameplay
         [SerializeField] private ViewModifierBinder viewModifierBinder;
         [SerializeField] private HolderAnimator holderAnimator;
         [SerializeField] private MoverViewStack moverViewStack;
-
+        [SerializeField] private BoxCollider2D  boxCollider2D;
+        
         public ColorConfigDb colorConfig;
-
+        public Renderer BoxOut => holderRenderers[0];
+        public Renderer BoxIn => holderRenderers[1];
+        
         [Inject] private readonly IEventBus _eventBus;
-
+        [Inject] private readonly IGameAudio _gameAudio;
+        
         private IGameplayRegistry _registry;
 
         private Holder _holder;
@@ -36,11 +41,14 @@ namespace BallSort.Gameplay
 
         private List<Transform> _originalSlots;
         private List<Material> _originalMaterials;
+        private Animator _originalAnimator;
 
         private void Awake()
         {
             _moverContainer = GetComponentInChildren<MoverContainer>();
             _originalSlots = new List<Transform>(slots);
+            _originalSize = boxCollider2D.size;
+            _originalOffset = boxCollider2D.offset;
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -53,6 +61,10 @@ namespace BallSort.Gameplay
             if (firstClickableMover != null)
             {
                 firstClickableMover.HandleMoverClicked();
+            }
+            else
+            {
+                _gameAudio.Play(SfxId.TapOutFail);
             }
         }
 
@@ -77,6 +89,32 @@ namespace BallSort.Gameplay
             // the map tool overrides slots in edit mode where Awake never ran, so capture lazily here.
             _originalSlots ??= new List<Transform>(slots);
             slots = newSlots;
+        }
+
+        public void OverrideAnimator(Animator animator)
+        {
+            holderAnimator.OverrideAnimator(animator);
+        }
+
+        private Vector2 _originalSize;
+        private Vector2 _originalOffset;
+        
+        
+        public void OverrideHitBoxSize(Vector2 size, Vector2 offSet)
+        {
+            boxCollider2D.size = size;
+            boxCollider2D.offset = offSet;
+        }
+
+        public void ReverseHitBoxSize()
+        {
+            boxCollider2D.size = _originalSize;
+            boxCollider2D.offset  = _originalOffset;
+        }
+
+        public void RestoreAnimator()
+        {
+            holderAnimator.ResetAnimator();
         }
 
         public void RestoreOriginalSlots()
@@ -155,6 +193,9 @@ namespace BallSort.Gameplay
                 slots = new List<Transform>(_originalSlots);
             }
 
+            RestoreAnimator();
+            ReverseHitBoxSize();
+            
             viewModifierBinder.Unbind();
 
             if (_holder != null)

@@ -165,6 +165,7 @@ namespace BallSort.Gameplay
         {
             if (addSlotBoosterAnimation != null)
             {
+                addSlotBoosterAnimation.gameObject.SetActive(true);
                 addSlotBoosterAnimation.Play(evt.FromRect, evt.OnComplete);
             }
             else
@@ -177,6 +178,7 @@ namespace BallSort.Gameplay
         {
             if (removeColorBoosterAnimation != null)
             {
+                removeColorBoosterAnimation.gameObject.SetActive(true);
                 removeColorBoosterAnimation.Play(evt.FromRect, evt.OnComplete);
             }
             else

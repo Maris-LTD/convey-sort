@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
+using MNV;
 
 namespace BallSort.Gameplay
 {
     public class HolderReleaseHandler
     {
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IGameAudio _audio;
         private readonly Holder _holder;
         private readonly MoverMovementData _movementData;
         private readonly HolderState _holderState;
@@ -27,11 +29,13 @@ namespace BallSort.Gameplay
         {
             if (_holderState.IsReceiving || _holderState.IsReleasing)
             {
+                _audio.Play(SfxId.TapOutFail);
                 return;
             }
 
             if (_gameStatusService != null && _gameStatusService.GetReleasingHoldersCount() > 1)
             {
+                _audio.Play(SfxId.TapOutFail);
                 return;
             }
 
@@ -61,12 +65,19 @@ namespace BallSort.Gameplay
             }
 
             int allowedToRelease = _holder.GetAllowedReleaseCount();
-            if (allowedToRelease <= 0) return;
+            if (allowedToRelease <= 0)
+            {
+                _audio.Play(SfxId.TapOutFail);
+                return;
+            }
 
             if (indicesToRelease.Count > allowedToRelease)
             {
                 indicesToRelease = indicesToRelease.GetRange(0, allowedToRelease);
             }
+
+            // Never release one half of a Long pair without the other.
+            LongMoverReleaseGuard.EnsureAtomicPairs(movers, indicesToRelease);
 
             // Release matching movers with staggered delays
             float delay = 0f;
@@ -88,6 +99,8 @@ namespace BallSort.Gameplay
                     delay += staggerTime;
                 }
             }
+            
+            _audio.Play(SfxId.TapOutSuccess);
         }
     }
 }

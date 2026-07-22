@@ -5,11 +5,9 @@ namespace MNV
 {
     public class MusicManager : MonoBehaviour
     {
-        [SerializeField]
-        private AudioSource sourceA;
+        [SerializeField] private AudioSource sourceA;
 
-        [SerializeField]
-        private AudioSource sourceB;
+        [SerializeField] private AudioSource sourceB;
 
         private bool usingA = true;
 
@@ -31,14 +29,20 @@ namespace MNV
             next.DOFade(1f, fade);
 
             current.DOFade(0f, fade)
-                .OnComplete(() =>
-                {
-                    current.Stop();
-                });
+                .OnComplete(() => { current.Stop(); });
 
             next.loop = current.loop = true;
 
             usingA = !usingA;
+        }
+
+        public void StopMusic()
+        {
+            AudioSource current = usingA ? sourceA : sourceB;
+
+            current.DOFade(0f, 1f)
+                .OnComplete(() => { current.Stop(); }
+                );
         }
     }
 }
