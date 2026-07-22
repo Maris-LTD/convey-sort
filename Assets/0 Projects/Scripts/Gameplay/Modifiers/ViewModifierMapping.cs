@@ -26,6 +26,7 @@ namespace BallSort.Gameplay.Modifiers
             RegisterMapping(Prefix + nameof(ScrewMoverModifier), Prefix + nameof(ScrewMoverViewModifier));
             RegisterMapping(Prefix + nameof(StarMoverModifier), Prefix + nameof(StarMoverViewModifier));
             RegisterMapping(Prefix + nameof(StarHolderModifier), Prefix + nameof(StarViewHolderModifier));
+            RegisterMapping(Prefix + nameof(LongMoverModifier), Prefix + nameof(LongMoverViewModifier));
 
             _initialized = true;
         }

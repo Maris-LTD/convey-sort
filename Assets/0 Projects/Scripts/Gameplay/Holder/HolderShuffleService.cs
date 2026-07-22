@@ -17,7 +17,10 @@ namespace BallSort.Gameplay
             int rowSize = columns > 0 ? columns : 2;
 
             List<List<Mover>> rows = PartitionIntoRows(movers, rowSize);
-            
+
+            // Lock each Long pair's two rows into one indivisible block so shuffling never splits a pair.
+            rows = LongMoverShuffle.MergeAdjacentPairRows(rows, rowSize);
+
             List<int> nonEmptyIndices = FindCanShuffleRowIndices(rows);
 
             if (nonEmptyIndices.Count <= 1)
