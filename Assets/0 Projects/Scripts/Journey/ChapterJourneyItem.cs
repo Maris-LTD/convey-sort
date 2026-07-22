@@ -53,13 +53,14 @@ namespace BallSort.Journey
             _levelText.text = $"Level {data.start} - {data.end}";
             _chapterRewardImage.sprite = data.Sprite;
             _buttonUseChapterReward.gameObject.SetActive(isClaim);
-            _tickObject.SetActive(UserData.Data.journeyImageIndex == index);
             _previewText.text = isUnlocked ? "" : "Reach this level to unlock new chapter!";
 
             _buttonUseChapterReward.onClick.RemoveAllListeners();
             _buttonUseChapterReward.onClick.AddListener(() => _journeyController.ChangeImage(index));
 
             SetupBase(prevDisplayLevel, progress, isUnlocked, isClaim, index, startLevel);
+
+            _tickObject.SetActive(UserData.Data.journeyImageIndex == index);
 
             JourneyController.OnImageChange -= OnImageChange;
             JourneyController.OnImageChange += OnImageChange;
