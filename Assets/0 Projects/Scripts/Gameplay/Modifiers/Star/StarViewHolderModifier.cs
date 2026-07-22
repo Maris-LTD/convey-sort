@@ -29,6 +29,7 @@ namespace BallSort.Gameplay
                 {
                     _view.OverrideSlots(_starInstance.Slots);
                     _view.OverrideAnimator(_starInstance.Animator);
+                    _view.OverrideHitBoxSize(_starInstance.BoxCollider2D.size, _starInstance.BoxCollider2D.offset);
                 }
             }
 

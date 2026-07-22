@@ -319,6 +319,7 @@ MonoBehaviour:
   viewModifierBinder: {fileID: 6493913093379430884}
   holderAnimator: {fileID: 4668575121123541004}
   moverViewStack: {fileID: 8834313660216381969}
+  boxCollider2D: {fileID: 2352057089320229282}
   colorConfig: {fileID: 11400000, guid: dcb14326c44059e41ad51eec45c5d7ec, type: 2}
 --- !u!61 &2352057089320229282
 BoxCollider2D:
@@ -420,7 +421,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2728813662780942537
 Transform:
   m_ObjectHideFlags: 0
