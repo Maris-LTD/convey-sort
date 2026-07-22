@@ -24,7 +24,7 @@ namespace BallSort.Journey
         [SerializeField] private TextMeshProUGUI _levelValueText;
 
         private int _index;
-        private int _chapterStart;
+        private int _prevDisplayLevel;
         private int _chapterEnd;
         private bool _canShowPreview;
         private int _cachedLevel;
@@ -52,13 +52,13 @@ namespace BallSort.Journey
             _tickObject.SetActive(UserData.Data.journeyImageIndex == _index);
         }
 
-        public void SetUp(ChapterRewardJourney data, float progress, bool isUnlocked, bool isClaim, int index, int startLevel)
+        public void SetUp(ChapterRewardJourney data, int prevDisplayLevel, float progress, bool isUnlocked, bool isClaim, int index, int startLevel)
         {
             DOTween.Kill(_progressImage);
             DOTween.Kill(_progressDoneImage);
             DOTween.Kill(_previewLabel);
             _index = index;
-            _chapterStart = data.start;
+            _prevDisplayLevel = prevDisplayLevel;
             _chapterEnd = data.end;
             _cachedLevel = startLevel >= 0 ? startLevel : UserData.Level;
             _progressImage.value = progress;
@@ -89,7 +89,7 @@ namespace BallSort.Journey
         private void UpdateLevelValueTextVisibility()
         {
             int currentLevel = UserData.Level;
-            bool shouldShowText = currentLevel >= _chapterStart && currentLevel <= _chapterEnd;
+            bool shouldShowText = currentLevel > _prevDisplayLevel && currentLevel <= _chapterEnd;
 
             _levelValueText.transform.parent.gameObject.SetActive(shouldShowText);
 
@@ -108,7 +108,7 @@ namespace BallSort.Journey
             int endLevel = UserData.Level;
             _cachedLevel = endLevel;
 
-            bool shouldShowText = endLevel >= _chapterStart && endLevel <= _chapterEnd;
+            bool shouldShowText = endLevel > _prevDisplayLevel && endLevel <= _chapterEnd;
 
             if (shouldShowText && !_levelValueText.transform.parent.gameObject.activeInHierarchy)
             {

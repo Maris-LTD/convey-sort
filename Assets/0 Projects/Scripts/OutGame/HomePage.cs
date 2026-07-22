@@ -194,7 +194,8 @@ namespace BallSort.OutGame
 
             if (_journeyController.PendingChapterReward)
             {
-                _gamePopup.Show<JourneyPopUp>();
+                // _gamePopup.Show<JourneyPopUp>();
+                PageManager.Instance.Open(PageType.Journey);
             }
         }
 

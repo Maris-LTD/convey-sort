@@ -1,5 +1,6 @@
 using Electron.Eject;
 using MNV;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,6 +10,8 @@ namespace BallSort.Journey
     public class JourneyRewardChapterPopup : PopupBase
     {
         [SerializeField] private Image _rewardImage;
+        [SerializeField] private TextMeshProUGUI _chapterNameText;
+        [SerializeField] private TextMeshProUGUI _levelRangeText;
         [SerializeField] private Button _claimButton;
 
         [Inject] private readonly IJourneyController _journeyController;
@@ -24,6 +27,8 @@ namespace BallSort.Journey
             if (_journeyController.GetRewardJourney(index) is ChapterRewardJourney chapterReward)
             {
                 _rewardImage.sprite = chapterReward.Sprite;
+                _chapterNameText.text = chapterReward.name;
+                _levelRangeText.text = $"Level {chapterReward.start} - {chapterReward.end}";
                 return;
             }
 

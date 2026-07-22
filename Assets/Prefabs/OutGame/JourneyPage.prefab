@@ -187,8 +187,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 87.5}
+  m_SizeDelta: {x: 0, y: -175}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &5300694455813493854
 CanvasGroup:
@@ -302,7 +302,7 @@ GameObject:
   - component: {fileID: 5447719888394086795}
   - component: {fileID: 5607671602505279294}
   m_Layer: 5
-  m_Name: JourneyPopup
+  m_Name: JourneyPage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -342,11 +342,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d9d73495d0b4b2bbaeecb860fd08484, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Journey.JourneyPopUp
-  bgCanvasGroup: {fileID: 569642207650583035}
-  content: {fileID: 711221929715517046}
-  closeButtons:
-  - {fileID: 1950920804418006787}
-  alphaPanel: 220
+  duration: 0.25
   _itemPrefab: {fileID: 2039270687255764900, guid: 7a60ab5376c1e1143bb15a4c48284e66, type: 3}
   _scrollView: {fileID: 3462784150051913978}
   _topButton: {fileID: 4161117901803354346}

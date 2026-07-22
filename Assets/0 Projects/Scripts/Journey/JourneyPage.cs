@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Electron.Eject;
@@ -7,8 +8,7 @@ using UnityEngine.UI;
 
 namespace BallSort.Journey
 {
-    [PopupPath("UI/Popups/JourneyPopUp")]
-    public class JourneyPopUp : PopupBase
+    public class JourneyPage : SlidePage
     {
         [Header("Config")]
         [SerializeField] private JourneyItem _itemPrefab;
@@ -63,9 +63,9 @@ namespace BallSort.Journey
             BuildPool();
         }
 
-        public override void Refresh()
+        public override void Show(bool fromRight)
         {
-            base.Refresh();
+            base.Show(fromRight);
             StartCoroutine(nameof(DoAnimation));
         }
 
@@ -498,10 +498,10 @@ namespace BallSort.Journey
         IEnumerator DoAnimation()
         {
             blockRayCast.SetActive(true);
-            // Chờ 1 frame để Canvas/viewport layout dựng xong (lần đầu mở popup viewport rect có thể = 0).
             yield return null;
             ScrollToCurrent();
             yield return null;
+            CheckItemRecycling();
 
             int userLevel = UserData.Level;
 

@@ -39,13 +39,16 @@ namespace BallSort.Journey
             int startProgressLevel = Mathf.Max(0, startLevel - 1);
             float targetProgress = 0f;
 
+            // prevDisplayLevel dùng chung cho cả chapter lẫn level item
+            int prevDisplayLevel = index == 0 ? 0 : CalculateDisplayLevelByIndex(index - 1);
+
             if (data is ChapterRewardJourney chapterData)
             {
                 _chapterRewardItem.gameObject.SetActive(true);
                 targetProgress = CalculateChapterProgress(chapterData, index, progressLevel);
                 float startProgress = startLevel < 0 ? targetProgress : CalculateChapterProgress(chapterData, index, startProgressLevel);
                 bool isUnlocked = progressLevel >= chapterData.end;
-                _chapterRewardItem.SetUp(chapterData, startProgress, isUnlocked, isClaim, index, startLevel);
+                _chapterRewardItem.SetUp(chapterData, prevDisplayLevel, startProgress, isUnlocked, isClaim, index, startLevel);
             }
             else
             {
@@ -56,7 +59,6 @@ namespace BallSort.Journey
             {
                 _levelRewardItem.gameObject.SetActive(true);
                 int displayLevel = CalculateDisplayLevel(levelData, index);
-                int prevDisplayLevel = index == 0 ? 0 : CalculateDisplayLevelByIndex(index - 1);
                 targetProgress = CalculateLevelProgress(index, displayLevel, progressLevel);
                 float startProgress = startLevel < 0 ? targetProgress : CalculateLevelProgress(index, displayLevel, startProgressLevel);
                 bool isUnlocked = progressLevel >= displayLevel;
