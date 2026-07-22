@@ -21,7 +21,8 @@ namespace BallSort.Journey
 
         [Inject] private readonly IJourneyController _journeyController;
 
-        private const int POOL_SIZE = 15;                 // Số item được pool
+        private int _poolSize;
+        private const int DEFAULT_POOL_SIZE = 20;                 // Số item được pool
         private const float BUFFER_MULTIPLIER = 0.5f;     // Buffer khi recycle
         private const float AVG_ITEM_HEIGHT = 350f;       // Estimate cho content size (scrollbar)
 
@@ -58,6 +59,7 @@ namespace BallSort.Journey
             content.anchorMax = new Vector2(1, 0);
             content.pivot = new Vector2(0.5f, 0);
 
+            _poolSize = CalculatePoolSize();
             BuildPool();
         }
 
@@ -109,9 +111,16 @@ namespace BallSort.Journey
 
         // ─── Pool Management ────────────────────────────────────────────────────
 
+        private int CalculatePoolSize()
+        {
+            var screenHeight = Screen.height;
+            var averageItemCount = screenHeight / AVG_ITEM_HEIGHT;
+            return Mathf.CeilToInt(averageItemCount) + 2;
+        }
+
         private void BuildPool()
         {
-            for (int i = 0; i < POOL_SIZE; i++)
+            for (int i = 0; i < (_poolSize > 0 ? _poolSize : DEFAULT_POOL_SIZE); i++)
             {
                 var item = Instantiate(_itemPrefab, _scrollView.content);
                 item.gameObject.SetActive(false);
@@ -163,7 +172,7 @@ namespace BallSort.Journey
                 _scrollView.content.sizeDelta = new Vector2(_scrollView.content.sizeDelta.x, total * AVG_ITEM_HEIGHT);
 
                 // Spawn window nhỏ quanh focusDataIndex
-                int windowSize = POOL_SIZE - 5;
+                int windowSize = (_poolSize > 0 ? _poolSize : DEFAULT_POOL_SIZE) - 5;
                 int winStart = Mathf.Max(0, focusDataIndex - windowSize / 2);
                 int winEnd = Mathf.Min(total - 1, winStart + windowSize - 1);
                 winStart = Mathf.Max(0, winEnd - windowSize + 1);
@@ -212,6 +221,7 @@ namespace BallSort.Journey
                 rt.anchoredPosition = new Vector2(0, currentY);
 
                 _activeItems[dataIndex] = item;
+                UpdateItemChildIndex(dataIndex);
                 currentY += h;
             }
 
@@ -345,6 +355,7 @@ namespace BallSort.Journey
             _itemPositions[dataIndex] = startY;
             rt.anchoredPosition = new Vector2(0, startY);
             _activeItems[dataIndex] = item;
+            UpdateItemChildIndex(dataIndex);
 
             return h;
         }
@@ -383,7 +394,7 @@ namespace BallSort.Journey
             _maxIndex = -1;
 
             // Spawn window quanh dataIndex
-            int windowSize = POOL_SIZE - 5;
+            int windowSize = (_poolSize > 0 ? _poolSize : DEFAULT_POOL_SIZE) - 5;
             int winStart = Mathf.Max(0, dataIndex - windowSize / 2);
             int winEnd = Mathf.Min(total - 1, winStart + windowSize - 1);
             winStart = Mathf.Max(0, winEnd - windowSize + 1);
@@ -457,6 +468,25 @@ namespace BallSort.Journey
         }
 
         // ─── Helper ────────────────────────────────────────────────────────────
+
+        /// Đặt child index của item theo Y position:
+        /// item có Y lớn hơn → child index lớn hơn (vẽ sau, hiển thị trên).
+        private void UpdateItemChildIndex(int dataIndex)
+        {
+            if (!_activeItems.TryGetValue(dataIndex, out var item)) return;
+
+            // Đếm số item active có Y nhỏ hơn item này → đó là child index của item này
+            float y = _itemPositions.TryGetValue(dataIndex, out float pos) ? pos : 0f;
+            int insertIndex = 0;
+            foreach (var kvp in _activeItems)
+            {
+                if (kvp.Key == dataIndex) continue;
+                if (_itemPositions.TryGetValue(kvp.Key, out float otherY) && otherY < y)
+                    insertIndex++;
+            }
+
+            item.transform.SetSiblingIndex(insertIndex);
+        }
 
         private int GetTotalRewardCount()
         {
