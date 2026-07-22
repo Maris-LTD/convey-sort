@@ -148,7 +148,7 @@ namespace BallSort.Adapter
         {
             get
             {
-                const int defaultValue = 15;
+                const int defaultValue = 30;
                 int remoteValue = RemoteConfigManager.GetInt("LeaderboardUnlockLevel", defaultValue);
                 return remoteValue;
             }

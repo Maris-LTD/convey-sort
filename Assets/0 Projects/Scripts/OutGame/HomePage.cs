@@ -127,6 +127,8 @@ namespace BallSort.OutGame
             if (_gameCoinData.IsCollectDefaultCoin)
                 yield break;
 
+            _gameCoinData.IsCollectDefaultCoin = true;
+            
             // Để tạm đây, sau này có thể check điều kiện để request permission
             NotificationService.RequestPermission();
             
