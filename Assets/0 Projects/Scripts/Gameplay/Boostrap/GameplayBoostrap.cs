@@ -35,7 +35,7 @@ namespace BallSort.Gameplay
         {
             var registry = new GameplayRegistry();
 
-            RegisterServices();
+            RegisterServices(registry);
 
             boardController?.Initialize();
             
@@ -57,10 +57,11 @@ namespace BallSort.Gameplay
                 HandleGetHolderPositionRequest);
         }
 
-        private void RegisterServices()
+        private void RegisterServices(IGameplayRegistry registry)
         {
             EjectService<IColorReservationService>.Register(new ColorReservationService());
             EjectService<IFrozenManager>.Register(new FrozenManager(_eventBus));
+            EjectService<ILongMoverManager>.Register(new LongMoverManager(_eventBus, registry));
             EjectService<ILockManager>.Register(new LockManager());
             EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory(_eventBus));
             EjectService<MNV.IReviveOfferService>.Register(new MNV.ReviveOfferService());
@@ -70,6 +71,7 @@ namespace BallSort.Gameplay
         {
             DisposeAndUnregister<IColorReservationService>();
             DisposeAndUnregister<IFrozenManager>();
+            DisposeAndUnregister<ILongMoverManager>();
             DisposeAndUnregister<ILockManager>();
             DisposeAndUnregister<IBoosterInventory>();
             DisposeAndUnregister<MNV.IReviveOfferService>();

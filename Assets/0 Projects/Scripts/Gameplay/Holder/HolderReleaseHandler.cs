@@ -76,6 +76,9 @@ namespace BallSort.Gameplay
                 indicesToRelease = indicesToRelease.GetRange(0, allowedToRelease);
             }
 
+            // Never release one half of a Long pair without the other.
+            LongMoverReleaseGuard.EnsureAtomicPairs(movers, indicesToRelease);
+
             // Release matching movers with staggered delays
             float delay = 0f;
             float staggerTime = _movementData != null ? _movementData.delay : 0.15f;

@@ -29,6 +29,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IColorReservationService _colorReservationService;
         [Inject] private readonly IFrozenManager _frozenManager;
+        [Inject] private readonly ILongMoverManager _longMoverManager;
         [Inject] private readonly ILockManager _lockManager;
 
         private LevelData _levelData;
@@ -62,6 +63,7 @@ namespace BallSort.Gameplay
         {
             _colorReservationService.Reset();
             _frozenManager.Initialize();
+            _longMoverManager.Initialize();
             _lockManager.Initialize();
             ClearAndDisposeHolders();
 
@@ -170,6 +172,7 @@ namespace BallSort.Gameplay
 
             if (splineMoverRemover != null) splineMoverRemover.KillAll();
             FrozenMoverViewModifier.ResetAll(_spawner);
+            LongMoverViewModifier.ResetAll(_spawner);
 
             if (_splineMoverTracker != null)
             {

@@ -17,6 +17,7 @@ namespace BallSort.Gameplay
         Frozen = 7,
         Screw = 8,
         Star = 9,
+        LongMover = 10,
     }
 
     [Serializable]
@@ -101,6 +102,7 @@ namespace BallSort.Gameplay
                 MechanicType.Locked => new LockMoverModifier(entry.mechanicData),
                 MechanicType.Screw => new ScrewMoverModifier(),
                 MechanicType.Star => new StarMoverModifier(),
+                MechanicType.LongMover => new LongMoverModifier(entry.mechanicData),
                 _ => null
             };
         }

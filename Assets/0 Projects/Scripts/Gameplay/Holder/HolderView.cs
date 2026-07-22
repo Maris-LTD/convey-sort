@@ -21,6 +21,7 @@ namespace BallSort.Gameplay
         [SerializeField] private ViewModifierBinder viewModifierBinder;
         [SerializeField] private HolderAnimator holderAnimator;
         [SerializeField] private MoverViewStack moverViewStack;
+        [SerializeField] private BoxCollider2D  boxCollider2D;
         
         public ColorConfigDb colorConfig;
         public Renderer BoxOut => holderRenderers[0];
@@ -46,6 +47,8 @@ namespace BallSort.Gameplay
         {
             _moverContainer = GetComponentInChildren<MoverContainer>();
             _originalSlots = new List<Transform>(slots);
+            _originalSize = boxCollider2D.size;
+            _originalOffset = boxCollider2D.offset;
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -91,6 +94,22 @@ namespace BallSort.Gameplay
         public void OverrideAnimator(Animator animator)
         {
             holderAnimator.OverrideAnimator(animator);
+        }
+
+        private Vector2 _originalSize;
+        private Vector2 _originalOffset;
+        
+        
+        public void OverrideHitBoxSize(Vector2 size, Vector2 offSet)
+        {
+            boxCollider2D.size = size;
+            boxCollider2D.offset = offSet;
+        }
+
+        public void ReverseHitBoxSize()
+        {
+            boxCollider2D.size = _originalSize;
+            boxCollider2D.offset  = _originalOffset;
         }
 
         public void RestoreAnimator()
@@ -175,6 +194,7 @@ namespace BallSort.Gameplay
             }
 
             RestoreAnimator();
+            ReverseHitBoxSize();
             
             viewModifierBinder.Unbind();
 
