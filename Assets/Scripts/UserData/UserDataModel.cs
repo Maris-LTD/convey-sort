@@ -41,11 +41,12 @@ namespace MNV
         public int magicStreakClaimedMilestones;
         public long magicStreakEventStartTimeTicks;
         public bool magicStreakEventCompleted;
-        
+
         // Journey
         public int journeyRewardClaimed;
         public int journeyImageIndex;
-        
+
+        public bool isCollectDefaultCoin;
 
         public UserDataModel()
         {

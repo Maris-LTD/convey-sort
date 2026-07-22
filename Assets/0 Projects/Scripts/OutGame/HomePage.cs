@@ -2,10 +2,12 @@ using MNV;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using BallSort.Adapter;
 using Electron.Eject;
 using BallSort.MagicStreak;
 using BallSort.Journey;
 using MNV.Monetization;
+using MNV.Notification;
 using MNV.WelcomeBack;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,6 +27,7 @@ namespace BallSort.OutGame
 
         public event Action OnPlayClicked;
 
+        [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IGameUserData _gameUserData;
         [Inject] private readonly HomeOfferPresenter _offerPresenter;
         [Inject] private readonly IMagicStreakController _magicStreakController;
@@ -151,6 +154,25 @@ namespace BallSort.OutGame
             blockedButtons.ForEach(b => b.interactable = true);
         }
 
+        private IEnumerator CollectDefaultCoin()
+        {
+            if (_gameCoinData == null || _gameCoinData.IsCollectDefaultCoin)
+                yield break;
+
+            _gameCoinData.IsCollectDefaultCoin = true;
+
+            // Để tạm đây, sau này có thể check điều kiện để request permission
+            NotificationService.RequestPermission();
+
+            var rewardPopup = PopupManager.Instance.Get<RewardPopup>();
+            _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache: true);
+            rewardPopup.Setup("Collect Reward!", new RewardData(ItemType.Coin, GameConfigAdapter.DefaultCoin));
+            PopupManager.Instance.Show<RewardPopup>();
+
+            yield return null;
+            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
+        }
+
         /// <summary>
         /// Chuỗi popup khi vào Home: Daily Reward trước, offer, MagicStreak sau.
         /// Nếu Daily Reward có show thì đợi user đóng rồi mới present offer / show MagicStreak.
@@ -158,6 +180,8 @@ namespace BallSort.OutGame
         private IEnumerator HomeEntryPopupSequence()
         {
             yield return new WaitForSeconds(sceneEntryDelay);
+
+            yield return CollectDefaultCoin();
 
             bool shownGift = TryShowWelcomeBackGift();
 

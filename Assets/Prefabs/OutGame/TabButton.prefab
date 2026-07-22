@@ -36,7 +36,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 140, y: 140}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1835832883506485212
 CanvasRenderer:
@@ -411,7 +411,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 20}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 160}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &4715309913179592013
@@ -685,5 +685,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MNV.BottomTabContent
   icon: {fileID: 1037162356506633207}
   label: {fileID: 1764334034282284922}
-  selectedIconScale: 2
-  selectedIconOffsetY: 100
+  selectedIconScale: 1.5
+  selectedIconOffsetY: 80

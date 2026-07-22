@@ -75,6 +75,8 @@ namespace BallSort.Gameplay.Board
 
         public SplineComputer SplineComputer => splineComputer;
 
+        public bool IsClosed => splineComputer != null && splineComputer.isClosed;
+
 
         #region  Testing
 
