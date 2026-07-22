@@ -8,12 +8,22 @@ namespace BallSort.Adapter
         {
             get
             {
-                const int defaultValue = 19;
+                const int defaultValue = 5;
                 int remoteValue = RemoteConfigManager.GetInt("LevelForcePlay", defaultValue);
                 return remoteValue;
             }
         }
 
+        public static int DefaultCoin
+        {
+            get
+            {
+                const int defaultValue = 100;
+                int remoteValue = RemoteConfigManager.GetInt("DefaultCoin", defaultValue);
+                return remoteValue;
+            }
+        }
+        
         public static int WinCoin
         {
             get
