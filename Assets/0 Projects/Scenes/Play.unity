@@ -2132,8 +2132,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.GameCamera.CameraController
   gameplayCam: {fileID: 1534175022}
-  uiTopPercent: 0.12
-  uiBottomPercent: 0.13
+  uiCanvas: {fileID: 7298382304001408817}
+  topUiRect: {fileID: 7298382304001408819}
+  bottomUiRect: {fileID: 7298382304001408818}
   uiTopOffset: 259.19998
   uiBottomOffset: 280.8
 --- !u!114 &1534175025
@@ -3722,7 +3723,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5306749916196241426, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -4218.0044
+      value: -4129.3867
       objectReference: {fileID: 0}
     - target: {fileID: 5331816339421020291, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_AnchorMax.y
@@ -4930,6 +4931,21 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
+--- !u!223 &7298382304001408817 stripped
+Canvas:
+  m_CorrespondingSourceObject: {fileID: 4220785441338906315, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
+  m_PrefabInstance: {fileID: 7298382304001408816}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &7298382304001408818 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1040117907273918039, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
+  m_PrefabInstance: {fileID: 7298382304001408816}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &7298382304001408819 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 6624051839421757006, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
+  m_PrefabInstance: {fileID: 7298382304001408816}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -342,6 +342,20 @@ namespace BallSort.Gameplay
                         if (_hasLastCumDist)
                         {
                             double delta = moverCumDist - _lastMoverCumDist;
+
+                            if (!closed && trackLen > 0f && System.Math.Abs(delta) > trackLen * 0.5)
+                            {
+                                // Broken track: a jump this large means the mover was teleported when
+                                // the slot recirculated from the track end back to the start. Re-arm the
+                                // prevent gate and restart the sweep so the start holder can't grab it
+                                // until it actually travels into a receive window; don't count the
+                                // teleport gap as travelled distance.
+                                _traveledDistance = 0f;
+                                _lastPosition = movementContext.movement.transform.position;
+                                _hasLastCumDist = false;
+                                return;
+                            }
+
                             if (closed && trackLen > 0f)
                             {
                                 if (delta > trackLen * 0.5) delta -= trackLen;

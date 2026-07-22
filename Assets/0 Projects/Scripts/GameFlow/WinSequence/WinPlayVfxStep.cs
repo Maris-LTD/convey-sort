@@ -30,8 +30,6 @@ namespace BallSort.GameFlow
             vfxPrefab.ForEach(x =>
             {
                 x.gameObject.SetActive(true);
-                x.Stop();
-                x.Play();
             });
             onComplete?.Invoke();
         }
