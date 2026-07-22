@@ -216,8 +216,8 @@ namespace BallSort.Journey
                 UserData.Save();
             }
 
-            OnRewardClaimed?.Invoke();
             RefreshPendingRewards();
+            OnRewardClaimed?.Invoke();
         }
 
         public void ChangeImage(int index)

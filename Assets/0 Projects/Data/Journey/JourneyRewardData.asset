@@ -9,11 +9,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b8458e4f3b874b249ed45edbc82b549c, type: 3}
+  m_Script: {fileID: 11500000, guid: 7d9165dd5c3b5c04388f44d1decd5374, type: 3}
   m_Name: JourneyRewardData
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Journey.JourneyRewardData
   rewards:
-  - rid: 1
   - rid: 2
   - rid: 3
   - rid: 4
@@ -42,31 +41,35 @@ MonoBehaviour:
   - rid: 27
   - rid: 28
   - rid: 29
+  - rid: 30
   - rid: 31
+  - rid: 32
+  - rid: 33
   - rid: 34
   - rid: 35
   - rid: 36
   - rid: 37
   - rid: 38
   - rid: 39
+  - rid: 40
   references:
     version: 2
     RefIds:
-    - rid: 1
+    - rid: 2
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 10
         rewardData:
         - itemType: 1
           amount: 100
-    - rid: 2
+    - rid: 3
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 15
         rewardData:
         - itemType: 2
           amount: 60
-    - rid: 3
+    - rid: 4
       type: {class: ChapterRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 20
@@ -74,224 +77,247 @@ MonoBehaviour:
         start: 1
         end: 20
         imageIndex: 0
-    - rid: 4
+        backgroundIndex: 
+    - rid: 5
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 25
         rewardData:
         - itemType: 3
           amount: 1
-    - rid: 5
+    - rid: 6
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 30
         rewardData:
         - itemType: 2
           amount: 60
-    - rid: 6
+    - rid: 7
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 35
         rewardData:
         - itemType: 1
           amount: 100
-    - rid: 7
+    - rid: 8
       type: {class: ChapterRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 40
         name: Chapter 2
         start: 21
         end: 40
-        imageIndex: 1
-    - rid: 8
+        imageIndex: 0
+        backgroundIndex: 
+    - rid: 9
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 45
         rewardData:
         - itemType: 4
           amount: 1
-    - rid: 9
+    - rid: 10
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 50
         rewardData:
         - itemType: 5
           amount: 1
-    - rid: 10
+    - rid: 11
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 55
         rewardData:
         - itemType: 2
           amount: 60
-    - rid: 11
+    - rid: 12
       type: {class: ChapterRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 60
         name: Chapter 3
         start: 41
         end: 60
-        imageIndex: 2
-    - rid: 12
+        imageIndex: 0
+        backgroundIndex: 
+    - rid: 13
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 65
         rewardData:
         - itemType: 1
           amount: 200
-    - rid: 13
+    - rid: 14
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 70
         rewardData:
         - itemType: 3
           amount: 1
-    - rid: 14
+    - rid: 15
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 75
         rewardData:
         - itemType: 2
           amount: 60
-    - rid: 15
+    - rid: 16
       type: {class: ChapterRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 80
         name: Chapter 4
         start: 61
         end: 80
-        imageIndex: 3
-    - rid: 16
+        imageIndex: 0
+        backgroundIndex: 
+    - rid: 17
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 85
         rewardData:
         - itemType: 4
           amount: 1
-    - rid: 17
+    - rid: 18
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 90
         rewardData:
         - itemType: 6
           amount: 1
-    - rid: 18
+    - rid: 19
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 95
         rewardData:
         - itemType: 2
           amount: 60
-    - rid: 19
+    - rid: 20
       type: {class: ChapterRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 100
         name: Chapter 5
         start: 81
         end: 100
-        imageIndex: 4
-    - rid: 20
+        imageIndex: 
+        backgroundIndex: 
+    - rid: 21
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 110
         rewardData:
         - itemType: 3
           amount: 1
-    - rid: 21
+    - rid: 22
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 120
         rewardData:
         - itemType: 4
           amount: 1
-    - rid: 22
+    - rid: 23
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 130
         rewardData:
         - itemType: 2
           amount: 60
-    - rid: 23
+    - rid: 24
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 140
         rewardData:
         - itemType: 1
           amount: 200
-    - rid: 24
+    - rid: 25
       type: {class: ChapterRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 150
         name: Chapter 6
         start: 101
         end: 150
-        imageIndex: 5
-    - rid: 25
+        imageIndex: 
+        backgroundIndex: 
+    - rid: 26
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 160
         rewardData:
         - itemType: 3
           amount: 1
-    - rid: 26
+    - rid: 27
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 170
         rewardData:
         - itemType: 2
           amount: 60
-    - rid: 27
+    - rid: 28
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 180
         rewardData:
         - itemType: 5
           amount: 1
-    - rid: 28
+    - rid: 29
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 190
         rewardData:
         - itemType: 6
           amount: 1
-    - rid: 29
+    - rid: 30
       type: {class: ChapterRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 200
         name: Chapter 7
         start: 151
         end: 200
-        imageIndex: 6
+        imageIndex: 
+        backgroundIndex: 
     - rid: 31
+      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
+      data:
+        level: 210
+        rewardData: []
+    - rid: 32
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 220
         rewardData:
         - itemType: 2
           amount: 60
+    - rid: 33
+      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
+      data:
+        level: 230
+        rewardData: []
     - rid: 34
+      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
+      data:
+        level: 240
+        rewardData: []
+    - rid: 35
       type: {class: ChapterRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 250
         name: Chapter 8
         start: 201
         end: 250
-        imageIndex: 7
-    - rid: 35
+        imageIndex: 
+        backgroundIndex: 
+    - rid: 36
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 260
         rewardData:
         - itemType: 2
           amount: 60
-    - rid: 36
+    - rid: 37
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 270
         rewardData:
         - itemType: 1
           amount: 200
-    - rid: 37
+    - rid: 38
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 280
@@ -300,18 +326,19 @@ MonoBehaviour:
           amount: 1
         - itemType: 6
           amount: 1
-    - rid: 38
+    - rid: 39
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 290
         rewardData:
         - itemType: 2
           amount: 60
-    - rid: 39
+    - rid: 40
       type: {class: ChapterRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 300
         name: Chapter 9
         start: 251
         end: 300
-        imageIndex: 8
+        imageIndex: 
+        backgroundIndex: 

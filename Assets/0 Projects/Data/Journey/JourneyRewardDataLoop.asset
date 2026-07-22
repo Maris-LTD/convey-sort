@@ -9,71 +9,71 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b8458e4f3b874b249ed45edbc82b549c, type: 3}
+  m_Script: {fileID: 11500000, guid: 7d9165dd5c3b5c04388f44d1decd5374, type: 3}
   m_Name: JourneyRewardDataLoop
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Journey.JourneyRewardData
   rewards:
-  - rid: 2330017259256021186
-  - rid: 2330017259256021187
-  - rid: 2330017259256021188
-  - rid: 2330017259256021189
-  - rid: 2330017259256021190
-  - rid: 2330017259256021191
-  - rid: 2330017259256021192
-  - rid: 2330017259256021193
+  - rid: 2
+  - rid: 3
+  - rid: 4
+  - rid: 5
+  - rid: 6
+  - rid: 7
+  - rid: 8
+  - rid: 9
   references:
     version: 2
     RefIds:
-    - rid: 2330017259256021186
+    - rid: 2
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 10
         rewardData:
         - itemType: 1
           amount: 200
-    - rid: 2330017259256021187
+    - rid: 3
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 20
         rewardData:
         - itemType: 2
           amount: 60
-    - rid: 2330017259256021188
+    - rid: 4
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 30
         rewardData:
         - itemType: 3
           amount: 1
-    - rid: 2330017259256021189
+    - rid: 5
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 40
         rewardData:
         - itemType: 4
           amount: 1
-    - rid: 2330017259256021190
+    - rid: 6
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 50
         rewardData:
         - itemType: 2
           amount: 60
-    - rid: 2330017259256021191
+    - rid: 7
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 60
         rewardData:
         - itemType: 5
           amount: 1
-    - rid: 2330017259256021192
+    - rid: 8
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 70
         rewardData:
         - itemType: 6
           amount: 1
-    - rid: 2330017259256021193
+    - rid: 9
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
         level: 80

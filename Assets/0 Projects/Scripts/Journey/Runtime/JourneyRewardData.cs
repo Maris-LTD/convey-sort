@@ -1,6 +1,5 @@
 ﻿using System;
 using MNV;
-using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace BallSort.Journey
@@ -23,10 +22,22 @@ namespace BallSort.Journey
         public string name;
         public int start, end;
 
-        [SerializeField, ValueDropdown(nameof(GetImageNames))]
+#if UNITY_EDITOR
+        [SerializeField, SpriteResourceDropdown("Assets/Resources/UI/Journey/ChapterImage")]
+#else
+        [SerializeField]
+#endif
         private string imageIndex;
 
+#if UNITY_EDITOR
+        [SerializeField, SpriteResourceDropdown("Assets/Resources/UI/Journey/Background")]
+#else
+        [SerializeField]
+#endif
+        private string backgroundIndex;
+
         [NonSerialized] private Sprite _sprite;
+        [NonSerialized] private Sprite _rewardBackgroundSprite;
 
         public Sprite Sprite
         {
@@ -37,34 +48,16 @@ namespace BallSort.Journey
                 return _sprite;
             }
         }
-        
-#if UNITY_EDITOR
-        private static ValueDropdownList<string> GetImageNames()
+
+        public Sprite RewardBackgroundSprite
         {
-            var result = new ValueDropdownList<string>();
-
-            var guids = UnityEditor.AssetDatabase.FindAssets(
-                "t:Sprite",
-                new[] { "Assets/Resources/UI/Journey/ChapterImage" }
-            );
-
-            foreach (var guid in guids)
+            get
             {
-                var path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
-
-                var sprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(path);
-
-                if (sprite == null)
-                    continue;
-
-                string fileName = System.IO.Path.GetFileNameWithoutExtension(path);
-
-                result.Add(fileName, fileName);
+                if (_rewardBackgroundSprite == null)
+                    _rewardBackgroundSprite = Resources.Load<Sprite>("UI/Journey/ChapterBackground/" + backgroundIndex);
+                return _rewardBackgroundSprite;
             }
-
-            return result;
         }
-#endif
     }
 
     [Serializable]
