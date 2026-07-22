@@ -13,7 +13,7 @@ namespace BallSort.GameData
     public static class LevelLoader
     {
         /// <summary>Level cao nhất có trong build — chỉ dùng cho đường fallback bundled.</summary>
-        public const int MaxLevelIndex = 150;
+        public const int MaxLevelIndex = 179;
 
         /// <summary>
         /// Bản sync — chỉ đọc cache đĩa (level đang chơi và các level kế luôn sẵn nhờ prefetch),

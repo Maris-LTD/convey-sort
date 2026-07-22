@@ -163,6 +163,7 @@ namespace MNV.WinPopup
             }
 
             ShowLoadingAndLoadNextLevel();
+            EnableButton();
         }
 
         private void ShowMiniShopThenNextLevel()

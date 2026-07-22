@@ -18,7 +18,8 @@ namespace BallSort.GameFlow
         private PlaySceneController _playSceneController;
         private readonly ILevelTrackerManager _levelTrackerManager = new LevelManagerAdapter();
         [SerializeField] private WinSequenceController winSequenceController;
-
+        [SerializeField] private WinSequenceController quickSpamWinSequenceController;
+        
         public void Register(IScope scope)
         {
             scope.Register<IGameNavigationService>(this);
@@ -82,6 +83,13 @@ namespace BallSort.GameFlow
         private void HandleGameWonEvent(GameWonEvent evt)
         {
             _levelTrackerManager?.OnLevelComplete(_currentLevelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
+            _gameAudio.StopMusic();
+            
+            if (_currentLevelIndex < GameConfigAdapter.QuickSpamLevel)
+            {
+                quickSpamWinSequenceController.StartSequence();
+                return;
+            }
             
             if (winSequenceController != null)
             {
