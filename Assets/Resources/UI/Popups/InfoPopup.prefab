@@ -1524,6 +1524,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Utils.ButtonAnimator
   trigger: 0
   ignoreTimeScale: 1
+  target: {fileID: 0}
   scale:
     enabled: 1
     multiplier: {x: 0.9, y: 0.9, z: 0.9}
@@ -3899,7 +3900,7 @@ MonoBehaviour:
   content: {fileID: 4833665514910557099}
   closeButtons:
   - {fileID: 1709449718335669392}
-  alphaPanel: 245
+  alphaPanel: 250
   txt_userName: {fileID: 1631305216442030618}
   txt_level: {fileID: 3664869269185953561}
   txt_winRate: {fileID: 5510719186519151792}
