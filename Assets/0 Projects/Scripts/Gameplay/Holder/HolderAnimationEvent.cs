@@ -9,6 +9,7 @@ namespace BallSort.Gameplay
     {
         [SerializeField] private GameObject textFx;
         [SerializeField] private Vector3 offset;
+        [SerializeField] private ParticleSystem impactFx;
  
         [Inject] private readonly IVfxSpawnService fxSpawnService;
         [Inject] private readonly IGameAudio _gameAudio;
@@ -16,7 +17,21 @@ namespace BallSort.Gameplay
         public void ShowTextFx()
         {
             fxSpawnService.Play(textFx, this.transform.position + offset);
+        }
+
+        public void PlayPunchAudio()
+        {
+            _gameAudio.Play(SfxId.Add2);
+        }
+
+        public void PlayAudio()
+        {
             _gameAudio.Play(SfxId.ParkCompleted);
+        }
+
+        public void ShowImpactFx()
+        {
+            impactFx.Play();
         }
     }
 }
