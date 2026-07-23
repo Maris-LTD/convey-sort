@@ -28,6 +28,7 @@ namespace MNV.WinPopup
             public Button defaultNextButton;
             public Button adsNextButton;
             public LayoutGroup layoutGroup;
+            public Animator perfectAnimator;
         }
 
         [SerializeField] private WinFace normalFace;
@@ -120,7 +121,8 @@ namespace MNV.WinPopup
             _activeFace.adsCoin.text = $"<sprite=0>{_coin * _coinMultiplier * AdsMultiplier}";
 
             _activeFace.animationHelper?.StartAnimation();
-
+            _activeFace.perfectAnimator?.Play("perfect");
+            
             EnableButton();
 
             StartCoroutine(COForceUpdateCanvas());
