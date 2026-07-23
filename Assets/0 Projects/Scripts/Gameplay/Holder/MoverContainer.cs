@@ -4,7 +4,6 @@ using BallSort.Gameplay.Board;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using UnityEngine;
-using BallSort.Utils;
 using MNV;
 
 namespace BallSort.Gameplay
@@ -397,7 +396,8 @@ namespace BallSort.Gameplay
         private Tween TweenMoverToHolder(int toIndex, MoverView moverView)
         {
             int targetIndex = toIndex % Width;
-            var startPos = moverView.transform.position;
+            // var startPos = moverView.transform.position;
+            var startPos = targetIndex == 0 ? holderView.ReceivePivot0.position : holderView.ReceivePivot1.position;
             var targetPosition = holderView.GetSlot(targetIndex).position;
 
             float duration = movementData != null ? movementData.toHolderDuration : 0.2f;
@@ -417,8 +417,12 @@ namespace BallSort.Gameplay
 
             var seq = DOTween.Sequence();
 
+            var tweenDuration = Vector3.Distance(startPos, moverView.transform.position) /
+                                movementData.movingPointVelocity;
+
             float t = 0f;
-            seq.Insert(0, DOTween.To(() => t, x => t = x, 1f, duration)
+            seq.Insert(0, moverView.transform.DOMove(startPos, tweenDuration).SetEase(Ease.Linear));
+            seq.Insert(tweenDuration, DOTween.To(() => t, x => t = x, 1f, duration)
                 .OnUpdate(() =>
                 {
                     float curvedT = curve.Evaluate(t);
