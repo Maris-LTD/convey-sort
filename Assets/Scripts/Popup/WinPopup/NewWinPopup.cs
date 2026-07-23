@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using BallSort;
 using TMPro;
 using UnityEngine;
@@ -26,11 +27,12 @@ namespace MNV.WinPopup
             public TMP_Text adsCoin;
             public Button defaultNextButton;
             public Button adsNextButton;
+            public LayoutGroup layoutGroup;
         }
 
         [SerializeField] private WinFace normalFace;
         [SerializeField] private WinFace hardFace;
-        [SerializeField] private TMP_Text levelTypeText;
+        [SerializeField] private WinFace superHardFace;
 
         private readonly float _coin = GameConfigAdapter.WinCoin;
         private int _coinMultiplier = 1;
@@ -48,6 +50,7 @@ namespace MNV.WinPopup
 
             BindFace(normalFace);
             BindFace(hardFace);
+            BindFace(superHardFace);
         }
 
         private void BindFace(WinFace face)
@@ -71,12 +74,10 @@ namespace MNV.WinPopup
                 case LevelType.Hard:
                     _coinMultiplier = GameConfigAdapter.HardMultiplier;
                     _activeFace = hardFace;
-                    levelTypeText.text = "HARD";
                     break;
                 case LevelType.SuperHard:
                     _coinMultiplier = GameConfigAdapter.SuperHardMultiplier;
-                    _activeFace = hardFace;
-                    levelTypeText.text = "SUPER HARD";
+                    _activeFace = superHardFace;
                     break;
                 default:
                     _coinMultiplier = 1;
@@ -94,6 +95,10 @@ namespace MNV.WinPopup
 
             gameObject.SetActive(true);
 
+            normalFace.root.SetActive(true);
+            hardFace.root.SetActive(true);
+            superHardFace.root.SetActive(true);
+            
             if (_activeFace == null)
                 _activeFace = normalFace;
 
@@ -101,6 +106,8 @@ namespace MNV.WinPopup
                 normalFace.root.SetActive(_activeFace == normalFace);
             if (hardFace?.root != null)
                 hardFace.root.SetActive(_activeFace == hardFace);
+            if (superHardFace?.root != null)
+                superHardFace.root.SetActive(_activeFace == superHardFace);
 
             bool canShowReward = gameAdsService.CanShowReward(RewardPlacement.Victory);
             if (_activeFace.adsNextButton != null)
@@ -110,11 +117,23 @@ namespace MNV.WinPopup
                 _activeFace.levelText.text = $"Level {_levelIndex}";
 
             _activeFace.defaultCoin.text = $"+{_coin * _coinMultiplier}";
-            _activeFace.adsCoin.text = $"+{_coin * _coinMultiplier * AdsMultiplier}<sprite=0>";
+            _activeFace.adsCoin.text = $"<sprite=0>{_coin * _coinMultiplier * AdsMultiplier}";
 
             _activeFace.animationHelper?.StartAnimation();
 
             EnableButton();
+
+            StartCoroutine(COForceUpdateCanvas());
+        }
+
+        private IEnumerator COForceUpdateCanvas()
+        {
+            yield return null;
+            _activeFace.layoutGroup.enabled = false;
+            yield return null;
+            _activeFace.layoutGroup.enabled = true;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(this.transform as RectTransform);
+            
         }
 
         public override void Hide()
