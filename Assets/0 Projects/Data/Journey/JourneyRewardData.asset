@@ -42,10 +42,7 @@ MonoBehaviour:
   - rid: 28
   - rid: 29
   - rid: 30
-  - rid: 31
   - rid: 32
-  - rid: 33
-  - rid: 34
   - rid: 35
   - rid: 36
   - rid: 37
@@ -197,7 +194,7 @@ MonoBehaviour:
         start: 81
         end: 100
         imageIndex: 4
-        backgroundIndex: 
+        backgroundIndex: bg-home
     - rid: 21
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
@@ -234,7 +231,7 @@ MonoBehaviour:
         start: 101
         end: 150
         imageIndex: 5
-        backgroundIndex: 
+        backgroundIndex: bg-home
     - rid: 26
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
@@ -271,12 +268,7 @@ MonoBehaviour:
         start: 151
         end: 200
         imageIndex: 6
-        backgroundIndex: 
-    - rid: 31
-      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
-      data:
-        level: 210
-        rewardData: []
+        backgroundIndex: bg-home
     - rid: 32
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
@@ -284,16 +276,6 @@ MonoBehaviour:
         rewardData:
         - itemType: 2
           amount: 60
-    - rid: 33
-      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
-      data:
-        level: 230
-        rewardData: []
-    - rid: 34
-      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
-      data:
-        level: 240
-        rewardData: []
     - rid: 35
       type: {class: ChapterRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
@@ -302,7 +284,7 @@ MonoBehaviour:
         start: 201
         end: 250
         imageIndex: 7
-        backgroundIndex: 
+        backgroundIndex: bg-home
     - rid: 36
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
@@ -341,4 +323,4 @@ MonoBehaviour:
         start: 251
         end: 300
         imageIndex: 8
-        backgroundIndex: 
+        backgroundIndex: bg-home
