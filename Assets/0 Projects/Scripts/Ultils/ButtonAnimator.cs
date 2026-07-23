@@ -74,7 +74,6 @@ namespace BallSort.Utils
 
         [Header("Haptic")]
         [SerializeField] private bool haptic = true;
-        [SerializeField] private HapticType hapticType = HapticType.Selection;
 
         [Inject] private readonly IGameHaptic _gameHaptic;
 
@@ -136,7 +135,7 @@ namespace BallSort.Utils
 
         private void TryHaptic()
         {
-            if (haptic && _gameHaptic != null) _gameHaptic.Play(hapticType);
+            if (haptic && _gameHaptic != null) _gameHaptic.Play(HapticType.MediumImpact);
         }
 
         private Sequence BuildHalf(bool pressed)
