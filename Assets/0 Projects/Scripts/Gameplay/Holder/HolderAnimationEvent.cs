@@ -13,6 +13,7 @@ namespace BallSort.Gameplay
  
         [Inject] private readonly IVfxSpawnService fxSpawnService;
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _gameHaptic;
         
         public void ShowTextFx()
         {
@@ -22,6 +23,7 @@ namespace BallSort.Gameplay
         public void PlayPunchAudio()
         {
             _gameAudio.Play(SfxId.Add2);
+            _gameHaptic.Play(HapticType.Success);
         }
 
         public void PlayAudio()

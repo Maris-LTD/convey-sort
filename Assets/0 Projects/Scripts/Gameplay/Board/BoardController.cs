@@ -24,6 +24,7 @@ namespace BallSort.Gameplay.Board
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameStatusService _gameStatusService;
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _gameHaptic;
         
         private float _v;
         private IDisposable _subscribeDisposable;
@@ -125,6 +126,7 @@ namespace BallSort.Gameplay.Board
             }
 
             _gameAudio.Play(SfxId.Add2);
+            _gameHaptic.Play(HapticType.Success);
             _eventBus.Publish(new MaxSlotChangedEvent(){NewMaxCount = totalSlots});
         }
 
