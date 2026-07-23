@@ -22,7 +22,7 @@ namespace BallSort.GameData
         public static LevelData Load(int levelIndex)
         {
             int pos = ToPosition(levelIndex);
-            if (pos >= 0 && LiveOps.Levels.TryGetCached(pos, out LevelData cached) && cached != null)
+            if (pos > 0 && LiveOps.Levels.TryGetCached(pos, out LevelData cached) && cached != null)
             {
                 return cached;
             }
@@ -34,7 +34,7 @@ namespace BallSort.GameData
         public static async Task<LevelData> LoadAsync(int levelIndex)
         {
             int pos = ToPosition(levelIndex);
-            if (pos >= 0)
+            if (pos > 0)
             {
                 LiveOps.Levels.SetPlayerPosition(pos);
 
@@ -53,13 +53,16 @@ namespace BallSort.GameData
             return LoadBundled(levelIndex);
         }
 
-        /// <summary>levelIndex (1-based) → position lineup (0-based), clamp về level cuối; -1 khi chưa có lineup.</summary>
+        /// <summary>
+        /// levelIndex LÀ position lineup — cả hai đều 1-based, không quy đổi. Chỉ còn clamp về level
+        /// cuối platform có (player vượt quá lineup thì chơi lại level cuối); 0 = chưa có lineup.
+        /// </summary>
         private static int ToPosition(int levelIndex)
         {
             int count = LiveOps.Levels.Count;
-            if (count <= 0) return -1;
+            if (count <= 0) return 0;
 
-            return Mathf.Clamp(levelIndex - 1, 0, count - 1);
+            return Mathf.Clamp(levelIndex, 1, count);
         }
 
         private static LevelData LoadBundled(int levelIndex)

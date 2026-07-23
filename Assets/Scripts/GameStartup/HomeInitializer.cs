@@ -168,6 +168,10 @@ namespace MNV
             LiveOpsReady = initTask.IsCompletedSuccessfully;
 
             Debug.Log($"LiveOps Ready: {LiveOpsReady} (levels: {LiveOps.Levels.Count})");
+            // ID để add vào Test Devices trên Console — log cho dev, overlay cho tester cầm bản
+            // store (chạm 7 lần góc trên-trái → panel có nút Copy). Xem Documentation~/test-devices.md.
+            Debug.Log($"LiveOps channel: {LiveOps.Channel} · DeviceId: {LiveOps.DeviceId} · UserId: {LiveOps.UserId}");
+            LiveOpsTesterIdOverlay.Install();
         }
 
         #endregion

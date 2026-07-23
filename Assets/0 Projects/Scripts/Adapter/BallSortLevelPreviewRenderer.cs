@@ -45,12 +45,12 @@ namespace BallSort.Adapter
         // thấy được nó, rồi chụp trên Play scene load sau.
         private void Awake() => DontDestroyOnLoad(gameObject);
 
-        public IEnumerator Capture(string contentJson, Action<byte[]> onDone)
+        public IEnumerator Capture(string content, Action<byte[]> onDone)
         {
             byte[] result = null;
             // Bọc cả thân để log stack trace ĐẦY ĐỦ — runner chỉ in e.Message ("Object reference not set…"),
             // vô dụng để định vị. Có gì ném ở đây thì Console chỉ đúng dòng game bị null.
-            IEnumerator body = CaptureBody(contentJson, bytes => result = bytes);
+            IEnumerator body = CaptureBody(content, bytes => result = bytes);
             while (true)
             {
                 try
@@ -68,9 +68,9 @@ namespace BallSort.Adapter
             onDone(result);
         }
 
-        private IEnumerator CaptureBody(string contentJson, Action<byte[]> onDone)
+        private IEnumerator CaptureBody(string content, Action<byte[]> onDone)
         {
-            LevelData data = TryParse(contentJson);
+            LevelData data = TryParse(content);
             if (data == null)
             {
                 onDone(null); // content không đọc được → bỏ qua level này, run vẫn đi tiếp
@@ -127,11 +127,11 @@ namespace BallSort.Adapter
             onDone(jpg);
         }
 
-        private LevelData TryParse(string contentJson)
+        private LevelData TryParse(string content)
         {
             try
             {
-                return (LevelData)_adapter.Deserialize(contentJson);
+                return (LevelData)_adapter.Deserialize(content);
             }
             catch (Exception e)
             {
