@@ -316,6 +316,7 @@ GameObject:
   - component: {fileID: 6862169129440242377}
   - component: {fileID: 5725942727769913425}
   - component: {fileID: 8043477200190646509}
+  - component: {fileID: 7603510575960623407}
   m_Layer: 6
   m_Name: ContinueHolder
   m_TagString: Untagged
@@ -372,6 +373,7 @@ MonoBehaviour:
   viewModifierBinder: {fileID: 3692325774082066313}
   holderAnimator: {fileID: 6862169129440242377}
   moverViewStack: {fileID: 5725942727769913425}
+  boxCollider2D: {fileID: 7603510575960623407}
   colorConfig: {fileID: 11400000, guid: dcb14326c44059e41ad51eec45c5d7ec, type: 2}
 --- !u!114 &3692325774082066313
 MonoBehaviour:
@@ -447,6 +449,52 @@ MonoBehaviour:
   - {fileID: 7834045018659557769}
   - {fileID: 8362090883054328075}
   - {fileID: 5554025741312778324}
+--- !u!61 &7603510575960623407
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5767833138575036996}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: -0.036833525, y: -1.9110945}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1.9343748, y: 1.8977921}
+  m_EdgeRadius: 0
 --- !u!1 &6850268084652080215
 GameObject:
   m_ObjectHideFlags: 0

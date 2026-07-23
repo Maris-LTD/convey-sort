@@ -26,6 +26,7 @@ namespace BallSort
         int CachedCoin { get; }
         void ReleaseCache(int amount);
         event Action OnCoinChange;
+        bool IsCollectDefaultCoin { get; set; }
     }
 
     public interface IGameLiveData
@@ -67,6 +68,12 @@ namespace BallSort
         {
             add => UserData.OnCoinChange += value;
             remove => UserData.OnCoinChange -= value;
+        }
+
+        public bool IsCollectDefaultCoin
+        {
+            get => UserData.IsCollectDefaultCoin;
+            set => UserData.IsCollectDefaultCoin = value;
         }
 
         public event Action OnLifeChange

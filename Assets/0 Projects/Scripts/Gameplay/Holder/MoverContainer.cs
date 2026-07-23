@@ -4,7 +4,6 @@ using BallSort.Gameplay.Board;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using UnityEngine;
-using BallSort.Utils;
 using MNV;
 
 namespace BallSort.Gameplay
@@ -65,6 +64,10 @@ namespace BallSort.Gameplay
             // Sort the batch by starting index (ascending)
             _currentBatch.Sort((a, b) => a.index.CompareTo(b.index));
 
+            // Reorder so each Long pair's follower immediately follows its leader: the whole pair exits as
+            // one unit with no other mover interleaved between its two halves.
+            var ordered = BuildLongAwareOrder();
+
             float forwardDuration = movementData != null ? movementData.forwardDuration : 0.3f;
             float outDuration = movementData != null ? movementData.outOfHolderDuration : 0.3f;
 
@@ -97,11 +100,13 @@ namespace BallSort.Gameplay
             }
 
             float nextExitAllowedTime = 0f;
+            Mover pendingFollower = null;   // set when a pair's leader is scheduled; its follower trails it
+            float pendingLeaderExit = 0f;
 
             Vector3 exitOffsetDir = (movementData != null ? movementData.releaseBezierOffsetDirection : Vector3.right)
                                     * _releaseSideSign;
 
-            foreach (var req in _currentBatch)
+            foreach (var req in ordered)
             {
                 var seq = DOTween.Sequence();
                 int index = req.index;
@@ -130,35 +135,27 @@ namespace BallSort.Gameplay
                     curr = next;
                 }
 
-                // 2. Exit from Slot 0/1 to outside
-                float exitStartTime = Mathf.Max(arriveTime, nextExitAllowedTime);
+                // 2. Exit from Slot 0/1 to outside. A Long follower trails its leader by one shift step so the
+                // pair slides out together as one capsule instead of two separate, serialized exits.
+                var mover = moverView != null ? moverView.Mover : null;
+                bool isTrailingFollower = pendingFollower != null && mover == pendingFollower;
+
+                float exitStartTime = isTrailingFollower
+                    ? Mathf.Max(arriveTime, pendingLeaderExit + forwardDuration)
+                    : Mathf.Max(arriveTime, nextExitAllowedTime);
 
                 seq.InsertCallback(exitStartTime, () =>
                 {
                     var board = _boardService;
-                    if (board != null)
-                    {
-                        var slots = board.GetSlotPointTransforms();
-                        if (slots is { Count: > 0 })
-                        {
-                            Transform reservedSlot = null;
-                            float minVal = float.MaxValue;
-                            foreach (var slot in slots)
-                            {
-                                if (slot == null) continue;
-                                float d = Vector3.Distance(holderView.ReleasePivot.position, slot.position);
-                                if (d < minVal)
-                                {
-                                    minVal = d;
-                                    reservedSlot = slot;
-                                }
-                            }
+                    if (board == null) return;
 
-                            if (reservedSlot != null)
-                            {
-                                AssignSlotPointCascading(moverView.movement, reservedSlot, slots);
-                            }
-                        }
+                    var slots = board.GetSlotPointTransforms();
+                    if (slots is not { Count: > 0 }) return;
+
+                    var reservedSlot = ResolveReservedSlot(moverView, slots);
+                    if (reservedSlot != null)
+                    {
+                        AssignSlotPointCascading(moverView.movement, reservedSlot, slots);
                     }
                 });
 
@@ -212,9 +209,100 @@ namespace BallSort.Gameplay
                 // Update vacant time for the exit slot
                 slotVacantTime[curr] = exitStartTime;
 
-                // The next exit can only start after this one fully completes
-                nextExitAllowedTime = exitStartTime + outDuration;
+                // A Long pair's leader defers the "next exit" gate to its follower, so the two halves exit
+                // back-to-back as one unit; everything else advances the gate normally.
+                var longMod = LongMoverReception.GetModifier(mover);
+                if (!isTrailingFollower && longMod != null && longMod.IsLeader
+                    && longMod.Group != null && ContainsMover(longMod.Group.Follower))
+                {
+                    pendingFollower = longMod.Group.Follower;
+                    pendingLeaderExit = exitStartTime;
+                }
+                else
+                {
+                    // The next exit can only start after this one fully completes.
+                    nextExitAllowedTime = exitStartTime + outDuration;
+                    pendingFollower = null;
+                }
             }
+        }
+
+        // Places each Long pair's follower directly after its leader (pairs stay contiguous); everything else
+        // keeps its index order. Operates on the already index-sorted batch.
+        private List<ReleaseRequest> BuildLongAwareOrder()
+        {
+            var ordered = new List<ReleaseRequest>(_currentBatch.Count);
+            var placed = new HashSet<ReleaseRequest>();
+
+            foreach (var req in _currentBatch)
+            {
+                if (!placed.Add(req)) continue;
+                ordered.Add(req);
+
+                var mod = LongMoverReception.GetModifier(req.moverView != null ? req.moverView.Mover : null);
+                if (mod == null || !mod.IsLeader || mod.Group == null) continue;
+
+                var followerReq = FindRequest(mod.Group.Follower);
+                if (followerReq != null && placed.Add(followerReq)) ordered.Add(followerReq);
+            }
+
+            return ordered;
+        }
+
+        private ReleaseRequest FindRequest(Mover mover)
+        {
+            if (mover == null) return null;
+            foreach (var req in _currentBatch)
+            {
+                if (req.moverView != null && req.moverView.Mover == mover) return req;
+            }
+            return null;
+        }
+
+        private bool ContainsMover(Mover mover) => FindRequest(mover) != null;
+
+        // The point a freshly-exited mover claims. Normally the one nearest the release pivot, but a Long
+        // follower claims the point directly BEHIND its leader (the upstream neighbour of the leader's point),
+        // so the capsule stays contiguous instead of the follower being cascaded to the back of the batch.
+        private Transform ResolveReservedSlot(MoverView moverView, List<Transform> slots)
+        {
+            var longMod = LongMoverReception.GetModifier(moverView != null ? moverView.Mover : null);
+            if (longMod != null && !longMod.IsLeader && longMod.Group != null && longMod.Group.Leader != null)
+            {
+                var leaderView = _registry != null ? _registry.GetMoverView(longMod.Group.Leader) : null;
+                var leaderSlot = leaderView != null && leaderView.movement != null
+                    ? leaderView.movement.TargetObject
+                    : null;
+
+                int leaderIdx = leaderSlot != null ? slots.IndexOf(leaderSlot) : -1;
+                if (leaderIdx != -1)
+                {
+                    // Same "backward" direction the cascade uses to push older occupants upstream.
+                    int backIdx = _boardService is { V: < 0f } ? leaderIdx + 1 : leaderIdx - 1;
+                    if (backIdx < 0) backIdx = slots.Count - 1;
+                    else if (backIdx >= slots.Count) backIdx = 0;
+                    return slots[backIdx];
+                }
+            }
+
+            return NearestSlotToReleasePivot(slots);
+        }
+
+        private Transform NearestSlotToReleasePivot(List<Transform> slots)
+        {
+            Transform reservedSlot = null;
+            float minVal = float.MaxValue;
+            foreach (var slot in slots)
+            {
+                if (slot == null) continue;
+                float d = Vector3.Distance(holderView.ReleasePivot.position, slot.position);
+                if (d < minVal)
+                {
+                    minVal = d;
+                    reservedSlot = slot;
+                }
+            }
+            return reservedSlot;
         }
 
         private MoverMovement GetMoverAssignedToSlot(Transform slotPoint)
@@ -233,36 +321,47 @@ namespace BallSort.Gameplay
 
             MoverMovement occupiedMover = GetMoverAssignedToSlot(slotPoint);
 
-            mover.TargetObject = slotPoint;
-
             if (occupiedMover != null && occupiedMover != mover)
             {
                 int index = allSlots.IndexOf(slotPoint);
                 if (index != -1)
                 {
-                    int nextIndex;
+                    int behindIndex;
                     if (_boardService is { V: < 0f })
                     {
-                        nextIndex = index + 1;
-                        if (nextIndex == allSlots.Count)
-                        {
-                            nextIndex = 0;
-                        }
+                        behindIndex = index + 1;
+                        if (behindIndex >= allSlots.Count) behindIndex = 0;
                     }
                     else
                     {
-                        nextIndex = index - 1;
-                        if (nextIndex == -1)
-                        {
-                            nextIndex = allSlots.Count - 1;
-                        }
+                        behindIndex = index - 1;
+                        if (behindIndex < 0) behindIndex = allSlots.Count - 1;
                     }
 
-                    Transform prevSlot = allSlots[nextIndex];
+                    // Keep a Long pair contiguous: a mover that is not a pair member (and not a follower being
+                    // placed behind its own leader) must never take a follower's point — it would end up sitting
+                    // between the follower and its leader in front. Send it one slot further back instead of
+                    // displacing the follower.
+                    var incomingMover = mover.MovementContext?.mover;
+                    var incomingLong = LongMoverReception.GetModifier(incomingMover);
+                    bool incomingIsFollower = incomingLong != null && !incomingLong.IsLeader;
 
-                    AssignSlotPointCascading(occupiedMover, prevSlot, allSlots);
+                    var occupantLong = LongMoverReception.GetModifier(occupiedMover.MovementContext?.mover);
+                    bool occupantIsFollower = occupantLong != null && !occupantLong.IsLeader && occupantLong.Group != null;
+
+                    if (occupantIsFollower && !incomingIsFollower && !occupantLong.Group.Contains(incomingMover))
+                    {
+                        AssignSlotPointCascading(mover, allSlots[behindIndex], allSlots);
+                        return;
+                    }
+
+                    mover.TargetObject = slotPoint;
+                    AssignSlotPointCascading(occupiedMover, allSlots[behindIndex], allSlots);
+                    return;
                 }
             }
+
+            mover.TargetObject = slotPoint;
         }
 
         public void ReceiveMover(int index, MoverView moverView)
@@ -297,7 +396,8 @@ namespace BallSort.Gameplay
         private Tween TweenMoverToHolder(int toIndex, MoverView moverView)
         {
             int targetIndex = toIndex % Width;
-            var startPos = moverView.transform.position;
+            // var startPos = moverView.transform.position;
+            var startPos = targetIndex == 0 ? holderView.ReceivePivot0.position : holderView.ReceivePivot1.position;
             var targetPosition = holderView.GetSlot(targetIndex).position;
 
             float duration = movementData != null ? movementData.toHolderDuration : 0.2f;
@@ -317,8 +417,12 @@ namespace BallSort.Gameplay
 
             var seq = DOTween.Sequence();
 
+            var tweenDuration = Vector3.Distance(startPos, moverView.transform.position) /
+                                movementData.movingPointVelocity;
+
             float t = 0f;
-            seq.Insert(0, DOTween.To(() => t, x => t = x, 1f, duration)
+            seq.Insert(0, moverView.transform.DOMove(startPos, tweenDuration).SetEase(Ease.Linear));
+            seq.Insert(tweenDuration, DOTween.To(() => t, x => t = x, 1f, duration)
                 .OnUpdate(() =>
                 {
                     float curvedT = curve.Evaluate(t);

@@ -104,7 +104,7 @@ namespace MNV.WinPopup
 
             bool canShowReward = gameAdsService.CanShowReward(RewardPlacement.Victory);
             if (_activeFace.adsNextButton != null)
-                _activeFace.adsNextButton.gameObject.SetActive(canShowReward);
+                _activeFace.adsNextButton.gameObject.SetActive(_levelIndex >= GameConfigAdapter.LevelTox2WinReward && canShowReward);
 
             if (_activeFace.levelText != null)
                 _activeFace.levelText.text = $"Level {_levelIndex}";

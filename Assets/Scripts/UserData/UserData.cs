@@ -127,6 +127,12 @@ namespace MNV
             return true;
         }
 
+        public static bool IsCollectDefaultCoin
+        {
+            get => _data.isCollectDefaultCoin;
+            set => _data.isCollectDefaultCoin = value;
+        }
+
         #endregion
 
         #region Life

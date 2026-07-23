@@ -9,7 +9,7 @@ namespace MNV
         [SerializeField] protected CanvasGroup bgCanvasGroup;
         [SerializeField] protected RectTransform content;
         [SerializeField] protected Button[] closeButtons;
-        [SerializeField] protected int alphaPanel = 220;
+        [SerializeField] protected int alphaPanel = 250;
 
         public bool IsShowing { get; protected set; }
 

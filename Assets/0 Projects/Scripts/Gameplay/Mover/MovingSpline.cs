@@ -26,6 +26,9 @@ namespace BallSort.Gameplay
         private Vector3 _startPosition;
         private Quaternion _startRotation;
 
+        private double _lastMoverCumDist;
+        private bool _hasLastCumDist;
+
         public MovingSpline(MovementContext movementContext) : base(movementContext)
         {
         }
@@ -151,6 +154,8 @@ namespace BallSort.Gameplay
             _transitionProgress = 0;
             _startPosition = movementContext.movement.transform.position;
             _startRotation = movementContext.movement.transform.rotation;
+
+            _hasLastCumDist = false;
         }
 
         public override void Exit()
@@ -273,6 +278,7 @@ namespace BallSort.Gameplay
                                 _currentTrackId = board.GetPathId(nextPath);
                                 _currentPath = nextPath;
                                 UpdateTrackHolders();
+                                _hasLastCumDist = false;
 
                                 // Snap to the start of the next path
                                 var sampleNextStart = (board.V < 0f)
@@ -311,6 +317,7 @@ namespace BallSort.Gameplay
                                 _currentTrackId = targetTrackId;
                                 _currentPath = nextPath;
                                 UpdateTrackHolders();
+                                _hasLastCumDist = false;
                             }
                         }
                     }
@@ -323,14 +330,55 @@ namespace BallSort.Gameplay
                     if (_currentPath != null && _currentPath.SplineComputer != null)
                     {
                         float trackLen = _currentPath.Length();
+                        bool closed = _currentPath.IsClosed;
                         double moverCumDist = _currentPath.SplineComputer
                             .Project(movementContext.movement.transform.position).percent * trackLen;
+
+                        // Swept range [sweepLo, sweepHi]: the arc travelled this frame. On a closed
+                        // track the percent wraps 1->0 at the seam, so unwrap the per-frame delta to
+                        // the short arc in travel direction (may go <0 or >trackLen; overlap test
+                        // below shifts the window by +/-trackLen to catch the wrap).
+                        double sweepLo, sweepHi;
+                        if (_hasLastCumDist)
+                        {
+                            double delta = moverCumDist - _lastMoverCumDist;
+
+                            if (!closed && trackLen > 0f && System.Math.Abs(delta) > trackLen * 0.5)
+                            {
+                                // Broken track: a jump this large means the mover was teleported when
+                                // the slot recirculated from the track end back to the start. Re-arm the
+                                // prevent gate and restart the sweep so the start holder can't grab it
+                                // until it actually travels into a receive window; don't count the
+                                // teleport gap as travelled distance.
+                                _traveledDistance = 0f;
+                                _lastPosition = movementContext.movement.transform.position;
+                                _hasLastCumDist = false;
+                                return;
+                            }
+
+                            if (closed && trackLen > 0f)
+                            {
+                                if (delta > trackLen * 0.5) delta -= trackLen;
+                                else if (delta < -trackLen * 0.5) delta += trackLen;
+                            }
+                            double unwrappedCur = _lastMoverCumDist + delta;
+                            sweepLo = System.Math.Min(_lastMoverCumDist, unwrappedCur);
+                            sweepHi = System.Math.Max(_lastMoverCumDist, unwrappedCur);
+                        }
+                        else
+                        {
+                            sweepLo = sweepHi = moverCumDist;
+                        }
+
+                        _lastMoverCumDist = moverCumDist;
+                        _hasLastCumDist = true;
 
                         foreach (var h in _currentTrackHolders.Keys)
                         {
                             if (_holderReceivingRanges.TryGetValue(h, out var range))
                             {
-                                if (moverCumDist >= range.minDist && moverCumDist <= range.maxDist)
+                                if (SweepOverlapsWindow(sweepLo, sweepHi, range.minDist, range.maxDist,
+                                        trackLen, closed))
                                 {
                                     if (h.CanReceiveMover(movementContext.mover, out int targetSlotIndex))
                                     {
@@ -344,6 +392,28 @@ namespace BallSort.Gameplay
                     }
                 }
             }
+        }
+
+        // Interval overlap on the track. When closed, the window is tested at -trackLen/0/+trackLen
+        // so a window straddling the seam (minDist < 0 or maxDist > trackLen) still matches a sweep
+        // measured on either side of the seam.
+        private static bool SweepOverlapsWindow(double sweepLo, double sweepHi,
+            double winMin, double winMax, double trackLen, bool closed)
+        {
+            if (!closed || trackLen <= 0f)
+            {
+                return sweepHi >= winMin && sweepLo <= winMax;
+            }
+
+            for (int k = -1; k <= 1; k++)
+            {
+                double off = k * trackLen;
+                if (sweepHi >= winMin + off && sweepLo <= winMax + off)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public void Pause()

@@ -5,17 +5,19 @@ namespace BallSort.Gameplay.GameCamera
     public class CameraController : MonoBehaviour
     {
         [SerializeField] private Camera gameplayCam;
-        [SerializeField] private float uiTopPercent;
-        [SerializeField] private float uiBottomPercent;
-        
+        [SerializeField] private Canvas uiCanvas;
+        [SerializeField] private RectTransform topUiRect;
+        [SerializeField] private RectTransform bottomUiRect;
+
         [SerializeField] private float uiTopOffset;
         [SerializeField] private float uiBottomOffset;
-        
+
+        private readonly Vector3[] _corners = new Vector3[4];
+
         public void SetCameraSize(Vector2 mapSize)
         {
-            uiTopOffset = uiTopPercent * gameplayCam.pixelRect.height;
-            uiBottomOffset = uiBottomPercent * gameplayCam.pixelRect.height;
-            
+            RefreshUiOffsets();
+
             var viewport = CalculateGameplayViewPort();
             var height = mapSize.y;
             var width = mapSize.x;
@@ -54,6 +56,28 @@ namespace BallSort.Gameplay.GameCamera
             return new Vector2(x, y);
         }
 
+        private void RefreshUiOffsets()
+        {
+            Camera uiCam = GetUiCamera();
+
+            uiBottomOffset = GetRectEdgeScreenY(bottomUiRect, true, uiCam);
+            float topUiBottomEdge = GetRectEdgeScreenY(topUiRect, false, uiCam);
+            uiTopOffset = gameplayCam.pixelHeight - topUiBottomEdge;
+        }
+
+        private float GetRectEdgeScreenY(RectTransform rect, bool topEdge, Camera uiCam)
+        {
+            rect.GetWorldCorners(_corners);
+            var corner = topEdge ? _corners[1] : _corners[0];
+            return RectTransformUtility.WorldToScreenPoint(uiCam, corner).y;
+        }
+
+        private Camera GetUiCamera()
+        {
+            if (uiCanvas == null) return null;
+            return uiCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : uiCanvas.worldCamera;
+        }
+
 
         #region Testing
 
@@ -66,10 +90,9 @@ namespace BallSort.Gameplay.GameCamera
 
         private void OnDrawGizmos()
         {
-            if (gameplayCam == null) return;
-            
-            uiTopOffset = uiTopPercent * gameplayCam.pixelRect.height;
-            uiBottomOffset = uiBottomPercent * gameplayCam.pixelRect.height;
+            if (gameplayCam == null || topUiRect == null || bottomUiRect == null) return;
+
+            RefreshUiOffsets();
 
             Matrix4x4 originalMatrix = Gizmos.matrix;
 

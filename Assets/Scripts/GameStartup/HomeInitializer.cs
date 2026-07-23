@@ -58,9 +58,6 @@ namespace MNV
             }
 
             NotificationService.Init();
-
-            // Để tạm đây, sau này có thể check điều kiện để request permission
-            NotificationService.RequestPermission();
         }
 
         #region Firebase

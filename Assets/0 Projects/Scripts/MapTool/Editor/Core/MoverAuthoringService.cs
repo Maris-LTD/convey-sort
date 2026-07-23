@@ -103,12 +103,14 @@ namespace BallSort.MapTool.Editor
                 SpawnMoverPreviews(context, holder);
             }
             RebuildFrozenGroups(context);
+            LongMoverGroupPreviewBuilder.Rebuild(context);
         }
 
         public void RefreshPreviews(MapAuthoringContext context, HolderView holder)
         {
             SpawnMoverPreviews(context, holder);
             RebuildFrozenGroups(context);
+            LongMoverGroupPreviewBuilder.Rebuild(context);
         }
 
         // Spawns the colored mover previews (and per-mover modifier visuals) for a single holder.
@@ -176,6 +178,7 @@ namespace BallSort.MapTool.Editor
                 if (entry?.view != null) SpawnMoverPreviews(context, entry.view);
             }
             RebuildFrozenGroups(context);
+            LongMoverGroupPreviewBuilder.Rebuild(context);
         }
 
         public void SyncFrozenRemaining(MapAuthoringContext context, int groupId, int remaining)

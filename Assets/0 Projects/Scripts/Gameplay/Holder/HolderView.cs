@@ -21,6 +21,9 @@ namespace BallSort.Gameplay
         [SerializeField] private ViewModifierBinder viewModifierBinder;
         [SerializeField] private HolderAnimator holderAnimator;
         [SerializeField] private MoverViewStack moverViewStack;
+        [SerializeField] private BoxCollider2D  boxCollider2D;
+        [SerializeField] private Transform receivePivot0;
+        [SerializeField] private Transform receivePivot1;
         
         public ColorConfigDb colorConfig;
         public Renderer BoxOut => holderRenderers[0];
@@ -38,6 +41,9 @@ namespace BallSort.Gameplay
         public List<Renderer> HolderRenderers => holderRenderers;
         private MoverContainer _moverContainer;
 
+        public Transform ReceivePivot0 => receivePivot0;
+        public Transform ReceivePivot1 => receivePivot1;
+        
         private List<Transform> _originalSlots;
         private List<Material> _originalMaterials;
         private Animator _originalAnimator;
@@ -46,6 +52,8 @@ namespace BallSort.Gameplay
         {
             _moverContainer = GetComponentInChildren<MoverContainer>();
             _originalSlots = new List<Transform>(slots);
+            _originalSize = boxCollider2D.size;
+            _originalOffset = boxCollider2D.offset;
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -91,6 +99,22 @@ namespace BallSort.Gameplay
         public void OverrideAnimator(Animator animator)
         {
             holderAnimator.OverrideAnimator(animator);
+        }
+
+        private Vector2 _originalSize;
+        private Vector2 _originalOffset;
+        
+        
+        public void OverrideHitBoxSize(Vector2 size, Vector2 offSet)
+        {
+            boxCollider2D.size = size;
+            boxCollider2D.offset = offSet;
+        }
+
+        public void ReverseHitBoxSize()
+        {
+            boxCollider2D.size = _originalSize;
+            boxCollider2D.offset  = _originalOffset;
         }
 
         public void RestoreAnimator()
@@ -175,6 +199,7 @@ namespace BallSort.Gameplay
             }
 
             RestoreAnimator();
+            ReverseHitBoxSize();
             
             viewModifierBinder.Unbind();
 
