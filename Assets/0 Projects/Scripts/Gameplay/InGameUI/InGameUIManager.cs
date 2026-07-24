@@ -40,7 +40,8 @@ namespace BallSort.Gameplay
 
         private LoadingPopup _loadingPopup;
         private bool _isTutorialActive;
-
+        private int _quickSpamLevel;
+        
         private void Awake()
         {
             retryButton?.onClick.AddListener(HandleRetryButtonClick);
@@ -67,6 +68,8 @@ namespace BallSort.Gameplay
             {
                 boosterButtonContainer.Initialize();
             }
+            
+            _quickSpamLevel = GameConfigAdapter.QuickSpamLevel;
         }
 
         public void SetUp(int level, bool notOpenUI = false)
@@ -91,6 +94,8 @@ namespace BallSort.Gameplay
             normalFrame.gameObject.SetActive(levelType == LevelType.Normal);
             hardFrame.gameObject.SetActive(levelType == LevelType.Hard);
             superHardFrame.gameObject.SetActive(levelType == LevelType.SuperHard);
+            
+            settingButton.gameObject.SetActive(level > _quickSpamLevel);
         }
 
         private void HandleRetryButtonClick()
