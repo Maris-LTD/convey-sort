@@ -27,6 +27,10 @@ namespace BallSort.Gameplay
         [SerializeField] private RemoveColorBoosterAnimation removeColorBoosterAnimation;
         [SerializeField] private List<Transform> uiElements;
 
+        [SerializeField] private GameObject normalFrame;
+        [SerializeField] private GameObject hardFrame;
+        [SerializeField] private GameObject superHardFrame;
+        
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameUserData _gameUserData;
         [Inject] private readonly IEventBus _eventBus;
@@ -82,6 +86,11 @@ namespace BallSort.Gameplay
             {
                 uiElements.ForEach(x => x.gameObject.SetActive(false));
             }
+            
+            var levelType = LevelLoader.Load(_gameUserData.Level).levelType;
+            normalFrame.gameObject.SetActive(levelType == LevelType.Normal);
+            hardFrame.gameObject.SetActive(levelType == LevelType.Hard);
+            superHardFrame.gameObject.SetActive(levelType == LevelType.SuperHard);
         }
 
         private void HandleRetryButtonClick()
