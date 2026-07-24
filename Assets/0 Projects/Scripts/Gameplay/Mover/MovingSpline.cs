@@ -428,6 +428,11 @@ namespace BallSort.Gameplay
             if (moverTransform.parent != path.transform)
             {
                 moverTransform.SetParent(path.transform, true);
+                int inSplinesLayer = LayerMask.NameToLayer("InSplines");
+                if (inSplinesLayer != -1)
+                {
+                    moverTransform.GetComponent<MoverView>().SetLayerRecursively(inSplinesLayer);
+                }
             }
         }
 

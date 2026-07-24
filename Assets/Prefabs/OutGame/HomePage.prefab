@@ -154,6 +154,7 @@ MonoBehaviour:
     offsetEuler: {x: 0, y: 0, z: 0}
     duration: 0.1
     ease: 6
+  haptic: 1
 --- !u!114 &6108864268441418438
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -322,6 +323,7 @@ MonoBehaviour:
     offsetEuler: {x: 0, y: 0, z: 0}
     duration: 0.1
     ease: 6
+  haptic: 1
 --- !u!114 &5375540017571032426
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1191,14 +1193,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4054250972148525329}
     m_Modifications:
-    - target: {fileID: 801963215656734678, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
-      propertyPath: m_SortingLayer
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2277969865257417299, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
-      propertyPath: m_SortingLayer
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5285797204555052328, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -1261,7 +1255,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5285797204555052328, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 215
+      value: 210
+      objectReference: {fileID: 0}
+    - target: {fileID: 5285797204555052328, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -125
       objectReference: {fileID: 0}
     - target: {fileID: 5285797204555052328, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1273,18 +1271,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5285797204555052328, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6217448923847308862, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6217448923847308862, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6217448923847308862, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
-      propertyPath: m_LocalScale.z
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8909985312786983252, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
