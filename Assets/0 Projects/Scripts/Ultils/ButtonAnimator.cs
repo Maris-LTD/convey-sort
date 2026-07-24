@@ -96,7 +96,6 @@ namespace BallSort.Utils
         private void OnDisable()
         {
             KillSequence();
-            ResetToBase();
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -155,13 +154,6 @@ namespace BallSort.Utils
         private bool Interactable()
         {
             return _button == null || _button.interactable;
-        }
-
-        private void ResetToBase()
-        {
-            _t.localScale = _baseScale;
-            _t.localPosition = _basePosition;
-            _t.localEulerAngles = _baseEuler;
         }
 
         private void KillSequence()
