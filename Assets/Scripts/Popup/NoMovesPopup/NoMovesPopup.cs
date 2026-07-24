@@ -39,6 +39,7 @@ namespace MNV
         [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IGameAdsService _gameAdsService;
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _haptic;
 
         private int _continueCoinCost;
         private List<string> _reasons;
@@ -103,6 +104,7 @@ namespace MNV
             float buttonStart = moveStart + buttonStartDelay;
 
             _gameAudio.Play(SfxId.FailLevel);
+            _haptic.Play(HapticType.Failure);
             
             _showSequence = DOTween.Sequence();
 

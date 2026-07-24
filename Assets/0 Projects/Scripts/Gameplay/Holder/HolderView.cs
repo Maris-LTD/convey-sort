@@ -31,6 +31,7 @@ namespace BallSort.Gameplay
         
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _haptic;
         
         private IGameplayRegistry _registry;
 
@@ -70,6 +71,7 @@ namespace BallSort.Gameplay
             else
             {
                 _gameAudio.Play(SfxId.TapOutFail);
+                _haptic.Play(HapticType.Failure);
             }
         }
 

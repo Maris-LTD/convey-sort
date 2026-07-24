@@ -11,6 +11,9 @@ namespace MNV
         [SerializeField]
         private SettingToggle sfxToggle;
 
+        [SerializeField]
+        private SettingToggle vibrationToggle;
+
         private void OnEnable()
         {
             musicToggle.Setup(
@@ -19,17 +22,28 @@ namespace MNV
             sfxToggle.Setup(
                  AudioManager.Instance.audioSettings.IsSfxEnabled);
 
+            if (vibrationToggle != null)
+                vibrationToggle.Setup(
+                    HapticManager.Instance.Settings.IsEnabled);
+
             musicToggle.OnValueChanged =
                 OnMusicChanged;
 
             sfxToggle.OnValueChanged =
                 OnSfxChanged;
+
+            if (vibrationToggle != null)
+                vibrationToggle.OnValueChanged =
+                    OnVibrationChanged;
         }
 
         private void OnDisable()
         {
             musicToggle.OnValueChanged = null;
             sfxToggle.OnValueChanged = null;
+
+            if (vibrationToggle != null)
+                vibrationToggle.OnValueChanged = null;
         }
 
         private void OnMusicChanged(bool value)
@@ -48,6 +62,14 @@ namespace MNV
                 AudioManager.Instance.PlaySfx(
                     SfxId.ButtonClick);
             }
+        }
+
+        private void OnVibrationChanged(bool value)
+        {
+            HapticManager.Instance.Settings.SetEnabled(value);
+
+            if (value)
+                HapticManager.Instance.Play(HapticType.Selection);
         }
 
     }
