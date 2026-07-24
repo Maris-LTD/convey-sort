@@ -23,6 +23,7 @@ namespace MNV.NewFeaturePopup
         private Action _onContinue;
 
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _haptic;
 
         public override void Init()
         {
@@ -67,6 +68,7 @@ namespace MNV.NewFeaturePopup
             helper.StartAnimation();
             
             _gameAudio.Play(SfxId.FeatureScreen);
+            _haptic.Play(HapticType.MediumImpact);
         }
 
         public override void Hide()

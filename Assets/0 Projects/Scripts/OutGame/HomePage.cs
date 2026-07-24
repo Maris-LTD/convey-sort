@@ -53,6 +53,7 @@ namespace BallSort.OutGame
             yield return ClaimWelcomeBack();
             yield return PresentOffers();
             yield return PlayCoinFly();
+            yield return CheckToRequestNotify();
 
             playButton.SetInteract(true);
             blockedButtons.ForEach(b => b.interactable = true);
@@ -127,10 +128,12 @@ namespace BallSort.OutGame
             if (_gameCoinData.IsCollectDefaultCoin)
                 yield break;
 
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            {
+                yield break;
+            }
+
             _gameCoinData.IsCollectDefaultCoin = true;
-            
-            // Để tạm đây, sau này có thể check điều kiện để request permission
-            NotificationService.RequestPermission();
             
             var rewardPopup = PopupManager.Instance.Get<RewardPopup>();
             _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache:true);
@@ -167,6 +170,17 @@ namespace BallSort.OutGame
             yield return null;
             yield return new WaitUntil(() => !_offerPresenter.IsRunning);
         }
+
+        private IEnumerator CheckToRequestNotify()
+        {
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            {
+                yield break;
+            }
+
+            // Để tạm đây, sau này có thể check điều kiện để request permission
+            NotificationService.RequestPermission();
+        }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
 
         private IEnumerator PlayCoinFly()
         {

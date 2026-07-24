@@ -1,6 +1,7 @@
 using System.Collections;
 using BallSort.Adapter;
 using BallSort.GameData;
+using BallSort.GameFlow.LevelTransition;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using UnityEngine;
@@ -19,6 +20,7 @@ namespace BallSort.GameFlow
         private readonly ILevelTrackerManager _levelTrackerManager = new LevelManagerAdapter();
         [SerializeField] private WinSequenceController winSequenceController;
         [SerializeField] private WinSequenceController quickSpamWinSequenceController;
+        [SerializeField] private LevelSlideController slideController;
         
         public void Register(IScope scope)
         {
@@ -105,7 +107,14 @@ namespace BallSort.GameFlow
         {
             if (_currentLevelIndex < GameConfigAdapter.QuickSpamLevel)
             {
-                LoadNextLevel();
+                if (slideController != null)
+                {
+                    slideController.Play(_currentLevelIndex + 1, LoadNextLevel);
+                }
+                else
+                {
+                    LoadNextLevel();
+                }
                 return;
             }
 

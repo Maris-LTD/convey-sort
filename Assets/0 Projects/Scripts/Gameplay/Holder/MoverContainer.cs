@@ -12,6 +12,7 @@ namespace BallSort.Gameplay
     {
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _haptic;
         
         [SerializeField] private HolderView holderView;
         [SerializeField] private MoverMovementData movementData;
@@ -368,6 +369,7 @@ namespace BallSort.Gameplay
         {
                             
             _gameAudio.Play(SfxId.BallToPark);
+            _haptic.Play(HapticType.LightImpact);
             var seq = DOTween.Sequence();
             seq.Append(TweenMoverToHolder(index, moverView));
             if (index >= Width)
@@ -386,7 +388,7 @@ namespace BallSort.Gameplay
                     moverView.SetLayerRecursively(layerId);
                 }
 
-                if (holderView.Holder.IsCompleted)
+                if (index == 0 && holderView.Holder.IsCompleted)
                 {
                     holderView.HolderAnimator.PlayCompletedAnimation();
                 }

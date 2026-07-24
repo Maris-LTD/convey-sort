@@ -13,7 +13,6 @@ namespace MNV
     public class LeaderboardPage : SlidePage
     {
         [SerializeField] private LoopLeaderboard loop;
-        [SerializeField] private WeeklyRewardClaimer weeklyRewardClaimer;
         [SerializeField] private Button infoButton;
         [SerializeField] private GameObject lockObject;
         [SerializeField] private GameObject leaderboardContent;
@@ -122,15 +121,6 @@ namespace MNV
 
         private async UniTask PlayRewardAsync(SeasonIntro intro)
         {
-            // Ưu tiên popup weekly reward (chest bay + quà xòe quạt). Claimer tự cộng quà
-            // qua ClaimSeasonReward khi người chơi bấm Claim.
-            if (weeklyRewardClaimer != null)
-            {
-                await weeklyRewardClaimer.ClaimWeeklyRewardAsync(intro);
-                return;
-            }
-
-            // Fallback: popup reward mặc định.
             PopupManager.Instance.Show<RewardPopup>().Setup("Season Reward!",intro.Rewards);
             await UniTask.WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
             leaderboard.ClaimSeasonReward(intro.Rewards);

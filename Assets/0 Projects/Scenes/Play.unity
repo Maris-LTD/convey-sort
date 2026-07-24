@@ -456,6 +456,7 @@ MonoBehaviour:
     offsetEuler: {x: 0, y: 0, z: 0}
     duration: 0.1
     ease: 6
+  haptic: 1
 --- !u!114 &224018968
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1679,6 +1680,7 @@ MonoBehaviour:
     offsetEuler: {x: 0, y: 0, z: 0}
     duration: 0.1
     ease: 6
+  haptic: 1
 --- !u!114 &1121895671
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2926,30 +2928,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2011078797771426761, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2011078797771426761, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2011078797771426761, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2084317842724709635, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2084317842724709635, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2084317842724709635, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0
-      objectReference: {fileID: 0}
+    - target: {fileID: 1258515110088410106, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
+      propertyPath: cameraController
+      value: 
+      objectReference: {fileID: 1534175024}
     - target: {fileID: 2199822808889991107, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
       propertyPath: m_Camera
       value: 
@@ -3038,6 +3020,30 @@ PrefabInstance:
       propertyPath: cameraController
       value: 
       objectReference: {fileID: 1534175024}
+    - target: {fileID: 0}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 0}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 0}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 0}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 0}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 0}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

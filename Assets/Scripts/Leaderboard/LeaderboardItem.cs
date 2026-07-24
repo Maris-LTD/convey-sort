@@ -25,10 +25,6 @@ namespace MNV
             private set;
         }
 
-        /// <summary>Rect của icon chest reward (dùng làm điểm bay của WeeklyRewardPopup).</summary>
-        public RectTransform ChestRect =>
-            chestReward != null ? (RectTransform)chestReward.transform : null;
-
         private void Awake()
         {
             RectTransform = GetComponent<RectTransform>();

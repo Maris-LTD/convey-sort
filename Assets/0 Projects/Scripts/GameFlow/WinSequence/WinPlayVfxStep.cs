@@ -12,7 +12,8 @@ namespace BallSort.GameFlow
         [SerializeField] private bool playAudio;
         [SerializeField] private List<ParticleSystem> vfxPrefab;
         [Inject] private readonly IGameAudio _gameAudio;
-
+        [Inject] private readonly IGameHaptic _gameHaptic;
+        
         public override void Run(Action onComplete)
         {
             if (vfxPrefab == null)
@@ -25,6 +26,7 @@ namespace BallSort.GameFlow
             if (playAudio)
             {
                 _gameAudio.Play(SfxId.Win);
+                _gameHaptic.Play(HapticType.Success);
             }
 
             vfxPrefab.ForEach(x =>
