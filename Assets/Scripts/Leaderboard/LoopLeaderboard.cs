@@ -201,6 +201,42 @@ namespace MNV
             }
         }
 
+        /// <summary>Rank hiện tại của mình trên board (theo data đang hiển thị), -1 nếu chưa có.</summary>
+        public int MyRank => myData?.Rank ?? -1;
+
+        /// <summary>
+        /// Rect của chest reward tại row của mình, dùng làm điểm xuất phát cho WeeklyRewardPopup.
+        /// Trả về null nếu chest không hiển thị (chưa load / off-screen) để caller fallback.
+        /// </summary>
+        public RectTransform GetMyChestRect()
+        {
+            if (myData == null)
+                return null;
+
+            // Top rows (rank 1..N) hiển thị riêng, không nằm trong list ảo hóa.
+            int rank = myData.Rank;
+            if (rank >= 1 && rank <= top_leaderboard.Length)
+                return top_leaderboard[rank - 1].ChestRect;
+
+            // Row của mình trong list ảo hóa và đang visible.
+            if (myRankIndex >= 0)
+            {
+                for (int i = 0; i < visibleItems.Count; i++)
+                {
+                    if (visibleItems[i].DataIndex == myRankIndex && visibleItems[i].gameObject.activeSelf)
+                        return visibleItems[i].ChestRect;
+                }
+            }
+
+            // Row off-screen: dùng chest trên indicator my-rank (top/bottom) đang bật.
+            if (myRankTop != null && myRankTop.gameObject.activeSelf)
+                return myRankTop.ChestRect;
+            if (myRankBottom != null && myRankBottom.gameObject.activeSelf)
+                return myRankBottom.ChestRect;
+
+            return null;
+        }
+
         public void ScrollToMyRank()
         {
             if (myRankIndex < 0) return;
