@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
+using Spine;
+using Spine.Unity;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,11 +11,17 @@ namespace MNV
     public class ChestUI : MonoBehaviour
     {
         [SerializeField] private Button chestButton;
-        [SerializeField] private Animator animator;
-        [SerializeField] private Image chestImage;
+        [SerializeField] private SkeletonGraphic chestSpine;
 
-        [SerializeField] private List<Sprite> rankChest;
+        // [Header("Spine Skins")] [SerializeField]
+        // private List<string> rankSkins = new();
 
+        [Header("Spine Animations")] [SerializeField]
+        private string idleAnimation;
+
+        [SerializeField] private string openAnimation;
+        [SerializeField] private string openIdleAnimation;
+        [SerializeField, Min(0f)] private float mixDuration = 0.15f;
         private List<RewardData> listReward;
 
         public List<RewardData> ListReward => listReward;
@@ -27,6 +35,9 @@ namespace MNV
         {
             bubbleService = ChestRewardBubbleManager.Instance;
 
+            if (chestSpine != null)
+                chestSpine.Initialize(false);
+
             if (chestButton != null)
                 chestButton.onClick.AddListener(OnChestClicked);
         }
@@ -38,33 +49,77 @@ namespace MNV
 
         public void SetupRewards(int rank, params RewardData[] rewards)
         {
-            var sprite = rank - 1 < rankChest.Count ? rankChest[rank - 1] : rankChest[^1];
-            chestImage.sprite = sprite;
-            chestImage.SetNativeSize();
             listReward = new List<RewardData>(rewards);
         }
 
         private void OnChestClicked()
         {
+            PlayIdle(false);
             ShowRewardBubble();
         }
 
         private void ShowRewardBubble()
         {
-            if (listReward == null || listReward.Count == 0)
-                return;
-
             bubbleService.Show(listReward, (RectTransform)transform);
         }
 
-        public void OnChestOpenAnimationEvent()
+        public void PlayIdle(bool isLoop)
         {
+            PlayAnimation(idleAnimation, isLoop);
+        }
+
+        public void PlayOpen()
+        {
+            TrackEntry entry = PlayAnimation(openAnimation, false);
+
+            if (entry != null)
+            {
+                entry.Complete += HandleOpenCompleted;
+            }
+        }
+
+        public void PlayOpenIdle()
+        {
+            TrackEntry entry = PlayAnimation(openIdleAnimation, false);
+
+            if (entry != null)
+            {
+                entry.Complete += HandleOpenIdle;
+            }
+        }
+
+        private TrackEntry PlayAnimation(string animationName, bool loop)
+        {
+            if (chestSpine == null ||
+                chestSpine.AnimationState == null ||
+                string.IsNullOrWhiteSpace(animationName))
+            {
+                return null;
+            }
+
+            TrackEntry entry = chestSpine.AnimationState.SetAnimation(
+                0,
+                animationName,
+                loop
+            );
+
+            entry.MixDuration = mixDuration;
+
+            return entry;
+        }
+
+        private void HandleOpenCompleted(TrackEntry entry)
+        {
+            entry.Complete -= HandleOpenCompleted;
             OnChestOpened?.Invoke();
         }
 
-        public void OnChestCloseAnimationEvent()
+        private void HandleOpenIdle(TrackEntry entry)
         {
+            entry.Complete -= HandleOpenIdle;
             OnChestClosed?.Invoke();
+
+            PlayIdle(true);
         }
 
         [Button]
