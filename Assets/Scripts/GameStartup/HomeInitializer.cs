@@ -1,3 +1,4 @@
+using System;
 using BallSort.Adapter;
 using Firebase;
 using Firebase.Extensions;
@@ -158,6 +159,11 @@ namespace MNV
             {
                 GameId = "ballsort",
                 LevelAdapter = new BallSortLevelAdapter(),
+                // 1s thay vì mặc định 3s: version này chưa dùng RC/AB nên không cần chờ config kịp
+                // về ở đầu session. Levels vẫn an toàn — bản mới áp trong-session qua late-activation
+                // valve (không cần mở app lần hai); ngân sách nhỏ này chỉ để first install kịp thấy
+                // lineup platform ở level 1 trước khi rơi về bundled. Khi bật RC/AB nên nâng lại ~3s.
+                ColdStartNetworkTimeout = TimeSpan.FromSeconds(1),
             });
 
             yield return WaitUntilOrTimeout(() => initTask.IsCompleted, 20f);

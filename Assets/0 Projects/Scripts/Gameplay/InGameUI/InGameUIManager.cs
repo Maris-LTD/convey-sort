@@ -93,7 +93,7 @@ namespace BallSort.Gameplay
                 retryPopup.Initialize(() =>
                 {
                     _eventBus.Publish(new GameRetryEvent());
-                    _levelTrackerManager.OnLevelFailed(_gameUserData.Level, LevelLoader.Load(_gameUserData.Level).levelType);
+                    _levelTrackerManager.OnLevelFailed(_gameUserData.Level, LevelLoader.LoadLevelType(_gameUserData.Level));
                 });
             }
 
@@ -115,7 +115,7 @@ namespace BallSort.Gameplay
 
         private void HandleQuitToHome()
         {
-            _levelTrackerManager.OnLevelFailed(_gameUserData.Level, LevelLoader.Load(_gameUserData.Level).levelType);
+            _levelTrackerManager.OnLevelFailed(_gameUserData.Level, LevelLoader.LoadLevelType(_gameUserData.Level));
             _gamePopup.Hide<ConfirmFailPopup>();
             _gameNavigation.QuitToHome();
         }

@@ -30,6 +30,13 @@ namespace BallSort.GameData
             return LoadBundled(levelIndex);
         }
 
+        /// <summary>
+        /// levelType cho analytics — null-safe. Khi cả cache lẫn bundled đều không có (level thiếu/
+        /// hỏng), trả LevelType.Normal (mặc định của LevelData) thay vì để chuỗi Load(i).levelType
+        /// ném NullReferenceException.
+        /// </summary>
+        public static LevelType LoadLevelType(int levelIndex) => Load(levelIndex)?.levelType ?? LevelType.Normal;
+
         /// <summary>Bản async — blob chưa cache thì tải on-demand; lái prefetch theo vị trí player.</summary>
         public static async Task<LevelData> LoadAsync(int levelIndex)
         {
