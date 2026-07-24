@@ -34,7 +34,24 @@ Shader "Hidden/ChocDino/UIFX/BoxBlur-Reference"
 		return o;
 	}
 
-	float4 Blur(float2 uv, float2 texelSize)
+	float4 Blur1D(float2 uv, float2 texelSize)
+	{
+		float4 accum = tex2D(_MainTex, uv);
+
+		float2 step = texelSize;
+		int m = round(_KernelRadius);
+		float2 offset = step;
+		for (int i = 0; i < m; i++)
+		{
+			accum += tex2D(_MainTex, uv + offset);
+			accum += tex2D(_MainTex, uv - offset);
+			offset += step;
+		}
+
+		return accum / (m + m + 1.0);
+	}
+
+	float4 Blur1DFrac(float2 uv, float2 texelSize)
 	{
 		float4 accum = tex2D(_MainTex, uv);
 
@@ -49,7 +66,6 @@ Shader "Hidden/ChocDino/UIFX/BoxBlur-Reference"
 		}
 
 		float remainder = _KernelRadius - m;
-		if (remainder > 0.0)
 		{
 			float2 correction = step * remainder;
 			accum += tex2D(_MainTex, uv + (step * m + correction)) * remainder;
@@ -61,14 +77,74 @@ Shader "Hidden/ChocDino/UIFX/BoxBlur-Reference"
 
 	float4 fragH(v2f i) : SV_Target
 	{
-		return Blur(i.uv, float2(_MainTex_TexelSize.x, 0.0));
+		return Blur1D(i.uv, float2(_MainTex_TexelSize.x, 0.0));
 	}
 
 	float4 fragV(v2f i) : SV_Target
 	{
-		return Blur(i.uv, float2(0.0, _MainTex_TexelSize.y));
+		return Blur1D(i.uv, float2(0.0, _MainTex_TexelSize.y));
 	}
-	
+
+	float4 fragHFrac(v2f i) : SV_Target
+	{
+		return Blur1DFrac(i.uv, float2(_MainTex_TexelSize.x, 0.0));
+	}
+
+	float4 fragVFrac(v2f i) : SV_Target
+	{
+		return Blur1DFrac(i.uv, float2(0.0, _MainTex_TexelSize.y));
+	}
+
+	float4 Blur2D(float2 uv, float2 texelSize)
+	{
+		float4 accum = 0.0;
+		float weights = 0.0;
+		int m = round(_KernelRadius);
+		for (int i = -m; i <= m; i++)
+		{
+			for (int j = -m; j <= m; j++)
+			{
+				accum += tex2D(_MainTex, uv + texelSize * float2(i, j));
+			}
+		}
+
+		weights = (m*2+1) * (m*2+1);
+
+		return accum / weights;
+	}
+
+	float4 Blur2DFrac(float2 uv, float2 texelSize)
+	{
+		float4 accum = 0.0;
+		float weights = 0.0;
+		int m = ceil(_KernelRadius);
+		for (int i = -m; i <= m; i++)
+		{
+			for (int j = -m; j <= m; j++)
+			{
+				// Calculate weight for fractional edges of kernel
+				float weightx = 1.0 - max(0.0, abs(i) - _KernelRadius);
+				float weighty = 1.0 - max(0.0, abs(j) - _KernelRadius);
+				float weight = min(weightx, weighty);
+				weights += weight;
+
+				accum += tex2D(_MainTex, uv + texelSize * float2(i, j)) * weight;
+			}
+		}
+
+		return accum / weights;
+	}
+
+	float4 fragBox(v2f i) : SV_Target
+	{
+		return Blur2D(i.uv, _MainTex_TexelSize);
+	}
+
+	float4 fragBoxFrac(v2f i) : SV_Target
+	{
+		return Blur2DFrac(i.uv, _MainTex_TexelSize);
+	}
+
 	ENDCG
 
 	SubShader
@@ -102,6 +178,42 @@ Shader "Hidden/ChocDino/UIFX/BoxBlur-Reference"
 			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment fragV
+			ENDCG
+		}
+
+		Pass
+		{
+			Name "BlurHorizontal-Frac"
+			CGPROGRAM
+			#pragma vertex vert
+			#pragma fragment fragHFrac
+			ENDCG
+		}
+
+		Pass
+		{
+			Name "BlurVertical-Frac"
+			CGPROGRAM
+			#pragma vertex vert
+			#pragma fragment fragVFrac
+			ENDCG
+		}
+
+		Pass
+		{
+			Name "BlurBox"
+			CGPROGRAM
+			#pragma vertex vert
+			#pragma fragment fragBox
+			ENDCG
+		}
+
+		Pass
+		{
+			Name "BlurBox-Frac"
+			CGPROGRAM
+			#pragma vertex vert
+			#pragma fragment fragBoxFrac
 			ENDCG
 		}
 	}

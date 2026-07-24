@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -21,23 +21,42 @@ namespace ChocDino.UIFX
 
 		public readonly static int BlendSrc = Shader.PropertyToID("_BlendSrc");
 		public readonly static int BlendDst = Shader.PropertyToID("_BlendDst");
+		public readonly static int SrcBlend = Shader.PropertyToID("_SrcBlend");
+		public readonly static int DstBlend = Shader.PropertyToID("_DstBlend");
+		public readonly static int AlphaSrcBlend = Shader.PropertyToID("_AlphaSrcBlend");
+		public readonly static int AlphaDstBlend = Shader.PropertyToID("_AlphaDstBlend");
+
+		public readonly static int ClipRect = Shader.PropertyToID("_ClipRect");
+
+		private readonly static Vector4 DefaultClipRect = new Vector4(float.NegativeInfinity, float.NegativeInfinity, float.PositiveInfinity, float.PositiveInfinity);
+
+		public static void ResetClipRect(Material material)
+		{
+			material.SetVector(UnityShaderProp.ClipRect, DefaultClipRect);
+		}
 
 		public static void ResetStencilProperties(Material material)
 		{
-			material.SetFloat(UnityShaderProp.Stencil, 0f);
-			material.SetFloat(UnityShaderProp.StencilComp, (float)(UnityEngine.Rendering.CompareFunction.Always));
-			material.SetFloat(UnityShaderProp.StencilOp, (float)(UnityEngine.Rendering.StencilOp.Keep));
-			material.SetFloat(UnityShaderProp.StencilReadMask, 255f);
-			material.SetFloat(UnityShaderProp.StencilWriteMask, 255f);
+			if (material.HasProperty(UnityShaderProp.Stencil))
+			{
+				material.SetFloat(UnityShaderProp.Stencil, 0f);
+				material.SetFloat(UnityShaderProp.StencilComp, (float)(UnityEngine.Rendering.CompareFunction.Always));
+				material.SetFloat(UnityShaderProp.StencilOp, (float)(UnityEngine.Rendering.StencilOp.Keep));
+				material.SetFloat(UnityShaderProp.StencilReadMask, 255f);
+				material.SetFloat(UnityShaderProp.StencilWriteMask, 255f);
+			}
 		}
 
 		public static void CopyStencilProperties(Material src, Material dst)
 		{
-			dst.SetFloat(UnityShaderProp.Stencil, src.GetFloat(UnityShaderProp.Stencil));
-			dst.SetFloat(UnityShaderProp.StencilComp, src.GetFloat(UnityShaderProp.StencilComp));
-			dst.SetFloat(UnityShaderProp.StencilOp, src.GetFloat(UnityShaderProp.StencilOp));
-			dst.SetFloat(UnityShaderProp.StencilReadMask, src.GetFloat(UnityShaderProp.StencilReadMask));
-			dst.SetFloat(UnityShaderProp.StencilWriteMask, src.GetFloat(UnityShaderProp.StencilWriteMask));
+			if (src.HasProperty(UnityShaderProp.Stencil) && dst.HasProperty(UnityShaderProp.Stencil))
+			{
+				dst.SetFloat(UnityShaderProp.Stencil, src.GetFloat(UnityShaderProp.Stencil));
+				dst.SetFloat(UnityShaderProp.StencilComp, src.GetFloat(UnityShaderProp.StencilComp));
+				dst.SetFloat(UnityShaderProp.StencilOp, src.GetFloat(UnityShaderProp.StencilOp));
+				dst.SetFloat(UnityShaderProp.StencilReadMask, src.GetFloat(UnityShaderProp.StencilReadMask));
+				dst.SetFloat(UnityShaderProp.StencilWriteMask, src.GetFloat(UnityShaderProp.StencilWriteMask));
+			}
 		}
 	}
 }

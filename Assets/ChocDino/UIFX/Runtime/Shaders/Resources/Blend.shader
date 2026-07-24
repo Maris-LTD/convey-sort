@@ -19,7 +19,7 @@ Shader "Hidden/ChocDino/UIFX/Blend"
 	CGINCLUDE
 
 	#pragma multi_compile_local _ UNITY_UI_CLIP_RECT
-	#pragma multi_compile_local _ UNITY_UI_ALPHACLIP
+	#pragma multi_compile_local_fragment _ UNITY_UI_ALPHACLIP
 
 	#include "BlendUtils.cginc"
 	#include "CompUtils.cginc"

@@ -1,10 +1,8 @@
 ﻿//--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
-//#define UIFX_FILTER_SUPPORT_CHILDREN
-//#define UIFX_FILTER_TMP
 //#define UIFX_OLD178_RESOLUTION_SCALING
 #if UNITY_EDITOR
 	#define UIFX_FILTER_DEBUG
@@ -16,9 +14,6 @@ using UnityEngine.UI;
 using UnityEngine.Rendering;
 using UnityEngine.EventSystems;
 using UnityInternal = UnityEngine.Internal;
-#if UIFX_FILTER_TMP
-using TMPro;
-#endif
 
 namespace ChocDino.UIFX
 {
@@ -36,13 +31,37 @@ namespace ChocDino.UIFX
 		Expand,
 	}
 
+	public enum FilterSourceArea
+	{
+		Geometry,
+		RectTransform,
+	}
+
+	public enum FilterOutputResult
+	{
+		/// <summary>
+		/// The filter doesn't change the source (it could be disabled, or has settings that don't cause modification).
+		/// </summary>
+		Skip,
+
+		/// <summary>
+		/// The filter modifies the source.
+		/// </summary>
+		Modified,
+
+		/// <summary>
+		/// The filter causes nothing to be generated (eg due to fading to zero). All subsequent filters can then be disabled.
+		/// </summary>
+		Null,
+	}
+
 	/// <summary>
 	/// Base class for all derived filter classes
 	/// </summary>
-	[ExecuteInEditMode]
+	[ExecuteAlways]
 	[RequireComponent(typeof(CanvasRenderer))]
 	[HelpURL("https://www.chocdino.com/products/unity-assets/")]
-	public abstract partial class FilterBase : UIBehaviour, IMaterialModifier, IMeshModifier
+	public abstract partial class FilterBase : UIBehaviour, IEffectStrength, IMaterialModifier, IMeshModifier, IClippable
 	{
 		[Tooltip("How strongly the effect is applied.")]
 		[Range(0f, 1f)]
@@ -52,15 +71,23 @@ namespace ChocDino.UIFX
 		[SerializeField] protected FilterRenderSpace _renderSpace = FilterRenderSpace.Canvas;
 
 		[SerializeField] protected FilterExpand _expand = FilterExpand.Expand;
+		[SerializeField] internal FilterSourceArea _sourceArea = FilterSourceArea.Geometry;
 
+		#region IEffectStrength
 		/// <summary>How much of the maximum effect to apply.  Range [0..1] Default is 1.0</summary>
 		public float Strength { get { return _strength; } set { ChangeProperty(ref _strength, Mathf.Clamp01(value)); } }
+		bool IEffectStrength.IsEnabled { get => this.isActiveAndEnabled; }
+		void IEffectStrength.ForceUpdate() { ForceUpdate(false); }
+		#endregion
 
 		/// <summary>Scale all resolution calculations by this ammount.  Useful for allowing font size / transform scale to keep consistent rendering of effects.</summary>
 		public float UserScale { get { return _userScale; } set { ChangeProperty(ref _userScale, value); } }
 
 		/// <summary></summary>
 		public FilterRenderSpace RenderSpace { get { return _renderSpace; } set { ChangeProperty(ref _renderSpace, value); } }
+
+		/// <summary></summary>
+		public FilterExpand Expand { get { return _expand; } set { ChangeProperty(ref _expand, value); } }
 
 		protected readonly static Vector4 Alpha8TextureAdd = new Vector4(1f, 1f, 1f, 0f);
 
@@ -76,10 +103,13 @@ namespace ChocDino.UIFX
 		internal Graphic GraphicComponent { get { if (!_graphic) { _graphic = GetComponent<Graphic>(); _isGraphicText = _graphic is Text; } return _graphic; } }
 
 		private MaskableGraphic _maskableGraphic;
-		private MaskableGraphic MaskableGraphicComponent { get { if (!_maskableGraphic) { _maskableGraphic = GraphicComponent as MaskableGraphic; } return _maskableGraphic; } }
+		protected MaskableGraphic MaskableGraphicComponent { get { if (!_maskableGraphic) { _maskableGraphic = GraphicComponent as MaskableGraphic; } return _maskableGraphic; } }
 
 		private CanvasRenderer _canvasRenderer;
-		private CanvasRenderer CanvasRenderComponent { get { if (!_canvasRenderer) { if (GraphicComponent) { _canvasRenderer = _graphic.canvasRenderer; } else { _canvasRenderer = GetComponent<CanvasRenderer>(); } } return _canvasRenderer; } }
+		protected CanvasRenderer CanvasRenderComponent { get { if (!_canvasRenderer) { if (GraphicComponent) { _canvasRenderer = _graphic.canvasRenderer; } else { _canvasRenderer = GetComponent<CanvasRenderer>(); } } return _canvasRenderer; } }
+
+		private RectTransform _rectTransform;
+		protected RectTransform RectTransformComponent { get { if (!_rectTransform) { _rectTransform = GetComponent<RectTransform>(); } return _rectTransform; } }
 
 		private Material _baseMaterial;
 		protected ScreenRectFromMeshes _screenRect = new ScreenRectFromMeshes();
@@ -89,24 +119,25 @@ namespace ChocDino.UIFX
 		private List<Color> _vertexColors;
 		private Mesh _quadMesh;
 		private Material _baseMaterialCopy;
-		private Canvas _canvas;
+		protected Canvas _canvas;
 		private bool _materialOutputPremultipliedAlpha = false;
 		private bool _isFilterEnabled = false;
 		protected float _userScale = 1f;
 		protected bool _forceUpdate = true;
 		protected RectAdjustOptions _rectAdjustOptions = new RectAdjustOptions();
 
-		internal RectAdjustOptions RectAdjustOptions { get { return _rectAdjustOptions;} }
+		internal RectAdjustOptions RectAdjustOptions { get { return _rectAdjustOptions; } }
 		internal float ResolutionScalingFactor { get; private set; }
 
 		internal const string DefaultBlendShaderPath = "Hidden/ChocDino/UIFX/Blend";
-		private const string ResolveShaderPath = "Hidden/ChocDino/UIFX/Resolve";
+		internal const string ResolveShaderPath = "Hidden/ChocDino/UIFX/Resolve";
 		private RenderTexture _resolveTexture;
 		private Material _resolveMaterial;
 		private Texture2D _readableTexture;
+		private bool _issuedLargeTextureSizeWarning;
 
 		internal bool DisableRendering { get; set; }
-		
+	
 		protected void LOG(string message, [System.Runtime.CompilerServices.CallerMemberName] string callerName = "")
 		{
 			ChocDino.UIFX.Log.LOG(message, this, LogType.Log, callerName);
@@ -138,6 +169,26 @@ namespace ChocDino.UIFX
 			return DoParametersModifySource();
 		}
 
+		public virtual bool DoParametersHideSource()
+		{
+			return false;
+		}
+
+		internal virtual FilterOutputResult GetOutputResult()
+		{
+			if (_renderSpace == FilterRenderSpace.Screen && this.transform.localScale == Vector3.zero)
+			{
+				return FilterOutputResult.Null;
+			}
+
+			if (CanApplyFilter())
+			{
+				return FilterOutputResult.Modified;
+			}
+
+			return FilterOutputResult.Skip;
+		}
+
 		protected virtual bool DoParametersModifySource()
 		{
 			if (_strength <= 0f) return false;
@@ -145,10 +196,12 @@ namespace ChocDino.UIFX
 		}
 
 		private const string TextMeshProShaderPrefix = "TextMeshPro";
+		private const string SpineShaderPrefix = "Spine/";
 		private Material _lastBaseMaterial;
 		private bool _isLastMaterialTMPro;
+		private bool _isLastMaterialSpine;
 
-		private bool CanSelfRender()
+		internal bool CanSelfRender()
 		{
 			return !_isLastMaterialTMPro && !DisableRendering;
 		}
@@ -165,8 +218,17 @@ namespace ChocDino.UIFX
 					// Ignore TextMeshPro shaders as they aren't supported directly and require a component that renders directly, not via GetModifiedMaterial()
 					if ((baseMaterial != _lastBaseMaterial))
 					{
-						// NOTE: getting the shader name generates garbage, so we cache the material to minimise this
-						_isLastMaterialTMPro = (baseMaterial.shader.name.StartsWith(TextMeshProShaderPrefix));
+						if (baseMaterial != Graphic.defaultGraphicMaterial && baseMaterial.shader != Graphic.defaultGraphicMaterial.shader)
+						{
+							// NOTE: getting the shader name generates garbage, so we cache the material to minimise this
+							_isLastMaterialTMPro = (baseMaterial.shader.name.StartsWith(TextMeshProShaderPrefix, System.StringComparison.Ordinal));
+							if (!_isLastMaterialTMPro) { _isLastMaterialSpine = (baseMaterial.shader.name.StartsWith(SpineShaderPrefix, System.StringComparison.Ordinal)); }
+						}
+						else
+						{
+							_isLastMaterialTMPro = false;
+							_isLastMaterialSpine = false;
+						}
 						_lastBaseMaterial = baseMaterial;
 					}
 
@@ -184,7 +246,7 @@ namespace ChocDino.UIFX
 							SetupMaterialForRendering(baseMaterial);
 
 							// If alpha <= 0 there is no need to render the filters
-							if (_graphicMaterialDirtied || _lastRenderAlpha > 0f )
+							if (_graphicMaterialDirtied || _lastRenderAlpha > 0f)
 							{
 								if (RenderFilter(true))
 								{
@@ -239,19 +301,12 @@ namespace ChocDino.UIFX
 			}
 
 			ForceUpdate();
-			#if UIFX_FILTER_SUPPORT_CHILDREN
-			FindChildren();
-			#endif
-
-			//Canvas.willRenderCanvases += WillRenderCanvases;
 
 			base.OnEnable();
 		}
 
 		protected override void OnDisable()
 		{
-			//Canvas.willRenderCanvases -= WillRenderCanvases;
-
 			if (GraphicComponent)
 			{
 				GraphicComponent.UnregisterDirtyMaterialCallback(OnGraphicMaterialDirtied);
@@ -272,20 +327,11 @@ namespace ChocDino.UIFX
 			_composite.FreeResources();
 			_baseMaterial = null;
 
-			#if UIFX_FILTER_TMP
-			// TODO: For TMP we have to restore the CanvasRenderer mesh+material
-			CanvasRenderComponent.SetMesh(null);
-			CanvasRenderComponent.materialCount = 1;
-			CanvasRenderComponent.SetMaterial(null, 0);
-			#endif
-
-			#if UIFX_FILTER_SUPPORT_CHILDREN
-			ClearChildren();
-			#endif
+			UpdateClipParent();
 
 			// NOTE: We have to force the Graphic to update when OnDisable() is called due to this component being destroyed due to the check this.isActiveAndEnabled
 			// which would prevent it from running. this.isActiveAndEnabled is there to prevent forcing update when modifying values on a disabled component
-			ForceUpdate(force:true);
+			ForceUpdate(force: true);
 
 			base.OnDisable();
 		}
@@ -340,6 +386,7 @@ namespace ChocDino.UIFX
 			{
 				ForceUpdate();
 			}
+			UpdateClipParent();
 			base.OnTransformParentChanged();
 		}
 
@@ -357,7 +404,7 @@ namespace ChocDino.UIFX
 				if (graphic != null && graphic.isActiveAndEnabled)
 				{
 					// We have to force the parent graphic to update so that the GetModifiedMaterial() and ModifyMesh() are called
-					// TOOD: This wasteful, so ideally find a way to prevent this
+					// TODO: This wasteful, so ideally find a way to prevent this
 					graphic.SetMaterialDirty();
 					graphic.SetVerticesDirty();
 					_forceUpdate = false;
@@ -379,6 +426,18 @@ namespace ChocDino.UIFX
 		protected override void OnValidate()
 		{
 			OnPropertyChange();
+
+			#if !UNITY_2020_0_OR_NEWER
+			// In older versions of Unity:
+			// OnValidate is also called when a script file is saved outside the editor, and it causes
+			// material variables that don't have properties to be lost, so Canvas.ForceUpdateCanvases() fixes this.
+			// It *seems* we can check for this by checking EditorApplication.isCompiling
+			if (UnityEditor.EditorApplication.isCompiling)
+			{
+				Canvas.ForceUpdateCanvases();
+			}
+			#endif
+
 			base.OnValidate();
 
 			// NOTE: Have to ForceUpdate() otherwise the Game View sometimes doesn't update the rendering, even though the Scene View does...
@@ -392,8 +451,34 @@ namespace ChocDino.UIFX
 		internal Vector2Int _lastRenderAdjustLeftDown;
 		internal Vector2Int _lastRenderAdjustRightUp;
 
+		private bool _isChangingMultipleProperties;
+		private bool _isPropertyChanged;
+
+		public void BeginPropertyChange()
+		{
+			Debug.Assert(!_isChangingMultipleProperties);
+			_isChangingMultipleProperties = true;
+			_isPropertyChanged = false;
+		}
+		public void EndPropertyChange()
+		{
+			Debug.Assert(_isChangingMultipleProperties);
+			_isChangingMultipleProperties = false;
+			if (_isPropertyChanged)
+			{
+				_isPropertyChanged = false;
+				OnPropertyChange();
+			}
+		}
+
 		protected void OnPropertyChange()
 		{
+			if (_isChangingMultipleProperties)
+			{
+				_isPropertyChanged = true;
+				return;
+			}
+
 			var graphic = GraphicComponent;
 			if (!graphic) { return; }
 
@@ -436,15 +521,32 @@ namespace ChocDino.UIFX
 
 		protected virtual void Update()
 		{
+			#if UNITY_EDITOR
+			// NOTE: Since we started using [ExecuteAlways] if you have a prefab open in the editor (in Scene view) and then enter Play mode, then
+			// exit play mode - Unity will DESTROY all the Object references (materials etc) in the prefab GameObjects, but it will do so
+			// WITHOUT calling OnDisable()/OnDestroy() and will not call OnEnable(), so here we detect this case and manually call OnEnable().
+			{
+				if (this.isActiveAndEnabled && !Application.IsPlaying(this.gameObject))
+				{
+					if (_displayMaterial == null)
+					{
+						OnDisable();
+						OnEnable();
+						return;
+					}
+				}
+			}
+			#endif
+			
 			if (CanSelfRender())
 			{
 				bool forceUpdate = _forceUpdate;
 
-				// Only in screen-space can local transform or camera  transform affect filter rendering
+				// Only in screen-space can local transform or camera transform affect filter rendering
 				if (_renderSpace == FilterRenderSpace.Screen)
 				{
 					// Detect a change to the matrix (this also detects changes to the camera and viewport)
-					if (MathUtils.HasMatrixChanged(_previousLocalToWorldMatrix, this.transform.localToWorldMatrix, ignoreTranslation:false))
+					if (MathUtils.HasMatrixChanged(_previousLocalToWorldMatrix, this.transform.localToWorldMatrix, ignoreTranslation: false))
 					{
 						forceUpdate = true;
 						_previousLocalToWorldMatrix = this.transform.localToWorldMatrix;
@@ -456,7 +558,7 @@ namespace ChocDino.UIFX
 						Camera camera = GetRenderCamera();
 						if (camera)
 						{
-							if (MathUtils.HasMatrixChanged(_previousCameraMatrix, camera.transform.localToWorldMatrix, ignoreTranslation:false))
+							if (MathUtils.HasMatrixChanged(_previousCameraMatrix, camera.transform.localToWorldMatrix, ignoreTranslation: false))
 							{
 								forceUpdate = true;
 								_previousCameraMatrix = camera.transform.localToWorldMatrix;
@@ -465,18 +567,26 @@ namespace ChocDino.UIFX
 					}
 				}
 
-				#if UIFX_FILTERS_FORCE_UPDATE_PLAYMODE
-				if (Application.isPlaying)
+				if (!forceUpdate)
 				{
-					forceUpdate = true;
+					#if UIFX_FILTERS_FORCE_UPDATE_PLAYMODE
+					if (Application.isPlaying)
+					{
+						forceUpdate = true;
+					}
+					#endif
+					#if UIFX_FILTERS_FORCE_UPDATE_EDITMODE
+					if (!Application.isPlaying)
+					{
+						forceUpdate = true;
+					}
+					#endif
 				}
-				#endif
-				#if UIFX_FILTERS_FORCE_UPDATE_EDITMODE
-				if (!Application.isPlaying)
+
+				if (_isCullingDirty)
 				{
-					forceUpdate = true;
+					UpdateCulling();
 				}
-				#endif
 
 				if (forceUpdate)
 				{
@@ -485,109 +595,63 @@ namespace ChocDino.UIFX
 			}
 		}
 
-		#if false
-		void LateUpdate()
-		{
-			if (CanApplyFilter() != _isFilterEnabled)
-			{
-				#if UIFX_FILTER_SUPPORT_CHILDREN
-				ForceChildrenUpdate();
-				#endif
-			}
-
-			#if UIFX_FILTER_TMP
-			if (GraphicComponent is TextMeshProUGUI)
-			{
-				var tmp = ((TextMeshProUGUI)GraphicComponent);
-				//if (tmp.havePropertiesChanged)
-				{
-					Mesh sourceMesh = null;
-					if (CanApplyFilter())
-					{
-						sourceMesh = ((TextMeshProUGUI)GraphicComponent).mesh;
-					}
-
-					ApplyMesh(sourceMesh);
-				}
-			}
-			#endif
-		}
-
-		void WillRenderCanvases()
-		{
-			#if UIFX_FILTER_SUPPORT_CHILDREN
-			// This will run when there is no GraphicComponent (useful for cases where 
-			// only the children are having the effect applied to them)
-			if (GraphicComponent == null && CanApplyFilter())
-			{
-				if (_quadMesh == null)
-				{
-					_quadMesh = new Mesh();
-				}
-				_quadMesh.Clear();
-				VertexHelper v = new VertexHelper(_quadMesh);
-				ModifyMesh(v);
-				v.FillMesh(_quadMesh);
-				v.Dispose();
-				var cr = CanvasRenderComponent;
-				cr.SetMesh(_quadMesh);
-				if (_displayMaterial)
-				{
-					cr.materialCount = 1;
-					cr.SetMaterial(_displayMaterial, 0);
-				}
-			}
-			#endif
-		}
-		#endif
-
 		private Mesh _blitMesh;
 		private CommandBuffer _blitCommands;
+
+		internal Material GetDisplayMaterial()
+		{
+			return _displayMaterial;
+		}
 		
-		internal bool RenderToTexture(RenderTexture sourceTexture, RenderTexture destTexture)
+		internal bool RenderToTexture(RenderTexture sourceTexture, RenderTexture destTexture, bool renderDisplayMaterial = true)
 		{
 			Debug.Assert(sourceTexture != null);
-			Debug.Assert(destTexture != null);
+			Debug.Assert(!renderDisplayMaterial || destTexture != null);
 			
 			RenderTexture prevRT = RenderTexture.active;
+
+			DetectCanvasProblems();
 
 			GetResolutionScalingFactor();
 			
 			// Render filters and setup display material
 			RenderTexture resultTexture = RenderFilters(sourceTexture);
 			SetupDisplayMaterial(sourceTexture, resultTexture);
-		
-			// Final blit using display material (a clear is needed because we're blending into the texture).
-			if (GetAlpha() >= 1f)
-			{
-				RenderTexture.active = destTexture;
-				GL.Clear(false, true, Color.clear);
-				Graphics.Blit(sourceTexture, destTexture, _displayMaterial);
-			}
-			else
-			{
-				// NOTE: No way to set alpha value in Graphics.Blit() so using CommandBuffer.DrawMesh()
-				if (_blitMesh == null)
-				{
-					_blitMesh = new Mesh();
-					_blitMesh.vertices = new Vector3[] { new Vector3(-1f, 1f, -1f), new Vector3(1f, 1f, -1f), new Vector3(1f, -1f, -1f), new Vector3(-1f, -1f, -1f) };
-					_blitMesh.uv = new Vector2[] { new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f) };
-					_blitMesh.triangles = new int[] { 0, 1, 2, 0, 2, 3 };
-				}
-				Color32 alphaColor = new Color(1f, 1f, 1f, GetAlpha());
-				_blitMesh.colors32 = new Color32[] { alphaColor, alphaColor, alphaColor, alphaColor } ;
 
-				if (_blitCommands == null)
+			if (renderDisplayMaterial)
+			{
+				// Final blit using display material (a clear is needed because we're blending into the texture).
+				if (GetAlpha() >= 1f)
 				{
-					_blitCommands = new CommandBuffer();
+					RenderTexture.active = destTexture;
+					GL.Clear(false, true, Color.clear);
+					Graphics.Blit(sourceTexture, destTexture, _displayMaterial);
 				}
-				_blitCommands.Clear();
-				_blitCommands.SetRenderTarget(new RenderTargetIdentifier(destTexture));
-				_blitCommands.ClearRenderTarget(false, true, Color.clear, 0f);
-				_blitCommands.SetViewMatrix(Matrix4x4.identity);
-				_blitCommands.SetProjectionMatrix(Matrix4x4.identity);
-				_blitCommands.DrawMesh(_blitMesh, Matrix4x4.identity, _displayMaterial);
-				Graphics.ExecuteCommandBuffer(_blitCommands);
+				else
+				{
+					// NOTE: No way to set alpha value in Graphics.Blit() so using CommandBuffer.DrawMesh()
+					if (_blitMesh == null)
+					{
+						_blitMesh = new Mesh();
+						_blitMesh.vertices = new Vector3[] { new Vector3(-1f, 1f, -1f), new Vector3(1f, 1f, -1f), new Vector3(1f, -1f, -1f), new Vector3(-1f, -1f, -1f) };
+						_blitMesh.uv = new Vector2[] { new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f) };
+						_blitMesh.triangles = new int[] { 0, 1, 2, 0, 2, 3 };
+					}
+					Color32 alphaColor = new Color(1f, 1f, 1f, GetAlpha());
+					_blitMesh.colors32 = new Color32[] { alphaColor, alphaColor, alphaColor, alphaColor };
+
+					if (_blitCommands == null)
+					{
+						_blitCommands = new CommandBuffer();
+					}
+					_blitCommands.Clear();
+					_blitCommands.SetRenderTarget(new RenderTargetIdentifier(destTexture));
+					_blitCommands.ClearRenderTarget(false, true, Color.clear, 0f);
+					_blitCommands.SetViewMatrix(Matrix4x4.identity);
+					_blitCommands.SetProjectionMatrix(Matrix4x4.identity);
+					_blitCommands.DrawMesh(_blitMesh, Matrix4x4.identity, _displayMaterial);
+					Graphics.ExecuteCommandBuffer(_blitCommands);
+				}
 			}
  
 			RenderTexture.active = prevRT;
@@ -667,7 +731,11 @@ namespace ChocDino.UIFX
 					}
 					if (!_readableTexture)
 					{
-						_readableTexture = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, false);
+						#if UNITY_2022_1_OR_NEWER
+						_readableTexture = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, mipChain: false, linear: false, createUninitialized: true);
+						#else
+						_readableTexture = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, mipChain: false);
+						#endif
 					}
 					
 					return TextureUtils.WriteToPNG(texture, _readableTexture, path);
@@ -689,14 +757,12 @@ namespace ChocDino.UIFX
 			_isFilterEnabled = state;
 		}
 
-		protected virtual float GetAlpha()
+		internal virtual float GetAlpha()
 		{
 			return 1f;
 		}
 
 		private static List<Canvas> s_canvasList;
-		private static bool s_warnCanvasPlaneDistanceCulling = false;
-		internal const string s_warnCanvasPlaneDistanceCullingMessage = "[UIFX] Canvas.planeDistance is beyond Camera.nearClipPlane and Camera.farClipPlane. This can result in the Graphic being culled.";
 
 		private Canvas GetCanvas()
 		{
@@ -729,7 +795,21 @@ namespace ChocDino.UIFX
 			return result;
 		}
 
+		#region Warnings And Error Reporting
+
 		#if UNITY_EDITOR
+
+		private static bool s_warnCanvasPlaneDistanceCulling = false;
+		internal const string s_warnCanvasPlaneDistanceCullingMessage = "[UIFX] Canvas.planeDistance is beyond Camera.nearClipPlane and Camera.farClipPlane. This can result in the Graphic being culled.";
+
+		/// <summary>
+		/// Warn users when the texture requested was not possible because it is larger than the support system size.
+		/// </summary>
+		internal bool IsTextureTooLarge()
+		{
+			return _composite.IsTextureTooLarge;
+		}
+
 		/// <summary>
 		/// Warn users if Canvas.planeDistance is not between Camera.nearClipPlane and Camera.farClipPlane
 		/// Some users scenes have this set incorrectly, so it's easy to add a test here.  For normal Unity UI this doesn't matter,
@@ -756,7 +836,68 @@ namespace ChocDino.UIFX
 			}
 			return result;
 		}
+
+		private static bool s_warnWorldSpaceCanvasResolution = false;
+		private static bool s_warnWorldSpaceCanvasScale = false;
+		private static bool s_warnCanvasCameraLayer = false;
+
 		#endif
+
+		void DetectCanvasProblems()
+		{
+			#if UNITY_EDITOR
+			if (_canvas != null)
+			{
+				var rootCanvas = _canvas.rootCanvas;
+				if (rootCanvas.renderMode == RenderMode.WorldSpace)
+				{
+					// Detect if the world-space canvas is too small.
+					if (!s_warnWorldSpaceCanvasResolution)
+					{
+						#if UNITY_2020_2_OR_NEWER
+						Vector2 renderSize = rootCanvas.renderingDisplaySize;
+						#else
+						Vector2 renderSize = rootCanvas.pixelRect.size;
+						#endif
+						if (renderSize.x < 800 || renderSize.y < 600)
+						{
+							Debug.LogWarning("[UIFX] Canvas '" + rootCanvas.name  + "' render resolution " + renderSize + " seems low for world-space rendering and can cause problems with UIFX rendering.");
+							s_warnWorldSpaceCanvasResolution = true;
+						}
+					}
+					// Detect if the world-space transform scale is too large.
+					if (!s_warnWorldSpaceCanvasScale)
+					{
+						if (rootCanvas.transform.localScale.x > 0.5f || rootCanvas.transform.localScale.y > 0.5f || rootCanvas.transform.localScale.z > 0.5f)
+						{
+							Debug.LogWarning("[UIFX] Canvas '" + rootCanvas.name + "' scale " + rootCanvas.transform.localScale + " seems too high for world-space rendering and can cause problems with UIFX rendering.");
+							s_warnWorldSpaceCanvasScale = true;
+						}
+					}
+				}
+				// Detect if the canvas camera cullingMask can actually render this UI item.
+				if (!s_warnCanvasCameraLayer)
+				{
+					if (rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay && _renderSpace == FilterRenderSpace.Screen)
+					{
+						var camera = GetRenderCamera();
+						if (camera != null)
+						{
+							// Detect if the assigned camera can even render this UI..
+							bool canCameraRenderThis = (camera.cullingMask & (1 << this.gameObject.layer)) != 0;
+							if (!canCameraRenderThis)
+							{
+								Debug.LogWarning("[UIFX] Canvas '" + rootCanvas.name + "' worldCamera is set to camera '" + camera.name + "' which doesn't contain the layer '" + LayerMask.LayerToName(this.gameObject.layer) + "' in it's cullingMask.");
+								s_warnCanvasCameraLayer = true;
+							}
+						}
+					}
+				}
+			}
+			#endif
+		}
+
+		#endregion
 
 		private Camera GetRenderCamera()
 		{
@@ -785,9 +926,26 @@ namespace ChocDino.UIFX
 					camera = null;
 				}
 			}
-			
+
 			return camera;
 		}
+
+		private List<Vector3> _meshVertices;
+		private List<Color> _meshColors;
+		private List<Vector3> _meshNormals;
+		private List<Vector4> _meshTangents;
+		// From Unity 2020.2 UIVertex.uv* changed from Vector2 to Vector4
+		#if UNITY_2020_2_OR_NEWER
+		private List<Vector4> _meshUV0;
+		private List<Vector4> _meshUV1;
+		private List<Vector4> _meshUV2;
+		private List<Vector4> _meshUV3;
+		#else
+		private List<Vector2> _meshUV0;
+		private List<Vector2> _meshUV1;
+		private List<Vector2> _meshUV2;
+		private List<Vector2> _meshUV3;
+		#endif
 
 		private static UIVertex s_vertex;
 		private bool HasMeshChanged(VertexHelper verts)
@@ -802,34 +960,83 @@ namespace ChocDino.UIFX
 				return true;
 			}
 
+			if (_meshVertices != null) { _meshVertices.Clear(); } else { _meshVertices = new List<Vector3>(4); } _mesh.GetVertices(_meshVertices);
+			if (_meshColors != null) { _meshColors.Clear(); } else { _meshColors = new List<Color>(4); }
+			#if UNITY_2020_2_OR_NEWER
+			if (_meshUV0 != null) { _meshUV0.Clear(); } else { _meshUV0 = new List<Vector4>(4); }
+			#else
+			if (_meshUV0 != null) { _meshUV0.Clear(); } else { _meshUV0 = new List<Vector2>(4); }
+			#endif
+
+			_mesh.GetVertices(_meshVertices);
+			_mesh.GetColors(_meshColors);
+			_mesh.GetUVs(0, _meshUV0);
+
 			int vertexCount = verts.currentVertCount;
 			for (int i = 0; i < vertexCount; i++)
 			{
 				verts.PopulateUIVertex(ref s_vertex, i);
 
-				if (s_vertex.position != _mesh.vertices[i])
+				if (s_vertex.position != _meshVertices[i])
 				{
 					return true;
 				}
-
-				// From Unity 2020.2 UIVertex.uv0 changed from Vector2 to Vector4
-				#if UNITY_2020_2_OR_NEWER
-				if (s_vertex.uv0.x != _mesh.uv[i].x)
+				if (s_vertex.color != _meshColors[i])
 				{
 					return true;
 				}
-				if (s_vertex.uv0.y != _mesh.uv[i].y)
+				if (s_vertex.uv0 != _meshUV0[i])
 				{
 					return true;
 				}
-				#else
-				if (s_vertex.uv0 != _mesh.uv[i])
-				{
-					return true;
-				}
-				#endif
 			}
 
+			bool checkUV1 = ((_canvas.additionalShaderChannels & AdditionalCanvasShaderChannels.TexCoord1) != 0);
+			bool checkUV2 = ((_canvas.additionalShaderChannels & AdditionalCanvasShaderChannels.TexCoord2) != 0);
+			bool checkUV3 = ((_canvas.additionalShaderChannels & AdditionalCanvasShaderChannels.TexCoord3) != 0);
+			bool checkNormal = ((_canvas.additionalShaderChannels & AdditionalCanvasShaderChannels.Normal) != 0);
+			bool checkTangent = ((_canvas.additionalShaderChannels & AdditionalCanvasShaderChannels.Tangent) != 0);
+
+			if (checkUV1 || checkUV2 || checkUV3 || checkNormal || checkTangent)
+			{
+				#if UNITY_2020_2_OR_NEWER
+				if (checkUV1) { if (_meshUV1 != null) { _meshUV1.Clear(); } else { _meshUV1 = new List<Vector4>(4); } _mesh.GetUVs(1, _meshUV1); }
+				if (checkUV2) { if (_meshUV2 != null) { _meshUV2.Clear(); } else { _meshUV2 = new List<Vector4>(4); } _mesh.GetUVs(2, _meshUV2); }
+				if (checkUV3) { if (_meshUV3 != null) { _meshUV3.Clear(); } else { _meshUV3 = new List<Vector4>(4); } _mesh.GetUVs(3, _meshUV3); }
+				#else
+				if (checkUV1) { if (_meshUV1 != null) { _meshUV1.Clear(); } else { _meshUV1 = new List<Vector2>(4); } _mesh.GetUVs(1, _meshUV1); }
+				if (checkUV2) { if (_meshUV2 != null) { _meshUV2.Clear(); } else { _meshUV2 = new List<Vector2>(4); } _mesh.GetUVs(2, _meshUV2); }
+				if (checkUV3) { if (_meshUV3 != null) { _meshUV3.Clear(); } else { _meshUV3 = new List<Vector2>(4); } _mesh.GetUVs(3, _meshUV3); }
+				#endif
+				if (checkNormal) { if (_meshNormals != null) { _meshNormals.Clear(); } else { _meshNormals = new List<Vector3>(4); } _mesh.GetNormals(_meshNormals); }
+				if (checkTangent) { if (_meshTangents != null) { _meshTangents.Clear(); } else { _meshTangents = new List<Vector4>(4); } _mesh.GetTangents(_meshTangents); }
+
+				for (int i = 0; i < vertexCount; i++)
+				{
+					verts.PopulateUIVertex(ref s_vertex, i);
+
+					if (checkUV1 && s_vertex.uv1 != _meshUV1[i])
+					{
+						return true;
+					}
+					if (checkUV2 && s_vertex.uv2 != _meshUV2[i])
+					{
+						return true;
+					}
+					if (checkUV3 && s_vertex.uv3 != _meshUV3[i])
+					{
+						return true;
+					}
+					if (checkNormal && s_vertex.normal != _meshNormals[i])
+					{
+						return true;
+					}
+					if (checkTangent && s_vertex.tangent != _meshTangents[i])
+					{
+						return true;
+					}
+				}
+			}
 			return false;
 		}
 
@@ -871,14 +1078,15 @@ namespace ChocDino.UIFX
 
 		private void BuildOutputQuad(VertexHelper verts)
 		{
+			Color32 color = new Color(1f, 1f, 1f, _lastRenderAlpha);
 			if (_renderSpace == FilterRenderSpace.Canvas)
 			{
-				_screenRect.BuildScreenQuad(null, null, _lastRenderAlpha, verts);
+				_screenRect.BuildScreenQuad(null, null, color, verts);
 			}
 			else
 			{
 				Camera renderCamera = GetRenderCamera();
-				_screenRect.BuildScreenQuad(renderCamera, this.transform, _lastRenderAlpha, verts);
+				_screenRect.BuildScreenQuad(renderCamera, this.transform, color, verts);
 			}
 		}
 
@@ -889,7 +1097,13 @@ namespace ChocDino.UIFX
 			_isFilterEnabled = false;
 			_lastRenderAdjustLeftDown = _lastRenderAdjustRightUp = Vector2Int.zero;
 			_isResolveTextureDirty = true;
-			if (CanApplyFilter())
+
+			var outputResult = GetOutputResult();
+			if (outputResult == FilterOutputResult.Null)
+			{
+				cr.SetMesh(null);
+			}
+			else if (outputResult == FilterOutputResult.Modified)
 			{
 				_isFilterEnabled = true;
 
@@ -960,57 +1174,65 @@ namespace ChocDino.UIFX
 			_isFilterEnabled = false;
 			_lastRenderAdjustLeftDown = _lastRenderAdjustRightUp = Vector2Int.zero;
 			_isResolveTextureDirty = true;
-			if (CanApplyFilter() && CanSelfRender())
+			if (CanSelfRender())
 			{
-				_isFilterEnabled = true;
-
-				// NOTE: GraphicsComponent.canvas can become null when deleting the GameObject
-				if (GraphicComponent != null && GraphicComponent.canvas == null)
+				var outputResult = GetOutputResult();
+				if (outputResult == FilterOutputResult.Null)
 				{
-					return;
+					verts.Clear();
 				}
-
-				_lastRenderAlpha = GetAlpha();
-				bool isFilterVisible = _lastRenderAlpha > 0f;
-		
-				if (isFilterVisible)
+				else if (outputResult == FilterOutputResult.Modified)
 				{
-					// In the editor when pixel-perfect is enabled and the transform is adjusted, it will call ModifyMesh twice in a frame
-					// So we added this check to reduce unnecessary processing during the second call.
-					// But in some cases (like when font regenerates texture layout, the mesh will change in the middle of the frame, which does require a rebuild)
-					if (_lastModifyMeshFrame != Time.frameCount || HasMeshChanged(verts))
+					_isFilterEnabled = true;
+
+					// NOTE: GraphicsComponent.canvas can become null when deleting the GameObject
+					if (GraphicComponent != null && GraphicComponent.canvas == null)
 					{
-						_lastModifyMeshFrame = Time.frameCount;
+						return;
+					}
 
-						// Grab the current geometry
-						GrabMesh(verts);
+					_lastRenderAlpha = GetAlpha();
+					bool isFilterVisible = _lastRenderAlpha > 0f;
 
-						// Create quad to display the result
-						if (GenerateScreenRect())
+					if (isFilterVisible)
+					{
+						// In the editor when pixel-perfect is enabled and the transform is adjusted, it will call ModifyMesh twice in a frame
+						// So we added this check to reduce unnecessary processing during the second call.
+						// But in some cases (like when font regenerates texture layout, the mesh will change in the middle of the frame, which does require a rebuild)
+						if (_lastModifyMeshFrame != Time.frameCount || HasMeshChanged(verts))
 						{
-							BuildOutputQuad(verts);
+							_lastModifyMeshFrame = Time.frameCount;
 
-							if (!_graphicMaterialDirtied)
+							// Grab the current geometry
+							GrabMesh(verts);
+
+							// Create quad to display the result
+							if (GenerateScreenRect())
 							{
-								// Only render the filter if the material isn't also going to render the filter.
-								RenderFilter(false);
+								BuildOutputQuad(verts);
+
+								if (!_graphicMaterialDirtied)
+								{
+									// Only render the filter if GetModifiedMaterial() isn't also going to render the filter.
+									RenderFilter(false);
+								}
+							}
+							else
+							{
+								// There is nothing to render, probably because the area is zero
+								verts.Clear();
 							}
 						}
 						else
 						{
-							// There is nothing to render, probably because the area is zero
-							verts.Clear();
+							BuildOutputQuad(verts);
 						}
 					}
 					else
 					{
-						BuildOutputQuad(verts);
+						// There is nothing to render since the alpha is zero
+						verts.Clear();
 					}
-				}
-				else
-				{
-					// There is nothing to render since the alpha is zero
-					verts.Clear();
 				}
 			}
 			else
@@ -1051,7 +1273,7 @@ namespace ChocDino.UIFX
 			// TODO: only use  Canvas.scaleFactor in either screen/canvas space??
 			//if (_renderSpace == FilterRenderSpace.Screen)
 			{
-				Debug.Assert(_canvas != null);
+				Debug.Assert(_canvas != null, "No Canvas found - ensure this gameObject is below a Canvas component.", this.gameObject);
 				if (_canvas != null)
 				{
 					canvasScale = _canvas.scaleFactor;
@@ -1085,37 +1307,165 @@ namespace ChocDino.UIFX
 			#endif
 		}
 
+		protected bool IsCanvasPixelPerfect()
+		{
+			if (_canvas)
+			{
+				return _canvas.pixelPerfect && _canvas.renderMode != RenderMode.WorldSpace && _canvas.scaleFactor != 0f;
+			}
+			return false;
+		}
+
+		private bool IsRenderedScreenSizeAPixel(Vector3 localMin, Vector3 localMax, Camera renderCamera)
+		{
+			Debug.Assert(_canvas);
+			Debug.Assert(_canvas.pixelPerfect);
+			Debug.Assert(_canvas.renderMode != RenderMode.WorldSpace);
+
+			// Transform to world-space
+			// We only apply the local scale transform - this is because applying position wouldn't have any effect, and more importantly,
+			// applying rotation makes it not possible to determine the true scale of the screen pixel area.
+			Matrix4x4 scale = Matrix4x4.Scale(this.transform.lossyScale);
+			Vector3 worldMin, worldMax;
+			if (_canvas.renderMode == RenderMode.ScreenSpaceOverlay)
+			{
+				Debug.Log(localMax.y - localMin.y);
+				// It's not the true world coordinate, but it's good enough for this calculation.
+				worldMin = scale.MultiplyPoint3x4(localMin);
+				worldMax = scale.MultiplyPoint3x4(localMax);
+			}
+			else
+			{
+				// NOTE: The inverse Canvas scale is applied because we HAVE to multiply by the canvas matrix to transform to world space
+				// but we need to exclude the canvas scale because in RenderMode.ScreenSpaceCamera the Camera FOV/OrtoSize affects scaling,
+				// and scale transform.lossyScale already includes the Canvas scale so we don't want it applied twice.
+				// Also we have to multiply by the Canvas matrix, because if the Camera has rotation and the Canvas also has this rotation
+				// which gets the point in the same space as the camera.
+				Matrix4x4 canvasScale = Matrix4x4.Scale(_canvas.transform.localScale);
+				Matrix4x4 canvasScaleInv = canvasScale;
+				Matrix4x4.Inverse3DAffine(canvasScale, ref canvasScaleInv);
+
+				scale *= canvasScaleInv;
+				Vector3 scaledLocalMin = scale.MultiplyPoint3x4(localMin);
+				Vector3 scaledLocalMax = scale.MultiplyPoint3x4(localMax);
+				worldMin = _canvas.transform.TransformPoint(scaledLocalMin);
+				worldMax = _canvas.transform.TransformPoint(scaledLocalMax);
+			}
+
+			// Transform to screen-space
+			Vector3 screenMin = renderCamera.WorldToScreenPoint(worldMin);
+			Vector3 screenMax = renderCamera.WorldToScreenPoint(worldMax);
+
+			//Debug.Log("min " + screenMin.x + " " + screenMin.y + " " + screenMin.z);
+			//Debug.Log("max " + screenMax.x + " " + screenMax.y + " " + screenMax.z);
+
+			// Get the pixel area
+			// Note: we had to add the divisison by Canvas.scaleFactor which shouldn't be necessary, but see notes below.
+			// At normal scales having this division gets us incorrect results, but at tiny scales it's fine.
+			float screenWidth = Mathf.Abs(screenMax.x - screenMin.x) / _canvas.scaleFactor;
+			float screenHeight = Mathf.Abs(screenMax.y - screenMin.y) / _canvas.scaleFactor;
+			screenWidth = Mathf.Ceil(screenWidth);
+			screenHeight = Mathf.Ceil(screenHeight);
+			//Debug.Log("screen: " + screenWidth + " x " + screenHeight);
+
+			// NOTE: There is a bug in Unity's implementation of (UUM-103165) where it doesn't correctly take into account 
+			// Canvas.scaleFactor, which can result in the incorrect size being reported here.
+			// For example, set CanvasScaler.referenceResolution to 1080p, and the GameView to 4K.. then no matter how small
+			// the scale is, the snapped pixels will snap to a height of 2px instead of the expected 4px.
+			return (screenWidth <= 1f) || (screenHeight <= 1f);
+		}
+
+		protected bool IsPixelPerfectCorrection()
+		{
+			// NOTE: In later versions of Unity they added this change:
+			// uGUI: Ensure Pixel Perfect Rects are not rounded to zero width/height (UUM-103165)
+			// This affect these Unity versions:
+			// 6000.3.0b7 onwards
+			// 6000.2.1 onwards
+			// 6000.1.* not present
+			// 6000.0.56 onwards
+			//
+			// The result is that when Canvas.pixelPerfect is enabled, and a Graphic matrix has a VERY tiny scale (eg 0.0000001)
+			// this new change will MASSIVELY scale up the Graphic vertices so that when it is subsequently scaled down
+			// during rendering, it will snap to a single pixel.  The problem for UIFX is that in Canvas Renderspace mode we use
+			// the mesh geometry to determine the size of our RenderTextures and this results in HUGE textures.
+			//
+			// So we try to detect these conditions and force RenderSpace.Screen to prevent huge texture allocations.
+			#if (!UNITY_6000_0_56_OR_NEWER || UNITY_6000_2_0 || (UNITY_6000_1_OR_NEWER && !UNITY_6000_2_1_OR_NEWER))
+			// These versions don't require any correction.
+			#else
+			if (_renderSpace == FilterRenderSpace.Canvas)
+			{
+				if (IsCanvasPixelPerfect())
+				{
+					//if (this.transform.lossyScale.x <= 0.001f || this.transform.lossyScale.y <= 0.001f)
+					{
+						// Get the local bounds (post pixelPerfect snapping)
+						Vector3 localMin = Vector3.zero;
+						Vector3 localMax = Vector3.zero;
+						if (_sourceArea == FilterSourceArea.Geometry && GraphicComponent && _mesh)
+						{
+							localMin = _mesh.bounds.min;
+							localMax = _mesh.bounds.max;
+						}
+						else if (RectTransformComponent)
+						{
+							var rect = RectTransformUtility.PixelAdjustRect(RectTransformComponent, _canvas);
+							localMin = new Vector3(rect.xMin, rect.yMin, 0f);
+							localMax = new Vector3(rect.xMax, rect.yMax, 0f);
+						}
+
+						// Scale the local bounds by the localToWorld scale.
+						float width = ((localMax.x - localMin.x) * this.transform.lossyScale.x) / 1f;
+						float height = ((localMax.y - localMin.y) * this.transform.lossyScale.y) / 1f;
+
+						//Debug.Log(_canvas.scaleFactor);
+						//Debug.Log("height " + width + " x " + height);
+
+						// Do more extensive test if the dimession is less than one pixel.
+						// NOTE: it should be <= 1.0 but because the new snapping doesns't account for scaleFactor we have to do this.
+						if (width <= _canvas.scaleFactor || height <= _canvas.scaleFactor)
+						{
+							Camera cam = _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
+							return IsRenderedScreenSizeAPixel(localMin, localMax, cam);
+						}
+					}
+				}
+			}
+			#endif
+			return false;
+		}
+
 		protected bool GenerateScreenRect()
 		{
 			bool result = false;
 
+			DetectCanvasProblems();
 			GetResolutionScalingFactor();
+			bool isPixelPerfectCorrection = IsPixelPerfectCorrection();
+
+			bool isRenderSpaceCanvas = _renderSpace == FilterRenderSpace.Canvas;
 
 			// Calculate screen area
 			{
 				// TODO: only recalculate when mesh/camera changes
 				Camera renderCamera = GetRenderCamera();
-				_screenRect.Start(_renderSpace == FilterRenderSpace.Canvas ? null : renderCamera, _renderSpace);
-				if (GraphicComponent)
+				_screenRect.Start(isRenderSpaceCanvas ? null : renderCamera, _renderSpace);
+				if (!isPixelPerfectCorrection)
 				{
-					_screenRect.AddMeshBounds(_renderSpace == FilterRenderSpace.Canvas ? null : this.transform, _mesh);
-				}
-				#if UIFX_BLUR_FILTER_SUPPORT_CHILDREN
-				if (_children.Count > 0)
-				{
-					for (int i = 0; i < _children.Count; i++)
+					if (_sourceArea == FilterSourceArea.Geometry && GraphicComponent)
 					{
-						IFilterChild child = _children[i];
-						if (child.IsRenderable())
-						{
-							_screenRect.AddMeshBounds(_renderSpace == FilterRenderSpace.Canvas ? null : _children[i].GetTransform(), _children[i].GetMesh());
-						}
+						_screenRect.AddMeshBounds(isRenderSpaceCanvas ? null : this.transform, _mesh);
+					}
+					else if (RectTransformComponent)
+					{
+						_screenRect.AddRect(isRenderSpaceCanvas ? null : this.transform, RectTransformComponent.rect);
 					}
 				}
-				#endif
 				_screenRect.End();
 
 				// Expand to accomodate filter
+				if (!isPixelPerfectCorrection)
 				{
 					_lastRenderAdjustLeftDown = Vector2Int.zero;
 					_lastRenderAdjustRightUp = Vector2Int.zero;
@@ -1124,12 +1474,23 @@ namespace ChocDino.UIFX
 						GetFilterAdjustSize(ref _lastRenderAdjustLeftDown, ref _lastRenderAdjustRightUp);
 						Vector2Int leftDown = _lastRenderAdjustLeftDown;
 						Vector2Int rightUp = _lastRenderAdjustRightUp;
-						if (_renderSpace == FilterRenderSpace.Canvas)
+						if (isRenderSpaceCanvas)
 						{
-							leftDown.x = Mathf.CeilToInt(leftDown.x / ResolutionScalingFactor);
-							leftDown.y = Mathf.CeilToInt(leftDown.y / ResolutionScalingFactor);
-							rightUp.x = Mathf.CeilToInt(rightUp.x / ResolutionScalingFactor);
-							rightUp.y = Mathf.CeilToInt(rightUp.y / ResolutionScalingFactor);
+							// NOTE: Prevent a possible divide-by-zero which we've seen before.
+							if (ResolutionScalingFactor != 0.0f)
+							{
+								// NOTE: Here we're removing the resolution scaling because in Canvas mode this
+								// isn't needed, however the UserScale still needs to be applied.
+								leftDown.x = Mathf.CeilToInt((leftDown.x / ResolutionScalingFactor) * UserScale);
+								leftDown.y = Mathf.CeilToInt((leftDown.y / ResolutionScalingFactor) * UserScale);
+								rightUp.x = Mathf.CeilToInt((rightUp.x / ResolutionScalingFactor) * UserScale);
+								rightUp.y = Mathf.CeilToInt((rightUp.y / ResolutionScalingFactor) * UserScale);
+							}
+							else
+							{
+								leftDown = Vector2Int.zero;
+								rightUp = Vector2Int.zero;
+							}
 						}
 						_screenRect.Adjust(leftDown, rightUp);
 					}
@@ -1175,23 +1536,55 @@ namespace ChocDino.UIFX
 			return result;
 		}
 
+		protected Rect GetScreenRect()
+		{
+			if (_canvas != null)
+			{
+				float sw = _canvas.pixelRect.width;
+				float sh = _canvas.pixelRect.height;
+				Rect r = _screenRect.GetRect();
+				// NOTE: Added the following line as it fixes the juddering when moving/scaling across subpixels.
+				r = new Rect(Mathf.FloorToInt(r.xMin), Mathf.FloorToInt(r.yMin), Mathf.CeilToInt(r.xMax) - Mathf.FloorToInt(r.xMin), Mathf.CeilToInt(r.yMax) - Mathf.FloorToInt(r.yMin));
+				r.x /= sw;
+				r.y /= sh;
+				r.width /= sw;
+				r.height /= sh;
+				return r;
+			}
+			else
+			{
+				return new Rect(0f, 0f, 1f, 1f);
+			}
+		}
+
 		internal void AdjustRect(ScreenRectFromMeshes rect)
 		{
 			_screenRect.SetRect(rect.GetRect());
 			
 			GetResolutionScalingFactor();
 
-			Vector2Int leftDown = Vector2Int.zero;
-			Vector2Int rightUp = Vector2Int.zero;
 			if (_expand == FilterExpand.Expand)
 			{
+				Vector2Int leftDown = Vector2Int.zero;
+				Vector2Int rightUp = Vector2Int.zero;
 				GetFilterAdjustSize(ref leftDown, ref rightUp);
 				if (_renderSpace == FilterRenderSpace.Canvas)
 				{
-					leftDown.x = Mathf.CeilToInt(leftDown.x / ResolutionScalingFactor);
-					leftDown.y = Mathf.CeilToInt(leftDown.y / ResolutionScalingFactor);
-					rightUp.x = Mathf.CeilToInt(rightUp.x / ResolutionScalingFactor);
-					rightUp.y = Mathf.CeilToInt(rightUp.y / ResolutionScalingFactor);
+					// NOTE: Prevent a possible divide-by-zero which we've seen before.
+					if (ResolutionScalingFactor != 0.0f)
+					{
+						// NOTE: Here we're removing the resolution scaling because in Canvas mode this
+						// isn't needed, however the UserScale still needs to be applied.
+						leftDown.x = Mathf.CeilToInt((leftDown.x / ResolutionScalingFactor) * UserScale);
+						leftDown.y = Mathf.CeilToInt((leftDown.y / ResolutionScalingFactor) * UserScale);
+						rightUp.x = Mathf.CeilToInt((rightUp.x / ResolutionScalingFactor) * UserScale);
+						rightUp.y = Mathf.CeilToInt((rightUp.y / ResolutionScalingFactor) * UserScale);
+					}
+					else
+					{
+						leftDown = Vector2Int.zero;
+						rightUp = Vector2Int.zero;
+					}
 				}
 				rect.Adjust(leftDown, rightUp);
 			}
@@ -1206,6 +1599,9 @@ namespace ChocDino.UIFX
 			RectInt textureRectSrc = _screenRect.GetTextureRect();
 			RectInt textureRectDst = finalRect.GetTextureRect();
 
+			// TODO: Fix this, as if you have FilterStackTextMeshPro with a blur filter and then a long shadow filter, since the long shadow filter can make the rectangle that
+			// only expands in one direction, you can send up with a rectangle that doesn't overlap and therefore is not a ratio of the original.  Perhaps there also needs to be
+			// the concept of an offset with the ratio..
 			Debug.Assert(textureRectDst.xMin <= textureRectSrc.xMin);
 			Debug.Assert(textureRectDst.yMin <= textureRectSrc.yMin);
 			Debug.Assert(textureRectDst.xMax >= textureRectSrc.xMax);
@@ -1257,6 +1653,13 @@ namespace ChocDino.UIFX
 				}
 			}
 
+			if (_isLastMaterialSpine)
+			{
+				// Recent versions of Spine shaders use _ClipRect even when there is no RectMask2D so because we're not using through CanvasRenderer which would
+				// automatically set this variable, we must set it ourselves.
+				UnityShaderProp.ResetClipRect(_baseMaterialCopy);
+			}
+
 			// Copy the stencil properties to the display material
 			if (_displayMaterial && MaskableGraphicComponent)
 			{
@@ -1271,6 +1674,13 @@ namespace ChocDino.UIFX
 			}
 		}
 
+		public virtual bool IsOutputHdr()
+		{
+			return false;
+		}
+
+		private static GameObject _gameObjectPreviousFilterHasHdr = null;
+
 		protected virtual bool RenderFilter(bool generateScreenRect)
 		{
 			bool result = false;
@@ -1278,6 +1688,8 @@ namespace ChocDino.UIFX
 			GetResolutionScalingFactor();
 			Camera renderCamera = GetRenderCamera();
 
+			Debug.Assert(_canvas != null, "No Canvas found - ensure this gameObject is below a Canvas component.", this.gameObject);
+			if (_canvas)
 			{
 				// Only call GenerateScreenRect() when needed
 				if (generateScreenRect)
@@ -1285,9 +1697,72 @@ namespace ChocDino.UIFX
 					GenerateScreenRect();
 				}
 
-				// TODO: only recalculate when screenRect/mesh/camera changes
-				if (_composite.Start(_renderSpace == FilterRenderSpace.Canvas ? null : renderCamera, _screenRect.GetTextureRect(), _renderSpace == FilterRenderSpace.Canvas ? _canvas.scaleFactor : 1f))
+				bool forceHdr = Compositor.DefaultTextureFormat == Compositor.DefaultHdrTextureFormat;
+				if (!forceHdr)
 				{
+					forceHdr = IsOutputHdr();
+
+					// Determine whether a previously rendered filter in this gameObject was rendered with Hdr
+					{
+						// If rendering has started on a new GameObject, or the last material passed into GetModifiedMaterial() matches the Graphic material
+						// then assume we're the first filter in the GameObject and reset the Hdr GameObject state.
+						if (_lastBaseMaterial == GraphicComponent.material || this.gameObject != _gameObjectPreviousFilterHasHdr)
+						{
+							_gameObjectPreviousFilterHasHdr = null;
+						}
+						if (this.gameObject == _gameObjectPreviousFilterHasHdr)
+						{
+							forceHdr = true;
+						}
+						if (forceHdr && _gameObjectPreviousFilterHasHdr == null)
+						{
+							_gameObjectPreviousFilterHasHdr = this.gameObject;
+						}
+					}
+				}
+
+				// TODO: only recalculate when screenRect/mesh/camera changes
+				if (_composite.Start(_renderSpace == FilterRenderSpace.Canvas ? null : renderCamera, _screenRect.GetTextureRect(), forceHdr, useStencilBuffer:false, _renderSpace == FilterRenderSpace.Canvas ? _canvas.scaleFactor : 1f))
+				{
+					// Some shaders use _ScreenParams so we must set it here.
+					{
+						float sw = Screen.width;
+						float sh = Screen.height;
+						if (renderCamera != null)
+						{
+							sw = renderCamera.pixelWidth;
+							sh = renderCamera.pixelHeight;
+						}
+						Shader.SetGlobalVector(UnityShaderProp.ScreenParams, new Vector4(sw, sh, 1f + (1f / sw), 1f + (1f / sh)));
+					}
+
+					if (Debug.isDebugBuild)
+					{
+						if (_composite.IsTextureTooLarge)
+						{
+							if (!_issuedLargeTextureSizeWarning)
+							{
+								_issuedLargeTextureSizeWarning = true;
+
+								string objectName = this.gameObject.name;
+#if UNITY_EDITOR
+								objectName = UnityEditor.AnimationUtility.CalculateTransformPath(this.transform, transform.root);
+#endif
+								string cameraName = "none";
+								if (renderCamera != null && _renderSpace == FilterRenderSpace.Screen)
+								{
+									cameraName = renderCamera.name;
+								}
+								Debug.LogError(string.Format("[UIFX] Texture too large {1}x{2} * {3} for object: {0} using camera: {4}", objectName, _screenRect.GetTextureRect().width, _screenRect.GetTextureRect().height, _renderSpace == FilterRenderSpace.Canvas ? _canvas.scaleFactor : 1f, cameraName), this);
+							}
+
+						}
+						else
+						{
+							_issuedLargeTextureSizeWarning = false;
+						}
+					}
+
 					if (GraphicComponent)
 					{
 						if (!_graphicMaterialDirtied)
@@ -1297,22 +1772,8 @@ namespace ChocDino.UIFX
 								SetupMaterialForRendering(_baseMaterial);
 							}
 						}
-						_composite.AddMesh(_renderSpace == FilterRenderSpace.Canvas ? null : this.transform, _mesh, _baseMaterialCopy, _materialOutputPremultipliedAlpha);
+						_composite.AddMesh(_renderSpace == FilterRenderSpace.Canvas ? null : this.transform, _mesh, _baseMaterialCopy, _materialOutputPremultipliedAlpha, false);
 					}
-					#if UIFX_BLUR_FILTER_SUPPORT_CHILDREN
-					if (_children.Count > 0)
-					{
-						for (int i = 0; i < _children.Count; i++)
-						{
-							IFilterChild child = _children[i];
-							if (child.IsRenderable())
-							{
-								_composite.AddMesh(_renderSpace == FilterRenderSpace.CanvasSpace ? null : child.GetTransform(), child.GetMesh(), child.GetMaterial());
-							}
-						}
-					}
-					#endif
-
 					_composite.End();
 
 					// Optionally render the composite through filters
@@ -1353,7 +1814,6 @@ namespace ChocDino.UIFX
 			if (ObjectHelper.ChangeProperty(ref backing, value))
 			{
 				result = true;
-				backing = value;
 				OnPropertyChange();
 			}
 			return result;
@@ -1391,9 +1851,6 @@ namespace ChocDino.UIFX
 				result += "Expand: [" + leftDown + " - " + rightUp + "]\n";
 			}
 
-			#if UIFX_FILTER_SUPPORT_CHILDREN
-			result += "Children: " + _children.Count;
-			#endif
 			return result;
 		}
 
@@ -1410,5 +1867,201 @@ namespace ChocDino.UIFX
 			}
 			return result.ToArray();
 		}
+
+		#region IClippable implementation
+
+		public RectTransform rectTransform => RectTransformComponent;
+
+		[System.NonSerialized]
+		private RectMask2D _parentMask;
+
+		private Rect _lastClipRect;
+		private bool _lastClipRectValid;
+		private bool _isCullingDirty;
+
+		public void RecalculateClipping()
+		{
+			UpdateClipParent();
+		}
+
+		private void UpdateClipParent()
+		{
+			RectMask2D newParentMask = null;
+			if (MaskableGraphicComponent != null)
+			{
+				newParentMask = (MaskableGraphicComponent.maskable && IsActive()) ? MaskUtilities.GetRectMaskForClippable(this) : null;
+			}
+			if (newParentMask != _parentMask)
+			{
+				if (_parentMask != null)
+				{
+					_parentMask.RemoveClippable(this);
+					_parentMask = null;
+				}
+
+				_parentMask = newParentMask;
+				if (_parentMask != null)
+				{
+					_parentMask.AddClippable(this);
+				}
+				_isCullingDirty = true;
+			}
+		}
+
+		public void Cull(Rect clipRect, bool validRect)
+		{
+		}
+
+		public void SetClipRect(Rect value, bool validRect)
+		{
+			_lastClipRect = value;
+			_lastClipRectValid = validRect;
+			_isCullingDirty = true;
+		}
+
+		public void SetClipSoftness(Vector2 clipSoftness)
+		{
+			// NOTE: We have the clipping logic in this method instead of SetClipRect()/Cull() because
+			// RectMask2D.PerformClipping() peforms clipping with IClippable components first and THEN MaskableGraphic, so
+			// whatever you do in your IClippable implementation will get overwriten by the MaskableGraphic logic.
+			// SetClipSoftness() is called LAST in the RectMask2D.PerformClipping() so we'll perform culling here to 
+			// overrride the culling that the MaskableGraphic does.
+			UpdateCulling();
+		}
+
+		private static List<FilterBase> _siblingFilters = new List<FilterBase>(4);
+
+		protected bool IsLastEnabledFilter()
+		{
+			this.gameObject.GetComponents<FilterBase>(_siblingFilters);
+			// Sanity check, these must be at least some components
+			Debug.Assert(_siblingFilters != null);
+			Debug.Assert(_siblingFilters.Count > 0);
+
+			for (int i = _siblingFilters.Count - 1; i >= 0; i--)
+			{
+				var filter = _siblingFilters[i];
+				if (filter.isActiveAndEnabled && filter.IsFilterEnabled())
+				{
+					return (filter == this);
+				}
+			}
+			return false;
+		}
+
+		private void UpdateCulling()
+		{
+			// NOTE: This routine will still run even if there are no active filters being used.  This ensures
+			// that culling works correctly when toggling filters on/off for the text and submeshes.
+			if (!this.isActiveAndEnabled)
+			{
+				return;
+			}
+
+			// If this filter rendering is controlled by another component (eg FilterStackTextMeshPro) 
+			// then don't run culling logic.
+			if (!CanSelfRender())
+			{
+				return;
+			}
+
+			if (!CanvasRenderComponent.hasMoved)
+			{
+				//return;
+			}
+
+			// Only run clipping logic on the last filter because each filter can adjust the geometry size.
+			if (!IsLastEnabledFilter())
+			{
+				return;
+			}
+
+			if (_canvas == null)
+			{
+				// If you delete the parent GO with RectMask2D then _canvas becomes null.
+				return;
+			}
+			
+			// Ensure that all sibling filters have valid geometry before
+			// using them to get the screenRect.
+			{
+				for (int i = _siblingFilters.Count - 1; i >= 0; i--)
+				{
+					var filter = _siblingFilters[i];
+					if (filter.isActiveAndEnabled && !filter.IsFilterEnabled())
+					{
+						return;
+					}
+				}
+			}
+
+			bool cull = !_lastClipRectValid && _parentMask != null;
+
+			// Note: Check _mesh != null because Clipping can happen before the mesh has been grabbed.
+			if (_mesh != null)
+			{
+				if (_lastClipRectValid && _parentMask != null)
+				{
+					GenerateScreenRect();
+
+					Rect localRect = _screenRect.GetRect();
+
+					Vector3 v0 = new Vector2(localRect.xMin, localRect.yMax);
+					Vector3 v1 = new Vector2(localRect.xMax, localRect.yMax);
+					Vector3 v2 = new Vector2(localRect.xMax, localRect.yMin);
+					Vector3 v3 = new Vector2(localRect.xMin, localRect.yMin);
+
+					if (_renderSpace == FilterRenderSpace.Canvas)
+					{
+						Matrix4x4 localToWorld = base.transform.localToWorldMatrix;
+						v0 = localToWorld.MultiplyPoint3x4(v0);
+						v1 = localToWorld.MultiplyPoint3x4(v1);
+						v2 = localToWorld.MultiplyPoint3x4(v2);
+						v3 = localToWorld.MultiplyPoint3x4(v3);
+					}
+					else
+					{
+						Camera camera = GetRenderCamera();
+						if (camera)
+						{
+							v0 = camera.ScreenToWorldPoint(v0);
+							v1 = camera.ScreenToWorldPoint(v1);
+							v2 = camera.ScreenToWorldPoint(v2);
+							v3 = camera.ScreenToWorldPoint(v3);
+						}
+					}
+
+					Vector2 min = v0;
+					Vector2 max = v0;
+					min.x = Mathf.Min(v1.x, min.x);
+					min.y = Mathf.Min(v1.y, min.y);
+					max.x = Mathf.Max(v1.x, max.x);
+					max.y = Mathf.Max(v1.y, max.y);
+
+					min.x = Mathf.Min(v2.x, min.x);
+					min.y = Mathf.Min(v2.y, min.y);
+					max.x = Mathf.Max(v2.x, max.x);
+					max.y = Mathf.Max(v2.y, max.y);
+
+					min.x = Mathf.Min(v3.x, min.x);
+					min.y = Mathf.Min(v3.y, min.y);
+					max.x = Mathf.Max(v3.x, max.x);
+					max.y = Mathf.Max(v3.y, max.y);
+
+					min = _canvas.transform.InverseTransformPoint(min);
+					max = _canvas.transform.InverseTransformPoint(max);
+
+					Rect canvasRect = new Rect(min.x, min.y, max.x - min.x, max.y - min.y);
+
+					cull = !_lastClipRect.Overlaps(canvasRect, true);
+				}
+
+				CanvasRenderComponent.cull = cull;
+				_isCullingDirty = false;
+			}
+		}
+
+		#endregion // IClippable implementation
+
 	}
 }

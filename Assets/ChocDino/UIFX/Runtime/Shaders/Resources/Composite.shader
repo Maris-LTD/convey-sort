@@ -34,7 +34,7 @@ Shader "Hidden/ChocDino/UIFX/Composite"
 		return o;
 	}
 
-	float4 frag (v2f i) : SV_Target
+	float4 frag(v2f i) : SV_Target
 	{
 		// NOTE: Since the UI element was rendered to a black target, the RGB values are now effectively pre-multiplied by alpha
 		float4 col = tex2D(_MainTex, i.uv);
@@ -42,7 +42,7 @@ Shader "Hidden/ChocDino/UIFX/Composite"
 		// NOTE: We have to sqrt the alpha channel to reverse the effects of alpha blending because alpha blending causes the written to a zero dst alpha channel to be squared.
 		// Luckily this is only an issue before Unity 2020.1.0 where they changed UI rendering to use premultiplied alpha.
 		// However still not sure how this would play with custom UI rendering if other blend modes are used.
-		col.a = pow(col.a, 0.5);
+		col.a = sqrt(col.a);
 
 		return col;
 	}
@@ -64,11 +64,20 @@ Shader "Hidden/ChocDino/UIFX/Composite"
 		Cull Off
 		ZWrite Off
 		ZTest Always
-		Blend One OneMinusSrcAlpha // Premultiplied transparency
 
 		Pass
 		{
-			Name "Composite-FromAlphaBlended-ToPremultiplied"
+			Name "Composite-FromAlphaBlended-ToPremultiplied-Copy"
+			Blend Off
+			CGPROGRAM
+			#pragma vertex vert
+			#pragma fragment frag
+			ENDCG
+		}
+		Pass
+		{
+			Name "Composite-FromAlphaBlended-ToPremultiplied-Blend"
+			Blend One OneMinusSrcAlpha // Premultiplied transparency
 			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment frag

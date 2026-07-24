@@ -1,5 +1,5 @@
 ﻿//--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 

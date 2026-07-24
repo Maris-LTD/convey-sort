@@ -1,26 +1,37 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace ChocDino.UIFX.Demos
+namespace ChocDino.UIFX
 {
 	[RequireComponent(typeof(RectTransform))]
-	public class FilterHoverStrength : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+	public class FilterHoverStrength : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
 	{
+		[Header("Triggers")]
+		[SerializeField] bool _pointerEvents = true;
+		[SerializeField] bool _selectEvents = true;
+
+		[Header("Filters")]
 		[SerializeField] FilterBase _filter = null;
 		[SerializeField] FilterBase[] _filters = null;
 		
 		[Header("Speed")]
 		[SerializeField] float _upSpeed = 8f;
 		[SerializeField] float _downSpeed = 6f;
+		[SerializeField] bool _resetOnUp = false;
+		[SerializeField] bool _resetOnDown = false;
 
 		[Header("Range")]
 		[SerializeField, Range(0f, 1f)] float _minValue = 0f;
 		[SerializeField, Range(0f, 1f)] float _maxValue = 1f;
+
+		[Header("Audio")]
+		[SerializeField] AudioClip _upAudio = null;
+		[SerializeField] AudioClip _downAudio = null;
 
 		private bool _isOver = false;
 
@@ -73,6 +84,11 @@ namespace ChocDino.UIFX.Demos
 				dampSpeed = _upSpeed;
 			}
 
+			ApplyToFilters(dampSpeed, target, force);
+		}
+
+		private void ApplyToFilters(float dampSpeed, float target, bool force)
+		{
 			if (_filters == null || _filters.Length == 0)
 			{
 				ApplyToFilter(_filter, dampSpeed, target, force);
@@ -101,18 +117,67 @@ namespace ChocDino.UIFX.Demos
 				if (force)
 				{
 					filter.Strength = target;
+					filter.ForceUpdate();
 				}
+			}
+		}
+
+		private void OnOver()
+		{
+			_isOver = true;
+			if (_resetOnUp)
+			{
+				ApplyToFilters(0f, 0f, true);
+			}
+			if (_upAudio)
+			{
+				AudioSource.PlayClipAtPoint(_upAudio, Vector3.zero);
+			}
+		}
+
+		private void OnDown()
+		{
+			_isOver = false;
+			if (_resetOnDown)
+			{
+				ApplyToFilters(0f, 0f, true);
+			}
+			if (_downAudio)
+			{
+				AudioSource.PlayClipAtPoint(_downAudio, Vector3.zero);
 			}
 		}
 
 		public void OnPointerEnter(PointerEventData eventData)
 		{
-			_isOver = true;
+			if (_pointerEvents)
+			{
+				OnOver();
+			}
 		}
 
 		public void OnPointerExit(PointerEventData eventData)
 		{
-			_isOver = false;
+			if (_pointerEvents)
+			{
+				OnDown();
+			}
+		}
+
+		public void OnSelect(BaseEventData eventData)
+		{
+			if (_selectEvents)
+			{
+				OnOver();
+			}
+		}
+
+		public void OnDeselect(BaseEventData eventData)
+		{
+			if (_selectEvents)
+			{
+				OnDown();
+			}
 		}
 	}
 }

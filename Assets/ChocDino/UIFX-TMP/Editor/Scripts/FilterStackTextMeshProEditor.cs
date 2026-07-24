@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 #if UIFX_TMPRO
@@ -11,7 +11,6 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditorInternal;
 using TMPro;
-using ChocDino.UIFX;
 
 namespace ChocDino.UIFX.Editor
 {
@@ -23,6 +22,8 @@ namespace ChocDino.UIFX.Editor
 		private static readonly GUIContent Content_FilterList = new GUIContent("Filter List");
 		private static readonly GUIContent Content_Filter88 = new GUIContent("Filter 88  ");
 		private static readonly GUIContent Content_AddFilter = new GUIContent("Add Filter:");
+		private static readonly GUIContent Content_SaveToPNG = new GUIContent("Save to PNG");
+		private static readonly GUIContent Content_PreviewTitle = new GUIContent("UIFX - FilterStack TextMeshPro");
 		private static readonly string Pref_Prefix = "UIFX.FilterStack.";
 		private static readonly string Pref_SelectedTypeIndex = Pref_Prefix + "SelectedTypeIndex";
 
@@ -35,14 +36,16 @@ namespace ChocDino.UIFX.Editor
 						{
 							buttons = new AboutButton[]
 							{
-								new AboutButton("Components Reference", "https://www.chocdino.com/products/uifx/bundle/components/filter-stack-text-mesh-pro/"),
+								new AboutButton("Components Reference", "https://www.chocdino.com/products/uifx/components/utilities/filter-stack-text-mesh-pro/"),
 							}
 						},
 						new AboutSection("Unity Asset Store Review\r\n<color=#ffd700>★★★★☆</color>")
 						{
 							buttons = new AboutButton[]
 							{
-								new AboutButton("Review <b>UIFX Bundle</b>", AssetStoreBundleReviewUrl),
+								new AboutButton("Review <b>UIFX - Pro Bundle</b>", AssetStoreProBundleReviewUrl),
+								new AboutButton("Review <b>UIFX - Indie Bundle</b>", AssetStoreIndieBundleReviewUrl),
+								new AboutButton("Review <b>UIFX - Starter Bundle</b>", AssetStoreStarterBundleReviewUrl),
 							}
 						},
 						new AboutSection("UIFX Support")
@@ -58,7 +61,7 @@ namespace ChocDino.UIFX.Editor
 					}
 				};
 
-		private static readonly AboutToolbar s_aboutToolbar = new AboutToolbar(new AboutInfo[] { s_upgradeToBundle, s_aboutInfo } );
+		private static readonly AboutToolbar s_aboutToolbar = new AboutToolbar(new AboutInfo[] { s_upgradeFromStarterBundle, s_upgradeFromIndieBundle, s_aboutInfo });
 
 		private ReorderableList _reorderableList;
 
@@ -78,19 +81,101 @@ namespace ChocDino.UIFX.Editor
 		private GUIContent[] _filterTypesNames;
 		private int _selectedTypeIndex;
 
+		private void ShowSaveToPngButton()
+		{
+			// TODO: Add baking to Image option that bakes to a new GameObject and doesn't destroy the old object
+			// TODO: Convert the image baking buttons into a EditorGUILayout.DropDownToggle()
+			if (GUILayout.Button(Content_SaveToPNG))
+			{
+				foreach (FilterStackTextMeshPro filter in this.targets)
+				{
+					System.IO.Directory.CreateDirectory(Application.dataPath + "/../Captures/");
+					string timestamp = System.DateTime.Now.ToString("yyyyMMdd-HHmmss");
+					string filterName = filter.GetType().Name;
+					string path = System.IO.Path.GetFullPath(Application.dataPath + string.Format("/../Captures/Image-{0}-{1}-{2}.png", timestamp, filter.gameObject.name, filterName));
+					if (filter.SaveToPNG(path))
+					{
+						Debug.Log("Saving image to: <b>" + path + "</b>");
+					}
+					else
+					{
+						Debug.LogError("Failed to save image to: <b>" + path + "</b>");
+					}
+				}
+			}
+		}
+
+		#if !UIFX_FILTER_HIDE_INSPECTOR_PREVIEW
+
+		public override GUIContent GetPreviewTitle()
+		{
+			return Content_PreviewTitle;
+		}
+
+		public override bool HasPreviewGUI()
+		{
+			// We can't support multiple targets because the below logic to only show the last item doesn't work
+			if (targets.Length > 1) return false;
+
+			var filter = target as FilterStackTextMeshPro;
+			if (!filter.isActiveAndEnabled) return false;
+
+			return true;
+		}
+
+		public override string GetInfoString()
+		{
+			var filter = target as FilterStackTextMeshPro;
+			var texture = filter.ResolveToTexture();
+			if (texture)
+			{
+				return (texture.width + " x " + texture.height);
+			}
+			return string.Empty;
+		}
+
+		public override void OnPreviewSettings()
+		{
+			ShowSaveToPngButton();
+		}
+
+		public override void OnPreviewGUI(Rect r, GUIStyle background)
+		{
+			if (Event.current.type == EventType.Repaint)
+			{
+				var filter = target as FilterStackTextMeshPro;
+				EditorGUI.DrawTextureTransparent(r, Texture2D.blackTexture, ScaleMode.StretchToFill);
+				var texture = filter.ResolveToTexture();
+				if (texture)
+				{
+					GUI.DrawTexture(r, texture, ScaleMode.ScaleToFit, true);
+				}
+			}
+		}
+
+		#endif
+
 		void OnEnable()
 		{
 			// Note: Had a case where in a prefab if the component is removed it can still call OnEnable()
 			if (this.target == null) return;
 
-			_filterTypes = new List<System.Type>(FindSubClassesOf<FilterBase>());
-			if (_filterTypes != null && _filterTypes.Count > 0)
+			var extractedTypes = TypeCache.GetTypesDerivedFrom<FilterBase>();
+			if (extractedTypes.Count > 0)
 			{
+				_filterTypes = extractedTypes.OrderBy(type => type.Name).ToList();
 				_filterTypesNames = new GUIContent[_filterTypes.Count];
 				for (int i = 0; i < _filterTypes.Count; i++)
 				{
-					_filterTypesNames[i] = new GUIContent(GetDisplayNameForComponentType(_filterTypes[i]));
+					var displayName = GetDisplayNameForComponentType(_filterTypes[i]);
+					displayName = displayName.Replace("UIFX - ", string.Empty);
+					displayName = displayName.Replace(" Filter", string.Empty);
+					_filterTypesNames[i] = new GUIContent(displayName);
 				}
+			}
+			else
+			{
+				_filterTypesNames = new GUIContent[0];
 			}
 
 			_selectedTypeIndex = EditorPrefs.GetInt(Pref_SelectedTypeIndex, 0);
@@ -127,7 +212,7 @@ namespace ChocDino.UIFX.Editor
 			{
 				FilterBase filterComponent = null;
 				var so = new SerializedObject(obj);
-				var prop = so.FindProperty ("_filters");
+				var prop = so.FindProperty("_filters");
 				IEnumerator it = prop.GetEnumerator();
 				while (it.MoveNext())
 				{
@@ -161,7 +246,7 @@ namespace ChocDino.UIFX.Editor
 			foreach (var obj in this.targets)
 			{
 				var so = new SerializedObject(obj);
-				var prop = so.FindProperty ("_filters");
+				var prop = so.FindProperty("_filters");
 				IEnumerator it = prop.GetEnumerator();
 				while (it.MoveNext())
 				{
@@ -222,7 +307,7 @@ namespace ChocDino.UIFX.Editor
 					var component = ObjectFactory.AddComponent(filterStack.gameObject, type);
 
 					var so = new SerializedObject(obj);
-					var prop = so.FindProperty ("_filters");
+					var prop = so.FindProperty("_filters");
 					InsertIntoList(prop, component);
 					so.ApplyModifiedProperties();
 				}
@@ -233,12 +318,14 @@ namespace ChocDino.UIFX.Editor
 				foreach (var obj in this.targets)
 				{
 					var so = new SerializedObject(obj);
-					var prop = so.FindProperty ("_filters");
+					var prop = so.FindProperty("_filters");
 					InsertIntoList(prop, null);
 					so.ApplyModifiedProperties();
 				}
 			}
 			serializedObject.ApplyModifiedProperties();
+			serializedObject.SetIsDifferentCacheDirty();
+			serializedObject.Update();
 		}
 
 		private void AddDropdownCallback(Rect rect, ReorderableList list)
@@ -282,7 +369,65 @@ namespace ChocDino.UIFX.Editor
 					Vector2 toggleSize = GUI.skin.toggle.CalcSize(GUIContent.none);
 					Rect toggleRect = rect;
 					toggleRect.width = toggleSize.x * 2f;
-					filterComponent.enabled = EditorGUI.Toggle(toggleRect, filterComponent.enabled);
+
+					if (this.targets.Length > 1)
+					{
+						// Determine whether to show mixed values
+						bool prevMixed = EditorGUI.showMixedValue;
+						int lastState = -2;
+						foreach (var obj in this.targets)
+						{
+							var so = new SerializedObject(obj);
+							var prop2 = so.FindProperty("_filters");
+							SerializedProperty prop3 = prop2.GetArrayElementAtIndex(index);
+							FilterBase filterComponent2 = prop3.objectReferenceValue as FilterBase;
+							int state = -1;
+							if (filterComponent2)
+							{
+								state = filterComponent2.enabled ? 0 : 1;
+							}
+
+							if (lastState != -2 && state != lastState)
+							{
+								EditorGUI.showMixedValue = true;
+								break;
+							}
+
+							lastState = state;
+						}
+
+						EditorGUI.BeginChangeCheck();
+						bool newValue = EditorGUI.Toggle(toggleRect, filterComponent.enabled);
+						if (EditorGUI.EndChangeCheck())
+						{
+							foreach (var obj in this.targets)
+							{
+								var so = new SerializedObject(obj);
+								var prop2 = so.FindProperty("_filters");
+
+								SerializedProperty prop3 = prop2.GetArrayElementAtIndex(index);
+								FilterBase filterComponent2 = prop3.objectReferenceValue as FilterBase;
+								if (filterComponent2)
+								{
+									filterComponent2.enabled = newValue;
+									EditorUtility.SetDirty(filterComponent2);
+								}
+							}
+						}
+
+						EditorGUI.showMixedValue = prevMixed;
+					}
+					else
+					{
+						EditorGUI.BeginChangeCheck();
+						bool newValue = EditorGUI.Toggle(toggleRect, filterComponent.enabled);
+						if (EditorGUI.EndChangeCheck())
+						{
+							filterComponent.enabled = newValue;
+							EditorUtility.SetDirty(filterComponent);
+						}
+					}
+
 					rect.xMin += toggleRect.width;
 				}
 			}
@@ -304,12 +449,14 @@ namespace ChocDino.UIFX.Editor
 			{
 				var filterStack = component.gameObject.GetComponent<FilterStackTextMeshPro>();
 				var so = new SerializedObject(filterStack);
-				var prop = so.FindProperty ("_filters");
+				var prop = so.FindProperty("_filters");
 				InsertIntoList(prop, component);
 				so.ApplyModifiedProperties();
 			}
 			_unusedFilterComponents.Clear();
 			serializedObject.ApplyModifiedProperties();
+			serializedObject.SetIsDifferentCacheDirty();
+			serializedObject.Update();
 		}
 
 		private void RemoveEmptySlots()
@@ -317,7 +464,7 @@ namespace ChocDino.UIFX.Editor
 			foreach (var obj in this.targets)
 			{
 				var so = new SerializedObject(obj);
-				var prop = so.FindProperty ("_filters");
+				var prop = so.FindProperty("_filters");
 				int arraySize = prop.arraySize;
 				for (int index = 0; index < arraySize;)
 				{
@@ -339,13 +486,69 @@ namespace ChocDino.UIFX.Editor
 					}
 				}
 				so.ApplyModifiedProperties();
+				so.SetIsDifferentCacheDirty();
+				so.Update();
 			}
+		}
+
+		private const string TextAnimator2TypeName = "Febucci.UI.TextAnimator_TMP";
+		private const string TextAnimator1TypeName = "Febucci.UI.TextAnimator";
+
+		bool NeedsTextAnimatorSupportEnabled()
+		{
+			bool result = false;
+			#if !UIFX_SUPPORT_TEXT_ANIMATOR
+			foreach (var obj in this.targets)
+			{
+				var filterStack = obj as FilterStackTextMeshPro;
+				var component = filterStack.gameObject.GetComponent(TextAnimator2TypeName);
+				if (component == null)
+				{
+					component = filterStack.gameObject.GetComponent(TextAnimator1TypeName);
+				}
+
+				result = component != null;
+			}
+			#endif
+			return result;
+		}
+
+		bool IsTextureTooLarge()
+		{
+			bool result = false;
+			foreach (var obj in this.targets)
+			{
+				var filterStack = obj as FilterStackTextMeshPro;
+				if (filterStack.IsTextureTooLarge())
+				{
+					result = true;
+					break;
+				}
+			}
+			return result;
 		}
 
 		public override void OnInspectorGUI()
 		{
 			s_aboutToolbar.OnGUI();
-			
+
+			if (NeedsTextAnimatorSupportEnabled())
+			{
+				EditorGUILayout.HelpBox("Text Animator support must be enabled in the UIFX Settings for your build platforms.", MessageType.Error, true);
+				if (GUILayout.Button("Open UIFX Settings"))
+				{
+					SettingsService.OpenProjectSettings(Preferences.SettingsPath);
+				}
+				EditorGUILayout.Space();
+				return;
+			}
+
+			if (IsTextureTooLarge())
+			{
+				EditorGUILayout.HelpBox("Requested texture is larger than the supported size of " + ChocDino.UIFX.Filters.GetMaxiumumTextureSize() + ", rescaling texture to supported size, this can lead to lower texture quality. Consider invstigating why such a large texture is required.", MessageType.Error, true);
+				EditorGUILayout.Space();
+			}
+
 			serializedObject.Update();
 
 			EditorGUILayout.PropertyField(_propApplyToSprites);
@@ -390,15 +593,15 @@ namespace ChocDino.UIFX.Editor
 					{
 						unusedList += "\n - " + component.GetType().Name;
 					}
-					EditorGUILayout.HelpBox("There are " + _unusedFilterComponents.Count + " unused filter components:" + unusedList, MessageType.Warning, true);
+					EditorGUILayout.HelpBox("There are " + _unusedFilterComponents.Count + " unused filter components on this GameObject:" + unusedList, MessageType.Warning, true);
 				}
 				GUILayout.BeginHorizontal();
-				if (GUI.Button(EditorGUI.IndentedRect(EditorGUILayout.GetControlRect()), "Add " + _unusedFilterComponents.Count + " Unused Filters"))
+				if (GUI.Button(EditorGUI.IndentedRect(EditorGUILayout.GetControlRect()), "Add these filters"))
 				{
 					AddUnusedFilters();
 					UpdateFilterList();
 				}
-				if (GUI.Button(EditorGUI.IndentedRect(EditorGUILayout.GetControlRect()), "Remove " + _unusedFilterComponents.Count + " Unused Filters"))
+				if (GUI.Button(EditorGUI.IndentedRect(EditorGUILayout.GetControlRect()), "Delete these filters"))
 				{
 					foreach (var component in _unusedFilterComponents)
 					{
@@ -415,6 +618,7 @@ namespace ChocDino.UIFX.Editor
 			if (EditorGUI.EndChangeCheck())
 			{
 				serializedObject.ApplyModifiedProperties();
+				serializedObject.SetIsDifferentCacheDirty();
 				serializedObject.Update();
 				UpdateFilterList();
 			}
@@ -447,7 +651,7 @@ namespace ChocDino.UIFX.Editor
 					{
 						var so = new SerializedObject(obj);
 						var filterStack = obj as FilterStackTextMeshPro;
-						var prop = so.FindProperty ("_filters");
+						var prop = so.FindProperty("_filters");
 						var component = ObjectFactory.AddComponent(filterStack.gameObject, _filterTypes[_selectedTypeIndex]);
 						InsertIntoList(prop, component);
 						so.ApplyModifiedProperties();
@@ -457,14 +661,6 @@ namespace ChocDino.UIFX.Editor
 				EditorGUILayout.EndHorizontal();
 			}
 			EditorGUI.indentLevel--;
-		}
-
-		private static IEnumerable<System.Type> FindSubClassesOf<TBaseType>()
-		{
-			var baseType = typeof(TBaseType);
-			var assembly = baseType.Assembly;
-
-			return assembly.GetTypes().Where(t => t.IsSubclassOf(baseType));
 		}
 
 		private static string GetDisplayNameForComponentType(System.Type type)

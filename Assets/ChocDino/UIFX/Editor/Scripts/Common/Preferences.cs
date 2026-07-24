@@ -1,12 +1,11 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using UnityEditor.UIElements;
 using UnityEngine.UIElements;
 
 namespace ChocDino.UIFX.Editor
@@ -14,6 +13,46 @@ namespace ChocDino.UIFX.Editor
 	internal static class Preferences
 	{
 		internal static readonly string SettingsPath = "Project/Chocolate Dinosaur/UIFX";
+
+		internal const string DefaultBakedImageAssetsSubfolder = "Baked-Images";
+
+		private const string KeyPrefix = "UIFX.";
+
+		private const string BakedImageSubfolderKey = KeyPrefix + "BakedImageSubfolder";
+		private const string ShowHeaderAboutButtonsKey = KeyPrefix + "ShowHeaderAboutButtons";
+		private const string ShowFooterBakeButtonsKey = KeyPrefix + "ShowFooterBakeButtons";
+		private const string CameraSourcePreviewExpandKey = KeyPrefix + "CameraSource.PreviewExpanded";
+		private const string CompositeLayerPreviewExpandKey = KeyPrefix + "CompositeLayer.PreviewExpanded";
+
+		internal static string BakedImageSubfolder
+		{
+			get { return EditorPrefs.GetString(BakedImageSubfolderKey, DefaultBakedImageAssetsSubfolder); }
+			set { EditorPrefs.SetString(BakedImageSubfolderKey, value); }
+		}
+
+		internal static bool ShowHeaderAboutButtons
+		{
+			get { return EditorPrefs.GetBool(ShowHeaderAboutButtonsKey, true); }
+			set { EditorPrefs.SetBool(ShowHeaderAboutButtonsKey, value); }
+		}
+
+		internal static bool ShowFooterBakeButtons
+		{
+			get { return EditorPrefs.GetBool(ShowFooterBakeButtonsKey, true); }
+			set { EditorPrefs.SetBool(ShowFooterBakeButtonsKey, value); }
+		}
+
+		internal static bool CameraSourcePreviewExpand
+		{
+			get { return EditorPrefs.GetBool(CameraSourcePreviewExpandKey, true); }
+			set { EditorPrefs.SetBool(CameraSourcePreviewExpandKey, value); }
+		}
+
+		internal static bool CompositeLayerPreviewExpand
+		{
+			get { return EditorPrefs.GetBool(CompositeLayerPreviewExpandKey, true); }
+			set { EditorPrefs.SetBool(CompositeLayerPreviewExpandKey, value); }
+		}
 
 		[SettingsProvider]
 		static SettingsProvider CreateSettingsProvider()
@@ -28,21 +67,30 @@ namespace ChocDino.UIFX.Editor
 				this.keywords = new HashSet<string>(new[] { "UIFX", "Chocolate", "Dinosaur", "ChocDino", "UI", "GUI", "UGUI" });
 			}
 
-			private static readonly GUIContent Content_BakedImagesFolder = new GUIContent("Baked Images Folder", "Folder path for baked images. Path is relative to Assets folder");
+			private static readonly GUIContent Content_BakedImagesFolder = new GUIContent("Baked Images Folder", "Folder path for baked images. Path is relative to Assets folder.");
+			private static readonly GUIContent Content_ShowHeaderAboutButtons = new GUIContent("Show Header About Buttons", "Show the about/help buttons that appear at the top of each UIFX component.");
+			private static readonly GUIContent Content_ShowFooterBakeButtons = new GUIContent("Show Footer Bake Buttons", "Show the bake/save PNG buttons that appear at the bottom of each UIFX component.");
 
 			private string _defines;
 			private string _oldDefines;
 			private bool _unappliedChanges;
 			private BuildTargetGroup _buildTarget;
+			private ShaderStripSettings _shaderStripSettings;
 
 
 			public override void OnActivate(string searchContext, VisualElement rootElement)
 			{
 				_buildTarget = BuildTargetGroup.Unknown;
+				_shaderStripSettings = ShaderStripSettings.FindAsset();
 			}
 
 			public override void OnDeactivate()
 			{
+			}
+
+			void OpenShaderStripSettings()
+			{
+				Selection.activeObject = _shaderStripSettings;
 			}
 
 			private void CacheDefines()
@@ -107,8 +155,8 @@ namespace ChocDino.UIFX.Editor
 
 			public override void OnGUI(string searchContext)
 			{
-				const string UIFX_TMPRO = "UIFX_TMPRO";
-				const string UIFX_UITK = "UIFX_UITK";
+				const string UIFX_SUPPORT_TEXT_ANIMATOR = "UIFX_SUPPORT_TEXT_ANIMATOR";
+				const string UIFX_UITK_FILTERS = "UIFX_UITK_FILTERS";
 				const string UIFX_BETA = "UIFX_BETA";
 				const string UIFX_UNRELEASED = "UIFX_UNRELEASED";
 				const string UIFX_FILTER_HIDE_INSPECTOR_PREVIEW = "UIFX_FILTER_HIDE_INSPECTOR_PREVIEW";
@@ -119,7 +167,15 @@ namespace ChocDino.UIFX.Editor
 
 				EditorGUILayout.Space();
 
-				ShowEditorPref(Content_BakedImagesFolder, BaseEditor.PrefKey_BakedImageSubfolder, BaseEditor.DefaultBakedImageAssetsSubfolder);
+				ShowEditorPref(Content_BakedImagesFolder, BakedImageSubfolderKey, DefaultBakedImageAssetsSubfolder);
+
+				EditorGUI.BeginChangeCheck();
+				ShowEditorPref(Content_ShowHeaderAboutButtons, ShowHeaderAboutButtonsKey, true);
+				ShowEditorPref(Content_ShowFooterBakeButtons, ShowFooterBakeButtonsKey, true);
+				if (EditorGUI.EndChangeCheck())
+				{
+					UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
+				}
 
 				EditorGUILayout.Space();
 
@@ -139,12 +195,35 @@ namespace ChocDino.UIFX.Editor
 						_buildTarget = group;
 						CacheDefines();
 					}
-					changes |= ShowDefineToggle("Text Mesh Pro Support (Requires com.unity.textmeshpro package)", UIFX_TMPRO);
-					changes |= ShowDefineToggle("UI Toolkit Support (Requires com.unity.modules.uielements package)", UIFX_UITK);
+					changes |= ShowDefineToggle("Text Animator Support (Requires Febucci.TextAnimator package)", UIFX_SUPPORT_TEXT_ANIMATOR);
+					changes |= ShowDefineToggle("UI Toolkit Filters Support (Requires Unity 6.3 and above)", UIFX_UITK_FILTERS);
 					changes |= ShowDefineToggle("Hide Inspector Filter Preview", UIFX_FILTER_HIDE_INSPECTOR_PREVIEW);
 					changes |= ShowDefineToggle("Beta Features", UIFX_BETA);
 					EditorGUILayout.EndBuildTargetSelectionGrouping();
 				}
+
+				GUI.color = Color.white;
+				EditorGUILayout.Space();
+				EditorGUILayout.LabelField("", GUI.skin.horizontalSlider);
+
+				{
+					if (_shaderStripSettings == null)
+					{
+						if (GUILayout.Button("Create Strip Shaders Settings"))
+						{
+							_shaderStripSettings = ShaderStripSettings.CreateDefaultAsset();
+							OpenShaderStripSettings();
+						}
+					}
+					else
+					{
+						if (GUILayout.Button("Open Strip Shaders Settings"))
+						{
+							OpenShaderStripSettings();
+						}
+					}
+				}
+
 				GUI.color = Color.white;
 				EditorGUILayout.Space();
 				EditorGUILayout.LabelField("", GUI.skin.horizontalSlider);
@@ -226,7 +305,7 @@ namespace ChocDino.UIFX.Editor
 				return HasDefineChanged(define);
 			}
 
-			private void ShowEditorPref(GUIContent label, string prefKey, string defaultValue)
+			private static void ShowEditorPref(GUIContent label, string prefKey, string defaultValue)
 			{
 				var oldValue = EditorPrefs.GetString(prefKey, defaultValue);
 				GUILayout.BeginHorizontal();
@@ -237,6 +316,16 @@ namespace ChocDino.UIFX.Editor
 					EditorPrefs.SetString(prefKey, newValue);
 				}
 				GUILayout.EndHorizontal();
+			}
+			
+			private static void ShowEditorPref(GUIContent label, string prefKey, bool defaultValue)
+			{
+				var oldValue = EditorPrefs.GetBool(prefKey, defaultValue);
+				var newValue = GUILayout.Toggle(oldValue, label);
+				if (newValue != oldValue)
+				{
+					EditorPrefs.SetBool(prefKey, newValue);
+				}
 			}
 		}
 	}

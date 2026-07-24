@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -16,7 +16,7 @@ namespace ChocDino.UIFX.Editor
 		protected static readonly string FilterStackTextMeshProComponentName = "FilterStackTextMeshPro";
 
 		protected static readonly GUIContent Content_R = new GUIContent("R");
-		protected static readonly GUIContent Content_Space = new GUIContent(" ");
+		protected static readonly GUIContent Content_SpaceCharacter = new GUIContent(" ");
 		protected static readonly GUIContent Content_Size = new GUIContent("Size");
 		protected static readonly GUIContent Content_Color = new GUIContent("Color");
 		protected static readonly GUIContent Content_Colors = new GUIContent("Colors");
@@ -31,9 +31,50 @@ namespace ChocDino.UIFX.Editor
 
 		private static readonly GUIContent Content_Debug = new GUIContent("Debug");
 		private static readonly GUIContent Content_Strength = new GUIContent("Strength");
-		private static readonly GUIContent Content_SaveToPNG = new GUIContent("Save to PNG", "TextMeshPro is not currently supported.");
+		private static readonly GUIContent Content_SaveToPNG = new GUIContent("Save to PNG");
 		private static readonly GUIContent Content_BakeToImage = new GUIContent("Bake To Image", "Bake all filters above to an Image component. Baking currently doesn't support: world-space canvas, rotation or scale, and unmatching anchor min/max values, TextMeshPro.");
 		private static readonly GUIContent Content_PreviewTitle= new GUIContent("UIFX - Filters");
+
+		private bool _isTextMeshPro;
+
+		protected virtual void OnEnable()
+		{
+			_isTextMeshPro = IsTargetsContainsTextMeshPro();
+		}
+
+		private bool IsTargetsContainsTextMeshPro()
+		{
+			foreach (FilterBase filter in this.targets)
+			{
+				var graphic = filter.GetComponent<Graphic>();
+				if (graphic)
+				{
+					var graphicType = graphic.GetType();
+					// Also check the base type in case the component inherits it
+					var baseType = graphicType.BaseType;
+					if (graphicType.ToString().Contains(TextMeshProGraphicTypeName) || baseType.ToString().Contains(TextMeshProGraphicTypeName))
+					{
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+
+		protected void DrawFilterRenderSpaceControl(SerializedProperty propRenderSpace)
+		{
+			if (!_isTextMeshPro)
+			{
+				EnumAsToolbarCompact(propRenderSpace);
+			}
+			else
+			{
+				EditorGUILayout.HelpBox("Render Space property is controlled via the FilterStack component.", MessageType.Info, true);
+				EditorGUI.BeginDisabledGroup(_isTextMeshPro);
+				EnumAsToolbarCompact(propRenderSpace);
+				EditorGUI.EndDisabledGroup();
+			}
+		}
 
 		private void ShowSaveToPngButton()
 		{
@@ -84,7 +125,7 @@ namespace ChocDino.UIFX.Editor
 			FilterBase lastEnabledFilter = null;
 			for (int i = 0; i < filters.Length; i++)
 			{
-				if (filters[i].isActiveAndEnabled && filters[i].IsFilterEnabled())
+				if (filters[i].isActiveAndEnabled && filters[i].IsFilterEnabled() && filters[i].CanSelfRender())
 				{
 					lastEnabledFilter = filters[i];
 				}
@@ -167,6 +208,8 @@ namespace ChocDino.UIFX.Editor
 
 			var graphicTypeName = graphic.GetType().ToString();
 			if (graphicTypeName.Contains(TextMeshProGraphicTypeName)) { return false; }
+			// Also check the base type in case the component inherits it
+			if (graphic.GetType().BaseType.ToString().Contains(TextMeshProGraphicTypeName)) { return false; }
 
 			var canvas = graphic.canvas;
 			if (!canvas) { return false; }
@@ -196,6 +239,8 @@ namespace ChocDino.UIFX.Editor
 
 			var graphicTypeName = graphic.GetType().ToString();
 			if (graphicTypeName.Contains(TextMeshProGraphicTypeName)) { return false; }
+			// Also check the base type in case the component inherits it
+			if (graphic.GetType().BaseType.ToString().Contains(TextMeshProGraphicTypeName)) { return false; }
 
 			var canvas = graphic.canvas;
 			if (!canvas) { return false; }
@@ -229,8 +274,7 @@ namespace ChocDino.UIFX.Editor
 			string uniqueFileName;
 			{
 				string timestamp = System.DateTime.Now.ToString("yyyyMMdd-HHmmss");
-				string subFolder = DefaultBakedImageAssetsSubfolder;
-				subFolder = EditorPrefs.GetString(PrefKey_BakedImageSubfolder, DefaultBakedImageAssetsSubfolder);
+				string subFolder = Preferences.BakedImageSubfolder;
 				subFolder = System.IO.Path.Combine("Assets/", subFolder);
 				if (!subFolder.EndsWith("/")) {  subFolder += "/"; }
 				subFolder = System.IO.Path.Combine(subFolder, string.Format("Baked-{0}-{1}.png", timestamp, filter.gameObject.name));
@@ -406,6 +450,11 @@ namespace ChocDino.UIFX.Editor
 
 		internal bool OnInspectorGUI_Baking(FilterBase filter)
 		{
+			if (!Preferences.ShowFooterBakeButtons)
+			{
+				return false;
+			}
+
 			bool result = false;
 			
 			EditorGUILayout.Space();
@@ -414,18 +463,36 @@ namespace ChocDino.UIFX.Editor
 			GUI.enabled = wasEnabled & CanBakeFiltersToImage(filter);
 			if (GUILayout.Button(Content_BakeToImage))
 			{
-				result = ShowBakeFiltersToImageDialog(filter);
+				// Use a delay because we're showing a dialog which breaks IMGUI flow
+				EditorApplication.delayCall += () =>
+				{
+					ShowBakeFiltersToImageDialog(filter);
+				};
 			}
-			// The bake may have destroyed this object, so just exit the UI
-			if (!result)
-			{
-				GUI.enabled = wasEnabled & CanSaveFilterToPng(filter);
-				ShowSaveToPngButton();
-			}
+			GUI.enabled = wasEnabled & CanSaveFilterToPng(filter);
+			ShowSaveToPngButton();
 			GUI.enabled = wasEnabled;
 			GUILayout.EndHorizontal();
 
 			return result;
+		}
+
+		internal void OnInspectorGUI_CheckResolution(FilterBase filter)
+		{
+			var graphic = filter.GraphicComponent;
+			if (graphic)
+			{
+				var canvas = graphic.canvas;
+				if (canvas)
+				{
+					const int minSize = 800;
+					if (canvas.pixelRect.width < minSize || canvas.pixelRect.height < minSize)
+					{
+						EditorGUILayout.HelpBox(string.Format("Low Game window resolution {0}x{1} can affect UIFX rendering resolution in Scene window.", canvas.pixelRect.width, canvas.pixelRect.height), MessageType.Warning, true);
+						EditorGUILayout.Space();
+					}
+				}
+			}
 		}
 
 		// Returns true if checks fail and the rest of the inspector shouldn't be shown
@@ -442,7 +509,10 @@ namespace ChocDino.UIFX.Editor
 					var filterInstance = obj as FilterBase;
 					if (filterInstance.GraphicComponent)
 					{
-						if (filterInstance.GraphicComponent.GetType().ToString().Contains(TextMeshProGraphicTypeName))
+						var graphicType = filterInstance.GraphicComponent.GetType();
+						// Also check the base type in case the component inherits it
+						var baseType = graphicType.BaseType;
+						if (graphicType.ToString().Contains(TextMeshProGraphicTypeName) || baseType.ToString().Contains(TextMeshProGraphicTypeName))
 						{
 							selectionHasTextMeshPro = true;
 							break;
@@ -454,11 +524,7 @@ namespace ChocDino.UIFX.Editor
 				{
 				#if !UIFX_TMPRO
 					result = true;
-					EditorGUILayout.HelpBox("When using TextMeshPro with filters, UIFX_TMPRO must be defined in the UIFX Settings", MessageType.Error, true);
-					if (GUILayout.Button("Open UIFX Settings"))
-					{
-						SettingsService.OpenProjectSettings(Preferences.SettingsPath);
-					}
+					EditorGUILayout.HelpBox("TextMeshPro not detected...", MessageType.Error, true);
 					EditorGUILayout.Space();
 				#else
 					bool needsFilterStackTMP = false;
@@ -467,7 +533,10 @@ namespace ChocDino.UIFX.Editor
 						var filterInstance = obj as FilterBase;
 						if (filterInstance.GraphicComponent)
 						{
-							if (filterInstance.GraphicComponent.GetType().ToString().Contains(TextMeshProGraphicTypeName))
+							var graphicType = filterInstance.GraphicComponent.GetType();
+							// Also check the base type in case the component inherits it
+							var baseType = graphicType.BaseType;
+							if (graphicType.ToString().Contains(TextMeshProGraphicTypeName) || baseType.ToString().Contains(TextMeshProGraphicTypeName))
 							{
 								if (null == filterInstance.gameObject.GetComponent(FilterStackTextMeshProComponentName))
 								{
@@ -491,7 +560,10 @@ namespace ChocDino.UIFX.Editor
 									var filterInstance = obj as FilterBase;
 									if (filterInstance.GraphicComponent)
 									{
-										if (filterInstance.GraphicComponent.GetType().ToString().Contains(TextMeshProGraphicTypeName))
+										var graphicType = filterInstance.GraphicComponent.GetType();
+										// Also check the base type in case the component inherits it
+										var baseType = graphicType.BaseType;
+										if (graphicType.ToString().Contains(TextMeshProGraphicTypeName) || baseType.ToString().Contains(TextMeshProGraphicTypeName))
 										{
 											if (null == filterInstance.gameObject.GetComponent(FilterStackTextMeshProComponentName))
 											{
@@ -515,7 +587,16 @@ namespace ChocDino.UIFX.Editor
 				if (filter.IsCanvasPlaneDistanceOutOfRange())
 				{
 					EditorGUILayout.HelpBox(FilterBase.s_warnCanvasPlaneDistanceCullingMessage, MessageType.Warning, true);
+					EditorGUILayout.Space();
 				}
+
+				if (filter.IsTextureTooLarge())
+				{
+					EditorGUILayout.HelpBox("Requested texture is larger than the supported size of " + Filters.GetMaxiumumTextureSize() + ", rescaling texture to supported size, this can lead to lower texture quality. Consider invstigating why such a large texture is required.", MessageType.Error, true);
+					EditorGUILayout.Space();
+				}
+
+				OnInspectorGUI_CheckResolution(filter);
 			}
 			return result;
 		}
@@ -707,7 +788,12 @@ namespace ChocDino.UIFX.Editor
 
 		protected static void SaveTexture(RenderTexture texture)
 		{
-			Texture2D rwTexture = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, false);
+			#if UNITY_2022_1_OR_NEWER
+			Texture2D rwTexture = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, mipChain: false, linear: false, createUninitialized: true);
+			#else
+			Texture2D rwTexture = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, mipChain: false);
+			#endif
+
 			TextureUtils.WriteToPNG(texture, rwTexture, Application.dataPath + "/../SavedScreen.png");
 			ObjectHelper.Destroy(ref rwTexture);
 		}

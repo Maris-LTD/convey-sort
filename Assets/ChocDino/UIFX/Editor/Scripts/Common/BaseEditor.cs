@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -16,15 +16,17 @@ namespace ChocDino.UIFX.Editor
 		protected static readonly string ForumBundleUrl = "https://discussions.unity.com/t/released-uifx-bundle-advanced-effects-for-unity-ui/940575";
 		protected static readonly string GithubUrl = "https://github.com/Chocolate-Dinosaur/UIFX/issues";
 		protected static readonly string SupportEmailUrl = "mailto:support@chocdino.com";
-		protected static readonly string UIFXBundleWebsiteUrl = "https://www.chocdino.com/products/uifx/bundle/about/";
-		protected static readonly string AssetStoreBundleUrl = "https://assetstore.unity.com/packages/slug/266945?aid=1100lSvNe";
-		protected static readonly string AssetStoreBundleReviewUrl = "https://assetstore.unity.com/packages/slug/266945?aid=1100lSvNe#reviews";
+		protected static readonly string UIFXAboutWebsiteUrl = "https://www.chocdino.com/products/uifx/about/";
+		protected static readonly string UIFXAssetsWebsiteUrl = "https://www.chocdino.com/products/uifx/assets/";
+		protected static readonly string AssetStoreProBundleUrl = "https://assetstore.unity.com/packages/slug/351962?aid=1100lSvNe";
+		protected static readonly string AssetStoreProBundleReviewUrl = "https://assetstore.unity.com/packages/slug/351962?aid=1100lSvNe#reviews";
+		protected static readonly string AssetStoreIndieBundleUrl = "https://assetstore.unity.com/packages/slug/351964?aid=1100lSvNe";
+		protected static readonly string AssetStoreIndieBundleReviewUrl = "https://assetstore.unity.com/packages/slug/351964?aid=1100lSvNe#reviews";
+		protected static readonly string AssetStoreStarterBundleUrl = "https://assetstore.unity.com/packages/slug/384538?aid=1100lSvNe";
+		protected static readonly string AssetStoreStarterBundleReviewUrl = "https://assetstore.unity.com/packages/slug/384538?aid=1100lSvNe#reviews";
 
-		internal const string PrefKey_BakedImageSubfolder = "UIFX.BakedImageSubfolder";
-		internal const string DefaultBakedImageAssetsSubfolder = "Baked-Images";
-		
-		internal static readonly AboutInfo s_upgradeToBundle = 
-				new AboutInfo("Upgrade ★", "This asset is part of the <b>UIFX Bundle</b> asset.\r\n\r\nAs an existing customer you are entitled to a discounted upgrade!", "uifx-logo-bundle", BaseEditor.ShowUpgradeBundleButton)
+		internal static readonly AboutInfo s_upgradeFromStarterBundle =
+				new AboutInfo("Upgrade ★", "This asset can be upgraded to the <b>Indie / Pro</b> bundle to get more features.\r\n\r\nAs an existing customer you are entitled to a discounted upgrade! (If purchased via the Unity Asset Store and not during sales event)", "uifx-icon", BaseEditor.ShowUpgradeFromStarterBundleButton)
 				{
 					sections = new AboutSection[]
 					{
@@ -32,28 +34,72 @@ namespace ChocDino.UIFX.Editor
 						{
 							buttons = new AboutButton[]
 							{
-								new AboutButton("<color=#ffd700>★ </color>Upgrade to UIFX Bundle<color=#ffd700> ★</color>", AssetStoreBundleUrl),
+								new AboutButton("<color=#ffd700>★ </color>Upgrade to UIFX - Indie Bundle<color=#ffd700> ★</color>", AssetStoreIndieBundleUrl),
+								new AboutButton("<color=#ffd700>★ </color>Upgrade to UIFX - Pro Bundle<color=#ffd700> ★</color>", AssetStoreProBundleUrl),
 							}
 						},
 						new AboutSection("Read More")
 						{
 							buttons = new AboutButton[]
 							{
-								new AboutButton("About UIFX Bundle", UIFXBundleWebsiteUrl),
+								new AboutButton("About UIFX Assets", UIFXAssetsWebsiteUrl),
 							}
 						},
 					}
 				};
 
-		internal static bool ShowUpgradeBundleButton(bool dummy)
+		internal static readonly AboutInfo s_upgradeFromIndieBundle =
+				new AboutInfo("Upgrade ★", "This asset can be upgraded to the <b>Pro</b> bundle to get more features.\r\n\r\nAs an existing customer you are entitled to a discounted upgrade! (If purchased via the Unity Asset Store and not during sales event)", "uifx-icon", BaseEditor.ShowUpgradeFromIndieBundleButton)
+				{
+					sections = new AboutSection[]
+					{
+						new AboutSection("Upgrade")
+						{
+							buttons = new AboutButton[]
+							{
+								new AboutButton("<color=#ffd700>★ </color>Upgrade to UIFX - Pro Bundle<color=#ffd700> ★</color>", AssetStoreProBundleUrl),
+							}
+						},
+						new AboutSection("Read More")
+						{
+							buttons = new AboutButton[]
+							{
+								new AboutButton("About UIFX Assets", UIFXAssetsWebsiteUrl),
+							}
+						},
+					}
+				};
+
+
+		private static GUIContent s_backIcon;
+		private static GUIContent s_fwdIcon;
+		private static GUIStyle s_enumButtonStyle;
+
+		internal static bool ShowUpgradeFromStarterBundleButton(bool dummy)
 		{
-			return !DetectUIFXBundle();
+			return !DetectUIFXIndieBundle();
 		}
 
-		internal static bool DetectUIFXBundle()
+		internal static bool ShowUpgradeFromIndieBundleButton(bool dummy)
 		{
-			// This GUID is from FillGradientFilterEditor.cs.meta which is currently only included in the UIFX Bundle.
-			const string fileGUID = "df03afa3ecd8c6941a0462c7c870ae83";
+			if (DetectUIFXIndieBundle())
+			{
+				return !DetectUIFXProBundle();
+			}
+			return false;
+		}
+
+		internal static bool DetectUIFXProBundle()
+		{
+			// This GUID is from ShaderStripProcessor.cs.meta which is currently only included in the UIFX Pro Bundle.
+			const string fileGUID = "9700f8caf50e2274f885c5a0d2f89abd";
+			return !string.IsNullOrEmpty(AssetDatabase.GUIDToAssetPath(fileGUID));
+		}
+
+		internal static bool DetectUIFXIndieBundle()
+		{
+			// This GUID is from CompositeLayerEditor.cs.meta which is currently only included in the UIFX Indie and Pro Bundles.
+			const string fileGUID = "5defb0d86da020c42953860ef4239377";
 			return !string.IsNullOrEmpty(AssetDatabase.GUIDToAssetPath(fileGUID));
 		}
 
@@ -61,7 +107,7 @@ namespace ChocDino.UIFX.Editor
 		// Creates a button that toggles between two texts but maintains the same size by using the size of the largest.
 		// This is useful so that the button doesn't change size resulting in the mouse cursor no longer being over the button.
 		// </summary>
-		protected bool ToggleButton(bool value, GUIContent labelTrue, GUIContent labelFalse)
+		internal static bool ToggleButton(bool value, GUIContent labelTrue, GUIContent labelFalse)
 		{
 			float maxWidth = Mathf.Max(GUI.skin.button.CalcSize(labelTrue).x, GUI.skin.button.CalcSize(labelFalse).x);
 			GUIContent content = value ? labelTrue : labelFalse;
@@ -102,6 +148,136 @@ namespace ChocDino.UIFX.Editor
 			EditorGUI.EndProperty();
 		}
 
+		protected void EnumWithButtons(SerializedProperty prop, GUIContent displayName = null)
+		{
+			if (displayName == null)
+			{
+				displayName = new GUIContent(prop.displayName);
+			}
+
+			if (prop.hasMultipleDifferentValues)
+			{
+				EditorGUILayout.PropertyField(prop, displayName);
+				return;
+			}
+
+			EnumWithButtonsInternal(prop, displayName);
+		}
+
+		//int _control = -1;
+
+		private void EnumWithButtonsInternal(SerializedProperty prop, GUIContent displayName)
+		{
+			if (s_backIcon == null) { s_backIcon = EditorGUIUtility.IconContent("d_back"); }
+			if (s_fwdIcon == null) { s_fwdIcon = EditorGUIUtility.IconContent("d_forward"); }
+
+			EditorGUILayout.BeginHorizontal();
+
+			// Drop down
+			EditorGUILayout.PropertyField(prop, displayName);
+
+			bool prevItem = false;
+			bool nextItem = false;
+
+			if (s_enumButtonStyle == null)
+			{
+				s_enumButtonStyle = new GUIStyle(GUI.skin.button);
+				s_enumButtonStyle.margin = new RectOffset(0, 0, s_enumButtonStyle.margin.top, s_enumButtonStyle.margin.bottom);
+			}
+
+			// Left button
+			int controlId = EditorGUIUtility.GetControlID(FocusType.Keyboard);
+			EditorGUI.BeginDisabledGroup(prop.enumValueIndex <= 0);
+			GUI.SetNextControlName("Prev");
+			if (GUILayout.Button(s_backIcon, s_enumButtonStyle, GUILayout.ExpandWidth(false), GUILayout.Height(EditorGUIUtility.singleLineHeight)))
+			{
+				//if (Event.current.button == 0) prevItem = true; else if (Event.current.button == 1) nextItem = true;
+				prevItem = true;
+				GUIUtility.hotControl = GUIUtility.keyboardControl = controlId;
+				GUI.FocusControl("Prev");
+			}
+			EditorGUI.EndDisabledGroup();
+
+			// Right button
+			int enumCount = prop.enumNames.Length;
+			EditorGUI.BeginDisabledGroup((prop.enumValueIndex + 1) >= enumCount);
+			GUI.SetNextControlName("Next");
+			if (GUILayout.Button(s_fwdIcon, s_enumButtonStyle, GUILayout.ExpandWidth(false), GUILayout.Height(EditorGUIUtility.singleLineHeight)))
+			{
+				//if (Event.current.button == 0) nextItem = true; else if (Event.current.button == 1) prevItem = true;
+				nextItem = true;
+				GUIUtility.hotControl = GUIUtility.keyboardControl = controlId;
+				GUI.FocusControl("Next");
+			}
+			EditorGUI.EndDisabledGroup();
+
+			EditorGUILayout.EndHorizontal();
+			var rect = GUILayoutUtility.GetLastRect();
+
+			Event e = Event.current;
+			// Handle mouse clicks
+			/*if (e.type == EventType.MouseDown && rect.Contains(e.mousePosition) && (GUIUtility.keyboardControl == controlId || (GUIUtility.keyboardControl + 1) == controlId))
+			{
+				if (_control == GUIUtility.keyboardControl)
+				{
+					if (e.button == 0)
+					{
+						prevItem = true;
+						e.Use();
+					}
+					else if (e.button == 1)
+					{
+						nextItem = true;
+						e.Use();
+					}
+				}
+				else
+				{
+					_control = GUIUtility.keyboardControl;
+				}
+			}
+			// Handle arrow keys
+			else*/ if (e.type == EventType.KeyDown && (GUIUtility.keyboardControl == controlId || (GUIUtility.keyboardControl + 1) == controlId))
+			{
+				if (!e.control && !e.shift && !e.alt)
+				{
+					if (e.keyCode == KeyCode.UpArrow || e.keyCode == KeyCode.LeftArrow)
+					{
+						prevItem = true;
+						e.Use();
+					}
+					else if (e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.RightArrow)
+					{
+						nextItem = true;
+						e.Use();
+					}
+				}
+			}
+			// Handle mouse-wheel scrolling
+			else if (e.type == EventType.ScrollWheel && e.control && rect.Contains(e.mousePosition))
+			{
+				if (e.delta.y < 0f)
+				{
+					prevItem = true;
+				}
+				else if (e.delta.y > 0f)
+				{
+					nextItem = true;
+				}
+				e.Use();
+			}
+
+			if (prevItem)
+			{
+				prop.enumValueIndex = Mathf.Max(0, prop.enumValueIndex - 1);
+			}
+			else if (nextItem)
+			{
+				int lastIndex = Mathf.Max(0, enumCount - 1);
+				prop.enumValueIndex = Mathf.Min(lastIndex, prop.enumValueIndex + 1);
+			}
+		}
+
 		protected void EnumAsToolbar(SerializedProperty prop, GUIContent displayName = null)
 		{
 			if (displayName == null)
@@ -117,11 +293,12 @@ namespace ChocDino.UIFX.Editor
 
 			if (!EditorGUIUtility.wideMode)
 			{
-				EditorGUILayout.PropertyField(prop, displayName);
+				EnumWithButtonsInternal(prop, displayName);
 			}
 			else
 			{
 				Rect rect = EditorGUILayout.GetControlRect(true);
+				Rect lastRect = GUILayoutUtility.GetLastRect();
 				EditorGUI.BeginProperty(rect, displayName, prop);
 
 				EditorGUI.PrefixLabel(rect, displayName);
@@ -129,6 +306,7 @@ namespace ChocDino.UIFX.Editor
 				
 				EditorGUI.BeginChangeCheck();
 
+				int controlId = EditorGUIUtility.GetControlID(FocusType.Keyboard);
 				int newIndex = GUI.Toolbar(rect, prop.enumValueIndex, prop.enumDisplayNames);
 
 				// Only assign the value back if it was actually changed by the user.
@@ -137,6 +315,38 @@ namespace ChocDino.UIFX.Editor
 				if (EditorGUI.EndChangeCheck())
 				{
 					prop.enumValueIndex = newIndex;
+					GUIUtility.hotControl = GUIUtility.keyboardControl = controlId;
+				}
+
+				{
+					bool prevItem = false;
+					bool nextItem = false;
+
+					var e = Event.current;
+					// Handle mouse-wheel scrolling
+					if (e.type == EventType.ScrollWheel && e.control && lastRect.Contains(e.mousePosition))
+					{
+						if (e.delta.y < 0f)
+						{
+							prevItem = true;
+						}
+						else if (e.delta.y > 0f)
+						{
+							nextItem = true;
+						}
+						e.Use();
+					}
+
+					if (prevItem)
+					{
+						prop.enumValueIndex = Mathf.Max(0, prop.enumValueIndex - 1);
+					}
+					else if (nextItem)
+					{
+						int enumCount = prop.enumNames.Length;
+						int lastIndex = Mathf.Max(0, enumCount - 1);
+						prop.enumValueIndex = Mathf.Min(lastIndex, prop.enumValueIndex + 1);
+					}
 				}
 				EditorGUI.EndProperty();
 			}

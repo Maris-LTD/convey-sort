@@ -1,5 +1,5 @@
 ﻿//--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -25,6 +25,7 @@ namespace ChocDino.UIFX
 		internal Bounds _screenBounds;
 		private Rect _screenRect;
 		private Rect _localRect;
+		private Rect _meshRect;
 		private RectInt _textureRect;
 		private Camera _camera;
 		private FilterRenderSpace _renderSpace;
@@ -55,6 +56,13 @@ namespace ChocDino.UIFX
 			_camera = camera;
 			_renderSpace = renderSpace;
 			_isFirstPoint = true;
+		}
+
+		public void AddRect(Transform xform, Rect rect)
+		{
+			Vector3 boundsMin = new Vector3(rect.xMin, rect.yMin, 0f);
+			Vector3 boundsMax = new Vector3(rect.xMax, rect.yMax, 0f);
+			AddBounds(xform, boundsMin, boundsMax);
 		}
 
 		public void AddMeshBounds(Transform xform, Mesh mesh)
@@ -124,11 +132,61 @@ namespace ChocDino.UIFX
 					Vector3 boundsMax = new Vector3(float.MinValue, float.MinValue, float.MinValue);
 
 					bool hasVisibleTriangles = false;
-					for (int i = 0; i < triangles.Length; i += 3)
+					int triangleCount = triangles.Length;
+					for (int i = 0; i < triangleCount; i += 3)
 					{
-						int ia = triangles[i+0];
-						int ib = triangles[i+1];
-						int ic = triangles[i+2];
+						int ia = triangles[i + 0];
+						int ib = triangles[i + 1];
+						int ic = triangles[i + 2];
+						if (ia != ib && ib != ic && ic != ia)
+						{
+							if (colors == null || (colors[ia].a > 0 && colors[ib].a > 0 && colors[ic].a > 0))
+							{
+								Vector3 va = verts[ia];
+								Vector3 vb = verts[ib];
+								Vector3 vc = verts[ic];
+								if (va != vb && vb != vc && vc != va)
+								{
+									hasVisibleTriangles = true;
+									boundsMin = Vector3.Min(boundsMin, va);
+									boundsMax = Vector3.Max(boundsMax, va);
+									boundsMin = Vector3.Min(boundsMin, vb);
+									boundsMax = Vector3.Max(boundsMax, vb);
+									boundsMin = Vector3.Min(boundsMin, vc);
+									boundsMax = Vector3.Max(boundsMax, vc);
+								}
+							}
+						}
+					}
+
+					if (hasVisibleTriangles)
+					{
+						AddBounds(xform, boundsMin, boundsMax);
+					}
+				}
+			}
+		}
+
+		public void AddTriangleBounds(Transform xform, List<Vector3> verts, List<int> triangles, List<Color32> colors = null)
+		{
+			if (verts != null && triangles != null)
+			{
+				if (colors != null && colors.Count == 0)
+				{
+					colors = null;
+				}
+				if (verts.Count > 0 && triangles.Count >= 3 && (triangles.Count % 3) == 0)
+				{
+					Vector3 boundsMin = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+					Vector3 boundsMax = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+
+					bool hasVisibleTriangles = false;
+					int triangleCount = triangles.Count;
+					for (int i = 0; i < triangleCount; i += 3)
+					{
+						int ia = triangles[i + 0];
+						int ib = triangles[i + 1];
+						int ic = triangles[i + 2];
 						if (ia != ib && ib != ic && ic != ia)
 						{
 							if (colors == null || (colors[ia].a > 0 && colors[ib].a > 0 && colors[ic].a > 0))
@@ -177,7 +235,7 @@ namespace ChocDino.UIFX
 			{
 				for (int i = 0; i < s_boundsPoints.Length; i++)
 				{
-					s_boundsPoints[i] = xform.localToWorldMatrix.MultiplyPoint(s_boundsPoints[i]);
+					s_boundsPoints[i] = xform.localToWorldMatrix.MultiplyPoint3x4(s_boundsPoints[i]);
 				}
 			}
 
@@ -211,22 +269,22 @@ namespace ChocDino.UIFX
 					var plane = s_planes[j];
 					for (int i = 0; i < 12; i++)
 					{
-						Vector3 a = s_boundsPoints[s_clipLinePairs[i*2+0]];
-						Vector3 b = s_boundsPoints[s_clipLinePairs[i*2+1]];
+						Vector3 a = s_boundsPoints[s_clipLinePairs[i * 2 + 0]];
+						Vector3 b = s_boundsPoints[s_clipLinePairs[i * 2 + 1]];
 
 						// In some cases where zMin and zMax are the same, the shape is 2D, so some points will be duplicated
 						// There is no point testing these pairs for clipping.
 						if (a == b) continue;
 						Debug.Assert(a != b);
-						
+
 						float distance = 0f;
 						if (!plane.GetSide(a))
 						{
-							Vector3 dir = (b-a).normalized;
+							Vector3 dir = (b - a).normalized;
 							if (plane.Raycast(new Ray(a, dir), out distance))
 							{
 								// Only if intersection point is within the a-b line segment
-								if (distance < (a-b).magnitude)
+								if (distance < (a - b).magnitude)
 								{
 									// Move to the intersection point
 									a += dir * distance;
@@ -235,11 +293,11 @@ namespace ChocDino.UIFX
 						}
 						if (!plane.GetSide(b))
 						{
-							Vector3 dir = (a-b).normalized;
+							Vector3 dir = (a - b).normalized;
 							if (plane.Raycast(new Ray(b, dir), out distance))
 							{
 								// Only if intersection point is within the a-b line segment
-								if (distance < (a-b).magnitude)
+								if (distance < (a - b).magnitude)
 								{
 									// Move to the intersection point
 									b += dir * distance;
@@ -247,8 +305,8 @@ namespace ChocDino.UIFX
 							}
 						}
 
-						s_boundsPoints[s_clipLinePairs[i*2+0]] = a;
-						s_boundsPoints[s_clipLinePairs[i*2+1]] = b;
+						s_boundsPoints[s_clipLinePairs[i * 2 + 0]] = a;
+						s_boundsPoints[s_clipLinePairs[i * 2 + 1]] = b;
 					}
 				}
 			}
@@ -282,13 +340,15 @@ namespace ChocDino.UIFX
 			Vector3 minScreen = _screenBounds.min;
 			Vector3 maxScreen = _screenBounds.max;
 
-			_screenRect = Rect.MinMaxRect(minScreen.x, minScreen.y, maxScreen.x, maxScreen.y);
+			_meshRect = _screenRect = Rect.MinMaxRect(minScreen.x, minScreen.y, maxScreen.x, maxScreen.y);
 		}
 
 		public void Adjust(Vector2Int leftDown, Vector2Int rightUp)
 		{
 			//Debug.Assert(leftDown.x >= 0 && leftDown.y >= 0);
 			//Debug.Assert(rightUp.x >= 0 && rightUp.y >= 0);
+			Debug.Assert(Mathf.Abs((long)leftDown.x) < 8192 && Mathf.Abs((long)leftDown.y) < 8192, string.Format("[UIFX] Out of range adjustment {0}-{1}", leftDown, rightUp));
+			Debug.Assert(Mathf.Abs((long)rightUp.x) < 8192 && Mathf.Abs((long)rightUp.y) < 8192, string.Format("[UIFX] Out of range adjustment {0}-{1}", leftDown, rightUp));
 			_screenRect.min -= leftDown;
 			_screenRect.max += rightUp;
 		}
@@ -306,10 +366,15 @@ namespace ChocDino.UIFX
 		{
 			return _localRect;
 		}
+		internal Rect GetMeshRect()
+		{
+			return _meshRect;
+		}
 		public RectInt GetTextureRect()
 		{
 			return _textureRect;
 		}
+
 		public void OptimiseRects(RectAdjustOptions options)
 		{
 			// Crop to screen size optimisation
@@ -392,7 +457,7 @@ namespace ChocDino.UIFX
 
 		private Rect _innerRect;
 
-		public void BuildScreenQuad(Camera camera, Transform xform, float alpha, VertexHelper vh)
+		public void BuildScreenQuad(Camera camera, Transform xform, Color32 color, VertexHelper vh)
 		{
 			// 4 corners of quad
 			Rect screenRect = _innerRect;
@@ -419,10 +484,10 @@ namespace ChocDino.UIFX
 			if (xform)
 			{
 				Matrix4x4 worldToLocal = xform.worldToLocalMatrix;
-				v0 = worldToLocal.MultiplyPoint(v0);
-				v1 = worldToLocal.MultiplyPoint(v1);
-				v2 = worldToLocal.MultiplyPoint(v2);
-				v3 = worldToLocal.MultiplyPoint(v3);
+				v0 = worldToLocal.MultiplyPoint3x4(v0);
+				v1 = worldToLocal.MultiplyPoint3x4(v1);
+				v2 = worldToLocal.MultiplyPoint3x4(v2);
+				v3 = worldToLocal.MultiplyPoint3x4(v3);
 			}
 
 			// Zero Z
@@ -437,11 +502,10 @@ namespace ChocDino.UIFX
 
 			// Build geometry
 			vh.Clear();
-			Color32 alphaColor = new Color(1f, 1f, 1f, alpha);
-			vh.AddVert(v0, alphaColor, new Vector4(tx1, ty2, 0f, 0f));
-			vh.AddVert(v1, alphaColor, new Vector4(tx2, ty2, 0f, 0f));
-			vh.AddVert(v2, alphaColor, new Vector4(tx2, ty1, 0f, 0f));
-			vh.AddVert(v3, alphaColor, new Vector4(tx1, ty1, 0f, 0f));
+			vh.AddVert(v0, color, new Vector4(tx1, ty2, 0f, 0f));
+			vh.AddVert(v1, color, new Vector4(tx2, ty2, 0f, 0f));
+			vh.AddVert(v2, color, new Vector4(tx2, ty1, 0f, 0f));
+			vh.AddVert(v3, color, new Vector4(tx1, ty1, 0f, 0f));
 			vh.AddTriangle(0, 1, 2);
 			vh.AddTriangle(0, 2, 3);
 		}

@@ -5,7 +5,7 @@ Shader "Hidden/ChocDino/UIFX/Blend-Outline"
 		[PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
 		[PerRendererData] _ResultTex ("Sprite Texture", 2D) = "white" {}
 		[PerRendererData] _SourceTex ("Source Texture", 2D) = "white" {}
-		//[PerRendererData] _FillTex ("Fill Texture", 2D) = "white" {}
+		[PerRendererData] _FillTex ("Fill Texture", 2D) = "white" {}
 
 		_StencilComp ("Stencil Comparison", Float) = 8
 		_Stencil ("Stencil ID", Float) = 0
@@ -16,6 +16,9 @@ Shader "Hidden/ChocDino/UIFX/Blend-Outline"
 		_SourceAlpha ("Source Alpha", Float) = 1
 		_OutlineColor ("Outline Color", Vector) = (1, 0, 0, 1)
 		_Size ("Size", Vector) = (1, 1, 1, 1)
+
+		_GradientLinearStartLine("Gradient Linear Start Line", Vector) = (0, 0, 1, 1)
+		_GradientLinearParams("Gradient Linear Params", Vector) = (1, 1, 0, 0)
 		
 		[Toggle(UNITY_UI_ALPHACLIP)] _UseUIAlphaClip ("Use Alpha Clip", Float) = 0
 		_ColorMask			("Color Mask", Float) = 15
@@ -24,22 +27,29 @@ Shader "Hidden/ChocDino/UIFX/Blend-Outline"
 	CGINCLUDE
 
 	#pragma multi_compile_local _ UNITY_UI_CLIP_RECT
-	#pragma multi_compile_local _ UNITY_UI_ALPHACLIP
-	#pragma multi_compile_local DIR_BOTH DIR_INSIDE DIR_OUTSIDE
-	#pragma multi_compile_local __ DISTANCEMAP
+	#pragma multi_compile_local_fragment _ UNITY_UI_ALPHACLIP
+	#pragma multi_compile_local_fragment DIR_BOTH DIR_INSIDE DIR_OUTSIDE
+	#pragma multi_compile_local_fragment __ DISTANCEMAP
+	#pragma multi_compile_local_fragment __ USE_TEXTURE
 	//#pragma multi_compile_local GRADIENT_MIX_SMOOTH GRADIENT_MIX_LINEAR GRADIENT_MIX_STEP
 	//#pragma multi_compile_local GRADIENT_COLORSPACE_SRGB GRADIENT_COLORSPACE_LINEAR GRADIENT_COLORSPACE_PERCEPTUAL
 		
 	#include "BlendUtils.cginc"
 	#include "CompUtils.cginc"
 	#include "ColorUtils.cginc"
-	//#include "Common/GradientUtils.cginc"
+	#include "Common/GradientUtils.cginc"
 
 	uniform float _SourceAlpha;
 	uniform float4 _OutlineColor;
 	//uniform sampler2D _FillTex;
 	//uniform float4 _FillTex_ST;
 	uniform float2 _Size;
+
+	#if USE_TEXTURE
+	uniform sampler2D _FillTex;
+	uniform float4 _GradientLinearStartLine;	//PositionxXY, DirectionXY
+	uniform float4 _GradientLinearParams;		//uvRectRatioXY, 0, 0
+	#endif
 
 	struct v2fOutline
 	{
@@ -95,6 +105,24 @@ Shader "Hidden/ChocDino/UIFX/Blend-Outline"
 		float zero = 0.0;
 		float4 color = lerp(zero.xxxx, source, _SourceAlpha.xxxx);
 
+		#if USE_TEXTURE
+
+		float2 fillUV = 0.0;
+		{
+			// Scale UV by aspect ratio
+			float2 uv = i.uv.xy * float2(_GradientLinearParams.y, 1.0);
+
+			float2 startPoint = _GradientLinearStartLine.xy;
+			float2 startDir = _GradientLinearStartLine.zw;
+			float dir = dot(uv - startPoint, startDir);
+			float2 closestPoint = startPoint + startDir * dir;
+			fillUV.x = distance(closestPoint, uv) / _GradientLinearParams.x;
+		}
+		
+		float4 outlineColor = ToPremultiplied(tex2D(_FillTex, fillUV));
+
+		#else
+
 		#ifdef UNITY_COLORSPACE_GAMMA
 		float4 outlineColor = ToPremultiplied(_OutlineColor);
 		#else
@@ -103,6 +131,8 @@ Shader "Hidden/ChocDino/UIFX/Blend-Outline"
 
 		//outlineColor += ToPremultiplied(tex2D(_FillTex, i.uv.zw));
 		outlineColor = saturate(outlineColor);
+
+		#endif
 
 		float outlineMask = 0.0;
 
@@ -113,8 +143,8 @@ Shader "Hidden/ChocDino/UIFX/Blend-Outline"
 			//float mask = saturate(step(distance, _Size.x) + (1.0-smoothstep(_Size.x, _Size.y, distance)));
 			//float mask = saturate(distance - _Size*0.2) * saturate(_Size.x - distance + 1.0);
 
-			float fillEdgeDistance = _Size.x - distance;
-			float aaf = saturate(fillEdgeDistance + 0.5) * _Size.y;
+			float fillEdgeDistance = _Size.x - (distance-1.0);
+			float aaf = saturate(fillEdgeDistance + 0.5) * max(0.5, _Size.y);
 			outlineMask = smoothstep(0.0, aaf, fillEdgeDistance);
 			
 			//outlineColor = EvalulateGradient(smoothstep(0, _Size.y, distance));

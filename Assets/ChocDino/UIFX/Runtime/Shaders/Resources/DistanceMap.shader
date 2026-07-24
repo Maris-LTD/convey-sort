@@ -5,6 +5,7 @@ Shader "Hidden/ChocDino/UIFX/DistanceMap"
 		[PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
 		[PerRendererData] _InsideTex ("Inside Texture", 2D) = "white" {}
 		_StepSize ("Step Size", Vector) = (1.0, 1.0, 0.0, 0.0)
+		_AlphaRange("Alpha Range", Vector) = (0.0, 1.0, 0.0, 0.0)
 		_DownSample ("Down Sample", Int) = 1
 		[KeywordEnum(Square,Diamond,Circle)] Dist("Dist",int) = 0
 	}
@@ -27,6 +28,7 @@ Shader "Hidden/ChocDino/UIFX/DistanceMap"
 	uniform sampler2D _InsideTex;
 	uniform float4 _MainTex_TexelSize;
 	uniform float2 _StepSize;
+	uniform float2 _AlphaRange;
 	uniform int _DownSample;
 
 	v2f vert (appdata v)
@@ -57,11 +59,14 @@ Shader "Hidden/ChocDino/UIFX/DistanceMap"
 		float2 result = i.uv;
 
 		float alpha = tex2D(_MainTex, i.uv).a;
+		alpha = saturate((alpha - _AlphaRange.x) / _AlphaRange.y);
+
 		if (alpha > 0.99)
 		{
 			return result;
 		}
-		if (alpha < 0.01)
+		// Changed this from 0.01 to 0.016 to filter out some very tiny values introduced in some textues when using HIGH compression setting
+		if (alpha < 0.016)
 		{
 			return NULL_PIXEL;
 		}
@@ -109,7 +114,10 @@ Shader "Hidden/ChocDino/UIFX/DistanceMap"
 
 		float2 result = i.uv;
 
-		float alpha = 1.0-tex2D(_MainTex, i.uv).a;
+		float alpha = tex2D(_MainTex, i.uv).a;
+		alpha = saturate((alpha - _AlphaRange.x) / _AlphaRange.y);
+		alpha = 1.0 - alpha;
+		
 		if (alpha > 0.99)
 		{
 			return result;
@@ -162,7 +170,7 @@ Shader "Hidden/ChocDino/UIFX/DistanceMap"
 		float2 offset = _MainTex_TexelSize.xy * _StepSize;
 		float2 closest = NULL_PIXEL;
 		// NOTE: this value should be big enough, as using 1.#INF was causing problems with some console compilers
-		#if SHADER_API_GLES
+		#if SHADER_API_GLES || SHADER_API_MOBILE || SHADER_API_SWITCH 
 		float minDist = 32768.0;
 		#else
 		float minDist = 16777216.0;
@@ -227,7 +235,7 @@ Shader "Hidden/ChocDino/UIFX/DistanceMap"
 		float2 offset = _MainTex_TexelSize.xy * _StepSize;
 		float2 closest = NULL_PIXEL;
 		// NOTE: this value should be big enough, as using 1.#INF was causing problems with some console compilers
-		#if SHADER_API_GLES
+		#if SHADER_API_GLES || SHADER_API_MOBILE || SHADER_API_SWITCH 
 		float minDist = 32768.0;
 		#else
 		float minDist = 16777216.0;
@@ -414,7 +422,7 @@ Shader "Hidden/ChocDino/UIFX/DistanceMap"
 			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment fragJumpFlood
-			#pragma multi_compile_local DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
+			#pragma multi_compile_local_fragment DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
 			ENDCG
 		}
 		Pass
@@ -423,7 +431,7 @@ Shader "Hidden/ChocDino/UIFX/DistanceMap"
 			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment fragJumpFloodSingleAxis
-			#pragma multi_compile_local DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
+			#pragma multi_compile_local_fragment DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
 			ENDCG
 		}
 		Pass
@@ -432,7 +440,7 @@ Shader "Hidden/ChocDino/UIFX/DistanceMap"
 			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment fragResolveDistance
-			#pragma multi_compile_local DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
+			#pragma multi_compile_local_fragment DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
 			ENDCG
 		}
 		Pass
@@ -441,7 +449,7 @@ Shader "Hidden/ChocDino/UIFX/DistanceMap"
 			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment fragResolveDistanceIOnOutMax
-			#pragma multi_compile_local DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
+			#pragma multi_compile_local_fragment DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
 			ENDCG
 		}
 		Pass
@@ -450,7 +458,7 @@ Shader "Hidden/ChocDino/UIFX/DistanceMap"
 			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment fragResolveDistanceSDF
-			#pragma multi_compile_local DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
+			#pragma multi_compile_local_fragment DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
 			ENDCG
 		}
 	}

@@ -1,10 +1,19 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
 namespace ChocDino.UIFX
 {
+	/// <summary>Which delta time to use for updating animations.</summary>
+	public enum TimeDeltaMode
+	{
+		/// <summary>Use Time.deltaTime</summary>
+		Normal,
+		/// <summary>Use Time.unscaledDeltaTime, but use Time.captureDeltaTime if it is set.</summary>
+		Unscaled,
+	}
+
 	/// <summary>Which vertex modifiers affect are used to calculate the vertex modifier effect.</summary>
 	public enum VertexModifierSource
 	{
@@ -40,5 +49,20 @@ namespace ChocDino.UIFX
 		Quarter = 4,
 		/// <summary>Downsample to an eighth the size.</summary>
 		Eighth = 8,
+	}
+
+	/// <summary>
+	/// Interface for controlling whether or not an effect/filter is applied and how strongly it is applied.
+	/// </summary>
+	public interface IEffectStrength
+	{
+		/// <summary>Strength 0.0 means the effect is not applied, Strength 1.0 means the effect is fully applied.</summary>
+		float Strength { get; set; }
+
+		/// <summary>Basically `Component.enabled`.</summary>
+		bool IsEnabled { get; }
+
+		/// <summary>Force rendering update.</summary>
+		void ForceUpdate();
 	}
 }

@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -173,6 +173,12 @@ namespace ChocDino.UIFX
 			if (preserveScale)
 			{
 				Vector3 scale = result.lossyScale;
+
+				// Clamp the value so we don't get division by zero - note we don't use Max() because we want to allow negative scale.
+				if (scale.x == 0f) scale.x = 0.0001f;
+				if (scale.y == 0f) scale.y = 0.0001f;
+				if (scale.z == 0f) scale.z = 0.0001f;
+
 				result *= Matrix4x4.Scale(new Vector3(targetScale.x / scale.x, targetScale.y / scale.y, targetScale.z / scale.z));
 			}
 		}
@@ -240,6 +246,82 @@ namespace ChocDino.UIFX
 					array[b] = t;
 				}
 			}
+		}
+
+		/// <summary>
+		/// Implementation of RectTransformUtility.PixelAdjustPoint()
+		/// </summary>
+		public static Vector2 PixelAdjustPoint(Vector2 point, RectTransform transform, Canvas canvas)
+		{
+			if (canvas == null || !canvas.pixelPerfect || canvas.renderMode == RenderMode.WorldSpace)
+			{
+				return point;
+			}
+
+			// 1. Convert local point to absolute Screen Space
+			Vector3 worldPoint = transform.TransformPoint(point);
+			Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(canvas.worldCamera, worldPoint);
+
+			// 2. Snap to the physical pixel grid
+			Vector2 snappedScreenPoint = new Vector2(
+				Mathf.Round(screenPoint.x),
+				Mathf.Round(screenPoint.y)
+			);
+
+			// 3. Convert back to the local coordinate system of this transform
+			RectTransformUtility.ScreenPointToLocalPointInRectangle(
+				transform,
+				snappedScreenPoint,
+				canvas.worldCamera,
+				out Vector2 localAdjustedPoint
+			);
+
+			return localAdjustedPoint;
+		}
+
+		/// <summary>
+		/// Implementation of RectTransformUtility.PixelAdjustRect()
+		/// </summary>
+		public static Rect PixelAdjustRect(RectTransform transform, Canvas canvas)
+		{
+			if (canvas == null || !canvas.pixelPerfect || canvas.renderMode == RenderMode.WorldSpace)
+			{
+				return transform.rect;
+			}
+
+			// 1. Convert local point to absolute Screen Space
+			Vector3 worldPointMin = transform.TransformPoint(transform.rect.min);
+			Vector3 worldPointMax = transform.TransformPoint(transform.rect.max);
+			Vector2 screenPointMin = RectTransformUtility.WorldToScreenPoint(canvas.worldCamera, worldPointMin);
+			Vector2 screenPointMax = RectTransformUtility.WorldToScreenPoint(canvas.worldCamera, worldPointMax);
+
+			// 2. Snap to the physical pixel grid
+			Vector2 snappedScreenPointMin = new Vector2(
+				Mathf.Round(screenPointMin.x),
+				Mathf.Round(screenPointMin.y)
+			);
+			Vector2 snappedScreenPointMax = new Vector2(
+				Mathf.Round(screenPointMax.x),
+				Mathf.Round(screenPointMax.y)
+			);
+
+			// TODO: new Unity implements some sort of scaling to make size the rectangle is always at least a pixel big.
+
+			// 3. Convert back to the local coordinate system of this transform
+			RectTransformUtility.ScreenPointToLocalPointInRectangle(
+				transform,
+				snappedScreenPointMin,
+				canvas.worldCamera,
+				out Vector2 localAdjustedPointMin
+			);
+			RectTransformUtility.ScreenPointToLocalPointInRectangle(
+				transform,
+				snappedScreenPointMax,
+				canvas.worldCamera,
+				out Vector2 localAdjustedPointMax
+			);
+
+			return Rect.MinMaxRect(localAdjustedPointMin.x, localAdjustedPointMin.y, localAdjustedPointMax.x, localAdjustedPointMax.y);
 		}
 
 		/// <summary>
@@ -349,6 +431,51 @@ namespace ChocDino.UIFX
 					}
 				}
 				break;
+			}
+			return result;
+		}
+
+		public static Vector2 GetNormalizedAnchorPosition(TextAnchor anchor)
+		{
+			Vector2 result = Vector2.zero;
+			switch (anchor)
+			{
+				case TextAnchor.UpperLeft:
+					result.x = 0f;
+					result.y = 1f;
+					break;
+				case TextAnchor.UpperCenter:
+					result.x = 0.5f;
+					result.y = 1f;
+					break;
+				case TextAnchor.UpperRight:
+					result.x = 1f;
+					result.y = 1f;
+					break;
+				case TextAnchor.MiddleLeft:
+					result.x = 0.0f;
+					result.y = 0.5f;
+					break;
+				case TextAnchor.MiddleCenter:
+					result.x = 0.5f;
+					result.y = 0.5f;
+					break;
+				case TextAnchor.MiddleRight:
+					result.x = 1f;
+					result.y = 0.5f;
+					break;
+				case TextAnchor.LowerLeft:
+					result.x = 0f;
+					result.y = 0f;
+					break;
+				case TextAnchor.LowerCenter:
+					result.x = 0.5f;
+					result.y = 0f;
+					break;
+				case TextAnchor.LowerRight:
+					result.x = 1f;
+					result.y = 0f;
+					break;
 			}
 			return result;
 		}

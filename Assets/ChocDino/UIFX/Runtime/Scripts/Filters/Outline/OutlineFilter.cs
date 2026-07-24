@@ -1,5 +1,5 @@
 ﻿//--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -29,6 +29,12 @@ namespace ChocDino.UIFX
 		Inside,
 		/// <summary>Grow the outline from the edge only outside.</summary>
 		Outside,
+	}
+
+	public enum OutlineFillMode
+	{
+		Color,
+		Gradient,
 	}
 
 	/// <summary>
@@ -63,16 +69,29 @@ namespace ChocDino.UIFX
 		[Range(0f, 1f)]
 		[SerializeField] float _sourceAlpha = 1.0f;
 
+		[Tooltip("")]
+		[SerializeField] OutlineFillMode _fillMode = OutlineFillMode.Color;
+
 		[Tooltip("The color of the outline.")]
 		[SerializeField] Color _color = Color.black;
 
+		[Tooltip("The gradient to use in OutlineFillMode.Gradient mode.")]
+		[SerializeField] Gradient _gradient = ColorUtils.GetBuiltInGradient(BuiltInGradient.SoftRainbow);
+
+		/// <summary>The resolution of the texture used by the gradient, ideally in powers of 2 size.</summary>
+		public int GradientResolution { get { return _gradientResolution; } set { ChangeProperty(ref _gradientResolution, value); } }
+
+		[Range(0f, 360f)]
+		[Tooltip("The angle for linear gradient in degrees.")]
+		[SerializeField] float _gradientLinearAngle = 0f;
+
 		//[SerializeReference] GradientShader _gradient = new GradientShader();
 
-		[Tooltip("The texture of the outline.")]
-		[SerializeField] Texture _texture;
+		//[Tooltip("The texture of the outline.")]
+		//[SerializeField] Texture _texture;
 
-		[SerializeField] Vector2 _textureOffset = Vector2.zero;
-		[SerializeField] Vector2 _textureScale = Vector2.one;
+		//[SerializeField] Vector2 _textureOffset = Vector2.zero;
+		//[SerializeField] Vector2 _textureScale = Vector2.one;
 
 		[Tooltip("The direction in which the outline grows from the edge.")]
 		[SerializeField] OutlineDirection _direction = OutlineDirection.Outside;
@@ -95,8 +114,17 @@ namespace ChocDino.UIFX
 		/// <summary>The transparency of the source content. Set to zero to make only the outline show. Range is [0..1] Default is 1.0</summary>
 		public float SourceAlpha { get { return _sourceAlpha; } set { ChangeProperty(ref _sourceAlpha, Mathf.Clamp01(value)); } }
 
+		/// <summary>The fill mode to use for the outline.</summary>
+		public OutlineFillMode FillMode { get { return _fillMode; } set { ChangeProperty(ref _fillMode, value); } }
+
 		/// <summary>The color of the outline.</summary>
 		public Color Color { get { return _color; } set { ChangeProperty(ref _color,value); } }
+
+		/// <summary>The gradient to use in FrameFillMode.Gradient mode.</summary>
+		public Gradient Gradient { get { return _gradient; } set { ChangePropertyRef(ref _gradient, value); } }
+
+		/// <summary>The angle for Linear gradient in degrees.</summary>
+		public float GradientLinearAngle { get { return _gradientLinearAngle; } set { ChangeProperty(ref _gradientLinearAngle, value); } }
 
 		/// <summary>The direction in which the outline grows from the edge.</summary>
 		public OutlineDirection Direction { get { return _direction; } set { ChangeProperty(ref _direction, value); } }
@@ -105,14 +133,16 @@ namespace ChocDino.UIFX
 		private ErodeDilate _erodeDilate = null;
 		private DistanceMap _distanceMap = null;
 
-		private const string BlendOutlineShaderPath = "Hidden/ChocDino/UIFX/Blend-Outline";
+		private const string DisplayShaderPath = "Hidden/ChocDino/UIFX/Blend-Outline";
 
 		static new class ShaderProp
 		{
 			public readonly static int SourceAlpha = Shader.PropertyToID("_SourceAlpha");
 			public readonly static int OutlineColor = Shader.PropertyToID("_OutlineColor");
 			public readonly static int Size = Shader.PropertyToID("_Size");
-			//public readonly static int FillTex = Shader.PropertyToID("_FillTex");
+			public readonly static int FillTex = Shader.PropertyToID("_FillTex");
+			public readonly static int GradientLinearStartLine = Shader.PropertyToID("_GradientLinearStartLine");
+			public readonly static int GradientLinearParams = Shader.PropertyToID("_GradientLinearParams");
 		}
 		static class ShaderKeyword
 		{
@@ -120,11 +150,27 @@ namespace ChocDino.UIFX
 			public const string Inside = "DIR_INSIDE";
 			public const string Outside = "DIR_OUTSIDE";
 			public const string DistanceMap = "DISTANCEMAP";
+			public const string UseTexture = "USE_TEXTURE";
 		}
 
+		private int _gradientResolution = 128;
+		private GradientTexture _textureFromGradient;
+
+		#if UNITY_EDITOR
+		[UnityEditor.InitializeOnLoadMethod]
+		static void RegisterUsedShaders()
+		{
+			ShaderUsageRegistry.Register(nameof(OutlineFilter), "Outline", ShaderUsageCategory.Filters, new []
+			{
+				Compositor.CompositeShaderPath, FilterBase.ResolveShaderPath,
+				DisplayShaderPath, BoxBlurReference.BlurShader.Id, ErodeDilate.ShaderId, DistanceMap.ShaderId
+			});
+		}
+		#endif
+		
 		protected override string GetDisplayShaderPath()
 		{
-			return BlendOutlineShaderPath;
+			return DisplayShaderPath;
 		}
 
 		internal override bool CanApplyFilter()
@@ -149,6 +195,12 @@ namespace ChocDino.UIFX
 
 		protected override void OnEnable()
 		{
+			Debug.Assert(_textureFromGradient == null);
+			if (_fillMode == OutlineFillMode.Gradient)
+			{
+				GradientTexture.Create(ref _textureFromGradient, _gradientResolution);
+			}
+
 			_blurfx = new BoxBlurReference();
 			_erodeDilate = new ErodeDilate();
 			_distanceMap = new DistanceMap();
@@ -172,6 +224,7 @@ namespace ChocDino.UIFX
 				_blurfx.FreeResources();
 				_blurfx = null;
 			}
+			ObjectHelper.Dispose(ref _textureFromGradient);
 			base.OnDisable();
 		}
 
@@ -231,17 +284,35 @@ namespace ChocDino.UIFX
 
 		protected override void SetupDisplayMaterial(Texture source, Texture result)
 		{
-			if (this.Strength >= 1f)
+			_displayMaterial.SetFloat(ShaderProp.SourceAlpha, Mathf.LerpUnclamped(1f, _sourceAlpha, this.Strength));
+			switch (_fillMode)
 			{
-				_displayMaterial.SetFloat(ShaderProp.SourceAlpha, _sourceAlpha);
-				_displayMaterial.SetColor(ShaderProp.OutlineColor, _color);
+				case OutlineFillMode.Color:
+					{
+						_displayMaterial.DisableKeyword(ShaderKeyword.UseTexture);
+						_displayMaterial.SetColor(ShaderProp.OutlineColor, _color);
+					}
+					break;
+				case OutlineFillMode.Gradient:
+					{
+						GradientTexture.Create(ref _textureFromGradient, _gradientResolution);
+						_textureFromGradient.Update(_gradient);
+						_displayMaterial.EnableKeyword(ShaderKeyword.UseTexture);
+						_displayMaterial.SetTexture(ShaderProp.FillTex, _textureFromGradient.Texture);
+						{
+							Vector2 uvPointOnStartLine;
+							Vector2 uvStartLineDirection;
+							float uvGradientLength;
+							float uvRectRatio;
+							GradientUtils.GetCssLinearGradientShaderParams(_gradientLinearAngle, _screenRect.GetRect(), out uvPointOnStartLine, out uvStartLineDirection, out uvGradientLength, out uvRectRatio);
+							_displayMaterial.SetVector(ShaderProp.GradientLinearStartLine, new Vector4(uvPointOnStartLine.x, uvPointOnStartLine.y, uvStartLineDirection.x, uvStartLineDirection.y));
+							_displayMaterial.SetVector(ShaderProp.GradientLinearParams, new Vector4(uvGradientLength, uvRectRatio, 0f, 0f));
+							//_displayMaterial.EnableKeyword(ShaderKeyword.GradientLinear);
+						}
+					}
+					break;
 			}
-			else
-			{
-				_displayMaterial.SetFloat(ShaderProp.SourceAlpha, Mathf.LerpUnclamped(1f, _sourceAlpha, this.Strength));
-				_displayMaterial.SetColor(ShaderProp.OutlineColor, _color);
-			}
-			switch(_direction)
+			switch (_direction)
 			{
 				case OutlineDirection.Both:
 					_displayMaterial.EnableKeyword(ShaderKeyword.Both);

@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -44,6 +44,11 @@ namespace ChocDino.UIFX.Editor
 
 		internal void OnGUI()
 		{
+			if (!Preferences.ShowHeaderAboutButtons)
+			{
+				return;
+			}
+
 			GUILayout.BeginHorizontal();
 			GUILayout.FlexibleSpace();
 			for (int i = 0; i < _infos.Length; i++)

@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -15,6 +15,7 @@ namespace ChocDino.UIFX.Demos
 		[Header("Demos")]
 		[SerializeField] GameObject _demosRoot = null;
 		[SerializeField] GameObject _startDemo = null;
+		[SerializeField] AssetBundle _minBundle;
 
 		[Header("UI")]
 		[SerializeField] Button _buttonPrev = null;
@@ -24,9 +25,9 @@ namespace ChocDino.UIFX.Demos
 		[SerializeField] Text _textProgress = null;
 		[SerializeField] Text _textFPS = null;
 
-		private GameObject[] _demos;
+		private List<GameObject> _demos;
 		public GameObject CurrentDemo { get { return _demos[_demoIndex]; } }
-		public int DemoCount { get { return _demos.Length; } }
+		public int DemoCount { get { return _demos.Count; } }
 
 		private int _demoIndex = 0;
 
@@ -37,14 +38,52 @@ namespace ChocDino.UIFX.Demos
 		void Start()
 		{
 			// Gather demos
-			_demos = new GameObject[_demosRoot.transform.childCount];
+			_demos = new List<GameObject>(_demosRoot.transform.childCount);
 			for (int i = 0; i < _demosRoot.transform.childCount; i++)
 			{
-				_demos[i] = _demosRoot.transform.GetChild(i).gameObject;
+				_demos.Add(_demosRoot.transform.GetChild(i).gameObject);
 			}
 
-			// Select starting demo from URL
+			// Remove demos not included in specified bundle
+			{
+				int bundleValue = (int)_minBundle;
+
+				#if UNITY_WEBGL
+				string bundleName = DemoUtils.GetUrlParameter(Application.absoluteURL, "bundle");
+				if (!string.IsNullOrEmpty(bundleName))
+				{
+					if (AssetBundle.Starter.ToString().StartsWith(bundleName, System.StringComparison.OrdinalIgnoreCase)) bundleValue = (int)AssetBundle.Starter;
+					else if (AssetBundle.Indie.ToString().StartsWith(bundleName, System.StringComparison.OrdinalIgnoreCase)) bundleValue = (int)AssetBundle.Indie;
+					else if (AssetBundle.Pro.ToString().StartsWith(bundleName, System.StringComparison.OrdinalIgnoreCase)) bundleValue = (int)AssetBundle.Pro;
+				}
+				#endif
+
+				for (int i = _demos.Count - 1; i >= 0; i--)
+				{
+					GameObject go = _demos[i];
+					var demoInfo = go.GetComponentInChildren<DemoInfo>(true);
+					if (demoInfo.exactBundle)
+					{
+						if ((int)demoInfo.bundle != bundleValue)
+						{
+							Debug.Log(go.name);
+							Destroy(go);
+							_demos.RemoveAt(i);
+						}
+					}
+					else
+					{
+						if ((int)demoInfo.bundle > bundleValue)
+						{
+							Debug.Log(go.name);
+							Destroy(go);
+							_demos.RemoveAt(i);
+						}
+					}
+				}
+			}
 			#if UNITY_WEBGL
+			// Select starting demo from URL
 			{
 				string demoName = DemoUtils.GetUrlParameter(Application.absoluteURL, "demo");
 				if (!string.IsNullOrEmpty(demoName))
@@ -67,6 +106,10 @@ namespace ChocDino.UIFX.Demos
 			{
 				Debug.Assert(GetDemoIndex(_startDemo) >= 0);
 			}
+			else
+			{
+				_startDemo = _demos[0];
+			}
 
 			// Setup UI
 			if (_buttonNext) { _buttonNext.onClick.AddListener(OnButtonNextClick); }
@@ -77,7 +120,7 @@ namespace ChocDino.UIFX.Demos
 				_scrollbar.onValueChanged.AddListener(OnScrollBar);
 			}
 
-			if (_demos != null && _demos.Length > 0)
+			if (_demos != null && _demos.Count > 0)
 			{
 				// Disable all demos
 				foreach (GameObject go in _demos)
@@ -97,9 +140,20 @@ namespace ChocDino.UIFX.Demos
 			}
 		}
 
+		bool IsPressedEscape()
+		{
+#if ENABLE_INPUT_SYSTEM && PACKAGE_INPUTSYSTEM
+			return UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+			return Input.GetKeyDown(KeyCode.Escape);
+#else
+			return false;
+#endif
+		}
+
 		void Update()
 		{
-			if (Input.GetKeyDown(KeyCode.Escape))
+			if (IsPressedEscape())
 			{
 				Application.Quit();
 			}
@@ -133,11 +187,11 @@ namespace ChocDino.UIFX.Demos
 				{
 					newScrollbarValue = _demoIndex / (float)(DemoCount - 1);
 				}
-				#if UNITY_2019_OR_NEWER
+#if UNITY_2019_OR_NEWER
 				_scrollbar.SetValueWithoutNotify(newScrollbarValue);
-				#else
+#else
 				_scrollbar.value = newScrollbarValue;
-				#endif
+#endif
 			}
 
 			CurrentDemo.SetActive(true);
@@ -175,6 +229,7 @@ namespace ChocDino.UIFX.Demos
 
 		void OnScrollBar(float progress)
 		{
+			progress = Mathf.Clamp01(progress);
 			int demo = Mathf.RoundToInt(progress * (DemoCount - 1));
 			if (demo != _demoIndex)
 			{
@@ -185,7 +240,7 @@ namespace ChocDino.UIFX.Demos
 		int GetDemoIndex(GameObject go)
 		{
 			int result = -1;
-			for (int i = 0; i < _demos.Length; i++)
+			for (int i = 0; i < _demos.Count; i++)
 			{
 				if (_demos[i] == go)
 				{

@@ -1,5 +1,5 @@
 ﻿//--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -27,13 +27,14 @@ namespace ChocDino.UIFX
 	/// </summary>
 	public class DistanceMap
 	{
-		const string ShaderId = "Hidden/ChocDino/UIFX/DistanceMap";
+		internal const string ShaderId = "Hidden/ChocDino/UIFX/DistanceMap";
 
 		static class ShaderProp
 		{
-			public static int StepSize = Shader.PropertyToID("_StepSize");
-			public static int DownSample = Shader.PropertyToID("_DownSample");
-			public static int InsideTex = Shader.PropertyToID("_InsideTex");
+			public readonly static int StepSize = Shader.PropertyToID("_StepSize");
+			public readonly static int AlphaRange = Shader.PropertyToID("_AlphaRange");
+			public readonly static int DownSample = Shader.PropertyToID("_DownSample");
+			public readonly static int InsideTex = Shader.PropertyToID("_InsideTex");
 		}
 		static class ShaderPass
 		{
@@ -55,23 +56,27 @@ namespace ChocDino.UIFX
 		private DistanceMapResult _resultType = DistanceMapResult.Outside;
 		private DistanceShape _distanceShape = DistanceShape.Circle;
 		private int _maxDistance = 8192;
+		private float _alphaMin = 0f;
+		private float _alphaMax = 1f;
 
 		public DistanceMapResult Result { get { return _resultType; } set { ChangeProperty(ref _resultType, value); } }
 		public DistanceShape DistanceShape { get { return _distanceShape; } set { ChangeProperty(ref _distanceShape, value); } }
 		public int MaxDistance { get { return _maxDistance; } set { ChangeProperty(ref _maxDistance, value); } }
+		public float AlphaMin { get { return _alphaMin; } set { ChangeProperty(ref _alphaMin, value); } }
+		public float AlphaMax { get { return _alphaMax; } set { ChangeProperty(ref _alphaMax, value); } }
 
-		private int _downSample = 1;
 		private Material _material;
 		private RenderTexture _rtDistance;
 		private RenderTexture _sourceTexture;
 		private RenderTexture _outputTexture;
 
-		private RenderTextureFormat _formatRed;
-		private RenderTextureFormat _formatRedGreen;
+		private static int _downSample = 1;
+		private static RenderTextureFormat _formatRed;
+		private static RenderTextureFormat _formatRedGreen;
 
 		private bool _materialsDirty = true;
 
-		public DistanceMap()
+		static DistanceMap()
 		{
 			_downSample = 1;
 			if ((Filters.PerfHint & PerformanceHint.AllowDownsampling) != 0)
@@ -152,7 +157,6 @@ namespace ChocDino.UIFX
 		{
 			if (ObjectHelper.ChangeProperty(ref backing, value))
 			{
-				backing = value;
 				_materialsDirty = true;
 			}
 		}
@@ -328,6 +332,7 @@ namespace ChocDino.UIFX
 
 		void UpdateMaterials()
 		{
+			_material.SetVector(ShaderProp.AlphaRange, new Vector2(_alphaMin, _alphaMax - _alphaMin));
 			_material.SetInt(ShaderProp.DownSample, _downSample);
 			if (_distanceShape == DistanceShape.Square)
 			{
@@ -370,8 +375,9 @@ namespace ChocDino.UIFX
 
 		RenderTexture GetTempJumpFloodTexture()
 		{
-			int w = _sourceTexture.width / _downSample;
-			int h = _sourceTexture.height / _downSample;
+			Debug.Assert(_sourceTexture.width > 0 && _sourceTexture.height > 0);
+			int w = Mathf.Max(1, _sourceTexture.width / _downSample);
+			int h = Mathf.Max(1, _sourceTexture.height / _downSample);
 
 			RenderTextureReadWrite rw = RenderTextureReadWrite.Linear;
 

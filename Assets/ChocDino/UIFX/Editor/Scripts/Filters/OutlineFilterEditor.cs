@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -38,7 +38,7 @@ namespace ChocDino.UIFX.Editor
 	internal class OutlineFilterEditor : FilterBaseEditor
 	{
 		private static readonly AboutInfo s_aboutInfo = 
-				new AboutInfo(s_aboutHelp, "UIFX - Outline Filter\n© Chocolate Dinosaur Ltd", "uifx-logo-outline-filter")
+				new AboutInfo(s_aboutHelp, "UIFX - Outline Filter\n© Chocolate Dinosaur Ltd", "uifx-icon")
 				{
 					sections = new AboutSection[]
 					{
@@ -46,18 +46,16 @@ namespace ChocDino.UIFX.Editor
 						{
 							buttons = new AboutButton[]
 							{
-								new AboutButton("User Guide", "https://www.chocdino.com/products/uifx/outline-filter/about/"),
-								new AboutButton("Scripting Guide", "https://www.chocdino.com/products/uifx/outline-filter/scripting/"),
-								new AboutButton("Components Reference", "https://www.chocdino.com/products/uifx/outline-filter/components/outline-filter/"),
-								new AboutButton("API Reference", "https://www.chocdino.com/products/uifx/outline-filter/API/ChocDino.UIFX/"),
+								new AboutButton("Components Reference", "https://www.chocdino.com/products/uifx/components/filters/outline-filter/"),
 							}
 						},
 						new AboutSection("Unity Asset Store Review\r\n<color=#ffd700>★★★★☆</color>")
 						{
 							buttons = new AboutButton[]
 							{
-								new AboutButton("Review <b>UIFX - Outline Filter</b>", "https://assetstore.unity.com/packages/slug/273578?aid=1100lSvNe#reviews"),
-								new AboutButton("Review <b>UIFX Bundle</b>", AssetStoreBundleReviewUrl),
+								new AboutButton("Review <b>UIFX - Pro Bundle</b>", AssetStoreProBundleReviewUrl),
+								new AboutButton("Review <b>UIFX - Indie Bundle</b>", AssetStoreIndieBundleReviewUrl),
+								new AboutButton("Review <b>UIFX - Starter Bundle</b>", AssetStoreStarterBundleReviewUrl),
 							}
 						},
 						new AboutSection("UIFX Support")
@@ -73,11 +71,13 @@ namespace ChocDino.UIFX.Editor
 					}
 				};
 
-		private static readonly AboutToolbar s_aboutToolbar = new AboutToolbar(new AboutInfo[] { s_upgradeToBundle, s_aboutInfo } );
+		private static readonly AboutToolbar s_aboutToolbar = new AboutToolbar(new AboutInfo[] { s_upgradeFromStarterBundle, s_upgradeFromIndieBundle, s_aboutInfo } );
 
 		private static readonly GUIContent Content_Distance = new GUIContent("Distance");
 		private static readonly GUIContent Content_Shape = new GUIContent("Shape");
 		private static readonly GUIContent Content_Outline = new GUIContent("Outline");
+		private static readonly GUIContent Content_FillMode = new GUIContent("Fill Mode");
+		private static readonly GUIContent Content_Angle = new GUIContent("Angle");
 
 		//private GradientShaderEditor _gradientEditor;
 
@@ -88,7 +88,12 @@ namespace ChocDino.UIFX.Editor
 		private SerializedProperty _propDistanceShape;
 		private SerializedProperty _propBlur;
 		private SerializedProperty _propSoftness;
+
+		private SerializedProperty _propFillMode;
 		private SerializedProperty _propColor;
+		private SerializedProperty _propGradient;
+		private SerializedProperty _propGradientLinearAngle;
+
 		//private SerializedProperty _propGradient;
 		//private SerializedProperty _propTexture;
 		//private SerializedProperty _propTextureOffset;
@@ -98,7 +103,7 @@ namespace ChocDino.UIFX.Editor
 		private SerializedProperty _propRenderSpace;
 		private SerializedProperty _propExpand;
 
-		void OnEnable()
+		protected override void OnEnable()
 		{
 			_propMethod = VerifyFindProperty("_method");
 			_propSize = VerifyFindProperty("_size");
@@ -106,7 +111,10 @@ namespace ChocDino.UIFX.Editor
 			_propDistanceShape = VerifyFindProperty("_distanceShape");
 			_propBlur = VerifyFindProperty("_blur");
 			_propSoftness = VerifyFindProperty("_softness");
+			_propFillMode = VerifyFindProperty("_fillMode");
 			_propColor = VerifyFindProperty("_color");
+			_propGradient = VerifyFindProperty("_gradient");
+			_propGradientLinearAngle = VerifyFindProperty("_gradientLinearAngle");
 			//_propGradient = VerifyFindProperty("_gradient");
 			//_propTexture = VerifyFindProperty("_texture");
 			//_propTextureOffset = VerifyFindProperty("_textureOffset");
@@ -116,6 +124,7 @@ namespace ChocDino.UIFX.Editor
 			_propStrength = VerifyFindProperty("_strength");
 			_propRenderSpace = VerifyFindProperty("_renderSpace");
 			_propExpand = VerifyFindProperty("_expand");
+			base.OnEnable();
 		}
 
 		public override void OnInspectorGUI()
@@ -139,7 +148,7 @@ namespace ChocDino.UIFX.Editor
 
 			GUILayout.Label(Content_Outline, EditorStyles.boldLabel);
 			EditorGUI.indentLevel++;
-			EnumAsToolbar(_propDirection);
+			EnumAsToolbarCompact(_propDirection);
 			EditorGUILayout.PropertyField(_propSize);
 			if (_propMethod.enumValueIndex == (int)OutlineMethod.DistanceMap)
 			{
@@ -152,9 +161,35 @@ namespace ChocDino.UIFX.Editor
 			}
 			EditorGUI.indentLevel--;
 
-			GUILayout.Label(Content_Fill, EditorStyles.boldLabel);
-			EditorGUI.indentLevel++;
-			EditorGUILayout.PropertyField(_propColor);
+			{
+				GUILayout.Label(Content_Fill, EditorStyles.boldLabel);
+				EditorGUI.indentLevel++;
+				EnumAsToolbarCompact(_propFillMode);
+				switch ((OutlineFillMode)_propFillMode.enumValueIndex)
+				{
+					case OutlineFillMode.Color:
+						EditorGUILayout.PropertyField(_propColor);
+						break;
+					case OutlineFillMode.Gradient:
+						EditorGUILayout.PropertyField(_propGradient, Content_Gradient);
+						EditorGUILayout.BeginHorizontal();
+						EditorGUILayout.PrefixLabel(Content_SpaceCharacter);
+						if (GUILayout.Button(Content_Reverse))
+						{
+							var g = GetGradient(_propGradient);
+							GradientUtils.Reverse(g);
+							SetGradient(_propGradient, g);
+						}
+						EditorGUILayout.EndHorizontal();
+						EditorGUILayout.PropertyField(_propGradientLinearAngle, Content_Angle);
+						break;
+				}
+				EditorGUI.indentLevel--;
+			}
+			
+			//GUILayout.Label(Content_Fill, EditorStyles.boldLabel);
+			//EditorGUI.indentLevel++;
+			//EditorGUILayout.PropertyField(_propColor);
 			/*if (_propMethod.enumValueIndex == (int)OutlineMethod.DistanceMap)
 			{
 				
@@ -182,12 +217,12 @@ namespace ChocDino.UIFX.Editor
 			}
 			TextureScaleOffset(_propTexture, _propTextureScale, _propTextureOffset, new GUIContent("Texture"));
 			*/
-			EditorGUI.indentLevel--;
+			//EditorGUI.indentLevel--;
 
 			GUILayout.Label(Content_Apply, EditorStyles.boldLabel);
 			EditorGUI.indentLevel++;
 			EditorGUILayout.PropertyField(_propSourceAlpha);
-			EnumAsToolbarCompact(_propRenderSpace);
+			DrawFilterRenderSpaceControl(_propRenderSpace);
 			EnumAsToolbarCompact(_propExpand);
 			DrawStrengthProperty(_propStrength);
 			EditorGUI.indentLevel--;

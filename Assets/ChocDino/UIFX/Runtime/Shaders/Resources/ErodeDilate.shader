@@ -263,7 +263,7 @@ Shader "Hidden/ChocDino/UIFX/ErodeDilate"
 			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment fragErodeAlpha
-			#pragma multi_compile_local DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
+			#pragma multi_compile_local_fragment DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
 			ENDCG
 		}
 
@@ -273,7 +273,7 @@ Shader "Hidden/ChocDino/UIFX/ErodeDilate"
 			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment fragDilateAlpha
-			#pragma multi_compile_local DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
+			#pragma multi_compile_local_fragment DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
 			ENDCG
 		}
 
@@ -283,7 +283,7 @@ Shader "Hidden/ChocDino/UIFX/ErodeDilate"
 			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment fragErodeDilateAlpha
-			#pragma multi_compile_local DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
+			#pragma multi_compile_local_fragment DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
 			ENDCG
 		}
 
@@ -293,7 +293,7 @@ Shader "Hidden/ChocDino/UIFX/ErodeDilate"
 			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment fragErode
-			#pragma multi_compile_local DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
+			#pragma multi_compile_local_fragment DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
 			ENDCG
 		}
 
@@ -303,7 +303,7 @@ Shader "Hidden/ChocDino/UIFX/ErodeDilate"
 			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment fragDilate
-			#pragma multi_compile_local DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
+			#pragma multi_compile_local_fragment DIST_SQUARE DIST_DIAMOND DIST_CIRCLE
 			ENDCG
 		}
 

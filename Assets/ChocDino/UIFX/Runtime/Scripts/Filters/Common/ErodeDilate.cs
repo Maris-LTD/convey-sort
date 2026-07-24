@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -9,7 +9,7 @@ namespace ChocDino.UIFX
 {
 	public class ErodeDilate
 	{
-		const string ShaderId = "Hidden/ChocDino/UIFX/ErodeDilate";
+		internal const string ShaderId = "Hidden/ChocDino/UIFX/ErodeDilate";
 
 		private static class ShaderProp
 		{
@@ -64,7 +64,6 @@ namespace ChocDino.UIFX
 		{ 
 			if (ObjectHelper.ChangeProperty(ref backing, value))
 			{
-				backing = value;
 				_materialsDirty = true;
 			}
 		}
@@ -158,6 +157,8 @@ namespace ChocDino.UIFX
 		{
 			_material.SetFloat(ShaderProp.ErodeRadius, erodeSize);
 			_material.SetFloat(ShaderProp.DilateRadius, dilateSize);
+
+			dst.DiscardContents();
 
 			if (erodeSize <= 0f)
 			{

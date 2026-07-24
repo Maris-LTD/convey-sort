@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -30,6 +30,7 @@ namespace ChocDino.UIFX
 	{
 		SoftRainbow,
 		Grey80ToClear,
+		PinkYellow,
 	}
 
 	[UnityInternal.ExcludeFromDocs]
@@ -37,6 +38,7 @@ namespace ChocDino.UIFX
 	{
 		private static Gradient s_softRainbowGradient;
 		private static Gradient s_grey80ToClearGradient;
+		private static Gradient s_pinkYellowGradient;
 
 		[UnityInternal.ExcludeFromDocs]
 		public static Gradient GetBuiltInGradient(BuiltInGradient b)
@@ -49,6 +51,9 @@ namespace ChocDino.UIFX
 				break;
 				case BuiltInGradient.Grey80ToClear:
 				result = s_grey80ToClearGradient;
+				break;
+				case BuiltInGradient.PinkYellow:
+				result = s_pinkYellowGradient;
 				break;
 			}
 
@@ -91,12 +96,27 @@ namespace ChocDino.UIFX
 				s_grey80ToClearGradient = new Gradient();
 				s_grey80ToClearGradient.SetKeys(keys, alpha);
 			}
+			{
+				GradientColorKey[] keys = new GradientColorKey[2];
+				keys[0].time = 0f;
+				keys[0].color = new Color(0.8490566f, 0.1874332f, 0.5700046f, 1f);
+				keys[1].time = 1f;
+				keys[1].color = new Color(1f, 0.8650172f, 0.1415094f, 1f);
+				GradientAlphaKey[] alpha = new GradientAlphaKey[2];
+				alpha[0].time = 0f;
+				alpha[0].alpha = 1f;
+				alpha[1].time = 1f;
+				alpha[1].alpha = 1f;
+				s_pinkYellowGradient = new Gradient();
+				s_pinkYellowGradient.SetKeys(keys, alpha);
+			}
 		}
 
 		public static Gradient CloneGradient(Gradient gradient)
 		{
 			Gradient result = new Gradient();
-			result.SetKeys(gradient.colorKeys, gradient.alphaKeys);
+			var gradientRead = new GradientRead(gradient);
+			gradientRead.Write(result);
 			return result;
 		}
 
@@ -179,6 +199,12 @@ namespace ChocDino.UIFX
 		private static float cbrtf(float v)
 		{
 			return Mathf.Sign(v) * Mathf.Pow(Mathf.Abs(v), 1f / 3f);
+		}
+
+		// Certain color values are agnostic of gamma/linear color-space conversion, such as Color.white, Color.black, Color.red etc..
+		internal static bool IsColorGammaLinearConversionAgnostic(Color c)
+		{
+			return ((c.r == 0f || c.r == 1f) && (c.g == 0f || c.g == 1f) && (c.b == 0f || c.b == 1f));
 		}
 
 		internal static void ConvertMeshVertexColorsToLinear(Mesh mesh, ref List<Color> colorCache)

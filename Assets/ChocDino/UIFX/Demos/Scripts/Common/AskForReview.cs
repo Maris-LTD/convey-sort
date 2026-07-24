@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -14,15 +14,9 @@ namespace ChocDino.UIFX.Demos
 		enum Product
 		{
 			Unknown,
-			Bundle,
-			BlurFilter,
-			DropShadowFilter,
-			ExtrudeFilter,
-			FrameFilter,
-			GlowFilter,
-			MotionBlur,
-			OutlineFilter,
-			Trail,
+			StarterBundle,
+			IndieBundle,
+			ProBundle,
 		}
 
 		[SerializeField] Product _product = Product.Unknown;
@@ -36,16 +30,9 @@ namespace ChocDino.UIFX.Demos
 			}
 		}
 
-		private readonly static string BundleId = "266945";
-		private readonly static string BlurFilterId = "268262";
-
-		private readonly static string DropShadowFilterId = "272733";
-		private readonly static string ExtrudeFilterId = "276742";
-		private readonly static string FrameFilterId = "301228";
-		private readonly static string GlowFilterId = "274847";
-		private readonly static string MotionBlurId = "260687";
-		private readonly static string OutlineFilterId = "273578";
-		private readonly static string TrailId = "260697";
+		private readonly static string StarterBundleId = "351962";
+		private readonly static string IndieBundleId = "351964";
+		private readonly static string ProBundleId = "384538";
 
 		private static string GetReviewUrl(string assetId)
 		{
@@ -54,71 +41,29 @@ namespace ChocDino.UIFX.Demos
 
 		private string GetBestReviewUrl()
 		{
-			// Try to work out which asset package is being used
-			if (GetTypeFromName("ChocDino.UIFX.FillGradientFilter") != null)
-			{
-				return GetReviewUrl(BundleId);
-			}
-
 			switch (_product)
 			{
-				case Product.Bundle:
-				return GetReviewUrl(BundleId);
-				case Product.BlurFilter:
-				return GetReviewUrl(BlurFilterId);
-				case Product.DropShadowFilter:
-				return GetReviewUrl(DropShadowFilterId);
-				case Product.ExtrudeFilter:
-				return GetReviewUrl(ExtrudeFilterId);
-				case Product.FrameFilter:
-				return GetReviewUrl(FrameFilterId);
-				case Product.GlowFilter:
-				return GetReviewUrl(GlowFilterId);
-				case Product.MotionBlur:
-				return GetReviewUrl(MotionBlurId);
-				case Product.OutlineFilter:
-				return GetReviewUrl(OutlineFilterId);
-				case Product.Trail:
-				return GetReviewUrl(TrailId);
+				case Product.StarterBundle:
+					return GetReviewUrl(StarterBundleId);
+				case Product.IndieBundle:
+					return GetReviewUrl(IndieBundleId);
+				case Product.ProBundle:
+					return GetReviewUrl(ProBundleId);
 				default:
 				case Product.Unknown:
 				break;
 			}
 
-			if (GetTypeFromName("ChocDino.UIFX.BlurFilter") != null)
+			if (GetTypeFromName("ChocDino.UIFX.WipeFilter") != null)
 			{
-				return GetReviewUrl(BlurFilterId);
+				return GetReviewUrl(ProBundleId);
 			}
-			if (GetTypeFromName("ChocDino.UIFX.DropShadowFilter") != null)
+			if (GetTypeFromName("ChocDino.UIFX.CompositeLayer") != null)
 			{
-				return GetReviewUrl(DropShadowFilterId);
-			}
-			if (GetTypeFromName("ChocDino.UIFX.ExtrudeFilter") != null)
-			{
-				return GetReviewUrl(ExtrudeFilterId);
-			}
-			if (GetTypeFromName("ChocDino.UIFX.FrameFilter") != null)
-			{
-				return GetReviewUrl(FrameFilterId);
-			}
-			if (GetTypeFromName("ChocDino.UIFX.GlowFilter") != null)
-			{
-				return GetReviewUrl(GlowFilterId);
-			}
-			if (GetTypeFromName("ChocDino.UIFX.OutlineFilter") != null)
-			{
-				return GetReviewUrl(OutlineFilterId);
-			}
-			if (GetTypeFromName("ChocDino.UIFX.MotionBlurReal") != null)
-			{
-				return GetReviewUrl(MotionBlurId);
-			}
-			if (GetTypeFromName("ChocDino.UIFX.TrailEffect") != null)
-			{
-				return GetReviewUrl(TrailId);
+				return GetReviewUrl(IndieBundleId);
 			}
 
-			return GetReviewUrl(BundleId);
+			return GetReviewUrl(StarterBundleId);
 		}
 
 		public static System.Type GetTypeFromName(string name)

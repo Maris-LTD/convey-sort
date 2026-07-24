@@ -1,5 +1,5 @@
 ﻿//--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -53,13 +53,19 @@ namespace ChocDino.UIFX
 			{
 				internal const int Horizontal = 0;
 				internal const int Vertical = 1;
+				internal const int HorizontalFrac = 2;
+				internal const int VerticalFrac = 3;
+				internal const int Box = 4;
+				internal const int BoxFrac = 5;
 			}
 		}
 
+		public bool Fractional { get { return _supportsFractionalKernel; } set { _supportsFractionalKernel = value; } }
 		public BlurAxes2D BlurAxes2D { get { return _blurAxes2D; } set { _blurAxes2D = value; } }
 		public Downsample Downsample { get { return _downSample; } set { if (_downSample != value) { _downSample = value; _materialDirty = true; } } }
 		public int IterationCount { get { return _iterationCount; } set { value = Mathf.Clamp(value, 1, 6); if (_iterationCount != value) { _iterationCount = value; } } }
 
+		private bool _supportsFractionalKernel = true;
 		private int _iterationCount = 3;
 		private Downsample _downSample = Downsample.Auto;
 		private float _blurSize = 0.05f;
@@ -115,24 +121,6 @@ namespace ChocDino.UIFX
 			}
 		}
 
-		/*private RenderTexture BlitCopy(RenderTexture src)
-		{
-			var target = GetTexture();
-			Graphics.Blit(src, target);
-			target.IncrementUpdateCount();
-			ReturnTexture(src);
-			return target;
-		}
-
-		private RenderTexture BlitBlur(RenderTexture src, int pass)
-		{
-			var target = GetTexture();
-			Graphics.Blit(src, target, _material, pass);
-			target.IncrementUpdateCount();
-			ReturnTexture(src);
-			return target;
-		}*/
-
 		public RenderTexture Process(RenderTexture sourceTexture)
 		{
 			Debug.Assert(sourceTexture != null);
@@ -154,32 +142,27 @@ namespace ChocDino.UIFX
 			}
 
 			RenderTexture src = _sourceTexture;
-			//RenderTexture dst = null;
-
-			//FreeSource(src);
-			//dst = GetTexture();
 
 			if (GetScaledRadius() > 0f)
 			{
-				//_rtBlurA = GetTexture(ref _outputTexture);
-				//_rtBlurB = GetTexture(ref _rtBlurB);
-
-				//int idx = 0;
-			//	RenderTexture[] rt = new RenderTextre[2];
-			//	rt[0] = _outputTexture;
-			//	rt[1] = GetTexture(_rt[1]);
-
 				// Have to downsample first otherwise it will be biased in the first blur pass direction
 				// leading to slightly stretched result
 				if (GetDownsampleFactor() > 1)
 				{
+					_rtBlurV.DiscardContents();
 					Graphics.Blit(src, _rtBlurV);
 					_rtBlurV.IncrementUpdateCount();
 					src = _rtBlurV;
+				}
 
-					//idx++;
-					//src = rt[idx % 2];
-					//dst = rt[(idx+1)%2];
+				bool isFractionalKernel = _supportsFractionalKernel;
+				if (isFractionalKernel)
+				{
+					float radius = GetScaledRadius();
+					if (radius == Mathf.Floor(radius))
+					{
+						isFractionalKernel = false;
+					}
 				}
 
 				// Blur
@@ -188,15 +171,25 @@ namespace ChocDino.UIFX
 				{
 					if (_blurAxes2D == BlurAxes2D.Default)
 					{
-						Graphics.Blit(src, _rtBlurH, _material, BlurShader.Pass.Horizontal);
+						int pass = isFractionalKernel ? BlurShader.Pass.HorizontalFrac : BlurShader.Pass.Horizontal;
+						_rtBlurH.DiscardContents();
+						Graphics.Blit(src, _rtBlurH, _material, pass);
 						_rtBlurH.IncrementUpdateCount();
-						Graphics.Blit(_rtBlurH, _rtBlurV, _material, BlurShader.Pass.Vertical);
+
+						pass = isFractionalKernel ? BlurShader.Pass.VerticalFrac : BlurShader.Pass.Vertical;
+						_rtBlurV.DiscardContents();
+						Graphics.Blit(_rtBlurH, _rtBlurV, _material, pass);
 						_rtBlurV.IncrementUpdateCount();
 						src = _rtBlurV;
 					}
 					else
 					{
 						int pass = (_blurAxes2D == BlurAxes2D.Horizontal) ? BlurShader.Pass.Horizontal : BlurShader.Pass.Vertical;
+						if (isFractionalKernel)
+						{
+							pass = (_blurAxes2D == BlurAxes2D.Horizontal) ? BlurShader.Pass.HorizontalFrac : BlurShader.Pass.VerticalFrac;
+						}
+
 						var dst = _rtBlurH;
 						bool isOdd = (i&1) != 0;
 						if (isOdd)
@@ -204,6 +197,7 @@ namespace ChocDino.UIFX
 							dst = _rtBlurV;
 						}
 
+						dst.DiscardContents();
 						Graphics.Blit(src, dst, _material, pass);
 						dst.IncrementUpdateCount();
 						src = dst;
@@ -272,6 +266,7 @@ namespace ChocDino.UIFX
 				}
 
 				rt = RenderTexture.GetTemporary(w, h, 0, format, RenderTextureReadWrite.Linear);
+				rt.wrapMode = TextureWrapMode.Clamp;
 			}
 		}
 

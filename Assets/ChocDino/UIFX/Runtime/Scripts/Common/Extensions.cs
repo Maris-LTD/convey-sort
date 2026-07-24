@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -10,6 +10,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Rendering;
+using UnityBlendMode = UnityEngine.Rendering.BlendMode;
 
 namespace ChocDino.UIFX
 {
@@ -27,32 +29,53 @@ namespace ChocDino.UIFX
 
 	public static class ObjectHelper
 	{
-		public static void Destroy<T>(ref T obj) where T : Object
+		public static void Destroy<T>(ref T obj, bool delayDestroy = false) where T : Object
 		{
 			if (obj)
 			{
-				Destroy(obj);
+				Destroy(obj, delayDestroy);
 				obj = null;
 			}
 		}
 
-		public static void Destroy<T>(T obj) where T : Object
+		public static void Destroy<T>(T obj, bool delayDestroy = false) where T : Object
 		{
-			if (obj)
+			if (obj != null)
 			{
 				#if UNITY_EDITOR
-				if (!Application.isPlaying)
+				if (delayDestroy)
+				{
+					UnityEditor.EditorApplication.delayCall += () =>
+					{
+						Object.DestroyImmediate(obj);
+					};
+					return;
+				}
+				#endif
+				
+				#if UNITY_EDITOR
+				if (ShouldUseDestroyImmediate())
 				{
 					Object.DestroyImmediate(obj);
+					return;
 				}
-				else
 				#endif
-				{
-					Object.Destroy(obj);
-				}
+
+				Debug.Assert(delayDestroy == false);
+				Object.Destroy(obj);
 			}
 		}
 
+		#if UNITY_EDITOR
+		static bool ShouldUseDestroyImmediate()
+		{
+			return !Application.isPlaying || 
+				UnityEditor.BuildPipeline.isBuildingPlayer ||
+				UnityEditor.EditorApplication.isCompiling ||
+				UnityEditor.EditorApplication.isUpdating;
+		}
+		#endif
+		
 		public static void Dispose<T>(ref T obj) where T : System.IDisposable
 		{
 			if (obj != null)
@@ -108,18 +131,43 @@ namespace ChocDino.UIFX
 		public static bool MaterialOutputsPremultipliedAlpha(Material material)
 		{
 			bool result = false;
-
-			if (material.HasProperty(UnityShaderProp.BlendSrc) && material.HasProperty(UnityShaderProp.BlendDst))
+			Debug.Assert(material != null);
+			if (material)
 			{
-				result = ((material.GetInt(UnityShaderProp.BlendSrc) == (int)UnityEngine.Rendering.BlendMode.One) && (material.GetInt(UnityShaderProp.BlendDst) == (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
-				return result;
-			}
+				// Detect use of "UI/Default" shader
+				if (material == Graphic.defaultGraphicMaterial || material.shader == Graphic.defaultGraphicMaterial.shader)
+				{
+					#if UNITY_UI_PREMULTIPLIED
+					return true;
+					#else
+					return false;
+					#endif
+				}
 
-			string tag = material.GetTag("OutputsPremultipliedAlpha", false, string.Empty);
-			if (!string.IsNullOrEmpty(tag))
-			{
-				result = (tag.ToLower() == "true");
-				return result;
+				if (material.HasProperty(UnityShaderProp.SrcBlend) && material.HasProperty(UnityShaderProp.DstBlend))
+				{
+					result = ((material.GetInt(UnityShaderProp.SrcBlend) == (int)UnityBlendMode.One) && (material.GetInt(UnityShaderProp.DstBlend) == (int)UnityBlendMode.OneMinusSrcAlpha));
+					if (result)
+					{
+						if (material.HasProperty(UnityShaderProp.AlphaSrcBlend) && material.HasProperty(UnityShaderProp.AlphaDstBlend))
+						{
+							result = ((material.GetInt(UnityShaderProp.AlphaSrcBlend) == (int)UnityBlendMode.One) && (material.GetInt(UnityShaderProp.AlphaDstBlend) == (int)UnityBlendMode.OneMinusSrcAlpha));
+							return result;
+						}
+					}
+				}
+
+				if (material.HasProperty(UnityShaderProp.BlendSrc) && material.HasProperty(UnityShaderProp.BlendDst))
+				{
+					result = ((material.GetInt(UnityShaderProp.BlendSrc) == (int)UnityBlendMode.One) && (material.GetInt(UnityShaderProp.BlendDst) == (int)UnityBlendMode.OneMinusSrcAlpha));
+					return result;
+				}
+
+				string tag = material.GetTag("OutputsPremultipliedAlpha", false, string.Empty);
+				if (!string.IsNullOrEmpty(tag))
+				{
+					return string.Equals(tag, "true", System.StringComparison.OrdinalIgnoreCase);
+				}
 			}
 
 			// Assume the output is pre-multiplied if Unity version > 2020
@@ -132,8 +180,51 @@ namespace ChocDino.UIFX
 		}
 	}
 
+	public static class AnimationCurveHelper
+	{
+		public static bool HasOutOfRangeValues(this AnimationCurve curve, float timeMin, float timeMax, float valueMin, float valueMax = float.MaxValue)
+		{
+			bool result = false;
+			foreach (var key in curve.keys)
+			{
+				if (key.time < timeMin || key.time > timeMax || key.value < valueMin || key.value > valueMax)
+				{
+					result = true;
+					break;
+				}
+			}
+			return result;
+		}
+	}
+
 	public static class EditorHelper
 	{
+		#if UNITY_EDITOR
+		public static bool IsEditingCurve()
+		{
+			return IsInteractingWithWindow("CurveEditorWindow");
+		}
+
+		private static bool IsInteractingWithWindow(string windowName)
+		{
+			bool result = false;
+			var window = UnityEditor.EditorWindow.focusedWindow;
+			if (window)
+			{
+				result = window.GetType().ToString().Contains(windowName);
+			}
+			if (!result)
+			{
+				window = UnityEditor.EditorWindow.mouseOverWindow;
+				if (window)
+				{
+					result = window.GetType().ToString().Contains(windowName);
+				}
+			}
+			return result;
+		}
+		#endif
+
 		public static bool IsInContextPrefabMode()
 		{
 			bool result = false;
@@ -154,22 +245,29 @@ namespace ChocDino.UIFX
 			#endif
 			return result;
 		}
+		
+		public static bool IsPartOfPrefabStage(GameObject go)
+		{
+			bool result = false;
+			#if UNITY_EDITOR
+			#if UNITY_2021_2_OR_NEWER
+			var stage = UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage();
+			if (stage != null && stage.mode == UnityEditor.SceneManagement.PrefabStage.Mode.InContext)
+			{
+				result = stage.IsPartOfPrefabContents(go);
+			}
+			#elif UNITY_2019_1_OR_NEWER
+			Debug.Log("IsPartOfPrefabStage1");
+			var stage = UnityEditor.Experimental.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage();
+			if (stage != null)
+			{
+				Debug.Log("IsPartOfPrefabStage2");
+				result = stage.IsPartOfPrefabContents(go);
+				Debug.Log("IsPartOfPrefabStage3" + result);
+			}
+			#endif
+			#endif
+			return result;
+		}
 	}
-
-	#if !UNITY_2019_2_OR_NEWER
-	/// Prior to 2019.2 [InspectorName] (use to rename enums in the inspector) is internal in UnityEngine, so we just declare the stub here to fix compile issues
-	[System.AttributeUsage(System.AttributeTargets.Field, Inherited = true, AllowMultiple = false)]
-	internal class InspectorNameAttribute : PropertyAttribute
-	{
-		public InspectorNameAttribute(string displayName) {}
-	}
-	#endif
-
-	#if !UNITY_2018_3_OR_NEWER
-	/// Prior to 2018.3 [ExecuteAlways] didn't exist, so we just declare the stub here to fix compile issues
-	public sealed class ExecuteAlways : System.Attribute
-	{
-		public ExecuteAlways() {}
-	}
-	#endif
 }

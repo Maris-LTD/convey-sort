@@ -1,5 +1,5 @@
 ﻿//--------------------------------------------------------------------------//
-// Copyright 2023-2025 Chocolate Dinosaur Ltd. All rights reserved.         //
+// Copyright 2023-2026 Chocolate Dinosaur Ltd. All rights reserved.         //
 // For full documentation visit https://www.chocolatedinosaur.com           //
 //--------------------------------------------------------------------------//
 
@@ -38,7 +38,7 @@ namespace ChocDino.UIFX
 		private const PerformanceHint PerfHint_Default = PerformanceHint.Default;
 
 		#if !UNITY_EDITOR
-			#if UNITY_ANDROID || UNITY_IOS || UNITY_VISIONOS || UNITY_TVOS
+			#if UNITY_ANDROID || UNITY_IOS || UNITY_VISIONOS || UNITY_TVOS || UNITY_SWITCH
 				public readonly static PerformanceHint PerfHint = PerfHint_Low;
 			#else
 				public readonly static PerformanceHint PerfHint = PerfHint_Default;
