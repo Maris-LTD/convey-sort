@@ -1,4 +1,5 @@
 using BallSort.Adapter;
+using BallSort.GameData;
 using BallSort.Global;
 using BallSort.OutGame;
 using Electron.Eject;
@@ -60,6 +61,10 @@ namespace BallSort.GameFlow
         public void CheckNextLevel()
         {
             int currentLevel = _gameUserData.Level;
+            // Kick prefetch ngay cả khi rẽ ra Home: nếu chỉ prefetch lúc vào màn thì thời gian ngồi
+            // Home hoàn toàn không tải trước gì, và cú bấm Play đầu tiên lãnh trọn thời gian chờ mạng.
+            LevelLoader.NotifyPlayerAt(currentLevel);
+
             if (currentLevel < forcePlayLevel || TestSession.HasPendingLevel)
             {
                 GotoInGame(currentLevel);
@@ -72,7 +77,16 @@ namespace BallSort.GameFlow
 
         public void GotoInGame(int levelIndex)
         {
-            ToggleInGame(levelIndex);
+            // Level test từ MapTool/preview đã cầm sẵn LevelData — không qua cổng, vào thẳng.
+            if (TestSession.HasPendingLevel)
+            {
+                ToggleInGame(levelIndex);
+                return;
+            }
+
+            // Cổng vào màn: blob đã cache thì coroutine chạy trọn trong frame này (không yield lần nào)
+            // nên luồng y hệt trước khi có SDK; chỉ cold start/offline mới chờ thật, và Loading đang che.
+            StartCoroutine(LevelLoader.EnsureReady(levelIndex, () => ToggleInGame(levelIndex)));
         }
 
         private void GotoOutGame()
