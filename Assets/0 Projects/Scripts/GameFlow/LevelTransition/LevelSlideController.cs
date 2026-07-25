@@ -48,12 +48,16 @@ namespace BallSort.GameFlow.LevelTransition
             var handle = visualBuilder.Build(nextData, offset);
             Vector3 camTarget = endPos + offset;
 
+            // TODO(camdebug): log tạm để chẩn đoán lệch camera — xoá sau khi xong
+            Debug.Log($"[CamDebug] Slide.Play f={Time.frameCount} next={nextLevelIndex} from={startPos} to={camTarget} endSize={endSize:F2}");
+
             var seq = DOTween.Sequence();
             seq.Join(cam.transform.DOMove(camTarget, duration).SetEase(ease));
             seq.Join(DOTween.To(() => cam.orthographicSize, x => cam.orthographicSize = x, endSize, duration)
                 .SetEase(ease));
             seq.OnComplete(() =>
             {
+                Debug.Log($"[CamDebug] Slide.Arrived f={Time.frameCount} camPos={cam.transform.position} ortho={cam.orthographicSize:F2}");
                 onArrived?.Invoke();
                 handle?.Clear();
                 _isPlaying = false;

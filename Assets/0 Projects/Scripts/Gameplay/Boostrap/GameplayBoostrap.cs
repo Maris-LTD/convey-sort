@@ -135,9 +135,13 @@ namespace BallSort.Gameplay
 
             try
             {
+                // TODO(camdebug): log tạm để chẩn đoán lệch camera — xoá sau khi xong
+                int beforeFrame = Time.frameCount;
+                Debug.Log($"[CamDebug] Boostrap.Setup BEGIN lv={levelIndex} f={beforeFrame}");
                 // Lineup platform (LiveOps) trước, LevelLoader tự fallback bundled Resources;
                 // vị trí vượt lineup được clamp về level cuối (thay clamp 150 cứng cũ).
                 LevelData data = await LevelLoader.LoadAsync(levelIndex);
+                Debug.Log($"[CamDebug] Boostrap.Setup DATA lv={levelIndex} awaitFrames={Time.frameCount - beforeFrame} size={(data != null ? $"{data.width}x{data.height}" : "NULL")}");
                 if (data == null)
                 {
                     Debug.LogError($"[GameplayBoostrap] Level {levelIndex} not available (no lineup, no bundled asset).", this);

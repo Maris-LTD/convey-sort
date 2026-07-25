@@ -21,6 +21,8 @@ namespace BallSort.Gameplay.GameCamera
             ComputeFraming(mapSize, out var position, out var orthoSize);
             gameplayCam.orthographicSize = orthoSize;
             gameplayCam.transform.position = position;
+            // TODO(camdebug): log tạm để chẩn đoán lệch camera — xoá sau khi xong
+            Debug.Log($"[CamDebug] SetCameraSize f={Time.frameCount} map={mapSize} top={uiTopOffset:F1} bottom={uiBottomOffset:F1} pixelH={gameplayCam.pixelHeight} ortho={orthoSize:F2} pos={position} canvasScaleY={(uiCanvas != null ? uiCanvas.transform.lossyScale.y : -1f):F5}");
         }
 
         // Same math as SetCameraSize but returns the target framing instead of applying it, so a transition can
