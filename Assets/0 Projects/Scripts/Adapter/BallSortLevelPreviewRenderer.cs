@@ -8,20 +8,12 @@ using VCGames.LiveOps;
 
 namespace BallSort.Adapter
 {
-    /// <summary>
-    /// Renderer cho Editor preview-capture (VCGames → LiveOps → Levels Sync → "Chụp preview còn thiếu").
-    /// Đi đúng đường test level của MapTool: TestSession.Prepare + GotoInGame → GameplayBoostrap
-    /// dựng board từ LevelData pending (tracking/UseLife tự skip), rồi chụp board camera → JPG dọc 9:16.
-    ///
-    /// ĐẶT RENDERER Ở LOADING SCENE, KHÔNG PHẢI PLAY: Play.unity không đứng một mình được — core service
-    /// (IEventBus, IRequestBus, IGameUserData…) do Loading scene boot rồi register vào Electron.Eject
-    /// (service-locator toàn cục). Vào PlayMode thẳng từ Play → mọi [Inject] null → StartLevel NPE.
-    /// Nên Preview Scene Path = Loading.unity; renderer DontDestroyOnLoad để sống khi Loading tự
-    /// LoadScene("Play"), rồi ĐỢI PlaySceneController xuất hiện mới lái level.
-    ///
-    /// URP: không gọi Camera.Render() thủ công — set targetTexture rồi chờ pipeline render frame kế.
-    /// Chỉ Editor tool gọi — không gì trong player build đụng tới.
-    /// </summary>
+    // Renderer cho preview-capture của Editor tool (Studio Console → Load Levels). Đi đúng đường
+    // test level của MapTool: TestSession.Prepare + GotoInGame, rồi chụp board camera → JPG 9:16.
+    // SDK tự gỡ component này khỏi player build.
+    //
+    // Phải đặt ở Loading scene, không phải Play: core service do Loading boot rồi register vào
+    // Electron.Eject, vào PlayMode thẳng từ Play thì mọi [Inject] null.
     public sealed class BallSortLevelPreviewRenderer : MonoBehaviour, ILevelPreviewRenderer
     {
         [Tooltip("Bỏ trống = tự tìm trong scene lúc chụp.")]
@@ -41,15 +33,13 @@ namespace BallSort.Adapter
 
         private readonly BallSortLevelAdapter _adapter = new BallSortLevelAdapter();
 
-        // Renderer đặt ở Loading scene; phải sống qua Loading→Play để runner (tìm lúc EnteredPlayMode)
-        // thấy được nó, rồi chụp trên Play scene load sau.
+        // Phải sống qua Loading→Play: runner tìm renderer lúc EnteredPlayMode, chụp trên scene sau.
         private void Awake() => DontDestroyOnLoad(gameObject);
 
         public IEnumerator Capture(string content, Action<byte[]> onDone)
         {
             byte[] result = null;
-            // Bọc cả thân để log stack trace ĐẦY ĐỦ — runner chỉ in e.Message ("Object reference not set…"),
-            // vô dụng để định vị. Có gì ném ở đây thì Console chỉ đúng dòng game bị null.
+            // Bọc cả thân để log đủ stack trace — runner chỉ in e.Message, không định vị được.
             IEnumerator body = CaptureBody(content, bytes => result = bytes);
             while (true)
             {
@@ -59,7 +49,7 @@ namespace BallSort.Adapter
                 }
                 catch (Exception e)
                 {
-                    Debug.LogError($"[Preview] renderer lỗi: {e}"); // {e} = message + stack trace
+                    Debug.LogError($"[Preview] renderer lỗi: {e}");
                     onDone(null);
                     yield break;
                 }
@@ -77,7 +67,7 @@ namespace BallSort.Adapter
                 yield break;
             }
 
-            // Loading scene đang async-load sang Play ở level đầu tiên: đợi PlaySceneController xuất hiện.
+            // Level đầu tiên: Loading còn đang async-load sang Play, đợi controller xuất hiện.
             PlaySceneController flow = playSceneController;
             float deadline = Time.realtimeSinceStartup + playSceneReadyTimeout;
             while (flow == null && Time.realtimeSinceStartup < deadline)
@@ -109,7 +99,7 @@ namespace BallSort.Adapter
             RenderTexture prevTarget = cam.targetTexture;
             cam.targetTexture = rt;
 
-            // 2 frame để chắc chắn URP đã render camera vào RT (GameView tạm đen là bình thường)
+            // URP render theo pipeline, không gọi cam.Render() được. 2 frame cho chắc.
             yield return null;
             yield return null;
 
@@ -140,7 +130,7 @@ namespace BallSort.Adapter
             }
         }
 
-        /// <summary>Đọc RT → JPG. Chỉ bắt thứ camera thấy — HUD/watermark trên Canvas overlay không lọt vào ảnh.</summary>
+        // Chỉ bắt thứ camera thấy — HUD trên Canvas overlay không lọt vào ảnh.
         private static byte[] ReadRenderTextureToJpeg(RenderTexture rt, int width, int height, int quality)
         {
             RenderTexture prevActive = RenderTexture.active;

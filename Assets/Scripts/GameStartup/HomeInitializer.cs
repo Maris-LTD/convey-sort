@@ -154,15 +154,12 @@ namespace MNV
 
         private IEnumerator InitLiveOps()
         {
-            // Không throw vì mạng — offline vẫn hoàn tất (cache → seed → bundled fallback).
             var initTask = LiveOps.Init(new LiveOpsOptions
             {
                 GameId = "ballsort",
                 LevelAdapter = new BallSortLevelAdapter(),
-                // 1s thay vì mặc định 3s: version này chưa dùng RC/AB nên không cần chờ config kịp
-                // về ở đầu session. Levels vẫn an toàn — bản mới áp trong-session qua late-activation
-                // valve (không cần mở app lần hai); ngân sách nhỏ này chỉ để first install kịp thấy
-                // lineup platform ở level 1 trước khi rơi về bundled. Khi bật RC/AB nên nâng lại ~3s.
+                // 1s thay vì mặc định 3s: chưa dùng remote config/AB nên không cần chờ config đầu
+                // session. Bật lại ~3s khi dùng. Levels không phụ thuộc mốc này.
                 ColdStartNetworkTimeout = TimeSpan.FromSeconds(1),
             });
 
@@ -170,9 +167,15 @@ namespace MNV
 
             LiveOpsReady = initTask.IsCompletedSuccessfully;
 
+            // Init chỉ throw khi options sai — bug tích hợp, phải thấy ngay.
+            if (initTask.IsFaulted)
+            {
+                Debug.LogError($"LiveOps init failed: {initTask.Exception?.GetBaseException()}");
+            }
+
             Debug.Log($"LiveOps Ready: {LiveOpsReady} (levels: {LiveOps.Levels.Count})");
-            // ID để add vào Test Devices trên Console — log cho dev, overlay cho tester cầm bản
-            // store (chạm 7 lần góc trên-trái → panel có nút Copy). Xem Documentation~/test-devices.md.
+            // ID để admin add vào Test Devices trên Console. Tester bản store lấy bằng overlay:
+            // chạm 7 lần góc trên-trái.
             Debug.Log($"LiveOps channel: {LiveOps.Channel} · DeviceId: {LiveOps.DeviceId} · UserId: {LiveOps.UserId}");
             LiveOpsTesterIdOverlay.Install();
         }

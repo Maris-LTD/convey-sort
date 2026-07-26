@@ -90,7 +90,7 @@ namespace BallSort.Gameplay
                 uiElements.ForEach(x => x.gameObject.SetActive(false));
             }
             
-            var levelType = LevelLoader.Load(_gameUserData.Level).levelType;
+            var levelType = LevelLoader.LoadLevelType(_gameUserData.Level);
             normalFrame.gameObject.SetActive(levelType == LevelType.Normal);
             hardFrame.gameObject.SetActive(levelType == LevelType.Hard);
             superHardFrame.gameObject.SetActive(levelType == LevelType.SuperHard);

@@ -108,10 +108,8 @@ namespace BallSort.GameFlow
             if (_currentLevelIndex < GameConfigAdapter.QuickSpamLevel)
             {
                 int nextLevel = _currentLevelIndex + 1;
-                // Cổng phải chạy TRƯỚC Play(): slide tính framing camera từ kích thước board của level
-                // kế ngay lúc bắt đầu, nên level đó phải sẵn sàng từ trước — nếu để nó tải giữa chừng
-                // thì slide tính trên bundled còn board dựng bằng platform, hai kích thước khác nhau.
-                // Nhờ prefetch thì đây gần như luôn là cache hit → chạy hết trong cùng frame.
+                // Cổng phải xong trước Play(): slide tính framing camera từ kích thước board của
+                // level kế, phải cùng nguồn dữ liệu với board dựng sau đó.
                 StartCoroutine(LevelLoader.EnsureReady(nextLevel, () =>
                 {
                     if (slideController != null)

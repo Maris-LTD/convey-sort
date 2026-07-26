@@ -36,6 +36,7 @@ namespace BallSort.GameFlow.LevelTransition
 
             _isPlaying = true;
 
+            Vector3 startPos = cam.transform.position;
             float startSize = cam.orthographicSize;
 
             cameraController.ComputeFraming(new Vector2(nextData.width, nextData.height), out var endPos, out var endSize);

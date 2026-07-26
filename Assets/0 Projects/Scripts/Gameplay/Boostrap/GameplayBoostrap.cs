@@ -135,11 +135,8 @@ namespace BallSort.Gameplay
 
             try
             {
-                // ĐỌC ĐỒNG BỘ, KHÔNG await: cổng LevelLoader.EnsureReady (PlaySceneController.GotoInGame
-                // và InGameManager.ShowWinPopup) đã bảo đảm blob nằm sẵn trên đĩa trước khi tới đây. Nhờ
-                // vậy board dựng xong trong đúng frame nhận PlayLevelEvent — hợp đồng mà LevelSlideController
-                // dựa vào để swap visual→real liền mạch, và camera không kịp lệch.
-                // Lineup platform (LiveOps) trước, LevelLoader tự fallback bundled Resources.
+                // Đọc đồng bộ: cổng LevelLoader.EnsureReady ở phía gọi đã lo phần chờ mạng, nhờ
+                // vậy board dựng xong trong đúng frame nhận PlayLevelEvent.
                 LevelData data = LevelLoader.Load(levelIndex);
                 if (data == null)
                 {
