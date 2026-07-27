@@ -5,17 +5,30 @@ namespace BallSort.Gameplay.GameCamera
     public class CameraController : MonoBehaviour
     {
         [SerializeField] private Camera gameplayCam;
-        [SerializeField] private float uiTopPercent;
-        [SerializeField] private float uiBottomPercent;
-        
+        [SerializeField] private Canvas uiCanvas;
+        [SerializeField] private RectTransform topUiRect;
+        [SerializeField] private RectTransform bottomUiRect;
+
         [SerializeField] private float uiTopOffset;
         [SerializeField] private float uiBottomOffset;
-        
+
+        private readonly Vector3[] _corners = new Vector3[4];
+
+        public Camera GameplayCam => gameplayCam;
+
         public void SetCameraSize(Vector2 mapSize)
         {
-            uiTopOffset = uiTopPercent * gameplayCam.pixelRect.height;
-            uiBottomOffset = uiBottomPercent * gameplayCam.pixelRect.height;
-            
+            ComputeFraming(mapSize, out var position, out var orthoSize);
+            gameplayCam.orthographicSize = orthoSize;
+            gameplayCam.transform.position = position;
+        }
+
+        // Same math as SetCameraSize but returns the target framing instead of applying it, so a transition can
+        // tween the camera toward the next level's framing without snapping.
+        public void ComputeFraming(Vector2 mapSize, out Vector3 position, out float orthoSize)
+        {
+            RefreshUiOffsets();
+
             var viewport = CalculateGameplayViewPort();
             var height = mapSize.y;
             var width = mapSize.x;
@@ -27,19 +40,17 @@ namespace BallSort.Gameplay.GameCamera
             var tempSizeByH = (height * cosTheta / viewport.y) / 2;
             var tempSizeByW = (width / viewport.x) / (2 * gameplayCam.aspect);
 
-            gameplayCam.orthographicSize = tempSizeByH > tempSizeByW ? tempSizeByH : tempSizeByW;
+            orthoSize = tempSizeByH > tempSizeByW ? tempSizeByH : tempSizeByW;
 
             float middlePositionPixels = (viewport.y / 2f) * gameplayCam.pixelHeight + uiBottomOffset;
             float t = middlePositionPixels / gameplayCam.pixelHeight;
 
-            float targetCamYLocal = (2f * t - 1f) * gameplayCam.orthographicSize;
+            float targetCamYLocal = (2f * t - 1f) * orthoSize;
 
             float depth = -Vector3.Dot(gameplayCam.transform.position, gameplayCam.transform.forward);
             if (depth <= 0f) depth = 10f;
 
-            Vector3 targetPosition = gameplayCam.transform.rotation * new Vector3(0f, -targetCamYLocal, -depth);
-
-            gameplayCam.transform.position = targetPosition;
+            position = gameplayCam.transform.rotation * new Vector3(0f, -targetCamYLocal, -depth);
         }
 
         private Vector2 CalculateGameplayViewPort()
@@ -54,6 +65,28 @@ namespace BallSort.Gameplay.GameCamera
             return new Vector2(x, y);
         }
 
+        private void RefreshUiOffsets()
+        {
+            Camera uiCam = GetUiCamera();
+
+            uiBottomOffset = GetRectEdgeScreenY(bottomUiRect, true, uiCam);
+            float topUiBottomEdge = GetRectEdgeScreenY(topUiRect, false, uiCam);
+            uiTopOffset = gameplayCam.pixelHeight - topUiBottomEdge;
+        }
+
+        private float GetRectEdgeScreenY(RectTransform rect, bool topEdge, Camera uiCam)
+        {
+            rect.GetWorldCorners(_corners);
+            var corner = topEdge ? _corners[1] : _corners[0];
+            return RectTransformUtility.WorldToScreenPoint(uiCam, corner).y;
+        }
+
+        private Camera GetUiCamera()
+        {
+            if (uiCanvas == null) return null;
+            return uiCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : uiCanvas.worldCamera;
+        }
+
 
         #region Testing
 
@@ -66,10 +99,9 @@ namespace BallSort.Gameplay.GameCamera
 
         private void OnDrawGizmos()
         {
-            if (gameplayCam == null) return;
-            
-            uiTopOffset = uiTopPercent * gameplayCam.pixelRect.height;
-            uiBottomOffset = uiBottomPercent * gameplayCam.pixelRect.height;
+            if (gameplayCam == null || topUiRect == null || bottomUiRect == null) return;
+
+            RefreshUiOffsets();
 
             Matrix4x4 originalMatrix = Gizmos.matrix;
 

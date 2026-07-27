@@ -49,6 +49,7 @@ namespace BallSort.Gameplay
             else
             {
                 displayRenderer.sharedMaterial = colorConfigDb.GetMainMaterial(colorId);
+                displayRenderer.enabled = true;
             }
         }
 
@@ -64,7 +65,7 @@ namespace BallSort.Gameplay
         {
             // outline.SetActive(canInteract);
             displayRenderer.GetPropertyBlock(_propBlock);
-            float width = canInteract ? 0.7f : 0f;
+            float width = canInteract ? 3f : 0f;
             _propBlock.SetFloat(OutlineWidthId, width);
             displayRenderer.SetPropertyBlock(_propBlock);
         }

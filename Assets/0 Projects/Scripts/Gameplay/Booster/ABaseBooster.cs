@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace BallSort.Gameplay
 {
@@ -40,11 +41,13 @@ namespace BallSort.Gameplay
     public struct BoosterTarget
     {
         public readonly object target;
+        public readonly RectTransform sourceRect;
         public static BoosterTarget None => default;
 
-        public BoosterTarget(object target)
+        public BoosterTarget(object target, RectTransform sourceRect = null)
         {
             this.target = target;
+            this.sourceRect = sourceRect;
         }
     }
 }

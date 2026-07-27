@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using BallSort.Common.Pooling;
 using Electron.Eject;
+using MNV;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -9,6 +10,8 @@ namespace BallSort.Gameplay
     public class MoverViewStack : MonoBehaviour
     {
         [Inject] private readonly ISpawner _spawner;
+        [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _haptic;
 
         private readonly List<MoverView> _movers = new();
 
@@ -164,6 +167,8 @@ namespace BallSort.Gameplay
                 }
             }
 
+            _gameAudio.Play(SfxId.Shuffle);
+            _haptic.Play(HapticType.Success);
             _animator.AnimateReposition(moves, holder, onComplete);
         }
 

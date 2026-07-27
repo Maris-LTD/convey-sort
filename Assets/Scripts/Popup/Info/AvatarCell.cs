@@ -22,6 +22,10 @@ namespace MNV
                 {
                     popup.CellClick(id, img.sprite);
                 }
+                else
+                {
+                    Debug.Log($"Failed AvatarCell Clicked: {id}");
+                }
             });
         }
 

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
+using MNV;
 
 namespace BallSort.Gameplay
 {
@@ -15,6 +17,8 @@ namespace BallSort.Gameplay
 
     public class FrozenManager : IFrozenManager, IDisposable
     {
+        [Inject] private readonly IGameAudio _gameAudio;
+        
         private readonly List<FrozenGroup> _frozenGroups = new();
         private readonly IEventBus _eventBus;
 
@@ -57,9 +61,14 @@ namespace BallSort.Gameplay
 
                 frozenGroup.remaining -= 1;
                 frozenGroup.OnFrozenRemainingUpdate?.Invoke(frozenGroup.remaining);
+                
                 if (frozenGroup.remaining <= 0)
                 {
                     frozenGroup.OnFrozenMelted?.Invoke();
+                }
+                else
+                {
+                    _gameAudio.Play(SfxId.Frozen1);
                 }
             }
         }

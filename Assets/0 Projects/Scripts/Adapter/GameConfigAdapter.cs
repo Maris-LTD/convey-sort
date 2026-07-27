@@ -8,12 +8,32 @@ namespace BallSort.Adapter
         {
             get
             {
-                const int defaultValue = 19;
+                const int defaultValue = 5;
                 int remoteValue = RemoteConfigManager.GetInt("LevelForcePlay", defaultValue);
                 return remoteValue;
             }
         }
 
+        public static int LevelTox2WinReward
+        {
+            get
+            {
+                const int defaultValue = 10;
+                int remoteValue = RemoteConfigManager.GetInt("LevelTox2WinReward", defaultValue);
+                return remoteValue;
+            }
+        }
+
+        public static int DefaultCoin
+        {
+            get
+            {
+                const int defaultValue = 100;
+                int remoteValue = RemoteConfigManager.GetInt("DefaultCoin", defaultValue);
+                return remoteValue;
+            }
+        }
+        
         public static int WinCoin
         {
             get
@@ -48,7 +68,7 @@ namespace BallSort.Adapter
         {
             get
             {
-                const string defaultValue = "0_3|1_6|2_9|3_15";
+                const string defaultValue = "0_4|1_8|2_15|3_18";
                 string remoteValue = RemoteConfigManager.GetString("BoosterUnlock", defaultValue);
                 return string.IsNullOrEmpty(remoteValue) ? defaultValue : remoteValue;
             }
@@ -88,7 +108,7 @@ namespace BallSort.Adapter
         {
             get
             {
-                const int defaultValue = 3;
+                const int defaultValue = 1;
                 int remoteValue = RemoteConfigManager.GetInt("BoosterPerPurchase", defaultValue);
                 return remoteValue;
             }
@@ -138,7 +158,7 @@ namespace BallSort.Adapter
         {
             get
             {
-                const int defaultValue = 15;
+                const int defaultValue = 30;
                 int remoteValue = RemoteConfigManager.GetInt("LeaderboardUnlockLevel", defaultValue);
                 return remoteValue;
             }

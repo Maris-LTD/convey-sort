@@ -28,6 +28,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IGameToast _toast;
 
         private bool _isFreeBooster;
+        private RectTransform _sourceRect;
 
         public IHolderService HolderService => _holderService;
 
@@ -64,6 +65,7 @@ namespace BallSort.Gameplay
         private void OnRequestUseBooster(RequestUseBoosterEvent evt)
         {
             _isFreeBooster = evt.isFreeBooster;
+            _sourceRect = evt.sourceRect;
             UseBooster(evt.type, _isFreeBooster);
         }
 
@@ -207,7 +209,8 @@ namespace BallSort.Gameplay
             if (_state != State.PreUse || _active == null) return;
 
             var type = _active.BoosterType;
-            var result = _active.Apply(target, OnBoosterAnimationComplete);
+            var targetWithSource = new BoosterTarget(target.target, _sourceRect);
+            var result = _active.Apply(targetWithSource, OnBoosterAnimationComplete);
 
             if (!result.success)
             {

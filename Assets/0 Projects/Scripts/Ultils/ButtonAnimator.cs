@@ -1,5 +1,7 @@
 using System;
 using DG.Tweening;
+using Electron.Eject;
+using MNV;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -63,11 +65,17 @@ namespace BallSort.Utils
         [Header("Trigger")]
         [SerializeField] private ButtonAnimTrigger trigger = ButtonAnimTrigger.OnPress;
         [SerializeField] private bool ignoreTimeScale = true;
-
+        [SerializeField] private Transform target;
+        
         [Header("Tweens")]
         [SerializeField] private ButtonScaleTween scale = new ButtonScaleTween();
         [SerializeField] private ButtonMoveTween move = new ButtonMoveTween();
         [SerializeField] private ButtonRotationTween rotation = new ButtonRotationTween();
+
+        [Header("Haptic")]
+        [SerializeField] private bool haptic = true;
+
+        [Inject] private readonly IGameHaptic _gameHaptic;
 
         private Transform _t;
         private Button _button;
@@ -78,7 +86,7 @@ namespace BallSort.Utils
 
         private void Awake()
         {
-            _t = transform;
+            _t = target == null ? transform : target;
             _button = GetComponent<Button>();
             _baseScale = _t.localScale;
             _basePosition = _t.localPosition;
@@ -88,7 +96,6 @@ namespace BallSort.Utils
         private void OnDisable()
         {
             KillSequence();
-            ResetToBase();
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -111,6 +118,7 @@ namespace BallSort.Utils
 
         public void Play()
         {
+            TryHaptic();
             KillSequence();
             _sequence = NewSequence()
                 .Append(BuildHalf(true))
@@ -119,8 +127,14 @@ namespace BallSort.Utils
 
         private void AnimateTo(bool pressed)
         {
+            if (pressed) TryHaptic();
             KillSequence();
             _sequence = NewSequence().Append(BuildHalf(pressed));
+        }
+
+        private void TryHaptic()
+        {
+            if (haptic && _gameHaptic != null) _gameHaptic.Play(HapticType.MediumImpact);
         }
 
         private Sequence BuildHalf(bool pressed)
@@ -140,13 +154,6 @@ namespace BallSort.Utils
         private bool Interactable()
         {
             return _button == null || _button.interactable;
-        }
-
-        private void ResetToBase()
-        {
-            _t.localScale = _baseScale;
-            _t.localPosition = _basePosition;
-            _t.localEulerAngles = _baseEuler;
         }
 
         private void KillSequence()

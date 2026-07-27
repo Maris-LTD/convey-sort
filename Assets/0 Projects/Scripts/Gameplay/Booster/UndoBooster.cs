@@ -1,12 +1,15 @@
 using BallSort.Common.Command;
 using Electron.Eject;
+using MNV;
 
 namespace BallSort.Gameplay
 {
     public class UndoBooster : ABaseBooster
     {
         [Inject] private readonly ICommandManager _commandManager;
-
+        [Inject] private readonly IGameAudio _audio;
+        [Inject] private readonly IGameHaptic _gameHaptic;
+        
         public override BoosterType BoosterType => BoosterType.Undo;
         public override BoosterTargetKind TargetKind => BoosterTargetKind.None;
 
@@ -27,6 +30,8 @@ namespace BallSort.Gameplay
                 return BoosterResult.Fail("No moves to undo!");
             }
 
+            _audio.Play(SfxId.Undo);
+            _gameHaptic.Play(HapticType.Success);
             onComplete?.Invoke();
             return BoosterResult.Fail("No moves to undo!");
         }

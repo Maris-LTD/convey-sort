@@ -33,18 +33,8 @@ namespace MNV
         private void OnEnable()
         {
             btnGetMore.gameObject.SetActive(_gameAdsService.CanShowReward(RewardPlacement.RefillLives));
-
-            if (_gameLiveData.IsUnlimitedLive)
-            {
-                btnReFill.gameObject.SetActive(false);
-                btnGetMore.gameObject.SetActive(false);
-                btnOk.gameObject.SetActive(true);
-            }
-            else
-            {
-                btnReFill.gameObject.SetActive(true);
-                btnOk.gameObject.SetActive(false);
-            }
+            
+            RefreshBtn();
         }
 
         private void Start()
@@ -58,6 +48,7 @@ namespace MNV
             if (_gameCoinData.SpendCoin(_refillCoin))
             {
                 UserData.AddLife(5);
+                RefreshBtn();
                 if (_onHideComplete != null)
                     HideAndInvokeCallback();
                 return;
@@ -85,6 +76,7 @@ namespace MNV
                 RewardPlacement.RefillLives,
                 () => {
                     UserData.AddLife(1);
+                    RefreshBtn();
                     if (_onHideComplete != null)
                         HideAndInvokeCallback();
                 },
@@ -95,6 +87,21 @@ namespace MNV
         {
             SetOnHideComplete(callback);
             return this;
+        }
+
+        private void RefreshBtn()
+        {
+            if (_gameLiveData.IsUnlimitedLive || _gameLiveData.IsMaxLive)
+            {
+                btnReFill.gameObject.SetActive(false);
+                btnGetMore.gameObject.SetActive(false);
+                btnOk.gameObject.SetActive(true);
+            }
+            else
+            {
+                btnReFill.gameObject.SetActive(true);
+                btnOk.gameObject.SetActive(false);
+            }
         }
     }
 }

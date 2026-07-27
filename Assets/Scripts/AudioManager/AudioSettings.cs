@@ -21,7 +21,10 @@ namespace MNV
 
             IsSfxEnabled =
                 PlayerPrefs.GetInt(SFX_KEY, 1) == 1;
+        }
 
+        private void Start()
+        {
             ApplyMusic();
             ApplySfx();
         }

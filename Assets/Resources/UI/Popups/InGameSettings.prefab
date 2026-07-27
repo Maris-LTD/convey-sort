@@ -8,12 +8,32 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 330962471604028828, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 878174410495776947, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
       propertyPath: m_Name
       value: InGameSettings
       objectReference: {fileID: 0}
     - target: {fileID: 1235754972334026913, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
       propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652195186353028752, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652195186353028752, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652195186353028752, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652195186353028752, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
+      propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3097583678140949619, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
@@ -57,8 +77,8 @@ PrefabInstance:
       value: 72
       objectReference: {fileID: 0}
     - target: {fileID: 3865626685120537269, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
-      propertyPath: m_enableAutoSizing
-      value: 1
+      propertyPath: m_fontSizeBase
+      value: 72
       objectReference: {fileID: 0}
     - target: {fileID: 5925768348475771774, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
       propertyPath: m_Pivot.x
@@ -178,7 +198,7 @@ MonoBehaviour:
   content: {fileID: 4935032077411570451}
   closeButtons:
   - {fileID: 1443933004065527429}
-  alphaPanel: 220
+  alphaPanel: 250
   musicToggle: {fileID: 981386903785216298}
   sfxToggle: {fileID: 735233894121206663}
   retryButton: {fileID: 6763529777073331660}

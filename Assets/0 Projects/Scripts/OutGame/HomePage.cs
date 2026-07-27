@@ -2,8 +2,10 @@ using MNV;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using BallSort.Adapter;
 using Electron.Eject;
 using MNV.Monetization;
+using MNV.Notification;
 using MNV.WelcomeBack;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,9 +20,10 @@ namespace BallSort.OutGame
         [SerializeField] private float sceneEntryDelay = 3f;
         [SerializeField] private List<Button> blockedButtons = new();
         [SerializeField] private List<OfferButton> offerButtons = new();
-        
+
         public event Action OnPlayClicked;
         
+        [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IGameUserData _gameUserData;
         [Inject] private readonly HomeOfferPresenter _offerPresenter;
 
@@ -35,15 +38,25 @@ namespace BallSort.OutGame
                 levelChain.Show(sceneEntryDelay);
             }
 
-            if (coinRewardPresenter.CanPlayAnim())
-            {
-             
-                playButton.SetInteract(false);   
-                StartCoroutine(StartCoin());
-            }
-            
             RefreshOfferButtons();
-            CheckWelcomeBackGift();
+
+            playButton.SetInteract(false);
+            blockedButtons.ForEach(b => b.interactable = false);
+            StartCoroutine(EntrySequence());
+        }
+
+        private IEnumerator EntrySequence()
+        {
+            yield return new WaitForSeconds(sceneEntryDelay);
+
+            yield return CollectDefaultCoin();
+            yield return ClaimWelcomeBack();
+            yield return PresentOffers();
+            yield return PlayCoinFly();
+            yield return CheckToRequestNotify();
+
+            playButton.SetInteract(true);
+            blockedButtons.ForEach(b => b.interactable = true);
         }
 
         private void RefreshOfferButtons()
@@ -88,55 +101,95 @@ namespace BallSort.OutGame
 
         private void HandlePlayButtonClicked()
         {
-            OnPlayClicked?.Invoke();
-        }
-
-        private IEnumerator StartCoin()
-        {
-            yield return new WaitForSeconds(sceneEntryDelay + 1f);
-            if (coinRewardPresenter != null)
+            if (AdsConfirmGate.ShouldShow(_gameUserData.Level))
             {
-                coinRewardPresenter.Play();
-            }
-            
-            blockedButtons.ForEach(b => b.interactable = false);
-            
-            yield return new WaitForSeconds(2f);
-            playButton.SetInteract(true);
-            blockedButtons.ForEach(b => b.interactable = true);
-        }
-        
-        private IEnumerator ShowGiftWelcomeBack(WelcomeBackConfig currentConfig)
-        {
-            yield return new WaitForSeconds(sceneEntryDelay);
-            RewardData[] rewards = currentConfig.ToRewards();
-            WelcomeBackService.Claim(currentConfig);
-            PopupManager.Instance.Show<RewardPopup>().Setup("Daily Reward!", rewards);
-
-            yield return null;
-            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
-            _offerPresenter?.Present();
-        }
-
-
-        private void CheckWelcomeBackGift()
-        {
-            WelcomeBackConfig currentConfig = WelcomeBackService.GetAvailableReward();
-
-            if (currentConfig == null)
-            {
-                WelcomeBackService.MarkLoginNow();
-                StartCoroutine(PresentOffersAfter(sceneEntryDelay + 0.5f));
+                AdsConfirmGate.MarkShown();
+                PopupManager.Instance.Get<AdsConfirmPopup>()
+                    .Init(ContinueToPlay, GoToShop);
+                PopupManager.Instance.Show<AdsConfirmPopup>();
                 return;
             }
 
-            StartCoroutine(ShowGiftWelcomeBack(currentConfig));
+            ContinueToPlay();
         }
 
-        private IEnumerator PresentOffersAfter(float delay)
+        private void ContinueToPlay()
         {
-            yield return new WaitForSeconds(delay);
-            _offerPresenter?.Present();
+            OnPlayClicked?.Invoke();
+        }
+
+        private void GoToShop()
+        {
+            PageManager.Instance.Open(PageType.Shop);
+        }
+
+        private IEnumerator CollectDefaultCoin()
+        {
+            if (_gameCoinData.IsCollectDefaultCoin)
+                yield break;
+
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            {
+                yield break;
+            }
+
+            _gameCoinData.IsCollectDefaultCoin = true;
+            
+            var rewardPopup = PopupManager.Instance.Get<RewardPopup>();
+            _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache:true);
+            rewardPopup.Setup("Collect Reward!", new RewardData(ItemType.Coin, GameConfigAdapter.DefaultCoin));
+            PopupManager.Instance.Show<RewardPopup>();
+
+            yield return null;
+            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
+        }
+
+        private IEnumerator ClaimWelcomeBack()
+        {
+            WelcomeBackConfig currentConfig = WelcomeBackService.GetAvailableReward();
+            if (currentConfig == null)
+            {
+                WelcomeBackService.MarkLoginNow();
+                yield break;
+            }
+
+            RewardData[] rewards = currentConfig.ToRewards();
+            WelcomeBackService.Claim(currentConfig);
+            PopupManager.Instance.Show<RewardPopup>().Setup("Welcome back!", rewards);
+
+            yield return null;
+            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
+        }
+
+        private IEnumerator PresentOffers()
+        {
+            if (_offerPresenter == null)
+                yield break;
+
+            _offerPresenter.Present();
+            yield return null;
+            yield return new WaitUntil(() => !_offerPresenter.IsRunning);
+        }
+
+        private IEnumerator CheckToRequestNotify()
+        {
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            {
+                yield break;
+            }
+
+            // Để tạm đây, sau này có thể check điều kiện để request permission
+            NotificationService.RequestPermission();
+        }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
+
+        private IEnumerator PlayCoinFly()
+        {
+            if (coinRewardPresenter == null || !coinRewardPresenter.CanPlayAnim())
+                yield break;
+
+            bool done = false;
+            coinRewardPresenter.Play(() => done = true);
+            yield return new WaitUntil(() => done);
         }
     }
 }

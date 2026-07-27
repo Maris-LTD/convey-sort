@@ -9,7 +9,6 @@ using BallSort.Gameplay.Services;
 using BallSort.Global;
 using BallSort.Tutorial;
 using Electron.Eject;
-using Newtonsoft.Json;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -26,6 +25,7 @@ namespace BallSort.Gameplay
         [SerializeField] private PostProcessingManager postProcessingManager;
         [SerializeField] private TutorialManager tutorialManager;
         [SerializeField] private BoosterManager boosterManager;
+        [SerializeField] private NewFeatureIntroPresenter newFeatureIntro;
 
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IRequestBus _requestBus;
@@ -34,7 +34,7 @@ namespace BallSort.Gameplay
         {
             var registry = new GameplayRegistry();
 
-            RegisterServices();
+            RegisterServices(registry);
 
             boardController?.Initialize();
             
@@ -56,10 +56,11 @@ namespace BallSort.Gameplay
                 HandleGetHolderPositionRequest);
         }
 
-        private void RegisterServices()
+        private void RegisterServices(IGameplayRegistry registry)
         {
             EjectService<IColorReservationService>.Register(new ColorReservationService());
             EjectService<IFrozenManager>.Register(new FrozenManager(_eventBus));
+            EjectService<ILongMoverManager>.Register(new LongMoverManager(_eventBus, registry));
             EjectService<ILockManager>.Register(new LockManager());
             EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory(_eventBus));
             EjectService<MNV.IReviveOfferService>.Register(new MNV.ReviveOfferService());
@@ -69,6 +70,7 @@ namespace BallSort.Gameplay
         {
             DisposeAndUnregister<IColorReservationService>();
             DisposeAndUnregister<IFrozenManager>();
+            DisposeAndUnregister<ILongMoverManager>();
             DisposeAndUnregister<ILockManager>();
             DisposeAndUnregister<IBoosterInventory>();
             DisposeAndUnregister<MNV.IReviveOfferService>();
@@ -131,38 +133,39 @@ namespace BallSort.Gameplay
                 return;
             }
 
-            int loadLevelIndex = levelIndex;
-
-            if (loadLevelIndex > 99)
-            {
-                loadLevelIndex = 99;
-            }
-
-            TextAsset levelAsset = Resources.Load<TextAsset>($"Levels/{loadLevelIndex}");
-            if (levelAsset == null)
-            {
-                Debug.LogError($"[GameplayBoostrap] Level {loadLevelIndex} asset not found in Resources/Levels.", this);
-                return;
-            }
-
             try
             {
-                string decompressed = GzipStringHelper.Decompress(levelAsset.text);
-                LevelData data = JsonConvert.DeserializeObject<LevelData>(decompressed);
+                // Đọc đồng bộ: cổng LevelLoader.EnsureReady ở phía gọi đã lo phần chờ mạng, nhờ
+                // vậy board dựng xong trong đúng frame nhận PlayLevelEvent.
+                LevelData data = LevelLoader.Load(levelIndex);
+                if (data == null)
+                {
+                    Debug.LogError($"[GameplayBoostrap] Level {levelIndex} not available (no lineup, no bundled asset).", this);
+                    return;
+                }
+
                 Setup(data);
 
                 inGameUIManager.SetUp(levelIndex);
-                
-                if (tutorialManager != null && tutorialManager.CheckLevelTutorial(levelIndex))
+
+                if (newFeatureIntro == null || !newFeatureIntro.TryShow(levelIndex, gameStatusService, () => StartLevelTutorial(levelIndex)))
                 {
-                    tutorialManager.StartTutorial(levelIndex);
+                    StartLevelTutorial(levelIndex);
                 }
             }
             catch (Exception ex)
             {
                 Debug.LogError(
-                    $"[GameplayBoostrap] Failed to decompress/deserialize level {levelIndex}: {ex.Message} \n {ex.StackTrace}",
+                    $"[GameplayBoostrap] Failed to load level {levelIndex}: {ex.Message} \n {ex.StackTrace}",
                     this);
+            }
+        }
+
+        private void StartLevelTutorial(int levelIndex)
+        {
+            if (tutorialManager != null && tutorialManager.CheckLevelTutorial(levelIndex))
+            {
+                tutorialManager.StartTutorial(levelIndex);
             }
         }
 

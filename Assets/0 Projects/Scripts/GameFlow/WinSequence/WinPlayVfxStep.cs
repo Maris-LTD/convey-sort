@@ -1,12 +1,19 @@
 using System;
+using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
+using MNV;
+using Electron.Eject;
 
 namespace BallSort.GameFlow
 {
     public class WinPlayVfxStep : ABaseWinSequenceStep
     {
-        [SerializeField] private ParticleSystem vfxPrefab;
-
+        [SerializeField] private bool playAudio;
+        [SerializeField] private List<ParticleSystem> vfxPrefab;
+        [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _gameHaptic;
+        
         public override void Run(Action onComplete)
         {
             if (vfxPrefab == null)
@@ -16,8 +23,22 @@ namespace BallSort.GameFlow
                 return;
             }
 
-            vfxPrefab.Play();
+            if (playAudio)
+            {
+                _gameAudio.Play(SfxId.Win);
+                _gameHaptic.Play(HapticType.Success);
+            }
+
+            vfxPrefab.ForEach(x =>
+            {
+                x.gameObject.SetActive(true);
+            });
             onComplete?.Invoke();
+        }
+
+        public override void ResetStep()
+        {
+            vfxPrefab.ForEach(x => { x.gameObject.SetActive(false); });
         }
     }
 }

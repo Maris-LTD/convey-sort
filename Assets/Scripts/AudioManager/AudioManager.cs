@@ -28,5 +28,10 @@ namespace MNV
         {
             music.Play(clip);
         }
+
+        public void StopMusic()
+        {
+            music.StopMusic();
+        }
     }
 }

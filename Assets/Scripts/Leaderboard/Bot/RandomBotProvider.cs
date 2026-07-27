@@ -8,7 +8,7 @@ namespace MNV
 {
     public class RandomBotProvider : IBotProvider
     {
-        private const int AvatarCount = 10;
+        private const int AvatarCount = 6;
 
         [Inject] private readonly IBotConfig botConfigField;
         [Inject] private readonly IBotStorage botStorageField;

@@ -16,6 +16,13 @@ namespace BallSort.Gameplay
         {
             targetSlotIndex = -1;
 
+            var longMod = LongMoverReception.GetModifier(mover);
+            if (longMod != null && !longMod.IsLeader)
+            {
+                // Follower never self-receives; LongMoverManager places it when the leader lands.
+                return false;
+            }
+
             if (GetMoverExclusiveKey(mover) != GetHolderExclusiveKey(modifiers))
             {
                 return false;
@@ -51,8 +58,24 @@ namespace BallSort.Gameplay
                 return false;
             }
 
-            targetSlotIndex = FindLastEmptySlot(holderMovers);
-            return targetSlotIndex != -1;
+            if (longMod != null)
+            {
+                // Leader: place the pair at the deepest COLUMN bottom that has two vertically-aligned empty
+                // slots, so followers land on the true column floor (no gap) instead of the linear front-run.
+                if (!LongMoverReception.TryGetLeaderFrontSlot(holderMovers, currentHolder.Width, out int frontSlot))
+                {
+                    return false;
+                }
+
+                targetSlotIndex = frontSlot;
+                return true;
+            }
+
+            int deepestEmpty = FindLastEmptySlot(holderMovers);
+            if (deepestEmpty == -1) return false;
+
+            targetSlotIndex = deepestEmpty;
+            return true;
         }
 
 

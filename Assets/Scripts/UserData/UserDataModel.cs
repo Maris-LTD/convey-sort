@@ -35,6 +35,8 @@ namespace MNV
         public long lastEndedSeasonId;
         public int lastEndedScore;
 
+        public bool isCollectDefaultCoin;
+
         public UserDataModel()
         {
             coin = 0;
@@ -54,11 +56,16 @@ namespace MNV
             highestWinStreak = 0;
             avatarId = 1;
             unlockedAvatarIds = new List<int>();
-            for (int i = 1; i < 6; i++)
+            for (int i = 1; i <= 6; i++)
             {
                 unlockedAvatarIds.Add(i);
             }
             productBuyeds = new List<ProductBuyed>();
+
+            undoBooster = new();
+            shuffleBooster = new();
+            addSlotBooster = new();
+            removeColorBooster = new();
         }
 
 
