@@ -100,7 +100,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -292,7 +292,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -2006,21 +2006,45 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1675870637611645669, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1675870637611645669, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1675870637611645669, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1675870637611645669, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1675870637611645669, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 128
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1675870637611645669, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 128
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2150726217879186499, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 28a27400f3753bc48bd3815a3a78b08a, type: 3}
+    - target: {fileID: 2150726217879186499, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2339862160282289284, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 28a27400f3753bc48bd3815a3a78b08a, type: 3}
+      objectReference: {fileID: 21300000, guid: 7fa8b26e7216a1044ab36fc5d577581c, type: 3}
+    - target: {fileID: 3393658478045922615, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
+      propertyPath: target
+      value: 
+      objectReference: {fileID: 3289571946538066544}
     - target: {fileID: 7011213270059502935, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
       propertyPath: m_Name
       value: Setting
@@ -2044,6 +2068,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!224 &3289571946538066544 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1675870637611645669, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}
+  m_PrefabInstance: {fileID: 4244373502861547669}
+  m_PrefabAsset: {fileID: 0}
 --- !u!224 &4300706755529168715 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 92364700218871774, guid: 60f787bead0a2a747bb2fe7c6d730afa, type: 3}

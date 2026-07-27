@@ -9,9 +9,7 @@ namespace BallSort.Gameplay
     {
         public BoosterType boosterType;
         public Sprite lockedIconSprite;
-        public Sprite unlockedIconSprite;
-        public Sprite bgLockSprite;
-        public Sprite bgUnlockedSprite;
+        public Sprite unlockedIconSprite; 
     }
     
     [CreateAssetMenu(fileName =  nameof(BoosterConfigData), menuName = "VcGame/Shared/" + nameof(BoosterConfigData), order = 0)]

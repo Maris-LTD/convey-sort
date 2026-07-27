@@ -163,6 +163,10 @@ namespace BallSort.Utils
                 _sequence.Kill();
             }
             _sequence = null;
+            if (_t!= null)
+            {
+                _t.localScale  = _baseScale;
+            }
         }
     }
 }
