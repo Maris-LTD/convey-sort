@@ -45,7 +45,7 @@ namespace MNV
         {
             base.Refresh();
             animationHelper?.StartAnimation();
-            _levelTrackerManager.OnLevelFailed(_levelIndex, LevelLoader.Load(_levelIndex).levelType);
+            _levelTrackerManager.OnLevelFailed(_levelIndex, LevelLoader.LoadLevelType(_levelIndex));
             _gameAudio.Play(SfxId.Lose);
             loseGameShop?.OnShown();
         }

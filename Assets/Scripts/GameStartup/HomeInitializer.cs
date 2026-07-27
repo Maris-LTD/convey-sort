@@ -1,9 +1,12 @@
+using System;
+using BallSort.Adapter;
 using Firebase;
 using Firebase.Extensions;
 using MNV.Advertising;
 using MNV.Notification;
 using System.Collections;
 using UnityEngine;
+using VCGames.LiveOps;
 
 namespace MNV
 {
@@ -15,6 +18,7 @@ namespace MNV
         public static bool ATTReady { get; private set; }
         public static bool MAXReady { get; private set; }
         public static bool RemoteConfigReady { get; private set; }
+        public static bool LiveOpsReady { get; private set; }
 
         private void Start()
         {
@@ -31,6 +35,8 @@ namespace MNV
             StartCoroutine(InitFirebase());
 
             StartCoroutine(InitRemoteConfig());
+
+            StartCoroutine(InitLiveOps());
 
             InitAdjust();
 
@@ -140,6 +146,38 @@ namespace MNV
             yield return WaitUntilOrTimeout(() => done, 20f);
 
             Debug.Log($"RemoteConfig Ready: {RemoteConfigReady}");
+        }
+
+        #endregion
+
+        #region LiveOps
+
+        private IEnumerator InitLiveOps()
+        {
+            var initTask = LiveOps.Init(new LiveOpsOptions
+            {
+                GameId = "ballsort",
+                LevelAdapter = new BallSortLevelAdapter(),
+                // 1s thay vì mặc định 3s: chưa dùng remote config/AB nên không cần chờ config đầu
+                // session. Bật lại ~3s khi dùng. Levels không phụ thuộc mốc này.
+                ColdStartNetworkTimeout = TimeSpan.FromSeconds(1),
+            });
+
+            yield return WaitUntilOrTimeout(() => initTask.IsCompleted, 20f);
+
+            LiveOpsReady = initTask.IsCompletedSuccessfully;
+
+            // Init chỉ throw khi options sai — bug tích hợp, phải thấy ngay.
+            if (initTask.IsFaulted)
+            {
+                Debug.LogError($"LiveOps init failed: {initTask.Exception?.GetBaseException()}");
+            }
+
+            Debug.Log($"LiveOps Ready: {LiveOpsReady} (levels: {LiveOps.Levels.Count})");
+            // ID để admin add vào Test Devices trên Console. Tester bản store lấy bằng overlay:
+            // chạm 7 lần góc trên-trái.
+            Debug.Log($"LiveOps channel: {LiveOps.Channel} · DeviceId: {LiveOps.DeviceId} · UserId: {LiveOps.UserId}");
+            LiveOpsTesterIdOverlay.Install();
         }
 
         #endregion
