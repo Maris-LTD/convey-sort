@@ -50,6 +50,7 @@ namespace BallSort.Gameplay
         {
             _revealSequence?.Kill();
             if (!_cached) return;
+            transform.localScale = Vector3.one;
             questionMark.transform.localScale = _initialScale;
             questionMark.color = _initialColor;
             hiddenVisual.SetActive(true);

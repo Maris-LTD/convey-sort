@@ -35,6 +35,8 @@ namespace MNV
         public long lastEndedSeasonId;
         public int lastEndedScore;
 
+        public bool isCollectDefaultCoin;
+
         public UserDataModel()
         {
             coin = 0;

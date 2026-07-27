@@ -22,6 +22,8 @@ namespace BallSort.Gameplay
         [SerializeField] private HolderAnimator holderAnimator;
         [SerializeField] private MoverViewStack moverViewStack;
         [SerializeField] private BoxCollider2D  boxCollider2D;
+        [SerializeField] private Transform receivePivot0;
+        [SerializeField] private Transform receivePivot1;
         
         public ColorConfigDb colorConfig;
         public Renderer BoxOut => holderRenderers[0];
@@ -29,6 +31,7 @@ namespace BallSort.Gameplay
         
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _haptic;
         
         private IGameplayRegistry _registry;
 
@@ -39,6 +42,9 @@ namespace BallSort.Gameplay
         public List<Renderer> HolderRenderers => holderRenderers;
         private MoverContainer _moverContainer;
 
+        public Transform ReceivePivot0 => receivePivot0;
+        public Transform ReceivePivot1 => receivePivot1;
+        
         private List<Transform> _originalSlots;
         private List<Material> _originalMaterials;
         private Animator _originalAnimator;
@@ -65,6 +71,7 @@ namespace BallSort.Gameplay
             else
             {
                 _gameAudio.Play(SfxId.TapOutFail);
+                _haptic.Play(HapticType.Failure);
             }
         }
 

@@ -4,7 +4,6 @@ using BallSort.Gameplay.Board;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using UnityEngine;
-using BallSort.Utils;
 using MNV;
 
 namespace BallSort.Gameplay
@@ -13,6 +12,7 @@ namespace BallSort.Gameplay
     {
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _haptic;
         
         [SerializeField] private HolderView holderView;
         [SerializeField] private MoverMovementData movementData;
@@ -369,6 +369,7 @@ namespace BallSort.Gameplay
         {
                             
             _gameAudio.Play(SfxId.BallToPark);
+            _haptic.Play(HapticType.LightImpact);
             var seq = DOTween.Sequence();
             seq.Append(TweenMoverToHolder(index, moverView));
             if (index >= Width)
@@ -387,7 +388,7 @@ namespace BallSort.Gameplay
                     moverView.SetLayerRecursively(layerId);
                 }
 
-                if (holderView.Holder.IsCompleted)
+                if (index == 0 && holderView.Holder.IsCompleted)
                 {
                     holderView.HolderAnimator.PlayCompletedAnimation();
                 }
@@ -397,7 +398,8 @@ namespace BallSort.Gameplay
         private Tween TweenMoverToHolder(int toIndex, MoverView moverView)
         {
             int targetIndex = toIndex % Width;
-            var startPos = moverView.transform.position;
+            // var startPos = moverView.transform.position;
+            var startPos = targetIndex == 0 ? holderView.ReceivePivot0.position : holderView.ReceivePivot1.position;
             var targetPosition = holderView.GetSlot(targetIndex).position;
 
             float duration = movementData != null ? movementData.toHolderDuration : 0.2f;
@@ -417,8 +419,12 @@ namespace BallSort.Gameplay
 
             var seq = DOTween.Sequence();
 
+            var tweenDuration = Vector3.Distance(startPos, moverView.transform.position) /
+                                movementData.movingPointVelocity;
+
             float t = 0f;
-            seq.Insert(0, DOTween.To(() => t, x => t = x, 1f, duration)
+            seq.Insert(0, moverView.transform.DOMove(startPos, tweenDuration).SetEase(Ease.Linear));
+            seq.Insert(tweenDuration, DOTween.To(() => t, x => t = x, 1f, duration)
                 .OnUpdate(() =>
                 {
                     float curvedT = curve.Evaluate(t);

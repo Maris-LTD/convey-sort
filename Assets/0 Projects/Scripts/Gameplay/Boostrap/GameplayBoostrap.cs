@@ -9,7 +9,6 @@ using BallSort.Gameplay.Services;
 using BallSort.Global;
 using BallSort.Tutorial;
 using Electron.Eject;
-using Newtonsoft.Json;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -134,24 +133,17 @@ namespace BallSort.Gameplay
                 return;
             }
 
-            int loadLevelIndex = levelIndex;
-
-            if (loadLevelIndex > LevelLoader.MaxLevelIndex)
-            {
-                loadLevelIndex = LevelLoader.MaxLevelIndex;
-            }
-
-            TextAsset levelAsset = Resources.Load<TextAsset>($"Levels/{loadLevelIndex}");
-            if (levelAsset == null)
-            {
-                Debug.LogError($"[GameplayBoostrap] Level {loadLevelIndex} asset not found in Resources/Levels.", this);
-                return;
-            }
-
             try
             {
-                string decompressed = GzipStringHelper.Decompress(levelAsset.text);
-                LevelData data = JsonConvert.DeserializeObject<LevelData>(decompressed);
+                // Đọc đồng bộ: cổng LevelLoader.EnsureReady ở phía gọi đã lo phần chờ mạng, nhờ
+                // vậy board dựng xong trong đúng frame nhận PlayLevelEvent.
+                LevelData data = LevelLoader.Load(levelIndex);
+                if (data == null)
+                {
+                    Debug.LogError($"[GameplayBoostrap] Level {levelIndex} not available (no lineup, no bundled asset).", this);
+                    return;
+                }
+
                 Setup(data);
 
                 inGameUIManager.SetUp(levelIndex);
@@ -164,7 +156,7 @@ namespace BallSort.Gameplay
             catch (Exception ex)
             {
                 Debug.LogError(
-                    $"[GameplayBoostrap] Failed to decompress/deserialize level {levelIndex}: {ex.Message} \n {ex.StackTrace}",
+                    $"[GameplayBoostrap] Failed to load level {levelIndex}: {ex.Message} \n {ex.StackTrace}",
                     this);
             }
         }

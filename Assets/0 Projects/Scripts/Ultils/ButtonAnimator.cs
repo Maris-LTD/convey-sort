@@ -1,5 +1,7 @@
 using System;
 using DG.Tweening;
+using Electron.Eject;
+using MNV;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -70,6 +72,11 @@ namespace BallSort.Utils
         [SerializeField] private ButtonMoveTween move = new ButtonMoveTween();
         [SerializeField] private ButtonRotationTween rotation = new ButtonRotationTween();
 
+        [Header("Haptic")]
+        [SerializeField] private bool haptic = true;
+
+        [Inject] private readonly IGameHaptic _gameHaptic;
+
         private Transform _t;
         private Button _button;
         private Vector3 _baseScale;
@@ -89,7 +96,6 @@ namespace BallSort.Utils
         private void OnDisable()
         {
             KillSequence();
-            ResetToBase();
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -112,6 +118,7 @@ namespace BallSort.Utils
 
         public void Play()
         {
+            TryHaptic();
             KillSequence();
             _sequence = NewSequence()
                 .Append(BuildHalf(true))
@@ -120,8 +127,14 @@ namespace BallSort.Utils
 
         private void AnimateTo(bool pressed)
         {
+            if (pressed) TryHaptic();
             KillSequence();
             _sequence = NewSequence().Append(BuildHalf(pressed));
+        }
+
+        private void TryHaptic()
+        {
+            if (haptic && _gameHaptic != null) _gameHaptic.Play(HapticType.MediumImpact);
         }
 
         private Sequence BuildHalf(bool pressed)
@@ -141,13 +154,6 @@ namespace BallSort.Utils
         private bool Interactable()
         {
             return _button == null || _button.interactable;
-        }
-
-        private void ResetToBase()
-        {
-            _t.localScale = _baseScale;
-            _t.localPosition = _basePosition;
-            _t.localEulerAngles = _baseEuler;
         }
 
         private void KillSequence()

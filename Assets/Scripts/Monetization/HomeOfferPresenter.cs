@@ -30,6 +30,8 @@ namespace MNV.Monetization
             _offerService = offerService;
         }
 
+        public bool IsRunning => _queue.IsRunning;
+
         public void Present()
         {
             if (_queue.IsRunning)

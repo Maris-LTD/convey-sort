@@ -228,6 +228,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.ButtonAnimator
   trigger: 0
   ignoreTimeScale: 1
+  target: {fileID: 0}
   scale:
     enabled: 1
     multiplier: {x: 0.9, y: 0.9, z: 0.9}
@@ -626,6 +627,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.ButtonAnimator
   trigger: 0
   ignoreTimeScale: 1
+  target: {fileID: 0}
   scale:
     enabled: 1
     multiplier: {x: 0.9, y: 0.9, z: 0.9}
@@ -1082,6 +1084,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.ButtonAnimator
   trigger: 0
   ignoreTimeScale: 1
+  target: {fileID: 0}
   scale:
     enabled: 1
     multiplier: {x: 0.9, y: 0.9, z: 0.9}
@@ -2221,6 +2224,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.ButtonAnimator
   trigger: 0
   ignoreTimeScale: 1
+  target: {fileID: 0}
   scale:
     enabled: 1
     multiplier: {x: 0.9, y: 0.9, z: 0.9}
@@ -2250,6 +2254,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.ButtonAnimator
   trigger: 0
   ignoreTimeScale: 1
+  target: {fileID: 0}
   scale:
     enabled: 1
     multiplier: {x: 0.9, y: 0.9, z: 0.9}
@@ -2592,6 +2597,10 @@ PrefabInstance:
       propertyPath: m_fontSizeBase
       value: 72
       objectReference: {fileID: 0}
+    - target: {fileID: 6730227591248209244, guid: 2726f617ab64eba4cacb81fbd30c995a, type: 3}
+      propertyPath: scale.multiplier.y
+      value: 0.8
+      objectReference: {fileID: 0}
     - target: {fileID: 6772234204266519841, guid: 2726f617ab64eba4cacb81fbd30c995a, type: 3}
       propertyPath: m_PixelsPerUnitMultiplier
       value: 1.44
@@ -2629,6 +2638,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 58465652823917764, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+      propertyPath: scale.multiplier.y
+      value: 0.8
+      objectReference: {fileID: 0}
     - target: {fileID: 3259913439437483036, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
       propertyPath: m_SizeDelta.y
       value: 442.5
@@ -2915,9 +2928,10 @@ MonoBehaviour:
   closeButtons:
   - {fileID: 2173752939683044817}
   - {fileID: 6470851690853010555}
-  alphaPanel: 220
+  alphaPanel: 250
   musicToggle: {fileID: 557830158440698494}
   sfxToggle: {fileID: 6556346504116435}
+  vibrationToggle: {fileID: 7188200196801528130}
 --- !u!1 &956458013298009768 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8169788305695889152, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}

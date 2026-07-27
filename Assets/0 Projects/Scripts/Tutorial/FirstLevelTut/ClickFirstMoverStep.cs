@@ -10,7 +10,7 @@ namespace BallSort.Tutorial
     public class ClickFirstMoverStep : ABaseTutorialStep
     {
         [SerializeField] private int focusHolderId;
-        [SerializeField] private RectTransform maskRect;
+        [SerializeField] private string focusObjType = "InHolder";
         [SerializeField] private RectTransform tutTextRect;
         [SerializeField] private Transform handTransform;
         [SerializeField] private SpriteRenderer handSprite;
@@ -21,8 +21,7 @@ namespace BallSort.Tutorial
 
         [SerializeField] private Vector2 sizeOffset;
         [SerializeField] private Vector3 handOffset;
-        
-        private CanvasGroup _maskCanvasGroup;
+
         private CanvasGroup _tutTextCanvasGroup;
 
         private IDisposable _moverPointerDownSubscription;
@@ -30,12 +29,11 @@ namespace BallSort.Tutorial
         [Inject] private readonly IRequestBus _requestBus;
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameStatusService _gameStatusService;
-        
+
         private Transform _cacheHandParent;
-        
+
         public override void Initialize()
         {
-            _maskCanvasGroup = maskRect.GetComponent<CanvasGroup>();
             _tutTextCanvasGroup = tutTextRect.GetComponent<CanvasGroup>();
         }
 
@@ -57,14 +55,16 @@ namespace BallSort.Tutorial
             if (!holderPositionResponse.Found)
                 return;
 
-            SetupMaskRect(mapDimensionsResponse.Width, mapDimensionsResponse.Height);
             SetupHandPosition(holderPositionResponse.Position);
+            SetupTutTextPosition(mapDimensionsResponse.Height);
             ShowUI();
 
             _eventBus.Publish<HolderFocusEvent>(new()
             {
                 holderId = focusHolderId,
             });
+
+            _eventBus.Publish<FocusObjectEvent>(new() { objType = focusObjType });
 
             _moverPointerDownSubscription =
                 _eventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(OnPlayerMoverClick);
@@ -75,13 +75,8 @@ namespace BallSort.Tutorial
             this.gameObject.SetActive(false);
             _moverPointerDownSubscription.Dispose();
             _gameStatusService.IsInputLocked = false;
+            _eventBus.Publish<FocusObjectEvent>(new() { objType = "UnFocus" });
             HideUI();
-        }
-
-        private void SetupMaskRect(float mapWidth, float mapHeight)
-        {
-            maskRect.sizeDelta = new Vector2(mapWidth * multiplier, mapHeight * multiplier) + sizeOffset;
-            maskRect.anchoredPosition = Vector2.zero;
         }
 
         private void SetupHandPosition(Vector3 holderWorldPosition)
@@ -93,19 +88,13 @@ namespace BallSort.Tutorial
             {
                 handTransform.position = holderWorldPosition + handOffset;
             }
-
-            SetupTutTextPosition();
         }
 
         private void ShowUI()
         {
-            maskRect.gameObject.SetActive(true);
-            tutTextRect.gameObject.SetActive(true);
             if (handTransform != null)
                 handTransform.gameObject.SetActive(true);
 
-            if (_maskCanvasGroup != null)
-                _maskCanvasGroup.alpha = 1f;
             if (_tutTextCanvasGroup != null)
                 _tutTextCanvasGroup.alpha = 1f;
             if (handSprite != null)
@@ -118,22 +107,20 @@ namespace BallSort.Tutorial
 
         private void HideUI()
         {
-            maskRect.gameObject.SetActive(false);
-            tutTextRect.gameObject.SetActive(false);
             handTransform.SetParent(_cacheHandParent);
             handTransform.localScale = Vector3.one;
             if (handTransform != null)
                 handTransform.gameObject.SetActive(false);
         }
 
-        private void SetupTutTextPosition()
+        private void SetupTutTextPosition(float mapHeight)
         {
-            if (tutTextRect == null || maskRect == null)
+            if (tutTextRect == null)
                 return;
 
-            float maskHalfHeight = maskRect.rect.height / 2f;
+            float mapHalfHeight = (mapHeight * multiplier + sizeOffset.y) / 2f;
             float textHalfHeight = tutTextRect.rect.height / 2f;
-            float posY = maskHalfHeight + textHalfHeight + textSpacing;
+            float posY = -mapHalfHeight - textHalfHeight - textSpacing;
 
             tutTextRect.anchoredPosition = new Vector2(0, posY);
         }
@@ -141,6 +128,7 @@ namespace BallSort.Tutorial
         private void OnPlayerMoverClick(MoverReleasedFromHolderEvent evt)
         {
             _eventBus.Publish<HolderFocusEvent>(new() {holderId = -1});
+            _eventBus.Publish<FocusObjectEvent>(new() { objType = "UnFocus" });
             onNextStep?.Invoke();
             onClick?.Invoke();
             HideUI();
