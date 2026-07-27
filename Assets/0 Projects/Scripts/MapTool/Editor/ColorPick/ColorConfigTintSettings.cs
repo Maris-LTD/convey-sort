@@ -13,6 +13,7 @@ namespace BallSort.MapTool.Editor
         [SerializeField] private TintTarget previewTarget = TintTarget.Main;
 
         private static readonly int TintRId = Shader.PropertyToID("_TintR");
+        private static readonly int TintBId = Shader.PropertyToID("_TintB");
 
         public ColorConfigDb Db => db;
 
@@ -30,7 +31,8 @@ namespace BallSort.MapTool.Editor
                 TintTarget.SameColorOut => config.sameColorOutColor,
                 _ => config.mainColor,
             };
-            mpb.SetVector(TintRId, color);
+            var propId = previewTarget == TintTarget.SameColorOut ? TintBId : TintRId;
+            mpb.SetVector(propId, color);
         }
     }
 }
