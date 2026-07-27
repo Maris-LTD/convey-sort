@@ -14,22 +14,13 @@ namespace BallSort.MagicStreak
         [Header("Header UI")] 
         [SerializeField] private Button _infoButton;
 
-        [Header("Progress & Streak Display")] 
-        [SerializeField] private Slider _progressSlider;
-        [SerializeField] private TextMeshProUGUI _streakText;
-        [SerializeField] private TextMeshProUGUI _targetMilestoneText;
-        [SerializeField] private TextMeshProUGUI _numRewardText;
-
-        [Header("Multiplier Visualize")] 
-        [SerializeField] private Transform[] _multiplierItems;
-        [SerializeField] private float _itemScaleActive = 1.2f;
-        [SerializeField] private float _itemScaleInactive = 1f;
-
         [Header("Reward Grid")]
         [SerializeField] private Transform _rewardGridContainer;
         [SerializeField] private UIRewardMagicStreak _rewardCellPrefab;
 
         [Inject] private readonly IGamePopup _gamePopup;
+
+        private readonly float _itemHeight = 350f;
 
         private List<UIRewardMagicStreak> _rewardCells = new();
         private UIRewardMagicStreak _fakeCell;
@@ -50,8 +41,9 @@ namespace BallSort.MagicStreak
 
             var rewardCtrl = _magicStreakController.RewardController;
             int totalMilestones = rewardCtrl.GetTotalMilestones();
+            var containerRect = _rewardGridContainer.GetComponent<RectTransform>();
+            containerRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _itemHeight * (totalMilestones + 1));
 
-            // Fake cell đầu tiên: tái dùng nếu đã có, tạo mới nếu chưa có
             if (_fakeCell == null)
             {
                 _fakeCell = Instantiate(_rewardCellPrefab, _rewardGridContainer);
@@ -59,8 +51,8 @@ namespace BallSort.MagicStreak
             }
             _fakeCell.gameObject.SetActive(true);
             _fakeCell.Setup(-1, null);
+            _fakeCell.GetComponent<RectTransform>().anchoredPosition = Vector3.zero;
 
-            // Update / tạo thêm / ẩn bớt các reward cells
             for (int i = 0; i < totalMilestones; i++)
             {
                 UIRewardMagicStreak cell;
@@ -74,6 +66,7 @@ namespace BallSort.MagicStreak
                     _rewardCells.Add(cell);
                 }
                 cell.gameObject.SetActive(true);
+                cell.GetComponent<RectTransform>().anchoredPosition = new Vector3(0, (i + 1) * _itemHeight, 0);
                 cell.Setup(i, OnCellClaim);
             }
 
@@ -84,54 +77,9 @@ namespace BallSort.MagicStreak
 
         public override void Refresh()
         {
-            RefreshProgressUI();
             RefreshRewardCells();
         }
         
-        private void RefreshProgressUI()
-        {
-            if (_magicStreakController == null) return;
-
-            var rewardCtrl = _magicStreakController.RewardController;
-            int currentProgress = UserData.Data.magicStreakProgress;
-            int currentStreak = _magicStreakController.CurrentStreak;
-            int nextClaimedIdx = rewardCtrl.GetNextClaimableMilestone();
-
-            if (nextClaimedIdx >= 0)
-            {
-                int requiredProgress = rewardCtrl.GetProgressForMilestone(nextClaimedIdx);
-                float fillAmount = requiredProgress > 0 ? Mathf.Clamp01((float)currentProgress / requiredProgress) : 1f;
-                _progressSlider.value = fillAmount;
-
-                if (_targetMilestoneText != null)
-                    _targetMilestoneText.text = $"{currentProgress}/{requiredProgress}";
-            }
-            else
-            {
-                _progressSlider.value = 1f;
-                if (_targetMilestoneText != null)
-                    _targetMilestoneText.text = "Completed";
-            }
-
-            if (_streakText != null)
-            {
-                int multiplier = MagicStreakEventController.GetMultiplier(currentStreak);
-                _streakText.text = $"x{multiplier}";
-            }
-
-            if (_multiplierItems != null && _multiplierItems.Length > 0)
-            {
-                for (int i = 0; i < _multiplierItems.Length; i++)
-                {
-                    int streakValue = i + 1;
-                    bool isActive = streakValue == currentStreak;
-                    float targetScale = isActive ? _itemScaleActive : _itemScaleInactive;
-
-                    _multiplierItems[i].localScale = Vector3.one * targetScale;
-                }
-            }
-        }
-
         private void RefreshRewardCells(bool animate = false)
         {
             if (_fakeCell != null)
@@ -212,26 +160,6 @@ namespace BallSort.MagicStreak
         private void ShowInfoPopUp()
         {
             _gamePopup.Show<MagicStreakInfoPopup>();
-        }
-
-        public override void Show()
-        {
-            base.Show();
-            InvokeRepeating(nameof(TickUI), 0f, 1f);
-        }
-
-        public override void Hide()
-        {
-            CancelInvoke(nameof(TickUI));
-            base.Hide();
-        }
-
-        private void TickUI()
-        {
-            if (_magicStreakController == null || !_magicStreakController.IsEventActive)
-                return;
-
-            RefreshProgressUI();
         }
     }
 }

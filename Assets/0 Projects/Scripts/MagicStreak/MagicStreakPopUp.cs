@@ -13,6 +13,7 @@ namespace BallSort.MagicStreak
         [Header("Event Start")]
         [SerializeField] private GameObject _eventStart;
         [SerializeField] private Button _playButton;
+        [SerializeField] private Button _hideButton;
 
         [Header("Event Complete")]
         [SerializeField] private GameObject _eventComplete;
@@ -23,16 +24,18 @@ namespace BallSort.MagicStreak
 
         public override void Init()
         {
-            _playButton.onClick.AddListener(() =>
-            {
-                _gamePopup.Hide(this);
-                _gamePopup.Show<MagicStreakInfoPopup>().SetOnHideComplete(() =>
-                {
-                    _gamePopup.Show<MagicStreakEventPopup>();
-                });
-            });
-
+            _playButton.onClick.AddListener(StartEvent);
+            _hideButton.onClick.AddListener(StartEvent);
             _continueButton.onClick.AddListener(OnContinueClicked);
+        }
+
+        private void StartEvent()
+        {
+            _gamePopup.Hide(this);
+            _gamePopup.Show<MagicStreakInfoPopup>().SetOnHideComplete(() =>
+            {
+                _gamePopup.Show<MagicStreakEventPopup>();
+            });
         }
 
         public override void Refresh()
