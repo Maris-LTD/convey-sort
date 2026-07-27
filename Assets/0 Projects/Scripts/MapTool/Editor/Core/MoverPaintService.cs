@@ -25,7 +25,18 @@ namespace BallSort.MapTool.Editor
             var mover = entry.movers[index];
             if (brush.paintColor) mover.colorId = brush.colorId;
             if (brush.paintModifier)
-                mover.modifier = brush.modifier != null ? (MoverModifierConfig)brush.modifier.Clone() : null;
+            {
+                var stamp = brush.modifier != null ? (MoverModifierConfig)brush.modifier.Clone() : null;
+                if (brush.mode == MoverPaintMode.Add)
+                {
+                    mover.AddOrReplaceModifier(stamp);
+                }
+                else
+                {
+                    mover.ClearModifiers();
+                    mover.modifier = stamp;
+                }
+            }
             EditorUtility.SetDirty(context);
 
             _moverService.RefreshPreviews(context, holder);

@@ -142,8 +142,8 @@ namespace BallSort.MapTool.Editor
             }
         }
 
-        [Title("Modifier"), ShowIf(nameof(IsSingle))]
-        [Tooltip("Optional gameplay modifier on this holder. Pick a type to add one; clear to remove.")]
+        [Title("Modifier (primary)"), ShowIf(nameof(IsSingle))]
+        [Tooltip("Primary modifier — drives capacity/size/layout. Pick a type to add one; clear to remove.")]
         [ShowInInspector, HideLabel]
         [OnValueChanged(nameof(RefreshSinglePreview), IncludeChildren = true)]
         private HolderModifierConfig Modifier
@@ -155,6 +155,24 @@ namespace BallSort.MapTool.Editor
                 if (entry == null) return;
                 Undo.RecordObject(_context, "Set Holder Modifier");
                 entry.modifier = value;
+                EditorUtility.SetDirty(_context);
+                RefreshSinglePreview();
+            }
+        }
+
+        [Title("Extra Modifiers"), ShowIf(nameof(IsSingle))]
+        [Tooltip("Additional modifiers stacked on the holder. All are exported into metaData with the primary.")]
+        [ShowInInspector, HideLabel]
+        [OnValueChanged(nameof(RefreshSinglePreview), IncludeChildren = true)]
+        private List<HolderModifierConfig> ExtraModifiers
+        {
+            get => SingleEntry?.extraModifiers;
+            set
+            {
+                var entry = SingleEntry;
+                if (entry == null) return;
+                Undo.RecordObject(_context, "Set Holder Extra Modifiers");
+                entry.extraModifiers = value ?? new List<HolderModifierConfig>();
                 EditorUtility.SetDirty(_context);
                 RefreshSinglePreview();
             }
@@ -187,7 +205,9 @@ namespace BallSort.MapTool.Editor
             foreach (var holder in _selected)
             {
                 var entry = _context.GetHolderEntry(holder);
-                if (entry != null) entry.modifier = null;
+                if (entry == null) continue;
+                entry.modifier = null;
+                entry.extraModifiers?.Clear();
             }
             EditorUtility.SetDirty(_context);
             RefreshAllSelectedPreviews();
