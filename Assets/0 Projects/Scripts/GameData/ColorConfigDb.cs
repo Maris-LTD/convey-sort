@@ -68,6 +68,36 @@ namespace BallSort.GameData
             return _colorConfigDict[id].starMaterial;
         }
 
+        public Material GetKeyMaterial(int id)
+        {
+            if (!_colorConfigDict.ContainsKey(id))
+            {
+                BuildConfig();
+            }
+
+            return _colorConfigDict[id].keyMaterial;
+        }
+
+        public Material GetSameColorInMaterial(int id)
+        {
+            if (!_colorConfigDict.ContainsKey(id))
+            {
+                BuildConfig();
+            }
+
+            return _colorConfigDict[id].sameColorInMaterial;
+        }
+
+        public Material GetSameColorOutMaterial(int id)
+        {
+            if (!_colorConfigDict.ContainsKey(id))
+            {
+                BuildConfig();
+            }
+
+            return _colorConfigDict[id].sameColorOutMaterial;
+        }
+
         public static IEnumerable<Material> GetMainGroupMaterials(ColorConfig config)
         {
             if (config.mainMaterial != null) yield return config.mainMaterial;
