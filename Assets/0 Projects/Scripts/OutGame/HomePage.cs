@@ -3,6 +3,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using BallSort.Adapter;
+using BallSort.UserSegment;
+using _0_Projects.Scripts.OutGame.DailyBonus;
 using Electron.Eject;
 using MNV.Monetization;
 using MNV.Notification;
@@ -20,12 +22,18 @@ namespace BallSort.OutGame
         [SerializeField] private float sceneEntryDelay = 3f;
         [SerializeField] private List<Button> blockedButtons = new();
         [SerializeField] private List<OfferButton> offerButtons = new();
+        [SerializeField] private DailyBonusConfig dailyBonusConfig;
 
         public event Action OnPlayClicked;
         
         [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IGameUserData _gameUserData;
         [Inject] private readonly HomeOfferPresenter _offerPresenter;
+        [Inject] private readonly ISegmentTrackingStore _segmentStore;
+
+        private DailyBonusPresenter _dailyBonus;
+        private DailyBonusPresenter DailyBonus =>
+            _dailyBonus ??= new DailyBonusPresenter(new DailyBonusService(dailyBonusConfig, _segmentStore));
 
         private WelcomeBackService _welcomeBackService;
         private WelcomeBackService WelcomeBackService =>
@@ -52,6 +60,7 @@ namespace BallSort.OutGame
             yield return CollectDefaultCoin();
             yield return ClaimWelcomeBack();
             yield return PresentOffers();
+            yield return DailyBonus.CheckAndShow();
             yield return PlayCoinFly();
             yield return CheckToRequestNotify();
 
