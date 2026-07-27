@@ -85,7 +85,7 @@ namespace BallSort.MapTool.Editor
                     movers.Add(new MoverData
                     {
                         colorId = mover.colorId,
-                        metaData = ModifierMetaCodec.EncodeMover(mover.modifier),
+                        metaData = ModifierMetaCodec.EncodeMovers(mover.AllModifiers()),
                     });
                 }
             }
@@ -103,7 +103,7 @@ namespace BallSort.MapTool.Editor
                     movers.Add(new MoverData
                     {
                         colorId = mover.colorId,
-                        metaData = ModifierMetaCodec.EncodeMover(mover.modifier),
+                        metaData = ModifierMetaCodec.EncodeMovers(mover.AllModifiers()),
                     });
                 }
             }
@@ -118,7 +118,7 @@ namespace BallSort.MapTool.Editor
                 width = size.x,
                 height = size.y,
                 movers = movers,
-                metaData = ModifierMetaCodec.EncodeHolder(entry.modifier),
+                metaData = ModifierMetaCodec.EncodeHolders(entry.AllModifiers()),
             };
         }
 

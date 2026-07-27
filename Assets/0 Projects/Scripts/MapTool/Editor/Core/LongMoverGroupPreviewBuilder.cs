@@ -33,7 +33,12 @@ namespace BallSort.MapTool.Editor
                 {
                     int i = preview.index;
                     if (i < 0 || i >= entry.movers.Count) continue;
-                    if (entry.movers[i].modifier is not LongMoverConfig lm) continue;
+                    LongMoverConfig lm = null;
+                    foreach (var mod in entry.movers[i].AllModifiers())
+                    {
+                        if (mod is LongMoverConfig found) { lm = found; break; }
+                    }
+                    if (lm == null) continue;
 
                     var moverView = preview.GetComponent<MoverView>();
                     if (moverView == null) continue;

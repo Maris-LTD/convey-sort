@@ -29,13 +29,16 @@ namespace BallSort.MapTool.Editor
             }
 
             var entry = context.GetHolderEntry(holder);
-            if (entry?.modifier == null) return;
+            if (entry == null) return;
 
-            var preview = entry.modifier.CreatePreview(holder.transform, context.ColorConfigDb);
-            if (preview == null) return;
+            foreach (var modifier in entry.AllModifiers())
+            {
+                var preview = modifier.CreatePreview(holder.transform, context.ColorConfigDb);
+                if (preview == null) continue;
 
-            preview.AddComponent<ModifierPreview>();
-            SetHideFlagsRecursively(preview, HideFlags.DontSave);
+                preview.AddComponent<ModifierPreview>();
+                SetHideFlagsRecursively(preview, HideFlags.DontSave);
+            }
         }
 
         public void RefreshAll(MapAuthoringContext context)
