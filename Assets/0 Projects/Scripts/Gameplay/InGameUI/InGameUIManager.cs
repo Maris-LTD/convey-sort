@@ -94,6 +94,12 @@ namespace BallSort.Gameplay
             normalFrame.gameObject.SetActive(levelType == LevelType.Normal);
             hardFrame.gameObject.SetActive(levelType == LevelType.Hard);
             superHardFrame.gameObject.SetActive(levelType == LevelType.SuperHard);
+
+            if (levelType == LevelType.Hard || levelType == LevelType.SuperHard)
+            {
+                _gamePopup.Get<MNV.WarningPopup.WarningPopup>()?.Setup(levelType);
+                _gamePopup.Show<MNV.WarningPopup.WarningPopup>();
+            }
             
             settingButton.gameObject.SetActive(level > _quickSpamLevel);
         }
