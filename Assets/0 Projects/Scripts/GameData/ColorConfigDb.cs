@@ -7,9 +7,17 @@ namespace BallSort.GameData
     public class ColorConfig
     {
         public int colorId;
-        public Color mainColor;
+        [ColorUsage(false, true)] public Color mainColor;
+        [ColorUsage(false, true)] public Color starColor;
+        [ColorUsage(false, true)] public Color keyColor;
+        [ColorUsage(false, true)] public Color sameColorInColor;
+        [ColorUsage(false, true)] public Color sameColorOutColor;
         public Material mainMaterial;
         public Material starMaterial;
+        public Material keyMaterial;
+        public Material sameColorInMaterial;
+        public Material sameColorOutMaterial;
+        public List<Material> extraMaterials = new();
     }
 
     [CreateAssetMenu(fileName =  "ColorConfigs", menuName = "VcGame/Shared/ColorConfig", order = 0)]
@@ -58,6 +66,46 @@ namespace BallSort.GameData
             }
 
             return _colorConfigDict[id].starMaterial;
+        }
+
+        public Material GetKeyMaterial(int id)
+        {
+            if (!_colorConfigDict.ContainsKey(id))
+            {
+                BuildConfig();
+            }
+
+            return _colorConfigDict[id].keyMaterial;
+        }
+
+        public Material GetSameColorInMaterial(int id)
+        {
+            if (!_colorConfigDict.ContainsKey(id))
+            {
+                BuildConfig();
+            }
+
+            return _colorConfigDict[id].sameColorInMaterial;
+        }
+
+        public Material GetSameColorOutMaterial(int id)
+        {
+            if (!_colorConfigDict.ContainsKey(id))
+            {
+                BuildConfig();
+            }
+
+            return _colorConfigDict[id].sameColorOutMaterial;
+        }
+
+        public static IEnumerable<Material> GetMainGroupMaterials(ColorConfig config)
+        {
+            if (config.mainMaterial != null) yield return config.mainMaterial;
+            if (config.extraMaterials == null) yield break;
+            foreach (var mat in config.extraMaterials)
+            {
+                if (mat != null) yield return mat;
+            }
         }
     }
 }
