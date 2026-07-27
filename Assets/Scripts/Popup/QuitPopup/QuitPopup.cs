@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 using BallSort;
+using BallSort.Adapter;
 using BallSort.AnimationSequencer;
 using BallSort.GameData;
 using BallSort.GameFlow;
@@ -20,6 +21,8 @@ namespace MNV
 
         [SerializeField] private TMP_Text levelText;
         [SerializeField] private TMP_Text levelTypeText;
+        [SerializeField] private TMP_Text coinText;
+        [SerializeField] private TMP_Text tagText;
         
         private Action _onHome;
         private Action _onRetry;
@@ -63,10 +66,19 @@ namespace MNV
             if (levelType == LevelType.Hard)
             {
                 levelTypeText.text = "Hard";
+                tagText.text = "x3";
+                coinText.text = $"+{GameConfigAdapter.WinCoin * 3}";
             }
             else if (levelType == LevelType.SuperHard)
             {
                 levelTypeText.text = "Super Hard";
+                tagText.text = "x5";
+                coinText.text = $"+{GameConfigAdapter.WinCoin * 5}";
+            }
+            else
+            {
+                tagText.transform.parent.gameObject.SetActive(false);
+                coinText.text = $"+{GameConfigAdapter.WinCoin}";
             }
         }
         
