@@ -197,7 +197,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 200}
+  m_AnchoredPosition: {x: 0, y: 162}
   m_SizeDelta: {x: 567.594, y: 546.39233}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &4959858928048446238
@@ -433,7 +433,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -350}
+  m_AnchoredPosition: {x: 0, y: -300}
   m_SizeDelta: {x: 850, y: 250}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7258775693970399002
@@ -636,7 +636,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 653}
+  m_AnchoredPosition: {x: 0, y: 587}
   m_SizeDelta: {x: 828, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1176567072854639068
@@ -1332,7 +1332,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 850}
+  m_AnchoredPosition: {x: 0, y: 800}
   m_SizeDelta: {x: 828, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1185983101666686123
@@ -1847,7 +1847,7 @@ MonoBehaviour:
   closeButtons: []
   alphaPanel: 250
   featureIcon: {fileID: 8837651820267043287}
-  featureName: {fileID: 0}
+  featureName: {fileID: 4934491152828332985}
   featureDescription: {fileID: 8876797374274961586}
   continueButton: {fileID: 7407482164830683476}
   helper: {fileID: 3851578023351493285}
@@ -2093,7 +2093,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 825031501349598275, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -750
+      value: -650
       objectReference: {fileID: 0}
     - target: {fileID: 825031501349598275, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
