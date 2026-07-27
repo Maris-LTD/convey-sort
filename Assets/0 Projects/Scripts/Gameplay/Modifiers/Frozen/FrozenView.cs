@@ -16,6 +16,12 @@ namespace BallSort.Gameplay
 
         public void Bind(FrozenGroup group)
         {
+            if (_group != null)
+            {
+                _group.OnFrozenRemainingUpdate -= HandleRemainingUpdate;
+            }
+
+            _moverViews.Clear();
             _group = group;
 
             if (_group != null)
@@ -65,22 +71,24 @@ namespace BallSort.Gameplay
             if (parentOverride != null) transform.SetParent(parentOverride);
             transform.rotation = holderView.transform.rotation;
 
-            Vector3 minWorldPos = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
-            Vector3 maxWorldPos = new Vector3(float.MinValue, float.MinValue, float.MinValue);
-
+            float sumX = 0f;
+            float sumY = 0f;
             int validCount = 0;
             foreach (var mv in _moverViews)
             {
                 if (mv == null) continue;
                 Vector3 worldPos = mv.transform.position;
-                minWorldPos = Vector3.Min(minWorldPos, worldPos);
-                maxWorldPos = Vector3.Max(maxWorldPos, worldPos);
+                sumX += worldPos.x;
+                sumY += worldPos.y;
                 validCount++;
             }
 
             if (validCount == 0) return;
 
-            transform.position = (minWorldPos + maxWorldPos) / 2f;
+            Vector3 pos = transform.position;
+            pos.x = sumX / validCount;
+            pos.y = sumY / validCount;
+            transform.position = pos;
         }
 
         private void UpdateCurrentRemaining()
