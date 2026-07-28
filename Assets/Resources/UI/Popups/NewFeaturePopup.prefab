@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 376281758274689074}
   - component: {fileID: 526871427870885858}
   - component: {fileID: 3323170368224270320}
+  - component: {fileID: 3280886372884563103}
   m_Layer: 5
   m_Name: Content
   m_TagString: Untagged
@@ -162,6 +163,18 @@ MonoBehaviour:
   optionalScrambleMode: 0
   optionalShakeRandomnessMode: 0
   optionalString: 
+--- !u!114 &3280886372884563103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549081056733694553}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 008f1be183f72cf498fd9e1ac7a3a9a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.SafeArea
 --- !u!1 &3659785617817829411
 GameObject:
   m_ObjectHideFlags: 0
@@ -636,8 +649,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 587}
-  m_SizeDelta: {x: 828, y: 92}
+  m_AnchoredPosition: {x: 0, y: 600}
+  m_SizeDelta: {x: 900, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1176567072854639068
 CanvasRenderer:
@@ -697,9 +710,9 @@ MonoBehaviour:
   m_fontSize: 110
   m_fontSizeBase: 110
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 110
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -941,7 +954,7 @@ MonoBehaviour:
   _animationTrigger: 1
   _scrollDeltaTime: 0
   _scrollSpeed: 350
-  _scrollDelay: 0.5
+  _scrollDelay: 2
   _scrollCount: 9999
   _blendMode: 1
   _advancedBlendMode: 23
@@ -1653,7 +1666,7 @@ MonoBehaviour:
   _animationTrigger: 1
   _scrollDeltaTime: 0
   _scrollSpeed: 800
-  _scrollDelay: 0.5
+  _scrollDelay: 2
   _scrollCount: 9999
   _blendMode: 1
   _advancedBlendMode: 23
@@ -1867,7 +1880,7 @@ MonoBehaviour:
   tweenAnimations:
   - {fileID: 3323170368224270320}
   - {fileID: 7578438232813849087}
-  - {fileID: 0}
+  - {fileID: 6615841354473740161}
   - {fileID: 4959858928048446238}
   - {fileID: 7179581994816630237}
   - {fileID: 8126966565840477377}
