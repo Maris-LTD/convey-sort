@@ -1162,7 +1162,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1179185052560103421}
-  - component: {fileID: 9115490428814152797}
   m_Layer: 0
   m_Name: Top
   m_TagString: Untagged
@@ -1190,114 +1189,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -150}
   m_SizeDelta: {x: 0, y: 300}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &9115490428814152797
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2601464157424986030}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4d0390bd8b8ffd640b34fe25065ff1df, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DOTweenPro.Scripts::DG.Tweening.DOTweenAnimation
-  updateType: 0
-  isSpeedBased: 0
-  hasOnStart: 0
-  hasOnPlay: 0
-  hasOnUpdate: 0
-  hasOnStepComplete: 0
-  hasOnComplete: 0
-  hasOnTweenCreated: 0
-  hasOnRewind: 0
-  onStart:
-    m_PersistentCalls:
-      m_Calls: []
-  onPlay:
-    m_PersistentCalls:
-      m_Calls: []
-  onUpdate:
-    m_PersistentCalls:
-      m_Calls: []
-  onStepComplete:
-    m_PersistentCalls:
-      m_Calls: []
-  onComplete:
-    m_PersistentCalls:
-      m_Calls: []
-  onTweenCreated:
-    m_PersistentCalls:
-      m_Calls: []
-  onRewind:
-    m_PersistentCalls:
-      m_Calls: []
-  targetIsSelf: 1
-  targetGO: {fileID: 0}
-  tweenTargetIsTargetGO: 1
-  delay: 0
-  duration: 0.5
-  easeType: 6
-  easeCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  loopType: 0
-  loops: 1
-  id: 
-  isRelative: 0
-  isFrom: 1
-  isIndependentUpdate: 0
-  autoKill: 1
-  autoGenerate: 0
-  isActive: 1
-  isValid: 1
-  target: {fileID: 1179185052560103421}
-  animationType: 2
-  targetType: 11
-  forcedTargetType: 0
-  autoPlay: 1
-  useTargetAsV3: 0
-  endValueFloat: 0
-  endValueV3: {x: 0, y: 1500, z: 0}
-  endValueV2: {x: 0, y: 0}
-  endValueColor: {r: 1, g: 1, b: 1, a: 1}
-  endValueString: 
-  endValueRect:
-    serializedVersion: 2
-    x: 0
-    y: 0
-    width: 0
-    height: 0
-  endValueTransform: {fileID: 0}
-  optionalBool0: 0
-  optionalBool1: 0
-  optionalFloat0: 0
-  optionalInt0: 0
-  optionalRotationMode: 0
-  optionalScrambleMode: 0
-  optionalShakeRandomnessMode: 0
-  optionalString: 
 --- !u!1 &2650426099418362784
 GameObject:
   m_ObjectHideFlags: 0
@@ -1564,7 +1455,6 @@ GameObject:
   - component: {fileID: 5855579619163194019}
   - component: {fileID: 1948529180183589415}
   - component: {fileID: 7668070303804424915}
-  - component: {fileID: 62516468511758526}
   m_Layer: 0
   m_Name: InGameCanvas
   m_TagString: Untagged
@@ -1672,34 +1562,20 @@ MonoBehaviour:
   settingButton: {fileID: 2769609600117211039}
   retryButton: {fileID: 0}
   uiCoin: {fileID: 0}
-  animationHelper: {fileID: 62516468511758526}
   addSlotBoosterAnimation: {fileID: 6519513798140321956}
   removeColorBoosterAnimation: {fileID: 2066189857272702152}
   uiElements: []
   normalFrame: {fileID: 4362698574101620670}
   hardFrame: {fileID: 8548277364903343080}
   superHardFrame: {fileID: 7940298547427512120}
---- !u!114 &62516468511758526
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3524426447355377781}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fb155bc7c1874252b765c941cc41aa51, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VcGame.AnimationSequencer.AnimationHelper
-  tweenAnimations:
-  - {fileID: 796001672114045093}
-  - {fileID: 9115490428814152797}
-  onAnimationEnd:
-    m_PersistentCalls:
-      m_Calls: []
-  onAnimationStart:
-    m_PersistentCalls:
-      m_Calls: []
+  bottom: {fileID: 5077587259317517746}
+  top: {fileID: 1179185052560103421}
+  slideDuration: 0.5
+  slideDelay: 1.5
+  continueShowDelay: 0
+  slidePadding: 50
+  showEase: 9
+  hideEase: 8
 --- !u!1 &3790157076908855566
 GameObject:
   m_ObjectHideFlags: 0
@@ -2676,7 +2552,6 @@ GameObject:
   - component: {fileID: 5077587259317517746}
   - component: {fileID: 1568714276581255468}
   - component: {fileID: 6318303596284716600}
-  - component: {fileID: 796001672114045093}
   m_Layer: 0
   m_Name: Bottom
   m_TagString: Untagged
@@ -2755,114 +2630,6 @@ MonoBehaviour:
     buttonView: {fileID: 8144730248968435648}
   - type: 3
     buttonView: {fileID: 4350733264138384989}
---- !u!114 &796001672114045093
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5887285188830099457}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4d0390bd8b8ffd640b34fe25065ff1df, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DOTweenPro.Scripts::DG.Tweening.DOTweenAnimation
-  updateType: 0
-  isSpeedBased: 0
-  hasOnStart: 0
-  hasOnPlay: 0
-  hasOnUpdate: 0
-  hasOnStepComplete: 0
-  hasOnComplete: 0
-  hasOnTweenCreated: 0
-  hasOnRewind: 0
-  onStart:
-    m_PersistentCalls:
-      m_Calls: []
-  onPlay:
-    m_PersistentCalls:
-      m_Calls: []
-  onUpdate:
-    m_PersistentCalls:
-      m_Calls: []
-  onStepComplete:
-    m_PersistentCalls:
-      m_Calls: []
-  onComplete:
-    m_PersistentCalls:
-      m_Calls: []
-  onTweenCreated:
-    m_PersistentCalls:
-      m_Calls: []
-  onRewind:
-    m_PersistentCalls:
-      m_Calls: []
-  targetIsSelf: 1
-  targetGO: {fileID: 0}
-  tweenTargetIsTargetGO: 1
-  delay: 0
-  duration: 0.5
-  easeType: 6
-  easeCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  loopType: 0
-  loops: 1
-  id: 
-  isRelative: 0
-  isFrom: 1
-  isIndependentUpdate: 0
-  autoKill: 1
-  autoGenerate: 0
-  isActive: 1
-  isValid: 1
-  target: {fileID: 5077587259317517746}
-  animationType: 2
-  targetType: 11
-  forcedTargetType: 0
-  autoPlay: 1
-  useTargetAsV3: 0
-  endValueFloat: 0
-  endValueV3: {x: 0, y: -1500, z: 0}
-  endValueV2: {x: 0, y: 0}
-  endValueColor: {r: 1, g: 1, b: 1, a: 1}
-  endValueString: 
-  endValueRect:
-    serializedVersion: 2
-    x: 0
-    y: 0
-    width: 0
-    height: 0
-  endValueTransform: {fileID: 0}
-  optionalBool0: 0
-  optionalBool1: 0
-  optionalFloat0: 0
-  optionalInt0: 0
-  optionalRotationMode: 0
-  optionalScrambleMode: 0
-  optionalShakeRandomnessMode: 0
-  optionalString: 
 --- !u!1 &5895792003831461135
 GameObject:
   m_ObjectHideFlags: 0
@@ -3508,7 +3275,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a1a431d4125c564ab0548d65aab9a82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.GameFlow.WinDelayStep
-  duration: 1.5
+  duration: 2
 --- !u!1 &7793497093030915290
 GameObject:
   m_ObjectHideFlags: 0
