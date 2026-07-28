@@ -337,28 +337,23 @@ namespace BallSort.MapTool.Editor
                 {
                     foreach (var mover in holder.movers)
                     {
-                        if (mover != null)
+                        if (mover == null) continue;
+                        activeColors.Add(mover.colorId);
+                        foreach (var mod in mover.AllModifiers())
                         {
-                            activeColors.Add(mover.colorId);
-                            if (mover.modifier is LockMoverConfig lockMover)
-                            {
-                                activeColors.Add(lockMover.keyColorId);
-                            }
+                            if (mod is LockMoverConfig lockMover) activeColors.Add(lockMover.keyColorId);
                         }
                     }
                 }
 
-                if (holder.modifier is ContainerConfig container)
+                foreach (var mod in holder.AllModifiers())
                 {
-                    activeColors.Add(container.requiredColorId);
-                }
-                else if (holder.modifier is SameColorConfig sameColor)
-                {
-                    activeColors.Add(sameColor.requiredColorId);
-                }
-                else if (holder.modifier is LockHolderConfig lockHolder)
-                {
-                    activeColors.Add(lockHolder.lockColorId);
+                    switch (mod)
+                    {
+                        case ContainerConfig container: activeColors.Add(container.requiredColorId); break;
+                        case SameColorConfig sameColor: activeColors.Add(sameColor.requiredColorId); break;
+                        case LockHolderConfig lockHolder: activeColors.Add(lockHolder.lockColorId); break;
+                    }
                 }
             }
             return activeColors.ToList();
@@ -425,28 +420,34 @@ namespace BallSort.MapTool.Editor
                             mover.colorId = targetColorId;
                             count++;
                         }
-                        if (mover.modifier is LockMoverConfig lockMover && lockMover.keyColorId == sourceColorId)
+                        foreach (var mod in mover.AllModifiers())
                         {
-                            lockMover.keyColorId = targetColorId;
-                            count++;
+                            if (mod is LockMoverConfig lockMover && lockMover.keyColorId == sourceColorId)
+                            {
+                                lockMover.keyColorId = targetColorId;
+                                count++;
+                            }
                         }
                     }
                 }
 
-                if (holder.modifier is ContainerConfig container && container.requiredColorId == sourceColorId)
+                foreach (var mod in holder.AllModifiers())
                 {
-                    container.requiredColorId = targetColorId;
-                    count++;
-                }
-                else if (holder.modifier is SameColorConfig sameColor && sameColor.requiredColorId == sourceColorId)
-                {
-                    sameColor.requiredColorId = targetColorId;
-                    count++;
-                }
-                else if (holder.modifier is LockHolderConfig lockHolder && lockHolder.lockColorId == sourceColorId)
-                {
-                    lockHolder.lockColorId = targetColorId;
-                    count++;
+                    switch (mod)
+                    {
+                        case ContainerConfig container when container.requiredColorId == sourceColorId:
+                            container.requiredColorId = targetColorId;
+                            count++;
+                            break;
+                        case SameColorConfig sameColor when sameColor.requiredColorId == sourceColorId:
+                            sameColor.requiredColorId = targetColorId;
+                            count++;
+                            break;
+                        case LockHolderConfig lockHolder when lockHolder.lockColorId == sourceColorId:
+                            lockHolder.lockColorId = targetColorId;
+                            count++;
+                            break;
+                    }
                 }
             }
 

@@ -90,10 +90,16 @@ namespace BallSort.Gameplay
                 uiElements.ForEach(x => x.gameObject.SetActive(false));
             }
             
-            var levelType = LevelLoader.Load(_gameUserData.Level).levelType;
+            var levelType = LevelLoader.LoadLevelType(_gameUserData.Level);
             normalFrame.gameObject.SetActive(levelType == LevelType.Normal);
             hardFrame.gameObject.SetActive(levelType == LevelType.Hard);
             superHardFrame.gameObject.SetActive(levelType == LevelType.SuperHard);
+
+            if (levelType == LevelType.Hard || levelType == LevelType.SuperHard)
+            {
+                _gamePopup.Get<MNV.WarningPopup.WarningPopup>()?.Setup(levelType);
+                _gamePopup.Show<MNV.WarningPopup.WarningPopup>();
+            }
             
             settingButton.gameObject.SetActive(level > _quickSpamLevel);
         }
@@ -107,7 +113,7 @@ namespace BallSort.Gameplay
                 retryPopup.Initialize(() =>
                 {
                     _eventBus.Publish(new GameRetryEvent());
-                    _levelTrackerManager.OnLevelFailed(_gameUserData.Level, LevelLoader.Load(_gameUserData.Level).levelType);
+                    _levelTrackerManager.OnLevelFailed(_gameUserData.Level, LevelLoader.LoadLevelType(_gameUserData.Level));
                 });
             }
 
@@ -129,7 +135,7 @@ namespace BallSort.Gameplay
 
         private void HandleQuitToHome()
         {
-            _levelTrackerManager.OnLevelFailed(_gameUserData.Level, LevelLoader.Load(_gameUserData.Level).levelType);
+            _levelTrackerManager.OnLevelFailed(_gameUserData.Level, LevelLoader.LoadLevelType(_gameUserData.Level));
             _gamePopup.Hide<ConfirmFailPopup>();
             _gameNavigation.QuitToHome();
         }

@@ -34,7 +34,13 @@ namespace BallSort.MapTool.Editor
                 for (int i = 0; i < entry.movers.Count; i++)
                 {
                     var m = entry.movers[i];
-                    if (m?.modifier is not LongMoverConfig lm) continue;
+                    if (m == null) continue;
+                    LongMoverConfig lm = null;
+                    foreach (var mod in m.AllModifiers())
+                    {
+                        if (mod is LongMoverConfig found) { lm = found; break; }
+                    }
+                    if (lm == null) continue;
 
                     if (lm.role == LongPairRole.Leader) leaderIndex[lm.groupId] = i;
                     else followerIndex[lm.groupId] = i;

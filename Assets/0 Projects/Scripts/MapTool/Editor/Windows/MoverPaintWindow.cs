@@ -64,8 +64,13 @@ namespace BallSort.MapTool.Editor
             }
         }
 
+        [BoxGroup("Apply"), PropertyOrder(-48), LabelText("Modifier Mode"), ShowInInspector]
+        [EnableIf(nameof(PaintModifier))]
+        [Tooltip("Overwrite = replace the mover's modifier set. Add = stack on, replacing any same-type modifier.")]
+        public MoverPaintMode ModifierMode { get; private set; } = MoverPaintMode.Overwrite;
+
         [Title("Brush Modifier"), PropertyOrder(10)]
-        [Tooltip("Modifier stamped onto the mover. Leave as None to clear the mover's modifier (when 'Paint Modifier' is on).")]
+        [Tooltip("Modifier stamped onto the mover. In Overwrite mode, None clears the mover's modifiers.")]
         [ShowInInspector, HideLabel, EnableIf(nameof(PaintModifier))]
         private MoverModifierConfig BrushModifier
         {
@@ -73,7 +78,8 @@ namespace BallSort.MapTool.Editor
             set => _brushModifier = value;
         }
 
-        public MoverBrush CurrentBrush => new(PaintColor, _brushColor, PaintModifier, _brushModifier);
+        public MoverBrush CurrentBrush =>
+            new(PaintColor, _brushColor, PaintModifier, _brushModifier, ModifierMode);
 
         protected override void OnEnable()
         {

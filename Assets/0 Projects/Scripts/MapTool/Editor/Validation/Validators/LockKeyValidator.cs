@@ -16,21 +16,25 @@ namespace BallSort.MapTool.Editor.Validation
             foreach (var entry in context.Holders)
             {
                 if (entry == null) continue;
-                if (entry.view != null && entry.modifier is LockHolderConfig lockCfg && lockCfg.lockColorId >= 0)
+                var lockCfg0 = entry.FirstModifier<LockHolderConfig>();
+                if (entry.view != null && lockCfg0 != null && lockCfg0.lockColorId >= 0)
                 {
-                    lockColors.Add(lockCfg.lockColorId);
+                    lockColors.Add(lockCfg0.lockColorId);
                 }
                 if (entry.movers == null) continue;
                 foreach (var mover in entry.movers)
                 {
-                    if (mover?.modifier is LockMoverConfig key && key.keyColorId >= 0) keyColors.Add(key.keyColorId);
+                    var key = mover?.FirstModifier<LockMoverConfig>();
+                    if (key != null && key.keyColorId >= 0) keyColors.Add(key.keyColorId);
                 }
             }
 
             // Lock -> must have a matching key.
             foreach (var entry in context.Holders)
             {
-                if (entry?.view == null || entry.modifier is not LockHolderConfig lockCfg) continue;
+                if (entry?.view == null) continue;
+                var lockCfg = entry.FirstModifier<LockHolderConfig>();
+                if (lockCfg == null) continue;
 
                 if (lockCfg.lockColorId < 0)
                 {

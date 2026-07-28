@@ -19,6 +19,7 @@ namespace MNV
         [Header("Parents")]
         [SerializeField] private HorizontalLayoutGroup row1;
         [SerializeField] private HorizontalLayoutGroup row2;
+        [SerializeField] private HorizontalLayoutGroup row3;
 
         [Header("Prefab")]
         [SerializeField] private RewardItemUI rewardItemPrefab;
@@ -113,28 +114,63 @@ namespace MNV
 
             title.text = titleString;
 
+            if (rewards.Length <= 2)
+                SetupCentered(rewards);
+            else
+                SetupRows(rewards);
+
+            PlayShowElements();
+        }
+
+        private void SetupCentered(RewardData[] rewards)
+        {
+            row1.gameObject.SetActive(false);
+            row2.gameObject.SetActive(false);
+            if (row3 != null) row3.gameObject.SetActive(true);
+
             ItemSize size = GetItemSize(rewards.Length);
             SetSpacing(size);
 
-            var boosterCount = rewards.Count(r => IsBooster(r.itemType));
-
-            var boosterSize = GetItemSize(boosterCount);
-            var defaultSize = GetItemSize(rewards.Length - boosterCount);
+            Transform parent = (row3 != null ? row3 : row1).transform;
 
             for (int i = 0; i < rewards.Length; i++)
             {
                 RewardItemUI item = GetItem(i);
+                item.transform.SetParent(parent, false);
+                SetupItem(item, rewards[i], size);
+                item.gameObject.SetActive(true);
+            }
+        }
 
-                item.transform.SetParent(IsBooster(rewards[i].itemType) ? row2.transform : row1.transform, false);
+        private void SetupRows(RewardData[] rewards)
+        {
+            if (row3 != null) row3.gameObject.SetActive(false);
 
-                SetupItem(item, rewards[i], IsBooster(rewards[i].itemType) ? boosterSize : defaultSize);
+            ItemSize size = GetItemSize(rewards.Length);
+            SetSpacing(size);
+
+            int boosterCount = rewards.Count(r => IsBooster(r.itemType));
+            int defaultCount = rewards.Length - boosterCount;
+
+            ItemSize boosterSize = GetItemSize(boosterCount);
+            ItemSize defaultSize = GetItemSize(defaultCount);
+
+            if (boosterCount < defaultCount)
+                boosterSize = defaultSize;
+
+            for (int i = 0; i < rewards.Length; i++)
+            {
+                RewardItemUI item = GetItem(i);
+                bool isBooster = IsBooster(rewards[i].itemType);
+
+                item.transform.SetParent(isBooster ? row2.transform : row1.transform, false);
+                SetupItem(item, rewards[i], isBooster ? boosterSize : defaultSize);
 
                 item.gameObject.SetActive(true);
             }
 
+            row1.gameObject.SetActive(true);
             row2.gameObject.SetActive(HasBooster(rewards));
-
-            PlayShowElements();
         }
 
         private void PlayShowElements()
@@ -160,6 +196,7 @@ namespace MNV
             if (title != null && title.gameObject.activeSelf) animTargets.Add(title.transform);
             if (row1 != null && row1.gameObject.activeSelf) animTargets.Add(row1.transform);
             if (row2 != null && row2.gameObject.activeSelf) animTargets.Add(row2.transform);
+            if (row3 != null && row3.gameObject.activeSelf) animTargets.Add(row3.transform);
             if (btnClaim != null && btnClaim.gameObject.activeSelf) animTargets.Add(btnClaim.transform);
         }
 
@@ -168,6 +205,7 @@ namespace MNV
             if (title != null) title.transform.localScale = Vector3.zero;
             if (row1 != null) row1.transform.localScale = Vector3.zero;
             if (row2 != null) row2.transform.localScale = Vector3.zero;
+            if (row3 != null) row3.transform.localScale = Vector3.zero;
             if (btnClaim != null) btnClaim.transform.localScale = Vector3.zero;
         }
 
@@ -176,6 +214,7 @@ namespace MNV
             if (title != null) title.transform.DOKill();
             if (row1 != null) row1.transform.DOKill();
             if (row2 != null) row2.transform.DOKill();
+            if (row3 != null) row3.transform.DOKill();
             if (btnClaim != null) btnClaim.transform.DOKill();
         }
 
@@ -247,9 +286,10 @@ namespace MNV
 
         private void SetSpacing(ItemSize itemSize)
         {
-            if(itemSize == ItemSize.large) row1.spacing = row2.spacing = 200;
-            else if(itemSize == ItemSize.medium) row1.spacing = row2.spacing = 100;
-            else if (itemSize == ItemSize.small) row1.spacing = row2.spacing = 50;
+            float spacing = itemSize == ItemSize.large ? 200 : itemSize == ItemSize.medium ? 100 : 50;
+            row1.spacing = spacing;
+            row2.spacing = spacing;
+            if (row3 != null) row3.spacing = spacing;
         }
     }
 }

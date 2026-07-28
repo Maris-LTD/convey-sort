@@ -77,12 +77,14 @@ namespace BallSort.MapTool.Modifiers
         public override string ToMechanicData() => requiredColorId.ToString();
         public override void FromMechanicData(string data) => int.TryParse(data, out requiredColorId);
 
-        // Mirrors SameColorViewHolderModifier: no spawned view, just tints the holder renderers with the
-        // required color's material. ModifierPreviewService restores them when the modifier is cleared.
+        // Mirrors SameColorViewHolderModifier: no spawned view, just swaps BoxOut/BoxIn to the required
+        // color's out/in materials. ModifierPreviewService restores them when the modifier is cleared.
         public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
         {
             if (host == null || !HasColor(colors, requiredColorId)) return null;
-            host.GetComponent<HolderView>()?.OverrideMaterials(colors.GetMainMaterial(requiredColorId));
+            host.GetComponent<HolderView>()?.OverrideMaterials(
+                colors.GetSameColorOutMaterial(requiredColorId),
+                colors.GetSameColorInMaterial(requiredColorId));
             return null;
         }
     }
