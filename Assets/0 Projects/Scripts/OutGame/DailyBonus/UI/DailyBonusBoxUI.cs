@@ -8,51 +8,132 @@ using UnityEngine.UI;
 
 namespace BallSort.OutGame
 {
-    /// <summary>
-    /// 1 hộp quà Daily Bonus: tự giữ Spine + nơi spawn reward + nút pick.
-    /// Popup spawn prefab này và tự đăng ký sự kiện OnPicked.
-    /// </summary>
     public class DailyBonusBoxUI : MonoBehaviour
     {
-        private const string AnimIdle = "idle";
-        private const string AnimOpen = "open";
+        private const string AnimOpen     = "open";
         private const string AnimOpenIdle = "open-idle";
 
+        public enum BoxState { Closed, Winner, Loser }
+
+        [Header("Refs")]
         [SerializeField] private Button pickButton;
         [SerializeField] private SkeletonGraphic skeleton;
-        [SerializeField] private Transform openContent;     // parent spawn RewardItemUI
-        [SerializeField] private float contentPopDuration = 0.25f;
+        [SerializeField] private RectTransform visualRoot;   // child chứa skeleton + openContent. KHÔNG phải root box
+        [SerializeField] private Transform openContent;      // parent spawn RewardItemUI (đặt phía TRÊN hộp)
+
+        [Header("Content pop")]
+        [SerializeField] private float contentPopDuration = 0.28f;
+        [SerializeField] private float contentRiseY       = 40f;
+
+        [Header("Winner")]
+        [SerializeField] private float winnerScale     = 1.25f;
+        [SerializeField] private float winnerTweenDur  = 0.35f;
+
+        [Header("Loser")]
+        [Tooltip("Để 1 = không thu nhỏ. Hộp thua KHÔNG bị làm mờ, luôn nhìn rõ.")]
+        [SerializeField] private float loserScale     = 1f;
+        [SerializeField] private float loserTweenDur  = 0.25f;
 
         public event Action<DailyBonusBoxUI> OnPicked;
 
-        // Các reward item đã spawn trong hộp (popup lấy ra để bay vào giữa màn hình).
         private readonly List<RewardItemUI> _spawned = new();
         public IReadOnlyList<RewardItemUI> SpawnedItems => _spawned;
 
+        public BoxState State { get; private set; } = BoxState.Closed;
+
+        /// <summary>Thời lượng anim bung quà, để caller cộng vào thời gian chờ.</summary>
+        public float ContentPopDuration => contentPopDuration;
+
+        private Vector3 _contentBasePos;
+        private bool    _cachedBase;
+        private Canvas  _sortCanvas;
+        private Tween   _scaleTween, _contentTween;
+        private Spine.TrackEntry _openEntry;
+
         private void Awake()
         {
-            pickButton.onClick.AddListener(() => OnPicked?.Invoke(this));
+            if (visualRoot == null) visualRoot = transform as RectTransform;
+
+            pickButton.onClick.AddListener(() =>
+            {
+                if (State != BoxState.Closed) return;
+                OnPicked?.Invoke(this);
+            });
+
+            if (openContent == transform || openContent == visualRoot)
+                Debug.LogError($"[{name}] openContent đang trỏ vào root/visualRoot của box. " +
+                               "Phải gán 1 child riêng (OpenContent) để spawn reward.", this);
+
+            CacheContentBase();
         }
 
-        /// <summary>Reset về trạng thái đóng (idle), xóa reward cũ.</summary>
-        public void SetClosed(bool interactable)
+        private void OnDestroy()
         {
+            KillTweens();
+            if (_openEntry != null) _openEntry.Complete -= HandleOpenComplete;
+        }
+
+        private void CacheContentBase()
+        {
+            if (_cachedBase || openContent == null) return;
+            _contentBasePos = openContent.localPosition;
+            _cachedBase = true;
+        }
+
+        // ---------------------------------------------------------------- reset
+
+        /// <summary>Trả box về trạng thái đóng hoàn toàn (scale, alpha, glow, content).</summary>
+        public void ResetToClosed(bool interactable)
+        {
+            KillTweens();
             ClearContent();
-            openContent.gameObject.SetActive(false);
+            SetContentActive(false);
+
+            State = BoxState.Closed;
             pickButton.interactable = interactable;
 
+            visualRoot.localScale = Vector3.one;
+            SetSkeletonAlpha(1f);
+
+            CacheContentBase();
+            if (openContent != null)
+            {
+                openContent.localPosition = _contentBasePos;
+                openContent.localScale = Vector3.one;
+            }
+
             EnsureInitialized();
-            skeleton.AnimationState.SetAnimation(0, AnimIdle, true);
+            StopAnimation();
+        }
+
+        /// <summary>Hộp chưa mở: không chạy anim nào, đứng yên ở setup pose.</summary>
+        private void StopAnimation()
+        {
+            if (_openEntry != null)
+            {
+                _openEntry.Complete -= HandleOpenComplete;
+                _openEntry = null;
+            }
+
+            if (skeleton == null || !skeleton.IsValid) return;
+
+            skeleton.AnimationState.ClearTracks();
+            skeleton.Skeleton.SetToSetupPose();
+            skeleton.AnimationState.Apply(skeleton.Skeleton);
+            skeleton.LateUpdate();   // rebuild mesh ngay, tránh giữ frame cuối của anim trước
         }
 
         public void SetInteractable(bool value) => pickButton.interactable = value;
 
-        /// <summary>Spawn reward động vào hộp (chưa hiện — chờ mở xong mới reveal).</summary>
+        // ---------------------------------------------------------------- fill
+
         public void Fill(IReadOnlyList<RewardData> rewards, RewardItemUI prefab,
                          RewardSpriteConfig sprites, ItemSize size)
         {
             ClearContent();
-            openContent.gameObject.SetActive(false);
+            SetContentActive(false);
+
+            if (rewards == null) return;
 
             foreach (var reward in rewards)
             {
@@ -63,27 +144,84 @@ namespace BallSort.OutGame
             }
         }
 
-        /// <summary>Play "open" -> "open-idle"; reveal reward khi "open" xong. Trả duration "open".</summary>
+
+        public void MarkWinner()
+        {
+            State = BoxState.Winner;
+            
+
+            _scaleTween?.Kill();
+            _scaleTween = visualRoot.DOScale(winnerScale, winnerTweenDur).SetEase(Ease.OutBack);
+        }
+
+        /// <summary>Các hộp còn lại: mở ra bình thường, KHÔNG làm mờ - phải nhìn rõ cả hộp và quà.</summary>
+        public void MarkLoser()
+        {
+            State = BoxState.Loser;
+
+            if (Mathf.Approximately(loserScale, 1f)) return;
+
+            _scaleTween?.Kill();
+            _scaleTween = visualRoot.DOScale(loserScale, loserTweenDur).SetEase(Ease.OutQuad);
+        }
+
+        private void SetSkeletonAlpha(float alpha)
+        {
+            if (skeleton == null) return;
+
+            Color c = skeleton.color;
+            c.a = alpha;
+            skeleton.color = c;
+        }
+
+        // ---------------------------------------------------------------- open
+
+        /// <summary>Chạy anim mở nắp. Trả về thời lượng anim để caller chờ.</summary>
         public float PlayOpen()
         {
             EnsureInitialized();
 
+            if (_openEntry != null) _openEntry.Complete -= HandleOpenComplete;
+
             var state = skeleton.AnimationState;
-            var entry = state.SetAnimation(0, AnimOpen, false);
+            _openEntry = state.SetAnimation(0, AnimOpen, false);
             state.AddAnimation(0, AnimOpenIdle, true, 0f);
 
-            entry.Complete += _ => RevealContent();
-            return entry.Animation.Duration;
+            _openEntry.Complete += HandleOpenComplete;
+            return _openEntry.Animation.Duration;
+        }
+
+        private void HandleOpenComplete(Spine.TrackEntry entry)
+        {
+            entry.Complete -= HandleOpenComplete;
+            RevealContent();
         }
 
         private void RevealContent()
         {
-            if (openContent.childCount == 0)
-                return;
+            if (_spawned.Count == 0 || openContent == null) return;
 
-            openContent.gameObject.SetActive(true);
-            openContent.localScale = Vector3.zero;
-            openContent.DOScale(1f, contentPopDuration).SetEase(Ease.OutBack);
+            CacheContentBase();
+            SetContentActive(true);
+
+            openContent.localScale    = Vector3.zero;
+            openContent.localPosition = _contentBasePos;
+
+            _contentTween?.Kill();
+            Sequence seq = DOTween.Sequence();
+            seq.Join(openContent.DOScale(1f, contentPopDuration).SetEase(Ease.OutBack));
+            seq.Join(openContent
+                .DOLocalMoveY(_contentBasePos.y + contentRiseY, contentPopDuration)
+                .SetEase(Ease.OutCubic));
+            _contentTween = seq;
+        }
+
+
+
+        private void SetContentActive(bool value)
+        {
+            if (openContent == null || openContent == transform) return;
+            openContent.gameObject.SetActive(value);
         }
 
         private static void SetupItem(RewardItemUI item, RewardData reward,
@@ -109,11 +247,19 @@ namespace BallSort.OutGame
                 skeleton.Initialize(false);
         }
 
+        private void KillTweens()
+        {
+            _scaleTween?.Kill();
+            _contentTween?.Kill();
+            _scaleTween = _contentTween = null;
+        }
+
         private void ClearContent()
         {
+            foreach (var item in _spawned)
+                if (item != null) Destroy(item.gameObject);
+
             _spawned.Clear();
-            for (int i = openContent.childCount - 1; i >= 0; i--)
-                Destroy(openContent.GetChild(i).gameObject);
         }
     }
 }

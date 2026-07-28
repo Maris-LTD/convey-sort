@@ -17,7 +17,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         private const int ExceptionCoin = 300;
         private const int ExceptionTotalBooster = 2;
 
-        private static readonly BoosterType[] BoosterOrder =
+        private static readonly BoosterType[] BoosterTypes =
         {
             BoosterType.Undo,
             BoosterType.Shuffle,
@@ -47,19 +47,26 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
                 return gifts;
             }
 
+            // Gom TẤT CẢ điều kiện đang thoả rồi random 1 cái. Duyệt theo thứ tự sẽ luôn
+            // trả về rule đứng đầu -> quà bị lặp, không tự nhiên.
+            var candidates = new List<RewardData>(4);
+
             if (!UserData.IsUnlimitedLife && UserData.Data.life < LowLifeThreshold)
-                return One(UnlimitedLife());
+                candidates.Add(UnlimitedLife());
 
             if (coin < LowCoinThreshold)
-                return One(RewardData.Coin(CoinToFloor(coin)));
+                candidates.Add(RewardData.Coin(CoinToFloor(coin)));
 
             if (TryFindBooster(amount => amount == 0, out var emptyBooster))
-                return One(ToBoosterReward(emptyBooster));
+                candidates.Add(ToBoosterReward(emptyBooster));
 
             if (TryFindBooster(amount => amount > BoosterOverThreshold, out var booster))
-                return One(ToBoosterReward(booster));
+                candidates.Add(ToBoosterReward(booster));
 
-            return One(UnlimitedLife());
+            if (candidates.Count == 0)
+                return One(UnlimitedLife());
+
+            return One(candidates[Random.Range(0, candidates.Count)]);
         }
 
         private static RewardData UnlimitedLife()
@@ -82,24 +89,32 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         private static int GetTotalBoosters()
         {
             int total = 0;
-            foreach (BoosterType booster in BoosterOrder)
+            foreach (BoosterType booster in BoosterTypes)
                 total += UserData.GetBoosterAmount(booster);
             return total;
         }
 
+        // Random trong các booster thoả điều kiện, không lấy cái đầu danh sách.
         private static bool TryFindBooster(Func<int, bool> predicate, out BoosterType booster)
         {
-            foreach (var type in BoosterOrder)
+            List<BoosterType> matches = null;
+            foreach (var type in BoosterTypes)
             {
-                if (predicate(UserData.GetBoosterAmount(type)))
-                {
-                    booster = type;
-                    return true;
-                }
+                if (!predicate(UserData.GetBoosterAmount(type)))
+                    continue;
+
+                matches ??= new List<BoosterType>(BoosterTypes.Length);
+                matches.Add(type);
             }
 
-            booster = default;
-            return false;
+            if (matches == null)
+            {
+                booster = default;
+                return false;
+            }
+
+            booster = matches[Random.Range(0, matches.Count)];
+            return true;
         }
 
         private static RewardData ToBoosterReward(BoosterType booster)

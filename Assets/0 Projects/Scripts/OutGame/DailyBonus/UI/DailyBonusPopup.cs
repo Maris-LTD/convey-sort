@@ -12,14 +12,14 @@ namespace BallSort.OutGame
     public class DailyBonusPopup : PopupBase
     {
         [Header("Boxes (spawn từ prefab)")]
-        [SerializeField] private DailyBonusBoxUI boxPrefab;   // 1 prefab hộp
-        [SerializeField] private Transform boxRoot;           // parent (nên có GridLayoutGroup)
-        [SerializeField] private int boxCount = 9;            // = 1 quà chính + 8 filler
+        [SerializeField] private DailyBonusBoxUI boxPrefab;
+        [SerializeField] private Transform boxRoot;
+        [SerializeField] private int boxCount = 9;
 
         [Header("Panels")]
-        [SerializeField] private GameObject boxesPanel;        // panel chứa 9 hộp
-        [SerializeField] private GameObject claimRewardPanel;  // panel claim ở giữa
-        [SerializeField] private RectTransform rewardTarget;   // vị trí quà bay tới (giữa màn hình)
+        [SerializeField] private GameObject boxesPanel;
+        [SerializeField] private GameObject claimRewardPanel;
+        [SerializeField] private RectTransform rewardTarget;   // chỉ dùng khi flyRewardToCenter = true
 
         [Header("Rewards Items")]
         [SerializeField] private RewardItemUI rewardItemPrefab;
@@ -28,52 +28,73 @@ namespace BallSort.OutGame
 
         [Header("Claim")]
         [SerializeField] private Button claimButton;
+        [Tooltip("CanvasGroup của cả panel ClaimReward. Luôn giữ alpha = 1, KHÔNG fade " +
+                 "vì rewardTarget nằm trong panel này -> fade sẽ làm mờ luôn quà.")]
+        [SerializeField] private CanvasGroup claimGroup;
+        [SerializeField] private float claimFadeDuration = 0.25f;
 
-        [Header("Reveal")]
-        [SerializeField] private float revealStagger = 0.12f;
-        [SerializeField] private float claimDelay = 0.2f;
+        [Header("Reveal timing")]
+        [Tooltip("Nghỉ sau khi hộp trúng mở xong, trước khi lật các hộp còn lại.")]
+        [SerializeField] private float winnerHold = 0.45f;
+        [Tooltip("Nghỉ sau khi TẤT CẢ hộp đã mở xong, trước bước tiếp theo.")]
+        [SerializeField] private float claimDelay = 0.4f;
 
-        [Header("Move to center")]
+        [Header("Fly to center (tuỳ chọn - video KHÔNG dùng)")]
+        [SerializeField] private bool flyRewardToCenter;
         [SerializeField] private float moveDuration = 0.5f;
         [SerializeField] private Ease moveEase = Ease.InOutQuad;
         [SerializeField] private float claimItemScale = 1.6f;
-        [SerializeField] private float itemSpacing = 220f; // khoảng cách khi có 2 quà (ngoại lệ)
+        [SerializeField] private float itemSpacing = 220f;
 
         private readonly List<DailyBonusBoxUI> _boxes = new();
         private DailyBonusResult _result;
         private Action _onClaim;
         private bool _picked;
+        private Coroutine _sequence;
+        private Tween _claimTween;
+        private CanvasGroup _claimButtonGroup;
 
         public override void Init()
         {
             claimButton.onClick.AddListener(OnClaimClicked);
+
+            // Fade/scale RIÊNG cho nút claim. Không dùng claimGroup (CanvasGroup của cả
+            // panel ClaimReward) vì rewardTarget nằm trong đó, fade sẽ làm mờ luôn quà.
+            _claimButtonGroup = claimButton.GetComponent<CanvasGroup>();
+            if (_claimButtonGroup == null)
+                _claimButtonGroup = claimButton.gameObject.AddComponent<CanvasGroup>();
         }
 
         public void Setup(DailyBonusResult result, Action onClaim)
         {
-            _result = result;
+            _result  = result;
             _onClaim = onClaim;
-            _picked = false;
+            _picked  = false;
         }
 
-        // Chạy trong PopupBase.Show() SAU khi gameObject đã active -> SkeletonGraphic
-        // mới init/render đúng (set animation lúc inactive sẽ bị OnEnable reset).
         public override void Refresh()
         {
+            if (_sequence != null) { StopCoroutine(_sequence); _sequence = null; }
+            _claimTween?.Kill();
+
+            _picked = false;
             boxesPanel.SetActive(true);
             claimRewardPanel.SetActive(false);
             ClearRewardTarget();
 
+            claimButton.interactable = true;
+            claimButton.gameObject.SetActive(false);
+            _claimButtonGroup.alpha = 0f;
+            if (claimGroup != null) claimGroup.alpha = 1f;   // panel luôn rõ, không bao giờ mờ
+
             EnsureBoxes();
             foreach (var box in _boxes)
-                box.SetClosed(true);
+                box.ResetToClosed(true);
         }
 
-        /// <summary>Spawn boxCount hộp từ prefab vào boxRoot (chỉ lần đầu), tự đăng ký pick.</summary>
         private void EnsureBoxes()
         {
-            if (_boxes.Count == boxCount)
-                return;
+            if (_boxes.Count == boxCount) return;
 
             foreach (var box in _boxes)
                 if (box != null) Destroy(box.gameObject);
@@ -95,49 +116,94 @@ namespace BallSort.OutGame
             foreach (var box in _boxes)
                 box.SetInteractable(false);
 
-            StartCoroutine(RevealSequence(picked));
+            _sequence = StartCoroutine(RevealSequence(picked));
         }
 
         private IEnumerator RevealSequence(DailyBonusBoxUI picked)
         {
-            // 1) Hộp được pick -> quà chính (rigged).
+            // ---- 1. Hộp được chọn: phóng to, mở nắp, quà bung lên trên ----
             picked.Fill(_result.mainGifts, rewardItemPrefab, spriteConfig, itemSize);
+            picked.MarkWinner();
+
             float openDur = picked.PlayOpen();
-            yield return new WaitForSeconds(openDur);
+            yield return new WaitForSeconds(openDur + winnerHold);
 
-            // 2) 8 hộp còn lại -> filler (đã shuffle), cho người chơi xem.
-            int fillerIdx = 0;
+
+            List<DailyBonusBoxUI> losers = new(_boxes.Count);
             foreach (var box in _boxes)
+                if (box != picked) losers.Add(box);
+
+            IReadOnlyList<RewardData> fillers = _result.fillerGifts;
+            var single = new List<RewardData>(1);
+
+            // Fill trước toàn bộ, để việc Instantiate không xen vào giữa lúc mở.
+            for (int i = 0; i < losers.Count; i++)
             {
-                if (box == picked) continue;
+                single.Clear();
+                if (fillers != null && fillers.Count > 0)
+                    single.Add(fillers[i % fillers.Count]);   // lặp vòng: không bao giờ có hộp rỗng
 
-                var reward = new List<RewardData>();
-                if (fillerIdx < _result.fillerGifts.Count)
-                    reward.Add(_result.fillerGifts[fillerIdx++]);
-
-                box.Fill(reward, rewardItemPrefab, spriteConfig, itemSize);
-                box.PlayOpen();
-                yield return new WaitForSeconds(revealStagger);
+                losers[i].Fill(single, rewardItemPrefab, spriteConfig, itemSize);
             }
 
-            // 3) Quà chính bay từ hộp vào giữa màn hình, chuyển sang panel claim.
+            // Mở ĐỒNG THỜI trong cùng 1 frame.
+            float openDurMax = 0f;
+            float popDurMax  = 0f;
+            for (int i = 0; i < losers.Count; i++)
+            {
+                losers[i].MarkLoser();
+                openDurMax = Mathf.Max(openDurMax, losers[i].PlayOpen());
+                popDurMax  = Mathf.Max(popDurMax,  losers[i].ContentPopDuration);
+            }
+
+            // ---- 3. Chờ TẤT CẢ mở xong + quà bung xong rồi mới đi tiếp ----
+            if (losers.Count > 0)
+                yield return new WaitForSeconds(openDurMax + popDurMax);
+
             yield return new WaitForSeconds(claimDelay);
-            yield return MoveRewardToCenter(picked);
+
+            if (flyRewardToCenter)
+                yield return MoveRewardToCenter(picked);
+
+            ShowClaimButton();
+            _sequence = null;
         }
 
-        private IEnumerator MoveRewardToCenter(DailyBonusBoxUI picked)
+        private void ShowClaimButton()
         {
             claimRewardPanel.SetActive(true);
+            if (claimGroup != null) claimGroup.alpha = 1f;
+
+            claimButton.gameObject.SetActive(true);
+
+            // Chỉ fade/scale riêng cái nút, quà đã ở đích thì giữ nguyên độ rõ.
+            _claimButtonGroup.alpha = 0f;
+            claimButton.transform.localScale = Vector3.one * 0.85f;
+
+            _claimTween?.Kill();
+            _claimTween = DOTween.Sequence()
+                .Join(_claimButtonGroup.DOFade(1f, claimFadeDuration))
+                .Join(claimButton.transform.DOScale(1f, claimFadeDuration).SetEase(Ease.OutBack));
+        }
+
+        // Chỉ chạy khi bật flyRewardToCenter.
+        private IEnumerator MoveRewardToCenter(DailyBonusBoxUI picked)
+        {
+            // Bật panel TRƯỚC rồi mới reparent: quà nằm trong hierarchy đang active,
+            // giữ vị trí world (đang ở chỗ hộp) nên thấy rõ cả đường bay vào giữa.
+            claimRewardPanel.SetActive(true);
+            if (claimGroup != null) claimGroup.alpha = 1f;
             claimButton.gameObject.SetActive(false);
 
             IReadOnlyList<RewardItemUI> items = picked.SpawnedItems;
             int count = items.Count;
+            if (count == 0 || rewardTarget == null) yield break;
 
             Sequence seq = DOTween.Sequence();
             for (int i = 0; i < count; i++)
             {
                 Transform tr = items[i].transform;
-                tr.SetParent(rewardTarget, true); // giữ vị trí world -> đang ở chỗ hộp
+                tr.SetParent(rewardTarget, true);   // giữ vị trí world -> đang ở chỗ hộp
 
                 Vector3 offset = new Vector3((i - (count - 1) / 2f) * itemSpacing, 0f, 0f);
                 Vector3 target = rewardTarget.position + offset;
@@ -148,8 +214,7 @@ namespace BallSort.OutGame
 
             yield return seq.WaitForCompletion();
 
-            boxesPanel.SetActive(false);       // ẩn boxes sau khi quà đã bay xong
-            claimButton.gameObject.SetActive(true);
+            boxesPanel.SetActive(false);   // ẩn boxes sau khi quà đã bay xong
         }
 
         private void OnClaimClicked()
@@ -161,6 +226,7 @@ namespace BallSort.OutGame
 
         private void ClearRewardTarget()
         {
+            if (rewardTarget == null) return;
             for (int i = rewardTarget.childCount - 1; i >= 0; i--)
                 Destroy(rewardTarget.GetChild(i).gameObject);
         }
