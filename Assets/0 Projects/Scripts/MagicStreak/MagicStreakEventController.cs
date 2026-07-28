@@ -13,9 +13,9 @@ namespace BallSort.MagicStreak
 
         public event Action OnRewardClaim;
 
-        private const int TRIGGER_LEVEL = 20;
+        private const int TRIGGER_LEVEL = 30;
         private const int MAX_STREAK = 5;
-        private const int EVENT_DURATION_HOURS = 7 * 24;
+        private const int EVENT_DURATION_HOURS = 72;
 
         private List<IDisposable> _subscriptions = new();
         private MagicStreakRewardController _rewardController;
@@ -90,8 +90,9 @@ namespace BallSort.MagicStreak
             if (UserData.Data.magicStreakEventStartTimeTicks == 0)
                 return TimeSpan.Zero;
 
-            DateTime endTime = new DateTime(UserData.Data.magicStreakEventStartTimeTicks)
-                .AddHours(EVENT_DURATION_HOURS);
+            // End time = end of Sunday of the week event was activated
+            DateTime startTime = new DateTime(UserData.Data.magicStreakEventStartTimeTicks);
+            DateTime endTime = CalculateEventEndTime(startTime);
 
             TimeSpan remaining = endTime - DateTime.UtcNow;
             return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
@@ -110,6 +111,8 @@ namespace BallSort.MagicStreak
             if (UserData.Data.magicStreakEventStartTimeTicks == 0)
             {
                 _remainingTime = TimeSpan.Zero;
+                // Try auto-activate on Friday (weekly schedule)
+                TryStartEvent();
                 return;
             }
 
@@ -144,22 +147,106 @@ namespace BallSort.MagicStreak
             if (UserData.Data.level < TRIGGER_LEVEL)
                 return false;
 
+            // Check if event is within activation window (Friday to Sunday)
+            // or if user just reached trigger level (activate immediately)
+            if (!IsWithinActivationWindow() && !IsUserJustReachedTriggerLevel())
+                return false;
+
+            // Check if already activated this week
+            if (IsAlreadyActivatedThisWeek())
+                return false;
+
             StartEvent();
             return true;
         }
 
+        /// <summary>
+        /// Check if current time is within Friday 00:00 to Sunday 23:59 UTC
+        /// </summary>
+        private bool IsWithinActivationWindow()
+        {
+            DayOfWeek today = DateTime.UtcNow.DayOfWeek;
+            return today >= DayOfWeek.Friday || today <= DayOfWeek.Sunday;
+        }
+
+        /// <summary>
+        /// Check if user just reached level 30 (assume called on level up)
+        /// </summary>
+        private bool IsUserJustReachedTriggerLevel()
+        {
+            return UserData.Data.level == TRIGGER_LEVEL;
+        }
+
+        /// <summary>
+        /// Check if event was already activated in current ISO 8601 week
+        /// </summary>
+        private bool IsAlreadyActivatedThisWeek()
+        {
+            if (UserData.Data.magicStreakActivationWeek == 0)
+                return false;
+
+            int currentWeek = GetISOWeekNumber(DateTime.UtcNow);
+            return UserData.Data.magicStreakActivationWeek == currentWeek;
+        }
+
+        /// <summary>
+        /// Get ISO 8601 week number (year * 100 + week)
+        /// </summary>
+        private static int GetISOWeekNumber(DateTime date)
+        {
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            int week = culture.Calendar.GetWeekOfYear(date, System.Globalization.CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday);
+            return date.Year * 100 + week;
+        }
+
         private void StartEvent()
         {
-            UserData.Data.magicStreakEventStartTimeTicks = DateTime.UtcNow.Ticks;
+            DateTime now = DateTime.UtcNow;
+            DateTime eventEnd = CalculateEventEndTime(now);
+            DateTime eventStart = eventEnd.AddHours(-EVENT_DURATION_HOURS);
+
+            UserData.Data.magicStreakEventStartTimeTicks = eventStart.Ticks;
             UserData.Data.magicStreakCount = 1;
             UserData.Data.magicStreakProgress = 0;
             UserData.Data.magicStreakClaimedMilestones = 0;
+            UserData.Data.magicStreakEventCompleted = false;
+            UserData.Data.magicStreakActivationWeek = GetISOWeekNumber(now);
             UserData.Save();
 
             _remainingTime = GetTimeRemaining();
 
             PendingIntroPopup = true;
             RewardController.Reset();
+        }
+
+        /// <summary>
+        /// Calculate event end time based on activation time:
+        /// - If activated during Fri-Sun: end at Sunday 23:59:59 UTC
+        /// - If activated outside Fri-Sun: end at now + 72h
+        /// </summary>
+        private DateTime CalculateEventEndTime(DateTime activationTime)
+        {
+            DayOfWeek today = activationTime.DayOfWeek;
+
+            // Check if within Fri-Sun window
+            if (today >= DayOfWeek.Friday || today <= DayOfWeek.Sunday)
+            {
+                // End this Sunday at 23:59:59
+                int daysUntilSunday = ((int)DayOfWeek.Sunday - (int)today + 7) % 7;
+                if (daysUntilSunday == 0 && today != DayOfWeek.Sunday)
+                    daysUntilSunday = 7;
+
+                DateTime endDate = activationTime.AddDays(daysUntilSunday).Date;
+                if (today == DayOfWeek.Sunday)
+                    endDate = activationTime.Date;
+
+                return endDate.AddDays(1).AddTicks(-1); // 23:59:59.9999999
+            }
+            else
+            {
+                // Outside Fri-Sun: end at now + 72h
+                return activationTime.AddHours(EVENT_DURATION_HOURS);
+            }
         }
 
         private void EndEvent()
