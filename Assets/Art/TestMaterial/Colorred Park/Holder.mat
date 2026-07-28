@@ -7,8 +7,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: LockedKey 2
-  m_Shader: {fileID: 4800000, guid: 8ef0e362d8cfa284b950aacbffedd50a, type: 3}
+  m_Name: Holder
+  m_Shader: {fileID: 4800000, guid: f5d5de226f932a44c82bfeb07ee529de, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
@@ -26,7 +26,7 @@ Material:
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
+  m_CustomRenderQueue: 2000
   stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
@@ -35,7 +35,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 9994c34e17bdd1543b50fd5575736177, type: 3}
+        m_Texture: {fileID: 2800000, guid: 6c608a5f1b1639e4db2365a4aedefd03, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
@@ -63,7 +63,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MaskTex:
-        m_Texture: {fileID: 2800000, guid: bb583b960b660e049abcb3c8f0e92022, type: 3}
+        m_Texture: {fileID: 2800000, guid: 0cc213c9e8c9d974ebee08e157035c09, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MatCapMask:
@@ -119,8 +119,8 @@ Material:
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
     - _AlphaToMask: 0
-    - _AmbientIntensity: 1.62
-    - _ApplyBase: 0.5
+    - _AmbientIntensity: 1
+    - _ApplyBase: 0.12
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
@@ -168,7 +168,7 @@ Material:
     - _RampSmooth: 0.2
     - _RampSmoothAdd: 0.75
     - _RampSmoothing: 1
-    - _RampThreshold: 0.63
+    - _RampThreshold: 0.5
     - _RampType: 0
     - _ReceiveShadows: 1
     - _ReceiveShadowsOff: 0
@@ -187,7 +187,7 @@ Material:
     - _SpecularHighlights: 1
     - _SpecularMapType: 0
     - _SpecularRoughness: 0.5
-    - _SpecularRoughnessPBR: 0.35
+    - _SpecularRoughnessPBR: 0.15
     - _SpecularToonSize: 0.25
     - _SpecularToonSmoothness: 0.05
     - _SpecularType: 0
@@ -226,12 +226,12 @@ Material:
     - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
     - _ReflectionColor: {r: 1, g: 1, b: 1, a: 1}
     - _RimColor: {r: 0.8, g: 0.8, b: 0.8, a: 0.5}
-    - _SColor: {r: 1, g: 0.5529412, b: 0, a: 1}
+    - _SColor: {r: 0.4433962, g: 0.6889567, b: 1, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
-    - _SpecularColor: {r: 0.8037735, g: 0.7364828, b: 0.10160909, a: 1}
-    - _TintB: {r: 1.4142135, g: 1.4142135, b: 1.4142135, a: 1}
+    - _SpecularColor: {r: 0.62763256, g: 0.88617414, b: 0.96981126, a: 1}
+    - _TintB: {r: 3.3456452, g: 0.03816526, b: 0.029835941, a: 1}
     - _TintG: {r: 1, g: 1, b: 1, a: 1}
-    - _TintR: {r: 1.4142135, g: 1.4142135, b: 1.4142135, a: 1}
+    - _TintR: {r: 0.6039216, g: 0.0020123585, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &345557091264924618
