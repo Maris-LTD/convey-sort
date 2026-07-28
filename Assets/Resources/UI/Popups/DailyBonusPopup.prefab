@@ -15,7 +15,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1519910101927883374
 RectTransform:
   m_ObjectHideFlags: 0
@@ -896,8 +896,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 50
-  m_fontSizeBase: 50
+  m_fontSize: 80
+  m_fontSizeBase: 80
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1045,7 +1045,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &5725804398379427872
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1144,12 +1144,14 @@ MonoBehaviour:
   itemSize: 0
   claimButton: {fileID: 5532816560806256117}
   claimGroup: {fileID: 5939931092111988835}
+  congratsText: {fileID: 8734007714050347531}
   claimFadeDuration: 0.25
   winnerHold: 0.45
   claimDelay: 0.2
   flyRewardToCenter: 1
   moveDuration: 0.5
   moveEase: 7
+  boxesFadeEase: 5
   claimItemScale: 1.6
   itemSpacing: 220
 --- !u!1 &8123260217837131835

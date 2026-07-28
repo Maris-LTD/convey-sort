@@ -18,8 +18,8 @@ namespace BallSort.OutGame
         [Header("Refs")]
         [SerializeField] private Button pickButton;
         [SerializeField] private SkeletonGraphic skeleton;
-        [SerializeField] private RectTransform visualRoot;   // child chứa skeleton + openContent. KHÔNG phải root box
-        [SerializeField] private Transform openContent;      // parent spawn RewardItemUI (đặt phía TRÊN hộp)
+        [SerializeField] private RectTransform visualRoot;   
+        [SerializeField] private Transform openContent;     
 
         [Header("Content pop")]
         [SerializeField] private float contentPopDuration = 0.28f;
@@ -30,7 +30,6 @@ namespace BallSort.OutGame
         [SerializeField] private float winnerTweenDur  = 0.35f;
 
         [Header("Loser")]
-        [Tooltip("Để 1 = không thu nhỏ. Hộp thua KHÔNG bị làm mờ, luôn nhìn rõ.")]
         [SerializeField] private float loserScale     = 1f;
         [SerializeField] private float loserTweenDur  = 0.25f;
 
@@ -41,7 +40,6 @@ namespace BallSort.OutGame
 
         public BoxState State { get; private set; } = BoxState.Closed;
 
-        /// <summary>Thời lượng anim bung quà, để caller cộng vào thời gian chờ.</summary>
         public float ContentPopDuration => contentPopDuration;
 
         private Vector3 _contentBasePos;
@@ -80,9 +78,6 @@ namespace BallSort.OutGame
             _cachedBase = true;
         }
 
-        // ---------------------------------------------------------------- reset
-
-        /// <summary>Trả box về trạng thái đóng hoàn toàn (scale, alpha, glow, content).</summary>
         public void ResetToClosed(bool interactable)
         {
             KillTweens();
@@ -106,7 +101,6 @@ namespace BallSort.OutGame
             StopAnimation();
         }
 
-        /// <summary>Hộp chưa mở: không chạy anim nào, đứng yên ở setup pose.</summary>
         private void StopAnimation()
         {
             if (_openEntry != null)
@@ -120,12 +114,11 @@ namespace BallSort.OutGame
             skeleton.AnimationState.ClearTracks();
             skeleton.Skeleton.SetToSetupPose();
             skeleton.AnimationState.Apply(skeleton.Skeleton);
-            skeleton.LateUpdate();   // rebuild mesh ngay, tránh giữ frame cuối của anim trước
+            skeleton.LateUpdate();   
         }
 
         public void SetInteractable(bool value) => pickButton.interactable = value;
 
-        // ---------------------------------------------------------------- fill
 
         public void Fill(IReadOnlyList<RewardData> rewards, RewardItemUI prefab,
                          RewardSpriteConfig sprites, ItemSize size)
@@ -154,7 +147,6 @@ namespace BallSort.OutGame
             _scaleTween = visualRoot.DOScale(winnerScale, winnerTweenDur).SetEase(Ease.OutBack);
         }
 
-        /// <summary>Các hộp còn lại: mở ra bình thường, KHÔNG làm mờ - phải nhìn rõ cả hộp và quà.</summary>
         public void MarkLoser()
         {
             State = BoxState.Loser;
@@ -174,9 +166,6 @@ namespace BallSort.OutGame
             skeleton.color = c;
         }
 
-        // ---------------------------------------------------------------- open
-
-        /// <summary>Chạy anim mở nắp. Trả về thời lượng anim để caller chờ.</summary>
         public float PlayOpen()
         {
             EnsureInitialized();
