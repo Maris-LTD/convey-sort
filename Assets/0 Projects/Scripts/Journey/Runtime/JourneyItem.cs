@@ -41,14 +41,28 @@ namespace BallSort.Journey
 
             // prevDisplayLevel dùng chung cho cả chapter lẫn level item
             int prevDisplayLevel = index == 0 ? 0 : CalculateDisplayLevelByIndex(index - 1);
+            if (!data.IsValid())
+            {
+                _chapterRewardItem.gameObject.SetActive(false);
+                _levelRewardItem.gameObject.SetActive(false);
+                return targetProgress;
+            }
 
             if (data is ChapterRewardJourney chapterData)
             {
-                _chapterRewardItem.gameObject.SetActive(true);
-                targetProgress = CalculateChapterProgress(chapterData, index, progressLevel);
-                float startProgress = startLevel < 0 ? targetProgress : CalculateChapterProgress(chapterData, index, startProgressLevel);
-                bool isUnlocked = progressLevel >= chapterData.end;
-                _chapterRewardItem.SetUp(chapterData, prevDisplayLevel, startProgress, isUnlocked, isClaim, index, startLevel);
+                // Bỏ qua chapter data thiếu sprite
+                if (!chapterData.IsValid())
+                {
+                    _chapterRewardItem.gameObject.SetActive(false);
+                }
+                else
+                {
+                    _chapterRewardItem.gameObject.SetActive(true);
+                    targetProgress = CalculateChapterProgress(chapterData, index, progressLevel);
+                    float startProgress = startLevel < 0 ? targetProgress : CalculateChapterProgress(chapterData, index, startProgressLevel);
+                    bool isUnlocked = progressLevel >= chapterData.end;
+                    _chapterRewardItem.SetUp(chapterData, prevDisplayLevel, startProgress, isUnlocked, isClaim, index, startLevel);
+                }
             }
             else
             {
@@ -86,6 +100,7 @@ namespace BallSort.Journey
         }
 
         /// Level hiển thị chỉ từ dataIndex (tự lấy data từ controller).
+        /// Bỏ qua item chapterreward nếu invalid (thiếu sprite).
         private int CalculateDisplayLevelByIndex(int dataIndex)
         {
             var controller = JourneyController.Instance;
@@ -93,11 +108,20 @@ namespace BallSort.Journey
 
             if (dataIndex < nonLoopCount)
             {
-                var reward = controller.RewardData.rewards[dataIndex];
-                if (reward is LevelRewardJourney lvl)
-                    return lvl.level;
-                if (reward is ChapterRewardJourney chap)
-                    return chap.end;
+                // Quét ngược tìm item valid cuối cùng trước dataIndex
+                for (int i = dataIndex; i >= 0; i--)
+                {
+                    var reward = controller.RewardData.rewards[i];
+                    if (reward is ChapterRewardJourney chap)
+                    {
+                        // Skip chapter invalid
+                        if (!chap.IsValid())
+                            continue;
+                        return chap.end;
+                    }
+                    if (reward is LevelRewardJourney lvl)
+                        return lvl.level;
+                }
                 return 0;
             }
 

@@ -14,6 +14,7 @@ namespace BallSort.Journey
     public abstract class RewardJourney
     {
         public int level;
+        public abstract bool IsValid();
     }
 
     [Serializable]
@@ -28,14 +29,7 @@ namespace BallSort.Journey
         [SerializeField]
 #endif
         private string imageIndex;
-
-#if UNITY_EDITOR
-        [SerializeField, SpriteResourceDropdown("Assets/Resources/UI/Journey/Background")]
-#else
-        [SerializeField]
-#endif
-        private string backgroundIndex;
-
+        
         [NonSerialized] private Sprite _sprite;
         [NonSerialized] private Sprite _rewardBackgroundSprite;
 
@@ -54,9 +48,14 @@ namespace BallSort.Journey
             get
             {
                 if (_rewardBackgroundSprite == null)
-                    _rewardBackgroundSprite = Resources.Load<Sprite>("UI/Journey/Background/" + backgroundIndex);
+                    _rewardBackgroundSprite = Resources.Load<Sprite>("UI/Journey/Background/" + imageIndex);
                 return _rewardBackgroundSprite;
             }
+        }
+
+        public override bool IsValid()
+        {
+            return Sprite != null && RewardBackgroundSprite != null;
         }
     }
 
@@ -64,6 +63,7 @@ namespace BallSort.Journey
     public class LevelRewardJourney : RewardJourney
     {
         public RewardJourneyData[] rewardData;
+        public override bool IsValid() => true;
     }
 
     [Serializable]

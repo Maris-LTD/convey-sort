@@ -65,6 +65,7 @@ namespace BallSort.Journey
 
         /// Duyệt tuần tự các reward chưa claim mà user đã đạt tới (level <= ProgressLevel),
         /// bắt đầu từ journeyRewardClaimed. Dừng khi hết data hoặc gặp item chưa đạt.
+        /// Bỏ qua (skip) ChapterRewardJourney nếu thiếu sprite.
         private IEnumerable<(int index, RewardJourney reward)> GetReachedUnclaimedRewards()
         {
             int progressLevel = ProgressLevel;
@@ -78,6 +79,9 @@ namespace BallSort.Journey
 
                 if (progressLevel < GetLevelByIndex(index))
                     yield break;
+
+                if (!reward.IsValid())
+                    continue;
 
                 yield return (index, reward);
             }
