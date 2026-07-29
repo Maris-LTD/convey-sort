@@ -414,6 +414,18 @@ PrefabInstance:
       propertyPath: m_PixelsPerUnitMultiplier
       value: 1.44
       objectReference: {fileID: 0}
+    - target: {fileID: 2225329253822290894, guid: 93f317d6815b6c7449f43451c8cb5228, type: 3}
+      propertyPath: target
+      value: 
+      objectReference: {fileID: 996577605891081604}
+    - target: {fileID: 2225329253822290894, guid: 93f317d6815b6c7449f43451c8cb5228, type: 3}
+      propertyPath: scale.multiplier.x
+      value: 0.92
+      objectReference: {fileID: 0}
+    - target: {fileID: 2225329253822290894, guid: 93f317d6815b6c7449f43451c8cb5228, type: 3}
+      propertyPath: scale.multiplier.y
+      value: 0.85
+      objectReference: {fileID: 0}
     - target: {fileID: 2462416551160128975, guid: 93f317d6815b6c7449f43451c8cb5228, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: -726
@@ -667,6 +679,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 93f317d6815b6c7449f43451c8cb5228, type: 3}
+--- !u!224 &996577605891081604 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1321436168594097838, guid: 93f317d6815b6c7449f43451c8cb5228, type: 3}
+  m_PrefabInstance: {fileID: 2270413706956948266}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &4283588997374629118 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2661764009800341460, guid: 93f317d6815b6c7449f43451c8cb5228, type: 3}
