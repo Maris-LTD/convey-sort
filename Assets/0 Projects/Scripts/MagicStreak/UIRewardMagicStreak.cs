@@ -14,6 +14,7 @@ namespace BallSort.MagicStreak
         [SerializeField] private Button claimButton;
         [SerializeField] private TextMeshProUGUI progressText;
         [SerializeField] private Image progressImage;
+        [SerializeField] private GameObject progressBackground;
         [SerializeField] private GameObject lockObject;
         [SerializeField] private GameObject doneObject;
         [SerializeField] private GameObject rewardBlock;
@@ -164,7 +165,7 @@ namespace BallSort.MagicStreak
             // Fake cell: chỉ vẽ đoạn tiến trình [0 → mốc 0], không có state/preview.
             if (_isFake)
             {
-                ApplyFill(rewardCtrl.GetSegmentFill(0, currentProgress), animate);
+                ApplyFill(0, rewardCtrl.GetSegmentFill(0, currentProgress), animate);
                 return;
             }
 
@@ -200,7 +201,7 @@ namespace BallSort.MagicStreak
 
             // Thanh bar của cell này biểu diễn đoạn tiến trình dẫn TỚI mốc kế tiếp
             // (mốc _milestoneIndex + 1), nối liền thành 1 dải liên tục qua các cell.
-            ApplyFill(rewardCtrl.GetSegmentFill(_milestoneIndex + 1, currentProgress), animate);
+            ApplyFill(_milestoneIndex + 1, rewardCtrl.GetSegmentFill(_milestoneIndex + 1, currentProgress), animate);
 
             // Update sprite states
             UpdateVisualState(isClaimed, isClaimable, claimedCount);
@@ -234,8 +235,11 @@ namespace BallSort.MagicStreak
                 _shineImage.gameObject.SetActive(isAboveHighestClaimable || isNextAfterClaimed);
         }
 
-        private void ApplyFill(float targetFill, bool animate)
+        private void ApplyFill(int towardIndex, float targetFill, bool animate)
         {
+            if (progressBackground != null)
+                progressBackground.SetActive(towardIndex < _magicStreakController.RewardController.GetTotalMilestones());
+
             if (progressImage == null) return;
 
             if (animate)
