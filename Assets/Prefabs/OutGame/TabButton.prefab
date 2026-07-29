@@ -531,6 +531,7 @@ GameObject:
   - component: {fileID: 2200351786186461114}
   - component: {fileID: 3104034733855823845}
   - component: {fileID: 1263507836643227392}
+  - component: {fileID: 3706231420043620321}
   m_Layer: 5
   m_Name: TabButton
   m_TagString: Untagged
@@ -671,6 +672,8 @@ MonoBehaviour:
   rect: {fileID: 1013935719371324732}
   fakeImg: {fileID: 0}
   content: {fileID: 1263507836643227392}
+  layout:
+  - {fileID: 3706231420043620321}
 --- !u!114 &1263507836643227392
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -687,3 +690,23 @@ MonoBehaviour:
   label: {fileID: 1764334034282284922}
   selectedIconScale: 2
   selectedIconOffsetY: 120
+--- !u!114 &3706231420043620321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8869228599371924942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: 0
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
