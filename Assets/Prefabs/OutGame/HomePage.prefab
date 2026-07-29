@@ -721,6 +721,7 @@ GameObject:
   - component: {fileID: 6909119970871860670}
   - component: {fileID: 7024333608045817201}
   - component: {fileID: 5316636339783475603}
+  - component: {fileID: 9132108846453357338}
   m_Layer: 5
   m_Name: GameObject
   m_TagString: Untagged
@@ -799,6 +800,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Mask
   m_ShowMaskGraphic: 0
+--- !u!114 &9132108846453357338
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5351845045085114775}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c8d090b5a1c6d44196e856ffa0f344b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Journey.JourneyBackgroundController
+  _backgroundImage: {fileID: 7093374226483033608}
 --- !u!1 &5915703789696847274
 GameObject:
   m_ObjectHideFlags: 0

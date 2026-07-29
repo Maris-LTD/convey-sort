@@ -25,6 +25,7 @@ namespace BallSort.MagicStreak
         [SerializeField] private float _itemScaleActive = 1.2f;
         [SerializeField] private float _itemScaleInactive = 1f;
         [SerializeField] private float _itemScaleDuration = 0.3f;
+        [SerializeField] private float _delay = 2f;
         
         [Inject] private readonly IMagicStreakController _magicStreakController;
 
@@ -133,7 +134,7 @@ namespace BallSort.MagicStreak
                 _slider.DOValue(value, _fillDuration)
                     .SetEase(_fillEase)
                     .SetLink(_slider.gameObject)
-                    .SetTarget(_slider).SetDelay(2f);
+                    .SetTarget(_slider).SetDelay(_delay);
             else
                 _slider.value = value;
         }

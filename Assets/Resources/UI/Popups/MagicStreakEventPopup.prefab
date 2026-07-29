@@ -525,6 +525,7 @@ MonoBehaviour:
   - {fileID: 1133785867140198524}
   alphaPanel: 220
   _infoButton: {fileID: 4945840623141267324}
+  _slider: {fileID: 3363035896832562691}
   _rewardGridContainer: {fileID: 1660484722466413683}
   _rewardCellPrefab: {fileID: 4678107067172919791, guid: 5fe72a06e335fbd469c88746c502e33b, type: 3}
 --- !u!1 &4325095611434804758
@@ -1617,6 +1618,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 321c0ca88b9e44a44a26289b2cb255a9, type: 3}
+    - target: {fileID: 8852132468397175581, guid: 77770b260e61a614cb0cf0152f7664ff, type: 3}
+      propertyPath: _delay
+      value: 0.2
+      objectReference: {fileID: 0}
     - target: {fileID: 9125020828245971543, guid: 77770b260e61a614cb0cf0152f7664ff, type: 3}
       propertyPath: m_Value
       value: 0.512
@@ -1633,3 +1638,14 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5544256264987829207, guid: 77770b260e61a614cb0cf0152f7664ff, type: 3}
   m_PrefabInstance: {fileID: 6085190754728437022}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &3363035896832562691 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8852132468397175581, guid: 77770b260e61a614cb0cf0152f7664ff, type: 3}
+  m_PrefabInstance: {fileID: 6085190754728437022}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b97f5ea33d5c4679a320ab3a94abe756, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.MagicStreak.UIMagicStreakSlider
