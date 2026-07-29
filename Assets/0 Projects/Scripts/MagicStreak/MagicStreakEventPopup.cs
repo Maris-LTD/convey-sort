@@ -13,6 +13,7 @@ namespace BallSort.MagicStreak
     {
         [Header("Header UI")] 
         [SerializeField] private Button _infoButton;
+        [SerializeField] private UIMagicStreakSlider _slider;
 
         [Header("Reward Grid")]
         [SerializeField] private Transform _rewardGridContainer;
@@ -78,6 +79,7 @@ namespace BallSort.MagicStreak
         public override void Refresh()
         {
             RefreshRewardCells();
+            _slider.PlayEnterAnimation();
         }
         
         private void RefreshRewardCells(bool animate = false)
