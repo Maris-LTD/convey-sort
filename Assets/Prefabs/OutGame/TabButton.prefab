@@ -531,7 +531,7 @@ GameObject:
   - component: {fileID: 2200351786186461114}
   - component: {fileID: 3104034733855823845}
   - component: {fileID: 1263507836643227392}
-  - component: {fileID: 7842880904757726806}
+  - component: {fileID: 8139398018357593367}
   m_Layer: 5
   m_Name: TabButton
   m_TagString: Untagged
@@ -688,3 +688,34 @@ MonoBehaviour:
   label: {fileID: 1764334034282284922}
   selectedIconScale: 2
   selectedIconOffsetY: 120
+--- !u!114 &8139398018357593367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8869228599371924942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.ButtonAnimator
+  trigger: 0
+  ignoreTimeScale: 1
+  target: {fileID: 0}
+  scale:
+    enabled: 0
+    multiplier: {x: 0.9, y: 0.9, z: 0.9}
+    duration: 0.1
+    ease: 6
+  move:
+    enabled: 0
+    offset: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+  rotation:
+    enabled: 0
+    offsetEuler: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+  haptic: 1
