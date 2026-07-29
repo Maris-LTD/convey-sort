@@ -4,9 +4,10 @@
       "name": "OpenUPM",
       "url": "https://package.openupm.com",
       "scopes": [
+        "com.coplaydev.unity-mcp",
+        "com.cysharp.unitask",
         "com.google.external-dependency-manager",
-        "io.appmetrica.analytics",
-        "com.cysharp.unitask"
+        "io.appmetrica.analytics"
       ]
     },
     {
@@ -75,6 +76,7 @@
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.vr": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
-    "com.unity.modules.xr": "1.0.0"
+    "com.unity.modules.xr": "1.0.0",
+    "com.coplaydev.unity-mcp": "10.1.0"
   }
 }
