@@ -40,7 +40,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 22c9f2ac3546a2a489204cdfecc5effa, type: 3}
+        m_Texture: {fileID: 2800000, guid: 970322e42dc91444884191ae267c9b22, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
@@ -130,7 +130,7 @@ Material:
     - _AnisotropicShift1: 0.2
     - _AnisotropicShift2: 0.5
     - _AnisotropicSpread: 1
-    - _ApplyBase: 0.5
+    - _ApplyBase: 0.29
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
@@ -177,7 +177,7 @@ Material:
     - _RampScale: 1
     - _RampSmooth: 0.2
     - _RampSmoothAdd: 0.75
-    - _RampSmoothing: 0.191
+    - _RampSmoothing: 0.285
     - _RampThreshold: 0.01
     - _RampType: 0
     - _ReceiveShadows: 1
@@ -248,9 +248,9 @@ Material:
     - _TCP2_AMBIENT_LEFT: {r: 0, g: 0, b: 0, a: 1}
     - _TCP2_AMBIENT_RIGHT: {r: 0, g: 0, b: 0, a: 1}
     - _TCP2_AMBIENT_TOP: {r: 0, g: 0, b: 0, a: 1}
-    - _TintB: {r: 2.6197767, g: 2.6197767, b: 2.6197767, a: 1}
-    - _TintG: {r: 0.0630455, g: 0.07145157, b: 0.1765274, a: 1}
-    - _TintR: {r: 0.6293271, g: 0.7275576, b: 0.78113204, a: 1}
+    - _TintB: {r: 0.9513277, g: 1.0390435, b: 1.39772, a: 1}
+    - _TintG: {r: 0.039546248, g: 0.06847818, b: 0.16513224, a: 1}
+    - _TintR: {r: 0.5154335, g: 0.67873913, b: 1.3013419, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &3288203003718284269
