@@ -228,6 +228,7 @@ MonoBehaviour:
     offsetEuler: {x: 0, y: 0, z: 0}
     duration: 0.1
     ease: 6
+  haptic: 1
 --- !u!1 &1234108150605559596
 GameObject:
   m_ObjectHideFlags: 0
@@ -381,6 +382,7 @@ MonoBehaviour:
     offsetEuler: {x: 0, y: 0, z: 0}
     duration: 0.1
     ease: 6
+  haptic: 1
 --- !u!1 &1260201376485336667
 GameObject:
   m_ObjectHideFlags: 0
@@ -918,6 +920,7 @@ MonoBehaviour:
     offsetEuler: {x: 0, y: 0, z: 0}
     duration: 0.1
     ease: 6
+  haptic: 1
 --- !u!1 &6247197362245942628
 GameObject:
   m_ObjectHideFlags: 0
@@ -1429,10 +1432,6 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7456151854559507265, guid: 8572df85b00123741a7104a0f7f710a7, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 280
-      objectReference: {fileID: 0}
     - target: {fileID: 7537159296061063321, guid: 8572df85b00123741a7104a0f7f710a7, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 180
@@ -1448,6 +1447,10 @@ PrefabInstance:
     - target: {fileID: 8295700737113505208, guid: 8572df85b00123741a7104a0f7f710a7, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -207
+      objectReference: {fileID: 0}
+    - target: {fileID: 8319328850540085500, guid: 8572df85b00123741a7104a0f7f710a7, type: 3}
+      propertyPath: m_fontSize
+      value: 72
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1467,6 +1470,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1142508168835177925}
     m_Modifications:
+    - target: {fileID: 2054641650944688526, guid: b8ebb7058e5f85047acdb4dfae03336a, type: 3}
+      propertyPath: m_fontSize
+      value: 72
+      objectReference: {fileID: 0}
     - target: {fileID: 2378054528076617412, guid: b8ebb7058e5f85047acdb4dfae03336a, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1829,10 +1836,6 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -170
       objectReference: {fileID: 0}
-    - target: {fileID: 5326569297791426909, guid: 6073a4fd32c09f84db1b1ce5d366918a, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 280
-      objectReference: {fileID: 0}
     - target: {fileID: 6751577312189689764, guid: 6073a4fd32c09f84db1b1ce5d366918a, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: -281
@@ -1840,6 +1843,10 @@ PrefabInstance:
     - target: {fileID: 6751577312189689764, guid: 6073a4fd32c09f84db1b1ce5d366918a, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -207
+      objectReference: {fileID: 0}
+    - target: {fileID: 6766207186736927456, guid: 6073a4fd32c09f84db1b1ce5d366918a, type: 3}
+      propertyPath: m_fontSize
+      value: 66.95
       objectReference: {fileID: 0}
     - target: {fileID: 6946067788677350826, guid: 6073a4fd32c09f84db1b1ce5d366918a, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2131,6 +2138,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -207
       objectReference: {fileID: 0}
+    - target: {fileID: 7552445895089338356, guid: 05cdd43919338bf499e00cc5a0cd424c, type: 3}
+      propertyPath: m_fontSize
+      value: 72
+      objectReference: {fileID: 0}
     - target: {fileID: 8296407283574847377, guid: 05cdd43919338bf499e00cc5a0cd424c, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 180
@@ -2138,10 +2149,6 @@ PrefabInstance:
     - target: {fileID: 8296407283574847377, guid: 05cdd43919338bf499e00cc5a0cd424c, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -170
-      objectReference: {fileID: 0}
-    - target: {fileID: 8989763880541635657, guid: 05cdd43919338bf499e00cc5a0cd424c, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 280
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2161,10 +2168,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1142508168835177925}
     m_Modifications:
-    - target: {fileID: 320677156076883944, guid: 94800eccd8dc6ab4293f251a154b349f, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 280
-      objectReference: {fileID: 0}
     - target: {fileID: 834162938543143984, guid: 94800eccd8dc6ab4293f251a154b349f, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 180
@@ -2183,7 +2186,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1188639366796409941, guid: 94800eccd8dc6ab4293f251a154b349f, type: 3}
       propertyPath: m_fontSize
-      value: 80
+      value: 62.8
       objectReference: {fileID: 0}
     - target: {fileID: 1188639366796409941, guid: 94800eccd8dc6ab4293f251a154b349f, type: 3}
       propertyPath: m_fontSizeBase
@@ -2619,10 +2622,6 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -75
       objectReference: {fileID: 0}
-    - target: {fileID: 7083101010826282649, guid: 260cbd1249df8ff478126e41bf1409d5, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 280
-      objectReference: {fileID: 0}
     - target: {fileID: 7902962192975246657, guid: 260cbd1249df8ff478126e41bf1409d5, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 180
@@ -2638,6 +2637,10 @@ PrefabInstance:
     - target: {fileID: 8508873725355608160, guid: 260cbd1249df8ff478126e41bf1409d5, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -207
+      objectReference: {fileID: 0}
+    - target: {fileID: 8521261084751476004, guid: 260cbd1249df8ff478126e41bf1409d5, type: 3}
+      propertyPath: m_fontSize
+      value: 72
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2665,9 +2668,9 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -170
       objectReference: {fileID: 0}
-    - target: {fileID: 913943146208376977, guid: 93f317d6815b6c7449f43451c8cb5228, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 279
+    - target: {fileID: 1775360992312380204, guid: 93f317d6815b6c7449f43451c8cb5228, type: 3}
+      propertyPath: m_fontSize
+      value: 69.45
       objectReference: {fileID: 0}
     - target: {fileID: 1799002472750790248, guid: 93f317d6815b6c7449f43451c8cb5228, type: 3}
       propertyPath: m_AnchoredPosition.x

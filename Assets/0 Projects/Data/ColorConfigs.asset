@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.GameData.ColorConfigDb
   colorConfigs:
   - colorId: 0
-    mainColor: {r: 1.9152206, g: 0.11030067, b: 0.073691376, a: 1}
-    starColor: {r: 1.9152206, g: 0.11030067, b: 0.073691376, a: 1}
-    keyColor: {r: 1.9152206, g: 0.11030067, b: 0.073691376, a: 1}
-    sameColorInColor: {r: 1.9152206, g: 0.11030067, b: 0.073691376, a: 1}
-    sameColorOutColor: {r: 1.9152206, g: 0.11030067, b: 0.073691376, a: 1}
+    mainColor: {r: 0.40197787, g: 0.05951124, b: 0.07036011, a: 1}
+    starColor: {r: 1, g: 0, b: 0.026037216, a: 1}
+    keyColor: {r: 1.2311444, g: 0.6024749, b: 0, a: 1}
+    sameColorInColor: {r: 0.06760001, g: 0.014465711, b: 0.02227741, a: 1}
+    sameColorOutColor: {r: 0.52450144, g: 0.11902249, b: 0.16456543, a: 1}
     mainMaterial: {fileID: 2100000, guid: d616fdd93b9ad224babb30a9f1193ede, type: 2}
     starMaterial: {fileID: 2100000, guid: 1c68d6401decf884eaf22ff02c95c41d, type: 2}
     keyMaterial: {fileID: 2100000, guid: c1e639adadecd2b45b1ae665c2527759, type: 2}
@@ -26,11 +26,11 @@ MonoBehaviour:
     sameColorOutMaterial: {fileID: 2100000, guid: 41818d917586a5a4ea492ce46c95d430, type: 2}
     extraMaterials: []
   - colorId: 1
-    mainColor: {r: 0.03151999, g: 0.8792453, b: 0.12941177, a: 1}
-    starColor: {r: 0.03151999, g: 0.8792453, b: 0.12941177, a: 1}
-    keyColor: {r: 0.03151999, g: 0.8792453, b: 0.12941177, a: 1}
-    sameColorInColor: {r: 0.03151999, g: 0.8792453, b: 0.12941177, a: 1}
-    sameColorOutColor: {r: 0.03151999, g: 0.8792453, b: 0.12941177, a: 1}
+    mainColor: {r: 0.089033745, g: 0.7490196, b: 0, a: 1}
+    starColor: {r: 0.089033745, g: 0.7490196, b: 0, a: 1}
+    keyColor: {r: 0.1470273, g: 0.8148468, b: 0, a: 1}
+    sameColorInColor: {r: 0.006400547, g: 0.17854227, b: 0.026278757, a: 1}
+    sameColorOutColor: {r: 0.08165348, g: 0.6687444, b: 0, a: 1}
     mainMaterial: {fileID: 2100000, guid: 7851530c75882e342ba45cb4835352ca, type: 2}
     starMaterial: {fileID: 2100000, guid: bc114ddebd0844c4d8f25799c10183d9, type: 2}
     keyMaterial: {fileID: 2100000, guid: cebdfaf31f1fd8c4abc9f0d86c1fda58, type: 2}
@@ -38,23 +38,23 @@ MonoBehaviour:
     sameColorOutMaterial: {fileID: 2100000, guid: c59c93ad86ed71d40a0308c9f65b58ba, type: 2}
     extraMaterials: []
   - colorId: 2
-    mainColor: {r: 0, g: 0.51756275, b: 2.9735854, a: 1}
-    starColor: {r: 0, g: 0.51756275, b: 2.9735854, a: 1}
-    keyColor: {r: 0, g: 0.51756275, b: 2.9735854, a: 1}
-    sameColorInColor: {r: 0, g: 0.51756275, b: 2.9735854, a: 1}
-    sameColorOutColor: {r: 0, g: 0.51756275, b: 2.9735854, a: 1}
+    mainColor: {r: 2.3498049, g: 0.006361458, b: 0, a: 1}
+    starColor: {r: 0, g: 0.40478125, b: 2.9735854, a: 1}
+    keyColor: {r: 0.010960094, g: 0.35640025, b: 1, a: 1}
+    sameColorInColor: {r: 0.6805496, g: 0, b: 0.0056711608, a: 1}
+    sameColorOutColor: {r: 1.4980394, g: 0.01840564, b: 0.0154744815, a: 1}
     mainMaterial: {fileID: 2100000, guid: e9eca8d1fc9ce194587f0af083e92382, type: 2}
     starMaterial: {fileID: 2100000, guid: d00a3751a3ced9047982fb6bfc82f6aa, type: 2}
     keyMaterial: {fileID: 2100000, guid: 6bcb996eddb86df4b976f86e4b81d270, type: 2}
-    sameColorInMaterial: {fileID: 2100000, guid: e22e8c0fcf6035546ae7b604d18610c4, type: 2}
-    sameColorOutMaterial: {fileID: 2100000, guid: 736c8af8fd749824096f3fb8e050c4d8, type: 2}
+    sameColorInMaterial: {fileID: 2100000, guid: 1c88090bf83bd5a4f998764cfabedb0e, type: 2}
+    sameColorOutMaterial: {fileID: 2100000, guid: 214949aeb670993488c18cedd6d46a00, type: 2}
     extraMaterials: []
   - colorId: 3
-    mainColor: {r: 1.8189116, g: 1.1512771, b: 0, a: 1}
-    starColor: {r: 1.8189116, g: 1.1512771, b: 0, a: 1}
-    keyColor: {r: 1.8189116, g: 1.1512771, b: 0, a: 1}
-    sameColorInColor: {r: 1.8189116, g: 1.1512771, b: 0, a: 1}
-    sameColorOutColor: {r: 1.8189116, g: 1.1512771, b: 0, a: 1}
+    mainColor: {r: 1.8189116, g: 0.9618328, b: 0, a: 1}
+    starColor: {r: 1.8189116, g: 0.9618328, b: 0, a: 1}
+    keyColor: {r: 1.4142135, g: 0.06599441, b: 0.037110694, a: 1}
+    sameColorInColor: {r: 0.32602972, g: 0.20635997, b: 0, a: 1}
+    sameColorOutColor: {r: 1.8855733, g: 1.1512771, b: 0, a: 1}
     mainMaterial: {fileID: 2100000, guid: 73182b880696f664da608a4693689c52, type: 2}
     starMaterial: {fileID: 2100000, guid: 6faa17b5fd2fc4b4a8742b12bfbb598e, type: 2}
     keyMaterial: {fileID: 2100000, guid: 24f8f2af0f9820d4b92cfc0c0ed092c4, type: 2}
@@ -62,10 +62,10 @@ MonoBehaviour:
     sameColorOutMaterial: {fileID: 2100000, guid: 53135dfcc5958f0479e5bd0a55b6003d, type: 2}
     extraMaterials: []
   - colorId: 4
-    mainColor: {r: 0.16332872, g: 1.6973381, b: 2.1185474, a: 1}
-    starColor: {r: 0.16332872, g: 1.6973381, b: 2.1185474, a: 1}
-    keyColor: {r: 0.16332872, g: 1.6973381, b: 2.1185474, a: 1}
-    sameColorInColor: {r: 0.16332872, g: 1.6973381, b: 2.1185474, a: 1}
+    mainColor: {r: 0.16332872, g: 1.3088408, b: 2.1185474, a: 1}
+    starColor: {r: 0.16332872, g: 1.3088408, b: 2.1185474, a: 1}
+    keyColor: {r: 0, g: 0.6627451, b: 1, a: 1}
+    sameColorInColor: {r: 0.046903864, g: 0.38431373, b: 0.608393, a: 1}
     sameColorOutColor: {r: 0.16332872, g: 1.6973381, b: 2.1185474, a: 1}
     mainMaterial: {fileID: 2100000, guid: 9ed2b6f499ad8074e936b8aa326ac47e, type: 2}
     starMaterial: {fileID: 2100000, guid: fda46e4b63848dc4783877cc228ecb89, type: 2}
@@ -74,10 +74,10 @@ MonoBehaviour:
     sameColorOutMaterial: {fileID: 2100000, guid: 701a0ccd507a68d439489b04a5268569, type: 2}
     extraMaterials: []
   - colorId: 5
-    mainColor: {r: 0.4248655, g: 0.019312106, b: 1.2842526, a: 1}
-    starColor: {r: 0.4248655, g: 0.019312106, b: 1.2842526, a: 1}
-    keyColor: {r: 0.4248655, g: 0.019312106, b: 1.2842526, a: 1}
-    sameColorInColor: {r: 0.4248655, g: 0.019312106, b: 1.2842526, a: 1}
+    mainColor: {r: 0.5446307, g: 0.019312106, b: 1.2842526, a: 1}
+    starColor: {r: 0.5446307, g: 0.019312106, b: 1.2842526, a: 1}
+    keyColor: {r: 0.70110214, g: 0.101960786, b: 1, a: 1}
+    sameColorInColor: {r: 0.07000625, g: 0.01138822, b: 0.12156863, a: 1}
     sameColorOutColor: {r: 0.4248655, g: 0.019312106, b: 1.2842526, a: 1}
     mainMaterial: {fileID: 2100000, guid: e066bf8036843f946b1fa02e02949555, type: 2}
     starMaterial: {fileID: 2100000, guid: 3815a2904b2dc4847b922324d648b7a7, type: 2}
@@ -86,11 +86,11 @@ MonoBehaviour:
     sameColorOutMaterial: {fileID: 2100000, guid: 80b46fa1baffd0645a9f5fb1fa55ece6, type: 2}
     extraMaterials: []
   - colorId: 6
-    mainColor: {r: 1.8189116, g: 0.41034165, b: 0, a: 1}
-    starColor: {r: 1.8189116, g: 0.41034165, b: 0, a: 1}
-    keyColor: {r: 1.8189116, g: 0.41034165, b: 0, a: 1}
-    sameColorInColor: {r: 1.8189116, g: 0.41034165, b: 0, a: 1}
-    sameColorOutColor: {r: 1.8189116, g: 0.41034165, b: 0, a: 1}
+    mainColor: {r: 1.8189116, g: 0.390447, b: 0, a: 1}
+    starColor: {r: 1.8189116, g: 0.390447, b: 0, a: 1}
+    keyColor: {r: 1.2311444, g: 0.3041651, b: 0.0018684278, a: 1}
+    sameColorInColor: {r: 0.40138972, g: 0.090552464, b: 0, a: 1}
+    sameColorOutColor: {r: 2.329293, g: 0.63223666, b: 0, a: 1}
     mainMaterial: {fileID: 2100000, guid: baaf50ea0cec97843b55d7d27a4f0178, type: 2}
     starMaterial: {fileID: 2100000, guid: 3a925e3902866b94d821436ca2617cfd, type: 2}
     keyMaterial: {fileID: 2100000, guid: 1e8fc226a5576f941b45948efedb9392, type: 2}
@@ -98,11 +98,11 @@ MonoBehaviour:
     sameColorOutMaterial: {fileID: 2100000, guid: a434e5521737ff5479e0a7b886202979, type: 2}
     extraMaterials: []
   - colorId: 7
-    mainColor: {r: 2.4007175, g: 0.99199456, b: 1.7483561, a: 1}
-    starColor: {r: 2.4007175, g: 0.99199456, b: 1.7483561, a: 1}
-    keyColor: {r: 2.4007175, g: 0.99199456, b: 1.7483561, a: 1}
+    mainColor: {r: 1.7411011, g: 0.19117974, b: 0.6728129, a: 1}
+    starColor: {r: 1.7411011, g: 0.19117974, b: 0.6728129, a: 1}
+    keyColor: {r: 1.2311444, g: 0.109147854, b: 0.5829857, a: 1}
     sameColorInColor: {r: 2.4007175, g: 0.99199456, b: 1.7483561, a: 1}
-    sameColorOutColor: {r: 2.4007175, g: 0.99199456, b: 1.7483561, a: 1}
+    sameColorOutColor: {r: 1.6245048, g: 0.48416615, b: 1.0511502, a: 1}
     mainMaterial: {fileID: 2100000, guid: 32e09650e4604e5418911f035be20773, type: 2}
     starMaterial: {fileID: 2100000, guid: 592f8c1812fe4e140bd44db75eb81e1a, type: 2}
     keyMaterial: {fileID: 2100000, guid: 36ddfe2317ec0a543972c3a67ceabc30, type: 2}
@@ -110,11 +110,11 @@ MonoBehaviour:
     sameColorOutMaterial: {fileID: 2100000, guid: 58735ea67042bf940adca3bfd5b5f741, type: 2}
     extraMaterials: []
   - colorId: 8
-    mainColor: {r: 0, g: 0.56078434, b: 0.04945261, a: 1}
-    starColor: {r: 0, g: 0.56078434, b: 0.04945261, a: 1}
-    keyColor: {r: 0, g: 0.56078434, b: 0.04945261, a: 1}
-    sameColorInColor: {r: 0, g: 0.56078434, b: 0.04945261, a: 1}
-    sameColorOutColor: {r: 0, g: 0.56078434, b: 0.04945261, a: 1}
+    mainColor: {r: 0.050980393, g: 0.6156863, b: 0.04945261, a: 1}
+    starColor: {r: 0.050980393, g: 0.6156863, b: 0.04945261, a: 1}
+    keyColor: {r: 0.042311423, g: 0.39157256, b: 0.029556843, a: 1}
+    sameColorInColor: {r: 0, g: 0.13080758, b: 0.01153523, a: 1}
+    sameColorOutColor: {r: 0, g: 0.89411765, b: 0.04945261, a: 1}
     mainMaterial: {fileID: 2100000, guid: 84744ac775cc489469f3f0779a26ee3b, type: 2}
     starMaterial: {fileID: 2100000, guid: 8a79b046834729b45b8fadcd2e2ea65c, type: 2}
     keyMaterial: {fileID: 2100000, guid: 46fdc037eb660cf45a6bb6e324677795, type: 2}
@@ -122,23 +122,23 @@ MonoBehaviour:
     sameColorOutMaterial: {fileID: 2100000, guid: 4809b84ee8ff9c44daee36a447eb7b74, type: 2}
     extraMaterials: []
   - colorId: 9
-    mainColor: {r: 2.0451453, g: 0.44375765, b: 1.3016437, a: 1}
-    starColor: {r: 2.0451453, g: 0.44375765, b: 1.3016437, a: 1}
-    keyColor: {r: 2.0451453, g: 0.44375765, b: 1.3016437, a: 1}
-    sameColorInColor: {r: 2.0451453, g: 0.44375765, b: 1.3016437, a: 1}
-    sameColorOutColor: {r: 2.0451453, g: 0.44375765, b: 1.3016437, a: 1}
+    mainColor: {r: 0.024217956, g: 1.1348189, b: 1.6055586, a: 1}
+    starColor: {r: 0.3647059, g: 0.05951124, b: 0.07818743, a: 1}
+    keyColor: {r: 0.2086369, g: 0.043735042, b: 0.06847818, a: 1}
+    sameColorInColor: {r: 0, g: 0.028667733, b: 0.30419648, a: 1}
+    sameColorOutColor: {r: 0, g: 0.37364423, b: 2.9735854, a: 1}
     mainMaterial: {fileID: 2100000, guid: 71d2c4bd1113eb84f90a116a745efa17, type: 2}
     starMaterial: {fileID: 2100000, guid: 7f0a0c31896e5cc429822d6214189c18, type: 2}
     keyMaterial: {fileID: 2100000, guid: 8a2c863df15f9684b8a015f2e5112daa, type: 2}
-    sameColorInMaterial: {fileID: 2100000, guid: 1c88090bf83bd5a4f998764cfabedb0e, type: 2}
-    sameColorOutMaterial: {fileID: 2100000, guid: 214949aeb670993488c18cedd6d46a00, type: 2}
+    sameColorInMaterial: {fileID: 2100000, guid: e22e8c0fcf6035546ae7b604d18610c4, type: 2}
+    sameColorOutMaterial: {fileID: 2100000, guid: 736c8af8fd749824096f3fb8e050c4d8, type: 2}
     extraMaterials: []
   - colorId: 10
-    mainColor: {r: 1.8559822, g: 0.0186914, b: 0, a: 1}
-    starColor: {r: 1.8559822, g: 0.0186914, b: 0, a: 1}
-    keyColor: {r: 1.8559822, g: 0.0186914, b: 0, a: 1}
-    sameColorInColor: {r: 1.8559822, g: 0.0186914, b: 0, a: 1}
-    sameColorOutColor: {r: 1.8559822, g: 0.0186914, b: 0, a: 1}
+    mainColor: {r: 0.2509434, g: 0.30272537, b: 0.3584906, a: 1}
+    starColor: {r: 0.2509434, g: 0.30272537, b: 0.3584906, a: 1}
+    keyColor: {r: 0.09305898, g: 0.17464745, b: 0.25415218, a: 1}
+    sameColorInColor: {r: 0.03613593, g: 0.07063166, b: 0.099034674, a: 1}
+    sameColorOutColor: {r: 0.14842716, g: 0.2940546, b: 0.4172738, a: 1}
     mainMaterial: {fileID: 2100000, guid: c1b28424df363a244a225e088df7e3e3, type: 2}
     starMaterial: {fileID: 2100000, guid: b704baaa4ee080442a594eaa3b4378ff, type: 2}
     keyMaterial: {fileID: 2100000, guid: eb8d5a12e6166dd48bf8ed5d2d913b1c, type: 2}
@@ -148,8 +148,8 @@ MonoBehaviour:
   - colorId: 11
     mainColor: {r: 1.8229113, g: 1.7162883, b: 1.7162883, a: 1}
     starColor: {r: 1.8229113, g: 1.7162883, b: 1.7162883, a: 1}
-    keyColor: {r: 1.8229113, g: 1.7162883, b: 1.7162883, a: 1}
-    sameColorInColor: {r: 1.8229113, g: 1.7162883, b: 1.7162883, a: 1}
+    keyColor: {r: 0.7379107, g: 0.77582246, b: 0.90466136, a: 1}
+    sameColorInColor: {r: 0.52963686, g: 0.49865815, b: 0.49865815, a: 1}
     sameColorOutColor: {r: 1.8229113, g: 1.7162883, b: 1.7162883, a: 1}
     mainMaterial: {fileID: 2100000, guid: c9fc9854dbbab74499d8b22f1b1fa0c8, type: 2}
     starMaterial: {fileID: 2100000, guid: 7199a9d1252f0f349bec50eed1269393, type: 2}
