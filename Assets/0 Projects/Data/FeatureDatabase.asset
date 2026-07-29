@@ -18,7 +18,7 @@ MonoBehaviour:
     featureName: Undo Booster
     description: Let's go back to one of the user's moves.
   - unlockAtLevel: 4
-    icon: {fileID: 21300000, guid: 0eb5f04ae8aded14c897da4e160f038d, type: 2}
+    icon: {fileID: 21300000, guid: 4c0337e211a6c6f4b9978ebec2f7e24d, type: 3}
     featureName: Hidden
     description: Tap out the cars in front to reveal the Hidden Cars!
   - unlockAtLevel: 7
@@ -26,7 +26,7 @@ MonoBehaviour:
     featureName: Shuffle Booster
     description: Swap the positions of the balls in the box.
   - unlockAtLevel: 9
-    icon: {fileID: 21300000, guid: 2215549cb2d105241889324a9a01f3b4, type: 2}
+    icon: {fileID: 21300000, guid: 22beb2c20cf49a0458c5a811e532d697, type: 3}
     featureName: Container
     description: Sort the required color to open the container!
   - unlockAtLevel: 14
@@ -38,23 +38,23 @@ MonoBehaviour:
     featureName: Remove Color Booster
     description: Randomly delete a color that hasn't been fully sorted.
   - unlockAtLevel: 19
-    icon: {fileID: 21300000, guid: 4a611274e0003a242801de6580d3a323, type: 2}
+    icon: {fileID: 21300000, guid: 0dff7bd4934688f43962a0bd051d6051, type: 3}
     featureName: 'Colored Park   '
     description: Sort only matching colored cars here.
   - unlockAtLevel: 29
-    icon: {fileID: 21300000, guid: 8f624287dd891454bade8d8f6aea9bfc, type: 2}
+    icon: {fileID: 21300000, guid: 372b25fce7a1db54093eb773890eaae3, type: 3}
     featureName: Vault
     description: Sort the required number of cars to open it.
   - unlockAtLevel: 39
-    icon: {fileID: 21300000, guid: 574c30443826f2445b8fafa0c945d2b3, type: 2}
+    icon: {fileID: 21300000, guid: a08c0575148bc574eb7d6a1ed240d298, type: 3}
     featureName: 'Tunnel   '
     description: Tap the tunnel to release cars onto the road.
   - unlockAtLevel: 59
-    icon: {fileID: 21300000, guid: f4674e170fe070e4d86db27865d7aa96, type: 2}
+    icon: {fileID: 21300000, guid: 5eb2d6069084bda4d90c2a90f0a0a1cd, type: 3}
     featureName: 'Locked - Key   '
     description: Tap out the key to unlock the matching parking slot.
   - unlockAtLevel: 79
-    icon: {fileID: 21300000, guid: 47e5b03b5a566b840bced79cf87ce7a0, type: 2}
+    icon: {fileID: 21300000, guid: 490f9370a0fd38a4a9aac6235a0955c3, type: 3}
     featureName: 'Star Car   '
     description: Sort only star cars into the star park.
   - unlockAtLevel: 109
@@ -62,6 +62,10 @@ MonoBehaviour:
     featureName: 'Frozen Car   '
     description: Sort the required number of cars to unfreeze.
   - unlockAtLevel: 139
-    icon: {fileID: 21300000, guid: 1d609f668e3d0aa4e8e5b52189a706b4, type: 2}
+    icon: {fileID: 21300000, guid: 43925571ea59b8d4fb80b3806a235851, type: 3}
     featureName: 'Screw Car   '
     description: Special cars cannot be tapped out.
+  - unlockAtLevel: 179
+    icon: {fileID: 21300000, guid: 7ecd464e5410a144daeee7426f6f9ad4, type: 3}
+    featureName: Long Ball
+    description: Special cars are longer than normal.
