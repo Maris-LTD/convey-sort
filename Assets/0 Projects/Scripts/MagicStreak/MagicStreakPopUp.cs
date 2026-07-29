@@ -63,7 +63,7 @@ namespace BallSort.MagicStreak
 
             rewardPopup.SetOnHideComplete(() =>
             {
-                RewardGranter.GrantAll(rewards);
+                MagicStreakRewardGranter.GrantAll(rewards);
                 _gamePopup.Hide(this);
             });
         }

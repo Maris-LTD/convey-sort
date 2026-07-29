@@ -22,13 +22,18 @@ namespace BallSort.MagicStreak
         private void Awake()
         {
             _currentStreak = _magicStreakController.CurrentStreak;
-            _currentItem.anchoredPosition = _streakItems[_currentStreak - 1].anchoredPosition;
-            for (var i = 0; i < _streakTexts.Length; i++)
+            _currentItem.anchoredPosition = _streakItems[ItemIndex(_currentStreak)].anchoredPosition;
+
+            int textCount = Mathf.Min(_streakTexts.Length, MagicStreakEventController.StreakMultipliers.Length);
+            for (var i = 0; i < textCount; i++)
             {
                 _streakTexts[i].text = "x" + MagicStreakEventController.StreakMultipliers[i];
             }
             _streakText.text =  "x" + MagicStreakEventController.GetMultiplier(_currentStreak);
         }
+
+        // CurrentStreak = 0 khi event vừa hết hạn (EndEvent reset về 0) → phải clamp.
+        private int ItemIndex(int streak) => Mathf.Clamp(streak - 1, 0, _streakItems.Length - 1);
 
         private void OnEnable()
         {
@@ -40,15 +45,18 @@ namespace BallSort.MagicStreak
             var newStreak = _magicStreakController.CurrentStreak;
             if (_currentStreak == newStreak) return;
 
+            var targetPos = _streakItems[ItemIndex(newStreak)].anchoredPosition;
+
             if (_hasAnimation)
             {
                 var moveTime = Mathf.Abs(newStreak - _currentStreak) * StepDelay;
-                _currentItem.DOAnchorPos(_streakItems[newStreak - 1].anchoredPosition, moveTime).SetEase(Ease.InSine).SetLink(_currentItem.gameObject).SetTarget(_currentItem);
+                _currentItem.DOAnchorPos(targetPos, moveTime).SetEase(Ease.InSine).SetLink(_currentItem.gameObject).SetTarget(_currentItem);
             }
             else
             {
-                _currentItem.anchoredPosition = _streakItems[newStreak - 1].anchoredPosition;
+                _currentItem.anchoredPosition = targetPos;
             }
+            _currentStreak = newStreak;
             _streakText.text = "x" + MagicStreakEventController.GetMultiplier(newStreak);
         }
     }
