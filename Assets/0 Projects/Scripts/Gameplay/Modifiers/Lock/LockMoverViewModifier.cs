@@ -21,6 +21,7 @@ namespace BallSort.Gameplay
         private KeyView _keyInstance;
         private IDisposable _releaseSub;
         private IDisposable _removedSub;
+        private IDisposable _holderCompletedSub;
         private int _colorId;
         private bool _isFlying;
 
@@ -45,6 +46,7 @@ namespace BallSort.Gameplay
 
             _releaseSub = _eventBus.SubscribeAsDisposable<MoverReleasedFromHolderEvent>(OnMoverReleasedEvent);
             _removedSub = _eventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(OnMoverRemovedEvent);
+            _holderCompletedSub = _eventBus.SubscribeAsDisposable<HolderCompletedEvent>(OnHolderCompletedEvent);
 
             var prefab = Resources.Load<GameObject>(KeyViewPath);
             if (prefab != null && _spawner != null)
@@ -72,6 +74,27 @@ namespace BallSort.Gameplay
             {
                 AnimateKeyFly();
             }
+        }
+
+        // A completed holder never releases its movers, so a key sitting in one would otherwise
+        // never reach its lock and the level would deadlock.
+        private void OnHolderCompletedEvent(HolderCompletedEvent evt)
+        {
+            if (evt.Holder == null || _model == null) return;
+            if (!HoldsThisMover(evt.Holder)) return;
+
+            AnimateKeyFly();
+        }
+
+        private bool HoldsThisMover(Holder holder)
+        {
+            var movers = holder.Movers;
+            for (int i = 0; i < movers.Count; i++)
+            {
+                if (movers[i] == _model) return true;
+            }
+
+            return false;
         }
 
         private void AnimateKeyFly()
@@ -167,6 +190,9 @@ namespace BallSort.Gameplay
 
             _removedSub?.Dispose();
             _removedSub = null;
+
+            _holderCompletedSub?.Dispose();
+            _holderCompletedSub = null;
 
             DestroyOrReturnKey();
 

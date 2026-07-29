@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using BallSort.GameData;
 using UnityEngine;
 
@@ -10,7 +11,7 @@ namespace BallSort.Gameplay
         private const string IdleState = "PadlockIdleAnimation";
         private const string CloseState = "PadlockCloseAnimation";
 
-        [SerializeField] private Renderer lockRenderer;
+        [SerializeField] private List<Renderer> lockRenderer;
         [SerializeField] private Transform keyPivot;
         [SerializeField] private Transform keyParent;
         [SerializeField] private ColorConfigDb colorConfigDb;
@@ -42,7 +43,7 @@ namespace BallSort.Gameplay
             transform.localScale = _originalScale; // Reset scale for pool reuse
             if (lockRenderer != null && colorConfigDb != null)
             {
-                lockRenderer.sharedMaterial = colorConfigDb.GetMainMaterial(colorId);
+                lockRenderer.ForEach(x => x.sharedMaterial = colorConfigDb.GetKeyMaterial(colorId));
             }
 
             if (animator != null) animator.Play(IdleState, 0, 0f);
