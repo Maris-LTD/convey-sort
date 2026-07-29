@@ -1184,6 +1184,18 @@ PrefabInstance:
       propertyPath: m_PixelsPerUnitMultiplier
       value: 1.44
       objectReference: {fileID: 0}
+    - target: {fileID: 8118986630511825714, guid: 8f8af91d4f7c3cb4c86387fb97f627da, type: 3}
+      propertyPath: target
+      value: 
+      objectReference: {fileID: 1967592196942838117}
+    - target: {fileID: 8118986630511825714, guid: 8f8af91d4f7c3cb4c86387fb97f627da, type: 3}
+      propertyPath: scale.multiplier.x
+      value: 0.92
+      objectReference: {fileID: 0}
+    - target: {fileID: 8118986630511825714, guid: 8f8af91d4f7c3cb4c86387fb97f627da, type: 3}
+      propertyPath: scale.multiplier.y
+      value: 0.85
+      objectReference: {fileID: 0}
     - target: {fileID: 8555376184950357652, guid: 8f8af91d4f7c3cb4c86387fb97f627da, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0.5
@@ -1232,6 +1244,10 @@ PrefabInstance:
       propertyPath: m_HorizontalAlignment
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 8942800076279303762, guid: 8f8af91d4f7c3cb4c86387fb97f627da, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -1249,6 +1265,11 @@ PrefabInstance:
       addedObject: {fileID: 2722650583749985107}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8f8af91d4f7c3cb4c86387fb97f627da, type: 3}
+--- !u!224 &1967592196942838117 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8942800076279303762, guid: 8f8af91d4f7c3cb4c86387fb97f627da, type: 3}
+  m_PrefabInstance: {fileID: 7445998178210248503}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &3308063112311973919 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5385713874064432936, guid: 8f8af91d4f7c3cb4c86387fb97f627da, type: 3}
@@ -1438,6 +1459,18 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5260233437961394629, guid: 36fb4a85e70a21a4b9e1b7d62b9a35ce, type: 3}
+      propertyPath: target
+      value: 
+      objectReference: {fileID: 3557688595022522886}
+    - target: {fileID: 5260233437961394629, guid: 36fb4a85e70a21a4b9e1b7d62b9a35ce, type: 3}
+      propertyPath: scale.multiplier.x
+      value: 0.92
+      objectReference: {fileID: 0}
+    - target: {fileID: 5260233437961394629, guid: 36fb4a85e70a21a4b9e1b7d62b9a35ce, type: 3}
+      propertyPath: scale.multiplier.y
+      value: 0.85
+      objectReference: {fileID: 0}
     - target: {fileID: 5304474035289956792, guid: 36fb4a85e70a21a4b9e1b7d62b9a35ce, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -1482,6 +1515,11 @@ PrefabInstance:
       addedObject: {fileID: 8151361798344675169}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 36fb4a85e70a21a4b9e1b7d62b9a35ce, type: 3}
+--- !u!224 &3557688595022522886 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5023554733590791333, guid: 36fb4a85e70a21a4b9e1b7d62b9a35ce, type: 3}
+  m_PrefabInstance: {fileID: 8424038660322619043}
+  m_PrefabAsset: {fileID: 0}
 --- !u!224 &5438788848349983569 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4580801987459571186, guid: 36fb4a85e70a21a4b9e1b7d62b9a35ce, type: 3}
