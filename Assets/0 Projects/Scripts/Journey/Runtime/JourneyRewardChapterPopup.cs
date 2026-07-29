@@ -1,0 +1,58 @@
+using Electron.Eject;
+using MNV;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace BallSort.Journey
+{
+    [PopupPath("UI/Popups/JourneyRewardChapterPopup")]
+    public class JourneyRewardChapterPopup : PopupBase
+    {
+        [SerializeField] private Image _rewardImage;
+        [SerializeField] private TextMeshProUGUI _chapterNameText;
+        [SerializeField] private TextMeshProUGUI _levelRangeText;
+        [SerializeField] private Button _claimButton;
+
+        [Inject] private readonly IJourneyController _journeyController;
+        [Inject] private readonly IGamePopup _gamePopup;
+
+        private void Start()
+        {
+            _claimButton.onClick.AddListener(OnClaimReward);
+        }
+
+        public void SetUpReward(int index)
+        {
+            if (_journeyController.GetRewardJourney(index) is ChapterRewardJourney chapterReward)
+            {
+                _rewardImage.sprite = chapterReward.Sprite;
+                _chapterNameText.text = chapterReward.name;
+                _levelRangeText.text = $"Level {chapterReward.start} - {chapterReward.end}";
+                return;
+            }
+
+            Hide();
+        }
+
+        private void OnClaimReward()
+        {
+            // Build level reward TRƯỚC khi claim — OnClaimReward() sẽ advance
+            // journeyRewardClaimed vượt qua các item level, nên phải gộp trước.
+            bool hasPendingLevel = _journeyController.PendingLevelReward;
+            var levelRewards = hasPendingLevel ? _journeyController.BuildLevelReward() : null;
+
+            // Nhận chapter reward (đồng thời advance claimedIndex qua các level đã đạt).
+            _journeyController.OnClaimReward();
+            Hide();
+
+            // Sau đó nhận level reward (nếu có).
+            if (hasPendingLevel && levelRewards != null && levelRewards.Count > 0)
+            {
+                var rewardPopup = _gamePopup.Show<RewardPopup>();
+                rewardPopup.Setup("Journey Rewards!", levelRewards.ToArray());
+                RewardGranter.GrantAll(levelRewards);
+            }
+        }
+    }
+}
