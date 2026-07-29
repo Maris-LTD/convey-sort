@@ -14,6 +14,16 @@ namespace BallSort.Adapter
             }
         }
 
+        public static int LevelTox2WinReward
+        {
+            get
+            {
+                const int defaultValue = 10;
+                int remoteValue = RemoteConfigManager.GetInt("LevelTox2WinReward", defaultValue);
+                return remoteValue;
+            }
+        }
+
         public static int DefaultCoin
         {
             get

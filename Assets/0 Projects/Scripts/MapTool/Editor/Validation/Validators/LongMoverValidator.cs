@@ -35,7 +35,8 @@ namespace BallSort.MapTool.Editor.Validation
                 for (int i = 0; i < entry.movers.Count; i++)
                 {
                     var m = entry.movers[i];
-                    if (m?.modifier is not LongMoverConfig lm) continue;
+                    var lm = m?.FirstModifier<LongMoverConfig>();
+                    if (lm == null) continue;
 
                     if (!groups.TryGetValue(lm.groupId, out var list))
                     {

@@ -140,6 +140,7 @@ namespace BallSort.Gameplay
 
             _currentTrackId = movementContext.mover.LinkedTrack;
             _currentPath = _boardService.GetPath(_currentTrackId);
+            AttachToPath(_currentPath);
 
             _isMoving = true;
 
@@ -277,6 +278,7 @@ namespace BallSort.Gameplay
                             {
                                 _currentTrackId = board.GetPathId(nextPath);
                                 _currentPath = nextPath;
+                                AttachToPath(_currentPath);
                                 UpdateTrackHolders();
                                 _hasLastCumDist = false;
 
@@ -316,6 +318,7 @@ namespace BallSort.Gameplay
                             {
                                 _currentTrackId = targetTrackId;
                                 _currentPath = nextPath;
+                                AttachToPath(_currentPath);
                                 UpdateTrackHolders();
                                 _hasLastCumDist = false;
                             }
@@ -414,6 +417,23 @@ namespace BallSort.Gameplay
                 }
             }
             return false;
+        }
+
+        // Once a mover leaves its holder and rides the spline it should belong to the track, not the holder,
+        // so holder teardown/reparenting no longer drags it. Re-parented on enter and on every track switch.
+        private void AttachToPath(PathTrack path)
+        {
+            if (path == null) return;
+            var moverTransform = movementContext.movement.transform;
+            if (moverTransform.parent != path.transform)
+            {
+                moverTransform.SetParent(path.transform, true);
+                int inSplinesLayer = LayerMask.NameToLayer("InSplines");
+                if (inSplinesLayer != -1)
+                {
+                    moverTransform.GetComponent<MoverView>().SetLayerRecursively(inSplinesLayer);
+                }
+            }
         }
 
         public void Pause()

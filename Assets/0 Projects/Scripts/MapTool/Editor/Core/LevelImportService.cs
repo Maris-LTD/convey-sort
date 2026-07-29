@@ -127,7 +127,8 @@ namespace BallSort.MapTool.Editor
                 view.transform.rotation = Quaternion.Euler(0f, 0f, hd.rotation);
 
                 var movers = BuildMoverEntries(hd.movers);
-                var modifier = ModifierMetaCodec.DecodeHolder(hd.metaData);
+                var modifiers = ModifierMetaCodec.DecodeHolders(hd.metaData);
+                var modifier = modifiers.Count > 0 ? modifiers[0] : null;
                 int capacity = modifier != null ? modifier.MoverCapacity(view.SlotCount) : view.SlotCount;
                 if (capacity >= 0 && movers.Count > capacity)
                     movers.RemoveRange(capacity, movers.Count - capacity);
@@ -138,6 +139,9 @@ namespace BallSort.MapTool.Editor
                     isContinue = isContinue,
                     flipped = hd.flipped,
                     modifier = modifier,
+                    extraModifiers = modifiers.Count > 1
+                        ? modifiers.GetRange(1, modifiers.Count - 1)
+                        : new List<HolderModifierConfig>(),
                     movers = movers,
                 };
                 context.RegisterHolder(entry);
@@ -153,7 +157,14 @@ namespace BallSort.MapTool.Editor
             foreach (var md in movers)
             {
                 if (md == null || md.colorId == -1) continue; // skip empty (leading) slots
-                list.Add(new MoverEntry(md.colorId) { modifier = ModifierMetaCodec.DecodeMover(md.metaData) });
+                var mm = ModifierMetaCodec.DecodeMovers(md.metaData);
+                list.Add(new MoverEntry(md.colorId)
+                {
+                    modifier = mm.Count > 0 ? mm[0] : null,
+                    extraModifiers = mm.Count > 1
+                        ? mm.GetRange(1, mm.Count - 1)
+                        : new List<MoverModifierConfig>(),
+                });
             }
             return list;
         }

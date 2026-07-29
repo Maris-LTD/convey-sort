@@ -48,7 +48,7 @@ namespace BallSort.Gameplay
             transform.localScale = _originalScale; // Reset scale for pool reuse
             if (keyRenderer != null && colorConfigDb != null)
             {
-                keyRenderer.sharedMaterial = colorConfigDb.GetMainMaterial(colorId);
+                keyRenderer.sharedMaterial = colorConfigDb.GetKeyMaterial(colorId);
             }
 
             StartFloat();

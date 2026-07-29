@@ -26,8 +26,11 @@ namespace BallSort.MapTool
         [Tooltip("Drops the holder on the opposite side of the linked track (adds 180° to its facing).")]
         public bool flipped;
 
-        [Tooltip("Optional modifier on this holder (Container/GlassRoom/SameColor/Tunnel/Lock).")]
+        [Tooltip("Primary modifier on this holder — drives capacity/size/layout (Container/SameColor/Tunnel/Lock/Star).")]
         public HolderModifierConfig modifier;
+
+        [Tooltip("Additional modifiers stacked on top of the primary. All are exported into metaData together.")]
+        public List<HolderModifierConfig> extraModifiers = new();
 
         [Tooltip("Ordered movers stacked in this holder (index 0 = top). Length <= holder capacity.")]
         public List<MoverEntry> movers = new();
@@ -37,6 +40,26 @@ namespace BallSort.MapTool
         public HolderEntry(HolderView view)
         {
             this.view = view;
+        }
+
+        // Primary first, then extras (nulls skipped). Order defines the exported metaData order.
+        public IEnumerable<HolderModifierConfig> AllModifiers()
+        {
+            if (modifier != null) yield return modifier;
+            if (extraModifiers == null) yield break;
+            foreach (var m in extraModifiers)
+            {
+                if (m != null) yield return m;
+            }
+        }
+
+        public T FirstModifier<T>() where T : HolderModifierConfig
+        {
+            foreach (var m in AllModifiers())
+            {
+                if (m is T typed) return typed;
+            }
+            return null;
         }
     }
 }

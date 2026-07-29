@@ -64,6 +64,7 @@ namespace BallSort.OutGame
             yield return PresentOffers();
             yield return ShowMagicStreak();
             yield return PlayCoinFly();
+            yield return CheckToRequestNotify();
 
             playButton.SetInteract(true);
             blockedButtons.ForEach(b => b.interactable = true);
@@ -152,11 +153,13 @@ namespace BallSort.OutGame
             if (_gameCoinData.IsCollectDefaultCoin)
                 yield break;
 
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            {
+                yield break;
+            }
+
             _gameCoinData.IsCollectDefaultCoin = true;
-
-            // Để tạm đây, sau này có thể check điều kiện để request permission
-            NotificationService.RequestPermission();
-
+            
             var rewardPopup = PopupManager.Instance.Get<RewardPopup>();
             _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache:true);
             rewardPopup.Setup("Collect Reward!", new RewardData(ItemType.Coin, GameConfigAdapter.DefaultCoin));
@@ -193,6 +196,17 @@ namespace BallSort.OutGame
             yield return new WaitUntil(() => !_offerPresenter.IsRunning);
         }
 
+        private IEnumerator CheckToRequestNotify()
+        {
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            {
+                yield break;
+            }
+
+            // Để tạm đây, sau này có thể check điều kiện để request permission
+            NotificationService.RequestPermission();
+        }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
+
         /// <summary>
         /// Kiểm tra & show MagicStreakPopUp. Đợi user đóng rồi mới tiếp tục sequence.
         /// </summary>
@@ -215,6 +229,8 @@ namespace BallSort.OutGame
 
             yield return null;
             yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<MagicStreakPopUp>());
+            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<MagicStreakInfoPopup>());
+            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<MagicStreakEventPopup>());
         }
 
         /// <summary>

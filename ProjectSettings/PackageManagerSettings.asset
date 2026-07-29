@@ -34,16 +34,28 @@ MonoBehaviour:
     m_Name: OpenUPM
     m_Url: https://package.openupm.com
     m_Scopes:
+    - com.coplaydev.unity-mcp
+    - com.cysharp.unitask
     - com.google.external-dependency-manager
     - io.appmetrica.analytics
-    - com.cysharp.unitask
     m_IsDefault: 0
     m_Capabilities: 0
     m_ConfigSource: 4
     m_Compliance:
       m_Status: 0
       m_Violations: []
-  m_UserSelectedRegistryName: OpenUPM
+  - m_Id: scoped:project:VCGames
+    m_Name: VCGames
+    m_Url: https://asia-southeast1-npm.pkg.dev/studio-console-502508/unity-sdks
+    m_Scopes:
+    - vn.vcgames
+    m_IsDefault: 0
+    m_Capabilities: 0
+    m_ConfigSource: 4
+    m_Compliance:
+      m_Status: 0
+      m_Violations: []
+  m_UserSelectedRegistryName: VCGames
   m_UserAddingNewScopedRegistry: 0
   m_RegistryInfoDraft:
     m_Modified: 0
