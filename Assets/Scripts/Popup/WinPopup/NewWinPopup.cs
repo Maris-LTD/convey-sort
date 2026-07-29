@@ -123,8 +123,6 @@ namespace MNV.WinPopup
             _activeFace.animationHelper?.StartAnimation();
             _activeFace.perfectAnimator?.Play("perfect");
             
-            EnableButton();
-
             StartCoroutine(COForceUpdateCanvas());
         }
 
@@ -151,12 +149,10 @@ namespace MNV.WinPopup
         public override void Refresh()
         {
             base.Refresh();
-            EnableButton();
         }
 
         private void OnClickAdsNext()
         {
-            DisableButton();
             gameAdsService.TryShowReward(RewardPlacement.Victory, () =>
             {
                 var extra = (int)(_coin * _coinMultiplier * (AdsMultiplier - 1));
@@ -167,7 +163,6 @@ namespace MNV.WinPopup
 
         private void OnClickDefaultNext()
         {
-            DisableButton();
             gameAdsService.TryShowInter(InterPlacement.WinLevel, ProceedAfterClaim, ProceedAfterClaim);
         }
 
@@ -184,7 +179,6 @@ namespace MNV.WinPopup
             }
 
             ShowLoadingAndLoadNextLevel();
-            EnableButton();
         }
 
         private void ShowMiniShopThenNextLevel()
@@ -213,27 +207,6 @@ namespace MNV.WinPopup
             PopupManager.Instance.Hide<NewWinPopup>();
             levelFlowService?.CheckNextLevel();
             _loadingPopup?.TweenProgress(1, 0.5f, () => PopupManager.Instance.Hide<LoadingPopup>());
-        }
-
-        private void DisableButton()
-        {
-            SetInteractable(false);
-        }
-
-        private void EnableButton()
-        {
-            SetInteractable(true);
-        }
-
-        private void SetInteractable(bool value)
-        {
-            if (_activeFace == null)
-                return;
-
-            if (_activeFace.adsNextButton != null)
-                _activeFace.adsNextButton.interactable = value;
-            if (_activeFace.defaultNextButton != null)
-                _activeFace.defaultNextButton.interactable = value;
         }
     }
 }

@@ -11,8 +11,22 @@ namespace BallSort
         [Inject] private readonly IAdsConfigService _adsConfigService;
         [Inject] private readonly IEventBus _eventBus;
 
+        public bool IsAdsEnabled
+        {
+            get => _isAdsEnabled;
+            set => _isAdsEnabled = value;
+        }
+
+        private static bool _isAdsEnabled = false;
+
         public bool TryShowInter(InterPlacement placement, Action onComplete, Action onFail)
         {
+            if (!_isAdsEnabled)
+            {
+                onComplete?.Invoke();
+                return false;
+            }
+
             if (_purchasedData.IsRemoveAdsPurchased())
             {
                 onComplete?.Invoke();
@@ -50,6 +64,12 @@ namespace BallSort
 
         public bool TryShowReward(RewardPlacement placement, Action onComplete, Action onFail)
         {
+            if (!_isAdsEnabled)
+            {
+                onComplete?.Invoke();
+                return false;
+            }
+
             if (AdsManager.Instance.IsRewardedReady && _adsConfigService.CanShowReward(placement))
             {
                 if (AdsManager.Instance.ShowRewarded(() =>
@@ -79,8 +99,8 @@ namespace BallSort
             return false;
         }
 
-        public bool CanShowReward(RewardPlacement placement) => _adsConfigService.CanShowReward(placement);
+        public bool CanShowReward(RewardPlacement placement) => _isAdsEnabled && _adsConfigService.CanShowReward(placement);
 
-        public bool CanShowInter(InterPlacement placement) => _adsConfigService.CanShowInter(placement);
+        public bool CanShowInter(InterPlacement placement) => _isAdsEnabled && _adsConfigService.CanShowInter(placement);
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -5,9 +6,18 @@ namespace MNV
 {
     public class SettingToggle : MonoBehaviour
     {
-        [SerializeField] private Button button;
-        [SerializeField] private GameObject onState;
-        [SerializeField] private GameObject offState;
+        [SerializeField] private List<Button> button;
+
+        [SerializeField] private Image outBg;
+        [SerializeField] private Image inBg;
+        [SerializeField] private Image icon;
+
+        [SerializeField] private Sprite outBgOn;
+        [SerializeField] private Sprite inBgOn;
+        [SerializeField] private Sprite outBgOff;
+        [SerializeField] private Sprite inBgOff;
+        [SerializeField] private Sprite iconOn;
+        [SerializeField] private Sprite iconOff;
 
         private bool isOn;
 
@@ -23,11 +33,7 @@ namespace MNV
 
         private void Awake()
         {
-            if (button == null)
-            {
-                button = GetComponent<Button>();
-            }
-            button.onClick.AddListener(Toggle);
+            button.ForEach(x => x.onClick.AddListener(Toggle));
         }
 
         private void Toggle()
@@ -43,13 +49,20 @@ namespace MNV
 
         private void Refresh()
         {
-            if (button == null)
+            if (outBg != null)
             {
-                button = GetComponent<Button>();
+                outBg.sprite = IsOn ? outBgOn : outBgOff;
             }
-            // button.image.sprite = IsOn ? onState : offState;
-            onState.SetActive(isOn);
-            offState.SetActive(!isOn);
+
+            if (inBg != null)
+            {
+                inBg.sprite = IsOn ? inBgOn : inBgOff;
+            }
+
+            if (icon != null)
+            {
+                icon.sprite = IsOn ? iconOn : iconOff;
+            }
         }
     }
 }

@@ -142,22 +142,6 @@ PrefabInstance:
       propertyPath: onSequenceComplete.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 3382234386505102166}
-    - target: {fileID: 125402096285690228, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 125402096285690228, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 125402096285690228, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 125402096285690228, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2183104639252902366, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -238,42 +222,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2341429321589962447, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2341429321589962447, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2341429321589962447, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2341429321589962447, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3378285866850398716, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384660583945837495, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384660583945837495, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384660583945837495, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384660583945837495, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 3524426447355377781, guid: ce1b7936318068742902d69698467e05, type: 3}
       propertyPath: m_Name
       value: InGameCanvas
@@ -282,98 +230,8 @@ PrefabInstance:
       propertyPath: onSequenceComplete.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 3382234386505102166}
-    - target: {fileID: 4449483681301898872, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 250
-      objectReference: {fileID: 0}
-    - target: {fileID: 4449483681301898872, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_ConstrainProportionsScale
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6382311418074925584, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 6382311418074925584, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 6382311418074925584, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 6382311418074925584, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_ConstrainProportionsScale
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6961660757382012683, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: tweenAnimations.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6961660757382012683, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: onAnimationEnd.m_PersistentCalls.m_Calls.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6961660757382012683, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: onAnimationEnd.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6961660757382012683, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: onAnimationEnd.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 7206216826266172577}
-    - target: {fileID: 6961660757382012683, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: onAnimationEnd.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 7350224043818018724, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7350224043818018724, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7350224043818018724, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7817794471288130122, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7861420486978729810, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7861420486978729810, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7861420486978729810, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7861420486978729810, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7864699813122317526, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7864699813122317526, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7864699813122317526, guid: ce1b7936318068742902d69698467e05, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects:
-    - {fileID: 1597586403416505061, guid: ce1b7936318068742902d69698467e05, type: 3}
-    - {fileID: 5246517148911601164, guid: ce1b7936318068742902d69698467e05, type: 3}
+    m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ce1b7936318068742902d69698467e05, type: 3}
@@ -404,11 +262,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93ec32c7504536f48926d4ca7710bd1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.GameFlow.WinSequenceController
---- !u!1 &7206216826266172577 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7436213660597541978, guid: ce1b7936318068742902d69698467e05, type: 3}
-  m_PrefabInstance: {fileID: 230559793144357115}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &7591214891863073320 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7668070303804424915, guid: ce1b7936318068742902d69698467e05, type: 3}
