@@ -60,8 +60,9 @@ namespace BallSort.OutGame
             yield return CollectDefaultCoin();
             yield return ClaimWelcomeBack();
             yield return PresentOffers();
-            yield return DailyBonus.CheckAndShow();
+            
             yield return PlayCoinFly();
+            yield return DailyBonus.CheckAndShow();
             yield return CheckToRequestNotify();
 
             playButton.SetInteract(true);

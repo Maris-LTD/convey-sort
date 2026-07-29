@@ -11,15 +11,17 @@ namespace BallSort.OutGame
     [PopupPath("UI/Popups/DailyBonusPopup")]
     public class DailyBonusPopup : PopupBase
     {
-        [Header("Boxes (spawn từ prefab)")]
-        [SerializeField] private DailyBonusBoxUI boxPrefab;
+        [Header("Boxes (spawn từ prefab)")] [SerializeField]
+        private DailyBonusBoxUI boxPrefab;
+
         [SerializeField] private Transform boxRoot;
         [SerializeField] private int boxCount = 9;
 
-        [Header("Panels")]
+        [Header("Panels")] 
         [SerializeField] private GameObject boxesPanel;
         [SerializeField] private GameObject claimRewardPanel;
-        [SerializeField] private RectTransform rewardTarget;  
+        [SerializeField] private RectTransform rewardTarget;
+        [SerializeField] private GameObject hiddenFadePanel;
 
         [Header("Rewards Items")]
         [SerializeField] private RewardItemUI rewardItemPrefab;
@@ -29,41 +31,53 @@ namespace BallSort.OutGame
         [Header("Claim")]
         [SerializeField] private Button claimButton;
         [SerializeField] private CanvasGroup claimGroup;
-        [Tooltip("Chữ Congratulations. Chỉ hiện SAU khi quà đã bay tới giữa.")]
         [SerializeField] private GameObject congratsText;
         [SerializeField] private float claimFadeDuration = 0.25f;
 
-        [Header("Reveal timing")]
-        [SerializeField] private float winnerHold = 0.45f;
+        [Header("Idle hint")] [SerializeField] private int idleHintBoxCount = 1;
+        [SerializeField] private float idleHintIntervalMin = 1.5f;
+        [SerializeField] private float idleHintIntervalMax = 3.5f;
+
+        [Header("Reveal timing")] [SerializeField]
+        private float winnerHold = 0.45f;
+
         [SerializeField] private float claimDelay = 0.4f;
 
         [SerializeField] private bool flyRewardToCenter;
         [SerializeField] private float moveDuration = 0.5f;
         [SerializeField] private Ease moveEase = Ease.InOutQuad;
-        [Tooltip("Ease của việc panel boxes mờ dần trong lúc quà bay vào giữa.")]
         [SerializeField] private Ease boxesFadeEase = Ease.InQuad;
         [SerializeField] private float claimItemScale = 1.6f;
         [SerializeField] private float itemSpacing = 220f;
 
         private readonly List<DailyBonusBoxUI> _boxes = new();
+        private LayoutGroup _layoutGroup;
         private DailyBonusResult _result;
         private Action _onClaim;
         private bool _picked;
         private Coroutine _sequence;
+        private Coroutine _idleHintLoop;
         private Tween _claimTween;
         private Tween _moveTween;
         private CanvasGroup _claimButtonGroup;
         private CanvasGroup _congratsGroup;
         private CanvasGroup _boxesGroup;
+        private CanvasGroup _panelHiddenGroup;
 
         public override void Init()
         {
             claimButton.onClick.AddListener(OnClaimClicked);
 
             _claimButtonGroup = GetOrAddGroup(claimButton.gameObject);
-            _boxesGroup       = GetOrAddGroup(boxesPanel);
+            _boxesGroup = GetOrAddGroup(boxesPanel);
             if (congratsText != null)
                 _congratsGroup = GetOrAddGroup(congratsText);
+
+            if (boxRoot != null)
+                _layoutGroup = boxRoot.GetComponent<LayoutGroup>();
+
+            if (hiddenFadePanel != null)
+                _panelHiddenGroup = GetOrAddGroup(hiddenFadePanel);
         }
 
         private static CanvasGroup GetOrAddGroup(GameObject go)
@@ -74,30 +88,87 @@ namespace BallSort.OutGame
 
         public void Setup(DailyBonusResult result, Action onClaim)
         {
-            _result  = result;
+            _result = result;
             _onClaim = onClaim;
-            _picked  = false;
+            _picked = false;
         }
 
         public override void Refresh()
         {
-            if (_sequence != null) { StopCoroutine(_sequence); _sequence = null; }
+            if (_sequence != null)
+            {
+                StopCoroutine(_sequence);
+                _sequence = null;
+            }
+
+            StopIdleHintLoop();
             _claimTween?.Kill();
-            _moveTween?.Kill();    
+            _moveTween?.Kill();
 
             _picked = false;
+            _layoutGroup.enabled = true;
+            
+            hiddenFadePanel.SetActive(false);
+            _panelHiddenGroup.alpha = 0f;
+            
             boxesPanel.SetActive(true);
-            _boxesGroup.alpha = 1f;         // reset: lượt trước đã fade về 0
+            _boxesGroup.alpha = 1f; 
             claimRewardPanel.SetActive(false);
             ClearRewardTarget();
 
             claimButton.interactable = true;
             HideClaimAndCongrats();
-            if (claimGroup != null) claimGroup.alpha = 1f;  
+            if (claimGroup != null) claimGroup.alpha = 1f;
 
             EnsureBoxes();
             foreach (var box in _boxes)
                 box.ResetToClosed(true);
+
+            StartIdleHintLoop();
+        }
+
+        private void StartIdleHintLoop()
+        {
+            StopIdleHintLoop();
+
+            if (idleHintBoxCount > 0)
+                _idleHintLoop = StartCoroutine(IdleHintLoop());
+        }
+
+        private void StopIdleHintLoop()
+        {
+            if (_idleHintLoop == null) return;
+
+            StopCoroutine(_idleHintLoop);
+            _idleHintLoop = null;
+        }
+
+        private IEnumerator IdleHintLoop()
+        {
+            List<DailyBonusBoxUI> closed = new(_boxes.Count);
+
+            while (!_picked)
+            {
+                float wait = UnityEngine.Random.Range(idleHintIntervalMin, idleHintIntervalMax);
+                yield return new WaitForSeconds(wait);
+
+                if (_picked) break;
+
+                closed.Clear();
+                foreach (var box in _boxes)
+                    if (box != null && box.IsClosed)
+                        closed.Add(box);
+
+                int n = Mathf.Min(idleHintBoxCount, closed.Count);
+                for (int i = 0; i < n; i++)
+                {
+                    int j = UnityEngine.Random.Range(i, closed.Count);
+                    (closed[i], closed[j]) = (closed[j], closed[i]);
+                    closed[i].PlayIdleHint();
+                }
+            }
+
+            _idleHintLoop = null;
         }
 
         private void EnsureBoxes()
@@ -105,7 +176,8 @@ namespace BallSort.OutGame
             if (_boxes.Count == boxCount) return;
 
             foreach (var box in _boxes)
-                if (box != null) Destroy(box.gameObject);
+                if (box != null)
+                    Destroy(box.gameObject);
             _boxes.Clear();
 
             for (int i = 0; i < boxCount; i++)
@@ -121,9 +193,12 @@ namespace BallSort.OutGame
             if (_picked) return;
             _picked = true;
 
+            StopIdleHintLoop();
+
             foreach (var box in _boxes)
                 box.SetInteractable(false);
 
+            _layoutGroup.enabled = false;
             _sequence = StartCoroutine(RevealSequence(picked));
         }
 
@@ -132,13 +207,20 @@ namespace BallSort.OutGame
             picked.Fill(_result.mainGifts, rewardItemPrefab, spriteConfig, itemSize);
             picked.MarkWinner();
 
-            float openDur = picked.PlayOpen();
-            yield return new WaitForSeconds(openDur + winnerHold);
+            hiddenFadePanel.SetActive(true);
+            _panelHiddenGroup.DOFade(1f, 0.3f);
+            picked.transform.SetParent(hiddenFadePanel.transform, true);
+
+            picked.PlayOpen();
+
+         
+            yield return new WaitForSeconds(picked.RevealSettleDuration + winnerHold);
 
 
             List<DailyBonusBoxUI> losers = new(_boxes.Count);
             foreach (var box in _boxes)
-                if (box != picked) losers.Add(box);
+                if (box != picked)
+                    losers.Add(box);
 
             IReadOnlyList<RewardData> fillers = _result.fillerGifts;
             var single = new List<RewardData>(1);
@@ -152,18 +234,16 @@ namespace BallSort.OutGame
                 losers[i].Fill(single, rewardItemPrefab, spriteConfig, itemSize);
             }
 
+          
             float openDurMax = 0f;
-            float popDurMax  = 0f;
             for (int i = 0; i < losers.Count; i++)
             {
                 losers[i].MarkLoser();
                 openDurMax = Mathf.Max(openDurMax, losers[i].PlayOpen());
-                popDurMax  = Mathf.Max(popDurMax,  losers[i].ContentPopDuration);
             }
 
-            
             if (losers.Count > 0)
-                yield return new WaitForSeconds(openDurMax + popDurMax);
+                yield return new WaitForSeconds(openDurMax);
 
             yield return new WaitForSeconds(claimDelay);
 
@@ -174,7 +254,7 @@ namespace BallSort.OutGame
             _sequence = null;
         }
 
-       
+
         private void HideClaimAndCongrats()
         {
             claimButton.gameObject.SetActive(false);
@@ -186,7 +266,7 @@ namespace BallSort.OutGame
             if (_congratsGroup != null) _congratsGroup.alpha = 0f;
         }
 
-       
+
         private void ShowClaimAndCongrats()
         {
             claimRewardPanel.SetActive(true);
@@ -195,7 +275,7 @@ namespace BallSort.OutGame
             _claimTween?.Kill();
             Sequence seq = DOTween.Sequence();
 
-            
+
             if (congratsText != null)
             {
                 congratsText.SetActive(true);
@@ -220,10 +300,9 @@ namespace BallSort.OutGame
             _claimTween = seq;
         }
 
-       
+
         private IEnumerator MoveRewardToCenter(DailyBonusBoxUI picked)
         {
-            
             claimRewardPanel.SetActive(true);
             if (claimGroup != null) claimGroup.alpha = 1f;
             HideClaimAndCongrats();

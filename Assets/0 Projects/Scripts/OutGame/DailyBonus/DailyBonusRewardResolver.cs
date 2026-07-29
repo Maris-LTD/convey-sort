@@ -31,9 +31,11 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             int coin = UserData.Data.coin;
             int totalBoosters = GetTotalBoosters();
 
-            // Exception 
+            // Exception: spec §3 bắt buộc luôn có unlimited life -> nhánh này KHÔNG random.
             if (isLoseCase && coin < ExceptionCoin && totalBoosters < ExceptionTotalBooster)
             {
+                LogPick(coin, totalBoosters, 0, "exception -> Live + booster/coin");
+
                 var gifts = new List<RewardData> { UnlimitedLife() };
                 if (TryFindBooster(amount => amount == 0, out var empty))
                 {
@@ -64,9 +66,24 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
                 candidates.Add(ToBoosterReward(booster));
 
             if (candidates.Count == 0)
+            {
+                // Spec: "Còn lại : unlimit live 15 hoặc 30 phút"
+                LogPick(coin, totalBoosters, 0, "fallback -> Live");
                 return One(UnlimitedLife());
+            }
 
-            return One(candidates[Random.Range(0, candidates.Count)]);
+            RewardData picked = candidates[Random.Range(0, candidates.Count)];
+            LogPick(coin, totalBoosters, candidates.Count, $"{picked.itemType} x{picked.amount}");
+            return One(picked);
+        }
+
+        /// <summary>Log để kiểm tra quà có random thật hay chỉ có đúng 1 điều kiện thoả.</summary>
+        [System.Diagnostics.Conditional("UNITY_EDITOR")]
+        private static void LogPick(int coin, int totalBoosters, int candidateCount, string picked)
+        {
+            UnityEngine.Debug.Log(
+                $"[DailyBonus] life={UserData.Data.life} unlimited={UserData.IsUnlimitedLife} " +
+                $"coin={coin} totalBoosters={totalBoosters} | candidates={candidateCount} => {picked}");
         }
 
         private static RewardData UnlimitedLife()

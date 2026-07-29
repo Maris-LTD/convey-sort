@@ -18,6 +18,9 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
     public class DailyBonusConfig : MonoBehaviour
     {
         [Header("Config")] [SerializeField] private int startAtLevel = 15;
+
+        [SerializeField] private int maxClaimDays = 15;
+
         [SerializeField] private DailyBonusThresholds d0Thresholds = DailyBonusThresholds.DefaultD0();
         [SerializeField] private DailyBonusThresholds d1PlusThresholds = DailyBonusThresholds.DefaultD1Plus();
 
@@ -27,6 +30,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         [SerializeField] private bool debugAlwaysShow;
 
         public int StartAtLevel => startAtLevel;
+        public int MaxClaimDays => maxClaimDays;
         public bool DebugAlwaysShow => debugAlwaysShow;
         
         public DailyBonusThresholds GetThresholds(bool isD0)=> isD0? d0Thresholds : d1PlusThresholds;

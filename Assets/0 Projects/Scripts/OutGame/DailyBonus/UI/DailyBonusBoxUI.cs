@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
 using MNV;
@@ -10,8 +11,8 @@ namespace BallSort.OutGame
 {
     public class DailyBonusBoxUI : MonoBehaviour
     {
+        private const string AnimIdle     = "idle";
         private const string AnimOpen     = "open";
-        private const string AnimOpenIdle = "open-idle";
 
         public enum BoxState { Closed, Winner, Loser }
 
@@ -21,9 +22,15 @@ namespace BallSort.OutGame
         [SerializeField] private RectTransform visualRoot;   
         [SerializeField] private Transform openContent;     
 
-        [Header("Content pop")]
-        [SerializeField] private float contentPopDuration = 0.28f;
-        [SerializeField] private float contentRiseY       = 40f;
+        [Header("Content reveal")]
+        [SerializeField, Range(0f, 1f)] private float revealAtOpenProgress = 0.35f;
+        [SerializeField] private float contentPopDuration = 0.55f;
+        [SerializeField] private float contentStartY = -70f;
+        [SerializeField] private float contentRiseY = 90f;
+        [SerializeField] private float contentStartScale = 0.15f;
+        [SerializeField] private float contentEndScale   = 1f;
+        [SerializeField] private Ease  contentRiseEase   = Ease.OutCubic;
+        [SerializeField] private Ease  contentScaleEase  = Ease.OutCubic;
 
         [Header("Winner")]
         [SerializeField] private float winnerScale     = 1.25f;
@@ -40,13 +47,17 @@ namespace BallSort.OutGame
 
         public BoxState State { get; private set; } = BoxState.Closed;
 
-        public float ContentPopDuration => contentPopDuration;
+        public bool IsClosed => State == BoxState.Closed;
+
+
+        public float RevealSettleDuration { get; private set; }
 
         private Vector3 _contentBasePos;
         private bool    _cachedBase;
         private Canvas  _sortCanvas;
         private Tween   _scaleTween, _contentTween;
-        private Spine.TrackEntry _openEntry;
+        private Coroutine _idleHint;
+        private Coroutine _reveal;
 
         private void Awake()
         {
@@ -68,7 +79,6 @@ namespace BallSort.OutGame
         private void OnDestroy()
         {
             KillTweens();
-            if (_openEntry != null) _openEntry.Complete -= HandleOpenComplete;
         }
 
         private void CacheContentBase()
@@ -98,17 +108,45 @@ namespace BallSort.OutGame
             }
 
             EnsureInitialized();
+            StopIdleHint();
+            StopReveal();
             StopAnimation();
+        }
+
+
+        public void PlayIdleHint()
+        {
+            if (!IsClosed || skeleton == null || _idleHint != null)
+                return;
+
+            EnsureInitialized();
+            if (!skeleton.IsValid)
+                return;
+
+            _idleHint = StartCoroutine(IdleHintRoutine());
+        }
+
+        private IEnumerator IdleHintRoutine()
+        {
+            Spine.TrackEntry entry = skeleton.AnimationState.SetAnimation(0, AnimIdle, false);
+
+            yield return new WaitForSeconds(entry.Animation.Duration);
+
+            _idleHint = null;
+            if (IsClosed)
+                StopAnimation();
+        }
+
+        private void StopIdleHint()
+        {
+            if (_idleHint == null) return;
+
+            StopCoroutine(_idleHint);
+            _idleHint = null;
         }
 
         private void StopAnimation()
         {
-            if (_openEntry != null)
-            {
-                _openEntry.Complete -= HandleOpenComplete;
-                _openEntry = null;
-            }
-
             if (skeleton == null || !skeleton.IsValid) return;
 
             skeleton.AnimationState.ClearTracks();
@@ -166,24 +204,39 @@ namespace BallSort.OutGame
             skeleton.color = c;
         }
 
+
         public float PlayOpen()
         {
             EnsureInitialized();
+            StopIdleHint();
+            StopReveal();
 
-            if (_openEntry != null) _openEntry.Complete -= HandleOpenComplete;
+            Spine.TrackEntry entry = skeleton.AnimationState.SetAnimation(0, AnimOpen, false);
+            float openDuration = entry.Animation.Duration;
+            float revealDelay  = openDuration * revealAtOpenProgress;
 
-            var state = skeleton.AnimationState;
-            _openEntry = state.SetAnimation(0, AnimOpen, false);
-            state.AddAnimation(0, AnimOpenIdle, true, 0f);
+            RevealSettleDuration = revealDelay + contentPopDuration;
 
-            _openEntry.Complete += HandleOpenComplete;
-            return _openEntry.Animation.Duration;
+            _reveal = StartCoroutine(RevealRoutine(revealDelay));
+
+            return Mathf.Max(openDuration, RevealSettleDuration);
         }
 
-        private void HandleOpenComplete(Spine.TrackEntry entry)
+        private IEnumerator RevealRoutine(float delay)
         {
-            entry.Complete -= HandleOpenComplete;
+            if (delay > 0f)
+                yield return new WaitForSeconds(delay);
+
+            _reveal = null;
             RevealContent();
+        }
+
+        private void StopReveal()
+        {
+            if (_reveal == null) return;
+
+            StopCoroutine(_reveal);
+            _reveal = null;
         }
 
         private void RevealContent()
@@ -192,16 +245,19 @@ namespace BallSort.OutGame
 
             CacheContentBase();
             SetContentActive(true);
+            openContent.SetAsLastSibling();  
 
-            openContent.localScale    = Vector3.zero;
-            openContent.localPosition = _contentBasePos;
+            openContent.localScale    = Vector3.one * contentStartScale;
+            openContent.localPosition = _contentBasePos + Vector3.up * contentStartY;
 
             _contentTween?.Kill();
             Sequence seq = DOTween.Sequence();
-            seq.Join(openContent.DOScale(1f, contentPopDuration).SetEase(Ease.OutBack));
+            seq.Join(openContent
+                .DOScale(contentEndScale, contentPopDuration)
+                .SetEase(contentScaleEase));
             seq.Join(openContent
                 .DOLocalMoveY(_contentBasePos.y + contentRiseY, contentPopDuration)
-                .SetEase(Ease.OutCubic));
+                .SetEase(contentRiseEase));
             _contentTween = seq;
         }
 
