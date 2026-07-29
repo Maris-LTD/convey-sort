@@ -87,12 +87,11 @@ namespace MNV
                 if (isPopup)
                 {
                     txtTimer.text =
-                        $"Unlimited Lives:\n{remain.Minutes:D2}:{remain.Seconds:D2}";
+                        $"Unlimited Lives:\n{FormatRemain(remain)}";
                 }
                 else
                 {
-                    txtTimer.text =
-                        $"{remain.Minutes:D2}:{remain.Seconds:D2}";
+                    txtTimer.text = FormatRemain(remain);
                 }
 
                 return;
@@ -103,17 +102,31 @@ namespace MNV
             if (isPopup)
             {
                 txtTimer.text =
-                    lifeRemain == TimeSpan.Zero
+                    lifeRemain <= TimeSpan.Zero
                         ? "You already have Max Lives."
-                        : $"Time to next life:\n{lifeRemain.Minutes:D2}:{lifeRemain.Seconds:D2}";
+                        : $"Time to next life:\n{FormatRemain(lifeRemain)}";
             }
             else
             {
                 txtTimer.text =
-                    lifeRemain == TimeSpan.Zero
+                    lifeRemain <= TimeSpan.Zero
                         ? "FULL"
-                        : $"{lifeRemain.Minutes:D2}:{lifeRemain.Seconds:D2}";
+                        : FormatRemain(lifeRemain);
             }
+        }
+
+        private static string FormatRemain(TimeSpan t)
+        {
+            if (t < TimeSpan.Zero)
+                t = TimeSpan.Zero;
+
+            if (t.Days > 0)
+                return $"{t.Days}d{t.Hours:00}h";
+
+            if (t.Hours > 0)
+                return $"{t.Hours}h{t.Minutes:00}m";
+
+            return $"{t.Minutes:D2}:{t.Seconds:D2}";
         }
     }
 }
