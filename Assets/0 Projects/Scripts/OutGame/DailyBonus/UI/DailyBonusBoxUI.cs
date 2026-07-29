@@ -31,6 +31,8 @@ namespace BallSort.OutGame
         [SerializeField] private float contentEndScale   = 1f;
         [SerializeField] private Ease  contentRiseEase   = Ease.OutCubic;
         [SerializeField] private Ease  contentScaleEase  = Ease.OutCubic;
+        [Tooltip("Khoảng cách ngang giữa các quà khi hộp có nhiều hơn 1 quà (case exception).")]
+        [SerializeField] private float contentItemSpacing = 130f;
 
         [Header("Winner")]
         [SerializeField] private float winnerScale     = 1.25f;
@@ -172,6 +174,22 @@ namespace BallSort.OutGame
                 SetupItem(item, reward, sprites, size);
                 item.gameObject.SetActive(true);
                 _spawned.Add(item);
+            }
+
+            LayoutSpawnedRow();
+        }
+
+      
+        private void LayoutSpawnedRow()
+        {
+            int count = _spawned.Count;
+
+            for (int i = 0; i < count; i++)
+            {
+                if (_spawned[i].transform is not RectTransform rect) continue;
+
+                float x = (i - (count - 1) * 0.5f) * contentItemSpacing;
+                rect.anchoredPosition = new Vector2(x, 0f);
             }
         }
 

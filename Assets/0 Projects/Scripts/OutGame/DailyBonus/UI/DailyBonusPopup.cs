@@ -44,7 +44,8 @@ namespace BallSort.OutGame
         [SerializeField] private float claimDelay = 0.4f;
 
         [SerializeField] private bool flyRewardToCenter;
-        [SerializeField] private float moveDuration = 0.5f;
+        [SerializeField] private float moveDuration = 0.35f;
+        [SerializeField] private float moveStagger = 0.1f;
         [SerializeField] private Ease moveEase = Ease.InOutQuad;
         [SerializeField] private Ease boxesFadeEase = Ease.InQuad;
         [SerializeField] private float claimItemScale = 1.6f;
@@ -234,16 +235,17 @@ namespace BallSort.OutGame
                 losers[i].Fill(single, rewardItemPrefab, spriteConfig, itemSize);
             }
 
-          
-            float openDurMax = 0f;
+            
+            float settleMax = 0f;
             for (int i = 0; i < losers.Count; i++)
             {
                 losers[i].MarkLoser();
-                openDurMax = Mathf.Max(openDurMax, losers[i].PlayOpen());
+                losers[i].PlayOpen();
+                settleMax = Mathf.Max(settleMax, losers[i].RevealSettleDuration);
             }
 
             if (losers.Count > 0)
-                yield return new WaitForSeconds(openDurMax);
+                yield return new WaitForSeconds(settleMax);
 
             yield return new WaitForSeconds(claimDelay);
 
@@ -317,16 +319,18 @@ namespace BallSort.OutGame
                 Transform tr = items[i].transform;
                 tr.SetParent(rewardTarget, true);
 
-                Vector3 offset = new Vector3((i - (count - 1) / 2f) * itemSpacing, 0f, 0f);
+            
+                Vector3 offset = rewardTarget.TransformVector((i - (count - 1) * 0.5f) * itemSpacing, 0f, 0f);
                 Vector3 target = rewardTarget.position + offset;
-
-                seq.Join(tr.DOMove(target, moveDuration).SetEase(moveEase));
-                seq.Join(tr.DOScale(claimItemScale, moveDuration).SetEase(moveEase));
+                
+                float startAt = i * moveStagger;
+                seq.Insert(startAt, tr.DOMove(target, moveDuration).SetEase(moveEase));
+                seq.Insert(startAt, tr.DOScale(claimItemScale, moveDuration).SetEase(moveEase));
             }
 
 
             if (_boxesGroup != null)
-                seq.Join(_boxesGroup.DOFade(0f, moveDuration).SetEase(boxesFadeEase));
+                seq.Insert(0f, _boxesGroup.DOFade(0f, moveDuration).SetEase(boxesFadeEase));
 
             _moveTween = seq;
             yield return seq.WaitForCompletion();

@@ -2177,10 +2177,11 @@ MonoBehaviour:
   idleHintBoxCount: 1
   idleHintIntervalMin: 1.5
   idleHintIntervalMax: 3.5
-  winnerHold: 0.2
-  claimDelay: 0.4
+  winnerHold: 0.1
+  claimDelay: 0.2
   flyRewardToCenter: 1
-  moveDuration: 0.5
+  moveDuration: 0.35
+  moveStagger: 0.1
   moveEase: 7
   boxesFadeEase: 5
   claimItemScale: 1.6
