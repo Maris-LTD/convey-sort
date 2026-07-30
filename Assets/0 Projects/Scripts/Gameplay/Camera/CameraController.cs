@@ -14,7 +14,18 @@ namespace BallSort.Gameplay.GameCamera
 
         private readonly Vector3[] _corners = new Vector3[4];
 
+        public Camera GameplayCam => gameplayCam;
+
         public void SetCameraSize(Vector2 mapSize)
+        {
+            ComputeFraming(mapSize, out var position, out var orthoSize);
+            gameplayCam.orthographicSize = orthoSize;
+            gameplayCam.transform.position = position;
+        }
+
+        // Same math as SetCameraSize but returns the target framing instead of applying it, so a transition can
+        // tween the camera toward the next level's framing without snapping.
+        public void ComputeFraming(Vector2 mapSize, out Vector3 position, out float orthoSize)
         {
             RefreshUiOffsets();
 
@@ -29,19 +40,17 @@ namespace BallSort.Gameplay.GameCamera
             var tempSizeByH = (height * cosTheta / viewport.y) / 2;
             var tempSizeByW = (width / viewport.x) / (2 * gameplayCam.aspect);
 
-            gameplayCam.orthographicSize = tempSizeByH > tempSizeByW ? tempSizeByH : tempSizeByW;
+            orthoSize = tempSizeByH > tempSizeByW ? tempSizeByH : tempSizeByW;
 
             float middlePositionPixels = (viewport.y / 2f) * gameplayCam.pixelHeight + uiBottomOffset;
             float t = middlePositionPixels / gameplayCam.pixelHeight;
 
-            float targetCamYLocal = (2f * t - 1f) * gameplayCam.orthographicSize;
+            float targetCamYLocal = (2f * t - 1f) * orthoSize;
 
             float depth = -Vector3.Dot(gameplayCam.transform.position, gameplayCam.transform.forward);
             if (depth <= 0f) depth = 10f;
 
-            Vector3 targetPosition = gameplayCam.transform.rotation * new Vector3(0f, -targetCamYLocal, -depth);
-
-            gameplayCam.transform.position = targetPosition;
+            position = gameplayCam.transform.rotation * new Vector3(0f, -targetCamYLocal, -depth);
         }
 
         private Vector2 CalculateGameplayViewPort()

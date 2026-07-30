@@ -499,7 +499,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d5caa4b36ab26784c84a180ae1ff4f62, type: 2}
+  m_Sprite: {fileID: 21300000, guid: a6152de9359115042ad98c8766290370, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -670,7 +670,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Tutorial.ClickFirstMoverStep
   delayAfterStep: 0
   focusHolderId: 0
-  maskRect: {fileID: 4331268030546199557}
+  focusObjType: InHolder
   tutTextRect: {fileID: 857657636538619230}
   handTransform: {fileID: 4593969045320961312}
   handSprite: {fileID: 3307100609394367417}
@@ -693,7 +693,7 @@ GameObject:
   - component: {fileID: 4593969045320961312}
   - component: {fileID: 3307100609394367417}
   - component: {fileID: 3778370912198223347}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: UI_TutorialHand
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -764,7 +764,7 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: d5caa4b36ab26784c84a180ae1ff4f62, type: 2}
+  m_Sprite: {fileID: 21300000, guid: a6152de9359115042ad98c8766290370, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -1037,7 +1037,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4331268030546199557
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1099,7 +1099,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 21300000, guid: c4e79ce363487ca4fbde37272c738398, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1

@@ -30,7 +30,13 @@ namespace BallSort.MapTool.Editor
                     if (i < 0 || i >= entry.movers.Count) continue;
 
                     var mover = entry.movers[i];
-                    if (mover?.modifier is not HiddenConfig) continue;
+                    if (mover == null) continue;
+                    bool hidden = false;
+                    foreach (var mod in mover.AllModifiers())
+                    {
+                        if (mod is HiddenConfig) { hidden = true; break; }
+                    }
+                    if (!hidden) continue;
                     if (!HasColor(colors, mover.colorId)) continue;
 
                     Gizmos.color = colors.GetColor(mover.colorId);

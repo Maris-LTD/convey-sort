@@ -4,9 +4,17 @@
       "name": "OpenUPM",
       "url": "https://package.openupm.com",
       "scopes": [
+        "com.coplaydev.unity-mcp",
+        "com.cysharp.unitask",
         "com.google.external-dependency-manager",
-        "io.appmetrica.analytics",
-        "com.cysharp.unitask"
+        "io.appmetrica.analytics"
+      ]
+    },
+    {
+      "name": "VCGames",
+      "url": "https://asia-southeast1-npm.pkg.dev/studio-console-502508/unity-sdks",
+      "scopes": [
+        "vn.vcgames"
       ]
     }
   ],
@@ -33,6 +41,7 @@
     "com.unity.timeline": "1.8.12",
     "com.unity.ugui": "2.0.0",
     "com.unity.visualscripting": "1.9.11",
+    "vn.vcgames.liveops": "1.0.1",
     "io.appmetrica.analytics": "6.8.0",
     "com.unity.modules.accessibility": "1.0.0",
     "com.unity.modules.adaptiveperformance": "1.0.0",
@@ -67,6 +76,7 @@
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.vr": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
-    "com.unity.modules.xr": "1.0.0"
+    "com.unity.modules.xr": "1.0.0",
+    "com.coplaydev.unity-mcp": "10.1.0"
   }
 }

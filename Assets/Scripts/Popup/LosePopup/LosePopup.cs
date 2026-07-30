@@ -135,7 +135,7 @@ namespace MNV
                     _gameNavigation.QuitToHome,
                     _gameNavigation.RetryLevel,
                     UserData.Level,
-                    LevelLoader.Load(UserData.Level).levelType,
+                    LevelLoader.LoadLevelType(UserData.Level),
                     _levelTrackerManager
                 );
             }

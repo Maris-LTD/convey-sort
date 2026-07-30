@@ -104,8 +104,8 @@ namespace BallSort.MapTool.Editor
             }
         }
 
-        [Title("Modifier"), ShowIf(nameof(IsSingle))]
-        [Tooltip("Optional gameplay modifier on this mover (Hidden/Frozen/Lock key). Editable for a single selection.")]
+        [Title("Modifier (primary)"), ShowIf(nameof(IsSingle))]
+        [Tooltip("Primary modifier on this mover (Hidden/Frozen/Lock key). Editable for a single selection.")]
         [ShowInInspector, HideLabel]
         [OnValueChanged(nameof(MarkContextDirty), IncludeChildren = true)]
         private MoverModifierConfig Modifier
@@ -119,6 +119,25 @@ namespace BallSort.MapTool.Editor
                 entry.modifier = value;
                 EditorUtility.SetDirty(_context);
                 // Regenerate the holder's mover previews so the modifier visual appears, then reselect.
+                _service.RefreshPreviews(_context, _targets[0].holder);
+                ReselectPreviews();
+            }
+        }
+
+        [Title("Extra Modifiers"), ShowIf(nameof(IsSingle))]
+        [Tooltip("Additional modifiers stacked on this mover. All are exported into metaData with the primary.")]
+        [ShowInInspector, HideLabel]
+        [OnValueChanged(nameof(MarkContextDirty), IncludeChildren = true)]
+        private List<MoverModifierConfig> ExtraModifiers
+        {
+            get => SingleEntry?.extraModifiers;
+            set
+            {
+                var entry = SingleEntry;
+                if (entry == null || _context == null) return;
+                Undo.RecordObject(_context, "Set Mover Extra Modifiers");
+                entry.extraModifiers = value ?? new List<MoverModifierConfig>();
+                EditorUtility.SetDirty(_context);
                 _service.RefreshPreviews(_context, _targets[0].holder);
                 ReselectPreviews();
             }
@@ -146,8 +165,9 @@ namespace BallSort.MapTool.Editor
             {
                 var entry = _context.GetHolderEntry(t.holder);
                 if (entry == null || t.index < 0 || t.index >= entry.movers.Count) continue;
-                entry.movers[t.index].modifier =
-                    useTemplate && _template != null ? (MoverModifierConfig)_template.Clone() : null;
+                var mover = entry.movers[t.index];
+                mover.ClearModifiers();
+                mover.modifier = useTemplate && _template != null ? (MoverModifierConfig)_template.Clone() : null;
                 holders.Add(t.holder);
             }
 
@@ -181,7 +201,8 @@ namespace BallSort.MapTool.Editor
 
             // Frozen 'remaining' is a group property: propagate it to every mover sharing the groupId so
             // the whole group (and its view text) stays consistent when one member is edited.
-            if (SingleEntry?.modifier is FrozenConfig frozen)
+            var frozen = SingleEntry?.FirstModifier<FrozenConfig>();
+            if (frozen != null)
             {
                 _service.SyncFrozenRemaining(_context, frozen.groupId, frozen.remaining);
             }

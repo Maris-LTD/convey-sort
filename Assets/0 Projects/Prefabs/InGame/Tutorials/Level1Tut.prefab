@@ -53,18 +53,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Tutorial.ClickFirstMoverStep
   delayAfterStep: 0
   focusHolderId: 0
-  maskRect: {fileID: 2681508865301685283}
+  focusObjType: InHolder
   tutTextRect: {fileID: 2378448916846597019}
   handTransform: {fileID: 8289061798848896851}
   handSprite: {fileID: 661112944965197994}
   handRotate: {fileID: 8289061798848896851}
-  textSpacing: 40
+  textSpacing: 0
   multiplier: 90
   onClick:
     m_PersistentCalls:
       m_Calls: []
   sizeOffset: {x: 200, y: 300}
-  handOffset: {x: 4.5, y: -1, z: -2}
+  handOffset: {x: 4.5, y: 0, z: -2}
 --- !u!1 &1161399328991402892
 GameObject:
   m_ObjectHideFlags: 0
@@ -76,7 +76,7 @@ GameObject:
   - component: {fileID: 8289061798848896851}
   - component: {fileID: 661112944965197994}
   - component: {fileID: 1124315789949196793}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: UI_TutorialHand
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -147,7 +147,7 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: d5caa4b36ab26784c84a180ae1ff4f62, type: 2}
+  m_Sprite: {fileID: 21300000, guid: a6152de9359115042ad98c8766290370, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -341,7 +341,7 @@ GameObject:
   - component: {fileID: 6226787583663670196}
   - component: {fileID: 5238291888240661051}
   - component: {fileID: 7343084627962909755}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -395,7 +395,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Ony send balls to the box with same color
+  m_text: Only send balls to the box with same color
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0935bafc8b5f7404188ce9d0871e7512, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 1544a878df0e9d84daf9f1f115936e2c, type: 2}
@@ -422,8 +422,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 45
-  m_fontSizeBase: 45
+  m_fontSize: 60
+  m_fontSizeBase: 60
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -485,7 +485,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2681508865301685283
 RectTransform:
   m_ObjectHideFlags: 0
@@ -643,7 +643,7 @@ GameObject:
   - component: {fileID: 2378448916846597019}
   - component: {fileID: 1621756360886760498}
   - component: {fileID: 8419578101575638439}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: TextFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -668,7 +668,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -354}
-  m_SizeDelta: {x: 700, y: 250}
+  m_SizeDelta: {x: 700, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1621756360886760498
 CanvasRenderer:

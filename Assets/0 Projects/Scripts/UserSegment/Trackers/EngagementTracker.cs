@@ -26,6 +26,9 @@ namespace BallSort.UserSegment
                 EnsureToday(data, now);
                 data.sessionTotal++;
                 data.sessionsByDays[^1]++;
+
+                data.winSession = 0;
+                data.loseSession = 0;
             }
 
             data.sessionStartTicks = now.Ticks;
@@ -71,6 +74,9 @@ namespace BallSort.UserSegment
             data.sessionsByDays.Add(0);
             data.playTimes.Add(0);
             data.dayTotal++;
+            
+            data.winDay = 0;
+            data.loseDay = 0;
         }
     }
 }

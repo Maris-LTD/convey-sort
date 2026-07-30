@@ -156,6 +156,7 @@ namespace MNV.WinPopup
 
         private void ShowLoadingAndLoadNextLevel()
         {
+            EnableButton();
             _loadingPopup = PopupManager.Instance.Show<LoadingPopup>();
             if (_loadingPopup != null)
             {

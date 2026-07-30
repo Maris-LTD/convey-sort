@@ -33,7 +33,10 @@ namespace BallSort.MapTool.Editor
                 width = context.Width,
                 height = context.Height,
                 moveDir = context.MoveDir,
-                speedMoving = context.SpeedMoving,
+                // 0 on purpose: BoardController only overrides MovingPointVelocity when speedMoving > 0, so
+                // the speed stays whatever MoverMovementData defines. The map is designed around that speed
+                // (see BallSpacingBudget) instead of carrying its own.
+                speedMoving = 0f,
                 levelType = context.LevelType,
                 holders = holders,
                 continueHolders = continueHolders,
@@ -85,7 +88,7 @@ namespace BallSort.MapTool.Editor
                     movers.Add(new MoverData
                     {
                         colorId = mover.colorId,
-                        metaData = ModifierMetaCodec.EncodeMover(mover.modifier),
+                        metaData = ModifierMetaCodec.EncodeMovers(mover.AllModifiers()),
                     });
                 }
             }
@@ -103,7 +106,7 @@ namespace BallSort.MapTool.Editor
                     movers.Add(new MoverData
                     {
                         colorId = mover.colorId,
-                        metaData = ModifierMetaCodec.EncodeMover(mover.modifier),
+                        metaData = ModifierMetaCodec.EncodeMovers(mover.AllModifiers()),
                     });
                 }
             }
@@ -118,7 +121,7 @@ namespace BallSort.MapTool.Editor
                 width = size.x,
                 height = size.y,
                 movers = movers,
-                metaData = ModifierMetaCodec.EncodeHolder(entry.modifier),
+                metaData = ModifierMetaCodec.EncodeHolders(entry.AllModifiers()),
             };
         }
 

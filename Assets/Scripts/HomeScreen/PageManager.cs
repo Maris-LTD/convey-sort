@@ -91,6 +91,8 @@ namespace MNV
     {
         Home,
         Shop,
-        Leaderboard
+        Leaderboard,
+        Journey,
+        SomethingIdkReplaceLater
     }
 }

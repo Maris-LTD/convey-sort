@@ -1,6 +1,7 @@
 using System.Collections;
 using BallSort.Adapter;
 using BallSort.GameData;
+using BallSort.GameFlow.LevelTransition;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using UnityEngine;
@@ -19,6 +20,7 @@ namespace BallSort.GameFlow
         private readonly ILevelTrackerManager _levelTrackerManager = new LevelManagerAdapter();
         [SerializeField] private WinSequenceController winSequenceController;
         [SerializeField] private WinSequenceController quickSpamWinSequenceController;
+        [SerializeField] private LevelSlideController slideController;
         
         public void Register(IScope scope)
         {
@@ -36,8 +38,8 @@ namespace BallSort.GameFlow
         {
             _currentLevelIndex = levelIndex;
             _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
-            _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
-            _gameAudio.PlayLvMusic(LevelLoader.Load(_currentLevelIndex).levelType);
+            _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.LoadLevelType(_currentLevelIndex));
+            _gameAudio.PlayLvMusic(LevelLoader.LoadLevelType(_currentLevelIndex));
         }
 
         public void QuitToHome()
@@ -82,7 +84,7 @@ namespace BallSort.GameFlow
         
         private void HandleGameWonEvent(GameWonEvent evt)
         {
-            _levelTrackerManager?.OnLevelComplete(_currentLevelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
+            _levelTrackerManager?.OnLevelComplete(_currentLevelIndex, LevelLoader.LoadLevelType(_currentLevelIndex));
             _gameAudio.StopMusic();
             
             if (_currentLevelIndex < GameConfigAdapter.QuickSpamLevel)
@@ -105,11 +107,24 @@ namespace BallSort.GameFlow
         {
             if (_currentLevelIndex < GameConfigAdapter.QuickSpamLevel)
             {
-                LoadNextLevel();
+                int nextLevel = _currentLevelIndex + 1;
+                // Cổng phải xong trước Play(): slide tính framing camera từ kích thước board của
+                // level kế, phải cùng nguồn dữ liệu với board dựng sau đó.
+                StartCoroutine(LevelLoader.EnsureReady(nextLevel, () =>
+                {
+                    if (slideController != null)
+                    {
+                        slideController.Play(nextLevel, LoadNextLevel);
+                    }
+                    else
+                    {
+                        LoadNextLevel();
+                    }
+                }));
                 return;
             }
 
-            _gamePopup.Get<MNV.WinPopup.NewWinPopup>()?.Setup(_currentLevelIndex, LevelLoader.Load(_currentLevelIndex).levelType);
+            _gamePopup.Get<MNV.WinPopup.NewWinPopup>()?.Setup(_currentLevelIndex, LevelLoader.LoadLevelType(_currentLevelIndex));
             _gamePopup.Show<MNV.WinPopup.NewWinPopup>();
         }
         

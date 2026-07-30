@@ -22,6 +22,8 @@ namespace BallSort.Gameplay
         [SerializeField] private HolderAnimator holderAnimator;
         [SerializeField] private MoverViewStack moverViewStack;
         [SerializeField] private BoxCollider2D  boxCollider2D;
+        [SerializeField] private Transform receivePivot0;
+        [SerializeField] private Transform receivePivot1;
         
         public ColorConfigDb colorConfig;
         public Renderer BoxOut => holderRenderers[0];
@@ -29,6 +31,7 @@ namespace BallSort.Gameplay
         
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _haptic;
         
         private IGameplayRegistry _registry;
 
@@ -39,6 +42,9 @@ namespace BallSort.Gameplay
         public List<Renderer> HolderRenderers => holderRenderers;
         private MoverContainer _moverContainer;
 
+        public Transform ReceivePivot0 => receivePivot0;
+        public Transform ReceivePivot1 => receivePivot1;
+        
         private List<Transform> _originalSlots;
         private List<Material> _originalMaterials;
         private Animator _originalAnimator;
@@ -65,6 +71,7 @@ namespace BallSort.Gameplay
             else
             {
                 _gameAudio.Play(SfxId.TapOutFail);
+                _haptic.Play(HapticType.Failure);
             }
         }
 
@@ -132,6 +139,17 @@ namespace BallSort.Gameplay
             {
                 if (r != null) r.sharedMaterial = material;
             }
+        }
+
+        // Mirrors SameColorViewHolderModifier: BoxOut (index 0) / BoxIn (index 1) get distinct materials.
+        public void OverrideMaterials(Material outMaterial, Material inMaterial)
+        {
+            if (holderRenderers == null) return;
+            _originalMaterials ??= holderRenderers.Select(r => r != null ? r.sharedMaterial : null).ToList();
+            if (holderRenderers.Count > 0 && holderRenderers[0] != null && outMaterial != null)
+                holderRenderers[0].sharedMaterial = outMaterial;
+            if (holderRenderers.Count > 1 && holderRenderers[1] != null && inMaterial != null)
+                holderRenderers[1].sharedMaterial = inMaterial;
         }
 
         public void RestoreOriginalMaterials()

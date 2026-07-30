@@ -19,6 +19,23 @@
       },
       "hash": "5a305705f84549e50223d897bb95495edd78bf1a"
     },
+    "com.coplaydev.unity-mcp": {
+      "version": "10.1.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.modules.animation": "1.0.0",
+        "com.unity.modules.imageconversion": "1.0.0",
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.physics2d": "1.0.0",
+        "com.unity.modules.screencapture": "1.0.0",
+        "com.unity.modules.uielements": "1.0.0",
+        "com.unity.modules.unitywebrequest": "1.0.0",
+        "com.unity.nuget.newtonsoft-json": "3.0.2",
+        "com.unity.test-framework": "1.1.31"
+      },
+      "url": "https://package.openupm.com"
+    },
     "com.cysharp.unitask": {
       "version": "2.5.11",
       "depth": 0,
@@ -438,6 +455,15 @@
         "com.google.external-dependency-manager": "1.2.183"
       },
       "url": "https://package.openupm.com"
+    },
+    "vn.vcgames.liveops": {
+      "version": "1.0.1",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.nuget.newtonsoft-json": "3.2.1"
+      },
+      "url": "https://asia-southeast1-npm.pkg.dev/studio-console-502508/unity-sdks"
     },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",

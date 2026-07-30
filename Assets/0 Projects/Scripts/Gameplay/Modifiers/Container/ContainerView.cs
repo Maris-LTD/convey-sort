@@ -21,10 +21,13 @@ namespace BallSort.Gameplay
 
         private Tween _colorTween;
         private Coroutine _openRoutine;
+        private MaterialPropertyBlock _propBlock;
+        private static readonly int _outlineWidthId = Shader.PropertyToID("_OutlineWidth");
 
         private void Awake()
         {
             if (animator == null) animator = GetComponentInChildren<Animator>(true);
+            _propBlock = new MaterialPropertyBlock();
         }
 
         private void OnDisable()
@@ -41,6 +44,10 @@ namespace BallSort.Gameplay
         {
             mainRequiredColor.sharedMaterial = colorConfigDb.GetMainMaterial(requiredColor);
             mainRequiredColor.transform.localScale = Vector3.one;
+            
+            mainRequiredColor.GetPropertyBlock(_propBlock);
+            _propBlock.SetFloat(_outlineWidthId, 2);
+            mainRequiredColor.SetPropertyBlock(_propBlock);
 
             if (animator != null) animator.Play(IdleState, 0, 0f);
         }

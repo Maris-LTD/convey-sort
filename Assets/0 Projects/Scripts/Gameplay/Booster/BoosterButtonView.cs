@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BallSort;
 using BallSort.Adapter;
 using BallSort.Gameplay.Events;
@@ -30,7 +31,7 @@ namespace BallSort.Gameplay
         [SerializeField] private TMP_Text priceText;
 
         [Header("Refs")]
-        [SerializeField] private Button clickButton;
+        [SerializeField] private List<Button> clickButton;
         
         private BoosterType _type;
         private IDisposable _quantitySubscription;
@@ -57,7 +58,7 @@ namespace BallSort.Gameplay
         {
             if (clickButton != null)
             {
-                clickButton.onClick.AddListener(OnButtonClick);
+                clickButton.ForEach(x => x.onClick.AddListener(OnButtonClick));
             }
         }
 
@@ -73,7 +74,7 @@ namespace BallSort.Gameplay
         {
             if (clickButton != null)
             {
-                clickButton.onClick.RemoveListener(OnButtonClick);
+                clickButton.ForEach(x => x.onClick.RemoveListener(OnButtonClick));
             }
             _quantitySubscription?.Dispose();
             _focusSubscription?.Dispose();
@@ -93,8 +94,6 @@ namespace BallSort.Gameplay
             {
                 if (lockedMainIcon != null) lockedMainIcon.sprite = config.lockedIconSprite;
                 if (unlockedMainIcon != null) unlockedMainIcon.sprite = config.unlockedIconSprite;
-                if (unlockedBg != null) unlockedBg.sprite = config.bgUnlockedSprite;
-                if (lockedBg != null) lockedBg.sprite = config.bgLockSprite;
             }
             
             _levelUnlock = levelUnlock;

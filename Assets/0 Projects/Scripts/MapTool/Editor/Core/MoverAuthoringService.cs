@@ -163,8 +163,11 @@ namespace BallSort.MapTool.Editor
 
             ApplyColor(go.GetComponent<MoverView>(), context.ColorConfigDb, mover.colorId);
 
-            // Spawn the mover's modifier visual as a child (cleaned up with the mover preview).
-            mover.modifier?.CreatePreview(go.transform, context.ColorConfigDb);
+            // Spawn each mover modifier's visual as a child (cleaned up with the mover preview).
+            foreach (var modifier in mover.AllModifiers())
+            {
+                modifier.CreatePreview(go.transform, context.ColorConfigDb);
+            }
 
             // Hide-flag the whole subtree last, so spawned modifier visuals are included.
             SetHideFlagsRecursively(go, HideFlags.DontSave);
@@ -191,9 +194,10 @@ namespace BallSort.MapTool.Editor
                 if (entry?.movers == null) continue;
                 foreach (var mover in entry.movers)
                 {
-                    if (mover?.modifier is FrozenConfig frozen && frozen.groupId == groupId)
+                    if (mover == null) continue;
+                    foreach (var frozen in mover.AllModifiers().OfType<FrozenConfig>())
                     {
-                        frozen.remaining = remaining;
+                        if (frozen.groupId == groupId) frozen.remaining = remaining;
                     }
                 }
             }
@@ -221,7 +225,8 @@ namespace BallSort.MapTool.Editor
                 {
                     int i = preview.index;
                     if (i < 0 || i >= entry.movers.Count) continue;
-                    if (entry.movers[i].modifier is not FrozenConfig frozen) continue;
+                    var frozen = entry.movers[i].AllModifiers().OfType<FrozenConfig>().FirstOrDefault();
+                    if (frozen == null) continue;
 
                     var moverView = preview.GetComponent<MoverView>();
                     if (moverView == null) continue;

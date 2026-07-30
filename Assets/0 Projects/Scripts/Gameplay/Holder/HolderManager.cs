@@ -264,12 +264,14 @@ namespace BallSort.Gameplay
             if (id == -1)
             {
                 _holders.ForEach(x => x.IsHolderFocus = false);
+                RefreshHolderLayers();
                 return;
             }
 
             if (id == -2)
             {
                 _holders.ForEach(x => x.IsHolderFocus = true);
+                RefreshHolderLayers();
                 return;
             }
 
@@ -277,6 +279,12 @@ namespace BallSort.Gameplay
                 return;
             _holders.ForEach(x => x.IsHolderFocus = true);
             _holders[id].IsHolderFocus = false;
+            RefreshHolderLayers();
+        }
+
+        private void RefreshHolderLayers()
+        {
+            _holders.ForEach(x => x.RaiseLayerChanged());
         }
     }
 }

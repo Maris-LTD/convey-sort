@@ -123,8 +123,8 @@ Material:
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
     - _AlphaToMask: 0
-    - _AmbientIntensity: 3.6
-    - _ApplyBase: 0.05
+    - _AmbientIntensity: 0.86
+    - _ApplyBase: 0
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
@@ -160,7 +160,7 @@ Material:
     - _OutlinePixelSizeType: 0
     - _OutlineTextureLOD: 5
     - _OutlineTextureType: 0
-    - _OutlineWidth: 0.1
+    - _OutlineWidth: 0
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _RampBands: 4
@@ -168,9 +168,9 @@ Material:
     - _RampOffset: 0
     - _RampScale: 1
     - _RampSmoothing: 1
-    - _RampSmoothing1: 1
+    - _RampSmoothing1: 0.001
     - _RampThreshold: 0.5
-    - _RampThreshold1: 0.5
+    - _RampThreshold1: 1
     - _RampType: 0
     - _ReceiveShadows: 1
     - _ReceiveShadowsOff: 0
@@ -186,7 +186,7 @@ Material:
     - _SpecularHighlights: 1
     - _SpecularMapType: 0
     - _SpecularRoughness: 0.5
-    - _SpecularRoughnessPBR1: 0.698
+    - _SpecularRoughnessPBR1: 0.646
     - _SpecularToonSize: 0.25
     - _SpecularToonSmoothness: 0.05
     - _SpecularType: 0
@@ -216,20 +216,19 @@ Material:
     - _BaseColor1: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _HColor: {r: 1, g: 1, b: 1, a: 1}
+    - _HColor: {r: 0.6150943, g: 0.42913097, b: 0.17524385, a: 1}
     - _MatCapColor: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
     - _OutlineColorVertex: {r: 1, g: 1, b: 1, a: 1}
     - _ReflectionColor: {r: 1, g: 1, b: 1, a: 1}
     - _RimColor: {r: 0.8, g: 0.8, b: 0.8, a: 0.5}
     - _SColor: {r: 0, g: 0, b: 0, a: 1}
-    - _SColor1: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
+    - _SColor1: {r: 1, g: 0.6999999, b: 0.9495384, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
-    - _SpecularColor: {r: 1, g: 1, b: 1, a: 1}
-    - _SpecularColor1: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    - _SpecularColor: {r: 0.8977235, g: 0.19101068, b: 0.24318103, a: 1}
     - _TintB: {r: 0, g: 0, b: 1, a: 1}
     - _TintG: {r: 0, g: 1, b: 0, a: 1}
-    - _TintR: {r: 0, g: 0.51756275, b: 2.9735854, a: 1}
+    - _TintR: {r: 0.3647059, g: 0.05951124, b: 0.07818743, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &3288203003718284269

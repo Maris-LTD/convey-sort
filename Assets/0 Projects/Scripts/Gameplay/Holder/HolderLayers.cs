@@ -5,6 +5,7 @@ namespace BallSort.Gameplay
     public static class HolderLayers
     {
         public const string Default = "InHolder";
+        public const string Locked = "InHolderLock";
 
         public static string Name(Holder holder)
         {
@@ -14,6 +15,11 @@ namespace BallSort.Gameplay
                 foreach (var mod in holder.Modifiers)
                 {
                     layer = mod.GetHolderLayer(layer);
+                }
+
+                if (holder.IsHolderFocus)
+                {
+                    layer = Locked;
                 }
             }
             return layer;
