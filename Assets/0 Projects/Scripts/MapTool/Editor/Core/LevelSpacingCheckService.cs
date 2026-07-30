@@ -1,0 +1,129 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using BallSort.GameData;
+using BallSort.Gameplay.Board;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+
+namespace BallSort.MapTool.Editor
+{
+    public class LevelSpacingCheckService : ILevelSpacingCheckService
+    {
+        public List<LevelSpacingReport> CheckFolder(string folderPath, PathTrack pathTrackPrefab)
+        {
+            var results = new List<LevelSpacingReport>();
+
+            if (string.IsNullOrEmpty(folderPath) || !Directory.Exists(folderPath))
+            {
+                Debug.LogError($"[LevelSpacingCheckService] Không tìm thấy folder: {folderPath}");
+                return results;
+            }
+            if (pathTrackPrefab == null)
+            {
+                Debug.LogError("[LevelSpacingCheckService] Thiếu prefab PathTrack — không đo được length spline.");
+                return results;
+            }
+
+            var movementData = MovementDataLocator.Find();
+            var files = SortedFiles(folderPath);
+
+            try
+            {
+                for (int i = 0; i < files.Count; i++)
+                {
+                    string file = files[i];
+                    bool cancel = EditorUtility.DisplayCancelableProgressBar(
+                        "Đang kiểm tra level", Path.GetFileName(file), (i + 1) / (float)files.Count);
+                    if (cancel) break;
+
+                    results.Add(Check(file, movementData, pathTrackPrefab));
+                }
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+
+            return results;
+        }
+
+        // Numeric level names first in numeric order (0, 1, 2, 10), then the named ones alphabetically.
+        private static List<string> SortedFiles(string folderPath)
+        {
+            return Directory.GetFiles(folderPath, "*.txt")
+                .OrderBy(f => int.TryParse(Path.GetFileNameWithoutExtension(f), out int n) ? 0 : 1)
+                .ThenBy(f => int.TryParse(Path.GetFileNameWithoutExtension(f), out int n) ? n : 0)
+                .ThenBy(Path.GetFileNameWithoutExtension)
+                .ToList();
+        }
+
+        private static LevelSpacingReport Check(string file, Gameplay.MoverMovementData movementData,
+            PathTrack prefab)
+        {
+            var report = new LevelSpacingReport
+            {
+                level = Path.GetFileNameWithoutExtension(file),
+                assetPath = file.Replace('\\', '/'),
+            };
+
+            LevelData data;
+            try
+            {
+                string json = GzipStringHelper.Decompress(File.ReadAllText(file));
+                data = JsonConvert.DeserializeObject<LevelData>(json);
+            }
+            catch (System.Exception ex)
+            {
+                return Fail(report, "LỖI", $"Không đọc được level: {ex.Message}");
+            }
+
+            if (data?.pathData == null || data.pathData.Count == 0)
+            {
+                return Fail(report, "LỖI", "Level không có path data.");
+            }
+
+            int balls = data.lightData?.number ?? 0;
+            float length = SplineLengthProbe.TotalLength(data.pathData, prefab);
+            var budget = BallSpacingBudget.Create(movementData, length, balls);
+
+            report.balls = balls;
+            report.length = $"{length:0.##}";
+            report.allowed = budget.Valid ? budget.RangeLabel : "-";
+            report.outDuration = budget.BallCount > 0 ? $"{budget.CurrentDuration:0.###}s" : "-";
+
+            if (!budget.Valid) return Fail(report, "LỖI", "Không tìm thấy asset MoverMovementData hoặc giá trị không hợp lệ.");
+            if (balls <= 0) return Fail(report, "SAI", "Light number (số ball) = 0.");
+
+            if (!budget.HasFeasibleCount)
+            {
+                return Fail(report, "SAI",
+                    $"Length không có số ball nào hợp lệ; với {balls} ball thì length phải là " +
+                    $"{budget.LengthMinFor(balls):0.##}–{budget.LengthMaxFor(balls):0.##}.");
+            }
+
+            if (!budget.InRange)
+            {
+                return Fail(report, "SAI",
+                    $"Out of holder {budget.CurrentDuration:0.###}s không nằm trong " +
+                    $"{budget.DurationMin:0.###}–{budget.DurationMax:0.###}s. " +
+                    $"Dùng {budget.MinBalls}–{budget.MaxBalls} ball, hoặc length " +
+                    $"{budget.LengthMinFor(balls):0.##}–{budget.LengthMaxFor(balls):0.##}.");
+            }
+
+            report.status = "OK";
+            report.passed = true;
+            report.note = string.Empty;
+            return report;
+        }
+
+        private static LevelSpacingReport Fail(LevelSpacingReport report, string status, string note)
+        {
+            report.status = status;
+            report.note = note;
+            report.passed = false;
+            return report;
+        }
+    }
+}
