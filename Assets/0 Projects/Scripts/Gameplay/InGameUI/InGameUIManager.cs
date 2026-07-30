@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using BallSort.Adapter;
-using BallSort.AnimationSequencer;
 using BallSort.GameData;
 using BallSort.GameFlow;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
+using DG.Tweening;
 using Electron.Eject;
 using MNV;
 using MNV.InGameSetting;
@@ -22,7 +22,6 @@ namespace BallSort.Gameplay
         [SerializeField] private Button settingButton;
         [SerializeField] private Button retryButton;
         [SerializeField] private UICoin uiCoin;
-        [SerializeField] private AnimationHelper animationHelper;
         [SerializeField] private AddSlotBoosterAnimation addSlotBoosterAnimation;
         [SerializeField] private RemoveColorBoosterAnimation removeColorBoosterAnimation;
         [SerializeField] private List<Transform> uiElements;
@@ -30,7 +29,16 @@ namespace BallSort.Gameplay
         [SerializeField] private GameObject normalFrame;
         [SerializeField] private GameObject hardFrame;
         [SerializeField] private GameObject superHardFrame;
-        
+
+        [SerializeField] private RectTransform bottom;
+        [SerializeField] private RectTransform top;
+        [SerializeField] private float slideDuration = 0.5f;
+        [SerializeField] private float slideDelay = 1.5f;
+        [SerializeField] private float continueShowDelay = 0f;
+        [SerializeField] private float slidePadding = 50f;
+        [SerializeField] private Ease showEase = Ease.OutCubic;
+        [SerializeField] private Ease hideEase = Ease.InCubic;
+
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameUserData _gameUserData;
         [Inject] private readonly IEventBus _eventBus;
@@ -41,25 +49,39 @@ namespace BallSort.Gameplay
         private LoadingPopup _loadingPopup;
         private bool _isTutorialActive;
         private int _quickSpamLevel;
-        
+        private Sequence _slideSequence;
+        private Vector2 _bottomShownPos;
+        private Vector2 _topShownPos;
+        private bool _shownPosCached;
+        private bool _isUIShown;
+        private bool _hiddenByGameOver;
+
         private void Awake()
         {
+            CacheShownPositions();
             retryButton?.onClick.AddListener(HandleRetryButtonClick);
             settingButton?.onClick.AddListener(HandleSettingButton);
             _eventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             _eventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
             _eventBus.Subscribe<PlayAddSlotBoosterAnimationEvent>(HandlePlayAddSlotBoosterAnimationEvent);
             _eventBus.Subscribe<PlayRemoveColorBoosterAnimationEvent>(HandlePlayRemoveColorBoosterAnimationEvent);
+            _eventBus.Subscribe<GameWonEvent>(HandleGameWonEvent);
+            _eventBus.Subscribe<GameLostEvent>(HandleGameLostEvent);
+            _eventBus.Subscribe<ContinueGameEvent>(HandleContinueGameEvent);
         }
 
         private void OnDestroy()
         {
+            _slideSequence?.Kill();
             retryButton?.onClick.RemoveAllListeners();
             settingButton?.onClick.RemoveAllListeners();
             _eventBus.Unsubscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             _eventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
             _eventBus.Unsubscribe<PlayAddSlotBoosterAnimationEvent>(HandlePlayAddSlotBoosterAnimationEvent);
             _eventBus.Unsubscribe<PlayRemoveColorBoosterAnimationEvent>(HandlePlayRemoveColorBoosterAnimationEvent);
+            _eventBus.Unsubscribe<GameWonEvent>(HandleGameWonEvent);
+            _eventBus.Unsubscribe<GameLostEvent>(HandleGameLostEvent);
+            _eventBus.Unsubscribe<ContinueGameEvent>(HandleContinueGameEvent);
         }
 
         public void Initialize()
@@ -76,26 +98,135 @@ namespace BallSort.Gameplay
         {
             levelText.text = $"Lv. {level}";
             uiCoin?.Refresh();
+            _hiddenByGameOver = false;
             if (!notOpenUI && !_isTutorialActive)
             {
                 uiElements.ForEach(x => x.gameObject.SetActive(true));
 
                 if (level > GameConfigAdapter.QuickSpamLevel)
                 {
-                    animationHelper.StartAnimation(1.5f);
+                    ShowUI(true);
                 }
             }
             else
             {
                 uiElements.ForEach(x => x.gameObject.SetActive(false));
+                _isUIShown = false;
             }
-            
+
             var levelType = LevelLoader.LoadLevelType(_gameUserData.Level);
             normalFrame.gameObject.SetActive(levelType == LevelType.Normal);
             hardFrame.gameObject.SetActive(levelType == LevelType.Hard);
             superHardFrame.gameObject.SetActive(levelType == LevelType.SuperHard);
+
+            if (levelType == LevelType.Hard || levelType == LevelType.SuperHard)
+            {
+                _gamePopup.Get<MNV.WarningPopup.WarningPopup>()?.Setup(levelType);
+                _gamePopup.Show<MNV.WarningPopup.WarningPopup>();
+            }
             
             settingButton.gameObject.SetActive(level > _quickSpamLevel);
+        }
+
+        public void ShowUI(bool withAnim)
+        {
+            ShowUI(withAnim, slideDelay);
+        }
+
+        public void ShowUI(bool withAnim, float delay)
+        {
+            CacheShownPositions();
+            _slideSequence?.Kill();
+            _isUIShown = true;
+
+            if (!withAnim)
+            {
+                SetAnchoredPos(bottom, _bottomShownPos);
+                SetAnchoredPos(top, _topShownPos);
+                return;
+            }
+
+            SetAnchoredPos(bottom, GetHiddenPos(bottom, _bottomShownPos, -1f));
+            SetAnchoredPos(top, GetHiddenPos(top, _topShownPos, 1f));
+
+            _slideSequence = DOTween.Sequence();
+
+            if (bottom != null)
+            {
+                _slideSequence.Insert(delay, bottom.DOAnchorPos(_bottomShownPos, slideDuration).SetEase(showEase));
+            }
+
+            if (top != null)
+            {
+                _slideSequence.Insert(delay, top.DOAnchorPos(_topShownPos, slideDuration).SetEase(showEase));
+            }
+        }
+
+        public void HideUI(bool withAnim)
+        {
+            CacheShownPositions();
+            _slideSequence?.Kill();
+            _isUIShown = false;
+
+            var bottomHidden = GetHiddenPos(bottom, _bottomShownPos, -1f);
+            var topHidden = GetHiddenPos(top, _topShownPos, 1f);
+
+            if (!withAnim)
+            {
+                SetAnchoredPos(bottom, bottomHidden);
+                SetAnchoredPos(top, topHidden);
+                return;
+            }
+
+            _slideSequence = DOTween.Sequence();
+
+            if (bottom != null)
+            {
+                _slideSequence.Insert(0f, bottom.DOAnchorPos(bottomHidden, slideDuration).SetEase(hideEase));
+            }
+
+            if (top != null)
+            {
+                _slideSequence.Insert(0f, top.DOAnchorPos(topHidden, slideDuration).SetEase(hideEase));
+            }
+        }
+
+        private void CacheShownPositions()
+        {
+            if (_shownPosCached)
+            {
+                return;
+            }
+
+            if (bottom != null)
+            {
+                _bottomShownPos = bottom.anchoredPosition;
+            }
+
+            if (top != null)
+            {
+                _topShownPos = top.anchoredPosition;
+            }
+
+            _shownPosCached = true;
+        }
+
+        private Vector2 GetHiddenPos(RectTransform rect, Vector2 shownPos, float direction)
+        {
+            if (rect == null)
+            {
+                return shownPos;
+            }
+
+            return shownPos + new Vector2(0f, direction * (rect.rect.height + slidePadding));
+        }
+
+        private static void SetAnchoredPos(RectTransform rect, Vector2 pos)
+        {
+            if (rect != null)
+            {
+                rect.anchoredPosition = pos;
+            }
         }
 
         private void HandleRetryButtonClick()
@@ -152,6 +283,38 @@ namespace BallSort.Gameplay
         {
             onLoadingComplete?.Invoke();
             _loadingPopup.TweenProgress(1, 0.5f, () => _gamePopup.Hide<LoadingPopup>());
+        }
+
+        private void HandleGameWonEvent(GameWonEvent evt)
+        {
+            if (!_isUIShown)
+            {
+                return;
+            }
+
+            HideUI(true);
+        }
+
+        private void HandleGameLostEvent(GameLostEvent evt)
+        {
+            if (!_isUIShown)
+            {
+                return;
+            }
+
+            HideUI(true);
+            _hiddenByGameOver = true;
+        }
+
+        private void HandleContinueGameEvent(ContinueGameEvent evt)
+        {
+            if (!_hiddenByGameOver)
+            {
+                return;
+            }
+
+            _hiddenByGameOver = false;
+            ShowUI(true, continueShowDelay);
         }
 
         private void HandleTutorialStartedEvent(TutorialStartedEvent evt) { _isTutorialActive = true; }

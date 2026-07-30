@@ -57,10 +57,6 @@ namespace BallSort.MapTool
         [SerializeField, MinValue(0)]
         private int lightNumber = 8;
 
-        [Tooltip("Physical length one mover occupies on a spline. Max movers = floor(total spline length / this).")]
-        [SerializeField, MinValue(0.0001f)]
-        private float moverSize = 1.2f;
-
         [SerializeField, HideInInspector]
         private LightView lightView; // the single spawned light instance (position = its transform)
 
@@ -68,10 +64,6 @@ namespace BallSort.MapTool
         [Tooltip("Direction sheep flow along the ordered tracks. 1 = forward, -1 = backward. Drives gizmo arrows + export moveDir.")]
         [SerializeField, ValueDropdown(nameof(MoveDirOptions))]
         private int moveDir = 1;
-
-        [Tooltip("Mover speed on the conveyor (LevelData.speedMoving). Set as MovingPointVelocity when the level loads.")]
-        [SerializeField, MinValue(0.0001f)]
-        private float speedMoving = 10f;
 
         [Title("Level")]
         [Tooltip("Difficulty tag (LevelData.levelType). Drives the play-button style in the home screen.")]
@@ -112,10 +104,6 @@ namespace BallSort.MapTool
 
         public void SetLightNumber(int value) => lightNumber = Mathf.Max(0, value);
 
-        public float MoverSize => moverSize;
-
-        public void SetMoverSize(float value) => moverSize = Mathf.Max(0.0001f, value);
-
         public void SetLightView(LightView value) => lightView = value;
 
         public Transform Root => transform;
@@ -123,10 +111,6 @@ namespace BallSort.MapTool
         public int MoveDir => moveDir;
 
         public void SetMoveDir(int value) => moveDir = value >= 0 ? 1 : -1;
-
-        public float SpeedMoving => speedMoving;
-
-        public void SetSpeedMoving(float value) => speedMoving = Mathf.Max(0.0001f, value);
 
         public LevelType LevelType => levelType;
 

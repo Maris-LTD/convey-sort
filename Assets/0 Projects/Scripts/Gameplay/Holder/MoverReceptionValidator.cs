@@ -28,6 +28,11 @@ namespace BallSort.Gameplay
                 return false;
             }
 
+            if (IsReceptionBlockedByResidents(holderMovers))
+            {
+                return false;
+            }
+
             Mover firstMover = null;
             foreach (var m in holderMovers)
             {
@@ -78,6 +83,24 @@ namespace BallSort.Gameplay
             return true;
         }
 
+
+        private bool IsReceptionBlockedByResidents(IReadOnlyList<Mover> holderMovers)
+        {
+            foreach (var m in holderMovers)
+            {
+                if (m == null) continue;
+
+                foreach (var mod in m.Modifiers)
+                {
+                    if (mod is IReceptionBlockingMoverModifier blocker && blocker.BlocksReception)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
 
         private string GetMoverExclusiveKey(Mover mover)
         {

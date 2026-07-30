@@ -35,6 +35,18 @@ namespace MNV
         public long lastEndedSeasonId;
         public int lastEndedScore;
 
+        // MagicStreak
+        public int magicStreakCount;
+        public int magicStreakProgress;
+        public int magicStreakClaimedMilestones;
+        public long magicStreakEventStartTimeTicks;
+        public bool magicStreakEventCompleted;
+        public int magicStreakActivationWeek; // Track week (ISO 8601) event was activated to prevent re-activation
+
+        // Journey
+        public int journeyRewardClaimed;
+        public int journeyImageIndex;
+
         public bool isCollectDefaultCoin;
 
         public UserDataModel()
@@ -48,6 +60,16 @@ namespace MNV
             leaderboardSeasonId = 0;
             lastEndedSeasonId = 0;
             lastEndedScore = 0;
+
+            magicStreakCount = 1;
+            magicStreakProgress = 0;
+            magicStreakClaimedMilestones = 0;
+            magicStreakEventStartTimeTicks = 0;
+            magicStreakEventCompleted = false;
+            magicStreakActivationWeek = 0;
+
+            journeyRewardClaimed = -1;
+            journeyImageIndex = -1;
 
             playerName = "Player";
             matchFail = 0;

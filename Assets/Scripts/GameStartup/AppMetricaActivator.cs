@@ -6,7 +6,7 @@ public static class AppMetricaActivator
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Activate()
     {
-        AppMetrica.Activate(new AppMetricaConfig("APIKey")
+        AppMetrica.Activate(new AppMetricaConfig("99eabdfd-2fdd-4975-96b7-4a34db75d43f")
         {
             FirstActivationAsUpdate = !IsFirstLaunch(),
         });

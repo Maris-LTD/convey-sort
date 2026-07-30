@@ -134,7 +134,7 @@ namespace BallSort.Utils
 
         private void TryHaptic()
         {
-            if (haptic && _gameHaptic != null) _gameHaptic.Play(HapticType.MediumImpact);
+            if (haptic && _gameHaptic != null) _gameHaptic.Play(HapticType.LightImpact);
         }
 
         private Sequence BuildHalf(bool pressed)
@@ -163,6 +163,10 @@ namespace BallSort.Utils
                 _sequence.Kill();
             }
             _sequence = null;
+            if (_t!= null)
+            {
+                _t.localScale  = _baseScale;
+            }
         }
     }
 }
