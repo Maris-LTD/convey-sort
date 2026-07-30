@@ -469,11 +469,72 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7660192446603941137, guid: 5807845578b411048be9b2e9536c2f0d, type: 3}
+      propertyPath: dailyBonusConfig
+      value: 
+      objectReference: {fileID: 7928016817358472934}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1533947163079203843, guid: 5807845578b411048be9b2e9536c2f0d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7928016817358472934}
   m_SourcePrefab: {fileID: 100100000, guid: 5807845578b411048be9b2e9536c2f0d, type: 3}
+--- !u!1 &3352535828965817096 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1533947163079203843, guid: 5807845578b411048be9b2e9536c2f0d, type: 3}
+  m_PrefabInstance: {fileID: 4309721933010380555}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7928016817358472934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3352535828965817096}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3a3ef312d764ec78ef463dbf362156c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_0_Projects.Scripts.OutGame.DailyBonus.DailyBonusConfig
+  startAtLevel: 15
+  d0Thresholds:
+    playSessionMinutes: 10
+    winSession: 15
+    playDayMinutes: 25
+    winDay: 25
+    loseStreakSameLevel: 3
+    loseSession: 5
+    loseDay: 8
+  d1PlusThresholds:
+    playSessionMinutes: 20
+    winSession: 15
+    playDayMinutes: 45
+    winDay: 25
+    loseStreakSameLevel: 3
+    loseSession: 6
+    loseDay: 10
+  fillerPool:
+  - itemType: 1
+    amount: 100
+  - itemType: 1
+    amount: 200
+  - itemType: 1
+    amount: 300
+  - itemType: 2
+    amount: 15
+  - itemType: 2
+    amount: 30
+  - itemType: 3
+    amount: 1
+  - itemType: 4
+    amount: 1
+  - itemType: 5
+    amount: 1
+  - itemType: 6
+    amount: 1
+  debugAlwaysShow: 0
 --- !u!114 &4650332772283477194 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8882919562221931457, guid: 5807845578b411048be9b2e9536c2f0d, type: 3}
@@ -490,7 +551,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7660192446603941137, guid: 5807845578b411048be9b2e9536c2f0d, type: 3}
   m_PrefabInstance: {fileID: 4309721933010380555}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 3352535828965817096}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e52a44b5105f2840aebfa44f09366dc, type: 3}
