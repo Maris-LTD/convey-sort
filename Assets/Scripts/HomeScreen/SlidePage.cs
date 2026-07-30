@@ -21,7 +21,15 @@ namespace MNV
                 : new Vector2(-Width, 0);
 
             Rect.DOAnchorPos(Vector2.zero, duration)
-                .SetEase(Ease.OutCubic);
+                .SetEase(Ease.OutCubic)
+                .OnComplete(OnShowComplete);
+        }
+
+        /// <summary>
+        /// Gọi sau khi transition trượt vào hoàn tất.
+        /// </summary>
+        protected virtual void OnShowComplete()
+        {
         }
 
         public void Hide(bool moveLeft)

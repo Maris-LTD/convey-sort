@@ -3,6 +3,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using BallSort.Adapter;
+using BallSort.Journey;
+using BallSort.MagicStreak;
+using BallSort.UserSegment;
+using _0_Projects.Scripts.OutGame.DailyBonus;
 using Electron.Eject;
 using MNV.Monetization;
 using MNV.Notification;
@@ -20,17 +24,26 @@ namespace BallSort.OutGame
         [SerializeField] private float sceneEntryDelay = 3f;
         [SerializeField] private List<Button> blockedButtons = new();
         [SerializeField] private List<OfferButton> offerButtons = new();
+        [SerializeField] private UIMagicStreakSlider magicStreakSlider;
+        [SerializeField] private DailyBonusConfig dailyBonusConfig;
 
         public event Action OnPlayClicked;
-        
+
         [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IGameUserData _gameUserData;
         [Inject] private readonly HomeOfferPresenter _offerPresenter;
+        [Inject] private readonly IMagicStreakController _magicStreakController;
+        [Inject] private readonly IJourneyController _journeyController;
+        [Inject] private readonly ISegmentTrackingStore _segmentStore;
+
+        private DailyBonusPresenter _dailyBonus;
+        private DailyBonusPresenter DailyBonus =>
+            _dailyBonus ??= new DailyBonusPresenter(new DailyBonusService(dailyBonusConfig, _segmentStore));
 
         private WelcomeBackService _welcomeBackService;
         private WelcomeBackService WelcomeBackService =>
             _welcomeBackService ??= new WelcomeBackService(new WelcomeBackConfigFactory().Create());
-        
+
         public void ShowSceneEntry()
         {
             if (levelChain != null)
@@ -39,6 +52,11 @@ namespace BallSort.OutGame
             }
 
             RefreshOfferButtons();
+            RefreshMagicStreakSlider();
+
+            // Vào scene lần đầu (không qua slide transition) → animate ngay.
+            if (magicStreakSlider != null && magicStreakSlider.gameObject.activeSelf)
+                magicStreakSlider.PlayEnterAnimation();
 
             playButton.SetInteract(false);
             blockedButtons.ForEach(b => b.interactable = false);
@@ -52,11 +70,14 @@ namespace BallSort.OutGame
             yield return CollectDefaultCoin();
             yield return ClaimWelcomeBack();
             yield return PresentOffers();
+            yield return ShowMagicStreak();
             yield return PlayCoinFly();
+            yield return DailyBonus.CheckAndShow();
             yield return CheckToRequestNotify();
 
             playButton.SetInteract(true);
             blockedButtons.ForEach(b => b.interactable = true);
+            yield return ShowJourneyReward();
         }
 
         private void RefreshOfferButtons()
@@ -75,6 +96,19 @@ namespace BallSort.OutGame
             {
                 levelChain.Show(0f);
             }
+
+            RefreshMagicStreakSlider();
+        }
+
+        /// <summary>
+        /// Transition trượt vào Home xong → tween tăng tiến độ slider từ giá trị cũ → mới.
+        /// </summary>
+        protected override void OnShowComplete()
+        {
+            base.OnShowComplete();
+
+            if (magicStreakSlider != null && magicStreakSlider.gameObject.activeSelf)
+                magicStreakSlider.PlayEnterAnimation();
         }
 
         protected override void Awake()
@@ -182,6 +216,49 @@ namespace BallSort.OutGame
             NotificationService.RequestPermission();
         }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
 
+        /// <summary>
+        /// Kiểm tra & show MagicStreakPopUp. Đợi user đóng rồi mới tiếp tục sequence.
+        /// </summary>
+        private IEnumerator ShowMagicStreak()
+        {
+            if (_magicStreakController == null)
+                yield break;
+
+            _magicStreakController.CheckExpiredNow();
+            _magicStreakController.TryStartEvent();
+
+            RefreshMagicStreakSlider();
+
+            if (!_magicStreakController.PendingIntroPopup && !_magicStreakController.PendingCompletePopup)
+                yield break;
+
+            _magicStreakController.PendingIntroPopup = false;
+            _magicStreakController.PendingCompletePopup = false;
+            PopupManager.Instance.Show<MagicStreakPopUp>();
+
+            yield return null;
+            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<MagicStreakPopUp>());
+            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<MagicStreakInfoPopup>());
+            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<MagicStreakEventPopup>());
+        }
+
+        /// <summary>
+        /// Journey reward khi về Home:
+        /// - Có pending chapter → mở trang Journey.
+        /// </summary>
+        private IEnumerator ShowJourneyReward()
+        {
+            if (_journeyController == null)
+                yield break;
+
+            _journeyController.RefreshPendingRewards();
+
+            if (_journeyController.PendingChapterReward)
+                PageManager.Instance.Open(PageType.Journey);
+
+            yield break;
+        }
+
         private IEnumerator PlayCoinFly()
         {
             if (coinRewardPresenter == null || !coinRewardPresenter.CanPlayAnim())
@@ -190,6 +267,22 @@ namespace BallSort.OutGame
             bool done = false;
             coinRewardPresenter.Play(() => done = true);
             yield return new WaitUntil(() => done);
+        }
+
+        /// <summary>
+        /// Slider chỉ hiện khi event đang active.
+        /// </summary>
+        private void RefreshMagicStreakSlider()
+        {
+            if (magicStreakSlider == null)
+                return;
+
+            bool shouldShow = _magicStreakController != null && _magicStreakController.IsEventActive;
+            magicStreakSlider.gameObject.SetActive(shouldShow);
+
+            // Giữ nguyên fill cũ; đợi transition xong (OnShowComplete) mới tween tăng dần.
+            if (shouldShow)
+                magicStreakSlider.ShowKeepFill();
         }
     }
 }
