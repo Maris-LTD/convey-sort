@@ -11,7 +11,7 @@ namespace BallSort.Gameplay
         public int remaining;
     }
 
-    public class FrozenMoverModifier : IMoverModifier
+    public class FrozenMoverModifier : IMoverModifier, IReceptionBlockingMoverModifier
     {
         [Inject] private readonly IFrozenManager _frozenManager;
 
@@ -24,6 +24,8 @@ namespace BallSort.Gameplay
         public FrozenGroup FrozenGroup => _frozenGroup;
 
         public bool IsFrozen => _frozenGroup != null && _frozenGroup.remaining > 0;
+
+        public bool BlocksReception => IsFrozen;
 
         public FrozenMoverModifier(string metaData)
         {

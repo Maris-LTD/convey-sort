@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using BallSort.Adapter;
 using BallSort.Journey;
 using BallSort.MagicStreak;
+using BallSort.UserSegment;
+using _0_Projects.Scripts.OutGame.DailyBonus;
 using Electron.Eject;
 using MNV.Monetization;
 using MNV.Notification;
@@ -23,6 +25,7 @@ namespace BallSort.OutGame
         [SerializeField] private List<Button> blockedButtons = new();
         [SerializeField] private List<OfferButton> offerButtons = new();
         [SerializeField] private UIMagicStreakSlider magicStreakSlider;
+        [SerializeField] private DailyBonusConfig dailyBonusConfig;
 
         public event Action OnPlayClicked;
 
@@ -31,6 +34,11 @@ namespace BallSort.OutGame
         [Inject] private readonly HomeOfferPresenter _offerPresenter;
         [Inject] private readonly IMagicStreakController _magicStreakController;
         [Inject] private readonly IJourneyController _journeyController;
+        [Inject] private readonly ISegmentTrackingStore _segmentStore;
+
+        private DailyBonusPresenter _dailyBonus;
+        private DailyBonusPresenter DailyBonus =>
+            _dailyBonus ??= new DailyBonusPresenter(new DailyBonusService(dailyBonusConfig, _segmentStore));
 
         private WelcomeBackService _welcomeBackService;
         private WelcomeBackService WelcomeBackService =>
@@ -64,6 +72,7 @@ namespace BallSort.OutGame
             yield return PresentOffers();
             yield return ShowMagicStreak();
             yield return PlayCoinFly();
+            yield return DailyBonus.CheckAndShow();
             yield return CheckToRequestNotify();
 
             playButton.SetInteract(true);

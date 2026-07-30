@@ -464,6 +464,7 @@ MonoBehaviour:
     offsetEuler: {x: 0, y: 0, z: 0}
     duration: 0.1
     ease: 6
+  haptic: 1
 --- !u!1 &1656501120146797640
 GameObject:
   m_ObjectHideFlags: 0
@@ -1427,7 +1428,7 @@ MonoBehaviour:
   bgCanvasGroup: {fileID: 8353971272731147532}
   content: {fileID: 7432298182638215012}
   closeButtons: []
-  alphaPanel: 220
+  alphaPanel: 250
   _rewardImage: {fileID: 4562427407273642291}
   _chapterNameText: {fileID: 7950683456939197293}
   _levelRangeText: {fileID: 6417861150808848796}

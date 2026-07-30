@@ -17,6 +17,7 @@ namespace BallSort.Gameplay
         [Header("Holder Tween Durations")]
         public float toHolderDuration = 0.2f;
         public float outOfHolderDuration = 0.3f;
+        public float defaultOutOfHolderDuration = 0.2f;
         public float forwardDuration = 0.3f;
         public float backwardDuration = 0.3f;
 

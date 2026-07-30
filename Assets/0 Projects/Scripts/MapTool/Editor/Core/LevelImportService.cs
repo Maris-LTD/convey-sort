@@ -49,7 +49,6 @@ namespace BallSort.MapTool.Editor
 
             context.SetSize(data.width, data.height);
             context.SetMoveDir(data.moveDir);
-            context.SetSpeedMoving(data.speedMoving);
             context.SetLevelType(data.levelType);
 
             BuildTracks(context, data.pathData);

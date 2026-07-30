@@ -523,9 +523,10 @@ MonoBehaviour:
   content: {fileID: 711221929715517046}
   closeButtons:
   - {fileID: 1133785867140198524}
-  alphaPanel: 220
+  alphaPanel: 250
   _infoButton: {fileID: 4945840623141267324}
   _slider: {fileID: 3363035896832562691}
+  _scrollRect: {fileID: 4440718653720785439}
   _rewardGridContainer: {fileID: 1660484722466413683}
   _rewardCellPrefab: {fileID: 4678107067172919791, guid: 5fe72a06e335fbd469c88746c502e33b, type: 3}
 --- !u!1 &4325095611434804758
@@ -740,6 +741,7 @@ GameObject:
   - component: {fileID: 6997418727333244192}
   - component: {fileID: 4945840623141267324}
   - component: {fileID: 952075626147769111}
+  - component: {fileID: 4367086442591378151}
   m_Layer: 5
   m_Name: btnInfo
   m_TagString: Untagged
@@ -823,7 +825,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -860,6 +862,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eada39a799bc21b42b689ff0c9cd5c76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.MyButton
+--- !u!114 &4367086442591378151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5345035653622385444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5762032579160a449a8270d0fedda301, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.ButtonAnimator
+  trigger: 0
+  ignoreTimeScale: 1
+  target: {fileID: 8027952699995709095}
+  scale:
+    enabled: 1
+    multiplier: {x: 0.9, y: 0.9, z: 0.9}
+    duration: 0.1
+    ease: 6
+  move:
+    enabled: 0
+    offset: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+  rotation:
+    enabled: 0
+    offsetEuler: {x: 0, y: 0, z: 0}
+    duration: 0.1
+    ease: 6
+  haptic: 1
 --- !u!1 &6826257167334925669
 GameObject:
   m_ObjectHideFlags: 0

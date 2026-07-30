@@ -23,6 +23,10 @@ namespace BallSort.Gameplay
             _colorId = _modelModifier.LockColorId;
             _modelModifier.OnUnlocked += HandleUnlocked;
 
+            // Bind lại một holder đã mở (pool/rebind) thì không dựng visual nữa; giữ instance disabled
+            // trong registry sẽ khiến key màu đó bay tới một LockView không hoạt động.
+            if (_modelModifier.IsUnlocked) return;
+
             var prefab = Resources.Load<GameObject>(LockViewPath);
             if (prefab != null && _spawner != null)
             {
@@ -32,18 +36,13 @@ namespace BallSort.Gameplay
                 {
                     _lockInstance.SetUp(_colorId);
                     _lockManager?.RegisterLockView(_colorId, _lockInstance);
-
-                    if (_modelModifier.IsUnlocked)
-                    {
-                        _lockInstance.gameObject.SetActive(false);
-                    }
                 }
             }
         }
 
         private void HandleUnlocked()
         {
-            _lockManager?.UnregisterLockView(_colorId);
+            _lockManager?.UnregisterLockView(_colorId, _lockInstance);
 
             if (_lockInstance != null)
             {
@@ -63,7 +62,7 @@ namespace BallSort.Gameplay
                 _modelModifier = null;
             }
 
-            _lockManager?.UnregisterLockView(_colorId);
+            _lockManager?.UnregisterLockView(_colorId, _lockInstance);
 
             if (_lockInstance != null)
             {

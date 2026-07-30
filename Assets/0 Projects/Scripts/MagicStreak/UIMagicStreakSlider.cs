@@ -101,12 +101,14 @@ namespace BallSort.MagicStreak
         private void RefreshSliderAndProgress(
             MagicStreakRewardController rewardCtrl, int currentProgress, int nextIdx, bool animate, bool updateSliderFill)
         {
+            // Hết mốc reward: streak/crown vẫn chạy nên bar giữ full và text tiếp tục đếm crown,
+            // không khoá thành "Completed".
             if (nextIdx < 0)
             {
                 if (updateSliderFill)
                     SetSliderValue(1f, animate);
                 if (_progressText != null)
-                    _progressText.text = "Completed";
+                    _progressText.text = currentProgress.ToString();
                 return;
             }
 
