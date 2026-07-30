@@ -17,7 +17,22 @@ namespace MNV
         [SerializeField] private GameObject logo;
         [SerializeField] private Slider progressBar;
         [SerializeField] private TextMeshProUGUI loadingText;
-        
+
+        [Header("Soft circle cutout")]
+        [Tooltip("Graphics that get the feathered circular hole punched out of them. " +
+                 "They must share the UI/SoftCircleCutout material.")]
+        [SerializeField] private Image[] cutoutTargets;
+        [Tooltip("Width of the fade at the circle edge, in canvas units.")]
+        [SerializeField] private float cutoutFeather = 180f;
+
+        private static readonly int CutoutCenterId = Shader.PropertyToID("_CutoutCenter");
+        private static readonly int CutoutRadiusId = Shader.PropertyToID("_CutoutRadius");
+        private static readonly int CutoutFeatherId = Shader.PropertyToID("_CutoutFeather");
+
+        private Material _cutoutMaterial;
+        private Canvas _rootCanvas;
+        private readonly Vector3[] _maskCorners = new Vector3[4];
+
         private Sequence _showSequence;
         private Sequence _hideSequence;
         private Tween _progressTween;
@@ -35,7 +50,75 @@ namespace MNV
             {
                 button.onClick.AddListener(Hide);
             }
+            SetupCutout();
             Init();
+        }
+
+        private void OnDestroy()
+        {
+            if (_cutoutMaterial != null)
+            {
+                Destroy(_cutoutMaterial);
+                _cutoutMaterial = null;
+            }
+        }
+
+        // The cutout radius is animated per frame, so the prefab's shared material is
+        // instanced once and reused by every target (one SetFloat drives them all).
+        private void SetupCutout()
+        {
+            if (cutoutTargets == null || cutoutTargets.Length == 0) return;
+
+            Material source = null;
+            foreach (var target in cutoutTargets)
+            {
+                if (target == null) continue;
+                source = target.material;
+                if (source != null) break;
+            }
+            if (source == null) return;
+
+            _cutoutMaterial = new Material(source);
+            foreach (var target in cutoutTargets)
+            {
+                if (target != null) target.material = _cutoutMaterial;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            UpdateCutout();
+        }
+
+        private void UpdateCutout()
+        {
+            if (_cutoutMaterial == null || maskImage == null) return;
+
+            if (_rootCanvas == null)
+            {
+                var canvas = GetComponentInParent<Canvas>(true);
+                if (canvas == null) return;
+                _rootCanvas = canvas.rootCanvas;
+            }
+
+            var uiCamera = _rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay
+                ? null
+                : _rootCanvas.worldCamera;
+
+            // Screen space keeps the hole circular no matter what the graphics' own
+            // rects look like, and matches what the shader compares against.
+            maskImage.rectTransform.GetWorldCorners(_maskCorners);
+            Vector2 bottomLeft = RectTransformUtility.WorldToScreenPoint(uiCamera, _maskCorners[0]);
+            Vector2 topRight = RectTransformUtility.WorldToScreenPoint(uiCamera, _maskCorners[2]);
+
+            float radius = Mathf.Abs(topRight.x - bottomLeft.x) * 0.5f;
+            // Never let the fade reach past the centre, otherwise the hole stays
+            // slightly transparent even when it should be fully closed.
+            float feather = Mathf.Clamp(cutoutFeather * _rootCanvas.scaleFactor, 1f, Mathf.Max(1f, radius));
+
+            _cutoutMaterial.SetVector(CutoutCenterId, (bottomLeft + topRight) * 0.5f);
+            _cutoutMaterial.SetFloat(CutoutRadiusId, radius);
+            _cutoutMaterial.SetFloat(CutoutFeatherId, feather);
         }
 
         public override void Show()
@@ -71,6 +154,7 @@ namespace MNV
             this.gameObject.SetActive(true);
             IsShowing = true;
             _isAnimationSkipped = false;
+            UpdateCutout();
             
             _showSequence.Append(bgCanvasGroup.DOFade(1, 0.2f));
             _showSequence.Insert(0, maskImage.rectTransform.DOSizeDelta(Vector2.zero, 0.7f).SetEase(Ease.Linear));
@@ -103,6 +187,7 @@ namespace MNV
             gameObject.SetActive(true);
             IsShowing = true;
             _isAnimationSkipped = true;
+            UpdateCutout();
         }
 
         private void HideAnimation()

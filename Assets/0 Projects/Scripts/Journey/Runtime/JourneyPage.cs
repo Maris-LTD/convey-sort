@@ -45,6 +45,9 @@ namespace BallSort.Journey
         // tránh trường hợp content.anchoredPosition còn cũ (lệch xa) khiến
         // toàn bộ item vừa spawn bị hiểu nhầm là ngoài viewport và bị recycle hết.
         private bool _isLayouting;
+        
+        private Coroutine _animationRoutine;
+        private Coroutine _sliderRoutine;
 
         private void Start()
         {
@@ -66,7 +69,24 @@ namespace BallSort.Journey
         public override void Show(bool fromRight)
         {
             base.Show(fromRight);
-            StartCoroutine(nameof(DoAnimation));
+            
+            StopAnimationRoutines();
+            _animationRoutine = StartCoroutine(DoAnimation());
+        }
+
+        private void StopAnimationRoutines()
+        {
+            if (_sliderRoutine != null)
+            {
+                StopCoroutine(_sliderRoutine);
+                _sliderRoutine = null;
+            }
+
+            if (_animationRoutine != null)
+            {
+                StopCoroutine(_animationRoutine);
+                _animationRoutine = null;
+            }
         }
 
         /// Tìm dataIndex của item tương ứng với level hiện tại của user.
@@ -172,7 +192,10 @@ namespace BallSort.Journey
                 _scrollView.content.sizeDelta = new Vector2(_scrollView.content.sizeDelta.x, total * AVG_ITEM_HEIGHT);
 
                 // Spawn window nhỏ quanh focusDataIndex
-                int windowSize = (_poolSize > 0 ? _poolSize : DEFAULT_POOL_SIZE) - 5;
+                // Clamp >= 1: với viewport thấp (_poolSize <= 5) thì poolSize-5 ra <= 0,
+                // winEnd < winStart và SpawnRange không spawn gì cả. Chỉ cần 1 item làm
+                // mốc là CheckItemRecycling tự nới window ra cho đủ viewport.
+                int windowSize = Mathf.Max(1, (_poolSize > 0 ? _poolSize : DEFAULT_POOL_SIZE) - 5);
                 int winStart = Mathf.Max(0, focusDataIndex - windowSize / 2);
                 int winEnd = Mathf.Min(total - 1, winStart + windowSize - 1);
                 winStart = Mathf.Max(0, winEnd - windowSize + 1);
@@ -247,7 +270,13 @@ namespace BallSort.Journey
 
         private void CheckItemRecycling()
         {
-            if (_isLayouting || _activeItems.Count == 0) return;
+            if (_isLayouting) return;
+            
+            if (_activeItems.Count == 0)
+            {
+                RebuildWindowFromScrollPosition();
+                return;
+            }
 
             float viewportBottomY = -_scrollView.content.anchoredPosition.y;
             float viewportTopY = viewportBottomY + _viewportHeight;
@@ -274,6 +303,12 @@ namespace BallSort.Journey
                 ReturnItemToPool(_activeItems[_maxIndex]);
                 _activeItems.Remove(_maxIndex);
                 _maxIndex--;
+            }
+            
+            if (_activeItems.Count == 0)
+            {
+                RebuildWindowFromScrollPosition();
+                return;
             }
 
             if (!_activeItems.ContainsKey(_minIndex) || !_activeItems.ContainsKey(_maxIndex)) return;
@@ -308,6 +343,16 @@ namespace BallSort.Journey
                 _activeItems[prev].GetComponent<RectTransform>().anchoredPosition = new Vector2(0, newY);
                 _minIndex = prev;
             }
+        }
+        
+        private void RebuildWindowFromScrollPosition()
+        {
+            float viewportBottomY = -_scrollView.content.anchoredPosition.y;
+            int total = GetTotalRewardCount();
+            int approxIndex = Mathf.Clamp(
+                Mathf.FloorToInt(viewportBottomY / AVG_ITEM_HEIGHT), 0, total - 1);
+
+            InitialLayout(approxIndex);
         }
 
         /// Dịch toàn bộ item đang active (và content scroll) theo delta để bù sai lệch tích lũy từ ước tính height.
@@ -396,8 +441,8 @@ namespace BallSort.Journey
             _minIndex = 0;
             _maxIndex = -1;
 
-            // Spawn window quanh dataIndex
-            int windowSize = (_poolSize > 0 ? _poolSize : DEFAULT_POOL_SIZE) - 5;
+            // Spawn window quanh dataIndex (clamp >= 1, xem chú thích ở InitialLayout)
+            int windowSize = Mathf.Max(1, (_poolSize > 0 ? _poolSize : DEFAULT_POOL_SIZE) - 5);
             int winStart = Mathf.Max(0, dataIndex - windowSize / 2);
             int winEnd = Mathf.Min(total - 1, winStart + windowSize - 1);
             winStart = Mathf.Max(0, winEnd - windowSize + 1);
@@ -529,13 +574,16 @@ namespace BallSort.Journey
                     var animator = _activeItems[index].ActiveAnimation;
                     if (animator == null) continue;
 
-                    yield return StartCoroutine(animator.DoSliderAnimation(target));
+                    _sliderRoutine = StartCoroutine(animator.DoSliderAnimation(target));
+                    yield return _sliderRoutine;
+                    _sliderRoutine = null;
                 }
             }
 
             _cachedLevel = userLevel;
             blockRayCast.SetActive(false);
             yield return AutoClaimLevelRewards();
+            _animationRoutine = null;
         }
 
         /// Khi vào popup: có ChapterReward pending → show ChapterPopup (nó tự claim cả chapter + level).
