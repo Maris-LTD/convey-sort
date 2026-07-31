@@ -60,7 +60,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             if (!eligibility.Eligible && !_dailyBonusConfig.DebugAlwaysShow)
                 return null;
 
-            var main = _resolver.Resolve(eligibility.IsException);
+            var main = _resolver.Resolve(eligibility.IsException, _dailyBonusConfig.DebugForceExceptionCase);
             var filler = _filler.Build(_dailyBonusConfig);
 
             return new DailyBonusResult(main, filler);

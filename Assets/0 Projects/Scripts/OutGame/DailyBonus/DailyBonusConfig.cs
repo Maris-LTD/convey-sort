@@ -29,9 +29,14 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         [Header("Debug")]
         [SerializeField] private bool debugAlwaysShow;
 
+        [Tooltip("Ép ra case exception (2 quà: unlimited life + booster/coin) để test, " +
+                 "bỏ qua điều kiện lose-group và ngưỡng coin/booster.")]
+        [SerializeField] private bool debugForceExceptionCase;
+
         public int StartAtLevel => startAtLevel;
         public int MaxClaimDays => maxClaimDays;
         public bool DebugAlwaysShow => debugAlwaysShow;
+        public bool DebugForceExceptionCase => debugForceExceptionCase;
         
         public DailyBonusThresholds GetThresholds(bool isD0)=> isD0? d0Thresholds : d1PlusThresholds;
 

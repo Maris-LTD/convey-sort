@@ -26,13 +26,14 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         };
 
 
-        public List<RewardData> Resolve(bool isLoseCase)
+        /// <param name="forceException">Debug: ép vào nhánh exception để test, không cần thoả điều kiện.</param>
+        public List<RewardData> Resolve(bool isLoseCase, bool forceException = false)
         {
             int coin = UserData.Data.coin;
             int totalBoosters = GetTotalBoosters();
 
             // Exception: spec §3 bắt buộc luôn có unlimited life -> nhánh này KHÔNG random.
-            if (isLoseCase && coin < ExceptionCoin && totalBoosters < ExceptionTotalBooster)
+            if (forceException || (isLoseCase && coin < ExceptionCoin && totalBoosters < ExceptionTotalBooster))
             {
                 LogPick(coin, totalBoosters, 0, "exception -> Live + booster/coin");
 

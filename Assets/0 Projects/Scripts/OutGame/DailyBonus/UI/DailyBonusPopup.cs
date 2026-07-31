@@ -49,7 +49,7 @@ namespace BallSort.OutGame
         [SerializeField] private Ease moveEase = Ease.InOutQuad;
         [SerializeField] private Ease boxesFadeEase = Ease.InQuad;
         [SerializeField] private float claimItemScale = 1.6f;
-        [SerializeField] private float itemSpacing = 220f;
+        [SerializeField] private float itemGap = 40f;
 
         private readonly List<DailyBonusBoxUI> _boxes = new();
         private LayoutGroup _layoutGroup;
@@ -319,8 +319,9 @@ namespace BallSort.OutGame
                 Transform tr = items[i].transform;
                 tr.SetParent(rewardTarget, true);
 
-            
-                Vector3 offset = rewardTarget.TransformVector((i - (count - 1) * 0.5f) * itemSpacing, 0f, 0f);
+                
+                float step = ItemWidth(items[i]) * claimItemScale + itemGap;
+                Vector3 offset = rewardTarget.TransformVector((i - (count - 1) * 0.5f) * step, 0f, 0f);
                 Vector3 target = rewardTarget.position + offset;
                 
                 float startAt = i * moveStagger;
@@ -337,6 +338,11 @@ namespace BallSort.OutGame
             _moveTween = null;
 
             boxesPanel.SetActive(false);
+        }
+
+        private static float ItemWidth(RewardItemUI item)
+        {
+            return item.transform is RectTransform rect ? rect.rect.width : 0f;
         }
 
         private void OnClaimClicked()
