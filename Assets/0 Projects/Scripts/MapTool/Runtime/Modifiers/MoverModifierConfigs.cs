@@ -52,7 +52,11 @@ namespace BallSort.MapTool.Modifiers
 
         // Frozen is grouped: movers sharing a groupId are covered by ONE frozen view. That requires a
         // map-wide pass, so it is handled by the mover preview service, not per mover here.
-        public override GameObject CreatePreview(Transform host, ColorConfigDb colors) => null;
+        public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
+        {
+            var   go = SpawnView("Mechanics/Ice", host);
+            return go;
+        }
     }
 
     /// <summary>Mover is a key; flies to unlock the matching-color lock holder when released.</summary>

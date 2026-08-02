@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MovementData
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.MoverMovementData
   lerpSpeed: 20
-  movingPointVelocity: 10
+  movingPointVelocity: 11
   delay: 0.05
   preventDistance: 0.2
   jumpPower: 1
@@ -21,9 +21,10 @@ MonoBehaviour:
   inScale: 1
   onSplineOffset: 0.3
   toHolderDuration: 0.1
-  outOfHolderDuration: 0.28419673
+  outOfHolderDuration: 0.17639002
+  defaultOutOfHolderDuration: 0.18
   forwardDuration: 0.1
-  backwardDuration: 0.15
+  backwardDuration: 0.2
   bezierCurveHeight: 2
   bezierOffsetDistance: 0.6
   bezierOffsetDirection: {x: -1, y: 0, z: 0}

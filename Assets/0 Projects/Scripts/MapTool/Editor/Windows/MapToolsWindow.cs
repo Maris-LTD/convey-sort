@@ -83,21 +83,7 @@ namespace BallSort.MapTool.Editor
         }
 
         [TabGroup("tabs", "Map"), Title("Level")]
-        [ShowInInspector, LabelText("Speed Moving"), MinValue(0.0001f), EnableIf(nameof(HasContext))]
-        [Tooltip("Mover speed on the conveyor (LevelData.speedMoving). Applied to MovingPointVelocity on level load.")]
-        private float SpeedMoving
-        {
-            get => HasContext ? context.SpeedMoving : 0f;
-            set
-            {
-                if (!HasContext) return;
-                Undo.RecordObject(context, "Set Speed Moving");
-                context.SetSpeedMoving(value);
-                EditorUtility.SetDirty(context);
-            }
-        }
-
-        [TabGroup("tabs", "Map"), ShowInInspector, LabelText("Level Type"), EnableIf(nameof(HasContext))]
+        [ShowInInspector, LabelText("Level Type"), EnableIf(nameof(HasContext))]
         [Tooltip("Difficulty tag (LevelData.levelType). Drives the play-button style in the home screen.")]
         private GameData.LevelType LevelType
         {
@@ -113,7 +99,7 @@ namespace BallSort.MapTool.Editor
 
         [TabGroup("tabs", "Map"), Title("Light")]
         [ShowInInspector, LabelText("Light Number"), MinValue(0), EnableIf(nameof(HasContext))]
-        [Tooltip("Total slots/lights on the conveyor (max movers on the splines).")]
+        [Tooltip("Tổng số slot/light trên băng chuyền = số ball trên map.")]
         private int LightNumber
         {
             get => HasContext ? context.LightNumber : 0;
@@ -127,27 +113,43 @@ namespace BallSort.MapTool.Editor
             }
         }
 
-        [TabGroup("tabs", "Map"), LabelText("Mover Size"), MinValue(0.0001f), EnableIf(nameof(HasContext))]
-        [Tooltip("Physical length one mover occupies on a spline. Max movers = floor(total spline length / this).")]
-        [ShowInInspector]
-        private float MoverSize
+        [TabGroup("tabs", "Map"), ShowInInspector, ReadOnly, DisplayAsString]
+        [LabelText("Số ball cho phép"), EnableIf(nameof(HasContext))]
+        [InfoBox("$SpacingMessage", InfoMessageType.Error, nameof(SpacingOutOfRange))]
+        private string BallSpacingRange
         {
-            get => HasContext ? context.MoverSize : 0f;
-            set
+            get
             {
-                if (!HasContext) return;
-                Undo.RecordObject(context, "Set Mover Size");
-                context.SetMoverSize(value);
-                EditorUtility.SetDirty(context);
+                if (!HasContext) return "-";
+                var budget = BallSpacingBudget.FromContext(context);
+                return budget.Valid
+                    ? $"{budget.RangeLabel}   (tổng length {budget.TotalLength:0.##})"
+                    : "-";
             }
         }
 
-        [TabGroup("tabs", "Map"), ShowInInspector, ReadOnly, LabelText("Max Movers (length / size)")]
-        [EnableIf(nameof(HasContext))]
-        [InfoBox("Light Number must be LESS THAN Max Movers.", InfoMessageType.Error, nameof(LightExceedsMax))]
-        private int MaxMovers => HasContext ? SplineMoverCapacity.Max(context) : 0;
+        private bool SpacingOutOfRange
+        {
+            get
+            {
+                if (!HasContext) return false;
+                var budget = BallSpacingBudget.FromContext(context);
+                return budget.Valid && !budget.InRange;
+            }
+        }
 
-        private bool LightExceedsMax => HasContext && context.LightNumber >= SplineMoverCapacity.Max(context);
+        private string SpacingMessage
+        {
+            get
+            {
+                var budget = BallSpacingBudget.FromContext(context);
+                return $"Out of holder sẽ là {budget.CurrentDuration:0.###}s, cho phép " +
+                       $"{budget.DurationMin:0.###}–{budget.DurationMax:0.###}s. Hãy dùng {budget.RangeLabel} ball, " +
+                       $"hoặc đưa tổng length spline về " +
+                       $"{budget.LengthMinFor(budget.BallCount):0.##}–{budget.LengthMaxFor(budget.BallCount):0.##} " +
+                       "(xem cửa sổ Length Budget).";
+            }
+        }
 
         [TabGroup("tabs", "Map"), HorizontalGroup("tabs/Map/light")]
         [Button("Spawn / Select Light"), EnableIf(nameof(HasContext))]
