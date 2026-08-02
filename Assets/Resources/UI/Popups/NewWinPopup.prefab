@@ -776,7 +776,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 10, y: 10}
+  m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8820672459381344706
 CanvasRenderer:
@@ -1870,7 +1870,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 450, y: -740}
+  m_AnchoredPosition: {x: 450, y: -1190}
   m_SizeDelta: {x: 900, y: 0}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &7602384324233722541
@@ -4046,8 +4046,6 @@ MonoBehaviour:
   content: {fileID: 8996260001858111449}
   closeButtons: []
   alphaPanel: 250
-  offerCatalog: {fileID: 11400000, guid: c2faae81d27363546801f1842dabb813, type: 2}
-  removeAdsOfferId: remove_ads
   normalFace:
     root: {fileID: 9029132917755630751}
     animationHelper: {fileID: 8060059819662783456}
@@ -4078,6 +4076,8 @@ MonoBehaviour:
     adsNextButton: {fileID: 1027142990930680549}
     layoutGroup: {fileID: 573685411081994783}
     perfectAnimator: {fileID: 2025349427651652672}
+  offerCatalog: {fileID: 11400000, guid: c2faae81d27363546801f1842dabb813, type: 2}
+  removeAdsOfferId: remove_ads
 --- !u!1 &4593440599303664587
 GameObject:
   m_ObjectHideFlags: 0
