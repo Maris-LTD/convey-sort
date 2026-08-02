@@ -256,9 +256,7 @@ namespace BallSort.Gameplay
             var confirmFailPopup = _gamePopup.Get<ConfirmFailPopup>();
             if (confirmFailPopup != null)
             {
-                var resourceIds = new List<string> { "heart" };
-                var quantities = new Dictionary<string, int> { { "heart", 1 } };
-                confirmFailPopup.Init(resourceIds, quantities, () => ShowLoadingWithCallback(HandleQuitToHome));
+                confirmFailPopup.Init(true, () => ShowLoadingWithCallback(HandleQuitToHome));
             }
 
             _gamePopup.Show<ConfirmFailPopup>();

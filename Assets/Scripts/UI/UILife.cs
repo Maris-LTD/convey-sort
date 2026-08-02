@@ -13,6 +13,7 @@ namespace MNV
         [SerializeField] private bool isPopup;
         [SerializeField] private GameObject timeLives;
         [SerializeField] private GameObject numberLives;
+        [SerializeField] private GameObject plusIcon;
         
         private Coroutine timerCoroutine;
 
@@ -67,12 +68,20 @@ namespace MNV
                 // txtLife.text = "∞";
                 numberLives.SetActive(false);
                 timeLives.SetActive(true);
+                if (plusIcon != null)
+                {
+                    plusIcon.SetActive(false);   
+                }
             }
             else
             {
                 numberLives.SetActive(true);
                 timeLives.SetActive(false);
                 txtLife.text = $"{UserData.Data.life}";
+                if (plusIcon != null)
+                {
+                    plusIcon.SetActive(UserData.Data.life < UserData.MAX_LIFE);
+                }
             }
 
             UpdateTimer();

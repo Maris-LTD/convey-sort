@@ -135,7 +135,7 @@ namespace BallSort.GameFlow
 
         private IEnumerator CoShowLoseGamePopup(GameLostEvent evt)
         {
-            yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSeconds(1f);
             _gamePopup.Get<MNV.NoMovesPopup>()?.Init(evt.ReasonIds);
 
             _gamePopup.Show<MNV.NoMovesPopup>();
