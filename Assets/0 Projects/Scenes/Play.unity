@@ -2782,7 +2782,7 @@ PrefabInstance:
     - target: {fileID: 785948936233942485, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 2100000, guid: 771c1c18b4492b04786d898bcf233a77, type: 2}
+      objectReference: {fileID: 2100000, guid: e6c40f686159c254c94860af26ff3476, type: 2}
     - target: {fileID: 823431918574428891, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -3399,6 +3399,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 5098
       objectReference: {fileID: 0}
+    - target: {fileID: 5306749916196241426, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -4129.6826
+      objectReference: {fileID: 0}
     - target: {fileID: 5331816339421020291, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -3528,9 +3532,21 @@ PrefabInstance:
       value: -60
       objectReference: {fileID: 0}
     - target: {fileID: 5873060268279231002, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+      propertyPath: sceneEntryDelay
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5873060268279231002, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: dailyBonusConfig
       value: 
       objectReference: {fileID: 605769816845106666}
+    - target: {fileID: 5873060268279231002, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+      propertyPath: blockedButtons.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5873060268279231002, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+      propertyPath: 'blockedButtons.Array.data[4]'
+      value: 
+      objectReference: {fileID: 605769816845106667}
     - target: {fileID: 5964477996138851734, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 123.69998
@@ -3819,6 +3835,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -75
       objectReference: {fileID: 0}
+    - target: {fileID: 8264372957584373388, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: df8a933b327afef499112e540c161292, type: 3}
     - target: {fileID: 8303089173631376649, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -4039,6 +4059,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d3a3ef312d764ec78ef463dbf362156c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_0_Projects.Scripts.OutGame.DailyBonus.DailyBonusConfig
+--- !u!114 &605769816845106667 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5105933168356838765, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+  m_PrefabInstance: {fileID: 605769816845106665}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1001 &7298382304001408816
 PrefabInstance:
   m_ObjectHideFlags: 0
