@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,6 +11,7 @@ namespace MNV
         [SerializeField] private Button confirmButton;
         [SerializeField] private HoldOnController holdOnController;
         [SerializeField] private RectTransform resourceContainer;
+        [SerializeField] private GameObject icon;
 
         private Tween _sweepTween;
         private float _resourceWidth;
@@ -26,11 +26,30 @@ namespace MNV
             
         }
 
-        public void Init(List<string> resourceIds, Dictionary<string, int> quantities, Action onConfirm = null)
+        public void Init(bool withHoldOn, Action onConfirm = null)
         {
-            holdOnController.Init(resourceIds, quantities);
+            if (withHoldOn)
+            {
+                holdOnController.Init();
+                icon.SetActive(false);
+            }
+            else
+            {
+                holdOnController.gameObject.SetActive(false);
+                icon.SetActive(true);
+            }
+
             _resourceWidth = resourceContainer.GetChild(0).GetComponent<RectTransform>().rect.width;
             _onConfirm = onConfirm;
+        }
+
+        public override void Refresh()
+        {
+            base.Refresh();
+            if (holdOnController.gameObject.activeSelf)
+            {
+                holdOnController.OnShowNextResource();
+            }
         }
 
         private void OnConfirmButtonClicked()
@@ -38,6 +57,7 @@ namespace MNV
             if (holdOnController.MoveToNextResource())
             {
                 AnimateSweep();
+                holdOnController.OnShowNextResource();
             }
             else
             {

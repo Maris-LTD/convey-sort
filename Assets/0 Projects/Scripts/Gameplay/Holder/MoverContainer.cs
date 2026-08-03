@@ -103,6 +103,7 @@ namespace BallSort.Gameplay
             float nextExitAllowedTime = 0f;
             Mover pendingFollower = null;   // set when a pair's leader is scheduled; its follower trails it
             float pendingLeaderExit = 0f;
+            float pendingLeaderStepDuration = 0f;
 
             Vector3 exitOffsetDir = (movementData != null ? movementData.releaseBezierOffsetDirection : Vector3.right)
                                     * _releaseSideSign;
@@ -118,6 +119,15 @@ namespace BallSort.Gameplay
                 int curr = index;
                 float arriveTime = 0f;
 
+                var mover = moverView != null ? moverView.Mover : null;
+                bool isTrailingFollower = pendingFollower != null && mover == pendingFollower;
+
+                // Tổng thời gian trượt lên là hằng số cho mọi dòng: mover ở xa đi nhanh hơn thay vì tốn nhiều
+                // thời gian hơn. Follower cặp Long mượn nhịp bước của leader để cặp không bị co giãn khi trượt.
+                float stepDuration = isTrailingFollower && pendingLeaderStepDuration > 0f
+                    ? pendingLeaderStepDuration
+                    : forwardDuration / Mathf.Max(1, stepCount);
+
                 // 1. Shift forward step by step
                 AnimationCurve fwdCurve = movementData != null ? movementData.forwardCurve : AnimationCurve.Linear(0, 0, 1, 1);
                 for (int s = 0; s < stepCount; s++)
@@ -127,22 +137,19 @@ namespace BallSort.Gameplay
                     var targetPosition = holderView.GetSlot(next).position;
 
                     seq.Insert(shiftStartTime,
-                        moverView.transform.DOMove(targetPosition, forwardDuration).SetEase(fwdCurve));
+                        moverView.transform.DOMove(targetPosition, stepDuration).SetEase(fwdCurve));
 
                     // Update vacant time for the slot we just left
                     slotVacantTime[curr] = shiftStartTime;
 
-                    arriveTime = shiftStartTime + forwardDuration;
+                    arriveTime = shiftStartTime + stepDuration;
                     curr = next;
                 }
 
                 // 2. Exit from Slot 0/1 to outside. A Long follower trails its leader by one shift step so the
                 // pair slides out together as one capsule instead of two separate, serialized exits.
-                var mover = moverView != null ? moverView.Mover : null;
-                bool isTrailingFollower = pendingFollower != null && mover == pendingFollower;
-
                 float exitStartTime = isTrailingFollower
-                    ? Mathf.Max(arriveTime, pendingLeaderExit + forwardDuration)
+                    ? Mathf.Max(arriveTime, pendingLeaderExit + stepDuration)
                     : Mathf.Max(arriveTime, nextExitAllowedTime);
 
                 seq.InsertCallback(exitStartTime, () =>
@@ -218,12 +225,14 @@ namespace BallSort.Gameplay
                 {
                     pendingFollower = longMod.Group.Follower;
                     pendingLeaderExit = exitStartTime;
+                    pendingLeaderStepDuration = stepDuration;
                 }
                 else
                 {
                     // The next exit can only start after this one fully completes.
                     nextExitAllowedTime = exitStartTime + outDuration;
                     pendingFollower = null;
+                    pendingLeaderStepDuration = 0f;
                 }
             }
         }

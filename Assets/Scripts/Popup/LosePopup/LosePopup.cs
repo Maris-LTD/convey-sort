@@ -5,7 +5,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
-using System.Collections.Generic;
 using BallSort.Adapter;
 using BallSort.GameData;
 using BallSort.Gameplay.Events;
@@ -17,10 +16,9 @@ namespace MNV
     {
         [SerializeField] private Button defaultContinueButton;
         [SerializeField] private Button adsContinueButton;
-        [SerializeField] private LoseReasonController loseReasonController;
+        [SerializeField] private HoldOnController holdOnController;
         [SerializeField] private CanvasGroup allCanvasGroup;
         [SerializeField] private TMP_Text titleText;
-        [SerializeField] private RectTransform reasonContainer;
         [SerializeField] private LoseGameShop loseGameShop;
 
         [Inject] private readonly IGameAdsService _gameAdsService;
@@ -38,7 +36,6 @@ namespace MNV
         protected override void Awake()
         {
             bgCanvasGroup.GetComponent<Image>().color = new Color(0, 0, 0, alphaPanel / 255f);
-            Init();
             foreach (var button in closeButtons)
             {
                 button.onClick.AddListener(OnCloseButtonClicked);
@@ -71,24 +68,29 @@ namespace MNV
         {
             if (loseGameShop != null)
                 loseGameShop.OnShown();
+
+            if (holdOnController.gameObject.activeSelf)
+            {
+                holdOnController.OnShowNextResource();
+            }
         }
 
-        public void Init(List<string> reasons)
+        public void Init()
         {
-            loseReasonController.Init(reasons);
+            holdOnController.Init();
             _sweepTween?.Kill();
-            reasonContainer.anchoredPosition = Vector2.zero;
-            _reasonWidth = reasonContainer.GetChild(0).GetComponent<RectTransform>().rect.width;
+            var rt = holdOnController.GetComponent<RectTransform>();
+            rt.anchoredPosition = Vector2.zero;
+            _reasonWidth = rt.GetChild(0).GetComponent<RectTransform>().rect.width;
             continueCoinCost = GameConfigAdapter.CoinContinue;
-            UpdateTitle();
         }
         
         private void OnCloseButtonClicked()
         {
-            if (loseReasonController.MoveToNextReason())
+            if (holdOnController.MoveToNextResource())
             {
                 AnimateSweep();
-                UpdateTitle();
+                holdOnController.OnShowNextResource();
             }
             else
             {
@@ -98,16 +100,10 @@ namespace MNV
 
         private void AnimateSweep()
         {
-            int index = loseReasonController.GetCurrentReasonIndex();
+            int index = holdOnController.GetCurrentResourceIndex();
             float targetX = -index * _reasonWidth;
             _sweepTween?.Kill();
-            _sweepTween = reasonContainer.DOAnchorPosX(targetX, SweepDuration);
-        }
-
-        private void UpdateTitle()
-        {
-            if (titleText != null)
-                titleText.text = loseReasonController.GetCurrentReasonName();
+            _sweepTween = holdOnController.GetComponent<RectTransform>().DOAnchorPosX(targetX, SweepDuration).OnComplete(holdOnController.OnShowNextResource);
         }
 
         private void OpenConfirmFailPopup()
@@ -115,9 +111,7 @@ namespace MNV
             var confirmFailPopup = PopupManager.Instance.Get<ConfirmFailPopup>();
             if (confirmFailPopup != null)
             {
-                var resourceIds = new List<string> { "heart" };
-                var quantities = new Dictionary<string, int> { { "heart", 1 } };
-                confirmFailPopup.Init(resourceIds, quantities, OnConfirmFailPopup);
+                confirmFailPopup.Init(false, OnConfirmFailPopup);
             }
 
             PopupManager.Instance.Show<ConfirmFailPopup>();

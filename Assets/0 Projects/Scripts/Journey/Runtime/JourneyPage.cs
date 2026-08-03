@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using DG.Tweening;
 using Electron.Eject;
 using MNV;
 using UnityEngine;
@@ -12,6 +13,7 @@ namespace BallSort.Journey
     {
         [Header("Config")]
         [SerializeField] private JourneyItem _itemPrefab;
+        [SerializeField] private float _tweenDuration = 0.3f;
 
         [Header("Common")]
         [SerializeField] private ScrollRect _scrollView;
@@ -54,6 +56,7 @@ namespace BallSort.Journey
         
         private Coroutine _animationRoutine;
         private Coroutine _sliderRoutine;
+        private Tweener _scrollTween;
 
         private void Start()
         {
@@ -202,6 +205,12 @@ namespace BallSort.Journey
         /// Khởi tạo: recycle hết, spawn window nhỏ quanh focusDataIndex, set content size, scroll
         private void InitialLayout(int focusDataIndex)
         {
+            if (_scrollTween != null && _scrollTween.IsActive())
+            {
+                _scrollTween.Kill();
+                _scrollTween = null;
+            }
+
             _layoutDepth++;
             try
             {
@@ -245,6 +254,7 @@ namespace BallSort.Journey
             // đủ viewport. Phải gọi tay sau khi nhả guard, không thì window đứng nguyên ở
             // đúng windowSize vừa spawn.
             CheckItemRecycling();
+            UpdateBottomButtonVisibility();
         }
 
         /// Spawn các item [startIndex, endIndex] lên content, bắt đầu từ startY
@@ -472,17 +482,93 @@ namespace BallSort.Journey
 
         private void ScrollToTop()
         {
-            ScrollToCurrent();
+            TweenToTarget(FindCurrentLevelDataIndex());
         }
 
         private void ScrollToBottom()
         {
-            JumpToIndex(0);
+            TweenToTarget(0);
+        }
+
+        private float GetTargetAnchoredPositionY(int dataIndex)
+        {
+            float itemBottomY = _itemPositions.TryGetValue(dataIndex, out float pos) ? pos : dataIndex * AVG_ITEM_HEIGHT;
+            float itemHeight = _itemHeights.TryGetValue(dataIndex, out float h) ? h : AVG_ITEM_HEIGHT;
+            float itemCenterY = itemBottomY + itemHeight * 0.5f;
+
+            float targetScrollY = itemCenterY - _viewportHeight * 0.5f;
+            float contentHeight = _scrollView.content.rect.height;
+            float maxScroll = Mathf.Max(0, contentHeight - _viewportHeight);
+            targetScrollY = Mathf.Clamp(targetScrollY, 0, maxScroll);
+
+            return -targetScrollY;
+        }
+
+        private void TweenToTarget(int dataIndex)
+        {
+            int total = GetTotalRewardCount();
+            dataIndex = Mathf.Clamp(dataIndex, 0, total - 1);
+
+            float targetY = GetTargetAnchoredPositionY(dataIndex);
+
+            if (Mathf.Approximately(_scrollView.content.anchoredPosition.y, targetY))
+            {
+                return;
+            }
+
+            _scrollView.StopMovement();
+
+            if (_scrollTween != null && _scrollTween.IsActive())
+            {
+                _scrollTween.Kill();
+            }
+
+            var originalMovementType = _scrollView.movementType;
+            _scrollView.movementType = ScrollRect.MovementType.Clamped;
+
+            _scrollTween = _scrollView.content.DOAnchorPosY(targetY, _tweenDuration)
+                .SetEase(Ease.OutCubic)
+                .OnUpdate(() =>
+                {
+                    CheckItemRecycling();
+
+                    if (_activeItems.ContainsKey(dataIndex))
+                    {
+                        float exactTargetY = GetTargetAnchoredPositionY(dataIndex);
+                        if (!Mathf.Approximately(targetY, exactTargetY))
+                        {
+                            targetY = exactTargetY;
+                            _scrollTween.ChangeEndValue(targetY, false);
+                        }
+                    }
+                })
+                .OnComplete(() =>
+                {
+                    _scrollView.movementType = originalMovementType;
+                    _scrollTween = null;
+                })
+                .OnKill(() =>
+                {
+                    _scrollView.movementType = originalMovementType;
+                });
+        }
+
+        private void UpdateBottomButtonVisibility()
+        {
+            if (_scrollView == null || _bottomButton == null) return;
+            bool isAtBottom = _scrollView.content.anchoredPosition.y >= 0 ;
+            _bottomButton.gameObject.SetActive(!isAtBottom);
         }
 
         /// Jump đến một vị trí xa — reset pool và spawn lại window quanh dataIndex
         private void JumpToIndex(int dataIndex)
         {
+            if (_scrollTween != null && _scrollTween.IsActive())
+            {
+                _scrollTween.Kill();
+                _scrollTween = null;
+            }
+
             // Guard giống InitialLayout: hàm này cũng xoá sạch rồi dựng lại toàn bộ item
             // set. Thiếu guard thì SpawnRange (ForceRebuildLayoutImmediate) và
             // ApplyScrollToCenterItem sẽ kích onValueChanged → CheckItemRecycling chạy
@@ -588,6 +674,7 @@ namespace BallSort.Journey
         public void OnValueChanged(Vector2 value)
         {
             CheckItemRecycling();
+            UpdateBottomButtonVisibility();
         }
 
         // ─── Helper ────────────────────────────────────────────────────────────
