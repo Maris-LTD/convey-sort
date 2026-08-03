@@ -211,7 +211,7 @@ namespace MNV
 
         private async UniTask<List<LeaderboardEntry>> LoadWithPopupAsync(bool matchmaking,System.Threading.CancellationToken ct)
         {
-            PopupManager.Instance.Show<FindOpponentPopup>().Setup(GameConfigAdapter.LeaderboardBotCount, matchmaking);
+            PopupManager.Instance.Show<FindOpponentPopup>().Setup(GameConfigAdapter.LeaderboardBotCount + 1, matchmaking);
             try
             {
                 List<LeaderboardEntry> board = matchmaking

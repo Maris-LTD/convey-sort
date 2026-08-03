@@ -56,5 +56,14 @@ namespace MNV
 
             return null;
         }
+
+        public static Sprite RandomAvatar()
+        {
+            Initialize();
+            
+            var rand = Random.Range(1, avatars.Count + 1);
+            
+            return avatars.GetValueOrDefault(rand);
+        }
     }
 }
