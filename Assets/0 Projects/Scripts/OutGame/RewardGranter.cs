@@ -19,7 +19,7 @@ namespace MNV
                     UserData.AddCoin(reward.amount, true);
                     break;
                 case ItemType.Live:
-                    UserData.SetUnlimitedLife(reward.amount * 60);
+                    UserData.SetUnlimitedLife(reward.amount);
                     break;
                 case ItemType.Booster1:
                     UserData.AddQuantity(BoosterType.Undo, reward.amount);

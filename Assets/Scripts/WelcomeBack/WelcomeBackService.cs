@@ -216,7 +216,7 @@ namespace MNV
                         break;
 
                     case ItemType.Live:
-                        UserData.SetUnlimitedLife(reward.amount * 60);
+                        UserData.SetUnlimitedLife(reward.amount);
                         break;
 
                     case ItemType.Booster1:
