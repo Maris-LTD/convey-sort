@@ -152,6 +152,7 @@ namespace BallSort.MagicStreak
             }
 
             // Claim xong: progress/claimed đã đổi → tween lại toàn bộ dải bar.
+            RewardGranter.GrantAll(rewards);
             RefreshRewardCells(animate: true);
             ShowRewardPopup(rewards);
             _magicStreakController.RefreshSlider();

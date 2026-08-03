@@ -119,14 +119,12 @@ namespace BallSort.MapTool.Modifiers
             float rowSpacing = slots > width
                 ? (holder.transform.InverseTransformPoint(holder.GetSlot(width).position) - basePos).magnitude
                 : colSpacing;
-
-            var offset = new Vector3(-0.5f, -1.5f);
-
+            
             for (int i = 0; i < moverCount; i++)
             {
                 int row = i / width;
                 int col = i % width;
-                positions.Add(basePos + Vector3.right * (colSpacing * col) + Vector3.down * (rowSpacing * row) + offset);
+                positions.Add(basePos + Vector3.right * (colSpacing * col) + Vector3.down * (rowSpacing * row));
             }
             return positions;
         }
@@ -135,6 +133,13 @@ namespace BallSort.MapTool.Modifiers
         {
             var go = SpawnView("Mechanics/Tunnel", host);
             HideHolderRenderers(host);
+
+            var tunnelInstance = go.transform.GetChild(5);
+            tunnelInstance.transform.position = new Vector3(tunnelInstance.transform.position.x, tunnelInstance.transform.position.y, 2);
+
+            var tunnelText = go.transform.GetChild(6);
+            tunnelText.gameObject.SetActive(false);
+            
             return go;
         }
     }
@@ -156,7 +161,11 @@ namespace BallSort.MapTool.Modifiers
         {
             var go = SpawnView("Mechanics/Lock", host);
             if (go != null && HasColor(colors, lockColorId))
-                SetUpPreservingScale(go, () => go.GetComponent<LockView>()?.SetUp(lockColorId));
+                SetUpPreservingScale(go, () => go.GetComponent<LockView>()?.SetUp(lockColorId, false));
+            
+            var boxLid = go.transform.GetChild(1).GetChild(0);
+            boxLid.gameObject.SetActive(false);
+            
             return go;
         }
     }
