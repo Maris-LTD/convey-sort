@@ -12,16 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89775ae577174e05b443c5b16f88c5e7, type: 3}
   m_Name: MovementData
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.MoverMovementData
-  lerpSpeed: 20
+  lerpSpeed: 15
   movingPointVelocity: 11
   delay: 0.05
-  preventDistance: 0.2
+  preventDistance: 0.05
   jumpPower: 1
   outScale: 1.15
   inScale: 1
   onSplineOffset: 0.3
   toHolderDuration: 0.1
-  outOfHolderDuration: 0.17639002
+  outOfHolderDuration: 0.14552389
   defaultOutOfHolderDuration: 0.18
   forwardDuration: 0.1
   backwardDuration: 0.2

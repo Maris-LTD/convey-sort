@@ -154,7 +154,7 @@ namespace MNV
 
         private void OnGiveUpClicked()
         {
-            PopupManager.Instance.Get<LosePopup>()?.Init(_reasons);
+            PopupManager.Instance.Get<LosePopup>()?.Init();
             PopupManager.Instance.Show<LosePopup>();
             Hide();
         }

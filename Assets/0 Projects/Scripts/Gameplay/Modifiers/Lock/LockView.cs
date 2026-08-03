@@ -52,12 +52,16 @@ namespace BallSort.Gameplay
             pending?.Invoke();
         }
 
-        public void SetUp(int colorId)
+        public void SetUp(int colorId, bool isClearKey = true)
         {
             transform.localScale = _originalScale; // Reset scale for pool reuse
             _unlockRoutine = null;
             _pendingUnlockCallback = null;
-            ClearStaleKeys();
+
+            if (isClearKey)
+            {
+                ClearStaleKeys();
+            }
 
             if (lockRenderer != null && colorConfigDb != null)
             {

@@ -13,7 +13,7 @@ namespace BallSort.MagicStreak
 
         public event Action OnRewardClaim;
 
-        private const int TRIGGER_LEVEL = 30;
+        private const int TRIGGER_LEVEL = 20;
         private const int MAX_STREAK = 5;
         private const int EVENT_DURATION_HOURS = 72;
 

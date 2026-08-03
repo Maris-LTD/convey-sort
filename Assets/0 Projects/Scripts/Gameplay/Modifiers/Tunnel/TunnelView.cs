@@ -22,6 +22,8 @@ namespace BallSort.Gameplay
             {
                 remainingText.text = count.ToString();
             }
+
+            remainingText.gameObject.SetActive(count > 0);
         }
     }
 }
