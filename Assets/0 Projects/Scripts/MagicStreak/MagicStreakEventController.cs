@@ -135,6 +135,8 @@ namespace BallSort.MagicStreak
 
         public bool TryStartEvent()
         {
+            TryResetForNewWeek();
+
             if (IsEventActive)
                 return false;
 
@@ -147,9 +149,8 @@ namespace BallSort.MagicStreak
             if (UserData.Data.level < TRIGGER_LEVEL)
                 return false;
 
-            // Check if event is within activation window (Friday to Sunday)
-            // or if user just reached trigger level (activate immediately)
-            if (!IsWithinActivationWindow() && !IsUserJustReachedTriggerLevel())
+            // Chỉ activate khi: đang trong window Fri-Sun, HOẶC là lần đầu tiên user chạm level 30.
+            if (!IsWithinActivationWindow() && !IsFirstTriggerAtLevel())
                 return false;
 
             // Check if already activated this week
@@ -161,20 +162,48 @@ namespace BallSort.MagicStreak
         }
 
         /// <summary>
+        /// Sang tuần ISO mới thì mở lại cổng activate (event là event tuần, không phải one-shot).
+        /// Chỉ xoá cờ chặn; progress/claimed/streak để StartEvent reset, nhờ vậy reward tồn từ
+        /// tuần trước vẫn claim được qua complete popup trước khi event mới bắt đầu.
+        /// GIỮ magicStreakActivationWeek làm dấu "đã từng activate" cho IsFirstTriggerAtLevel;
+        /// IsAlreadyActivatedThisWeek tự pass vì số tuần đã khác.
+        /// </summary>
+        private void TryResetForNewWeek()
+        {
+            if (UserData.Data.magicStreakActivationWeek == 0)
+                return;
+
+            if (UserData.Data.magicStreakActivationWeek == GetISOWeekNumber(DateTime.UtcNow))
+                return;
+
+            if (GetTimeRemaining() > TimeSpan.Zero)
+                return;
+
+            UserData.Data.magicStreakEventStartTimeTicks = 0;
+            UserData.Data.magicStreakEventCompleted = false;
+            UserData.Save();
+
+            _remainingTime = TimeSpan.Zero;
+        }
+
+        /// <summary>
         /// Check if current time is within Friday 00:00 to Sunday 23:59 UTC
         /// </summary>
         private bool IsWithinActivationWindow()
         {
             DayOfWeek today = DateTime.UtcNow.DayOfWeek;
-            return today >= DayOfWeek.Friday || today <= DayOfWeek.Sunday;
+            return today == DayOfWeek.Friday || today == DayOfWeek.Saturday || today == DayOfWeek.Sunday;
         }
 
         /// <summary>
-        /// Check if user just reached level 30 (assume called on level up)
+        /// Cổng "đang đứng ở level 30" chỉ dùng cho lần activate ĐẦU TIÊN của user
+        /// (magicStreakActivationWeek == 0 = chưa từng activate). Từ lần sau trở đi event
+        /// chỉ mở trong window Fri-Sun, tránh việc user dừng ở level 30 được activate
+        /// vào giữa tuần mỗi tuần.
         /// </summary>
-        private bool IsUserJustReachedTriggerLevel()
+        private bool IsFirstTriggerAtLevel()
         {
-            return UserData.Data.level == TRIGGER_LEVEL;
+            return UserData.Data.level == TRIGGER_LEVEL && UserData.Data.magicStreakActivationWeek == 0;
         }
 
         /// <summary>
@@ -195,6 +224,14 @@ namespace BallSort.MagicStreak
         private static int GetISOWeekNumber(DateTime date)
         {
             var culture = System.Globalization.CultureInfo.InvariantCulture;
+
+            // Chuẩn ISO: tuần thuộc về năm chứa thứ Năm của tuần đó. Không dời về thứ Năm thì
+            // 31/12 và 01/01 tuy cùng 1 tuần ISO lại sinh 2 key khác nhau -> user được activate
+            // 2 lần trong cùng tuần bắc qua năm mới.
+            DayOfWeek day = culture.Calendar.GetDayOfWeek(date);
+            if (day >= DayOfWeek.Monday && day <= DayOfWeek.Wednesday)
+                date = date.AddDays(3);
+
             int week = culture.Calendar.GetWeekOfYear(date, System.Globalization.CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday);
             return date.Year * 100 + week;
         }
@@ -214,6 +251,10 @@ namespace BallSort.MagicStreak
             UserData.Save();
 
             _remainingTime = GetTimeRemaining();
+
+            // CheckEventExpired đã bị CancelInvoke ở lần event trước hết hạn → re-arm cho event mới.
+            CancelInvoke(nameof(CheckEventExpired));
+            InvokeRepeating(nameof(CheckEventExpired), 1, 1);
 
             PendingIntroPopup = true;
             RewardController.Reset();

@@ -16,6 +16,7 @@ namespace BallSort.MagicStreak
         [SerializeField] private UIMagicStreakSlider _slider;
 
         [Header("Reward Grid")]
+        [SerializeField] private ScrollRect _scrollRect;
         [SerializeField] private Transform _rewardGridContainer;
         [SerializeField] private UIRewardMagicStreak _rewardCellPrefab;
 
@@ -39,6 +40,9 @@ namespace BallSort.MagicStreak
         private void InitRewardCells()
         {
             if (_magicStreakController == null) return;
+
+            if (_scrollRect == null && _rewardGridContainer != null)
+                _scrollRect = _rewardGridContainer.GetComponentInParent<ScrollRect>();
 
             var rewardCtrl = _magicStreakController.RewardController;
             int totalMilestones = rewardCtrl.GetTotalMilestones();
@@ -80,6 +84,48 @@ namespace BallSort.MagicStreak
         {
             RefreshRewardCells();
             _slider.PlayEnterAnimation();
+            ScrollToCurrentProgress();
+        }
+
+        private void ScrollToCurrentProgress()
+        {
+            if (_magicStreakController == null || _scrollRect == null || _rewardCells.Count == 0) return;
+
+            int index = GetFocusMilestoneIndex();
+            if (index < 0 || index >= _rewardCells.Count) return;
+
+            var contentRect = _scrollRect.content;
+            var viewportRect = _scrollRect.viewport != null
+                ? _scrollRect.viewport
+                : (RectTransform)_scrollRect.transform;
+
+            if (contentRect == null) return;
+
+            float scrollable = contentRect.rect.height - viewportRect.rect.height;
+
+            _scrollRect.StopMovement();
+
+            if (scrollable <= 0f)
+            {
+                _scrollRect.verticalNormalizedPosition = 0f;
+                return;
+            }
+
+            // Content pivot ở đáy nên anchoredPosition.y của cell = toạ độ tính từ đáy content.
+            var cellRect = _rewardCells[index].GetComponent<RectTransform>();
+            float cellCenterY = cellRect.anchoredPosition.y + (0.5f - cellRect.pivot.y) * cellRect.rect.height;
+            float viewportBottomY = cellCenterY - viewportRect.rect.height * 0.5f;
+
+            _scrollRect.verticalNormalizedPosition = Mathf.Clamp01(viewportBottomY / scrollable);
+        }
+
+        private int GetFocusMilestoneIndex()
+        {
+            var rewardCtrl = _magicStreakController.RewardController;
+            var claimable = rewardCtrl.GetClaimableMilestones(UserData.Data.magicStreakProgress);
+
+            int index = claimable.Count > 0 ? claimable[^1] : UserData.Data.magicStreakClaimedMilestones;
+            return Mathf.Clamp(index, 0, rewardCtrl.GetTotalMilestones() - 1);
         }
         
         private void RefreshRewardCells(bool animate = false)
@@ -107,54 +153,18 @@ namespace BallSort.MagicStreak
 
             // Claim xong: progress/claimed đã đổi → tween lại toàn bộ dải bar.
             RefreshRewardCells(animate: true);
-            GiveReward(rewards.ToArray());
             ShowRewardPopup(rewards);
             _magicStreakController.RefreshSlider();
-        }
-        
-        private void GiveReward(RewardData[] rewards)
-        {
-            foreach (var reward in rewards)
-            {
-                switch (reward.itemType)
-                {
-                    case ItemType.Coin:
-                        UserData.AddCoin(reward.amount, isEventCallLater : true);
-                        break;
-
-                    case ItemType.Live:
-                        UserData.SetUnlimitedLife(reward.amount);
-                        break;
-
-                    case ItemType.Booster1:
-                        UserData.AddQuantity(BoosterType.Undo,reward.amount);
-                        break;
-
-                    case ItemType.Booster2:
-                        UserData.AddQuantity(BoosterType.Shuffle,reward.amount);
-                        break;
-
-                    case ItemType.Booster3:
-                        UserData.AddQuantity(BoosterType.AddSlot,reward.amount);
-                        break;
-
-                    case ItemType.Booster4:
-                        UserData.AddQuantity(BoosterType.RemoveColor,reward.amount);
-                        break;
-                }
-            }
-
-            UserData.CallALlEvent();
         }
 
         private void ShowRewardPopup(List<RewardData> rewards)
         {
             var rewardPopup = _gamePopup.Show<RewardPopup>();
-            rewardPopup.Setup("Magic Streak Rewards!", rewards.ToArray());
+            rewardPopup.Setup("Magic Streak!", rewards.ToArray());
 
             rewardPopup.SetOnHideComplete(() =>
             {
-                RewardGranter.GrantAll(rewards);
+                MagicStreakRewardGranter.GrantAll(rewards);
                 RefreshRewardCells(animate: true);
             });
         }

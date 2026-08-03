@@ -16,7 +16,7 @@ namespace MNV
                 return;
 
 #if UNITY_ANDROID
-            string appToken = "xpphheg850xs";
+            string appToken = "2balgc03c8n4";
 #elif UNITY_IOS
         string appToken = "YOUR_IOS_TOKEN";
 #else
@@ -82,6 +82,6 @@ namespace MNV
 
     public class AdjustEvents
     {
-        public const string IAP = "rd5zy7";
+        public const string IAP = "ry3fa9";
     }
 }
