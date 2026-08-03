@@ -44,6 +44,8 @@ namespace BallSort.OutGame
         [SerializeField] private float claimDelay = 0.4f;
 
         [SerializeField] private bool flyRewardToCenter;
+        [Tooltip("Sfx phát khi quà bay tới center xong.")]
+        [SerializeField] private SfxId moveDoneSfx = SfxId.RewardAppear;
         [SerializeField] private float moveDuration = 0.35f;
         [SerializeField] private float moveStagger = 0.1f;
         [SerializeField] private Ease moveEase = Ease.InOutQuad;
@@ -174,18 +176,55 @@ namespace BallSort.OutGame
 
         private void EnsureBoxes()
         {
-            if (_boxes.Count == boxCount) return;
+            if (NeedsRebuild())
+            {
+                foreach (var box in _boxes)
+                    if (box != null)
+                        Destroy(box.gameObject);
+                _boxes.Clear();
+
+                for (int i = 0; i < boxCount; i++)
+                {
+                    DailyBonusBoxUI box = Instantiate(boxPrefab, boxRoot);
+                    box.OnPicked += HandlePicked;
+                    _boxes.Add(box);
+                }
+
+                return;
+            }
+
+            RestoreBoxesToRoot();
+        }
+
+        private bool NeedsRebuild()
+        {
+            if (_boxes.Count != boxCount) return true;
 
             foreach (var box in _boxes)
-                if (box != null)
-                    Destroy(box.gameObject);
-            _boxes.Clear();
+                if (box == null)
+                    return true;
 
-            for (int i = 0; i < boxCount; i++)
+            return false;
+        }
+
+        // RevealSequence kéo box thắng ra khỏi boxRoot (sang hiddenFadePanel) để nó nổi
+        // trên lớp tối. Popup được cache & tái dùng, nên nếu không trả box về boxRoot thì
+        // lần mở sau grid bị thiếu box (9 -> 8 -> 7...) và box cũ nằm trong hiddenFadePanel
+        // sẽ hiện lại ở vị trí cũ, chồng lên box mới.
+        private void RestoreBoxesToRoot()
+        {
+            for (int i = 0; i < _boxes.Count; i++)
             {
-                DailyBonusBoxUI box = Instantiate(boxPrefab, boxRoot);
-                box.OnPicked += HandlePicked;
-                _boxes.Add(box);
+                Transform tr = _boxes[i].transform;
+
+                if (tr.parent != boxRoot)
+                    tr.SetParent(boxRoot, false);
+
+                tr.SetSiblingIndex(i);
+                tr.localScale = Vector3.one;
+                tr.localRotation = Quaternion.identity;
+
+                _boxes[i].gameObject.SetActive(true);
             }
         }
 
@@ -336,6 +375,8 @@ namespace BallSort.OutGame
             _moveTween = seq;
             yield return seq.WaitForCompletion();
             _moveTween = null;
+
+            AudioManager.Instance.PlaySfx(moveDoneSfx);
 
             boxesPanel.SetActive(false);
         }
