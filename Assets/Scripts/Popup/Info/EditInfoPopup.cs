@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,11 +14,16 @@ namespace MNV
         [SerializeField] private AvatarCell[] cells;
         [SerializeField] private Button btnSave;
         private int idClicked;
+        private bool forceRename;
         [Inject] private readonly IGameToast _toast;
 
         private void OnEnable()
         {
             idClicked = UserData.Data.avatarId;
+            forceRename = UsernameValidator.IsDefaultName(UserData.Data.playerName);
+
+            usernameInput.SetTextWithoutNotify(forceRename ? string.Empty : UserData.Data.playerName);
+            RefreshCloseButtons();
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -30,7 +34,7 @@ namespace MNV
                 cell.Init(this);
             }
 
-            usernameInput.characterLimit = 16;
+            usernameInput.characterLimit = UsernameValidator.MaxLength;
             usernameInput.onValueChanged.AddListener(OnUsernameChanged);
 
             btnSave.onClick.AddListener(OnClickSave);
@@ -49,37 +53,50 @@ namespace MNV
         public void OnClickSave()
         {
             string username = usernameInput.text;
-            if (string.IsNullOrEmpty(username))
+            if (!UsernameValidator.IsValid(username, out string error))
             {
-                _toast.Show("Username cannot be empty!");
-                return;
-            }
-            if (username.Length > 16)
-            {
-                _toast.Show("Username cannot exceed 16 characters!");
+                _toast.Show(error);
                 return;
             }
 
-            if (idClicked != UserData.Data.avatarId || usernameInput.text != UserData.Data.playerName)
-                UserData.UserChange(idClicked, img.sprite, usernameInput.text);
+            if (idClicked != UserData.Data.avatarId || username != UserData.Data.playerName)
+                UserData.UserChange(idClicked, img.sprite, username);
 
+            forceRename = false;
             base.Hide();
         }
 
         public override void Hide()
         {
+            if (forceRename)
+            {
+                _toast.Show("Please choose a username before continuing!");
+                return;
+            }
+
             if (idClicked != UserData.Data.avatarId || usernameInput.text != UserData.Data.playerName)
             {
-                Debug.Log($"Avatar changed to {idClicked}");
                 PopupManager.Instance.Show<NotifyPopup>().Setup("Unsaved Changes", "You have unsaved changes. Do you want to save them?", base.Hide, OnClickSave, "Discard", "Save");
                 return;
             }
             base.Hide();
         }
 
+        private void RefreshCloseButtons()
+        {
+            if (closeButtons == null)
+                return;
+
+            foreach (var button in closeButtons)
+            {
+                if (button != null)
+                    button.gameObject.SetActive(!forceRename);
+            }
+        }
+
         private void OnUsernameChanged(string value)
         {
-            string filtered = Regex.Replace(value, @"[^a-zA-Z0-9_]", "");
+            string filtered = UsernameValidator.Filter(value);
 
             if (filtered != value)
             {

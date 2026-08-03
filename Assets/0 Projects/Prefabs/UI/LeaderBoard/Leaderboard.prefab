@@ -496,7 +496,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6561096140346647360
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1679,8 +1679,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -350}
-  m_SizeDelta: {x: -20, y: -900}
+  m_AnchoredPosition: {x: 0, y: -325}
+  m_SizeDelta: {x: -20, y: -850}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &4719075141267791365
 MonoBehaviour:
@@ -2127,7 +2127,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 700}
+  m_SizeDelta: {x: 0, y: 597.2074}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &8514904699562085993
 CanvasRenderer:
@@ -2438,8 +2438,8 @@ RectTransform:
   - {fileID: 6106729832355674802}
   - {fileID: 6606414897027510537}
   - {fileID: 6735384900839102172}
-  - {fileID: 7483718878635866792}
   - {fileID: 8843498737656863180}
+  - {fileID: 7483718878635866792}
   m_Father: {fileID: 7794844437205303063}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -2815,7 +2815,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -4.800049}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 260, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2398805230413460475
@@ -3513,6 +3513,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MNV.LeaderboardPage
   duration: 0.25
   loop: {fileID: 5523101376295626980}
+  weeklyRewardClaimer: {fileID: 0}
   infoButton: {fileID: 3690657131485644608}
   lockObject: {fileID: 1593436640118764975}
   leaderboardContent: {fileID: 5005558592902789927}
@@ -4352,7 +4353,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ad4f329c5f6afc6478890ddbfafe80b9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 6dfc7fd461d675247b082ac90b336e54, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4396,8 +4397,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 42.5, y: 2.5}
-  m_SizeDelta: {x: -115, y: -25}
+  m_AnchoredPosition: {x: 37.551514, y: 2.5}
+  m_SizeDelta: {x: -124.897, y: -25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1562084392698097310
 CanvasRenderer:
@@ -4454,11 +4455,11 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 40
+  m_fontSize: 37.4
   m_fontSizeBase: 40
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 60
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 20
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -4683,7 +4684,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4263821882798855663, guid: 2af6f6575492d0d4f807f8e5295196c4, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4646637008935848399, guid: 2af6f6575492d0d4f807f8e5295196c4, type: 3}
       propertyPath: m_Pivot.x
@@ -4751,7 +4752,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4646637008935848399, guid: 2af6f6575492d0d4f807f8e5295196c4, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -905
+      value: -859
       objectReference: {fileID: 0}
     - target: {fileID: 4646637008935848399, guid: 2af6f6575492d0d4f807f8e5295196c4, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -5116,6 +5117,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 4d73200fa3c8ab046af7bcff47ceb143, type: 3}
+    - target: {fileID: 7093287863678177321, guid: 45354843ecfd2854d9ff7dbfc10efe95, type: 3}
+      propertyPath: initialSkinName
+      value: E02
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5222,6 +5227,10 @@ PrefabInstance:
     - target: {fileID: 5544388166592521448, guid: 45354843ecfd2854d9ff7dbfc10efe95, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7093287863678177321, guid: 45354843ecfd2854d9ff7dbfc10efe95, type: 3}
+      propertyPath: initialSkinName
+      value: E03
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
