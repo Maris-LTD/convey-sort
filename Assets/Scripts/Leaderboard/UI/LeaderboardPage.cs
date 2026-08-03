@@ -130,7 +130,9 @@ namespace MNV
                 }
 
 
-                List<LeaderboardEntry> board = (intro.IsNewSeason || !loaded)
+                bool opponentSearched = intro.IsNewSeason || !loaded;
+
+                List<LeaderboardEntry> board = opponentSearched
                     ? await LoadWithPopupAsync(intro.IsNewSeason, ct)
                     : await leaderboard.LoadBoardAsync().AttachExternalCancellation(ct);
 
@@ -138,6 +140,9 @@ namespace MNV
 
                 if (loop != null)
                     loop.SetData(board);
+
+                if (opponentSearched)
+                    EnsureValidUsername();
             }
             finally
             {
@@ -167,6 +172,19 @@ namespace MNV
             {
                 SetInputBlocked(false);
             }
+
+            EnsureValidUsername();
+        }
+
+        private void EnsureValidUsername()
+        {
+            if (UserData.Data == null || !UsernameValidator.IsDefaultName(UserData.Data.playerName))
+                return;
+
+            if (_gamePopup.IsShowing<EditInfoPopup>())
+                return;
+
+            _gamePopup.Show<EditInfoPopup>();
         }
 
         private void SetInputBlocked(bool blocked)
