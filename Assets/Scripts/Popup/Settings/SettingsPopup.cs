@@ -1,3 +1,4 @@
+using MNV.Notification;
 using UnityEngine;
 
 namespace MNV
@@ -14,6 +15,9 @@ namespace MNV
         [SerializeField]
         private SettingToggle vibrationToggle;
 
+        [SerializeField]
+        private SettingToggle notificationToggle;
+
         private void OnEnable()
         {
             musicToggle.Setup(
@@ -26,6 +30,10 @@ namespace MNV
                 vibrationToggle.Setup(
                     HapticManager.Instance.Settings.IsEnabled);
 
+            if (notificationToggle != null)
+                notificationToggle.Setup(
+                    NotificationService.IsEnabled);
+
             musicToggle.OnValueChanged =
                 OnMusicChanged;
 
@@ -35,6 +43,10 @@ namespace MNV
             if (vibrationToggle != null)
                 vibrationToggle.OnValueChanged =
                     OnVibrationChanged;
+
+            if (notificationToggle != null)
+                notificationToggle.OnValueChanged =
+                    OnNotificationChanged;
         }
 
         private void OnDisable()
@@ -44,6 +56,9 @@ namespace MNV
 
             if (vibrationToggle != null)
                 vibrationToggle.OnValueChanged = null;
+
+            if (notificationToggle != null)
+                notificationToggle.OnValueChanged = null;
         }
 
         private void OnMusicChanged(bool value)
@@ -70,6 +85,11 @@ namespace MNV
 
             if (value)
                 HapticManager.Instance.Play(HapticType.Selection);
+        }
+
+        private void OnNotificationChanged(bool value)
+        {
+            NotificationService.SetEnabled(value);
         }
 
     }
