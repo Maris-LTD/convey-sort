@@ -122,8 +122,6 @@ namespace BallSort.Gameplay
 
             var spawner = _spawner;
 
-            currentKey.StopFloat();
-
             Vector3 approachPos = targetPos - Vector3.forward * approachDistance;
             float travelDuration = approachDuration + insertDuration;
             
