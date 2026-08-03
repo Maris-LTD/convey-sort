@@ -13,7 +13,6 @@ GameObject:
   - component: {fileID: 4238637451248883477}
   - component: {fileID: 5995070098025333884}
   - component: {fileID: 3812374939760320613}
-  - component: {fileID: 8319318528069827078}
   m_Layer: 0
   m_Name: ChestSpine
   m_TagString: Untagged
@@ -82,7 +81,7 @@ MonoBehaviour:
   timeScale: 1
   freeze: 0
   layoutScaleMode: 0
-  referenceSize: {x: 459.84, y: 340.71}
+  referenceSize: {x: 537.51, y: 356.9843}
   pivotOffset: {x: 40.431255, y: 22.782885}
   referenceScale: 1
   layoutScale: 2.5725036
@@ -168,21 +167,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eada39a799bc21b42b689ff0c9cd5c76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.MyButton
---- !u!114 &8319318528069827078
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6704331193248789367}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: be75f52ee619aa34e81682b0965bdbd0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MNV.ChestUI
-  chestButton: {fileID: 5995070098025333884}
-  chestSpine: {fileID: 4238637451248883477}
-  idleAnimation: Idle
-  openAnimation: Open
-  openIdleAnimation: Open_Idle
-  mixDuration: 0.15

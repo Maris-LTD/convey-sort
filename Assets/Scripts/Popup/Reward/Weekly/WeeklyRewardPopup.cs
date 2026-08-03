@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using TMPro;
@@ -12,50 +12,24 @@ namespace MNV.Weekly
     {
         [Header("UI")]
         [SerializeField] private TMP_Text title;
-        [SerializeField] private RectTransform chest;
-        [SerializeField] private RectTransform chestTargetPoint;
+        [SerializeField] private AnimatorChest animatorChest;
         [SerializeField] private RectTransform rewardContainer;
         [SerializeField] private Button btnClaim;
-        [SerializeField] private Canvas popupCanvas;
-
-        [Header("Chest Open")]
-        [SerializeField] private ChestAnimationBase chestAnimation;
-        [SerializeField] private float chestOpenDuration = 0.35f;
-        [SerializeField] private GameObject chestOpenVfx;
 
         [Header("Prefab & Config")]
         [SerializeField] private RewardItemUI rewardItemPrefab;
         [SerializeField] private RewardSpriteConfig spriteConfig;
 
-        [Header("Animation - Chest Fly")]
-        [SerializeField] private float chestFlyDuration = 1.1f;
-        [SerializeField] private Ease chestFlyEase = Ease.InOutSine;
-        [SerializeField] private float chestScaleFrom = 0.5f;
-        [SerializeField] private float chestJumpPower = 320f;
-        [SerializeField] private int chestJumpCount = 1;
-        [SerializeField] private float closedHoldDuration = 0.45f;
-
-        [Header("Animation - Chest Shake")]
-        [SerializeField] private float shakeDuration = 0.4f;
-        [SerializeField] private float shakeStrength = 12f;
-        [SerializeField] private int shakeVibrato = 20;
-
         [Header("Animation - Reward Fly")]
         [SerializeField] private float itemFlyDuration = 0.5f;
         [SerializeField] private Ease itemFlyEase = Ease.OutCubic;
         [SerializeField] private float itemStagger = 0.07f;
-        [Tooltip("Số quà tối đa trên 1 hàng.")]
-        [SerializeField] private int itemsPerRow = 3;
-        [Tooltip("Hệ số giãn cách NGANG giữa 2 item (1 = chạm nhau).")]
-        [SerializeField] private float itemSpacing = 1.15f;
-        [Tooltip("Hệ số giãn cách DỌC giữa 2 hàng.")]
-        [SerializeField] private float rowSpacing = 1.2f;
-        [Tooltip("Khoảng (px) chừa ra ở mỗi mép container.")]
-        [SerializeField] private float edgePadding = 40f;
-        [Tooltip("Hàng quà đông nhất chiếm bao nhiêu phần bề rộng khả dụng.")]
-        [SerializeField, Range(0.3f, 1f)] private float rowFillRatio = 0.85f;
-        [Tooltip("Giới hạn scale để item không bị phóng quá to khi ít quà.")]
-        [SerializeField] private float maxItemScale = 1.6f;
+        [SerializeField] private RewardGridLayout gridLayout = new();
+
+        [Header("Animation - Title")]
+        [Tooltip("Thời điểm title bung ra, tính từ lúc popup mở.")]
+        [SerializeField] private float titleShowDelay;
+        [SerializeField] private float titleShowDuration = 0.3f;
 
         [Header("Animation - Claim Button")]
         [SerializeField] private float claimShowDuration = 0.3f;
@@ -64,7 +38,7 @@ namespace MNV.Weekly
 
         private readonly List<RewardItemUI> itemPool = new();
 
-        private Vector2 sourceScreenPos;
+        private RectTransform sourceChest;
         private RewardData[] rewards = Array.Empty<RewardData>();
         private int chestRank = 1;
         private Action onClaim;
@@ -86,9 +60,9 @@ namespace MNV.Weekly
             btnClaim.onClick.AddListener(OnClickClaim);
         }
 
-        public void Setup(Vector2 leaderboardChestScreenPos, RewardData[] weeklyRewards, int rank = 1, Action onClaimCallback = null)
+        public void Setup(RectTransform leaderboardChest, RewardData[] weeklyRewards, int rank = 1, Action onClaimCallback = null)
         {
-            sourceScreenPos = leaderboardChestScreenPos;
+            sourceChest = leaderboardChest;
             rewards = weeklyRewards ?? Array.Empty<RewardData>();
             chestRank = rank;
             onClaim = onClaimCallback;
@@ -130,108 +104,44 @@ namespace MNV.Weekly
             btnClaim.transform.localScale = Vector3.zero;
             btnClaim.interactable = false;
 
-            RectTransform contentRect = content;
-            
-            Canvas canvas = popupCanvas != null ? popupCanvas : content.GetComponentInParent<Canvas>();
-            if (canvas != null && canvas.rootCanvas != null)
-                canvas = canvas.rootCanvas;
+            if (title != null)
+                title.transform.localScale = Vector3.zero;
 
-            Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
-                ? canvas.worldCamera
+            Sequence chestIntro = animatorChest != null
+                ? animatorChest.BuildIntroSequence(sourceChest, chestRank)
                 : null;
 
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                contentRect, sourceScreenPos, cam, out Vector2 startLocal);
+            float chestDuration = chestIntro?.Duration() ?? 0f;
+            Vector3 chestWorldPos = animatorChest != null
+                ? animatorChest.TargetWorldPosition
+                : rewardContainer.position;
 
-            chest.localPosition = startLocal;
-            chest.localRotation = Quaternion.identity;
-            chest.localScale = Vector3.one * chestScaleFrom;
-
-            if (chestAnimation != null)
-            {
-                chestAnimation.SetTier(chestRank);
-                chestAnimation.ResetToClosed();
-            }
-
-
-            SetChestVfxActive(false);
-
-            Vector3 chestTargetLocal = contentRect.InverseTransformPoint(chestTargetPoint.position);
-
-
-            Vector3 originInContainer = rewardContainer.InverseTransformPoint(chestTargetPoint.position);
-
-            PrepareItems(originInContainer);
-            Vector3[] targets = CalculateRewardPositions(
-                rewards.Length, GetPreparedItemDiameter(), out float itemScale);
+            PrepareItems(rewardContainer.InverseTransformPoint(chestWorldPos));
+            Vector3[] targets = gridLayout.Calculate(
+                rewardContainer.rect, rewards.Length, GetPreparedItemDiameter(), out float itemScale);
 
             seq = DOTween.Sequence();
 
-            Tween chestFly = chestJumpPower > 0f
-                ? chest.DOLocalJump(chestTargetLocal, chestJumpPower, Mathf.Max(1, chestJumpCount), chestFlyDuration)
-                       .SetEase(chestFlyEase)
-                : chest.DOLocalMove(chestTargetLocal, chestFlyDuration).SetEase(chestFlyEase);
-            seq.Append(chestFly);
-            seq.Join(chest.DOScale(1f, chestFlyDuration).SetEase(chestFlyEase));
+            if (chestIntro != null)
+                seq.Append(chestIntro);
 
-            if (closedHoldDuration > 0f)
-                seq.AppendInterval(closedHoldDuration);
+            if (title != null)
+                seq.Insert(titleShowDelay, title.transform.DOScale(1f, titleShowDuration).SetEase(Ease.OutBack));
 
-            float openDuration = chestAnimation != null && chestAnimation.Duration > 0f
-                ? chestAnimation.Duration
-                : chestOpenDuration;
-
-            seq.Append(chest.DOShakeRotation(shakeDuration, new Vector3(0f, 0f, shakeStrength), shakeVibrato));
-            seq.AppendCallback(PlayChestOpen);
-            seq.AppendInterval(openDuration);
-
-            float rewardsStart = chestFlyDuration + closedHoldDuration + shakeDuration + openDuration;
             for (int i = 0; i < rewards.Length; i++)
             {
                 RectTransform itemRect = (RectTransform)itemPool[i].transform;
-                float startAt = rewardsStart + i * itemStagger;
+                float startAt = chestDuration + i * itemStagger;
 
                 seq.Insert(startAt, itemRect.DOLocalMove(targets[i], itemFlyDuration).SetEase(itemFlyEase));
                 seq.Insert(startAt, itemRect.DOScale(itemScale, itemFlyDuration).SetEase(Ease.OutBack));
             }
 
-            float claimStart = rewardsStart + itemFlyDuration + Mathf.Max(0, rewards.Length - 1) * itemStagger;
+            float claimStart = chestDuration + itemFlyDuration + Mathf.Max(0, rewards.Length - 1) * itemStagger;
             seq.Insert(claimStart, btnClaim.transform.DOScale(1f, claimShowDuration).SetEase(Ease.OutBack));
 
             seq.OnComplete(OnSequenceComplete);
             seq.SetLink(gameObject);
-        }
-
-        private void PlayChestOpen()
-        {
-            SetChestVfxActive(true);
-
-            if (chestAnimation != null)
-            {
-                chestAnimation.Play();
-            }
-            else
-            {
-                chest.DOPunchScale(Vector3.one * 0.18f, chestOpenDuration, 8, 0.8f).SetLink(gameObject);
-            }
-        }
-        
-        private void SetChestVfxActive(bool active)
-        {
-            if (chestOpenVfx == null)
-                return;
-
-            chestOpenVfx.SetActive(active);
-
-            if (!active)
-                return;
-
-            var systems = chestOpenVfx.GetComponentsInChildren<ParticleSystem>(true);
-            foreach (var ps in systems)
-            {
-                ps.Clear(true);
-                ps.Play(true);
-            }
         }
 
         private void OnSequenceComplete()
@@ -255,7 +165,9 @@ namespace MNV.Weekly
         {
             seq?.Kill();
             seq = null;
-            chest.DOKill();
+
+            if (animatorChest != null)
+                animatorChest.Kill();
         }
 
         private void PrepareItems(Vector3 originLocal)
@@ -272,72 +184,6 @@ namespace MNV.Weekly
                 rect.localScale = Vector3.zero;
 
                 item.gameObject.SetActive(true);
-            }
-        }
-
-
-        private Vector3[] CalculateRewardPositions(int count, float nativeDiameter, out float itemScale)
-        {
-            itemScale = 1f;
-            var positions = new Vector3[count];
-            if (count == 0 || nativeDiameter <= 0f)
-                return positions;
-
-            Rect area = rewardContainer.rect;
-            float availableWidth = Mathf.Max(0f, area.width - edgePadding * 2f);
-            float availableHeight = Mathf.Max(0f, area.height - edgePadding * 2f);
-
-            int perRow = Mathf.Clamp(itemsPerRow, 1, count);
-            int rows = Mathf.CeilToInt(count / (float)perRow);
-            int widestRowCount = Mathf.CeilToInt(count / (float)rows);
-
-            float spacing = Mathf.Max(1f, itemSpacing);
-            float rowSp = Mathf.Max(1f, rowSpacing);
-
-            float dByWidth = availableWidth * rowFillRatio / (1f + (widestRowCount - 1) * spacing);
-            float dByHeight = availableHeight / (1f + (rows - 1) * rowSp);
-            float targetDiameter = Mathf.Min(dByWidth, dByHeight);
-            itemScale = Mathf.Clamp(targetDiameter / nativeDiameter, 0.1f, maxItemScale);
-
-            float diameter = nativeDiameter * itemScale;
-            float hStep = diameter * spacing;
-            float vStep = diameter * rowSp;
-
-            float blockHeight = (rows - 1) * vStep;
-            float bottomY = area.center.y - blockHeight * 0.5f;
-
-            int idx = 0;
-            int remaining = count;
-            for (int r = 0; r < rows; r++)
-            {
-                int n = Mathf.FloorToInt(remaining / (float)(rows - r));
-                float y = bottomY + (rows - 1 - r) * vStep;
-
-                float rowWidth = (n - 1) * hStep + diameter;
-                float halfRow = rowWidth * 0.5f;
-                float cx = Mathf.Clamp(area.center.x,
-                    area.xMin + edgePadding + halfRow,
-                    area.xMax - edgePadding - halfRow);
-
-                PlaceRow(positions, ref idx, n, cx, y, hStep);
-                remaining -= n;
-            }
-
-            return positions;
-        }
-
-        private static void PlaceRow(Vector3[] positions, ref int idx, int n, float centerX, float y, float hStep)
-        {
-            if (n <= 0)
-                return;
-
-            float rowWidth = (n - 1) * hStep;
-            float startX = centerX - rowWidth * 0.5f;
-
-            for (int j = 0; j < n; j++)
-            {
-                positions[idx] = new Vector3(startX + j * hStep, y, 0f);
-                idx++;
             }
         }
 

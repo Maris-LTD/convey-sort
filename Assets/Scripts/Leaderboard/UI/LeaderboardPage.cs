@@ -81,6 +81,8 @@ namespace MNV
                     PopupManager.Instance.Hide<FindOpponentPopup>();
                 if(PopupManager.Instance.IsShowing<RewardPopup>())
                     PopupManager.Instance.Hide<RewardPopup>();
+                if(PopupManager.Instance.IsShowing<Weekly.WeeklyRewardPopup>())
+                    PopupManager.Instance.Hide<Weekly.WeeklyRewardPopup>();
             }
         }
 
@@ -188,36 +190,22 @@ namespace MNV
 
         private async UniTask PlayRewardAsync(SeasonIntro intro, System.Threading.CancellationToken ctx)
         {
-            bool claimed = false;
-
-            if (weeklyRewardClaimer != null)
+            if (weeklyRewardClaimer == null)
             {
-                try
-                {
-                    await weeklyRewardClaimer.ClaimWeeklyRewardAsync(intro).AttachExternalCancellation(ctx);
-                    claimed = true;
-                }
-                finally
-                {
-                    if (!claimed)
-                        leaderboard.ClaimSeasonReward(intro.Rewards);
-                }
-
+                leaderboard.ClaimSeasonReward(intro.Rewards);
                 return;
             }
 
-            // Fallback: popup reward mặc định.
+            bool claimed = false;
             try
             {
-                PopupManager.Instance.Show<RewardPopup>().Setup("Season Reward!", intro.Rewards);
-                await UniTask.WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>(), cancellationToken: ctx);
+                await weeklyRewardClaimer.ClaimWeeklyRewardAsync(intro).AttachExternalCancellation(ctx);
+                claimed = true;
             }
             finally
             {
-                if (PopupManager.Instance != null && PopupManager.Instance.IsShowing<RewardPopup>())
-                    PopupManager.Instance.Hide<RewardPopup>();
-                
-                leaderboard.ClaimSeasonReward(intro.Rewards);
+                if (!claimed)
+                    leaderboard.ClaimSeasonReward(intro.Rewards);
             }
         }
 

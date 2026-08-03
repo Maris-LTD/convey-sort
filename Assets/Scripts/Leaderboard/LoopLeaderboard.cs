@@ -207,39 +207,63 @@ namespace MNV
     
         public RectTransform GetMyChestRect()
         {
+            LeaderboardItem item = GetMyChestItem();
+            return item != null ? item.ChestRect : null;
+        }
+
+        public ChestUI GetMyChest()
+        {
+            LeaderboardItem item = GetMyChestItem();
+            return item != null ? item.Chest : null;
+        }
+
+        private LeaderboardItem GetMyChestItem()
+        {
             if (myData == null)
                 return null;
 
             int rank = myData.Rank;
             if (rank >= 1 && rank <= top_leaderboard.Length)
-                return top_leaderboard[rank - 1].ChestRect;
+                return top_leaderboard[rank - 1];
 
             if (myRankIndex >= 0)
             {
-                Canvas.ForceUpdateCanvases();   
-                ScrollToMyRank();              
-                Canvas.ForceUpdateCanvases();  
+                Canvas.ForceUpdateCanvases();
+                ScrollToMyRank();
+                Canvas.ForceUpdateCanvases();
 
                 for (int i = 0; i < visibleItems.Count; i++)
                 {
                     if (visibleItems[i].DataIndex == myRankIndex && visibleItems[i].gameObject.activeSelf)
-                        return visibleItems[i].ChestRect;
+                        return visibleItems[i];
                 }
             }
 
-          
+
             if (myRankTop != null && myRankTop.gameObject.activeSelf)
-                return myRankTop.ChestRect;
+                return myRankTop;
             if (myRankBottom != null && myRankBottom.gameObject.activeSelf)
-                return myRankBottom.ChestRect;
+                return myRankBottom;
 
             return null;
         }
-        
+
         public RectTransform GetChestRectForRank(int rank)
         {
+            LeaderboardItem item = GetItemForRank(rank);
+            return item != null ? item.ChestRect : null;
+        }
+
+        public ChestUI GetChestForRank(int rank)
+        {
+            LeaderboardItem item = GetItemForRank(rank);
+            return item != null ? item.Chest : null;
+        }
+
+        private LeaderboardItem GetItemForRank(int rank)
+        {
             if (top_leaderboard != null && rank >= 1 && rank <= top_leaderboard.Length)
-                return top_leaderboard[rank - 1].ChestRect;
+                return top_leaderboard[rank - 1];
 
             return null;
         }

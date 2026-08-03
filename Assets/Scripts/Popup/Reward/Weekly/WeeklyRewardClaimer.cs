@@ -1,6 +1,5 @@
 using Cysharp.Threading.Tasks;
 using Electron.Eject;
-using MNV.Weekly;
 using UnityEngine;
 
 namespace MNV
@@ -8,17 +7,13 @@ namespace MNV
     public class WeeklyRewardClaimer : MonoBehaviour
     {
         [SerializeField] private LoopLeaderboard loopLeaderboard;
-        [SerializeField] private Canvas leaderboardCanvas;
-
-        [Header("Options")]
-        [Tooltip("Scroll đến row của mình trước khi lấy vị trí chest")]
-        [SerializeField] private bool scrollToMyRankFirst = true;
+        [SerializeField] private string fallbackTitle = "Season Reward!";
 
         [Inject] private readonly ILeaderboardService leaderboard;
 
         private ILeaderboardService Leaderboard =>
             leaderboard ?? Eject.GetService<ILeaderboardService>();
-        
+
         public async UniTask ClaimWeeklyRewardAsync(SeasonIntro intro)
         {
             if (intro == null || !intro.HasReward)
@@ -30,58 +25,45 @@ namespace MNV
 
             int rank = intro.RewardRank;
 
-            Vector2 screenPos = GetChestScreenPos(rank);
-            
             bool granted = false;
+
             void GrantOnce()
             {
-                if (granted) return;
+                if (granted)
+                    return;
+
                 granted = true;
                 Leaderboard?.ClaimSeasonReward(rewards);
             }
 
-            WeeklyRewardPopup popup = PopupManager.Instance.Get<WeeklyRewardPopup>();
-            popup.Setup(screenPos, rewards, rank, GrantOnce);
-            PopupManager.Instance.Show<WeeklyRewardPopup>();
+            ChestUI chest = FindChest(rank);
 
-            await UniTask.WaitUntil(() => !PopupManager.Instance.IsShowing<WeeklyRewardPopup>());
-
-            GrantOnce();
+            try
+            {
+                if (chest != null)
+                    await chest.ClaimAsync(rewards, rank, GrantOnce);
+                else
+                    await ShowFallbackAsync(rewards);
+            }
+            finally
+            {
+                GrantOnce();
+            }
         }
-        private Vector2 GetChestScreenPos(int rank)
-        {
-            Vector2 fallback = new Vector2(Screen.width * 0.5f, Screen.height * 0.35f);
 
+        private ChestUI FindChest(int rank)
+        {
             if (loopLeaderboard == null)
-                return fallback;
-            
-            RectTransform chestRect = loopLeaderboard.GetMyChestRect();
-
-            if (chestRect == null)
-                chestRect = loopLeaderboard.GetChestRectForRank(rank);
-
-            if (chestRect == null)
-                return fallback;
-
-            Canvas.ForceUpdateCanvases();
-            return RectTransformUtility.WorldToScreenPoint(GetUICamera(), chestRect.position);
-        }
-
-        private Camera GetUICamera()
-        {
-            Canvas canvas = leaderboardCanvas;
-            if (canvas == null && loopLeaderboard != null)
-                canvas = loopLeaderboard.GetComponentInParent<Canvas>();
-
-            if (canvas == null)
                 return null;
 
-            if (canvas.rootCanvas != null)
-                canvas = canvas.rootCanvas;
+            ChestUI chest = loopLeaderboard.GetMyChest();
+            return chest != null ? chest : loopLeaderboard.GetChestForRank(rank);
+        }
 
-            return canvas.renderMode == RenderMode.ScreenSpaceOverlay
-                ? null
-                : canvas.worldCamera;
+        private async UniTask ShowFallbackAsync(RewardData[] rewards)
+        {
+            PopupManager.Instance.Show<RewardPopup>().Setup(fallbackTitle, rewards);
+            await UniTask.WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
         }
     }
 }
