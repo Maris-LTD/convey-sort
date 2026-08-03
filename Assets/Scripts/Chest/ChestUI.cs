@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using Sirenix.OdinInspector;
+using Spine;
+using Spine.Unity;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,26 +12,58 @@ namespace MNV
     public class ChestUI : MonoBehaviour
     {
         [SerializeField] private Button chestButton;
-        [SerializeField] private Animator animator;
-        [SerializeField] private Image chestImage;
+        [SerializeField] private SkeletonGraphic chestSpine;
 
-        [SerializeField] private List<Sprite> rankChest;
+        [Header("Spine Skins")]
+        [Tooltip("Index 0 = rank 1. Rank vượt quá danh sách sẽ dùng default chest.")]
+        [SerializeField] private List<string> rankSkinNames = new();
+
+        [Header("Default Chest")]
+        [Tooltip("Icon tĩnh dùng cho rank ngoài phạm vi spine.")]
+        [SerializeField] private GameObject defaultChest;
+        [SerializeField] private string defaultRewardTitle = "Season Reward!";
 
         private List<RewardData> listReward;
 
         public List<RewardData> ListReward => listReward;
 
-        public event Action OnChestOpened;
-        public event Action OnChestClosed;
+        public int ChestRank { get; private set; } = 1;
+
+        public bool UseSpineChest => chestSpine != null && chestSpine.gameObject.activeSelf;
+
+        /// <summary>Rect của phần đang hiển thị (spine hoặc default icon) — điểm xuất phát cho popup.</summary>
+        public RectTransform VisualRect
+        {
+            get
+            {
+                if (UseSpineChest)
+                    return (RectTransform)chestSpine.transform;
+
+                if (defaultChest != null && defaultChest.activeSelf)
+                    return (RectTransform)defaultChest.transform;
+
+                return (RectTransform)transform;
+            }
+        }
 
         private IChestRewardBubble bubbleService;
+        private ChestClaimPresenter claimPresenter;
 
         private void Awake()
         {
             bubbleService = ChestRewardBubbleManager.Instance;
 
+            if (chestSpine != null)
+                chestSpine.Initialize(false);
+
             if (chestButton != null)
                 chestButton.onClick.AddListener(OnChestClicked);
+        }
+
+        private void OnDestroy()
+        {
+            if (chestButton != null)
+                chestButton.onClick.RemoveListener(OnChestClicked);
         }
 
         public void SetupRewards(List<RewardData> rewards)
@@ -38,10 +73,67 @@ namespace MNV
 
         public void SetupRewards(int rank, params RewardData[] rewards)
         {
-            var sprite = rank - 1 < rankChest.Count ? rankChest[rank - 1] : rankChest[^1];
-            chestImage.sprite = sprite;
-            chestImage.SetNativeSize();
+            ChestRank = rank;
             listReward = new List<RewardData>(rewards);
+            ApplyRankVisual();
+        }
+
+        public UniTask ClaimAsync(Action onGranted = null)
+        {
+            return ClaimAsync(listReward?.ToArray(), ChestRank, onGranted);
+        }
+
+        public UniTask ClaimAsync(RewardData[] rewards, int rank, Action onGranted = null)
+        {
+            if (rewards != null && rewards.Length > 0)
+                listReward = new List<RewardData>(rewards);
+
+            ChestRank = rank;
+            ApplyRankVisual();
+
+            claimPresenter ??= new ChestClaimPresenter();
+
+            return claimPresenter.ClaimAsync(
+                UseSpineChest,
+                VisualRect,
+                listReward?.ToArray() ?? Array.Empty<RewardData>(),
+                ChestRank,
+                defaultRewardTitle,
+                onGranted);
+        }
+
+        private void ApplyRankVisual()
+        {
+            int skinIndex = ChestRank - 1;
+            bool hasSkin = skinIndex >= 0 && skinIndex < rankSkinNames.Count;
+
+            // Không có default chest thì spine phải luôn bật, nếu không rương sẽ vô hình.
+            bool useSpine = hasSkin || defaultChest == null;
+
+            if (chestSpine != null)
+            {
+                chestSpine.gameObject.SetActive(useSpine);
+
+                if (hasSkin)
+                    ApplySkin(rankSkinNames[skinIndex]);
+            }
+
+            if (defaultChest != null)
+                defaultChest.SetActive(!useSpine);
+        }
+
+        private void ApplySkin(string skinName)
+        {
+            if (string.IsNullOrWhiteSpace(skinName) || chestSpine.Skeleton == null)
+                return;
+
+            Skin skin = chestSpine.Skeleton.Data.FindSkin(skinName);
+            if (skin == null)
+                return;
+
+            chestSpine.Skeleton.SetSkin(skin);
+            chestSpine.Skeleton.SetSlotsToSetupPose();
+            chestSpine.LateUpdate();
         }
 
         private void OnChestClicked()
@@ -51,41 +143,36 @@ namespace MNV
 
         private void ShowRewardBubble()
         {
-            if (listReward == null || listReward.Count == 0)
-                return;
-
-            bubbleService.Show(listReward, (RectTransform)transform);
+            bubbleService ??= ChestRewardBubbleManager.Instance;
+            bubbleService?.Show(listReward, (RectTransform)transform);
         }
 
-        public void OnChestOpenAnimationEvent()
-        {
-            OnChestOpened?.Invoke();
-        }
-
-        public void OnChestCloseAnimationEvent()
-        {
-            OnChestClosed?.Invoke();
-        }
-
+#if UNITY_EDITOR
         [Button]
         private void TestShowBubble()
         {
-            if (listReward == null || listReward.Count == 0)
-            {
-                SetupRewards(
-                    0, RewardData.Coin(100),
-                    RewardData.Live(24),
-                    RewardData.Booster1(5)
-                );
-            }
-
+            EnsureTestRewards();
             ShowRewardBubble();
         }
 
-        private void OnDestroy()
+        [Button]
+        private void TestShowReward(int rank = 1)
         {
-            if (chestButton != null)
-                chestButton.onClick.RemoveListener(OnChestClicked);
+            EnsureTestRewards();
+            ClaimAsync(listReward.ToArray(), rank).Forget();
         }
+
+        private void EnsureTestRewards()
+        {
+            if (listReward != null && listReward.Count > 0)
+                return;
+
+            SetupRewards(
+                ChestRank, RewardData.Coin(100),
+                RewardData.Live(24),
+                RewardData.Booster1(5)
+            );
+        }
+#endif
     }
 }

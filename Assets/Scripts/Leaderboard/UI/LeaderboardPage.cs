@@ -13,15 +13,18 @@ namespace MNV
     public class LeaderboardPage : SlidePage
     {
         [SerializeField] private LoopLeaderboard loop;
+        [SerializeField] private WeeklyRewardClaimer weeklyRewardClaimer;
         [SerializeField] private Button infoButton;
         [SerializeField] private GameObject lockObject;
         [SerializeField] private GameObject leaderboardContent;
         [SerializeField] private TMP_Text openRankText;
-        
+
         [Inject] private readonly ILeaderboardService leaderboard;
         [Inject] private readonly IGamePopup _gamePopup;
 
         private bool loaded;
+        private bool seasonFlowRunning;
+        private CanvasGroup contentBlocker;
         private System.Threading.CancellationTokenSource loopCts;
 
         protected override void Awake()
@@ -40,12 +43,16 @@ namespace MNV
         public override void Show(bool fromRight)
         {
             base.Show(fromRight);
-            
+
             loopCts?.Cancel();
             loopCts = new System.Threading.CancellationTokenSource();
 
+            // link lifetime cua GameObject de destroy cung tu cancel
+            loopCts = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(
+                this.GetCancellationTokenOnDestroy());
+
             var leaderboardUnlock = GameConfigAdapter.LeaderboardUnlockLevel;
-            
+
             bool isUnlocked = UserData.Level >= leaderboardUnlock;
 
             if (openRankText != null)
@@ -59,7 +66,7 @@ namespace MNV
 
             if (isUnlocked)
             {
-                RunSeasonFlow().Forget();
+                RunSeasonFlow(loopCts.Token).Forget();
                 StartSeasonCheckLoop(loopCts.Token).Forget();
             }
         }
@@ -67,6 +74,16 @@ namespace MNV
         private void OnDisable()
         {
             loopCts?.Cancel();
+
+            if (PopupManager.Instance != null)
+            {
+                if(PopupManager.Instance.IsShowing<FindOpponentPopup>())
+                    PopupManager.Instance.Hide<FindOpponentPopup>();
+                if(PopupManager.Instance.IsShowing<RewardPopup>())
+                    PopupManager.Instance.Hide<RewardPopup>();
+                if(PopupManager.Instance.IsShowing<Weekly.WeeklyRewardPopup>())
+                    PopupManager.Instance.Hide<Weekly.WeeklyRewardPopup>();
+            }
         }
 
         private void OnDestroy()
@@ -89,57 +106,148 @@ namespace MNV
                     long activeSeasonId = leaderboard.CurrentSeason.Id;
                     if (UserData.Data.leaderboardSeasonId != activeSeasonId)
                     {
-                        await RunSeasonFlow();
+                        await RunSeasonFlow(cancellationToken);
                     }
                 }
             }
         }
 
-        private async UniTask RunSeasonFlow()
+        private async UniTask RunSeasonFlow(System.Threading.CancellationToken ct)
         {
-            SeasonIntro intro = await leaderboard.PrepareSeasonAsync();
+           
+            if (seasonFlowRunning)
+                return;
 
-            if (intro.IsNewSeason && intro.HasReward)
-                await PlayRewardAsync(intro);
-
-            List<LeaderboardEntry> board;
-
-            if (intro.IsNewSeason || !loaded)
+            seasonFlowRunning = true;
+            try
             {
-                board = await LoadWithPopupAsync(intro.IsNewSeason);
+                SeasonIntro intro = await leaderboard.PrepareSeasonAsync().AttachExternalCancellation(ct);
+
+                if (intro.IsNewSeason && intro.HasReward)
+                {
+                    await RunRewardSeasonFlow(intro, ct);
+                    return;
+                }
+
+
+                bool opponentSearched = intro.IsNewSeason || !loaded;
+
+                List<LeaderboardEntry> board = opponentSearched
+                    ? await LoadWithPopupAsync(intro.IsNewSeason, ct)
+                    : await leaderboard.LoadBoardAsync().AttachExternalCancellation(ct);
+
+                loaded = true;
+
+                if (loop != null)
+                    loop.SetData(board);
+
+                if (opponentSearched)
+                    EnsureValidUsername();
             }
-            else
+            finally
             {
-                board = await leaderboard.LoadBoardAsync();
+                seasonFlowRunning = false;
             }
-
-            loaded = true;
-
-            if (loop != null)
-                loop.SetData(board);
         }
 
-        private async UniTask PlayRewardAsync(SeasonIntro intro)
+    
+        private async UniTask RunRewardSeasonFlow(SeasonIntro intro, System.Threading.CancellationToken ct)
         {
-            PopupManager.Instance.Show<RewardPopup>().Setup("Season Reward!",intro.Rewards);
-            await UniTask.WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
-            leaderboard.ClaimSeasonReward(intro.Rewards);
+            SetInputBlocked(true);
+            try
+            {
+                List<LeaderboardEntry> endedBoard = await leaderboard.LoadEndedBoardAsync().AttachExternalCancellation(ct);
+                if (loop != null)
+                    loop.SetData(endedBoard);
+                
+                await PlayRewardAsync(intro, ct);
+
+                List<LeaderboardEntry> newBoard = await LoadWithPopupAsync(true, ct);
+                if (loop != null)
+                    loop.SetData(newBoard);
+
+                loaded = true;
+            }
+            finally
+            {
+                SetInputBlocked(false);
+            }
+
+            EnsureValidUsername();
         }
 
-        private async UniTask<List<LeaderboardEntry>> LoadWithPopupAsync(bool matchmaking)
+        private void EnsureValidUsername()
         {
-            PopupManager.Instance.Show<FindOpponentPopup>().Setup(GameConfigAdapter.LeaderboardBotCount, matchmaking);
+            if (UserData.Data == null || !UsernameValidator.IsDefaultName(UserData.Data.playerName))
+                return;
 
-            List<LeaderboardEntry> board = matchmaking
-                ? await leaderboard.FindOpponentsAsync()
-                : await leaderboard.LoadBoardAsync();
-            if (matchmaking)
+            if (_gamePopup.IsShowing<EditInfoPopup>())
+                return;
+
+            _gamePopup.Show<EditInfoPopup>();
+        }
+
+        private void SetInputBlocked(bool blocked)
+        {
+            if (leaderboardContent != null)
             {
-                await UniTask.Delay(TimeSpan.FromSeconds(2.5f));
+                if (contentBlocker == null)
+                {
+                    contentBlocker = leaderboardContent.GetComponent<CanvasGroup>();
+                    if (contentBlocker == null)
+                        contentBlocker = leaderboardContent.AddComponent<CanvasGroup>();
+                }
+
+                contentBlocker.blocksRaycasts = !blocked;
+                contentBlocker.interactable = !blocked;
             }
-            
-            PopupManager.Instance.Hide<FindOpponentPopup>();
-            return board;
+
+            if (infoButton != null)
+                infoButton.interactable = !blocked;
+        }
+
+        private async UniTask PlayRewardAsync(SeasonIntro intro, System.Threading.CancellationToken ctx)
+        {
+            if (weeklyRewardClaimer == null)
+            {
+                leaderboard.ClaimSeasonReward(intro.Rewards);
+                return;
+            }
+
+            bool claimed = false;
+            try
+            {
+                await weeklyRewardClaimer.ClaimWeeklyRewardAsync(intro).AttachExternalCancellation(ctx);
+                claimed = true;
+            }
+            finally
+            {
+                if (!claimed)
+                    leaderboard.ClaimSeasonReward(intro.Rewards);
+            }
+        }
+
+        private async UniTask<List<LeaderboardEntry>> LoadWithPopupAsync(bool matchmaking,System.Threading.CancellationToken ct)
+        {
+            PopupManager.Instance.Show<FindOpponentPopup>().Setup(GameConfigAdapter.LeaderboardBotCount + 1, matchmaking);
+            try
+            {
+                List<LeaderboardEntry> board = matchmaking
+                    ? await leaderboard.FindOpponentsAsync()
+                    : await leaderboard.LoadBoardAsync();
+                if (matchmaking)
+                {
+                    await UniTask.Delay(TimeSpan.FromSeconds(2.5f));
+                }
+
+                PopupManager.Instance.Hide<FindOpponentPopup>();
+                return board;
+            }
+            finally
+            {
+                if (PopupManager.Instance != null && PopupManager.Instance.IsShowing<FindOpponentPopup>())
+                    PopupManager.Instance.Hide<FindOpponentPopup>();
+            }
         }
     }
 }
