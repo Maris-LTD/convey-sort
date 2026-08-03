@@ -13,10 +13,12 @@ namespace MNV.RewardFly
         [SerializeField] private List<MonoBehaviour> arrivalHandlers = new();
         [SerializeField] private UnityEvent onEachArrived;
         [SerializeField] private SfxId rewardSfxId;
-        
+        [SerializeField] private HapticType rewardHapticType = HapticType.LightImpact;
+
         private readonly List<IRewardArrivalHandler> _handlers = new();
-        
+
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _gameHaptic;
 
         public RewardTargetId Id => id;
         public RectTransform Rect => anchor != null ? anchor : (RectTransform)transform;
@@ -56,6 +58,16 @@ namespace MNV.RewardFly
         public void PlayReceiveSfx()
         {
             _gameAudio.Play(rewardSfxId);
+        }
+
+        /// <summary>
+        /// Rung khi reward đáp vào target. Nên nối vào cùng UnityEvent với PlayReceiveSfx
+        /// (FXSpawner.onSpawnFx) để ăn theo throttle của FXSpawner — nối vào onEachArrived
+        /// sẽ rung một lần mỗi coin, quá dày.
+        /// </summary>
+        public void PlayReceiveHaptic()
+        {
+            _gameHaptic.Play(rewardHapticType);
         }
     }
 }

@@ -36,6 +36,7 @@ namespace BallSort.Gameplay
         [SerializeField] private float slideDelay = 1.5f;
         [SerializeField] private float continueShowDelay = 0f;
         [SerializeField] private float slidePadding = 50f;
+        [SerializeField] private float hideDelay = 1f;
         [SerializeField] private Ease showEase = Ease.OutCubic;
         [SerializeField] private Ease hideEase = Ease.InCubic;
 
@@ -164,6 +165,11 @@ namespace BallSort.Gameplay
 
         public void HideUI(bool withAnim)
         {
+            HideUI(withAnim, hideDelay);
+        }
+
+        public void HideUI(bool withAnim, float delay)
+        {
             CacheShownPositions();
             _slideSequence?.Kill();
             _isUIShown = false;
@@ -182,12 +188,12 @@ namespace BallSort.Gameplay
 
             if (bottom != null)
             {
-                _slideSequence.Insert(0f, bottom.DOAnchorPos(bottomHidden, slideDuration).SetEase(hideEase));
+                _slideSequence.Insert(delay, bottom.DOAnchorPos(bottomHidden, slideDuration).SetEase(hideEase));
             }
 
             if (top != null)
             {
-                _slideSequence.Insert(0f, top.DOAnchorPos(topHidden, slideDuration).SetEase(hideEase));
+                _slideSequence.Insert(delay, top.DOAnchorPos(topHidden, slideDuration).SetEase(hideEase));
             }
         }
 
@@ -250,9 +256,7 @@ namespace BallSort.Gameplay
             var confirmFailPopup = _gamePopup.Get<ConfirmFailPopup>();
             if (confirmFailPopup != null)
             {
-                var resourceIds = new List<string> { "heart" };
-                var quantities = new Dictionary<string, int> { { "heart", 1 } };
-                confirmFailPopup.Init(resourceIds, quantities, () => ShowLoadingWithCallback(HandleQuitToHome));
+                confirmFailPopup.Init(true, () => ShowLoadingWithCallback(HandleQuitToHome));
             }
 
             _gamePopup.Show<ConfirmFailPopup>();

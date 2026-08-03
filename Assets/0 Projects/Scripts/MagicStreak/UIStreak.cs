@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using Electron.Eject;
 using TMPro;
@@ -12,52 +13,102 @@ namespace BallSort.MagicStreak
         [SerializeField] private RectTransform _currentItem;
         [SerializeField] private TextMeshProUGUI _streakText;
         [SerializeField] private bool _hasAnimation;
+        [SerializeField] private float sequenceDelay = 1;
 
         private const float StepDelay = 0.15f;
 
-        private int _currentStreak;
-
         [Inject] private readonly IMagicStreakController _magicStreakController;
+
+        private Tween _moveTween;
+        private Tween _sizeTween;
 
         private void Awake()
         {
-            _currentStreak = _magicStreakController.CurrentStreak;
-            _currentItem.anchoredPosition = _streakItems[ItemIndex(_currentStreak)].anchoredPosition;
+            InitTexts();
+            SetStreak(_magicStreakController.CurrentStreak);
+        }
 
+        private void OnEnable()
+        {
+            var newStreak = _magicStreakController.CurrentStreak;
+            if (_hasAnimation && newStreak > 0)
+            {
+                SetStreak(newStreak - 1);
+                TweenToStreak(newStreak, sequenceDelay);
+            }
+            else
+            {
+                SetStreak(newStreak);
+            }
+        }
+
+        public void SetStreak(int streak)
+        {
+            KillTweens();
+
+            int index = ItemIndex(streak);
+            if (index < 0 || index >= _streakItems.Length) return;
+
+            var targetItem = _streakItems[index];
+            _currentItem.anchoredPosition = targetItem.anchoredPosition;
+            _currentItem.sizeDelta = targetItem.rect.size + new Vector2(30, 63);
+            _streakText.text = "x" + MagicStreakEventController.GetMultiplier(streak);
+        }
+
+        public void TweenToStreak(int targetStreak, float delay = 0, Action onComplete = null)
+        {
+            KillTweens();
+
+            int index = ItemIndex(targetStreak);
+            if (index < 0 || index >= _streakItems.Length)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+
+            var targetItem = _streakItems[index];
+            var targetPos = targetItem.anchoredPosition;
+            var targetSize = targetItem.rect.size + new Vector2(30, 63);
+
+            _moveTween = _currentItem.DOAnchorPos(targetPos, StepDelay)
+                .SetEase(Ease.InOutSine)
+                .SetDelay(delay)
+                .SetLink(_currentItem.gameObject);
+
+            _sizeTween = _currentItem.DOSizeDelta(targetSize, StepDelay)
+                .SetEase(Ease.InOutSine)
+                .SetDelay(delay)
+                .SetLink(_currentItem.gameObject)
+                .OnComplete(() =>
+                {
+                    _streakText.text = "x" + MagicStreakEventController.GetMultiplier(targetStreak);
+                    onComplete?.Invoke();
+                });
+        }
+
+        private void InitTexts()
+        {
             int textCount = Mathf.Min(_streakTexts.Length, MagicStreakEventController.StreakMultipliers.Length);
             for (var i = 0; i < textCount; i++)
             {
                 _streakTexts[i].text = "x" + MagicStreakEventController.StreakMultipliers[i];
             }
-            _streakText.text =  "x" + MagicStreakEventController.GetMultiplier(_currentStreak);
         }
 
-        // CurrentStreak = 0 khi event vừa hết hạn (EndEvent reset về 0) → phải clamp.
-        private int ItemIndex(int streak) => Mathf.Clamp(streak - 1, 0, _streakItems.Length - 1);
-
-        private void OnEnable()
+        private int ItemIndex(int streak)
         {
-            DoAnimation();
+            return Mathf.Clamp(streak - 1, 0, _streakItems.Length - 1);
         }
 
-        void DoAnimation()
+        private void KillTweens()
         {
-            var newStreak = _magicStreakController.CurrentStreak;
-            if (_currentStreak == newStreak) return;
+            _moveTween?.Kill();
+            _sizeTween?.Kill();
+        }
 
-            var targetPos = _streakItems[ItemIndex(newStreak)].anchoredPosition;
-
-            if (_hasAnimation)
-            {
-                var moveTime = Mathf.Abs(newStreak - _currentStreak) * StepDelay;
-                _currentItem.DOAnchorPos(targetPos, moveTime).SetEase(Ease.InSine).SetLink(_currentItem.gameObject).SetTarget(_currentItem);
-            }
-            else
-            {
-                _currentItem.anchoredPosition = targetPos;
-            }
-            _currentStreak = newStreak;
-            _streakText.text = "x" + MagicStreakEventController.GetMultiplier(newStreak);
+        private void OnDestroy()
+        {
+            KillTweens();
         }
     }
 }

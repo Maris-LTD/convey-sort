@@ -56,9 +56,7 @@ namespace MNV
             var confirmFailPopup = PopupManager.Instance.Get<ConfirmFailPopup>();
             if (confirmFailPopup != null)
             {
-                var resourceIds = new List<string> { "heart" };
-                var quantities = new Dictionary<string, int> { { "heart", 1 } };
-                confirmFailPopup.Init(resourceIds, quantities, () =>
+                confirmFailPopup.Init(true, () =>
                 {
                     ShowLoadingWithCallback(HandleRetry);
                 });
