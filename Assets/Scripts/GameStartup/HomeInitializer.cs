@@ -7,6 +7,7 @@ using MNV.Notification;
 using System.Collections;
 using UnityEngine;
 using VCGames.LiveOps;
+using VCGames.LiveOps.Analytics;
 
 namespace MNV
 {
@@ -19,6 +20,7 @@ namespace MNV
         public static bool MAXReady { get; private set; }
         public static bool RemoteConfigReady { get; private set; }
         public static bool LiveOpsReady { get; private set; }
+        public static bool AnalyticsReady { get; private set; }
 
         private void Start()
         {
@@ -30,6 +32,10 @@ namespace MNV
         private IEnumerator InitializeServices()
         {
             Debug.Log("=== Initialize Services ===");
+
+            // Trước LiveOps: analytics phải chạy được cả khi LiveOps init hỏng — đó đúng là lúc
+            // sdk_diagnostic cần log nhất. Không async, không chặn frame.
+            InitAnalytics();
 
             // Không chặn game
             StartCoroutine(InitFirebase());
@@ -146,6 +152,37 @@ namespace MNV
             yield return WaitUntilOrTimeout(() => done, 20f);
 
             Debug.Log($"RemoteConfig Ready: {RemoteConfigReady}");
+        }
+
+        #endregion
+
+        #region Analytics
+
+        // API key KHÔNG phải secret — sống trong binary là thiết kế (như GA4/Amplitude), server xoay
+        // key được mà không cần app update. Đừng đẩy vào ScriptableObject "cho an toàn".
+        private const string AnalyticsApiKey = "vcak_TImGANp4IEilrdvMuWS9TZRyIDKe_hsWbuofAicAIgw";
+
+        private void InitAnalytics()
+        {
+            try
+            {
+                LiveOpsAnalytics.Init(new AnalyticsOptions
+                {
+                    GameId = "ballsort",   // TRÙNG LiveOpsOptions.GameId
+                    ApiKey = AnalyticsApiKey,
+                    VerboseLogging = Debug.isDebugBuild,
+                });
+
+                AnalyticsReady = true;
+            }
+            catch (Exception e)
+            {
+                // Chỉ throw khi options thiếu field bắt buộc — bug tích hợp. Nuốt ở đây để một dòng
+                // config sai không kéo sập cả chuỗi init (Firebase/Adjust/CMP/Ads nằm sau nó).
+                Debug.LogError($"Analytics init failed: {e}");
+            }
+
+            Debug.Log($"Analytics Ready: {AnalyticsReady}");
         }
 
         #endregion
