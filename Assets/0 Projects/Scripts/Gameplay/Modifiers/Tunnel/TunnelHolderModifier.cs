@@ -5,6 +5,8 @@ namespace BallSort.Gameplay
     public class TunnelHolderModifier : IHolderModifier
     {
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IHolderService _holderService;
+        
         private Holder _holder;
         private readonly System.Collections.Generic.Queue<Mover> _backlog = new();
 
@@ -90,6 +92,11 @@ namespace BallSort.Gameplay
 
         public bool ModifyCanClickMover(Mover mover, bool currentCanClick)
         {
+            if (_holderService.MaxMoversOnSplines - _holderService.GetActiveMoversOnSplinesCount() < 2)
+            {
+                return false;
+            }
+            
             return currentCanClick;
         }
     }

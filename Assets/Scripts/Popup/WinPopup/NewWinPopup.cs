@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using BallSort;
+using MNV.Monetization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -34,6 +36,8 @@ namespace MNV.WinPopup
         [SerializeField] private WinFace normalFace;
         [SerializeField] private WinFace hardFace;
         [SerializeField] private WinFace superHardFace;
+        [SerializeField] private OfferCatalogConfig offerCatalog;
+        [SerializeField] private string removeAdsOfferId = "remove_ads";
 
         private readonly float _coin = GameConfigAdapter.WinCoin;
         private int _coinMultiplier = 1;
@@ -44,6 +48,8 @@ namespace MNV.WinPopup
         [Inject] private readonly IGameAdsService gameAdsService;
         [Inject] private readonly ILevelFlowService levelFlowService;
         [Inject] private readonly IGameCoinData _gameCoinData;
+        [Inject] private readonly IOfferService _offerService;
+        [Inject] private readonly IOfferPopupRouter _offerRouter;
 
         protected override void Awake()
         {
@@ -172,7 +178,7 @@ namespace MNV.WinPopup
             {
                 AdsConfirmGate.MarkShown();
                 PopupManager.Instance.Get<AdsConfirmPopup>()
-                    .Init(ShowLoadingAndLoadNextLevel, ShowMiniShopThenNextLevel);
+                    .Init(ShowLoadingAndLoadNextLevel, ShowRemoveAdsOfferThenNextLevel);
                 PopupManager.Instance.Hide<NewWinPopup>();
                 PopupManager.Instance.Show<AdsConfirmPopup>();
                 return;
@@ -181,11 +187,57 @@ namespace MNV.WinPopup
             ShowLoadingAndLoadNextLevel();
         }
 
-        private void ShowMiniShopThenNextLevel()
+        /// <summary>
+        /// "Check offer" của AdsConfirmPopup → mở RemoveAdsOffer popup, đóng xong mới
+        /// load level tiếp. Present thẳng qua router, không qua OfferService.Show() vì
+        /// cái đó chặn ở ShowRule.levelUnlock (25) trong khi AdsConfirmGate mở từ 15.
+        /// </summary>
+        private void ShowRemoveAdsOfferThenNextLevel()
         {
-            var miniShop = PopupManager.Instance.Get<MiniShopPopup>();
-            miniShop.SetOnClose(ShowLoadingAndLoadNextLevel);
-            PopupManager.Instance.Show<MiniShopPopup>();
+            IapOfferConfig offer = FindOffer(removeAdsOfferId);
+            IOfferPopup popup = null;
+
+            if (offer != null && _offerRouter != null)
+            {
+                popup = _offerRouter.Present(offer.PopupKind, p =>
+                {
+                    p.Setup(offer);
+
+                    void OnPurchased(string productId) => _offerService?.NotifyChanged();
+
+                    void OnClosed()
+                    {
+                        p.OnClosed -= OnClosed;
+                        p.ProductPurchased -= OnPurchased;
+                        ShowLoadingAndLoadNextLevel();
+                    }
+
+                    p.ProductPurchased += OnPurchased;
+                    p.OnClosed += OnClosed;
+                });
+            }
+            
+            if (popup == null)
+            {
+                Debug.LogWarning($"[NewWinPopup] Không present được offer '{removeAdsOfferId}' " +
+                                 "(offerCatalog chưa wire hoặc offerId sai) → load level tiếp.");
+                ShowLoadingAndLoadNextLevel();
+            }
+        }
+
+        private IapOfferConfig FindOffer(string offerId)
+        {
+            if (offerCatalog == null || string.IsNullOrEmpty(offerId))
+                return null;
+
+            IReadOnlyList<IapOfferConfig> offers = offerCatalog.Offers;
+            for (int i = 0; i < offers.Count; i++)
+            {
+                if (offers[i] != null && offers[i].OfferId == offerId)
+                    return offers[i];
+            }
+
+            return null;
         }
 
         private void ShowLoadingAndLoadNextLevel()

@@ -1573,7 +1573,8 @@ MonoBehaviour:
   slideDuration: 0.5
   slideDelay: 1.5
   continueShowDelay: 0
-  slidePadding: 50
+  slidePadding: 150
+  hideDelay: 1.5
   showEase: 9
   hideEase: 8
 --- !u!1 &3790157076908855566
@@ -3275,7 +3276,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a1a431d4125c564ab0548d65aab9a82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.GameFlow.WinDelayStep
-  duration: 2
+  duration: 3
 --- !u!1 &7793497093030915290
 GameObject:
   m_ObjectHideFlags: 0
@@ -3344,7 +3345,7 @@ MonoBehaviour:
   m_text: SUPER HARD
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 8dab741f78397e744808a116f4d690ed, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 3cfc4291ba356cb49bcd653ffb9bc0e9, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3466,7 +3467,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &292600771286383670
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3542,7 +3543,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &4356400315074336041
 RectTransform:
   m_ObjectHideFlags: 0

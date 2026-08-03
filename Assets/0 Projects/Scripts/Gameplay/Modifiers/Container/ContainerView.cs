@@ -42,6 +42,8 @@ namespace BallSort.Gameplay
 
         public void SetUp(int requiredColor)
         {
+            _propBlock ??= new MaterialPropertyBlock();
+            
             mainRequiredColor.sharedMaterial = colorConfigDb.GetMainMaterial(requiredColor);
             mainRequiredColor.transform.localScale = Vector3.one;
             

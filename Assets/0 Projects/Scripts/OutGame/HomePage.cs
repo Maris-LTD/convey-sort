@@ -26,12 +26,16 @@ namespace BallSort.OutGame
         [SerializeField] private List<OfferButton> offerButtons = new();
         [SerializeField] private UIMagicStreakSlider magicStreakSlider;
         [SerializeField] private DailyBonusConfig dailyBonusConfig;
+        [SerializeField] private OfferCatalogConfig offerCatalog;
+        [SerializeField] private string removeAdsOfferId = "remove_ads";
 
         public event Action OnPlayClicked;
 
         [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IGameUserData _gameUserData;
         [Inject] private readonly HomeOfferPresenter _offerPresenter;
+        [Inject] private readonly IOfferService _offerService;
+        [Inject] private readonly IOfferPopupRouter _offerRouter;
         [Inject] private readonly IMagicStreakController _magicStreakController;
         [Inject] private readonly IJourneyController _journeyController;
         [Inject] private readonly ISegmentTrackingStore _segmentStore;
@@ -139,7 +143,7 @@ namespace BallSort.OutGame
             {
                 AdsConfirmGate.MarkShown();
                 PopupManager.Instance.Get<AdsConfirmPopup>()
-                    .Init(ContinueToPlay, GoToShop);
+                    .Init(ContinueToPlay, ShowRemoveAdsOffer);
                 PopupManager.Instance.Show<AdsConfirmPopup>();
                 return;
             }
@@ -152,9 +156,56 @@ namespace BallSort.OutGame
             OnPlayClicked?.Invoke();
         }
 
-        private void GoToShop()
+        /// <summary>
+        /// "Check offer" của AdsConfirmPopup → mở RemoveAdsOffer popup.
+        /// Present thẳng qua router, không qua OfferService.Show() vì cái đó chặn ở
+        /// ShowRule.levelUnlock (25) trong khi AdsConfirmGate đã mở từ level 15.
+        /// </summary>
+        private void ShowRemoveAdsOffer()
         {
-            PageManager.Instance.Open(PageType.Shop);
+            IapOfferConfig offer = FindOffer(removeAdsOfferId);
+            if (offer == null || _offerRouter == null)
+            {
+                Debug.LogWarning($"[HomePage] Không present được offer '{removeAdsOfferId}' " +
+                                 "(offerCatalog chưa wire hoặc offerId sai).");
+                return;
+            }
+
+            _offerRouter.Present(offer.PopupKind, popup =>
+            {
+                popup.Setup(offer);
+
+               
+                void OnPurchased(string productId)
+                {
+                    _offerService?.NotifyChanged();
+                    RefreshOfferButtons();
+                }
+
+                void OnClosed()
+                {
+                    popup.OnClosed -= OnClosed;
+                    popup.ProductPurchased -= OnPurchased;
+                }
+
+                popup.ProductPurchased += OnPurchased;
+                popup.OnClosed += OnClosed;
+            });
+        }
+
+        private IapOfferConfig FindOffer(string offerId)
+        {
+            if (offerCatalog == null || string.IsNullOrEmpty(offerId))
+                return null;
+
+            IReadOnlyList<IapOfferConfig> offers = offerCatalog.Offers;
+            for (int i = 0; i < offers.Count; i++)
+            {
+                if (offers[i] != null && offers[i].OfferId == offerId)
+                    return offers[i];
+            }
+
+            return null;
         }
 
         private IEnumerator CollectDefaultCoin()

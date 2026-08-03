@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -5,39 +6,58 @@ namespace MNV
 {
     public class AudioPool
     {
-        private readonly AudioSource[] sources;
+        // Chặn runaway. Coin cần ~18 voice cùng lúc (clip 0.893s / arrival mỗi 0.05s),
+        // phần còn lại là headroom cho sfx khác chạy chồng.
+        private const int HardCap = 32;
+
+        private readonly List<AudioSource> sources;
+        private readonly Transform parent;
+        private readonly AudioMixerGroup mixerGroup;
 
         public AudioPool(
             Transform parent,
             int size,
             AudioMixerGroup mixerGroup)
         {
-            sources = new AudioSource[size];
+            this.parent = parent;
+            this.mixerGroup = mixerGroup;
+
+            sources = new List<AudioSource>(size);
 
             for (int i = 0; i < size; i++)
-            {
-                var go = new GameObject($"Audio_{i}");
-
-                go.transform.SetParent(parent);
-
-                var source = go.AddComponent<AudioSource>();
-
-                source.playOnAwake = false;
-                source.outputAudioMixerGroup = mixerGroup;
-
-                sources[i] = source;
-            }
+                Create();
         }
 
+        /// <summary>
+        /// Source rảnh đầu tiên; hết thì tạo thêm (tới HardCap). Trước đây trả null khi
+        /// hết, mà SfxManager.Play() gặp null là return luôn → tiếng bị bỏ im lặng, nghe
+        /// như âm thanh đứt một nhịp giữa chuỗi coin rồi mới chạy tiếp.
+        /// </summary>
         public AudioSource GetAvailable()
         {
-            foreach (var source in sources)
+            for (int i = 0; i < sources.Count; i++)
             {
-                if (!source.isPlaying)
-                    return source;
+                if (!sources[i].isPlaying)
+                    return sources[i];
             }
 
-            return null;
+            return sources.Count < HardCap ? Create() : null;
+        }
+
+        private AudioSource Create()
+        {
+            var go = new GameObject($"Audio_{sources.Count}");
+
+            go.transform.SetParent(parent);
+
+            var source = go.AddComponent<AudioSource>();
+
+            source.playOnAwake = false;
+            source.outputAudioMixerGroup = mixerGroup;
+
+            sources.Add(source);
+
+            return source;
         }
     }
 }
