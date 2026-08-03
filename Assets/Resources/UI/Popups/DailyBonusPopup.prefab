@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 5581258012436791193}
   - component: {fileID: 6789959090782683364}
   - component: {fileID: 1508982841449134806}
+  - component: {fileID: 5443003255595083924}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -40,7 +41,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 678}
+  m_AnchoredPosition: {x: 0, y: 750}
   m_SizeDelta: {x: 828, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7516954141684322425
@@ -178,6 +179,7 @@ MonoBehaviour:
   _relativeFontSize: 0
   _filters:
   - {fileID: 3450828295681309822}
+  - {fileID: 5443003255595083924}
   - {fileID: 1508982841449134806}
   - {fileID: 5581258012436791193}
   - {fileID: 6789959090782683364}
@@ -206,7 +208,7 @@ MonoBehaviour:
   _useSquareAspectRatio: 0
   _gradient:
     serializedVersion: 2
-    key0: {r: 0.99607843, g: 0.8980392, b: 0.22745098, a: 0.9019608}
+    key0: {r: 0.99607843, g: 0.8980392, b: 0.22745098, a: 1}
     key1: {r: 0.9764706, g: 0.6862745, b: 0.10980392, a: 1}
     key2: {r: 0.03116761, g: 0.9716981, b: 0.5848317, a: 0}
     key3: {r: 0.03116761, g: 0.9716981, b: 0.5848317, a: 0}
@@ -357,7 +359,7 @@ MonoBehaviour:
     m_NumColorKeys: 2
     m_NumAlphaKeys: 2
   _reverseTexture: 0
-  _offset: 1
+  _offset: 0
   _animationTrigger: 1
   _scrollDeltaTime: 0
   _scrollSpeed: 800
@@ -391,6 +393,31 @@ MonoBehaviour:
   _hardness: 1
   _color: {r: 0.8235294, g: 0.31764707, b: 0.011764706, a: 1}
   _mode: 0
+--- !u!114 &5443003255595083924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 527895893699473428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ed911e8922bb7b408a8465e024d4eb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChocDino.UIFX::ChocDino.UIFX.DropShadowFilter
+  _strength: 0.5
+  _renderSpace: 0
+  _expand: 1
+  _sourceArea: 0
+  _downSample: 0
+  _blur: 8
+  _sourceAlpha: 1
+  _angle: 135
+  _distance: 6
+  _spread: 0
+  _hardness: 1
+  _color: {r: 1, g: 0.9843137, b: 0.6156863, a: 1}
+  _mode: 1
 --- !u!1 &1119289865503084008
 GameObject:
   m_ObjectHideFlags: 0
@@ -632,7 +659,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 678}
+  m_AnchoredPosition: {x: 0, y: 750}
   m_SizeDelta: {x: 828, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &5437458440661847945
@@ -2155,7 +2182,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &5725804398379427872
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2265,6 +2292,7 @@ MonoBehaviour:
   winnerHold: 0.1
   claimDelay: 0.2
   flyRewardToCenter: 1
+  moveDoneSfx: 117
   moveDuration: 0.35
   moveStagger: 0.1
   moveEase: 7

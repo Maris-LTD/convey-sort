@@ -13,6 +13,13 @@ namespace MNV
 
         public bool IsShowing { get; protected set; }
 
+        /// <summary>
+        /// Còn nhìn thấy trên màn hình: đang show, hoặc đã gọi Hide() nhưng tween đóng
+        /// chưa chạy xong. IsShowing tắt ngay ở đầu Hide() nên riêng nó là không đủ để
+        /// biết layer popup đã sạch chưa.
+        /// </summary>
+        public bool IsVisible => IsShowing || gameObject.activeSelf;
+
         protected System.Action _onHideComplete;
         protected bool _invokeCallbackOnHide;
 
