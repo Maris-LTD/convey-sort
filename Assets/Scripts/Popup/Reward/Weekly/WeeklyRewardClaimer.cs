@@ -30,7 +30,7 @@ namespace MNV
 
             int rank = intro.RewardRank;
 
-            Vector2 screenPos = GetChestScreenPos();
+            Vector2 screenPos = GetChestScreenPos(rank);
             
             bool granted = false;
             void GrantOnce()
@@ -48,34 +48,40 @@ namespace MNV
 
             GrantOnce();
         }
-        // chua lay duoc vi tri thuc cua chest nen no mac dinh day sang miidle screen
-
-        private Vector2 GetChestScreenPos()
+        private Vector2 GetChestScreenPos(int rank)
         {
-
             Vector2 fallback = new Vector2(Screen.width * 0.5f, Screen.height * 0.35f);
 
             if (loopLeaderboard == null)
                 return fallback;
             
-            if (scrollToMyRankFirst)
-                loopLeaderboard.ScrollToMyRank();
-
             RectTransform chestRect = loopLeaderboard.GetMyChestRect();
+
+            if (chestRect == null)
+                chestRect = loopLeaderboard.GetChestRectForRank(rank);
+
             if (chestRect == null)
                 return fallback;
 
+            Canvas.ForceUpdateCanvases();
             return RectTransformUtility.WorldToScreenPoint(GetUICamera(), chestRect.position);
         }
 
         private Camera GetUICamera()
         {
-            if (leaderboardCanvas == null)
+            Canvas canvas = leaderboardCanvas;
+            if (canvas == null && loopLeaderboard != null)
+                canvas = loopLeaderboard.GetComponentInParent<Canvas>();
+
+            if (canvas == null)
                 return null;
-            
-            return leaderboardCanvas.renderMode == RenderMode.ScreenSpaceOverlay
+
+            if (canvas.rootCanvas != null)
+                canvas = canvas.rootCanvas;
+
+            return canvas.renderMode == RenderMode.ScreenSpaceOverlay
                 ? null
-                : leaderboardCanvas.worldCamera;
+                : canvas.worldCamera;
         }
     }
 }
