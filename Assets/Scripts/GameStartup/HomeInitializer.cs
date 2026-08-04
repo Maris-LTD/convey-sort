@@ -216,7 +216,7 @@ namespace MNV
             Debug.Log($"LiveOps Ready: {LiveOpsReady} (levels: {LiveOps.Levels.Count})");
             // ID để admin add vào Test Devices trên Console. Tester bản store lấy bằng overlay:
             // chạm 7 lần góc trên-trái.
-            Debug.Log($"LiveOps channel: {LiveOps.Channel} · DeviceId: {LiveOps.DeviceId} · UserId: {LiveOps.UserId}");
+            Debug.Log($"LiveOps channel: {LiveOps.Channel} · InstallId: {LiveOps.InstallId}");
             LiveOpsTesterIdOverlay.Install();
         }
 
