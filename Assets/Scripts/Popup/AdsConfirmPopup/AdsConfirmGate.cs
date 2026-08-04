@@ -12,7 +12,7 @@ namespace MNV
         public static bool ShouldShow(int level)
         {
             return !_shownThisSession
-                   && level >= MinLevel
+                   && level == MinLevel
                    && !IsRemoveAdsPurchased();
         }
 

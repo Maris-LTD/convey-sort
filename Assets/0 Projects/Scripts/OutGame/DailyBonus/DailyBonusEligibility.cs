@@ -65,8 +65,9 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 
         private static double GetDaySeconds(SegmentTrackingData data, DateTime now)
         {
-            long dayBase = data.playTimes.Count > 0 ? data.playTimes[^1] : 0;
-            return dayBase + GetSessionSeconds(data, now);
+            // dayPlaySeconds reset theo nửa đêm LOCAL (đồng bộ cổng claim), cộng phần session
+            // đang chạy chưa flush. KHÔNG dùng playTimes[^1] nữa vì bucket đó theo rrDay/UTC.
+            return data.dayPlaySeconds + GetSessionSeconds(data, now);
         }
     }
 }

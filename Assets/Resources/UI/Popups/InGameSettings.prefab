@@ -265,8 +265,8 @@ MonoBehaviour:
   alphaPanel: 250
   musicToggle: {fileID: 981386903785216298}
   sfxToggle: {fileID: 735233894121206663}
-  vibrationToggle: {fileID: 0}
-  notificationToggle: {fileID: 0}
+  vibrationToggle: {fileID: 7629876618759146006}
+  notificationToggle: {fileID: 6609339307618884460}
   retryButton: {fileID: 6763529777073331660}
   homeButton: {fileID: 6047855971299657519}
 --- !u!114 &735233894121206663 stripped
@@ -318,6 +318,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &6609339307618884460 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5880098814377545784, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
+  m_PrefabInstance: {fileID: 730526119795428180}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8667c3d2a3dafe9499f6c47c531d77eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingToggle
 --- !u!114 &6763529777073331660 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6340993362311943832, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
@@ -329,6 +340,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &7629876618759146006 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7188200196801528130, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
+  m_PrefabInstance: {fileID: 730526119795428180}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8667c3d2a3dafe9499f6c47c531d77eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingToggle
 --- !u!225 &7788224923445594417 stripped
 CanvasGroup:
   m_CorrespondingSourceObject: {fileID: 7365088463216738917, guid: 5878298c92c7c1b489f39585e73ae376, type: 3}
