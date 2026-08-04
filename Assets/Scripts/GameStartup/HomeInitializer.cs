@@ -55,6 +55,9 @@ namespace MNV
 
 #if UNITY_IOS
         yield return InitATT();
+
+        // Đăng ký TRƯỚC AdsManager.Init vì chính nó gọi MaxSdk.InitializeSdk().
+        MaxSdkCallbacks.OnSdkInitializedEvent += ReportAttStatusToAnalytics;
 #else
             ATTReady = true;
 #endif
@@ -135,6 +138,47 @@ namespace MNV
             Debug.Log($"ATT Ready: {ATTReady}");
         }
 
+#if UNITY_IOS
+        // Nguồn att_status là MAX chứ không phải ATTManager: project không cài
+        // com.unity.ads.ios-support nên ATTrackingStatusBinding không tồn tại (xem ATTManager).
+        //
+        // Vì sao cần: att_status được stamp vào mọi consent_update, và eCPM nhóm denied thấp hơn hẳn
+        // nhóm authorized — thiếu field này thì một cú tụt ARPDAU do tỷ lệ opt-in đổi bị chẩn nhầm
+        // thành "game tệ đi".
+        //
+        // Nhãn `restored` cho MỌI lần khai: MAX chỉ cho biết trạng thái hiện tại, không cho biết user
+        // vừa trả lời prompt hay đã trả lời từ lần cài trước. Thiếu một nhãn `prompt` còn hơn bịa ra
+        // trong hồ sơ compliance một "quyết định" chưa từng xảy ra.
+        private static void ReportAttStatusToAnalytics(MaxSdkBase.SdkConfiguration config)
+        {
+            MaxSdkCallbacks.OnSdkInitializedEvent -= ReportAttStatusToAnalytics;
+
+            string status;
+            switch (config.AppTrackingStatus)
+            {
+                case MaxSdkBase.AppTrackingStatus.Authorized:
+                    status = AttStatus.Authorized;
+                    break;
+                case MaxSdkBase.AppTrackingStatus.Denied:
+                    status = AttStatus.Denied;
+                    break;
+                case MaxSdkBase.AppTrackingStatus.Restricted:
+                    status = AttStatus.Restricted;
+                    break;
+                case MaxSdkBase.AppTrackingStatus.NotDetermined:
+                    status = AttStatus.NotDetermined;
+                    break;
+                default:
+                    // Unavailable = máy < iOS 14, không có ATT. Khai `not_determined` ở đây là trộn
+                    // "chưa hỏi" với "không hỏi được" vào cùng một con số.
+                    return;
+            }
+
+            LiveOpsAnalytics.SetAttStatus(status, ConsentSource.Restored);
+            Debug.Log($"Analytics ATT status: {status}");
+        }
+#endif
+
         #endregion
 
         #region Remote Config
@@ -173,7 +217,10 @@ namespace MNV
                     VerboseLogging = Debug.isDebugBuild,
                 });
 
-                AnalyticsReady = true;
+                // KHÔNG gán `true` thẳng: Init chỉ ném khi options thiếu field. Lỗi khác (đĩa đầy,
+                // không quyền ghi) bị nuốt bên trong SDK và module tắt hẳn — catch dưới không chạy,
+                // nên gán tay là báo Ready đúng lúc analytics đang chết.
+                AnalyticsReady = LiveOpsAnalytics.IsInitialized;
             }
             catch (Exception e)
             {
