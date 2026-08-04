@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using BallSort.GameData;
-using UnityEngine;
 using Random = UnityEngine.Random;
 
 namespace BallSort.LevelBalance
@@ -33,20 +32,52 @@ namespace BallSort.LevelBalance
             return _remap.Count;
         }
 
+        // Hai cách đổi đều giữ nguyên số bóng mỗi màu: đổi sang màu chưa xuất hiện (màu cũ biến mất), hoặc
+        // hai màu đang có tráo cho nhau. Cách thứ hai vẫn dùng được khi color config đã hết màu mới.
         private void BuildRemap()
         {
             _remap.Clear();
 
-            int swapCount = Mathf.Min(_sourcePool.Count / 2, _targetPool.Count);
-            if (swapCount <= 0) return;
+            int budget = _sourcePool.Count / 2;
+            if (budget <= 0) return;
 
             Shuffle(_sourcePool);
             Shuffle(_targetPool);
 
-            for (int i = 0; i < swapCount; i++)
+            int freshCursor = 0;
+            int changed = 0;
+
+            for (int i = 0; i < _sourcePool.Count && changed < budget; i++)
             {
-                _remap[_sourcePool[i]] = _targetPool[i];
+                int source = _sourcePool[i];
+                if (_remap.ContainsKey(source)) continue;
+
+                bool canUseFresh = freshCursor < _targetPool.Count;
+                int partner = FindFreePartner(i + 1);
+                bool canPair = partner >= 0 && changed + 2 <= budget;
+
+                if (canUseFresh && (!canPair || Random.Range(0, 2) == 0))
+                {
+                    _remap[source] = _targetPool[freshCursor++];
+                    changed++;
+                    continue;
+                }
+
+                if (!canPair) break;
+
+                _remap[source] = partner;
+                _remap[partner] = source;
+                changed += 2;
             }
+        }
+
+        private int FindFreePartner(int startIndex)
+        {
+            for (int i = startIndex; i < _sourcePool.Count; i++)
+            {
+                if (!_remap.ContainsKey(_sourcePool[i])) return _sourcePool[i];
+            }
+            return -1;
         }
 
         private static void Shuffle(List<int> pool)
@@ -68,8 +99,8 @@ namespace BallSort.LevelBalance
             CollectMoverColors(levelData.holders, _usedColors);
             CollectMoverColors(levelData.continueHolders, _usedColors);
 
-            HolderMechanicInspector.CollectSameColorIds(levelData.holders, _reservedColors);
-            HolderMechanicInspector.CollectSameColorIds(levelData.continueHolders, _reservedColors);
+            HolderMechanicInspector.CollectMechanicColorIds(levelData.holders, _reservedColors);
+            HolderMechanicInspector.CollectMechanicColorIds(levelData.continueHolders, _reservedColors);
 
             foreach (var colorId in _usedColors)
             {
@@ -80,7 +111,9 @@ namespace BallSort.LevelBalance
             for (int i = 0; i < configs.Count; i++)
             {
                 int colorId = configs[i].colorId;
-                if (!_usedColors.Contains(colorId)) _targetPool.Add(colorId);
+                if (_usedColors.Contains(colorId) || _reservedColors.Contains(colorId)) continue;
+
+                _targetPool.Add(colorId);
             }
         }
 
@@ -95,7 +128,7 @@ namespace BallSort.LevelBalance
 
                 for (int j = 0; j < movers.Count; j++)
                 {
-                    if (movers[j] != null) result.Add(movers[j].colorId);
+                    if (!LayerCellGrid.IsEmptySlot(movers[j])) result.Add(movers[j].colorId);
                 }
             }
         }

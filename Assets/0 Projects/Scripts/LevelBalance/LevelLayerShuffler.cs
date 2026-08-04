@@ -96,6 +96,13 @@ namespace BallSort.LevelBalance
             int startB = layerB * width;
             if (startA + width > a.movers.Count || startB + width > b.movers.Count) return false;
 
+            // Slot trống nằm ở phía trước khay, tráo bóng thật vào đó sẽ tạo bóng lơ lửng.
+            for (int i = 0; i < width; i++)
+            {
+                if (LayerCellGrid.IsEmptySlot(a.movers[startA + i])) return false;
+                if (LayerCellGrid.IsEmptySlot(b.movers[startB + i])) return false;
+            }
+
             for (int i = 0; i < width; i++)
             {
                 (a.movers[startA + i], b.movers[startB + i]) = (b.movers[startB + i], a.movers[startA + i]);

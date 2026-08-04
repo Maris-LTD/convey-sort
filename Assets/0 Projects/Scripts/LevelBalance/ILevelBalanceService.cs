@@ -21,6 +21,7 @@ namespace BallSort.LevelBalance
             {
                 new DontChangeLevelStrategy(),
                 new RandomLayerStrategy(colorConfigDb),
+                new ReduceLayerColorStrategy(new List<int> { 1, 1 }, new List<int> { 1, 2 }),
             };
         }
 
@@ -33,7 +34,7 @@ namespace BallSort.LevelBalance
         
         private ABaseBalanceLevelStrategy ResolveStrategy()
         {
-            return _strategies[1];
+            return _strategies[0];
         }
     }
 }
