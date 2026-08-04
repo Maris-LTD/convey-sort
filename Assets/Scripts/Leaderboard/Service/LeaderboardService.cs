@@ -48,7 +48,7 @@ namespace MNV
         public void ClaimSeasonReward(RewardData[] rewards)
         {
             if (rewards != null)
-                RewardGranter.GrantAll(rewards);
+                RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.Leaderboard);
 
             ClearPending();
         }

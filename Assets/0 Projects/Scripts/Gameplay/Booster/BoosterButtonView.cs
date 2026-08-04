@@ -204,6 +204,10 @@ namespace BallSort.Gameplay
                 return;
             }
 
+            BallSort.Analytics.GameEconomyAnalytics.Spend(
+                VCGames.LiveOps.Analytics.Game.ResourceType.Coin, _totalCoinCost,
+                VCGames.LiveOps.Analytics.Game.Sink.BuyBooster);
+
             _eventBus.Publish(new BoosterPurchasedEvent { type = _type, quantity = _quantityPerPurchase });
             // No fly animation on direct buy: release the display-cache so quantity shows immediately.
             _eventBus.Publish(new BoosterFlyCompletedEvent { type = _type });

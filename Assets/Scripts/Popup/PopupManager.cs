@@ -75,6 +75,8 @@ namespace MNV
 
             popupStack.Push(popup);
 
+            BallSort.Analytics.GameScreenAnalytics.Screen(type.Name);
+
             return popup as T;
         }
 

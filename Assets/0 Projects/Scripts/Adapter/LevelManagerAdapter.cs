@@ -16,14 +16,14 @@ namespace BallSort.Adapter
         {
             if (TestSession.HasPendingLevel) return;
             LevelManager.Instance.OnLevelStarted(level);
-            _eventBus.Publish<TrackLevelStartedEvent>(new());
+            _eventBus.Publish(new TrackLevelStartedEvent { Level = level, Type = levelType });
         }
 
         public void OnLevelFailed(int level, LevelType levelType)
         {
             if (TestSession.HasPendingLevel) return;
             LevelManager.Instance.OnLevelFailed(level);
-            _eventBus.Publish<TrackLevelFailedEvent>(new());
+            _eventBus.Publish(new TrackLevelFailedEvent { Level = level, Type = levelType });
         }
 
         public void OnLevelComplete(int level, LevelType levelType)
@@ -41,8 +41,12 @@ namespace BallSort.Adapter
                 coinMultiplier = GameConfigAdapter.SuperHardMultiplier;
             }
             
-            _gameCoinData.AddCoin(GameConfigAdapter.WinCoin * coinMultiplier, isEventCallLater: true, addToCache: true);
-            _eventBus.Publish<TrackLevelCompletedEvent>(new());
+            var winCoins = GameConfigAdapter.WinCoin * coinMultiplier;
+            _gameCoinData.AddCoin(winCoins, isEventCallLater: true, addToCache: true);
+            Analytics.GameEconomyAnalytics.Earn(
+                VCGames.LiveOps.Analytics.Game.ResourceType.Coin, winCoins,
+                VCGames.LiveOps.Analytics.Game.Source.LevelWin);
+            _eventBus.Publish(new TrackLevelCompletedEvent { Level = level, Type = levelType });
         }
     }
 }

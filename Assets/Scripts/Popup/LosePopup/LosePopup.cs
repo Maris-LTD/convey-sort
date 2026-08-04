@@ -157,6 +157,10 @@ namespace MNV
                 return;
             }
 
+            BallSort.Analytics.GameEconomyAnalytics.Spend(
+                VCGames.LiveOps.Analytics.Game.ResourceType.Coin, continueCoinCost,
+                VCGames.LiveOps.Analytics.Game.Sink.Revive);
+
             ContinueAndHide(false);
         }
 

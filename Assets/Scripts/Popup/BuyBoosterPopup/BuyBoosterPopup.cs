@@ -75,6 +75,9 @@ namespace MNV
         {
             if (_gameCoinData.SpendCoin(_totalCoinCost))
             {
+                BallSort.Analytics.GameEconomyAnalytics.Spend(
+                    VCGames.LiveOps.Analytics.Game.ResourceType.Coin, _totalCoinCost,
+                    VCGames.LiveOps.Analytics.Game.Sink.BuyBooster);
                 GrantBooster(_quantityPerPurchase);
             }
             else

@@ -1,3 +1,5 @@
+using BallSort.GameData;
+
 namespace BallSort.Gameplay.Events
 {
     /// <summary>
@@ -266,17 +268,26 @@ namespace BallSort.Gameplay.Events
 
     public struct TrackLevelStartedEvent
     {
-        
+        public int Level;
+        public LevelType Type;
     }
 
     public struct TrackLevelFailedEvent
     {
-        
+        public int Level;
+        public LevelType Type;
     }
 
     public struct TrackLevelCompletedEvent
     {
-        
+        public int Level;
+        public LevelType Type;
+    }
+
+    public struct TrackLevelQuitEvent
+    {
+        public int Level;
+        public LevelType Type;
     }
 
     public struct TrackAdsImpressionEvent

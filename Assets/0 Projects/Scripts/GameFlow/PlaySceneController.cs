@@ -99,6 +99,7 @@ namespace BallSort.GameFlow
 
         private void GotoOutGame()
         {
+            Analytics.GameScreenAnalytics.Screen(VCGames.LiveOps.Analytics.Game.ScreenName.Home);
             ToggleOutGame();
             _gameAudio.PlayHomeMusic();
         }
@@ -111,6 +112,7 @@ namespace BallSort.GameFlow
         public void ToggleInGame(int levelIndex)
         {
             IsInGame = true;
+            Analytics.GameScreenAnalytics.Screen(VCGames.LiveOps.Analytics.Game.ScreenName.InGame);
 
             if (outGameManager != null)
             {

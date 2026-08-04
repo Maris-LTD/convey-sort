@@ -145,6 +145,10 @@ namespace MNV
                 return;
             }
 
+            BallSort.Analytics.GameEconomyAnalytics.Spend(
+                VCGames.LiveOps.Analytics.Game.ResourceType.Coin, _continueCoinCost,
+                VCGames.LiveOps.Analytics.Game.Sink.Revive);
+
             _onHideComplete = () => GameplayEventBus.Publish<ContinueGameEvent>(new()
             {
                 isReward = false

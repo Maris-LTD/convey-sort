@@ -47,6 +47,9 @@ namespace MNV
         {
             if (_gameCoinData.SpendCoin(_refillCoin))
             {
+                BallSort.Analytics.GameEconomyAnalytics.Spend(
+                    VCGames.LiveOps.Analytics.Game.ResourceType.Coin, _refillCoin,
+                    VCGames.LiveOps.Analytics.Game.Sink.RefillLife);
                 UserData.AddLife(5);
                 RefreshBtn();
                 if (_onHideComplete != null)

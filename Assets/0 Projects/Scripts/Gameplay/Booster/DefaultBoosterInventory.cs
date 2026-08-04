@@ -85,6 +85,9 @@ namespace BallSort.Gameplay
                 if (!evt.isFreeBooster)
                 {
                     _boosterData.SpendBooster(evt.type, 1);
+                    BallSort.Analytics.GameEconomyAnalytics.Spend(
+                        BallSort.Analytics.GameEconomyAnalytics.BoosterResource(evt.type), 1,
+                        BallSort.Analytics.GameEconomyAnalytics.BoosterSink(evt.type));
                 }
                 PublishQuantityChanged(evt.type);
             }

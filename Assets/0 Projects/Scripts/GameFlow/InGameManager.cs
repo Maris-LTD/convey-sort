@@ -44,6 +44,11 @@ namespace BallSort.GameFlow
 
         public void QuitToHome()
         {
+            _eventBus.Publish(new TrackLevelQuitEvent
+            {
+                Level = _currentLevelIndex,
+                Type = LevelLoader.LoadLevelType(_currentLevelIndex)
+            });
             _playSceneController?.GotoHome();
         }
 

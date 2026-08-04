@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BallSort.Analytics;
 using BallSort.Common.Singleton;
 using BallSort.OutGame;
 using BallSort.UserSegment;
@@ -11,6 +12,8 @@ namespace BallSort
     public class ServiceRegister : PersistentMonoBehaviourSingleton<ServiceRegister>, IEjectable
     {
         [SerializeField] private OfferCatalogConfig offerCatalog;
+
+        private LevelAnalyticsTracker _levelAnalytics;
 
         public void Register(IScope scope)
         {
@@ -30,6 +33,20 @@ namespace BallSort
 
             EjectService<IAdsConfigService>.Register(CreateAdsConfigService(segmentService));
             EjectService<IGameAdsService>.Register(new GameAdsManager());
+        }
+
+        private void Start()
+        {
+            // Subscribe EventBus ở Start (sau mọi Awake, kể cả EventBusAdapter.Awake()→Clear()).
+            // Level analytics đi qua SDK LiveOpsAnalytics.Level (Economy/IAP/UserActivity log
+            // trực tiếp tại call-site nên không cần khởi tạo ở đây).
+            _levelAnalytics = new LevelAnalyticsTracker(EventBusAdapter.Instance);
+            _levelAnalytics.Initialize();
+
+            // Ad revenue/impression: AdsManager init async -> forwarder tự chờ rồi subscribe.
+            var adImpressionGo = new GameObject("AdImpressionForwarder");
+            DontDestroyOnLoad(adImpressionGo);
+            adImpressionGo.AddComponent<AdImpressionForwarder>().Init();
         }
 
         private void RegisterOfferServices()
@@ -102,6 +119,9 @@ namespace BallSort
             EjectService<ISegmentTrackingStore>.Unregister();
             EjectService<IAdsConfigService>.Unregister();
             EjectService<IGameAdsService>.Unregister();
+
+            _levelAnalytics?.Dispose();
+            _levelAnalytics = null;
         }
     }
 }

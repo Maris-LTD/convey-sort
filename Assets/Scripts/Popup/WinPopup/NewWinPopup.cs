@@ -163,6 +163,9 @@ namespace MNV.WinPopup
             {
                 var extra = (int)(_coin * _coinMultiplier * (AdsMultiplier - 1));
                 _gameCoinData.AddCoin(extra, true, addToCache: true);
+                BallSort.Analytics.GameEconomyAnalytics.Earn(
+                    VCGames.LiveOps.Analytics.Game.ResourceType.Coin, extra,
+                    VCGames.LiveOps.Analytics.Game.Source.RewardedAd);
                 ProceedAfterClaim();
             }, null);
         }

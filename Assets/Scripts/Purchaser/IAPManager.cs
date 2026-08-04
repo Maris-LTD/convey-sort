@@ -6,6 +6,8 @@ using UnityEngine;
 using UnityEngine.Purchasing;
 using BallSort.OutGame;
 using Electron.Eject;
+using LiveOpsSdk = VCGames.LiveOps.Analytics;          // alias: tránh đụng UnityEngine.Purchasing.ProductType
+using LoaGame = VCGames.LiveOps.Analytics.Game;
 
 namespace MNV
 {
@@ -105,6 +107,10 @@ namespace MNV
 
             Debug.LogWarning($"[IAPManager] Purchase failed - Product: '{product?.definition.id}', " +
                 $"Reason: {order.FailureReason}, Details: {order.Details}");
+
+            // Chỉ log fail sau khi luồng thanh toán đã khởi động (đúng chỗ này), không log khi đóng popup.
+            LiveOpsSdk.LiveOpsAnalytics.Iap.PurchaseFailed(
+                product?.definition.id, LoaGame.PurchaseWhere.Shop, order.FailureReason.ToString());
         }
 
         private void OnPurchaseConfirmed(Order order)
@@ -182,8 +188,26 @@ namespace MNV
         {
             HidePurchaseProcessing();
             PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!",bundle.Rewards.ToArray());
-            RewardGranter.GrantAll(bundle.Rewards);
+            RewardGranter.GrantAll(bundle.Rewards, LoaGame.Source.Iap);
             UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
+
+            // Analytics IAP: dùng giá THẬT từ store (micros tiền tệ bản địa) + TransactionID store,
+            // KHÔNG dùng bundle.price nội bộ. SDK tự dedup theo transaction_id + set purchase_number.
+            var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
+            var meta = product?.metadata;
+            LiveOpsSdk.LiveOpsAnalytics.Iap.Purchase(new LiveOpsSdk.IapTransaction
+            {
+                TransactionId = order.Info.TransactionID,
+                ProductId = productId,
+                ProductType = product != null && product.definition.type == ProductType.NonConsumable
+                    ? LiveOpsSdk.ProductType.NonConsumable
+                    : LiveOpsSdk.ProductType.Consumable,
+                PriceLocalMicros = meta != null ? LiveOpsSdk.IapAnalytics.Micros(meta.localizedPrice) : 0,
+                CurrencyLocal = meta?.isoCurrencyCode,
+                Quantity = 1,
+                // TODO(analytics): thread nơi mua thật (shop/mini_shop/out_of_moves_popup/...) từ call-site BuyIAP.
+                Where = LoaGame.PurchaseWhere.Shop,
+            });
         }
     }
 }

@@ -101,7 +101,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             }
 
             if (others != null)
-                RewardGranter.GrantAll(others);
+                RewardGranter.GrantAll(others, VCGames.LiveOps.Analytics.Game.Source.DailyBonus);
         }
 
 
