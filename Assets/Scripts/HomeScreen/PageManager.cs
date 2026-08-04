@@ -55,6 +55,40 @@ namespace MNV
             tabVisuals[pageIndexes[PageType.Home]].SetSelected(true, 0);
         }
 
+        public SlidePage CurrentPage => currentPage;
+
+        public bool TryGetNeighbor(int direction, out SlidePage page, out PageType type)
+        {
+            page = null;
+            type = currentType;
+
+            if (!pageIndexes.TryGetValue(currentType, out int currentIndex))
+                return false;
+
+            int targetIndex = currentIndex + direction;
+
+            if (targetIndex < 0 || targetIndex >= pages.Count)
+                return false;
+
+            page = pages[targetIndex].page;
+            type = pages[targetIndex].pageType;
+
+            return page != null;
+        }
+
+        public void ApplySwipeResult(PageType targetType)
+        {
+            if (targetType == currentType ||
+                !pageDict.TryGetValue(targetType, out SlidePage page))
+                return;
+
+            tabVisuals[pageIndexes[currentType]].SetSelected(false);
+            tabVisuals[pageIndexes[targetType]].SetSelected(true);
+
+            currentType = targetType;
+            currentPage = page;
+        }
+
         public void Open(PageType targetType)
         {
             SlidePage nextPage = pageDict[targetType];

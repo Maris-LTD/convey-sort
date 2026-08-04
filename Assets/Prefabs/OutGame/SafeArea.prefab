@@ -542,6 +542,8 @@ GameObject:
   - component: {fileID: 4698213408780490822}
   - component: {fileID: 5862486727304609449}
   - component: {fileID: 8882919562221931457}
+  - component: {fileID: 3212964081553740843}
+  - component: {fileID: 1512175400859999368}
   m_Layer: 5
   m_Name: SafeArea
   m_TagString: Untagged
@@ -611,6 +613,40 @@ MonoBehaviour:
   - {fileID: 2449494126469832678}
   - {fileID: 5390668873164182306}
   - {fileID: 7872583609161553131}
+--- !u!114 &3212964081553740843
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1906952182682191121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a33033a5d215de4d8851afe9ea07f62, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.PageSwipeInput
+  drag: {fileID: 1512175400859999368}
+  swipeArea: {fileID: 5587537652951086738}
+  deadZone: 0.02
+  horizontalBias: 1.2
+  velocitySmooth: 0.5
+--- !u!114 &1512175400859999368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1906952182682191121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1065a570c8d10634db22e5505cfe2e9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.PageSwipeDrag
+  pageManager: {fileID: 8882919562221931457}
+  commitFraction: 0.3
+  flickSpeed: 900
+  snapDuration: 0.22
+  edgeResistance: 0.35
 --- !u!1 &1959662704185450515
 GameObject:
   m_ObjectHideFlags: 0
