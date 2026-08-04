@@ -7,6 +7,7 @@ using BallSort.Gameplay.GameCamera;
 using BallSort.Gameplay.Modifiers;
 using BallSort.Gameplay.Services;
 using BallSort.Global;
+using BallSort.LevelBalance;
 using BallSort.Tutorial;
 using Electron.Eject;
 using UnityEngine;
@@ -26,9 +27,11 @@ namespace BallSort.Gameplay
         [SerializeField] private TutorialManager tutorialManager;
         [SerializeField] private BoosterManager boosterManager;
         [SerializeField] private NewFeatureIntroPresenter newFeatureIntro;
-
+        [SerializeField] private ColorConfigDb colorConfig;
+        
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IRequestBus _requestBus;
+        [Inject] private readonly ILevelBalanceService _levelBalanceService;
 
         private void Awake()
         {
@@ -64,6 +67,7 @@ namespace BallSort.Gameplay
             EjectService<ILockManager>.Register(new LockManager());
             EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory(_eventBus));
             EjectService<MNV.IReviveOfferService>.Register(new MNV.ReviveOfferService());
+            EjectService<ILevelBalanceService>.Register(new LevelBalanceService(colorConfig));
         }
 
         private void UnregisterServices()
@@ -74,6 +78,7 @@ namespace BallSort.Gameplay
             DisposeAndUnregister<ILockManager>();
             DisposeAndUnregister<IBoosterInventory>();
             DisposeAndUnregister<MNV.IReviveOfferService>();
+            DisposeAndUnregister<ILevelBalanceService>();
         }
 
         private static void DisposeAndUnregister<T>()
@@ -143,6 +148,8 @@ namespace BallSort.Gameplay
                     Debug.LogError($"[GameplayBoostrap] Level {levelIndex} not available (no lineup, no bundled asset).", this);
                     return;
                 }
+
+                data = _levelBalanceService.ResolveLevel(data);
 
                 Setup(data);
 
