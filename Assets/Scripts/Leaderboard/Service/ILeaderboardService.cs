@@ -12,5 +12,10 @@ namespace MNV
 
         UniTask<List<LeaderboardEntry>> LoadBoardAsync();
         UniTask<List<LeaderboardEntry>> FindOpponentsAsync();
+
+        /// <summary>
+        /// Bảng xếp hạng của mùa vừa kết thúc
+        /// </summary>
+        UniTask<List<LeaderboardEntry>> LoadEndedBoardAsync();
     }
 }

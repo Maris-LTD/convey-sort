@@ -64,6 +64,16 @@ namespace MNV
             return await repository.LoadAsync(provider.GetCurrentSeason(), LeaderboardScore.Current);
         }
 
+        public UniTask<List<LeaderboardEntry>> LoadEndedBoardAsync()
+        {
+            var data = UserData.Data;
+            if (data == null || data.lastEndedSeasonId == 0)
+                return LoadBoardAsync();
+
+            SeasonInfo ended = provider.GetSeasonById(data.lastEndedSeasonId);
+            return repository.LoadAsync(ended, data.lastEndedScore);
+        }
+
         private static void ClearPending()
         {
             var data = UserData.Data;

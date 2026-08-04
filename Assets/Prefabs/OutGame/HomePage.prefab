@@ -632,6 +632,7 @@ MonoBehaviour:
   - {fileID: 6108864268441418438}
   - {fileID: 5375540017571032426}
   magicStreakSlider: {fileID: 54573522262942466}
+  dailyBonusConfig: {fileID: 0}
   offerCatalog: {fileID: 11400000, guid: c2faae81d27363546801f1842dabb813, type: 2}
   removeAdsOfferId: remove_ads
 --- !u!114 &7051966410356460355
@@ -2166,7 +2167,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5544256264987829207, guid: 77770b260e61a614cb0cf0152f7664ff, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 760.6645
+      value: 860
       objectReference: {fileID: 0}
     - target: {fileID: 5544256264987829207, guid: 77770b260e61a614cb0cf0152f7664ff, type: 3}
       propertyPath: m_SizeDelta.y

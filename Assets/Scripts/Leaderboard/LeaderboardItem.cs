@@ -25,6 +25,23 @@ namespace MNV
             private set;
         }
 
+        /// <summary>Rect của icon chest reward (dùng làm điểm bay của WeeklyRewardPopup).</summary>
+        public RectTransform ChestRect =>
+            chestReward != null ? (RectTransform)chestReward.transform : null;
+
+        public ChestUI Chest
+        {
+            get
+            {
+                if (chestUI == null && chestReward != null)
+                    chestUI = chestReward.GetComponent<ChestUI>();
+
+                return chestUI;
+            }
+        }
+
+        private ChestUI chestUI;
+
         private void Awake()
         {
             RectTransform = GetComponent<RectTransform>();
@@ -68,10 +85,9 @@ namespace MNV
                 LeaderboardRewardData rewardData = LeaderboardRewardConfig.GetReward(rank);
                 if (rewardData != null)
                 {
-                    ChestUI chestUI = chestReward.GetComponent<ChestUI>();
-                    if (chestUI != null)
+                    if (Chest != null)
                     {
-                        chestUI.SetupRewards(rank, rewardData.ToRewardDataArray());
+                        Chest.SetupRewards(rank, rewardData.ToRewardDataArray());
                     }
                 }
             }
