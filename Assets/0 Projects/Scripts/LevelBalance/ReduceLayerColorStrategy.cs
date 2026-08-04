@@ -7,14 +7,17 @@ namespace BallSort.LevelBalance
     {
         private const int FullColorSetSize = 8;
 
-        private readonly List<int> _colorReductionPerLayer;
-        private readonly List<int> _completedColorsPerLayer;
         private readonly LayerColorBalancer _balancer = new(FullColorSetSize);
 
-        public ReduceLayerColorStrategy(List<int> colorReductionPerLayer, List<int> completedColorsPerLayer)
+        private List<int> _colorReductionPerLayer;
+        private List<int> _completedColorsPerLayer;
+
+        public override void Init(LevelBalanceEntry entry)
         {
-            _colorReductionPerLayer = colorReductionPerLayer;
-            _completedColorsPerLayer = completedColorsPerLayer;
+            if (entry == null) return;
+
+            _colorReductionPerLayer = entry.ColorReductionPerLayer;
+            _completedColorsPerLayer = entry.CompletedColorsPerLayer;
         }
 
         public override LevelData ResolveLevel(LevelData levelData)
@@ -22,7 +25,17 @@ namespace BallSort.LevelBalance
             if (levelData?.holders == null || levelData.holders.Count == 0) return levelData;
             if (!HasAnyTarget(_colorReductionPerLayer) && !HasAnyTarget(_completedColorsPerLayer)) return levelData;
 
-            return _balancer.Run(levelData, _colorReductionPerLayer, _completedColorsPerLayer);
+            var resolved = _balancer.Run(levelData, _colorReductionPerLayer, _completedColorsPerLayer);
+
+            if (LevelBalanceLog.Enabled)
+            {
+                if (_balancer.LastCost > 0)
+                    LevelBalanceLog.Warn($"Reduce: chưa đạt mục tiêu, cost còn {_balancer.LastCost}");
+                else
+                    LevelBalanceLog.Log("Reduce: đạt đủ mục tiêu của mọi layer");
+            }
+
+            return resolved;
         }
 
         private static bool HasAnyTarget(List<int> values)

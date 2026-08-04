@@ -28,10 +28,13 @@ namespace BallSort.Gameplay
         [SerializeField] private BoosterManager boosterManager;
         [SerializeField] private NewFeatureIntroPresenter newFeatureIntro;
         [SerializeField] private ColorConfigDb colorConfig;
+        [SerializeField] private bool logLevelBalance = true;
         
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IRequestBus _requestBus;
         [Inject] private readonly ILevelBalanceService _levelBalanceService;
+
+        private GameLevelBalanceContext _levelBalanceContext;
 
         private void Awake()
         {
@@ -67,7 +70,11 @@ namespace BallSort.Gameplay
             EjectService<ILockManager>.Register(new LockManager());
             EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory(_eventBus));
             EjectService<MNV.IReviveOfferService>.Register(new MNV.ReviveOfferService());
-            EjectService<ILevelBalanceService>.Register(new LevelBalanceService(colorConfig));
+            LevelBalanceLog.Enabled = logLevelBalance;
+            var levelBalanceStore = new PlayerPrefsLevelBalanceStore();
+            _levelBalanceContext = new GameLevelBalanceContext(levelBalanceStore);
+            EjectService<ILevelBalanceService>.Register(
+                LevelBalanceServiceFactory.CreateRemote(colorConfig, _levelBalanceContext, levelBalanceStore));
         }
 
         private void UnregisterServices()
@@ -149,6 +156,7 @@ namespace BallSort.Gameplay
                     return;
                 }
 
+                _levelBalanceContext.NotifyLevelStarted(levelIndex);
                 data = _levelBalanceService.ResolveLevel(data);
 
                 Setup(data);
