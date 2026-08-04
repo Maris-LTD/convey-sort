@@ -4,7 +4,7 @@ using Electron.Eject;
 
 namespace BallSort.Gameplay
 {
-    public class ContainerHolderModifier : IHolderModifier, ILockableHolderModifier
+    public class ContainerHolderModifier : IHolderModifier, ILockableHolderModifier, IHolderCoverModifier
     {
         [Inject] private readonly IEventBus _eventBus;
         private Holder _holder;
@@ -13,6 +13,7 @@ namespace BallSort.Gameplay
 
         public bool IsUnlocked { get; private set; }
         public int RequiredColor { get; }
+        public MoverCoverMode CoverMode => MoverCoverMode.Hide;
 
         public event Action<bool> OnUnlocked;
 
