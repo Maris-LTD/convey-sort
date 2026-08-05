@@ -9,7 +9,8 @@ namespace BallSort.Gameplay.GameCamera
         [SerializeField] private Canvas uiCanvas;
         [SerializeField] private RectTransform topUiRect;
         [SerializeField] private RectTransform bottomUiRect;
-
+        public GameObject focusPanel;
+        
         [SerializeField] private float uiTopOffset;
         [SerializeField] private float uiBottomOffset;
 
@@ -39,6 +40,8 @@ namespace BallSort.Gameplay.GameCamera
             {
                 gameplayCam.cullingMask = _defaultGameplayCullingMask & ~layerMask;
             }
+            
+            focusPanel.SetActive(true);
         }
 
         public void ResetTopUiCullingMask()
@@ -46,6 +49,8 @@ namespace BallSort.Gameplay.GameCamera
             if (topUiCam == null || !_cullingMasksCached) return;
 
             topUiCam.cullingMask = _defaultTopUiCullingMask;
+
+            focusPanel.SetActive(false);
 
             if (gameplayCam != null)
             {

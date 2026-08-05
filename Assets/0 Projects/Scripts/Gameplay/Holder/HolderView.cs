@@ -148,8 +148,8 @@ namespace BallSort.Gameplay
             _originalMaterials ??= holderRenderers.Select(r => r != null ? r.sharedMaterial : null).ToList();
             if (holderRenderers.Count > 0 && holderRenderers[0] != null && outMaterial != null)
                 holderRenderers[0].sharedMaterial = outMaterial;
-            if (holderRenderers.Count > 1 && holderRenderers[1] != null && inMaterial != null)
-                holderRenderers[1].sharedMaterial = inMaterial;
+            // if (holderRenderers.Count > 1 && holderRenderers[1] != null && inMaterial != null)
+            //     holderRenderers[1].sharedMaterial = inMaterial;
         }
 
         public void RestoreOriginalMaterials()

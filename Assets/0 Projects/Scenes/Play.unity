@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 164604557}
   - component: {fileID: 164604560}
   - component: {fileID: 164604558}
+  - component: {fileID: 164604561}
   m_Layer: 0
   m_Name: UICamera
   m_TagString: UICamera
@@ -247,6 +248,22 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!114 &164604561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 164604556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56666c5a40171f54783dd416a44f42bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.Physics2DRaycaster
+  m_EventMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_MaxRayIntersections: 0
 --- !u!1 &204577549
 GameObject:
   m_ObjectHideFlags: 0
@@ -2138,6 +2155,7 @@ MonoBehaviour:
   uiCanvas: {fileID: 7298382304001408817}
   topUiRect: {fileID: 7298382304001408819}
   bottomUiRect: {fileID: 7298382304001408818}
+  focusPanel: {fileID: 7298382304001408820}
   uiTopOffset: 946.59064
   uiBottomOffset: 973.40936
 --- !u!114 &1534175025
@@ -4318,6 +4336,11 @@ RectTransform:
 --- !u!224 &7298382304001408819 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6624051839421757006, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
+  m_PrefabInstance: {fileID: 7298382304001408816}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &7298382304001408820 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6442541143703854225, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
   m_PrefabInstance: {fileID: 7298382304001408816}
   m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
