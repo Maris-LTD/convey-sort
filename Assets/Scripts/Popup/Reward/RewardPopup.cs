@@ -16,22 +16,21 @@ namespace MNV
 
         [SerializeField] private TMP_Text title;
 
-        [Header("Parents")]
-        [SerializeField] private HorizontalLayoutGroup row1;
+        [Header("Parents")] [SerializeField] private HorizontalLayoutGroup row1;
         [SerializeField] private HorizontalLayoutGroup row2;
+        [SerializeField] private HorizontalLayoutGroup rowMid;
+        [Header("Prefab")] [SerializeField] private RewardItemUI rewardItemPrefab;
 
-        [Header("Prefab")]
-        [SerializeField] private RewardItemUI rewardItemPrefab;
+        [Header("Config")] [SerializeField] private RewardSpriteConfig spriteConfig;
 
-        [Header("Config")]
-        [SerializeField] private RewardSpriteConfig spriteConfig;
+        [Header("Animation - Background")] [SerializeField]
+        private float bgFadeDuration = 0.2f;
 
-        [Header("Animation - Background")]
-        [SerializeField] private float bgFadeDuration = 0.2f;
         [SerializeField] private Ease bgFadeEase = Ease.OutQuad;
 
-        [Header("Animation - Elements")]
-        [SerializeField] private float elementStartDelay = 0.05f;
+        [Header("Animation - Elements")] [SerializeField]
+        private float elementStartDelay = 0.05f;
+
         [SerializeField] private float elementDuration = 0.3f;
         [SerializeField] private float elementStagger = 0.07f;
         [SerializeField] private Ease showEase = Ease.OutBack;
@@ -46,13 +45,10 @@ namespace MNV
         private const string NoAdsString = "No Ads";
 
         [Inject] private readonly IGameAudio _gameAudio;
-        
+
         private void Start()
         {
-            btnClaim.onClick.AddListener(() =>
-            {
-                UserData.CallALlEvent();
-            });
+            btnClaim.onClick.AddListener(() => { UserData.CallALlEvent(); });
         }
 
         public override void Show()
@@ -103,6 +99,7 @@ namespace MNV
                     _onHideComplete?.Invoke();
                     _invokeCallbackOnHide = false;
                 }
+
                 _onHideComplete = null;
             });
         }
@@ -121,11 +118,19 @@ namespace MNV
             var boosterSize = GetItemSize(boosterCount);
             var defaultSize = GetItemSize(rewards.Length - boosterCount);
 
+            bool isLessThan3 = rewards.Length < 3;
             for (int i = 0; i < rewards.Length; i++)
             {
                 RewardItemUI item = GetItem(i);
 
-                item.transform.SetParent(IsBooster(rewards[i].itemType) ? row2.transform : row1.transform, false);
+                if (isLessThan3)
+                {
+                    item.transform.SetParent(rowMid.transform, false);
+                }
+                else
+                {
+                    item.transform.SetParent(IsBooster(rewards[i].itemType) ? row2.transform : row1.transform, false);
+                }
 
                 SetupItem(item, rewards[i], IsBooster(rewards[i].itemType) ? boosterSize : defaultSize);
 
@@ -144,7 +149,7 @@ namespace MNV
 
             Sequence seq = DOTween.Sequence();
             float t = elementStartDelay;
-            
+
             _gameAudio.Play(SfxId.RewardAppear);
             foreach (var target in animTargets)
             {
@@ -184,7 +189,7 @@ namespace MNV
             if (reward.itemType == ItemType.Live)
             {
                 int min = reward.amount;
-                string timer = min < 60 ? min + "h" : min / 60 + "h";
+                string timer = min < 60 ? min + "m" : min / 60 + "h";
                 item.Setup(size, GetSprite(reward.itemType), timer);
             }
             else if (reward.itemType == ItemType.RemoveAds)
@@ -203,7 +208,8 @@ namespace MNV
         private static bool HasBooster(RewardData[] rewards)
         {
             foreach (var r in rewards)
-                if (IsBooster(r.itemType)) return true;
+                if (IsBooster(r.itemType))
+                    return true;
             return false;
         }
 
@@ -239,16 +245,16 @@ namespace MNV
         private ItemSize GetItemSize(int num)
         {
             if (num < 2) return ItemSize.large;
-            if(num < 3) return ItemSize.medium;
-            if(num < 10) return ItemSize.small;
+            if (num < 3) return ItemSize.medium;
+            if (num < 10) return ItemSize.small;
 
             return ItemSize.medium;
         }
 
         private void SetSpacing(ItemSize itemSize)
         {
-            if(itemSize == ItemSize.large) row1.spacing = row2.spacing = 200;
-            else if(itemSize == ItemSize.medium) row1.spacing = row2.spacing = 100;
+            if (itemSize == ItemSize.large) row1.spacing = row2.spacing = 200;
+            else if (itemSize == ItemSize.medium) row1.spacing = row2.spacing = 100;
             else if (itemSize == ItemSize.small) row1.spacing = row2.spacing = 50;
         }
     }

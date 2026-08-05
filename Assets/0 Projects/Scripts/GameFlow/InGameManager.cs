@@ -4,6 +4,7 @@ using BallSort.GameData;
 using BallSort.GameFlow.LevelTransition;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
+using MNV;
 using UnityEngine;
 
 namespace BallSort.GameFlow
@@ -105,6 +106,7 @@ namespace BallSort.GameFlow
 
         public void ShowWinPopup()
         {
+            _gameAudio.Play(SfxId.Win);
             if (_currentLevelIndex < GameConfigAdapter.QuickSpamLevel)
             {
                 int nextLevel = _currentLevelIndex + 1;

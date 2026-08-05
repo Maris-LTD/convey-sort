@@ -40,7 +40,7 @@ namespace BallSort.Gameplay
                 {
                     var instance = _hiddenPrefabInstance;
                     _hiddenPrefabInstance = null;
-                    _audio.Play(SfxId.HiddenUnlock);
+                    _audio.Play(SfxId.HiddenUnlock,0.5f);
                     instance.Open(() => _spawner.Return(instance.gameObject));
                 }
                 _view.Display.DisplayRenderer.enabled = true;

@@ -8,6 +8,9 @@ namespace BallSort.MagicStreak
         bool IsEventCompleted { get; }
         int CurrentStreak { get; }
 
+        /// <summary>Level bắt đầu có Magic Streak (số level hiển thị cho player).</summary>
+        int TriggerLevel { get; }
+
         TimeSpan RemainingTime { get; }
         string RemainingTimeString { get; }
 

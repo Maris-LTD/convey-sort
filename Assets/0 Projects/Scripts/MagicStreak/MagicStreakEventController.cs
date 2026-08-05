@@ -25,6 +25,8 @@ namespace BallSort.MagicStreak
 
         public int CurrentStreak => UserData.Data.magicStreakCount;
 
+        public int TriggerLevel => TRIGGER_LEVEL;
+
         public MagicStreakRewardController RewardController => _rewardController ??= new MagicStreakRewardController(new MagicStreakRewardConfigFactory().Create());
 
         private TimeSpan _remainingTime;
