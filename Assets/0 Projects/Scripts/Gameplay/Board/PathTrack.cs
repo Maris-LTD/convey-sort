@@ -12,6 +12,8 @@ namespace BallSort.Gameplay.Board
         [SerializeField] private SplineComputer splineComputer;
         [SerializeField] private MeshGenerator pathGenerator;
 
+        private float _cachedLength = -1f;
+
         public void Setup(List<NodeOnPathData> points, bool isClosed)
         {
             startPoint.transform.localPosition = new Vector3(points[0].position.x, points[0].position.y, startPoint.transform.localPosition.z);
@@ -61,6 +63,8 @@ namespace BallSort.Gameplay.Board
             splineComputer.RebuildImmediate();
             pathGenerator.RebuildImmediate();
 
+            _cachedLength = -1f;
+
             int inSplinesLayer = LayerMask.NameToLayer("InSplines");
             if (inSplinesLayer != -1)
             {
@@ -68,9 +72,20 @@ namespace BallSort.Gameplay.Board
             }
         }
 
+        // CalculateLength walks every spline sample, and this is queried per slot per frame.
+        // The spline geometry is only rebuilt in Setup, so the result is cached until then.
         public float Length()
         {
-            return splineComputer.CalculateLength();
+#if UNITY_EDITOR
+            // Map-authoring tools read lengths while the spline is being edited without going
+            // through Setup, so never serve a cached value outside play mode.
+            if (!Application.isPlaying) return splineComputer.CalculateLength();
+#endif
+            if (_cachedLength >= 0f) return _cachedLength;
+
+            float length = splineComputer.CalculateLength();
+            if (length > 0f) _cachedLength = length;
+            return length;
         }
 
         public SplineComputer SplineComputer => splineComputer;
