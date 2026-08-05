@@ -1,5 +1,6 @@
 using MNV.Notification;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace MNV
 {
@@ -18,6 +19,7 @@ namespace MNV
         [SerializeField]
         private SettingToggle notificationToggle;
 
+        [SerializeField] private Button SupportBtn;
         private void OnEnable()
         {
             musicToggle.Setup(
@@ -33,6 +35,9 @@ namespace MNV
             if (notificationToggle != null)
                 notificationToggle.Setup(
                     NotificationService.IsEnabled);
+
+            if (SupportBtn != null)
+                SupportBtn.onClick.AddListener(OnSupportBtnClicked);
 
             musicToggle.OnValueChanged =
                 OnMusicChanged;
@@ -51,6 +56,9 @@ namespace MNV
 
         private void OnDisable()
         {
+            if (SupportBtn != null)
+                SupportBtn.onClick.RemoveListener(OnSupportBtnClicked);
+
             musicToggle.OnValueChanged = null;
             sfxToggle.OnValueChanged = null;
 
@@ -90,6 +98,11 @@ namespace MNV
         private void OnNotificationChanged(bool value)
         {
             NotificationService.SetEnabled(value);
+        }
+
+        private void OnSupportBtnClicked()
+        {
+            Application.OpenURL("https://m.me/VCGame.support");
         }
 
     }
