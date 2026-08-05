@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BallSort.Common.Pooling;
+using DG.Tweening;
 using Electron.Eject;
 using MNV;
 using UnityEngine;
@@ -42,10 +43,10 @@ namespace BallSort.Gameplay
             }
         }
 
-        public void Spawn(Holder holder)
+        public void Spawn(Holder holder, bool spawnMovers = true)
         {
             int slotCount = _holderView.SlotCount;
-            int moversToSpawn = Mathf.Min(holder.Movers.Count, slotCount);
+            int moversToSpawn = spawnMovers ? Mathf.Min(holder.Movers.Count, slotCount) : 0;
 
             for (int i = 0; i < moversToSpawn; i++)
             {
@@ -84,11 +85,19 @@ namespace BallSort.Gameplay
             _movers.Clear();
         }
 
+        public void PlayPopIn(float startDelay)
+        {
+            _animator.AnimatePopIn(_movers, startDelay);
+        }
+
         public void OnReleased(int index, float delay)
         {
             if (index < 0 || index >= _movers.Count) return;
             var moverView = _movers[index];
             if (moverView == null) return;
+
+            // Snap an unfinished start-of-level pop to its rest scale before the travel tweens take over.
+            moverView.transform.DOComplete();
 
             int inSplinesLayer = LayerMask.NameToLayer("InSplines");
             if (inSplinesLayer != -1)

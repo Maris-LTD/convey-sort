@@ -15,6 +15,9 @@ namespace BallSort.Gameplay
         [SerializeField] private MoverMovementData movementData;
         [SerializeField] private HolderViewPool viewPool;
         [SerializeField] private SplineMoverRemover splineMoverRemover;
+        // Holds the movers at scale 0 while the loading screen is still covering the board.
+        [SerializeField] private float popInStartDelay = 1f;
+        [SerializeField] private float popInHolderStagger = 0.05f;
 
         private readonly List<Holder> _holders = new();
         private readonly List<HolderView> _views = new();
@@ -84,6 +87,11 @@ namespace BallSort.Gameplay
             foreach (var holder in _holders)
             {
                 holder.StartLevel();
+            }
+
+            for (int i = 0; i < _views.Count; i++)
+            {
+                if (_views[i] != null) _views[i].PlayPopIn(popInStartDelay + i * popInHolderStagger);
             }
 
             _eventBus.Publish(new LevelSetUpEvent());

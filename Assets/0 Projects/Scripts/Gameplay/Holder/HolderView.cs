@@ -164,7 +164,10 @@ namespace BallSort.Gameplay
 
         public void SetMoverView(int index, MoverView moverView) => moverViewStack.Set(index, moverView);
 
-        public void Bind(Holder holder, IBoardService boardService, IGameplayRegistry registry)
+        public void PlayPopIn(float startDelay) => moverViewStack.PlayPopIn(startDelay);
+
+        // spawnMovers = false leaves the holder empty (level-transition visual: the real level pops its movers in).
+        public void Bind(Holder holder, IBoardService boardService, IGameplayRegistry registry, bool spawnMovers = true)
         {
             _holder = holder;
             _registry = registry;
@@ -184,7 +187,7 @@ namespace BallSort.Gameplay
             // Bind view modifiers FIRST using the Hybrid pattern
             viewModifierBinder.Bind(this, holder.Modifiers);
 
-            moverViewStack.Spawn(holder);
+            moverViewStack.Spawn(holder, spawnMovers);
 
             var pos = transform.position;
             var moveDir = boardService.GetMovementDirection(pos, holder.Data.linkedTrack);
