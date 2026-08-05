@@ -51,10 +51,15 @@ namespace MNV
 
         private void OnDisable()
         {
+            AbortDrag();
+            wasPressed = false;
+        }
+
+        private void AbortDrag()
+        {
             if (dragging && drag != null)
                 drag.Cancel();
 
-            wasPressed = false;
             tracking = false;
             dragging = false;
         }
@@ -68,6 +73,13 @@ namespace MNV
 
             bool pressed = pointer.press.isPressed;
             Vector2 position = pointer.position.ReadValue();
+
+            if (PageSwipeGate.IsBlocked)
+            {
+                AbortDrag();
+                wasPressed = pressed;
+                return;
+            }
 
             if (pressed && !wasPressed)
                 Begin(position);

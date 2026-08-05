@@ -63,8 +63,7 @@ namespace BallSort.OutGame
             if (magicStreakSlider != null && magicStreakSlider.gameObject.activeSelf)
                 magicStreakSlider.PlayEnterAnimation();
 
-            playButton.SetInteract(false);
-            blockedButtons.ForEach(b => b.interactable = false);
+            SetInputBlocked(true);
             StartCoroutine(EntrySequence());
         }
 
@@ -80,9 +79,19 @@ namespace BallSort.OutGame
             yield return DailyBonus.CheckAndShow();
             yield return CheckToRequestNotify();
 
-            playButton.SetInteract(true);
-            blockedButtons.ForEach(b => b.interactable = true);
+            SetInputBlocked(false);
             yield return ShowJourneyReward();
+        }
+
+        private void SetInputBlocked(bool blocked)
+        {
+            playButton.SetInteract(!blocked);
+            blockedButtons.ForEach(b => b.interactable = !blocked);
+
+            if (blocked)
+                PageSwipeGate.Block(this);
+            else
+                PageSwipeGate.Unblock(this);
         }
 
         private void RefreshOfferButtons()
@@ -131,6 +140,9 @@ namespace BallSort.OutGame
             {
                 playButton.OnButtonClick -= (HandlePlayButtonClicked);
             }
+
+            // Gate là static: nếu scene bị đổi giữa EntrySequence thì phải nhả, không thì swipe chết luôn.
+            PageSwipeGate.Unblock(this);
         }
 
         private void OnEnable()

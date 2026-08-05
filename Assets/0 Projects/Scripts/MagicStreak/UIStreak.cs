@@ -33,6 +33,7 @@ namespace BallSort.MagicStreak
         [SerializeField] private Vector2 _tooltipAnchor = new Vector2(0f, 1f);
 
         private const float StepDelay = 0.15f;
+        private const string ShownStreakKey = "MagicStreak_ShownStreak";
 
         [Inject] private readonly IMagicStreakController _magicStreakController;
 
@@ -52,7 +53,7 @@ namespace BallSort.MagicStreak
             HideTooltipImmediate();
 
             var newStreak = _magicStreakController.CurrentStreak;
-            if (_hasAnimation && newStreak > 0)
+            if (_hasAnimation && newStreak > 0 && !IsMaxStreakAlreadyShown(newStreak))
             {
                 SetStreak(newStreak - 1);
                 TweenToStreak(newStreak, sequenceDelay);
@@ -61,6 +62,20 @@ namespace BallSort.MagicStreak
             {
                 SetStreak(newStreak);
             }
+
+            MarkShown(newStreak);
+        }
+
+        // Ở max streak, count không tăng nữa nên mỗi lần mở UI sẽ diễn lại anim 4->5 vô nghĩa.
+        private bool IsMaxStreakAlreadyShown(int streak)
+        {
+            return streak >= _streakItems.Length && PlayerPrefs.GetInt(ShownStreakKey, 0) >= streak;
+        }
+
+        private void MarkShown(int streak)
+        {
+            if (PlayerPrefs.GetInt(ShownStreakKey, 0) == streak) return;
+            PlayerPrefs.SetInt(ShownStreakKey, streak);
         }
 
         public void SetStreak(int streak)
