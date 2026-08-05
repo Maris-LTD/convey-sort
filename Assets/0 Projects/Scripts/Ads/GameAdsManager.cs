@@ -19,7 +19,7 @@ namespace BallSort
             set => _isAdsEnabled = value;
         }
 
-        private static bool _isAdsEnabled = false;
+        private static bool _isAdsEnabled = true;
 
         public bool TryShowInter(InterPlacement placement, Action onComplete, Action onFail)
         {
@@ -35,18 +35,18 @@ namespace BallSort
                 return false;
             }
 
-            // Funnel SDK: offered+requested tại thời điểm game định chiếu (game tự trigger, không có nút offer riêng).
+            // Funnel: offered+requested tại thời điểm game định chiếu. Shown/Finished/Clicked/DisplayFailed
+            // do AdsFunnelTracker bắn từ MaxSdkCallbacks (sự thật của MAX), không suy từ Show().
             var pl = Snake(placement.ToString());
             var reqId = LiveOpsAnalytics.Ads.Offered(AdFormat.Interstitial, pl);
             LiveOpsAnalytics.Ads.Requested(reqId, AdFormat.Interstitial, pl);
 
             if (AdsManager.Instance.IsInterstitialReady && _adsConfigService.CanShowInter(placement))
             {
+                Analytics.AdsFunnelTracker.Instance?.BeginShow(reqId, AdFormat.Interstitial, pl);
                 if (AdsManager.Instance.ShowInterstitial(() =>
                     {
                         onComplete?.Invoke();
-                        LiveOpsAnalytics.Ads.Finished(reqId, AdFormat.Interstitial, pl,
-                            isCompleted: true, watchedMs: 0, isRewardGranted: false);
                         _eventBus.Publish(new TrackAdsImpressionEvent()
                         {
                             interPlacement = placement,
@@ -55,7 +55,6 @@ namespace BallSort
                         });
                     }))
                 {
-                    LiveOpsAnalytics.Ads.Shown(reqId, AdFormat.Interstitial, pl, adNetwork: null);
                     _eventBus.Publish(new TrackAdsImpressionEvent()
                     {
                         interPlacement = placement,
@@ -66,10 +65,11 @@ namespace BallSort
                     _adsConfigService.NotifyInterShown();
                     return true;
                 }
+                Analytics.AdsFunnelTracker.Instance?.CancelShow(); // show không khởi động được
             }
 
             onFail?.Invoke();
-            LiveOpsAnalytics.Ads.Failed(reqId, AdFormat.Interstitial, pl, "not_ready");
+            LiveOpsAnalytics.Ads.Failed(reqId, AdFormat.Interstitial, pl, AdFailReason.NoFill);
             return false;
         }
 
@@ -87,13 +87,11 @@ namespace BallSort
 
             if (AdsManager.Instance.IsRewardedReady && _adsConfigService.CanShowReward(placement))
             {
+                // Shown/Finished (kèm isRewardGranted THẬT, cả khi đóng sớm)/Clicked -> AdsFunnelTracker.
+                Analytics.AdsFunnelTracker.Instance?.BeginShow(reqId, AdFormat.Rewarded, pl);
                 if (AdsManager.Instance.ShowRewarded(() =>
                     {
                         onComplete?.Invoke();
-                        // Callback này chỉ chạy khi reward được cấp (RewardedAd.Show gọi pendingReward
-                        // sau OnReceivedReward) => isCompleted + isRewardGranted = true.
-                        LiveOpsAnalytics.Ads.Finished(reqId, AdFormat.Rewarded, pl,
-                            isCompleted: true, watchedMs: 0, isRewardGranted: true);
                         _eventBus.Publish(new TrackAdsImpressionEvent()
                         {
                             rewardPlacement = placement,
@@ -102,7 +100,6 @@ namespace BallSort
                         });
                     }))
                 {
-                    LiveOpsAnalytics.Ads.Shown(reqId, AdFormat.Rewarded, pl, adNetwork: null);
                     _eventBus.Publish(new TrackAdsImpressionEvent()
                     {
                         rewardPlacement = placement,
@@ -113,10 +110,11 @@ namespace BallSort
                     _adsConfigService.NotifyRewardShown();
                     return true;
                 }
+                Analytics.AdsFunnelTracker.Instance?.CancelShow();
             }
 
             onFail?.Invoke();
-            LiveOpsAnalytics.Ads.Failed(reqId, AdFormat.Rewarded, pl, "not_ready");
+            LiveOpsAnalytics.Ads.Failed(reqId, AdFormat.Rewarded, pl, AdFailReason.NoFill);
             return false;
         }
 

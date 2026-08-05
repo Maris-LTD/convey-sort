@@ -774,7 +774,7 @@ namespace BallSort.Journey
             if (rewards != null && rewards.Count > 0)
             {
                 PopupManager.Instance.Show<RewardPopup>().Setup("Journey Rewards!", rewards.ToArray());
-                RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.LiveopsEvent);
+                RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.Journey);
             }
         }
     }

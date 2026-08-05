@@ -139,6 +139,7 @@ namespace MNV
 
         private void OnContinueClicked()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnContinue);
             if (!_gameCoinData.SpendCoin(_continueCoinCost))
             {
                 PopupManager.Instance.Show<MiniShopPopup>();

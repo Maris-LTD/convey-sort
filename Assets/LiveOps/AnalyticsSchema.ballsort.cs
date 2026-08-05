@@ -301,6 +301,8 @@ namespace VCGames.LiveOps.Analytics.Game
         public const string LiveopsEvent = "liveops_event";
         /// <summary>class: ads</summary>
         public const string RewardedAd = "rewarded_ad";
+        public const string Journey = "journey";
+        public const string MagicStreak = "magic_streak";
 
         public static readonly string[] All =
         {
@@ -310,6 +312,8 @@ namespace VCGames.LiveOps.Analytics.Game
             LevelWin,
             LiveopsEvent,
             RewardedAd,
+            Journey,
+            MagicStreak,
         };
     }
 

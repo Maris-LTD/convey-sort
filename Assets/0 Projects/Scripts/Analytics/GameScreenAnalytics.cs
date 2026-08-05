@@ -12,20 +12,36 @@ namespace BallSort.Analytics
     /// </summary>
     public static class GameScreenAnalytics
     {
+        // previous_screen là THỦ CÔNG (docs): giữ màn trước để dựng navigation graph.
+        private static string _lastScreen;
+
         public static void Screen(string screenName)
         {
-            LiveOpsAnalytics.Track(EventName.ScreenView, new Dictionary<string, object>
+            var snake = ToSnake(screenName);
+            var payload = new Dictionary<string, object>
             {
-                [ParamName.ScreenName] = ToSnake(screenName),
-            });
+                [ParamName.ScreenName] = snake,
+            };
+            if (!string.IsNullOrEmpty(_lastScreen))
+                payload[ParamName.PreviousScreen] = _lastScreen;
+
+            AnalyticsDebug.Log($"screen_view {snake} (prev={_lastScreen})");
+            LiveOpsAnalytics.Track(EventName.ScreenView, payload);
+            _lastScreen = snake;
         }
 
+        /// <param name="elementId">Hằng <c>ElementId.*</c> (registry): btn_play/btn_shop/btn_buy_booster...</param>
         public static void Click(string elementId)
         {
-            LiveOpsAnalytics.Track(EventName.UiClick, new Dictionary<string, object>
+            var payload = new Dictionary<string, object>
             {
                 [ParamName.ElementId] = elementId,
-            });
+            };
+            if (!string.IsNullOrEmpty(_lastScreen))
+                payload[ParamName.ScreenName] = _lastScreen; // gắn ngữ cảnh màn đang xem
+
+            AnalyticsDebug.Log($"ui_click {elementId} (screen={_lastScreen})");
+            LiveOpsAnalytics.Track(EventName.UiClick, payload);
         }
 
         private static string ToSnake(string pascal)

@@ -159,6 +159,7 @@ namespace MNV.WinPopup
 
         private void OnClickAdsNext()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnWatchAd);
             gameAdsService.TryShowReward(RewardPlacement.Victory, () =>
             {
                 var extra = (int)(_coin * _coinMultiplier * (AdsMultiplier - 1));

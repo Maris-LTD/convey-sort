@@ -73,6 +73,7 @@ namespace MNV
 
         private void OnBuyCoin()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnBuyBooster);
             if (_gameCoinData.SpendCoin(_totalCoinCost))
             {
                 BallSort.Analytics.GameEconomyAnalytics.Spend(

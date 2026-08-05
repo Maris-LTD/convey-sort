@@ -18,6 +18,10 @@ namespace MNV
 
         private readonly Dictionary<string, Action> _onPurchaseSuccess = new();
 
+        // Nơi khởi luồng mua (PurchaseWhere.*) theo productId — để iap_purchase/failed ghi đúng 'where'
+        // cho breakdown "by where" (Excel R28). Set ở BuyIAP, đọc lúc grant/fail.
+        private readonly Dictionary<string, string> _pendingWhere = new();
+
         private static IIapService Service => Eject.GetService<IIapService>();
 
         void Start()
@@ -57,7 +61,7 @@ namespace MNV
             m_StoreController.FetchProducts(productDefinitions);
         }
 
-        public void BuyIAP(BundleDetail bundle, Action onSuccess = null)
+        public void BuyIAP(BundleDetail bundle, Action onSuccess = null, string where = null)
         {
             if (m_StoreController == null)
             {
@@ -68,7 +72,20 @@ namespace MNV
             if (onSuccess != null)
                 _onPurchaseSuccess[bundle.productId] = onSuccess;
 
+            if (!string.IsNullOrEmpty(where))
+                _pendingWhere[bundle.productId] = where;
+
             m_StoreController.PurchaseProduct(bundle.productId);
+        }
+
+        private string TakeWhere(string productId)
+        {
+            if (productId != null && _pendingWhere.TryGetValue(productId, out var w))
+            {
+                _pendingWhere.Remove(productId);
+                return w;
+            }
+            return LoaGame.PurchaseWhere.Shop; // fallback
         }
 
         private void OnPurchasePending(PendingOrder order)
@@ -109,8 +126,9 @@ namespace MNV
                 $"Reason: {order.FailureReason}, Details: {order.Details}");
 
             // Chỉ log fail sau khi luồng thanh toán đã khởi động (đúng chỗ này), không log khi đóng popup.
+            BallSort.Analytics.AnalyticsDebug.Log($"iap_purchase_failed product={product?.definition.id} reason={order.FailureReason}");
             LiveOpsSdk.LiveOpsAnalytics.Iap.PurchaseFailed(
-                product?.definition.id, LoaGame.PurchaseWhere.Shop, order.FailureReason.ToString());
+                product?.definition.id, TakeWhere(product?.definition.id), order.FailureReason.ToString());
         }
 
         private void OnPurchaseConfirmed(Order order)
@@ -195,6 +213,7 @@ namespace MNV
             // KHÔNG dùng bundle.price nội bộ. SDK tự dedup theo transaction_id + set purchase_number.
             var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
             var meta = product?.metadata;
+            BallSort.Analytics.AnalyticsDebug.Log($"iap_purchase product={productId} price={meta?.localizedPrice} {meta?.isoCurrencyCode} txn={order.Info.TransactionID}");
             LiveOpsSdk.LiveOpsAnalytics.Iap.Purchase(new LiveOpsSdk.IapTransaction
             {
                 TransactionId = order.Info.TransactionID,
@@ -205,8 +224,7 @@ namespace MNV
                 PriceLocalMicros = meta != null ? LiveOpsSdk.IapAnalytics.Micros(meta.localizedPrice) : 0,
                 CurrencyLocal = meta?.isoCurrencyCode,
                 Quantity = 1,
-                // TODO(analytics): thread nơi mua thật (shop/mini_shop/out_of_moves_popup/...) từ call-site BuyIAP.
-                Where = LoaGame.PurchaseWhere.Shop,
+                Where = TakeWhere(productId), // nơi mua thật, thread từ BuyIAP (fallback shop)
             });
         }
     }

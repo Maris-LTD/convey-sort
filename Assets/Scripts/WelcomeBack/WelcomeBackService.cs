@@ -206,13 +206,15 @@ namespace MNV
 
         private void GiveReward(RewardData[] rewards)
         {
+            // TODO(analytics): chưa có Source riêng cho welcome-back trong registry -> tạm liveops_event.
+            const string source = VCGames.LiveOps.Analytics.Game.Source.LiveopsEvent;
             foreach (var reward in rewards)
             {
                 switch (reward.itemType)
                 {
                     case ItemType.Coin:
                         UserData.AddCoin(reward.amount, isEventCallLater : true);
-
+                        BallSort.Analytics.GameEconomyAnalytics.Earn(VCGames.LiveOps.Analytics.Game.ResourceType.Coin, reward.amount, source);
                         break;
 
                     case ItemType.Live:
@@ -221,18 +223,22 @@ namespace MNV
 
                     case ItemType.Booster1:
                         UserData.AddQuantity(BoosterType.Undo,reward.amount);
+                        BallSort.Analytics.GameEconomyAnalytics.Earn(BallSort.Analytics.GameEconomyAnalytics.BoosterResource(BoosterType.Undo), reward.amount, source);
                         break;
 
                     case ItemType.Booster2:
                         UserData.AddQuantity(BoosterType.Shuffle,reward.amount);
+                        BallSort.Analytics.GameEconomyAnalytics.Earn(BallSort.Analytics.GameEconomyAnalytics.BoosterResource(BoosterType.Shuffle), reward.amount, source);
                         break;
 
                     case ItemType.Booster3:
                         UserData.AddQuantity(BoosterType.AddSlot,reward.amount);
+                        BallSort.Analytics.GameEconomyAnalytics.Earn(BallSort.Analytics.GameEconomyAnalytics.BoosterResource(BoosterType.AddSlot), reward.amount, source);
                         break;
 
                     case ItemType.Booster4:
                         UserData.AddQuantity(BoosterType.RemoveColor,reward.amount);
+                        BallSort.Analytics.GameEconomyAnalytics.Earn(BallSort.Analytics.GameEconomyAnalytics.BoosterResource(BoosterType.RemoveColor), reward.amount, source);
                         break;
                 }
             }

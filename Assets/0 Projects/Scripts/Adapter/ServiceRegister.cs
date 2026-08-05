@@ -40,6 +40,7 @@ namespace BallSort
             // Subscribe EventBus ở Start (sau mọi Awake, kể cả EventBusAdapter.Awake()→Clear()).
             // Level analytics đi qua SDK LiveOpsAnalytics.Level (Economy/IAP/UserActivity log
             // trực tiếp tại call-site nên không cần khởi tạo ở đây).
+            BallSort.Analytics.AnalyticsDebug.Log("ServiceRegister.Start(): khởi tạo analytics trackers.");
             _levelAnalytics = new LevelAnalyticsTracker(EventBusAdapter.Instance);
             _levelAnalytics.Initialize();
 
@@ -47,6 +48,11 @@ namespace BallSort
             var adImpressionGo = new GameObject("AdImpressionForwarder");
             DontDestroyOnLoad(adImpressionGo);
             adImpressionGo.AddComponent<AdImpressionForwarder>().Init();
+
+            // Ad funnel: Shown/Finished/Failed/Clicked bám MaxSdkCallbacks (GameAdsManager gọi BeginShow).
+            var adFunnelGo = new GameObject("AdsFunnelTracker");
+            DontDestroyOnLoad(adFunnelGo);
+            adFunnelGo.AddComponent<AdsFunnelTracker>().Init();
         }
 
         private void RegisterOfferServices()

@@ -18,6 +18,7 @@ namespace BallSort.Analytics
         public static void Earn(string resourceType, long amount, string source)
         {
             if (amount <= 0) return;
+            AnalyticsDebug.Log($"resource_earn {resourceType} +{amount} source={source} balance={BalanceOf(resourceType)}");
             LiveOpsAnalytics.Track(EventName.ResourceEarn, new Dictionary<string, object>
             {
                 [ParamName.ResourceType] = resourceType,
@@ -30,6 +31,8 @@ namespace BallSort.Analytics
         public static void Spend(string resourceType, long amount, string sink)
         {
             if (amount <= 0) return;
+            // amount LUÔN DƯƠNG; nhận/tiêu phân biệt bằng event (resource_earn vs resource_spend).
+            AnalyticsDebug.Log($"resource_spend {resourceType} {amount} sink={sink} balance={BalanceOf(resourceType)}");
             LiveOpsAnalytics.Track(EventName.ResourceSpend, new Dictionary<string, object>
             {
                 [ParamName.ResourceType] = resourceType,

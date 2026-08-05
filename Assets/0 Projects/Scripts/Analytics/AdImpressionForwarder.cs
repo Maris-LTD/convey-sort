@@ -40,6 +40,7 @@ namespace BallSort.Analytics
         {
             if (info == null) return;
 
+            AnalyticsDebug.Log($"ad_impression format={info.AdFormat} network={info.NetworkName} rev={info.Revenue} placement={info.Placement}");
             LiveOpsAnalytics.Ads.Impression(new AdImpression
             {
                 Format = info.AdFormat,

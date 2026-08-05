@@ -45,6 +45,7 @@ namespace MNV
 
         private void OnBuyCoin()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnRefillLife);
             if (_gameCoinData.SpendCoin(_refillCoin))
             {
                 BallSort.Analytics.GameEconomyAnalytics.Spend(

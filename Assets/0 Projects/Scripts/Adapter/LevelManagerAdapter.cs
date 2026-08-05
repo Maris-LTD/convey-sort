@@ -28,7 +28,11 @@ namespace BallSort.Adapter
 
         public void OnLevelComplete(int level, LevelType levelType)
         {
-            if (TestSession.HasPendingLevel) return;
+            if (TestSession.HasPendingLevel)
+            {
+                Analytics.AnalyticsDebug.Log("OnLevelComplete BỎ QUA (HasPendingLevel = test/preview) -> không cộng reward, không log.");
+                return;
+            }
             LevelManager.Instance.OnLevelCompleted(level);
 
             var coinMultiplier = 1;
