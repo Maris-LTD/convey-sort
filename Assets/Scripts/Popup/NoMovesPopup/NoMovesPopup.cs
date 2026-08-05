@@ -149,6 +149,8 @@ namespace MNV
             BallSort.Analytics.GameEconomyAnalytics.Spend(
                 VCGames.LiveOps.Analytics.Game.ResourceType.Coin, _continueCoinCost,
                 VCGames.LiveOps.Analytics.Game.Sink.Revive);
+            // [Amore] hệ log thứ 2, độc lập: CoinTransaction (amount ÂM khi tiêu).
+            BallSort.Analytics.Amore.AmoreLogger.Coin(-_continueCoinCost, BallSort.Analytics.Amore.AmoreLogger.CoinSource.Revive);
 
             _onHideComplete = () => GameplayEventBus.Publish<ContinueGameEvent>(new()
             {

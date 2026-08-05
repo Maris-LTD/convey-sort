@@ -206,7 +206,17 @@ namespace MNV
         {
             HidePurchaseProcessing();
             PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!",bundle.Rewards.ToArray());
+
+            // [Amore] hệ log thứ 2, độc lập — gọi TRƯỚC khi grant để coin_before đúng (Status=1).
+            var amoreMeta = order.CartOrdered.Items().FirstOrDefault()?.Product?.metadata;
+            BallSort.Analytics.Amore.AmoreLogger.IapSuccess(
+                BallSort.Analytics.Amore.AmoreLogger.Position.Shop, productId,
+                amoreMeta != null ? (float)amoreMeta.localizedPrice : bundle.price,
+                amoreMeta?.isoCurrencyCode ?? "USD");
+
             RewardGranter.GrantAll(bundle.Rewards, LoaGame.Source.Iap);
+            if (bundle.coinAmount > 0)
+                BallSort.Analytics.Amore.AmoreLogger.Coin(bundle.coinAmount, BallSort.Analytics.Amore.AmoreLogger.CoinSource.Iap);
             UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
 
             // Analytics IAP: dùng giá THẬT từ store (micros tiền tệ bản địa) + TransactionID store,

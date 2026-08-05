@@ -8,6 +8,9 @@ using UnityEngine;
 using VCGames.LiveOps;
 using VCGames.LiveOps.Analytics;
 using VCGames.LiveOps.Analytics.Game;
+// Amobear.Core.dll khai một type `FailReason` ở global namespace -> global THẮNG using-directive,
+// nên phải gọi FailReason của schema qua alias này (nếu không: CS0117 'Deadlock' không tồn tại).
+using LoaGame = VCGames.LiveOps.Analytics.Game;
 
 namespace BallSort.Analytics
 {
@@ -75,7 +78,7 @@ namespace BallSort.Analytics
             if (!_lossPending) return;
             _lossPending = false;
             AnalyticsDebug.Log($"level_fail position={_lossPosition} durMs={_lossDurationMs} progressPct={_lossPct:F1} boosters={_lossBoosters} revives={_lossRevives}");
-            LiveOpsAnalytics.Level.Fail(Ref(_lossPosition), _lossDurationMs, FailReason.Deadlock,
+            LiveOpsAnalytics.Level.Fail(Ref(_lossPosition), _lossDurationMs, LoaGame.FailReason.Deadlock,
                 _lossBoosters, _lossRevives, _lossPct, _lossMaterials);
         }
 

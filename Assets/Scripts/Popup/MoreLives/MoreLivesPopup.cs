@@ -52,6 +52,9 @@ namespace MNV
                     VCGames.LiveOps.Analytics.Game.ResourceType.Coin, _refillCoin,
                     VCGames.LiveOps.Analytics.Game.Sink.RefillLife);
                 UserData.AddLife(5);
+                // [Amore] hệ log thứ 2, độc lập: tiêu coin + tăng life (source=coin).
+                BallSort.Analytics.Amore.AmoreLogger.Coin(-_refillCoin, BallSort.Analytics.Amore.AmoreLogger.CoinSource.RefillLife);
+                BallSort.Analytics.Amore.AmoreLogger.Life(5, BallSort.Analytics.Amore.AmoreLogger.LifeSource.Coin);
                 RefreshBtn();
                 if (_onHideComplete != null)
                     HideAndInvokeCallback();
@@ -80,6 +83,8 @@ namespace MNV
                 RewardPlacement.RefillLives,
                 () => {
                     UserData.AddLife(1);
+                    // [Amore] hệ log thứ 2, độc lập: life nhận từ ads (source=ads_more_life).
+                    BallSort.Analytics.Amore.AmoreLogger.Life(1, BallSort.Analytics.Amore.AmoreLogger.LifeSource.AdsMoreLife);
                     RefreshBtn();
                     if (_onHideComplete != null)
                         HideAndInvokeCallback();

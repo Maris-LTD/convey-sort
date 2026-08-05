@@ -79,6 +79,8 @@ namespace MNV
                 BallSort.Analytics.GameEconomyAnalytics.Spend(
                     VCGames.LiveOps.Analytics.Game.ResourceType.Coin, _totalCoinCost,
                     VCGames.LiveOps.Analytics.Game.Sink.BuyBooster);
+                // [Amore] hệ log thứ 2, độc lập.
+                BallSort.Analytics.Amore.AmoreLogger.Coin(-_totalCoinCost, BallSort.Analytics.Amore.AmoreLogger.CoinSource.BuyBooster);
                 GrantBooster(_quantityPerPurchase);
             }
             else

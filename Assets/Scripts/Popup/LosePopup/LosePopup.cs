@@ -161,6 +161,8 @@ namespace MNV
             BallSort.Analytics.GameEconomyAnalytics.Spend(
                 VCGames.LiveOps.Analytics.Game.ResourceType.Coin, continueCoinCost,
                 VCGames.LiveOps.Analytics.Game.Sink.Revive);
+            // [Amore] hệ log thứ 2, độc lập.
+            BallSort.Analytics.Amore.AmoreLogger.Coin(-continueCoinCost, BallSort.Analytics.Amore.AmoreLogger.CoinSource.Revive);
 
             ContinueAndHide(false);
         }

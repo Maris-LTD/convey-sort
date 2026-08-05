@@ -77,7 +77,18 @@ namespace MNV
             {
                 _offerShownLogged = true;
                 BallSort.Analytics.GameIapAnalytics.OfferShown(data.productId, ResolveOfferWhere());
+                // [Amore] hệ log thứ 2, độc lập: IapOpen (Status=1).
+                BallSort.Analytics.Amore.AmoreLogger.IapOpen(ResolveAmorePosition(), data.productId);
             }
+        }
+
+        // [Amore] position của Amore chỉ có home/in_game/shop.
+        private string ResolveAmorePosition()
+        {
+            if (GetComponentInParent<LoseGameShop>(true) != null) return BallSort.Analytics.Amore.AmoreLogger.Position.InGame;
+            if (GetComponentInParent<MiniShopPopup>(true) != null) return BallSort.Analytics.Amore.AmoreLogger.Position.InGame;
+            if (GetComponentInParent<BallSort.OutGame.ShopPage>(true) != null) return BallSort.Analytics.Amore.AmoreLogger.Position.Shop;
+            return BallSort.Analytics.Amore.AmoreLogger.Position.Home;
         }
 
         // Xác định 'where' theo ĐÚNG LOẠI container chứa gói (không đoán chuỗi, không default mù).

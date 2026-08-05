@@ -42,7 +42,15 @@ dependencies {
     implementation 'com.google.firebase:firebase-installations:19.1.0' // Assets/Firebase/Editor/InstallationsDependencies.xml:16
     implementation 'com.google.firebase:firebase-installations-unity:13.12.0' // Assets/Firebase/Editor/InstallationsDependencies.xml:23
     implementation 'com.parse.bolts:bolts-android:1.4.0' // Assets/FacebookSDK/Plugins/Editor/Dependencies.xml:4
+    implementation 'com.xsolla.android:login:6.0.17' // Assets/Xsolla/Core/Editor/XsollaDependencies.xml:27
+    implementation 'com.xsolla.android:login-facebook:6.0.17' // Assets/Xsolla/Core/Editor/XsollaDependencies.xml:28
+    implementation 'com.xsolla.android:login-google:6.0.17' // Assets/Xsolla/Core/Editor/XsollaDependencies.xml:29
+    implementation 'com.xsolla.android:payments:1.4.13' // Assets/Xsolla/Core/Editor/XsollaDependencies.xml:26
     implementation 'io.appmetrica.analytics:analytics:8.0.0' // Packages/io.appmetrica.analytics/Editor/AppMetricaDependencies.xml:4
+    implementation 'io.ktor:ktor-client-content-negotiation:2.1.0' // Assets/Xsolla/Core/Editor/XsollaDependencies.xml:36
+    implementation 'io.ktor:ktor-client-core:2.1.0' // Assets/Xsolla/Core/Editor/XsollaDependencies.xml:34
+    implementation 'io.ktor:ktor-client-okhttp:2.1.0' // Assets/Xsolla/Core/Editor/XsollaDependencies.xml:35
+    implementation 'io.ktor:ktor-serialization-kotlinx-json:2.1.0' // Assets/Xsolla/Core/Editor/XsollaDependencies.xml:37
 // Android Resolver Dependencies End
 **DEPS**}
 
