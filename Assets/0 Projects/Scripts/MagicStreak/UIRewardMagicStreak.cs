@@ -17,7 +17,6 @@ namespace BallSort.MagicStreak
         [SerializeField] private GameObject progressBackground;
         [SerializeField] private GameObject lockObject;
         [SerializeField] private GameObject doneObject;
-        [SerializeField] private GameObject rewardBlock;
 
         [Header("SpriteSwap")] 
         [SerializeField] private Image _bgItem;
@@ -44,7 +43,6 @@ namespace BallSort.MagicStreak
         [Inject] private readonly IMagicStreakController _magicStreakController;
 
         private int _milestoneIndex;
-        private bool _isFake;
         private Action<UIRewardMagicStreak, int> _onClaim;
         private bool _canShowPreview = false;
         private bool _canClick = true;
@@ -52,19 +50,9 @@ namespace BallSort.MagicStreak
         public void Setup(int milestoneIndex, Action<UIRewardMagicStreak, int> onClaim)
         {
             _milestoneIndex = milestoneIndex;
-            _isFake = milestoneIndex == -1;
 
             if (progressText != null)
                 progressText.text = $"{milestoneIndex + 1}";
-
-            // Fake cell: chỉ vẽ đoạn tiến trình [0 → mốc 0], không có reward/claim/state.
-            if (_isFake)
-            {
-                rewardBlock.SetActive(false);
-                Refresh(animate: false);
-                progressText.text = "";
-                return;
-            }
 
             _onClaim = onClaim;
 
@@ -161,13 +149,6 @@ namespace BallSort.MagicStreak
 
             var rewardCtrl = _magicStreakController.RewardController;
             int currentProgress = UserData.Data.magicStreakProgress;
-
-            // Fake cell: chỉ vẽ đoạn tiến trình [0 → mốc 0], không có state/preview.
-            if (_isFake)
-            {
-                ApplyFill(0, rewardCtrl.GetSegmentFill(0, currentProgress), animate);
-                return;
-            }
 
             int claimedCount = UserData.Data.magicStreakClaimedMilestones;
 

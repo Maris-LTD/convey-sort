@@ -256,6 +256,7 @@ MonoBehaviour:
   isPopup: 0
   timeLives: {fileID: 3625560491961241442}
   numberLives: {fileID: 1895916098427798689}
+  plusIcon: {fileID: 0}
 --- !u!114 &3720964133932583991
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1076,8 +1077,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 47.5, y: 2.4999995}
-  m_SizeDelta: {x: -125, y: -5}
+  m_AnchoredPosition: {x: 40, y: 2.5}
+  m_SizeDelta: {x: -110, y: -5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8119226769801348819
 CanvasRenderer:

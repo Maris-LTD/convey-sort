@@ -28,6 +28,7 @@ namespace BallSort.OutGame
         [SerializeField] private DailyBonusConfig dailyBonusConfig;
         [SerializeField] private OfferCatalogConfig offerCatalog;
         [SerializeField] private string removeAdsOfferId = "remove_ads";
+        [SerializeField] private string coinFlyWaitMessage = "Please wait";
 
         public event Action OnPlayClicked;
 
@@ -225,7 +226,7 @@ namespace BallSort.OutGame
             if (_gameCoinData.IsCollectDefaultCoin)
                 yield break;
 
-            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay + 1)
             {
                 yield break;
             }
@@ -270,7 +271,7 @@ namespace BallSort.OutGame
 
         private IEnumerator CheckToRequestNotify()
         {
-            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay + 1)
             {
                 yield break;
             }
@@ -328,8 +329,12 @@ namespace BallSort.OutGame
                 yield break;
 
             bool done = false;
+            // Coin đang bay: button trên Home đã disable, overlay này bắt tap để bung
+            // toast "Please wait" làm phản hồi cho user.
+            CoinFlyTapGuard.SetActive(true, coinFlyWaitMessage);
             coinRewardPresenter.Play(() => done = true);
             yield return new WaitUntil(() => done);
+            CoinFlyTapGuard.SetActive(false);
         }
 
         /// <summary>

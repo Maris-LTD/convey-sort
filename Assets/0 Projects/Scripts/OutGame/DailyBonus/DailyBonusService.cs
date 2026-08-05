@@ -48,8 +48,10 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 
             if (UserData.Level <= _dailyBonusConfig.StartAtLevel)
                 return false;
-            return !_saveData.HasClaimedToday(GetTodayRrDay());
+            return !HasClaimedToday();
         }
+
+        private bool HasClaimedToday() => _saveData.HasClaimedToday(GetTodayRrDay(), NowUtc);
 
         public DailyBonusResult TryBuild()
         {
@@ -70,6 +72,16 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         {
             if (result?.mainGifts == null)
                 return;
+
+            // Chốt lại ngay trước khi grant, và đọc lại từ PlayerPrefs (nguồn chân lý) thay vì
+            // tin _saveData trong RAM: chặn double-grant khi Claim bị gọi 2 lần (callback cũ của
+            // popup được cache, hoặc một DailyBonusService instance khác đã claim ngày hôm nay).
+            Load();
+            if (!_dailyBonusConfig.DebugAlwaysShow && HasClaimedToday())
+            {
+                Debug.LogWarning("[DailyBonus] Hôm nay đã nhận rồi → bỏ qua lượt claim này.");
+                return;
+            }
 
             GrantGifts(result.mainGifts);
             UserData.CallALlEvent();

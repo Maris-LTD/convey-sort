@@ -22,13 +22,12 @@ namespace BallSort.GameFlow
                 onComplete?.Invoke();
                 return;
             }
-
             if (playAudio)
             {
-                _gameAudio.Play(SfxId.Win);
+                _gameAudio.Play(SfxId.Firework);
                 _gameHaptic.Play(HapticType.Success);
             }
-
+            
             vfxPrefab.ForEach(x =>
             {
                 x.gameObject.SetActive(true);

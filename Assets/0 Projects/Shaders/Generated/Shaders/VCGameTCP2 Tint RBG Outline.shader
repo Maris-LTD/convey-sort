@@ -616,6 +616,7 @@ Shader "VCGame/TCP2 Tint RBG Outline"
 		Pass
 		{
 			Name "Outline"
+			Tags { "LightMode" = "Outline" }
 			Tags
 			{
 			}

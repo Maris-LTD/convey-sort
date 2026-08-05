@@ -22,13 +22,13 @@ namespace BallSort.Gameplay
 
         public void PlayPunchAudio()
         {
-            _gameAudio.Play(SfxId.Add2);
+            _gameAudio.Play(SfxId.Add2,1.5f);
             _gameHaptic.Play(HapticType.Success);
         }
 
         public void PlayAudio()
         {
-            _gameAudio.Play(SfxId.ParkCompleted);
+            _gameAudio.Play(SfxId.ParkCompleted,1.5f);
         }
 
         public void ShowImpactFx()

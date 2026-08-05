@@ -84,7 +84,7 @@ namespace BallSort.MapTool.Modifiers
             if (host == null || !HasColor(colors, requiredColorId)) return null;
             host.GetComponent<HolderView>()?.OverrideMaterials(
                 colors.GetSameColorOutMaterial(requiredColorId),
-                colors.GetSameColorInMaterial(requiredColorId));
+                colors.GetSameColorOutMaterial(requiredColorId));
             return null;
         }
     }

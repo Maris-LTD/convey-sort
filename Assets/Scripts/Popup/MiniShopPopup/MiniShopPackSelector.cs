@@ -10,6 +10,12 @@ namespace MNV
     [Serializable]
     public class MiniShopPackSelector : IMiniShopPackProvider
     {
+        /// <summary>Tổng số pack show lúc mở MiniShop (trước khi bấm More Offers).</summary>
+        private const int MaxPacks = 5;
+
+        /// <summary>Trong đó có bao nhiêu coin pack.</summary>
+        private const int CoinPackCount = 2;
+
         [Inject] private readonly IIapService _iapService;
 
         public List<string> GetInitialPackIds(List<ShopItem> availablePacks)
@@ -19,50 +25,26 @@ namespace MNV
             if (validPacks.Count == 0)
                 return new List<string>();
 
-            var result = new List<string>();
-            var lastPurchasedId = GetLastPurchasedPackId();
-            var lastPurchasedPack = validPacks.FirstOrDefault(p => p.Id == lastPurchasedId);
-
             var coinPacks = validPacks.Where(p => p.BundleDetail.productId.Contains("coin")).ToList();
 
-            if (lastPurchasedPack != null)
-            {
-                var lastPrice = lastPurchasedPack.BundleDetail.price;
+            // Chưa mua gì (hoặc pack mua cuối đã bị ẩn/không có trong shop) -> mốc giá 0,
+            // "gần nhất" thành "rẻ nhất trước".
+            var lastPurchasedId = GetLastPurchasedPackId();
+            var lastPurchasedPack = validPacks.FirstOrDefault(p => p.Id == lastPurchasedId);
+            float lastPrice = lastPurchasedPack?.BundleDetail.price ?? 0f;
 
-                // Thêm coin pack có price gần nhất với last purchased
-                if (coinPacks.Count > 0)
-                {
-                    var nearestCoinPack = coinPacks
-                        .OrderBy(p => Mathf.Abs(p.BundleDetail.price - lastPrice))
-                        .First();
-                    result.Add(nearestCoinPack.Id);
-                }
+            var result = coinPacks
+                .OrderBy(p => Mathf.Abs(p.BundleDetail.price - lastPrice))
+                .Take(CoinPackCount)
+                .Select(p => p.Id)
+                .ToList();
 
-                // Thêm 3 pack khác gần nhất (exclude coin pack đã add)
-                var nearestPacks = validPacks
-                    .Where(p => !result.Contains(p.Id))
-                    .OrderBy(p => Mathf.Abs(p.BundleDetail.price - lastPrice))
-                    .Take(3)
-                    .Select(p => p.Id)
-                    .ToList();
-                result.AddRange(nearestPacks);
-            }
-            else
-            {
-                // Nếu user chưa mua gì, thêm 1 coin pack đầu tiên
-                if (coinPacks.Count > 0)
-                {
-                    result.Add(coinPacks.First().Id);
-                }
-
-                // Thêm 3 pack tiếp theo
-                var remainingPacks = validPacks
-                    .Where(p => !result.Contains(p.Id))
-                    .Take(3)
-                    .Select(p => p.Id)
-                    .ToList();
-                result.AddRange(remainingPacks);
-            }
+            // Fill phần còn lại cho đủ MaxPacks (exclude coin pack đã add).
+            result.AddRange(validPacks
+                .Where(p => !result.Contains(p.Id))
+                .OrderBy(p => Mathf.Abs(p.BundleDetail.price - lastPrice))
+                .Take(MaxPacks - result.Count)
+                .Select(p => p.Id));
 
             return result;
         }
