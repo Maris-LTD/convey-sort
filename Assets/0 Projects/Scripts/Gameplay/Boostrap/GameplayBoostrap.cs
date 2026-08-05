@@ -159,7 +159,7 @@ namespace BallSort.Gameplay
                 _levelBalanceContext.NotifyLevelStarted(levelIndex);
                 data = _levelBalanceService.ResolveLevel(data);
 
-                Setup(data);
+                Setup(data, levelIndex);
 
                 inGameUIManager.SetUp(levelIndex);
 
@@ -184,7 +184,7 @@ namespace BallSort.Gameplay
             }
         }
 
-        private void Setup(LevelData data)
+        private void Setup(LevelData data, int levelIndex = 0)
         {
             levelData = data;
 
@@ -215,7 +215,7 @@ namespace BallSort.Gameplay
 
             if (holderManager != null)
             {
-                holderManager.SetUp(levelData);
+                holderManager.SetUp(levelData, levelIndex);
             }
             else
             {

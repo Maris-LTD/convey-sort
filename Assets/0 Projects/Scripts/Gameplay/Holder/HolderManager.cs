@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Adapter;
 using BallSort.Common.Pooling;
 using BallSort.GameData;
 using BallSort.Gameplay.Board;
@@ -62,7 +63,7 @@ namespace BallSort.Gameplay
             _disposable = _eventBus.SubscribeAsDisposable<HolderFocusEvent>(OnHolderFocus);
         }
 
-        public void SetUp(LevelData levelData)
+        public void SetUp(LevelData levelData, int levelIndex)
         {
             _colorReservationService.Reset();
             _frozenManager.Initialize();
@@ -89,9 +90,11 @@ namespace BallSort.Gameplay
                 holder.StartLevel();
             }
 
+            var startDelay = levelIndex <= GameConfigAdapter.QuickSpamLevel ? 0 : popInStartDelay;
+            
             for (int i = 0; i < _views.Count; i++)
             {
-                if (_views[i] != null) _views[i].PlayPopIn(popInStartDelay + i * popInHolderStagger);
+                if (_views[i] != null) _views[i].PlayPopIn(startDelay + i * popInHolderStagger);
             }
 
             _eventBus.Publish(new LevelSetUpEvent());
