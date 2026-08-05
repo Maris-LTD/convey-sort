@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using DG.Tweening;
 using Electron.Eject;
@@ -20,13 +21,30 @@ namespace BallSort.Journey
 
         [Inject] private readonly IJourneyController _journeyController;
 
+        // Xem chú thích ở JourneyItemBase.RefreshItemHandler.
+        private Action _imageChangeHandler;
+        private Action ImageChangeHandler => _imageChangeHandler ??= OnImageChange;
+
+        private void Awake()
+        {
+            // Listener gắn 1 lần cho cả đời item (item được pool nên Awake chỉ chạy 1 lần).
+            // Trước đây RemoveAllListeners + lambda capture `index` chạy lại mỗi lần SetUp →
+            // alloc closure + delegate mỗi spawn. Giờ đọc _index lúc click, luôn là giá trị mới.
+            _buttonUseChapterReward.onClick.AddListener(OnUseChapterRewardClicked);
+        }
+
+        private void OnUseChapterRewardClicked()
+        {
+            _journeyController.ChangeImage(_index);
+        }
+
         protected override Slider GetProgressSlider() => _progressImage;
         protected override int GetDisplayLevelEnd() => _chapterEnd;
 
         protected override void OnDisableEvents()
         {
             base.OnDisableEvents();
-            JourneyController.OnImageChange -= OnImageChange;
+            JourneyController.OnImageChange -= ImageChangeHandler;
         }
 
         /// Cập nhật trạng thái tick (ảnh đang dùng) khi user đổi ảnh journey.
@@ -50,20 +68,17 @@ namespace BallSort.Journey
             _chapterEnd = data.end;
             _progressDoneImage.value = progress >= 1f ? 1f : 0f;
             _chapterNameText.text = data.name;
-            _levelText.text = $"Level {data.start} - {data.end}";
+            _levelText.text = JourneyTextCache.LevelRange(data.start, data.end);
             _chapterRewardImage.sprite = data.Sprite;
             _buttonUseChapterReward.gameObject.SetActive(isClaim);
             _previewText.text = isUnlocked ? "" : "Reach this level to unlock new chapter!";
-
-            _buttonUseChapterReward.onClick.RemoveAllListeners();
-            _buttonUseChapterReward.onClick.AddListener(() => _journeyController.ChangeImage(index));
 
             SetupBase(prevDisplayLevel, progress, isUnlocked, isClaim, index, startLevel);
 
             _tickObject.SetActive(UserData.Data.journeyImageIndex == index);
 
-            JourneyController.OnImageChange -= OnImageChange;
-            JourneyController.OnImageChange += OnImageChange;
+            JourneyController.OnImageChange -= ImageChangeHandler;
+            JourneyController.OnImageChange += ImageChangeHandler;
         }
 
         protected override void OnSetUp()
