@@ -1,60 +1,9 @@
-using System;
-using System.Collections.Generic;
-using UnityEngine;
-using Newtonsoft.Json;
-using ColorAMBPuzzle;
-
-using Amobear.Core;
-[DefaultExecutionOrder(-1000)]
-public class GameData : MonoBehaviour
+// Store counter cho hệ log Amore (chỉ còn các static field).
+// Đã CẮT phần Awake cấu hình Amobear AdsManager/MaxSdkAdapter: ballsort dùng hệ ads riêng
+// (MNV.Advertising.AdsManager) nên không route ads qua Amobear -> bỏ luôn phụ thuộc
+// FirebaseManager/MaxSdk/AdsManager. Persist do BallSort.Analytics.Amore.AmoreCounters lo.
+public class GameData
 {
-    private void Awake()
-    {
-        this.WaitUntil(
-            condition: () => FirebaseManager.Instance != null && AdsManager.Instance != null,
-            onComplete: () =>
-            {
-                // AmobearCoreBridge.Init() KHÔNG gọi ở đây nữa: bridge đã chuyển sang Assembly-CSharp
-                // (Assets/0 Projects/Scripts/Analytics/Amore/AmobearCoreBridge.cs) để đọc được dữ liệu
-                // game (MNV.UserData, IBoosterInventory) — asmdef Amobear.Game không reference được
-                // Assembly-CSharp. AmoreAnalyticsAdapter gọi Init() lúc khởi động.
-                AdsManager.Instance.Configure(new MaxSdkAdapter
-                {
-                    InitializeSdk = () => MaxSdk.InitializeSdk(),
-                    LoadInterstitial = id => MaxSdk.LoadInterstitial(id),
-                    LoadRewardedAd = id => MaxSdk.LoadRewardedAd(id),
-                    IsInterstitialReady = id => MaxSdk.IsInterstitialReady(id),
-                    IsRewardedAdReady = id => MaxSdk.IsRewardedAdReady(id),
-                    ShowInterstitial = id => MaxSdk.ShowInterstitial(id),
-                    ShowRewardedAd = id => MaxSdk.ShowRewardedAd(id),
-                    ShowBanner = id => MaxSdk.ShowBanner(id),
-                    HideBanner = id => MaxSdk.HideBanner(id),
-                    SetExtraParameter = (k, v) => MaxSdk.SetExtraParameter(k, v),
-                    SetInterstitialExtraParameter = (id, k, v) => MaxSdk.SetInterstitialExtraParameter(id, k, v),
-                    SetRewardedAdExtraParameter = (id, k, v) => MaxSdk.SetRewardedAdExtraParameter(id, k, v),
-                });
-                AppMetricaProfile.LogProfileStartGame();
-            }
-        );
-    }
-
-
-    public void ResetTrackingDataWhenWin()
-    {
-        //booster_1_UsedInLevel = 0;
-        //booster_2_UsedInLevel = 0;
-        //booster_3_UsedInLevel = 0;
-        //booster_4_UsedInLevel = 0;
-        //reviveAdsUsedInLevel = 0;
-        //reviveCoinUsedInLevel = 0;
-        //totalTimePlayInLevel = 0;
-        //playIndex = 0;
-        //loseIndex = 0;
-        //loseStreak = 0;
-        //exitIndex = 0;
-        //failed = 0;
-    }
-
     public static int playIndex;
     public static int booster_1_UsedInLevel;
     public static int booster_2_UsedInLevel;
