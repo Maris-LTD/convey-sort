@@ -231,6 +231,7 @@ namespace BallSort.Gameplay
             _holder.OnMoverReceived += moverViewStack.OnReceived;
             _holder.OnMoverRemoved += moverViewStack.OnRemoved;
             _holder.OnMoverRepositionedRequested += moverViewStack.OnReposition;
+            _holder.OnMoverCompactRequested += moverViewStack.OnCompact;
             _holder.OnLayerChanged += UpdateHolderLayer;
         }
 
@@ -240,6 +241,7 @@ namespace BallSort.Gameplay
             _holder.OnMoverReceived -= moverViewStack.OnReceived;
             _holder.OnMoverRemoved -= moverViewStack.OnRemoved;
             _holder.OnMoverRepositionedRequested -= moverViewStack.OnReposition;
+            _holder.OnMoverCompactRequested -= moverViewStack.OnCompact;
             _holder.OnLayerChanged -= UpdateHolderLayer;
         }
 

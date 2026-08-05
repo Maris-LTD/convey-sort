@@ -144,7 +144,11 @@ namespace BallSort.Gameplay
             _movers[index] = null;
         }
 
-        public void OnReposition(Action onComplete)
+        public void OnReposition(Action onComplete) => Reposition(onComplete, true);
+
+        public void OnCompact(Action onComplete) => Reposition(onComplete, false);
+
+        private void Reposition(Action onComplete, bool sideStep)
         {
             var holder = _holderView.Holder;
             var moves = new List<(MoverView view, Transform slot)>();
@@ -169,7 +173,7 @@ namespace BallSort.Gameplay
 
             _gameAudio.Play(SfxId.Shuffle);
             _haptic.Play(HapticType.Success);
-            _animator.AnimateReposition(moves, holder, onComplete);
+            _animator.AnimateReposition(moves, holder, onComplete, sideStep);
         }
 
         private MoverView SpawnInstance(int index)

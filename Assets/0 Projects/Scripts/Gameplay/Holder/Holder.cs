@@ -36,6 +36,7 @@ namespace BallSort.Gameplay
         public event Action<int, Mover> OnMoverReceived;
         public event Action<int, Mover> OnMoverRemoved;
         public event Action<Action> OnMoverRepositionedRequested;
+        public event Action<Action> OnMoverCompactRequested;
         public event Action OnLayerChanged;
 
         private Func<int> _allowedReleaseCountProvider;
@@ -143,6 +144,13 @@ namespace BallSort.Gameplay
         public void RequestReposition(Action onComplete = null)
         {
             if (OnMoverRepositionedRequested != null) OnMoverRepositionedRequested.Invoke(onComplete);
+            else onComplete?.Invoke();
+        }
+
+        // Same reposition pass as RequestReposition but without the sideways detour: movers drop straight down.
+        public void RequestCompact(Action onComplete = null)
+        {
+            if (OnMoverCompactRequested != null) OnMoverCompactRequested.Invoke(onComplete);
             else onComplete?.Invoke();
         }
 

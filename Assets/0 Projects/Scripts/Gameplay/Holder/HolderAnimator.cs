@@ -56,7 +56,7 @@ namespace BallSort.Gameplay
         }
 
         public void AnimateReposition(IReadOnlyList<(MoverView view, Transform slot)> moves, Holder holder,
-            Action onComplete)
+            Action onComplete, bool sideStep = true)
         {
             int total = moves.Count;
             if (total == 0)
@@ -92,12 +92,13 @@ namespace BallSort.Gameplay
 
                 seq.Append(moverView.transform.DOLocalMoveZ(-liftHeight, durationLift).SetEase(Ease.OutQuad));
 
-                if (isGoingDown)
+                if (sideStep && isGoingDown)
                 {
                     seq.Append(moverView.transform.DOLocalMoveX(tempLocalX, durationX1).SetEase(Ease.InOutQuad));
                 }
-                else
+                else if (sideStep)
                 {
+                    // Keeps upward movers in sync with the ones taking the sideways detour.
                     seq.AppendInterval(durationX1);
                 }
 
