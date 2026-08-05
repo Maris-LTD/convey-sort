@@ -556,7 +556,7 @@ namespace BallSort.Journey
         private void UpdateBottomButtonVisibility()
         {
             if (_scrollView == null || _bottomButton == null) return;
-            bool isAtBottom = _scrollView.content.anchoredPosition.y >= 0 ;
+            bool isAtBottom = _scrollView.content.anchoredPosition.y >= -1 ;
             _bottomButton.gameObject.SetActive(!isAtBottom);
         }
 

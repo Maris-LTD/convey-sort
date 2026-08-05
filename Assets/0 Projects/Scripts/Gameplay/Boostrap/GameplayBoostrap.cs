@@ -23,7 +23,6 @@ namespace BallSort.Gameplay
         [SerializeField] private GameStatusService gameStatusService;
         [SerializeField] private ObjectPooler pooler;
         [SerializeField] private InGameUIManager inGameUIManager;
-        [SerializeField] private PostProcessingManager postProcessingManager;
         [SerializeField] private TutorialManager tutorialManager;
         [SerializeField] private BoosterManager boosterManager;
         [SerializeField] private NewFeatureIntroPresenter newFeatureIntro;
@@ -35,6 +34,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly ILevelBalanceService _levelBalanceService;
 
         private GameLevelBalanceContext _levelBalanceContext;
+        private FocusLayerHighlighter _focusLayerHighlighter;
 
         private void Awake()
         {
@@ -48,8 +48,9 @@ namespace BallSort.Gameplay
 
             boosterManager?.Initialize();
 
-            postProcessingManager?.Setup();
-            
+            _focusLayerHighlighter = new FocusLayerHighlighter(_eventBus, cameraController);
+            _focusLayerHighlighter.Setup();
+
             tutorialManager?.Initialize();
            
             _eventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
@@ -124,7 +125,7 @@ namespace BallSort.Gameplay
             _requestBus.UnregisterHandler<GetHolderPositionRequest, HolderPositionResponse>(
                 HandleGetHolderPositionRequest);
 
-            postProcessingManager?.Clear();
+            _focusLayerHighlighter?.Clear();
 
             boardController?.Clear();
 

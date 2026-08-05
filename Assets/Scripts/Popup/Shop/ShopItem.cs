@@ -56,6 +56,16 @@ namespace MNV
             buttonsBuy.ForEach(btnBuy => btnBuy.onClick.AddListener(OnClickBuy));
         }
 
+        private void OnEnable()
+        {
+            IapPriceCatalog.OnPricesUpdated += RefreshPrice;
+        }
+
+        private void OnDisable()
+        {
+            IapPriceCatalog.OnPricesUpdated -= RefreshPrice;
+        }
+
         public void SetUp(BundleDetail data, Action callBack = null)
         {
             bundleDetail = data;
@@ -83,8 +93,17 @@ namespace MNV
             if (txtLive != null)
                 txtLive.text = bundleDetail.timeLimitMin < 60 ? $"{bundleDetail.timeLimitMin}m" : $"{bundleDetail.timeLimitMin / 60}h";
 
-            if (txtPrice != null)
-                txtPrice.text = $"{bundleDetail.price}$";
+            RefreshPrice();
+        }
+
+        private void RefreshPrice()
+        {
+            if (txtPrice == null || bundleDetail == null)
+                return;
+
+            txtPrice.text = IapPriceCatalog.TryGet(bundleDetail.productId, out var localizedPrice)
+                ? localizedPrice
+                : bundleDetail.price.ToString("0.##", CultureInfo.InvariantCulture) + "$";
         }
 
         private void OnClickBuy()
