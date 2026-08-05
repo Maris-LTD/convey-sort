@@ -24,6 +24,7 @@ namespace BallSort.Gameplay
         private IDisposable _holderCompletedSub;
         private int _colorId;
         private bool _isFlying;
+        private MoverCoverController _cover;
 
         [Header("Key Fly Animation")]
         [SerializeField] private float approachDistance = 1f;
@@ -57,6 +58,13 @@ namespace BallSort.Gameplay
                 {
                     _keyInstance.SetUp(_colorId);
                 }
+            }
+
+            _cover = new MoverCoverController();
+            _cover.Bind(model);
+            if (_keyInstance != null)
+            {
+                _cover.Register(_keyInstance.gameObject);
             }
         }
 
@@ -118,6 +126,7 @@ namespace BallSort.Gameplay
             Quaternion targetRot = targetPivot != null ? targetPivot.rotation : lockView.transform.rotation;
 
             var currentKey = _keyInstance;
+            _cover?.Unregister(currentKey.gameObject);
             _keyInstance = null; // Prevent double animation and clean up references immediately
 
             var spawner = _spawner;
@@ -169,6 +178,8 @@ namespace BallSort.Gameplay
         {
             if (_keyInstance != null)
             {
+                _cover?.Unregister(_keyInstance.gameObject);
+
                 if (_spawner != null)
                 {
                     _spawner.Return(_keyInstance.gameObject);
@@ -193,6 +204,9 @@ namespace BallSort.Gameplay
             _holderCompletedSub = null;
 
             DestroyOrReturnKey();
+
+            _cover?.Dispose();
+            _cover = null;
 
             _view = null;
             _model = null;
