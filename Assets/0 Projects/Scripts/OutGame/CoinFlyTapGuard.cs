@@ -19,7 +19,7 @@ namespace BallSort.OutGame
 
         // Thời lượng toast; cũng là cửa sổ chặn re-show: tap thêm khi toast còn hiện
         // sẽ bị bỏ qua (không dồn stack), chỉ hiện lại sau khi toast trước biến mất.
-        private const float ToastDuration = 2f;
+        private const float ToastDuration = 1f;
 
         private static CoinFlyTapGuard _instance;
 
