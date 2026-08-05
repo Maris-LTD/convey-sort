@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d9165dd5c3b5c04388f44d1decd5374, type: 3}
+  m_Name: JourneyRewardDataLoop
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Journey.JourneyRewardData
+  rewards:
+  - rid: 2
+  - rid: 3
+  - rid: 4
+  - rid: 5
+  - rid: 6
+  - rid: 7
+  - rid: 8
+  - rid: 9
+  references:
+    version: 2
+    RefIds:
+    - rid: 2
+      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
+      data:
+        level: 10
+        rewardData:
+        - itemType: 1
+          amount: 200
+    - rid: 3
+      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
+      data:
+        level: 20
+        rewardData:
+        - itemType: 2
+          amount: 60
+    - rid: 4
+      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
+      data:
+        level: 30
+        rewardData:
+        - itemType: 3
+          amount: 1
+    - rid: 5
+      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
+      data:
+        level: 40
+        rewardData:
+        - itemType: 4
+          amount: 1
+    - rid: 6
+      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
+      data:
+        level: 50
+        rewardData:
+        - itemType: 2
+          amount: 60
+    - rid: 7
+      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
+      data:
+        level: 60
+        rewardData:
+        - itemType: 5
+          amount: 1
+    - rid: 8
+      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
+      data:
+        level: 70
+        rewardData:
+        - itemType: 6
+          amount: 1
+    - rid: 9
+      type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
+      data:
+        level: 80
+        rewardData:
+        - itemType: 2
+          amount: 60

@@ -16,15 +16,15 @@ MonoBehaviour:
   - unlockAtLevel: 3
     icon: {fileID: 21300000, guid: f7742cda3e960c8438ee9ecddda1ab8e, type: 3}
     featureName: Undo Booster
-    description: Let's go back to one of the user's moves.
+    description: Undo your last move.
   - unlockAtLevel: 4
     icon: {fileID: 21300000, guid: 4c0337e211a6c6f4b9978ebec2f7e24d, type: 3}
     featureName: Hidden
-    description: Tap out the cars in front to reveal the Hidden Cars!
+    description: Tap out the balls in front to reveal the Hidden Balls!
   - unlockAtLevel: 7
     icon: {fileID: 21300000, guid: a15fa88dc19dcf343b48e1c6d335054b, type: 3}
     featureName: Shuffle Booster
-    description: Swap the positions of the balls in the box.
+    description: Shuffle the parking slot.
   - unlockAtLevel: 9
     icon: {fileID: 21300000, guid: 22beb2c20cf49a0458c5a811e532d697, type: 3}
     featureName: Container
@@ -32,40 +32,40 @@ MonoBehaviour:
   - unlockAtLevel: 14
     icon: {fileID: 21300000, guid: a444a0317f6b8c443a04b2731c15d0ab, type: 3}
     featureName: +2 Capacity Booster
-    description: Add 2 more capacity to Road!
+    description: Increase road capacity by 2 Balls.
   - unlockAtLevel: 17
     icon: {fileID: 21300000, guid: c49cedbbbdc865046bbdab69665c67f0, type: 3}
     featureName: Remove Color Booster
-    description: Randomly delete a color that hasn't been fully sorted.
+    description: Remove all Ball of one color from the board.
   - unlockAtLevel: 19
     icon: {fileID: 21300000, guid: 0dff7bd4934688f43962a0bd051d6051, type: 3}
     featureName: 'Colored Park   '
-    description: Sort only matching colored cars here.
+    description: Sort only matching colored Balls here.
   - unlockAtLevel: 29
     icon: {fileID: 21300000, guid: 372b25fce7a1db54093eb773890eaae3, type: 3}
     featureName: Vault
-    description: Sort the required number of cars to open it.
+    description: Sort the required number of balls to open it.
   - unlockAtLevel: 39
     icon: {fileID: 21300000, guid: a08c0575148bc574eb7d6a1ed240d298, type: 3}
     featureName: 'Tunnel   '
-    description: Tap the tunnel to release cars onto the road.
+    description: Tap the tunnel to release balls onto the road.
   - unlockAtLevel: 59
     icon: {fileID: 21300000, guid: 5eb2d6069084bda4d90c2a90f0a0a1cd, type: 3}
     featureName: 'Locked - Key   '
     description: Tap out the key to unlock the matching parking slot.
   - unlockAtLevel: 79
     icon: {fileID: 21300000, guid: 490f9370a0fd38a4a9aac6235a0955c3, type: 3}
-    featureName: 'Star Car   '
-    description: Sort only star cars into the star park.
+    featureName: Star Ball
+    description: Sort only star balls into the star park.
   - unlockAtLevel: 109
     icon: {fileID: 21300000, guid: e12ddea2ebce87f4db08da246a6e6467, type: 3}
-    featureName: 'Frozen Car   '
-    description: Sort the required number of cars to unfreeze.
+    featureName: Frozen Ball
+    description: Sort the required number of balls to unfreeze.
   - unlockAtLevel: 139
     icon: {fileID: 21300000, guid: 43925571ea59b8d4fb80b3806a235851, type: 3}
-    featureName: 'Screw Car   '
-    description: Special cars cannot be tapped out.
+    featureName: Screw Ball
+    description: Special balls cannot be tapped out.
   - unlockAtLevel: 179
     icon: {fileID: 21300000, guid: 7ecd464e5410a144daeee7426f6f9ad4, type: 3}
     featureName: Long Ball
-    description: Special cars are longer than normal.
+    description: Special balls are longer than normal.

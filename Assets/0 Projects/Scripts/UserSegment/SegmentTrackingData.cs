@@ -27,6 +27,11 @@ namespace BallSort.UserSegment
         public int lastTryAgainNum;
         public int firstTryWinNum;
 
+        public int winSession;
+        public int loseSession;
+        public int winDay;
+        public int loseDay;
+        
         #endregion
 
         #region Monetization

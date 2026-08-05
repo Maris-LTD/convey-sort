@@ -31,9 +31,10 @@ namespace BallSort.Gameplay
             _lockViews[colorId] = lockView;
         }
 
-        public void UnregisterLockView(int colorId)
+        // Chỉ xóa khi đúng instance đang giữ slot màu đó, tránh Unbind của lock cũ hạ mất lock mới cùng màu.
+        public void UnregisterLockView(int colorId, LockView lockView)
         {
-            if (_lockViews.TryGetValue(colorId, out var current) && current != null)
+            if (_lockViews.TryGetValue(colorId, out var current) && current == lockView)
             {
                 _lockViews.Remove(colorId);
             }
