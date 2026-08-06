@@ -924,6 +924,7 @@ MonoBehaviour:
   isPopup: 1
   timeLives: {fileID: 6617592820580116553}
   numberLives: {fileID: 408004892482514781}
+  plusIcon: {fileID: 0}
 --- !u!114 &6126396697750430255 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7065117141058727033, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
@@ -1041,7 +1042,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1453181413253837445, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_text
-      value: OKAY
+      value: OK
       objectReference: {fileID: 0}
     - target: {fileID: 1453181413253837445, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_fontSize
