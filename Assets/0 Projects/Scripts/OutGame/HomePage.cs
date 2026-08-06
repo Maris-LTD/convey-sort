@@ -11,6 +11,7 @@ using Electron.Eject;
 using MNV.Monetization;
 using MNV.Notification;
 using MNV.WelcomeBack;
+using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -351,6 +352,15 @@ namespace BallSort.OutGame
             // Giữ nguyên fill cũ; đợi transition xong (OnShowComplete) mới tween tăng dần.
             if (shouldShow)
                 magicStreakSlider.ShowKeepFill();
+        }
+
+
+        [Button]
+        public void TestReward(RewardData[] rewards)
+        {
+            var popupRW = PopupManager.Instance.Get<RewardPopup>();
+            popupRW.Setup("Welcome back!", rewards);
+            PopupManager.Instance.Show<RewardPopup>();
         }
     }
 }
