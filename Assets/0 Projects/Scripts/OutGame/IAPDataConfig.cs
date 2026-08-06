@@ -39,6 +39,7 @@ namespace BallSort.OutGame
                     price = productPrice,
                     coinAmount = coin,
                     levelUnlock = 0,
+                    oneTime = oneTime == 1,
                 };
 
                 result.Add(bundle);

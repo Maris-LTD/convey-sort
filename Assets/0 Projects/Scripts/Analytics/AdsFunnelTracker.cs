@@ -28,6 +28,11 @@ namespace BallSort.Analytics
 
         public string LastPlacement => _placement;
 
+        /// <summary>Đang thật sự có một fullscreen ad trên màn hình. Cờ này do MaxSdkCallbacks hạ
+        /// (OnAdHidden/OnAdDisplayFailed) nên đúng cả khi callback onComplete của game không chạy —
+        /// khác với cờ suy từ luồng game. ServiceRegister dùng để không bỏ sót flush level_fail.</summary>
+        public bool IsShowing => _active;
+
         public void Init()
         {
             Instance = this;

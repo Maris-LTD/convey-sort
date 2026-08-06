@@ -14,13 +14,21 @@ namespace BallSort
         [Inject] private readonly IAdsConfigService _adsConfigService;
         [Inject] private readonly IEventBus _eventBus;
 
+        /// <summary>
+        /// Công tắc tắt TOÀN BỘ ads (kill switch), hiện chưa có call site nào set. KHÔNG dùng cờ này
+        /// cho entitlement remove_ads: quyền đó đi đường <c>_purchasedData.IsRemoveAdsPurchased()</c>,
+        /// đọc lazy mỗi lần gọi nên không có race lúc boot. Set nó từ purchased-data sẽ tắt luôn
+        /// rewarded — thứ người mua remove_ads vẫn được xem.
+        /// </summary>
         public bool IsAdsEnabled
         {
             get => _isAdsEnabled;
             set => _isAdsEnabled = value;
         }
 
-        private static bool _isAdsEnabled = true;
+        // KHÔNG static: manager được new lại mỗi lần ServiceRegister.Register, static làm giá trị rò
+        // qua scene reload và qua các phiên play khi tắt Domain Reload.
+        private bool _isAdsEnabled = true;
 
         // reqId của lượt ad_offered đã bắn lúc NÚT HIỆN RA, chờ user bấm để thành ad_requested.
         // KHÔNG dedup: mỗi lần nút hiện ra là một lần "được mời" thật, và đó chính là mẫu số của
@@ -184,7 +192,10 @@ namespace BallSort
 
         public bool CanShowReward(RewardPlacement placement) => _isAdsEnabled && _adsConfigService.CanShowReward(placement);
 
-        public bool CanShowInter(InterPlacement placement) => _isAdsEnabled && _adsConfigService.CanShowInter(placement);
+        // Phải khớp gate của TryShowInter (remove_ads chặn interstitial), không thì UI nào hỏi
+        // CanShowInter sẽ tin là có ad rồi TryShowInter lại từ chối.
+        public bool CanShowInter(InterPlacement placement) =>
+            _isAdsEnabled && !_purchasedData.IsRemoveAdsPurchased() && _adsConfigService.CanShowInter(placement);
 
         // Placement là enum OPEN của registry -> chuẩn hoá tên game về snake_case, ghi nguyên văn.
         private static string Snake(string pascal)

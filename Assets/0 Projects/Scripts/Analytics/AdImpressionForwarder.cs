@@ -112,9 +112,30 @@ namespace BallSort.Analytics
 
             if (!string.IsNullOrEmpty(maxPlacement)) return maxPlacement;
 
+            // Fullscreen thì PHẢI khớp được funnel. Rơi xuống đây nghĩa là ILRD tới trước khi
+            // BeginShow kịp chạy (hoặc lượt show không đi qua GameAdsManager) -> placement bị ghi
+            // bằng format, revenue vào đúng format nhưng sai chỗ. Lộ ra thay vì ghi lặng lẽ.
+            if (IsFullscreen(format))
+            {
+                GameLogger.LogWarning(
+                    $"[Analytics] ad_impression format='{format}' không khớp lượt funnel nào và MAX cũng " +
+                    $"không trả placement (funnel: format='{AdsFunnelTracker.Instance?.LastFormat}' " +
+                    $"placement='{AdsFunnelTracker.Instance?.LastPlacement}') -> tạm ghi placement='{format}'. " +
+                    "Kiểm tra thứ tự BeginShow vs OnAdRevenuePaid.");
+            }
+
             // banner/app_open không có funnel -> dùng chính format làm nhãn. placement là enum MỞ
             // nên ghi nguyên văn, vẫn hơn để rỗng và bị quarantine.
             return string.IsNullOrEmpty(format) ? "unknown" : format;
+        }
+
+        // banner/app_open/native/mrec không đi qua funnel nên fallback là BÌNH THƯỜNG với chúng —
+        // warning ở đó chỉ thành spam mỗi lần banner refresh.
+        private static bool IsFullscreen(string format)
+        {
+            return format == AdFormat.Rewarded
+                   || format == AdFormat.Interstitial
+                   || format == AdFormat.RewardedInterstitial;
         }
 
         private void OnDestroy()

@@ -13,9 +13,14 @@ namespace BallSort
     {
         [SerializeField] private OfferCatalogConfig offerCatalog;
 
+        // Backstop cho ca không có callback nào về (crash/ANR trong lúc ad đang mở): quá ngưỡng này
+        // thì coi như không còn ad, thà flush level_fail hơi sớm còn hơn mất hẳn phần còn lại session.
+        private const float AdShowingTimeoutSeconds = 180f;
+
         private LevelAnalyticsTracker _levelAnalytics;
         private System.IDisposable _adsImpressionSub;
         private bool _adShowing;
+        private float _adShowingSince;
 
         public void Register(IScope scope)
         {
@@ -56,9 +61,46 @@ namespace BallSort
             DontDestroyOnLoad(adFunnelGo);
             adFunnelGo.AddComponent<AdsFunnelTracker>().Init();
 
+            // ui_click btn_back: phím back cứng Android, thuần log (không đổi điều hướng).
+            var backKeyGo = new GameObject("BackKeyAnalytics");
+            DontDestroyOnLoad(backKeyGo);
+            backKeyGo.AddComponent<BackKeyAnalytics>();
+
             // Ad fullscreen gây OnApplicationPause(true) giả -> phải biết để không flush nhầm level_fail.
             _adsImpressionSub = EventBusAdapter.Instance
-                .SubscribeAsDisposable<Gameplay.Events.TrackAdsImpressionEvent>(e => _adShowing = e.isOpen);
+                .SubscribeAsDisposable<Gameplay.Events.TrackAdsImpressionEvent>(OnAdsImpression);
+        }
+
+        private void OnAdsImpression(Gameplay.Events.TrackAdsImpressionEvent e)
+        {
+            _adShowing = e.isOpen;
+            if (e.isOpen)
+                _adShowingSince = Time.realtimeSinceStartup;
+        }
+
+        // isOpen=false chỉ được publish trong onComplete của AdsManager.Show*, nên ad chết giữa chừng
+        // là cờ kẹt true và MỌI level_fail sau đó của session bị bỏ. Nguồn tin cậy hơn là
+        // AdsFunnelTracker: cờ _active của nó do chính MaxSdkCallbacks hạ.
+        private bool IsAdShowing()
+        {
+            if (!_adShowing) return false;
+
+            var funnel = AdsFunnelTracker.Instance;
+            if (funnel != null && !funnel.IsShowing)
+            {
+                _adShowing = false;
+                return false;
+            }
+
+            if (Time.realtimeSinceStartup - _adShowingSince >= AdShowingTimeoutSeconds)
+            {
+                AnalyticsDebug.Log(
+                    $"Cờ ad-đang-mở treo quá {AdShowingTimeoutSeconds}s -> hạ cờ, tiếp tục flush level_fail.");
+                _adShowing = false;
+                return false;
+            }
+
+            return true;
         }
 
         // Kill app ở màn thua = mất hẳn level_fail: _lossPending chỉ được flush lúc retry hoặc quit.
@@ -68,7 +110,7 @@ namespace BallSort
         // pause, flush ở đó sẽ ra CẢ level_fail lẫn level_complete cho cùng một lượt.
         private void OnApplicationPause(bool pauseStatus)
         {
-            if (_adShowing) return;
+            if (IsAdShowing()) return;
 
             if (pauseStatus)
                 _levelAnalytics?.FlushPendingFail();

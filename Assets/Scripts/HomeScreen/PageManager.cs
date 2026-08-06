@@ -74,6 +74,12 @@ namespace MNV
                 BallSort.Analytics.GameFunnelAnalytics.EventJoin(
                     VCGames.LiveOps.Analytics.Game.LiveopsEventId.Journey, oncePerSession: true);
 
+            // Leaderboard tuần CHÍNH LÀ event weekly_reward. Cùng lý do chặn trùng như journey:
+            // đây là màn mở đi mở lại trong một session, join chỉ có nghĩa "lượt tham gia đầu tiên".
+            if (targetType == PageType.Leaderboard)
+                BallSort.Analytics.GameFunnelAnalytics.EventJoin(
+                    VCGames.LiveOps.Analytics.Game.LiveopsEventId.WeeklyReward, oncePerSession: true);
+
             bool moveRight = true;
 
             if (currentPage != null)

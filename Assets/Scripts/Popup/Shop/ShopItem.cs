@@ -197,6 +197,10 @@ namespace MNV
         public int timeLimitMin;
         public float price;
 
+        // Gói chỉ mua được MỘT LẦN (remove_ads, starter pack) -> phải register là NonConsumable,
+        // không thì store consume token và người chơi mất quyền khi cài lại máy.
+        public bool oneTime;
+
         private List<RewardData> _rewards;
 
         public IReadOnlyList<RewardData> Rewards => _rewards ??= BuildRewards();
