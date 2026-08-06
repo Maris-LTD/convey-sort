@@ -35,7 +35,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: -15}
   m_SizeDelta: {x: 120, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1835832883506485212
@@ -690,7 +690,7 @@ MonoBehaviour:
   icon: {fileID: 1037162356506633207}
   label: {fileID: 1764334034282284922}
   selectedIconScale: 2
-  selectedIconOffsetY: 120
+  selectedIconOffsetY: 130
 --- !u!114 &3706231420043620321
 MonoBehaviour:
   m_ObjectHideFlags: 0

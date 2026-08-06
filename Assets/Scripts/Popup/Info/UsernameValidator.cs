@@ -34,7 +34,7 @@ namespace MNV
 
             if (DefaultName.IsMatch(username))
             {
-                error = "This username is not allowed. Please choose another one!";
+                error = "This username is not allowed!";
                 return false;
             }
 

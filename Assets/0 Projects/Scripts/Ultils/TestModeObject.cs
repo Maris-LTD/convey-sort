@@ -4,7 +4,7 @@ namespace BallSort.Utils
 {
     public class TestModeObject : MonoBehaviour
     {
-        public static bool isTestMode = true;
+        public static bool isTestMode = false;
 
         private void Awake()
         {

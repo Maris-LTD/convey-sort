@@ -16,6 +16,8 @@ namespace BallSort.Gameplay.Board
         int GetPathId(PathTrack pathTrack);
         float GetTotalPathLength();
         double GetCumulativeDistance(Vector3 pos);
+        bool TryGetCumulativeDistanceOnTrack(int trackId, Vector3 position, out double cumulativeDistance);
+        bool TryGetSlotInfo(Transform slotTransform, out double cumulativeDistance, out int trackId);
         List<Transform> GetSlotPointTransforms();
         Vector3 GetMovementDirection(Vector3 position, int trackId);
         void AddSlotRuntime(int slotToAdd = 1);

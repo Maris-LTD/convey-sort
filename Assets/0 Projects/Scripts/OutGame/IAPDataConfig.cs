@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using MNV;
 
 namespace BallSort.OutGame
@@ -29,7 +30,7 @@ namespace BallSort.OutGame
             {
                 var bundleData = data.Split("-");
                 var productId = bundleData[0];
-                var productPrice = float.Parse(bundleData[1]);
+                var productPrice = float.Parse(bundleData[1], CultureInfo.InvariantCulture);
                 var oneTime = int.Parse(bundleData[2]);
                 var coin =  int.Parse(bundleData[3]) * 1000;
 

@@ -226,7 +226,7 @@ namespace BallSort.OutGame
             if (_gameCoinData.IsCollectDefaultCoin)
                 yield break;
 
-            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay + 1)
             {
                 yield break;
             }
@@ -271,7 +271,7 @@ namespace BallSort.OutGame
 
         private IEnumerator CheckToRequestNotify()
         {
-            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay + 1)
             {
                 yield break;
             }

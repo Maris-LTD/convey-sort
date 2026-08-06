@@ -27,6 +27,8 @@ namespace MNV
         Lose,
         FailLevel,
         Firework,
+        Rit,
+        PartyPopper,
         #endregion
 
         #region Reward

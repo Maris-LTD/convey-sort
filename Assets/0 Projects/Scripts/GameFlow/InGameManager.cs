@@ -106,7 +106,6 @@ namespace BallSort.GameFlow
 
         public void ShowWinPopup()
         {
-            _gameAudio.Play(SfxId.Win);
             if (_currentLevelIndex < GameConfigAdapter.QuickSpamLevel)
             {
                 int nextLevel = _currentLevelIndex + 1;
@@ -125,7 +124,7 @@ namespace BallSort.GameFlow
                 }));
                 return;
             }
-
+            _gameAudio.Play(SfxId.Win);
             _gamePopup.Get<MNV.WinPopup.NewWinPopup>()?.Setup(_currentLevelIndex, LevelLoader.LoadLevelType(_currentLevelIndex));
             _gamePopup.Show<MNV.WinPopup.NewWinPopup>();
         }

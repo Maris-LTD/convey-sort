@@ -5,21 +5,77 @@ namespace BallSort.Gameplay.GameCamera
     public class CameraController : MonoBehaviour
     {
         [SerializeField] private Camera gameplayCam;
+        [SerializeField] private Camera topUiCam;
         [SerializeField] private Canvas uiCanvas;
         [SerializeField] private RectTransform topUiRect;
         [SerializeField] private RectTransform bottomUiRect;
-
+        public GameObject focusPanel;
+        
         [SerializeField] private float uiTopOffset;
         [SerializeField] private float uiBottomOffset;
 
         private readonly Vector3[] _corners = new Vector3[4];
 
+        private int _defaultTopUiCullingMask;
+        private int _defaultGameplayCullingMask;
+        private bool _cullingMasksCached;
+
         public Camera GameplayCam => gameplayCam;
+
+        private void Awake()
+        {
+            CacheCullingMasks();
+        }
+
+        public void AddTopUiCullingLayers(int layerMask)
+        {
+            if (topUiCam == null) return;
+
+            CacheCullingMasks();
+            topUiCam.cullingMask = _defaultTopUiCullingMask | layerMask;
+
+            // Focused layers are handed over to the top UI camera; leaving them on the gameplay
+            // camera would render the same objects twice.
+            if (gameplayCam != null)
+            {
+                gameplayCam.cullingMask = _defaultGameplayCullingMask & ~layerMask;
+            }
+            
+            focusPanel.SetActive(true);
+        }
+
+        public void ResetTopUiCullingMask()
+        {
+            if (topUiCam == null || !_cullingMasksCached) return;
+
+            topUiCam.cullingMask = _defaultTopUiCullingMask;
+
+            focusPanel.SetActive(false);
+
+            if (gameplayCam != null)
+            {
+                gameplayCam.cullingMask = _defaultGameplayCullingMask;
+            }
+        }
+
+        private void CacheCullingMasks()
+        {
+            if (_cullingMasksCached || topUiCam == null) return;
+
+            _defaultTopUiCullingMask = topUiCam.cullingMask;
+            if (gameplayCam != null)
+            {
+                _defaultGameplayCullingMask = gameplayCam.cullingMask;
+            }
+
+            _cullingMasksCached = true;
+        }
 
         public void SetCameraSize(Vector2 mapSize)
         {
             ComputeFraming(mapSize, out var position, out var orthoSize);
             gameplayCam.orthographicSize = orthoSize;
+            topUiCam.orthographicSize = orthoSize;
             gameplayCam.transform.position = position;
         }
 

@@ -33,7 +33,7 @@ namespace BallSort.Journey
         {
             _displayLevel = displayLevel;
             _bgDone.SetActive(isClaim);
-            _levelText.text = displayLevel.ToString();
+            _levelText.text = JourneyTextCache.Number(displayLevel);
             _sliderDoneImage.value = progress >= 1f ? 1f : 0f;
             _previewText.text = isUnlocked ? "This reward has already been collected!" : "Pass this level to get this reward!";
 
@@ -59,8 +59,8 @@ namespace BallSort.Journey
 
                 _rewardItems[slot].SetActive(true);
                 _rewardText[slot].text = reward.itemType == ItemType.Live
-                    ? (reward.amount < 60 ? $"{reward.amount}m" : $"{reward.amount / 60}h")
-                    : $"x{reward.amount}";
+                    ? JourneyTextCache.Duration(reward.amount)
+                    : JourneyTextCache.Amount(reward.amount);
             }
         }
 
