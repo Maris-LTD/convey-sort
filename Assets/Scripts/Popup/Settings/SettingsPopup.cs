@@ -1,3 +1,5 @@
+using BallSort;
+using Electron.Eject;
 using MNV.Notification;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,7 +21,12 @@ namespace MNV
         [SerializeField]
         private SettingToggle notificationToggle;
 
+        [SerializeField] private Button restorePurchase;
         [SerializeField] private Button SupportBtn;
+
+        [SerializeField] private Button privacy;
+        
+        [Inject] private readonly IGameToast _toast;
         private void OnEnable()
         {
             musicToggle.Setup(
@@ -39,6 +46,9 @@ namespace MNV
             if (SupportBtn != null)
                 SupportBtn.onClick.AddListener(OnSupportBtnClicked);
 
+            if (restorePurchase != null)
+                restorePurchase.onClick.AddListener(OnRestorePurchased);
+            
             musicToggle.OnValueChanged =
                 OnMusicChanged;
 
@@ -52,6 +62,11 @@ namespace MNV
             if (notificationToggle != null)
                 notificationToggle.OnValueChanged =
                     OnNotificationChanged;
+
+            if (privacy != null)
+            {
+                privacy.onClick.AddListener(OnPrivacyClick);
+            }
         }
 
         private void OnDisable()
@@ -67,6 +82,16 @@ namespace MNV
 
             if (notificationToggle != null)
                 notificationToggle.OnValueChanged = null;
+
+            if (privacy != null)
+            {
+                privacy.onClick.RemoveListener(OnPrivacyClick);
+            }
+
+            if (restorePurchase != null)
+            {
+                restorePurchase.onClick.RemoveListener(OnRestorePurchased);
+            }
         }
 
         private void OnMusicChanged(bool value)
@@ -105,5 +130,15 @@ namespace MNV
             Application.OpenURL("https://m.me/VCGame.support");
         }
 
+        private void OnRestorePurchased()
+        {
+            _toast.Show("Coming Soon!");
+        }
+        
+
+        private void OnPrivacyClick()
+        {
+            Application.OpenURL("https://sites.google.com/view/amobear-privacy-policy/home");
+        }
     }
 }

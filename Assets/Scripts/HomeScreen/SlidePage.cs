@@ -7,6 +7,8 @@ namespace MNV
     {
         [SerializeField] private float duration = 0.25f;
 
+        private bool showCompleted;
+
         public RectTransform RectTransform => (RectTransform)transform;
 
         private float Width =>
@@ -33,9 +35,23 @@ namespace MNV
             return rect.DOAnchorPosX(x, moveDuration).SetEase(Ease.OutCubic);
         }
 
+        // DOKill(false) không chạy OnComplete → mọi điểm mà page đã đứng yên ở x=0 đều phải gọi
+        // hàm này, và nó phải idempotent để gọi nhiều lần không lặp hiệu ứng.
         public void CompleteShow()
         {
+            if (showCompleted)
+                return;
+
+            showCompleted = true;
             OnShowComplete();
+        }
+
+        // Page mở sẵn lúc vào scene: không qua transition nên coi như đã show xong,
+        // tránh việc drag đầu tiên kích lại OnShowComplete và chạy trùng hiệu ứng entry.
+        public void ShowImmediate()
+        {
+            gameObject.SetActive(true);
+            showCompleted = true;
         }
 
         public void HideImmediate()
@@ -48,6 +64,8 @@ namespace MNV
         {
             Rect.DOKill();
 
+            showCompleted = false;
+
             gameObject.SetActive(true);
 
             Rect.anchoredPosition = fromRight
@@ -56,7 +74,7 @@ namespace MNV
 
             Rect.DOAnchorPos(Vector2.zero, duration)
                 .SetEase(Ease.OutCubic)
-                .OnComplete(OnShowComplete);
+                .OnComplete(CompleteShow);
         }
 
         /// <summary>

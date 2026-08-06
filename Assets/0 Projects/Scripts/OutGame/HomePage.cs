@@ -11,6 +11,7 @@ using Electron.Eject;
 using MNV.Monetization;
 using MNV.Notification;
 using MNV.WelcomeBack;
+using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -85,13 +86,26 @@ namespace BallSort.OutGame
 
         private void SetInputBlocked(bool blocked)
         {
-            playButton.SetInteract(!blocked);
-            blockedButtons.ForEach(b => b.interactable = !blocked);
+            if (playButton != null)
+                playButton.SetInteract(!blocked);
+
+            blockedButtons.ForEach(b =>
+            {
+                if (b != null)
+                    b.interactable = !blocked;
+            });
 
             if (blocked)
                 PageSwipeGate.Block(this);
             else
                 PageSwipeGate.Unblock(this);
+        }
+
+        // EntrySequence bị Unity huỷ khi page tắt (bấm tab khác giữa chừng) → SetInputBlocked(false)
+        // ở cuối coroutine không bao giờ chạy, gate + button kẹt vĩnh viễn. Phải tự nhả ở đây.
+        private void OnDisable()
+        {
+            SetInputBlocked(false);
         }
 
         private void RefreshOfferButtons()
@@ -351,6 +365,15 @@ namespace BallSort.OutGame
             // Giữ nguyên fill cũ; đợi transition xong (OnShowComplete) mới tween tăng dần.
             if (shouldShow)
                 magicStreakSlider.ShowKeepFill();
+        }
+
+
+        [Button]
+        public void TestReward(RewardData[] rewards)
+        {
+            var popupRW = PopupManager.Instance.Get<RewardPopup>();
+            popupRW.Setup("Welcome back!", rewards);
+            PopupManager.Instance.Show<RewardPopup>();
         }
     }
 }
