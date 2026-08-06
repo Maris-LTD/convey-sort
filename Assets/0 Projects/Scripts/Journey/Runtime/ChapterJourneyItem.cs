@@ -68,7 +68,13 @@ namespace BallSort.Journey
             _chapterEnd = data.end;
             _progressDoneImage.value = progress >= 1f ? 1f : 0f;
             _chapterNameText.text = data.name;
-            _levelText.text = JourneyTextCache.LevelRange(data.start, data.end);
+
+            // Chapter default (ảnh 0) có sẵn từ đầu, không gắn với mốc level nào -> ẩn hẳn nhãn
+            // thay vì để chuỗi rỗng, tránh còn trơ lại khung/nền của nhãn.
+            bool showLevelRange = !data.IsDefaultChapter;
+            _levelText.gameObject.SetActive(showLevelRange);
+            if (showLevelRange)
+                _levelText.text = JourneyTextCache.LevelRange(data.start, data.end);
             _chapterRewardImage.sprite = data.Sprite;
             _buttonUseChapterReward.gameObject.SetActive(isClaim);
             _previewText.text = isUnlocked ? "" : "Reach this level to unlock new chapter!";

@@ -1,5 +1,7 @@
+using BallSort;
 using BallSort.GameData;
 using DG.Tweening;
+using Electron.Eject;
 using UnityEngine;
 
 namespace MNV.WarningPopup
@@ -14,12 +16,25 @@ namespace MNV.WarningPopup
         [SerializeField] private float fadeDuration = 0.2f;
         [SerializeField] private float displayDuration = 2f;
 
+        [Tooltip("Phát tiếng sớm hơn hình bao nhiêu giây. Tăng lên nếu clip có đoạn lặng ở đầu " +
+                 "khiến tiếng nghe trễ hơn lúc popup hiện ra. 0 = đúng frame bắt đầu fade.")]
+        [SerializeField] private float sfxLeadTime = 0f;
+
+        [Inject] private readonly IGameAudio _gameAudio;
         private Sequence _sequence;
 
         public void Setup(LevelType levelType)
         {
             hardPart.SetActive(levelType == LevelType.Hard);
             superHardPart.SetActive(levelType == LevelType.SuperHard);
+        }
+
+        // Hard và SuperHard đang dùng chung một tiếng. Muốn tách thì thêm SfxId.SuperHardLevel
+        // (đặt Ở CUỐI enum để không xô lệch clip đã gán trong SfxDatabase) rồi chọn theo
+        // superHardPart.activeSelf tại đây.
+        private void PlayAppearSfx()
+        {
+            _gameAudio?.Play(SfxId.HardLevel);
         }
 
         public override void Show()
@@ -45,6 +60,12 @@ namespace MNV.WarningPopup
                 _sequence.Join(contentCanvasGroup.DOFade(1f, fadeDuration));
 
             _sequence.AppendInterval(displayDuration);
+
+            // Tiếng nằm TRONG sequence nên bám đúng timeline của hình: mốc fade bắt đầu ở
+            // t = startDelay. Gọi _gameAudio.Play() thẳng ở đầu Show() thì tiếng đi trước hình đúng
+            // bằng startDelay (0.5s) và cứ chỉnh startDelay là lệch lại.
+            _sequence.InsertCallback(Mathf.Max(0f, startDelay - sfxLeadTime), PlayAppearSfx);
+
             _sequence.OnComplete(Hide);
         }
 

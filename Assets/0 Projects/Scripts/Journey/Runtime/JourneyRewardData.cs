@@ -68,6 +68,14 @@ namespace BallSort.Journey
             }
         }
 
+        /// <summary>
+        /// Chapter DEFAULT: ảnh "0" là ảnh journey ai cũng có sẵn từ đầu, không phải thưởng mở khoá
+        /// theo mốc level. Nên nó không có khoảng "Level start - end" để hiển thị.
+        /// </summary>
+        public bool IsDefaultChapter => imageIndex == DefaultImageIndex;
+
+        private const string DefaultImageIndex = "0";
+
         public override bool IsValid()
         {
             return Sprite != null && RewardBackgroundSprite != null;

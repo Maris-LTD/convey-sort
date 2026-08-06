@@ -3,6 +3,7 @@ using System.Linq;
 using BallSort.Gameplay.Events;
 using DG.Tweening;
 using Electron.Eject;
+using MNV;
 
 namespace BallSort.Gameplay
 {
@@ -81,7 +82,8 @@ namespace BallSort.Gameplay
                 onComplete?.Invoke();
                 return BoosterResult.Fail("No active sheeps to remove.");
             }
-
+            // Tiếng KHÔNG phát ở đây: đây mới là lúc tool bắt đầu bay khỏi nút. Nó được phát trong
+            // RemoveColorBoosterAnimation, đúng mốc tool chạm giữa màn hình.
             _eventBus.Publish(new PlayRemoveColorBoosterAnimationEvent()
             {
                 FromRect = t.sourceRect,
