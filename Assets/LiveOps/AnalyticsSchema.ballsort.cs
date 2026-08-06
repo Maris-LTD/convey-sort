@@ -2,7 +2,7 @@
 // Constant event schema — game: ballsort
 // SINH TỰ ĐỘNG TỪ big-data/schema/registry/ — ĐỪNG SỬA TAY.
 // Sửa registry rồi chạy: make -C big-data/schema/tools gen
-// core.yaml v1.0.0 · games/ballsort.yaml v1.2.0
+// core.yaml v1.0.0 · games/ballsort.yaml v1.3.0
 // Phần dùng chung (EventName, ParamName, AnalyticsSchema) nằm ở VCGames.LiveOps.Analytics trong package SDK.
 // </auto-generated>
 
@@ -18,7 +18,7 @@ namespace VCGames.LiveOps.Analytics.Game
         /// <summary>Version công thức progress_pct (games/ballsort.yaml).
         /// SDK tự lấy qua RegisterSchema bên dưới — game KHÔNG cần truyền vào Init.
         /// Đổi công thức mà quên bump version = mọi biểu đồ Fail Point trộn hai công thức.</summary>
-        public const int ProgressPctVersion = 1;
+        public const int ProgressPctVersion = 2;
 
         /// <summary>Nối constant trên vào SDK trước mọi Awake (tức trước LiveOpsAnalytics.Init).
         /// Game KHÔNG gọi tay. Cần override thì set AnalyticsOptions.ProgressPctVersion.</summary>
@@ -338,6 +338,8 @@ namespace VCGames.LiveOps.Analytics.Game
         public const string BoosterUndo = "booster_undo";
         /// <summary>class: booster</summary>
         public const string BuyBooster = "buy_booster";
+        /// <summary>class: gameplay</summary>
+        public const string PlayLevel = "play_level";
         /// <summary>class: life</summary>
         public const string RefillLife = "refill_life";
         /// <summary>class: continue</summary>
@@ -350,6 +352,7 @@ namespace VCGames.LiveOps.Analytics.Game
             BoosterShuffle,
             BoosterUndo,
             BuyBooster,
+            PlayLevel,
             RefillLife,
             Revive,
         };
@@ -370,6 +373,8 @@ namespace VCGames.LiveOps.Analytics.Game
         public const string Leaderboard = "leaderboard";
         /// <summary>class: gameplay</summary>
         public const string LevelWin = "level_win";
+        /// <summary>class: retention</summary>
+        public const string LifeRegen = "life_regen";
         /// <summary>class: liveops</summary>
         public const string LiveopsEvent = "liveops_event";
         /// <summary>class: liveops</summary>
@@ -387,6 +392,7 @@ namespace VCGames.LiveOps.Analytics.Game
             Journey,
             Leaderboard,
             LevelWin,
+            LifeRegen,
             LiveopsEvent,
             MagicStreak,
             RewardedAd,
@@ -399,11 +405,17 @@ namespace VCGames.LiveOps.Analytics.Game
     {
         public const string FirstLevel = "first_level";
         public const string UndoBooster = "undo_booster";
+        public const string ShuffleBooster = "shuffle_booster";
+        public const string AddSlotBooster = "add_slot_booster";
+        public const string RemoveColorBooster = "remove_color_booster";
 
         public static readonly string[] All =
         {
             FirstLevel,
             UndoBooster,
+            ShuffleBooster,
+            AddSlotBooster,
+            RemoveColorBooster,
         };
     }
 

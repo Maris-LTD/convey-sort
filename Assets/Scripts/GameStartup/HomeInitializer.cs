@@ -172,11 +172,9 @@ namespace MNV
                     ApiKey = AnalyticsApiKey,
                     VerboseLogging = Debug.isDebugBuild,
 
-                    // Công thức progress_pct đã đổi (holder-completed/số-màu -> mover-đúng-chỗ/tổng-mover,
-                    // xem LevelAnalyticsTracker.Progress). Không bump thì biểu đồ Fail Point trộn hai
-                    // công thức. TODO(analytics): khai progress_pct_version = 2 trong
-                    // big-data/schema/registry/games/ballsort.yaml rồi regen và BỎ dòng override này.
-                    ProgressPctVersion = 2,
+                    // ProgressPctVersion KHÔNG khai ở đây: registry đã chốt version 2 và
+                    // GameSchema tự nối vào SDK trước Awake. Override tay ở đây chỉ dùng khi game
+                    // có nhiều mode với nghĩa progress khác nhau.
                 });
 
                 // KHÔNG gán `true` thẳng: Init chỉ ném khi options thiếu field. Lỗi khác (đĩa đầy,
