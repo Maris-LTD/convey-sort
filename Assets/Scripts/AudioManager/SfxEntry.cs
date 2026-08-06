@@ -26,7 +26,7 @@ namespace MNV
         Win = 20,
         Lose,
         FailLevel,
-
+        Firework,
         #endregion
 
         #region Reward

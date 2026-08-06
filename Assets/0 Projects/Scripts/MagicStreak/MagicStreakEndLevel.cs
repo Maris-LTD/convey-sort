@@ -1,4 +1,5 @@
 using Electron.Eject;
+using MNV;
 using UnityEngine;
 
 namespace BallSort.MagicStreak
@@ -9,21 +10,43 @@ namespace BallSort.MagicStreak
 
         [Inject] private readonly IMagicStreakController _magicStreakController;
 
-        private void OnEnable()
+        // Level VỪA CHƠI mà end-level popup này đại diện. -1 = chưa được set (vd màn thua
+        // không gọi Setup) -> fallback UserData.Level. Thua không ++ level nên fallback vẫn
+        // đúng; thắng thì UserData.level đã bị ++ TRƯỚC khi win popup hiện nên phải nhận
+        // level thật qua Setup, tránh rò slider sang màn win của level ngay dưới mốc trigger.
+        private int _completedLevel = -1;
+
+        private void OnEnable() => Apply();
+
+        /// <summary>Win popup gọi với level vừa chơi (số hiển thị "Level X").</summary>
+        public void Setup(int completedLevel)
         {
+            _completedLevel = completedLevel;
+            Apply();
+        }
+
+        private void Apply()
+        {
+            if (_magicStreakController == null)
+                return;
+
             if (_magicStreakController.IsEventCompleted)
             {
                 gameObject.SetActive(false);
                 return;
             }
 
-            if (!_magicStreakController.IsEventActive)
-            {
-                _canvasGroup.alpha = 0f;
-                return;
-            }
+            // Tuần trước bị tắt do completed -> mở lại cho event tuần mới.
+            if (!gameObject.activeSelf)
+                gameObject.SetActive(true);
 
-            _canvasGroup.alpha = 1f;
+            int levelForGate = _completedLevel >= 0 ? _completedLevel : UserData.Level;
+
+            bool show = _magicStreakController.IsEventActive
+                        && levelForGate >= _magicStreakController.TriggerLevel;
+
+            if (_canvasGroup != null)
+                _canvasGroup.alpha = show ? 1f : 0f;
         }
     }
 }

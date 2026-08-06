@@ -28,6 +28,7 @@ namespace BallSort.OutGame
         [SerializeField] private DailyBonusConfig dailyBonusConfig;
         [SerializeField] private OfferCatalogConfig offerCatalog;
         [SerializeField] private string removeAdsOfferId = "remove_ads";
+        [SerializeField] private string coinFlyWaitMessage = "Please wait";
 
         public event Action OnPlayClicked;
 
@@ -62,8 +63,7 @@ namespace BallSort.OutGame
             if (magicStreakSlider != null && magicStreakSlider.gameObject.activeSelf)
                 magicStreakSlider.PlayEnterAnimation();
 
-            playButton.SetInteract(false);
-            blockedButtons.ForEach(b => b.interactable = false);
+            SetInputBlocked(true);
             StartCoroutine(EntrySequence());
         }
 
@@ -79,9 +79,19 @@ namespace BallSort.OutGame
             yield return DailyBonus.CheckAndShow();
             yield return CheckToRequestNotify();
 
-            playButton.SetInteract(true);
-            blockedButtons.ForEach(b => b.interactable = true);
+            SetInputBlocked(false);
             yield return ShowJourneyReward();
+        }
+
+        private void SetInputBlocked(bool blocked)
+        {
+            playButton.SetInteract(!blocked);
+            blockedButtons.ForEach(b => b.interactable = !blocked);
+
+            if (blocked)
+                PageSwipeGate.Block(this);
+            else
+                PageSwipeGate.Unblock(this);
         }
 
         private void RefreshOfferButtons()
@@ -130,6 +140,9 @@ namespace BallSort.OutGame
             {
                 playButton.OnButtonClick -= (HandlePlayButtonClicked);
             }
+
+            // Gate là static: nếu scene bị đổi giữa EntrySequence thì phải nhả, không thì swipe chết luôn.
+            PageSwipeGate.Unblock(this);
         }
 
         private void OnEnable()
@@ -213,7 +226,7 @@ namespace BallSort.OutGame
             if (_gameCoinData.IsCollectDefaultCoin)
                 yield break;
 
-            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay + 1)
             {
                 yield break;
             }
@@ -258,7 +271,7 @@ namespace BallSort.OutGame
 
         private IEnumerator CheckToRequestNotify()
         {
-            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay + 1)
             {
                 yield break;
             }
@@ -316,8 +329,12 @@ namespace BallSort.OutGame
                 yield break;
 
             bool done = false;
+            // Coin đang bay: button trên Home đã disable, overlay này bắt tap để bung
+            // toast "Please wait" làm phản hồi cho user.
+            CoinFlyTapGuard.SetActive(true, coinFlyWaitMessage);
             coinRewardPresenter.Play(() => done = true);
             yield return new WaitUntil(() => done);
+            CoinFlyTapGuard.SetActive(false);
         }
 
         /// <summary>

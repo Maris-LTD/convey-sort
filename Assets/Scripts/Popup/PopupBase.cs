@@ -12,6 +12,8 @@ namespace MNV
         [SerializeField] protected int alphaPanel = 250;
 
         public bool IsShowing { get; protected set; }
+        
+        public bool IsVisible => IsShowing || gameObject.activeSelf;
 
         protected System.Action _onHideComplete;
         protected bool _invokeCallbackOnHide;

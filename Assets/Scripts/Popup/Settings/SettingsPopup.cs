@@ -1,4 +1,6 @@
+using MNV.Notification;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace MNV
 {
@@ -14,6 +16,10 @@ namespace MNV
         [SerializeField]
         private SettingToggle vibrationToggle;
 
+        [SerializeField]
+        private SettingToggle notificationToggle;
+
+        [SerializeField] private Button SupportBtn;
         private void OnEnable()
         {
             musicToggle.Setup(
@@ -26,6 +32,13 @@ namespace MNV
                 vibrationToggle.Setup(
                     HapticManager.Instance.Settings.IsEnabled);
 
+            if (notificationToggle != null)
+                notificationToggle.Setup(
+                    NotificationService.IsEnabled);
+
+            if (SupportBtn != null)
+                SupportBtn.onClick.AddListener(OnSupportBtnClicked);
+
             musicToggle.OnValueChanged =
                 OnMusicChanged;
 
@@ -35,15 +48,25 @@ namespace MNV
             if (vibrationToggle != null)
                 vibrationToggle.OnValueChanged =
                     OnVibrationChanged;
+
+            if (notificationToggle != null)
+                notificationToggle.OnValueChanged =
+                    OnNotificationChanged;
         }
 
         private void OnDisable()
         {
+            if (SupportBtn != null)
+                SupportBtn.onClick.RemoveListener(OnSupportBtnClicked);
+
             musicToggle.OnValueChanged = null;
             sfxToggle.OnValueChanged = null;
 
             if (vibrationToggle != null)
                 vibrationToggle.OnValueChanged = null;
+
+            if (notificationToggle != null)
+                notificationToggle.OnValueChanged = null;
         }
 
         private void OnMusicChanged(bool value)
@@ -70,6 +93,16 @@ namespace MNV
 
             if (value)
                 HapticManager.Instance.Play(HapticType.Selection);
+        }
+
+        private void OnNotificationChanged(bool value)
+        {
+            NotificationService.SetEnabled(value);
+        }
+
+        private void OnSupportBtnClicked()
+        {
+            Application.OpenURL("https://m.me/VCGame.support");
         }
 
     }

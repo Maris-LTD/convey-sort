@@ -43,8 +43,6 @@ namespace MNV
             Refresh();
 
             OnValueChanged?.Invoke(isOn);
-
-            AudioManager.Instance.PlaySfx(SfxId.ButtonClick);
         }
 
         private void Refresh()

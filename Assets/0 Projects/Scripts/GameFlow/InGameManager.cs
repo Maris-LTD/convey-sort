@@ -4,6 +4,7 @@ using BallSort.GameData;
 using BallSort.GameFlow.LevelTransition;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
+using MNV;
 using UnityEngine;
 
 namespace BallSort.GameFlow
@@ -123,7 +124,7 @@ namespace BallSort.GameFlow
                 }));
                 return;
             }
-
+            _gameAudio.Play(SfxId.Win);
             _gamePopup.Get<MNV.WinPopup.NewWinPopup>()?.Setup(_currentLevelIndex, LevelLoader.LoadLevelType(_currentLevelIndex));
             _gamePopup.Show<MNV.WinPopup.NewWinPopup>();
         }

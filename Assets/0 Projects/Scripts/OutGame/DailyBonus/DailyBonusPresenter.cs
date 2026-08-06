@@ -7,8 +7,15 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 {
     public class DailyBonusPresenter
     {
+        /// <summary>
+        /// Quá thời gian này mà layer popup vẫn chưa sạch (user đang mở shop/setting...)
+        /// thì bỏ qua lượt show, để không khoá luôn HomePage entry sequence.
+        /// Daily bonus chưa bị mark claim nên lần vào Home sau sẽ show lại.
+        /// </summary>
+        private const float PopupLayerTimeout = 30f;
+
         private readonly DailyBonusService _service;
-        
+
         public DailyBonusPresenter(DailyBonusService service)
         {
             _service = service;
@@ -19,6 +26,22 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             DailyBonusResult result = _service.TryBuild();
             if (result == null)
                 yield break;
+
+            // Popup khác có thể vẫn đang mở (user tự bấm shop/setting) hoặc mới gọi Hide()
+            // và còn đang chạy tween đóng. Show ngay lúc đó là đè lên nó (PopupManager.Show
+            // luôn SetAsLastSibling). Đợi layer popup sạch rồi mới show.
+            float deadline = Time.unscaledTime + PopupLayerTimeout;
+            while (PopupManager.Instance.IsAnyVisible())
+            {
+                if (Time.unscaledTime >= deadline)
+                {
+                    Debug.LogWarning("[DailyBonus] Popup khác chiếm layer quá lâu → bỏ qua lượt show này.");
+                    yield break;
+                }
+
+                yield return null;
+            }
+
             var popup = PopupManager.Instance.Get<DailyBonusPopup>();
             popup.Setup(result, () => _service.Claim((result)));
 
@@ -26,7 +49,8 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 
             yield return null;
 
-            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<DailyBonusPopup>());
+            // Chờ cả tween đóng, tránh step tiếp theo của entry sequence show đè lên.
+            yield return new WaitUntil(() => !PopupManager.Instance.IsVisible<DailyBonusPopup>());
         }
     }
 }

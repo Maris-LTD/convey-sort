@@ -22,7 +22,13 @@ namespace BallSort.MagicStreak
 
             Refresh();
 
-            scaleObjects.ForEach(obj => obj.transform.localScale = Vector3.zero);
+            // Bỏ qua phần tử null/đã bị destroy (obj != null của Unity bắt cả 2) để tránh
+            // NullReferenceException khi Show() — animation vẫn chạy cho các object còn sống.
+            scaleObjects.ForEach(obj =>
+            {
+                if (obj != null)
+                    obj.transform.localScale = Vector3.zero;
+            });
 
             Sequence seq = DOTween.Sequence();
 
@@ -30,6 +36,9 @@ namespace BallSort.MagicStreak
 
             for (int i = 0; i < scaleObjects.Count; i++)
             {
+                if (scaleObjects[i] == null)
+                    continue;
+
                 var delay = i * 0.1f + 0.15f;
                 seq.Insert(delay, scaleObjects[i].transform.DOScale(Vector3.one, 0.15f).SetEase(Ease.OutBack));
             }

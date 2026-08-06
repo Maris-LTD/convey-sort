@@ -7,7 +7,8 @@ using UnityEngine;
 namespace BallSort.GameFlow.LevelTransition
 {
     // Builds a static, non-interactive visual of a level from its LevelData, reusing the real render pipeline
-    // (PathTrack + HolderView + MoverView) so it is pixel-identical to the live level's first frame. It never
+    // (PathTrack + HolderView) so it matches the live level's first frame - which is an empty board, since the
+    // real level scales its movers in from zero right after the slide swap. It never
     // touches the global gameplay services (no HolderManager/EventBus resets), so it is safe to build while
     // another level is being played. Light indicator is intentionally omitted (its LightView would fight the
     // live level for the GetLightViewPositionRequest handler).
@@ -45,7 +46,9 @@ namespace BallSort.GameFlow.LevelTransition
                     holder.StartLevel();
 
                     var view = Instantiate(holderPrefab, container);
-                    view.Bind(holder, boardService, registry);
+                    // Movers are left out on purpose: the real level pops them in after the swap, so spawning
+                    // them here would show full-size balls that vanish the moment the visual is torn down.
+                    view.Bind(holder, boardService, registry, false);
                     views.Add(view);
                 }
             }
