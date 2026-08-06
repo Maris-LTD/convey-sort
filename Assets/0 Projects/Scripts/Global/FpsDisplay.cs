@@ -14,7 +14,7 @@ namespace BallSort.Global
     public class FpsDisplay : MonoBehaviour
     {
         /// <summary>Cho phép tắt overlay từ code (ví dụ theo remote config) trước hoặc sau khi spawn.</summary>
-        public static bool Enabled { get; set; } = true;
+        public static bool Enabled { get; set; } = false;
 
         private const float SampleInterval = 0.5f;   // Chu kỳ cập nhật số liệu hiển thị.
         private const float LogInterval = 5f;        // Chu kỳ đẩy FPS ra Console, 0 = tắt.
