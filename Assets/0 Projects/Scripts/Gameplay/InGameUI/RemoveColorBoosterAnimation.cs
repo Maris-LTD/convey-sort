@@ -1,5 +1,7 @@
 using System;
 using DG.Tweening;
+using Electron.Eject;
+using MNV;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -13,6 +15,12 @@ namespace BallSort.Gameplay
         [SerializeField] private float flyToCenterDuration = 0.6f;
         [SerializeField] private float shakeDuration = 0.6f;
         [SerializeField] private float fadeOutDuration = 0.3f;
+
+        [Tooltip("Phát tiếng sớm hơn lúc tool chạm giữa màn hình bao nhiêu giây. Tăng lên nếu clip " +
+                 "có đoạn lặng ở đầu khiến tiếng nghe trễ. 0 = đúng frame tool tới nơi.")]
+        [SerializeField] private float sfxLeadTime = 0f;
+
+        [Inject] private readonly IGameAudio _gameAudio;
 
         private Sequence _activeSequence;
 
@@ -64,6 +72,13 @@ namespace BallSort.Gameplay
             {
                 _activeSequence.AppendInterval(shakeDuration);
             }
+
+            // Tiếng bám vào chính sequence của hình: mốc tool chạm giữa màn hình là
+            // t = flyToCenterDuration (ngay trước nhịp rung). Designer chỉnh thời lượng bay trong
+            // Inspector thì tiếng tự đi theo, không phải sửa code.
+            _activeSequence.InsertCallback(
+                Mathf.Max(0f, flyToCenterDuration - sfxLeadTime),
+                () => _gameAudio?.Play(SfxId.Remove));
 
             _activeSequence.OnComplete(() =>
             {

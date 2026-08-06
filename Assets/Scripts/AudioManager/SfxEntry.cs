@@ -90,8 +90,14 @@ namespace MNV
         Undo,
         Shuffle,
         Add2,
-        Remove
+        Remove,
 
+        #endregion
+
+        #region Level
+
+        HardLevel,
+        
         #endregion
     }
 

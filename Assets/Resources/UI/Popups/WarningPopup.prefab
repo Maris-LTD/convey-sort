@@ -59,7 +59,8 @@ MonoBehaviour:
   superHardPart: {fileID: 4327873055048911775}
   startDelay: 2
   fadeDuration: 0.2
-  displayDuration: 2
+  displayDuration: 1.7
+  sfxLeadTime: 0
 --- !u!1 &721941712736886577
 GameObject:
   m_ObjectHideFlags: 0
@@ -496,7 +497,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6499702005931078557
 RectTransform:
   m_ObjectHideFlags: 0
@@ -556,7 +557,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2350407490493724802
 RectTransform:
   m_ObjectHideFlags: 0
