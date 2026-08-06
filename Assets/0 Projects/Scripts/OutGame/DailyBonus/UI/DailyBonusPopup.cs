@@ -123,6 +123,9 @@ namespace BallSort.OutGame
             ClearRewardTarget();
 
             claimButton.interactable = true;
+            // Tap nền chỉ được phép claim SAU khi đã mở box (bật lại ở ShowClaimAndCongrats).
+            // Trước đó mà bấm được thì user bị grant + đóng popup âm thầm khi chưa thấy quà.
+            panelClaimButton.interactable = false;
             HideClaimAndCongrats();
             if (claimGroup != null) claimGroup.alpha = 1f;
 
@@ -316,6 +319,9 @@ namespace BallSort.OutGame
             claimRewardPanel.SetActive(true);
             if (claimGroup != null) claimGroup.alpha = 1f;
 
+            // Quà đã reveal xong: từ giờ tap nền = claim (thay cho hành vi đóng-không-claim cũ).
+            panelClaimButton.interactable = true;
+
             _claimTween?.Kill();
             Sequence seq = DOTween.Sequence();
 
@@ -396,8 +402,8 @@ namespace BallSort.OutGame
             _isClaim = true;
             claimButton.interactable = false;
             panelClaimButton.interactable = false;
-           
-                _onClaim?.Invoke();
+
+            _onClaim?.Invoke();
             Hide();
         }
 
