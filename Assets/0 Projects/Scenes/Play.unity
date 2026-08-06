@@ -2156,8 +2156,8 @@ MonoBehaviour:
   topUiRect: {fileID: 7298382304001408819}
   bottomUiRect: {fileID: 7298382304001408818}
   focusPanel: {fileID: 7298382304001408820}
-  uiTopOffset: 946.59064
-  uiBottomOffset: 973.40936
+  uiTopOffset: 1009.69666
+  uiBottomOffset: 1038.3033
 --- !u!114 &1534175025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3087,6 +3087,18 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2329972387428096071, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2329972387428096071, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2329972387428096071, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2475539302585885036, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -3578,10 +3590,6 @@ PrefabInstance:
     - target: {fileID: 5851491330677850624, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -60
-      objectReference: {fileID: 0}
-    - target: {fileID: 5873060268279231002, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
-      propertyPath: sceneEntryDelay
-      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 5873060268279231002, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: dailyBonusConfig

@@ -43,10 +43,12 @@ namespace BallSort.OutGame
         [Inject] private readonly ISegmentTrackingStore _segmentStore;
 
         private DailyBonusPresenter _dailyBonus;
+
         private DailyBonusPresenter DailyBonus =>
             _dailyBonus ??= new DailyBonusPresenter(new DailyBonusService(dailyBonusConfig, _segmentStore));
 
         private WelcomeBackService _welcomeBackService;
+
         private WelcomeBackService WelcomeBackService =>
             _welcomeBackService ??= new WelcomeBackService(new WelcomeBackConfigFactory().Create());
 
@@ -71,6 +73,16 @@ namespace BallSort.OutGame
         private IEnumerator EntrySequence()
         {
             yield return new WaitForSeconds(sceneEntryDelay);
+            
+            if (playButton.StartSetUpAnimation())
+            {
+                yield return new WaitForSeconds(1.8f);
+            }
+            else
+            {
+                yield return new WaitForSeconds(0.5f);
+            }
+
 
             yield return CollectDefaultCoin();
             yield return ClaimWelcomeBack();
@@ -103,10 +115,7 @@ namespace BallSort.OutGame
 
         // EntrySequence bị Unity huỷ khi page tắt (bấm tab khác giữa chừng) → SetInputBlocked(false)
         // ở cuối coroutine không bao giờ chạy, gate + button kẹt vĩnh viễn. Phải tự nhả ở đây.
-        private void OnDisable()
-        {
-            SetInputBlocked(false);
-        }
+        private void OnDisable() { SetInputBlocked(false); }
 
         private void RefreshOfferButtons()
         {
@@ -159,10 +168,6 @@ namespace BallSort.OutGame
             PageSwipeGate.Unblock(this);
         }
 
-        private void OnEnable()
-        {
-            playButton.SetUp(_gameUserData.Level);
-        }
 
         private void HandlePlayButtonClicked()
         {
@@ -178,10 +183,7 @@ namespace BallSort.OutGame
             ContinueToPlay();
         }
 
-        private void ContinueToPlay()
-        {
-            OnPlayClicked?.Invoke();
-        }
+        private void ContinueToPlay() { OnPlayClicked?.Invoke(); }
 
         /// <summary>
         /// "Check offer" của AdsConfirmPopup → mở RemoveAdsOffer popup.
@@ -202,7 +204,7 @@ namespace BallSort.OutGame
             {
                 popup.Setup(offer);
 
-               
+
                 void OnPurchased(string productId)
                 {
                     _offerService?.NotifyChanged();
@@ -246,9 +248,9 @@ namespace BallSort.OutGame
             }
 
             _gameCoinData.IsCollectDefaultCoin = true;
-            
+
             var rewardPopup = PopupManager.Instance.Get<RewardPopup>();
-            _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache:true);
+            _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache: true);
             rewardPopup.Setup("Collect Reward!", new RewardData(ItemType.Coin, GameConfigAdapter.DefaultCoin));
             PopupManager.Instance.Show<RewardPopup>();
 
@@ -292,7 +294,7 @@ namespace BallSort.OutGame
 
             // Để tạm đây, sau này có thể check điều kiện để request permission
             NotificationService.RequestPermission();
-        }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
+        }
 
         /// <summary>
         /// Kiểm tra & show MagicStreakPopUp. Đợi user đóng rồi mới tiếp tục sequence.
