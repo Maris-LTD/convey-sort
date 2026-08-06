@@ -250,6 +250,9 @@ namespace BallSort.MagicStreak
             UserData.Data.magicStreakActivationWeek = GetISOWeekNumber(now);
             UserData.Save();
 
+            BallSort.Analytics.GameFunnelAnalytics.EventJoin(
+                VCGames.LiveOps.Analytics.Game.LiveopsEventId.MagicStreak);
+
             _remainingTime = GetTimeRemaining();
 
             // CheckEventExpired đã bị CancelInvoke ở lần event trước hết hạn → re-arm cho event mới.
@@ -295,6 +298,9 @@ namespace BallSort.MagicStreak
             UserData.Data.magicStreakEventCompleted = true;
             UserData.Data.magicStreakCount = 0;
             UserData.Save();
+
+            BallSort.Analytics.GameFunnelAnalytics.EventComplete(
+                VCGames.LiveOps.Analytics.Game.LiveopsEventId.MagicStreak);
 
             // Chỉ show complete popup khi còn reward chưa nhận (còn mốc claimable).
             bool hasUnclaimedReward =

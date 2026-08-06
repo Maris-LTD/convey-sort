@@ -179,6 +179,8 @@ namespace MNV.WinPopup
 
         private void OnClickDefaultNext()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnNextLevel);
             gameAdsService.TryShowInter(InterPlacement.WinLevel, ProceedAfterClaim, ProceedAfterClaim);
         }
 

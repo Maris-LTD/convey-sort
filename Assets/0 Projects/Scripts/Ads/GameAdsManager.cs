@@ -56,15 +56,25 @@ namespace BallSort
                 return false;
             }
 
+            var pl = Snake(placement.ToString());
+            var interAllowed = _adsConfigService.CanShowInter(placement, out var blockReason);
+
+            // Chưa đủ điều kiện (thiếu config / chưa mở khoá / cờ tắt) = game VỐN không định show,
+            // nên không bắn funnel gì cả. Bắn thì Fill rate tính thêm cả những lượt không ai mời.
+            if (!interAllowed && !blockReason.IsCap())
+            {
+                Analytics.AnalyticsDebug.Log($"inter {pl} bị chặn ({blockReason}) -> không log funnel");
+                onFail?.Invoke();
+                return false;
+            }
+
             // Interstitial KHÔNG có nút -> game tự khởi động, nên offered+requested cùng lúc là ĐÚNG
             // (docs: "Requested – user taps or game initiates playback"). Chỉ rewarded mới cần tách.
             // Shown/Finished/Clicked/DisplayFailed do AdsFunnelTracker bắn từ MaxSdkCallbacks.
-            var pl = Snake(placement.ToString());
             var reqId = LiveOpsAnalytics.Ads.Offered(AdFormat.Interstitial, pl);
             LiveOpsAnalytics.Ads.Requested(reqId, AdFormat.Interstitial, pl);
 
             var interReady = AdsManager.Instance.IsInterstitialReady;
-            var interAllowed = _adsConfigService.CanShowInter(placement);
 
             if (interReady && interAllowed)
             {
@@ -94,10 +104,10 @@ namespace BallSort
             }
 
             onFail?.Invoke();
-            // Tách 2 nhánh: frequency cap của GAME chặn = 'capped', còn thật sự không có ad = 'no_fill'.
-            // Gộp chung làm Fill rate sai (cap tính thành no_fill).
+            // Tới đây chỉ còn 2 khả năng: bị siết nhịp (capped) hoặc hết ad thật (no_fill).
+            // Các lý do structural đã return từ trên nên không lẫn vào đây nữa.
             var interReason = interAllowed ? AdFailReason.NoFill : AdFailReason.Capped;
-            Analytics.AnalyticsDebug.Log($"ad_failed interstitial placement={pl} reason={interReason} (ready={interReady} allowed={interAllowed})");
+            Analytics.AnalyticsDebug.Log($"ad_failed interstitial placement={pl} reason={interReason} (ready={interReady} allowed={interAllowed} block={blockReason})");
             LiveOpsAnalytics.Ads.Failed(reqId, AdFormat.Interstitial, pl, interReason);
             return false;
         }
@@ -111,6 +121,17 @@ namespace BallSort
             }
 
             var pl = Snake(placement.ToString());
+            var rewardAllowed = _adsConfigService.CanShowReward(placement, out var blockReason);
+
+            // Như interstitial: chưa đủ điều kiện thì không bắn funnel. Nút rewarded chỉ hiện khi
+            // CanShowReward = true nên đường này hiếm, trừ khi config đổi giữa lúc popup đang mở.
+            if (!rewardAllowed && !blockReason.IsCap())
+            {
+                Analytics.AnalyticsDebug.Log($"rewarded {pl} bị chặn ({blockReason}) -> không log funnel");
+                _pendingRewardOffers.Remove(placement);
+                onFail?.Invoke();
+                return false;
+            }
 
             // Dùng reqId của lượt offer lúc nút hiện ra (NotifyRewardOffered) để nối đúng
             // offered -> requested. Call-site nào chưa notify thì bắn Offered bù tại đây, chấp nhận
@@ -124,7 +145,6 @@ namespace BallSort
             Analytics.AnalyticsDebug.Log($"ad_requested rewarded placement={pl} reqId={reqId}");
 
             var rewardReady = AdsManager.Instance.IsRewardedReady;
-            var rewardAllowed = _adsConfigService.CanShowReward(placement);
 
             if (rewardReady && rewardAllowed)
             {
@@ -157,7 +177,7 @@ namespace BallSort
             onFail?.Invoke();
             // Cùng lý do như interstitial: cap của game != hết ad.
             var rewardReason = rewardAllowed ? AdFailReason.NoFill : AdFailReason.Capped;
-            Analytics.AnalyticsDebug.Log($"ad_failed rewarded placement={pl} reason={rewardReason} (ready={rewardReady} allowed={rewardAllowed})");
+            Analytics.AnalyticsDebug.Log($"ad_failed rewarded placement={pl} reason={rewardReason} (ready={rewardReady} allowed={rewardAllowed} block={blockReason})");
             LiveOpsAnalytics.Ads.Failed(reqId, AdFormat.Rewarded, pl, rewardReason);
             return false;
         }

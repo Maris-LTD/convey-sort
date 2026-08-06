@@ -15,6 +15,18 @@ namespace BallSort.Analytics
     /// </summary>
     public static class GameEconomyAnalytics
     {
+        /// <summary>
+        /// Giá trị sink/source cho dòng MẠNG mà registry chưa khai. sink/source là enum ĐÓNG nên
+        /// ingest sẽ gom về 'unknown' + cảnh báo cho tới khi khai — volume vẫn ghi đủ, chỉ mất nhãn.
+        /// TODO(analytics): khai sink 'play_level' và source 'life_regen' trong
+        /// big-data/schema/registry/games/ballsort.yaml rồi regen, sau đó trỏ về hằng sinh ra.
+        /// </summary>
+        public static class PendingRegistry
+        {
+            public const string SinkPlayLevel = "play_level";
+            public const string SourceLifeRegen = "life_regen";
+        }
+
         public static void Earn(string resourceType, long amount, string source)
         {
             if (amount <= 0) return;
@@ -65,6 +77,7 @@ namespace BallSort.Analytics
         private static long BalanceOf(string resourceType)
         {
             if (resourceType == ResourceType.Coin) return UserData.Data.coin;
+            if (resourceType == ResourceType.Life) return UserData.Data.life;
             if (resourceType == ResourceType.BoosterUndo) return UserData.GetBoosterAmount(BoosterType.Undo);
             if (resourceType == ResourceType.BoosterShuffle) return UserData.GetBoosterAmount(BoosterType.Shuffle);
             if (resourceType == ResourceType.BoosterAddSlot) return UserData.GetBoosterAmount(BoosterType.AddSlot);

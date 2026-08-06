@@ -91,6 +91,11 @@ namespace MNV
         
         private void OnCloseButtonClicked()
         {
+            // Awake ở đây tự wire closeButtons (không gọi base.Awake) nên hook btn_close chung ở
+            // PopupBase không chạy cho popup này -> phải log tay.
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnClose);
+
             if (holdOnController.MoveToNextResource())
             {
                 AnimateSweep();
@@ -171,6 +176,8 @@ namespace MNV
 
         private void OnAdsContinueButtonClicked()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnWatchAd);
             _gameAdsService.TryShowReward(
                 RewardPlacement.PlayOnContinue,
                 () => ContinueAndHide(true),

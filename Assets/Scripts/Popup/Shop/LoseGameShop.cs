@@ -57,14 +57,23 @@ namespace MNV
             _allItems ??= GetComponentsInChildren<ShopItem>(true).ToList();
 
             _shownItems.Clear();
-            _allItems.ForEach(x => x.gameObject.SetActive(false));
 
             foreach (var item in _allItems)
             {
                 item.SetUp(_iapService.GetBundle(item.Id), () => OnPackPurchased(item));
             }
-            
-            var packIds = shopPackProvider.GetInitialPackIds(_allItems).Take(MaxPacks);
+
+            var packIds = shopPackProvider.GetInitialPackIds(_allItems).Take(MaxPacks).ToList();
+
+            // Chỉ tắt gói KHÔNG được chọn, và tắt SAU khi SetUp (Refresh() bên trong SetUp tự gọi
+            // SetActive() bật item lên). Không được tắt/bật gói đang hiện: Setup() còn chạy lại sau
+            // mỗi lần mua và mỗi lần offer đổi trạng thái — đụng vào sẽ reset cờ của ShopItem và
+            // bắn thêm iap_offer_shown cho gói chưa hề rời màn hình.
+            foreach (var item in _allItems)
+            {
+                if (!packIds.Contains(item.Id))
+                    item.gameObject.SetActive(false);
+            }
 
             foreach (var id in packIds)
             {

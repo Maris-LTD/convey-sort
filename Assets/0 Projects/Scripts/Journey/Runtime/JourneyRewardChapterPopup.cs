@@ -44,6 +44,12 @@ namespace BallSort.Journey
 
             // Nhận chapter reward (đồng thời advance claimedIndex qua các level đã đạt).
             _journeyController.OnClaimReward();
+
+            // Xong một chương = xong một vòng của journey. Phần thưởng KHÔNG log ở đây — nó đi
+            // bằng resource_earn(source=journey) trong RewardGranter.
+            BallSort.Analytics.GameFunnelAnalytics.EventComplete(
+                VCGames.LiveOps.Analytics.Game.LiveopsEventId.Journey);
+
             Hide();
 
             // Sau đó nhận level reward (nếu có).

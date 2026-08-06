@@ -27,7 +27,7 @@ namespace MNV
         {
             // Save level result and progress to the next level
             UserData.LevelResult(true, _levelDataTracker.isFirstTry);
-            UserData.AddLife(1);
+            UserData.AddLife(1, source: VCGames.LiveOps.Analytics.Game.Source.LevelWin);
             LeaderboardScore.AddWin(_levelDataTracker.isFirstTry);
         }
 

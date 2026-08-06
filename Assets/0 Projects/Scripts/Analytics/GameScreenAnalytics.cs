@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using VCGames.LiveOps.Analytics;
+using Game = VCGames.LiveOps.Analytics.Game;
 
 namespace BallSort.Analytics
 {
@@ -20,13 +21,44 @@ namespace BallSort.Analytics
         // bị gán sai màn.
         private static string _baseScreen;
 
-        public static void Screen(string screenName) => Emit(ToSnake(screenName));
+        // Tên CLASS không snake ra đúng hằng registry. Không đổi tên class vì prefab tham chiếu
+        // script theo tên đó — đổi là vỡ tham chiếu; map ở đây rẻ hơn và không rủi ro.
+        //   LoadingPopup    -> loading            (registry chỉ có 'loading')
+        //   PopupSettings   -> settings           (class đặt ngược, file tên SettingsPopup.cs)
+        //   MagicStreakPopUp-> magic_streak_popup (chữ 'U' hoa làm ToSnake cắt thành pop_up)
+        private static readonly Dictionary<string, string> ScreenNameOverrides = new()
+        {
+            ["LoadingPopup"] = Game.ScreenName.Loading,
+            ["PopupSettings"] = Game.ScreenName.Settings,
+            ["MagicStreakPopUp"] = Game.ScreenName.MagicStreakPopup,
+            // Pre-use popup của booster: tên class ngắn hơn hằng registry.
+            ["AddSlotBoosterPreUI"] = Game.ScreenName.AddSlotPreUsePopup,
+            ["RemoveColorBoosterPreUI"] = Game.ScreenName.RemoveColorPreUsePopup,
+            ["ShuffleBoosterPreUI"] = Game.ScreenName.ShuffleBoosterPreUsePopup,
+            ["UndoBoosterPreUI"] = Game.ScreenName.UndoBoosterPreUsePopup,
+        };
+
+        private static string Resolve(string typeName)
+        {
+            if (!string.IsNullOrEmpty(typeName) && ScreenNameOverrides.TryGetValue(typeName, out var mapped))
+                return mapped;
+            return ToSnake(typeName);
+        }
+
+        public static void Screen(string screenName) => Emit(Resolve(screenName));
 
         /// <summary>Màn nền (Home/InGame/page của PageManager). Nhớ lại để popup đóng thì quay về đúng chỗ.</summary>
         public static void ScreenBase(string screenName)
         {
-            var snake = ToSnake(screenName);
+            var snake = Resolve(screenName);
             _baseScreen = snake;
+
+            // Chặn trùng: màn nền được chốt từ nhiều chỗ độc lập (PlaySceneController.GotoOutGame
+            // và PageManager.Start cùng khai Home, thứ tự Start() giữa chúng không xác định), nên
+            // không chặn thì một lần vào Home ra hai screen_view, cái sau còn có previous_screen=home.
+            if (snake == _lastScreen)
+                return;
+
             Emit(snake);
         }
 
@@ -36,7 +68,7 @@ namespace BallSort.Analytics
         /// </summary>
         public static void ScreenBack(string popupTypeName)
         {
-            var target = string.IsNullOrEmpty(popupTypeName) ? _baseScreen : ToSnake(popupTypeName);
+            var target = string.IsNullOrEmpty(popupTypeName) ? _baseScreen : Resolve(popupTypeName);
             if (string.IsNullOrEmpty(target)) return;   // chưa biết màn nền -> không đoán bừa
             if (target == _lastScreen) return;          // đang ở đúng màn rồi -> khỏi log trùng
             Emit(target);

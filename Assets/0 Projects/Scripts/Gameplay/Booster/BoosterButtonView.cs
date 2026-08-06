@@ -161,6 +161,10 @@ namespace BallSort.Gameplay
                 return;
             }
 
+            // Log SAU các cửa chặn (chưa mở khoá / đang khoá input) để ui_click chỉ đếm lần bấm
+            // thật sự có tác dụng.
+            BallSort.Analytics.GameScreenAnalytics.Click(BoosterElementId(_type));
+
             if (_isUnlocked && !_isFree && _quantity <= 0)
             {
                 if (_gameAdsService.CanShowReward(ToRewardPlacement(_type)))
@@ -182,6 +186,15 @@ namespace BallSort.Gameplay
                 sourceRect = transform as RectTransform
             });
         }
+
+        private static string BoosterElementId(BoosterType type) => type switch
+        {
+            BoosterType.Undo => VCGames.LiveOps.Analytics.Game.ElementId.BtnUseBoosterUndo,
+            BoosterType.Shuffle => VCGames.LiveOps.Analytics.Game.ElementId.BtnUseBoosterShuffle,
+            BoosterType.AddSlot => VCGames.LiveOps.Analytics.Game.ElementId.BtnUseBoosterAddSlot,
+            BoosterType.RemoveColor => VCGames.LiveOps.Analytics.Game.ElementId.BtnUseBoosterRemoveColor,
+            _ => "unknown",
+        };
 
         private void OpenBuyPopup()
         {

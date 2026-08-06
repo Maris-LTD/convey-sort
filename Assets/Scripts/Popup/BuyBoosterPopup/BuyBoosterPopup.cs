@@ -94,6 +94,8 @@ namespace MNV
 
         private void OnBuyAds()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnWatchAd);
             _gameAdsService.TryShowReward(
                 ToRewardPlacement(_boosterType),
                 () => GrantBooster(1),

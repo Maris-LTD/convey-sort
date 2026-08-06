@@ -270,6 +270,18 @@ namespace BallSort.Gameplay.Events
     {
         public int Level;
         public LevelType Type;
+        /// <summary>Hằng EntryPoint.* của registry. Rỗng -> analytics coi như vào từ map.</summary>
+        public string Entry;
+    }
+
+    /// <summary>
+    /// Bấm Retry giữa lúc ĐANG chơi (chưa thua). Phải publish TRƯỚC GameRetryEvent: analytics cần
+    /// đọc bàn cờ còn nguyên để chốt level_quit(restart) cho lượt bị bỏ, mà GameRetryEvent thì
+    /// reset bàn ngay trong cùng lượt publish.
+    /// </summary>
+    public struct TrackLevelRestartEvent
+    {
+        public int Level;
     }
 
     public struct TrackLevelFailedEvent

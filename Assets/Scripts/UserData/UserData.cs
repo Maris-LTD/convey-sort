@@ -149,6 +149,12 @@ namespace MNV
 
             Data.life--;
 
+            // Sink năng lượng chính của game. Log ở đây vì đây là chỗ DUY NHẤT một mạng thật sự bị
+            // trừ (unlimited life đã return ở trên) — log ở call site sẽ đếm cả lượt không tốn mạng.
+            BallSort.Analytics.GameEconomyAnalytics.Spend(
+                VCGames.LiveOps.Analytics.Game.ResourceType.Life, 1,
+                BallSort.Analytics.GameEconomyAnalytics.PendingRegistry.SinkPlayLevel);
+
             if (Data.life == MAX_LIFE - 1)
             {
                 Data.nextLifeRecoverTimeTicks =
@@ -164,10 +170,14 @@ namespace MNV
             return true;
         }
 
-        public static void AddLife(int amount, bool isEventCallLater = false)
+        /// <param name="source">Hằng <c>Source.*</c> để log resource_earn. Bỏ trống = không log.
+        /// Log ở đây chứ không ở call site vì chỉ tại đây mới biết phần THỰC nhận sau khi chặn trần
+        /// MAX_LIFE — cộng 5 mạng lúc đang có 3/5 thì chỉ vào 2, log 5 là thổi phồng economy.</param>
+        public static void AddLife(int amount, bool isEventCallLater = false, string source = null)
         {
             RefreshLife();
 
+            int lifeBefore = Data.life;
             Data.life = Mathf.Min(MAX_LIFE, Data.life + amount);
 
             if (Data.life >= MAX_LIFE)
@@ -177,58 +187,93 @@ namespace MNV
 
             Save();
 
+            int gained = Data.life - lifeBefore;
+            if (gained > 0 && !string.IsNullOrEmpty(source))
+            {
+                BallSort.Analytics.GameEconomyAnalytics.Earn(
+                    VCGames.LiveOps.Analytics.Game.ResourceType.Life, gained, source);
+            }
+
             if(!isEventCallLater)
                 OnLifeChange?.Invoke();
         }
+
+        // Chống TÁI NHẬP. Analytics đọc số dư qua UserData.Data, mà getter đó lại gọi RefreshLife().
+        // Không chặn thì mỗi lần hồi mạng sẽ tự gọi lại chính nó TRƯỚC khi nextLifeRecoverTimeTicks
+        // kịp dời tới, nên cứ thế cộng thêm mạng tới khi đầy — vừa sai data vừa CHO KHÔNG người chơi
+        // tối đa MAX_LIFE mạng mỗi lần hồi.
+        private static bool _refreshingLife;
 
         public static void RefreshLife()
         {
             if (_data == null)
                 return;
 
-            if (_data.life >= MAX_LIFE)
-            {
-                _data.life = MAX_LIFE;
-                _data.nextLifeRecoverTimeTicks = 0;
-                return;
-            }
-
-            if (_data.nextLifeRecoverTimeTicks <= 0)
+            if (_refreshingLife)
                 return;
 
-            DateTime now = DateTime.UtcNow;
-
-            DateTime recoverTime =
-                new DateTime(_data.nextLifeRecoverTimeTicks);
-
-            if (now < recoverTime)
-                return;
-
-            TimeSpan elapsed = now - recoverTime;
-
-            int recoveredLives =
-                1 + (int)(elapsed.TotalMinutes / LIFE_RECOVER_MINUTES);
-
-            _data.life =
-                Mathf.Min(MAX_LIFE, _data.life + recoveredLives);
-
-            if (_data.life >= MAX_LIFE)
+            _refreshingLife = true;
+            try
             {
-                _data.nextLifeRecoverTimeTicks = 0;
+                if (_data.life >= MAX_LIFE)
+                {
+                    _data.life = MAX_LIFE;
+                    _data.nextLifeRecoverTimeTicks = 0;
+                    return;
+                }
+
+                if (_data.nextLifeRecoverTimeTicks <= 0)
+                    return;
+
+                DateTime now = DateTime.UtcNow;
+
+                DateTime recoverTime =
+                    new DateTime(_data.nextLifeRecoverTimeTicks);
+
+                if (now < recoverTime)
+                    return;
+
+                TimeSpan elapsed = now - recoverTime;
+
+                int recoveredLives =
+                    1 + (int)(elapsed.TotalMinutes / LIFE_RECOVER_MINUTES);
+
+                int lifeBefore = _data.life;
+                _data.life =
+                    Mathf.Min(MAX_LIFE, _data.life + recoveredLives);
+
+                if (_data.life >= MAX_LIFE)
+                {
+                    _data.nextLifeRecoverTimeTicks = 0;
+                }
+                else
+                {
+                    DateTime nextRecoverTime =
+                        recoverTime.AddMinutes(
+                            recoveredLives * LIFE_RECOVER_MINUTES);
+
+                    _data.nextLifeRecoverTimeTicks =
+                        nextRecoverTime.Ticks;
+                }
+
+                Save();
+
+                // Log SAU khi state đã nhất quán, và chỉ phần THỰC SỰ cộng được (recoveredLives có
+                // thể vượt trần MAX_LIFE). Vẫn nằm trong guard nên BalanceOf đọc được số đúng.
+                int gained = _data.life - lifeBefore;
+                if (gained > 0)
+                {
+                    BallSort.Analytics.GameEconomyAnalytics.Earn(
+                        VCGames.LiveOps.Analytics.Game.ResourceType.Life, gained,
+                        BallSort.Analytics.GameEconomyAnalytics.PendingRegistry.SourceLifeRegen);
+                }
+
+                OnLifeChange?.Invoke();
             }
-            else
+            finally
             {
-                DateTime nextRecoverTime =
-                    recoverTime.AddMinutes(
-                        recoveredLives * LIFE_RECOVER_MINUTES);
-
-                _data.nextLifeRecoverTimeTicks =
-                    nextRecoverTime.Ticks;
+                _refreshingLife = false;
             }
-
-            Save();
-
-            OnLifeChange?.Invoke();
         }
 
         public static TimeSpan GetLifeCountdown()

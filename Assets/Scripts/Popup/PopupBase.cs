@@ -20,12 +20,21 @@ namespace MNV
         {
             foreach (var button in closeButtons)
             {
-                button.onClick.AddListener(Hide);
+                // Một hook ở đây phủ nút close của MỌI popup — screen_name đi kèm ui_click đã cho
+                // biết đóng popup nào, nên không cần hook riêng từng chỗ.
+                button.onClick.AddListener(OnCloseButtonClicked);
             }
 
             var bg = bgCanvasGroup.GetComponent<Image>();
             bg.color = new Color(bg.color.r, bg.color.g, bg.color.b, alphaPanel / 255f);
             Init();
+        }
+
+        private void OnCloseButtonClicked()
+        {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnClose);
+            Hide();
         }
 
         public virtual void Show()

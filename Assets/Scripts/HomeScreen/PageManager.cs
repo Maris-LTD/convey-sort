@@ -53,6 +53,12 @@ namespace MNV
             currentPage.gameObject.SetActive(true);
 
             tabVisuals[pageIndexes[PageType.Home]].SetSelected(true, 0);
+
+            // Chốt màn nền ngay từ đầu. Thiếu bước này thì popup nào mở trước lần Open() đầu tiên
+            // (vd LoadingPopup lúc boot) khi đóng sẽ không biết quay về đâu -> _lastScreen kẹt lại
+            // popup đã tắt và mọi ui_click sau đó bị gán sai màn.
+            BallSort.Analytics.GameScreenAnalytics.ScreenBase(
+                VCGames.LiveOps.Analytics.Game.ScreenName.Home);
         }
 
         public void Open(PageType targetType)
@@ -63,6 +69,10 @@ namespace MNV
                 return;
 
             BallSort.Analytics.GameScreenAnalytics.ScreenBase(targetType.ToString());
+
+            if (targetType == PageType.Journey)
+                BallSort.Analytics.GameFunnelAnalytics.EventJoin(
+                    VCGames.LiveOps.Analytics.Game.LiveopsEventId.Journey, oncePerSession: true);
 
             bool moveRight = true;
 

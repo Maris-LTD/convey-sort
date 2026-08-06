@@ -48,6 +48,8 @@ namespace MNV.InGameSetting
 
         private void OnRetryButtonClick()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnRetry);
             _skipResumeAds = true;
             OnClickRetry?.Invoke();
             PopupManager.Instance.Hide( this);
@@ -55,6 +57,8 @@ namespace MNV.InGameSetting
 
         private void OnHomeButtonClick()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnQuit);
             _skipResumeAds = true;
             OnClickHome?.Invoke();
             PopupManager.Instance.Hide( this);

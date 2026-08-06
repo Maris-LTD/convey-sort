@@ -206,8 +206,7 @@ namespace MNV
 
         private void GiveReward(RewardData[] rewards)
         {
-            // TODO(analytics): chưa có Source riêng cho welcome-back trong registry -> tạm liveops_event.
-            const string source = VCGames.LiveOps.Analytics.Game.Source.LiveopsEvent;
+            const string source = VCGames.LiveOps.Analytics.Game.Source.WelcomeBack;
             foreach (var reward in rewards)
             {
                 switch (reward.itemType)

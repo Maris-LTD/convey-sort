@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using DG.Tweening;
@@ -53,16 +54,24 @@ namespace MNV
         }
 
         private bool _offerShownLogged;
+        private Coroutine _offerShownRoutine;
 
         private void Awake()
         {
             buttonsBuy.ForEach(btnBuy => btnBuy.onClick.AddListener(OnClickBuy));
         }
 
-        // Reset khi item ẩn (đóng popup/đổi tab) -> lần mở sau mới log offer_shown lại.
+        // Bị tắt = container quyết định KHÔNG trình bày gói này (hoặc popup đã đóng) -> huỷ lượt
+        // log đang chờ và mở lại cờ cho lần hiện sau. Unity tự dừng coroutine khi object tắt.
         private void OnDisable()
         {
+            _offerShownRoutine = null;
             _offerShownLogged = false;
+        }
+
+        private void OnEnable()
+        {
+            ScheduleOfferShown();
         }
 
         public void SetUp(BundleDetail data, Action callBack = null)
@@ -71,13 +80,41 @@ namespace MNV
             Refresh();
             OnBuySuccess = callBack;
 
-            // iap_offer_shown: CHỈ 1 lần/lần mở. SetUp bị gọi lại khi RefreshItems (sau mỗi lần mua)
-            // -> guard để không log trùng, tránh phồng mẫu số Conversion (R33).
-            if (gameObject.activeSelf && !_offerShownLogged)
-            {
-                _offerShownLogged = true;
-                BallSort.Analytics.GameIapAnalytics.OfferShown(data.productId, ResolveOfferWhere());
-            }
+            // Item đang bật sẵn thì OnEnable không chạy lại -> tự đặt lịch ở đây.
+            ScheduleOfferShown();
+        }
+
+        /// <summary>
+        /// Hoãn iap_offer_shown sang cuối frame thay vì log ngay lúc item bật.
+        ///
+        /// Các container dựng layout bằng nhiều nhịp SetActive trong CÙNG một frame:
+        /// MiniShopPopup.SetupInitialPacks tắt hết rồi bật lại cái được chọn (mà bật root popup
+        /// cũng đã kích OnEnable của item còn sót từ lần mở trước) — log ngay thì ra HAI event cho
+        /// một lần mở. LoseGameShop.Setup thì gọi SetUp cho MỌI item, và Refresh() bên trong SetUp
+        /// tự bật object lên — log ngay thì đếm cả gói không hề được trình bày.
+        ///
+        /// Chờ hết frame rồi mới log: item nào bị tắt đi trong lúc dựng layout thì coroutine chết
+        /// theo object và không log. Chỉ những gói THỰC SỰ còn hiện mới vào mẫu số Conversion (R33).
+        /// </summary>
+        private void ScheduleOfferShown()
+        {
+            if (_offerShownLogged || _offerShownRoutine != null || !gameObject.activeInHierarchy)
+                return;
+
+            _offerShownRoutine = StartCoroutine(LogOfferShownAfterLayout());
+        }
+
+        private IEnumerator LogOfferShownAfterLayout()
+        {
+            yield return null;   // để container dựng xong layout của frame này
+
+            _offerShownRoutine = null;
+
+            if (_offerShownLogged || bundleDetail == null || !gameObject.activeInHierarchy)
+                yield break;
+
+            _offerShownLogged = true;
+            BallSort.Analytics.GameIapAnalytics.OfferShown(bundleDetail.productId, ResolveOfferWhere());
         }
 
         // Xác định 'where' theo ĐÚNG LOẠI container chứa gói (không đoán chuỗi, không default mù).

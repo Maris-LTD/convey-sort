@@ -14,6 +14,8 @@ namespace BallSort
         [SerializeField] private OfferCatalogConfig offerCatalog;
 
         private LevelAnalyticsTracker _levelAnalytics;
+        private System.IDisposable _adsImpressionSub;
+        private bool _adShowing;
 
         public void Register(IScope scope)
         {
@@ -53,17 +55,21 @@ namespace BallSort
             var adFunnelGo = new GameObject("AdsFunnelTracker");
             DontDestroyOnLoad(adFunnelGo);
             adFunnelGo.AddComponent<AdsFunnelTracker>().Init();
+
+            // Ad fullscreen gây OnApplicationPause(true) giả -> phải biết để không flush nhầm level_fail.
+            _adsImpressionSub = EventBusAdapter.Instance
+                .SubscribeAsDisposable<Gameplay.Events.TrackAdsImpressionEvent>(e => _adShowing = e.isOpen);
         }
 
         // Kill app ở màn thua = mất hẳn level_fail: _lossPending chỉ được flush lúc retry hoặc quit.
         // SDK đã persist queue xuống disk nên bắn ở đây là sống qua session-kill.
         //
-        // ĐÁNH ĐỔI đã biết: nếu user background ở màn thua rồi quay lại bấm Continue (revive) thì
-        // lượt đó có cả level_fail lẫn level_complete. Chấp nhận, vì mất trắng event thua tệ hơn
-        // đếm dư một ít — và OnApplicationQuit trên mobile thường không chạy, pause mới là tín hiệu
-        // "app đi khỏi" đáng tin.
+        // Bỏ qua khi đang có ad fullscreen: rewarded revive mở từ màn thua cũng đẩy app sang
+        // pause, flush ở đó sẽ ra CẢ level_fail lẫn level_complete cho cùng một lượt.
         private void OnApplicationPause(bool pauseStatus)
         {
+            if (_adShowing) return;
+
             if (pauseStatus)
                 _levelAnalytics?.FlushPendingFail();
         }
@@ -145,6 +151,8 @@ namespace BallSort
             EjectService<IAdsConfigService>.Unregister();
             EjectService<IGameAdsService>.Unregister();
 
+            _adsImpressionSub?.Dispose();
+            _adsImpressionSub = null;
             _levelAnalytics?.Dispose();
             _levelAnalytics = null;
         }

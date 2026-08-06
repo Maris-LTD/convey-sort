@@ -133,6 +133,8 @@ namespace MNV.WinPopup
 
         private void OnClickAdsNext()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnWatchAd);
             DisableButton();
             gameAdsService.TryShowReward(RewardPlacement.Victory, () =>
             {
@@ -152,6 +154,8 @@ namespace MNV.WinPopup
 
         private void OnClickDefaultNext()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnNextLevel);
             DisableButton();
 
             if (adsGroupDetector != null)
