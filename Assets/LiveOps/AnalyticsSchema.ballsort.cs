@@ -2,7 +2,7 @@
 // Constant event schema — game: ballsort
 // SINH TỰ ĐỘNG TỪ big-data/schema/registry/ — ĐỪNG SỬA TAY.
 // Sửa registry rồi chạy: make -C big-data/schema/tools gen
-// core.yaml v1.0.0 · games/ballsort.yaml v1.0.0
+// core.yaml v1.0.0 · games/ballsort.yaml v1.1.0
 // Phần dùng chung (EventName, ParamName, AnalyticsSchema) nằm ở VCGames.LiveOps.Analytics trong package SDK.
 // </auto-generated>
 
@@ -293,27 +293,29 @@ namespace VCGames.LiveOps.Analytics.Game
         public const string DailyBonus = "daily_bonus";
         /// <summary>class: purchase</summary>
         public const string Iap = "iap";
+        /// <summary>class: liveops</summary>
+        public const string Journey = "journey";
         /// <summary>class: social</summary>
         public const string Leaderboard = "leaderboard";
         /// <summary>class: gameplay</summary>
         public const string LevelWin = "level_win";
         /// <summary>class: liveops</summary>
         public const string LiveopsEvent = "liveops_event";
+        /// <summary>class: liveops</summary>
+        public const string MagicStreak = "magic_streak";
         /// <summary>class: ads</summary>
         public const string RewardedAd = "rewarded_ad";
-        public const string Journey = "journey";
-        public const string MagicStreak = "magic_streak";
 
         public static readonly string[] All =
         {
             DailyBonus,
             Iap,
+            Journey,
             Leaderboard,
             LevelWin,
             LiveopsEvent,
-            RewardedAd,
-            Journey,
             MagicStreak,
+            RewardedAd,
         };
     }
 

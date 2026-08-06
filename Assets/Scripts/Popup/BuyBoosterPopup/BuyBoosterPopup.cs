@@ -64,6 +64,11 @@ namespace MNV
         private void OnEnable()
         {
             RefreshAdsButton();
+
+            // ad_offered đúng lúc NÚT HIỆN RA (docs). Chỉ bắn ở OnEnable — RefreshAdsButton còn được
+            // gọi từ Setup() nên đặt trong đó sẽ đếm dư 2 lần mỗi lần mở popup.
+            if (btnGetMore.gameObject.activeSelf)
+                _gameAdsService.NotifyRewardOffered(ToRewardPlacement(_boosterType));
         }
 
         private void RefreshAdsButton()

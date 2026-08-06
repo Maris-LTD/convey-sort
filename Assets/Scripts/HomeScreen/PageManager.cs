@@ -62,7 +62,7 @@ namespace MNV
             if (currentPage == nextPage)
                 return;
 
-            BallSort.Analytics.GameScreenAnalytics.Screen(targetType.ToString());
+            BallSort.Analytics.GameScreenAnalytics.ScreenBase(targetType.ToString());
 
             bool moveRight = true;
 

@@ -21,6 +21,13 @@ namespace BallSort.Analytics
         private bool _rewardGranted;
         private bool _active;   // đang có 1 lượt show chờ callback
 
+        /// <summary>Format/placement của lượt fullscreen GẦN NHẤT (hằng SDK + placement của game).
+        /// Giữ lại cả sau khi lượt kết thúc: AdImpressionForwarder cần chúng để điền placement cho
+        /// ad_impression, mà OnAdRevenuePaid có thể tới sau OnAdHidden.</summary>
+        public string LastFormat => _format;
+
+        public string LastPlacement => _placement;
+
         public void Init()
         {
             Instance = this;

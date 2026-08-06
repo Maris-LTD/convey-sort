@@ -69,8 +69,10 @@ namespace BallSort.Analytics
             AnalyticsDebug.Log($"GameLostEvent snapshot: pos={_lossPosition} durMs={_lossDurationMs} progressPct={pct:F1}");
         }
 
-        // Log level_fail cho lượt thua đang treo (nếu có). Gọi khi retry (OnStart) hoặc thoát sau khi thua.
-        private void FlushPendingFail()
+        // Log level_fail cho lượt thua đang treo (nếu có). Gọi khi retry (OnStart), thoát sau khi thua,
+        // hoặc app bị đưa ra background/tắt (ServiceRegister) — nếu không thì kill app ở màn thua là
+        // mất hẳn lượt fail đó.
+        public void FlushPendingFail()
         {
             if (!_lossPending) return;
             _lossPending = false;

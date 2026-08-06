@@ -55,6 +55,25 @@ namespace BallSort
             adFunnelGo.AddComponent<AdsFunnelTracker>().Init();
         }
 
+        // Kill app ở màn thua = mất hẳn level_fail: _lossPending chỉ được flush lúc retry hoặc quit.
+        // SDK đã persist queue xuống disk nên bắn ở đây là sống qua session-kill.
+        //
+        // ĐÁNH ĐỔI đã biết: nếu user background ở màn thua rồi quay lại bấm Continue (revive) thì
+        // lượt đó có cả level_fail lẫn level_complete. Chấp nhận, vì mất trắng event thua tệ hơn
+        // đếm dư một ít — và OnApplicationQuit trên mobile thường không chạy, pause mới là tín hiệu
+        // "app đi khỏi" đáng tin.
+        private void OnApplicationPause(bool pauseStatus)
+        {
+            if (pauseStatus)
+                _levelAnalytics?.FlushPendingFail();
+        }
+
+        protected override void OnApplicationQuit()
+        {
+            base.OnApplicationQuit();
+            _levelAnalytics?.FlushPendingFail();
+        }
+
         private void RegisterOfferServices()
         {
             var history = new PrefsOfferHistory();

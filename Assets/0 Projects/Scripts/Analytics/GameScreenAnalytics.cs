@@ -15,9 +15,35 @@ namespace BallSort.Analytics
         // previous_screen là THỦ CÔNG (docs): giữ màn trước để dựng navigation graph.
         private static string _lastScreen;
 
-        public static void Screen(string screenName)
+        // Màn NỀN đang mở (Home/InGame/page) — KHÔNG phải popup. Cần để lúc đóng popup cuối cùng
+        // biết quay về đâu; thiếu nó thì _lastScreen dính lại popup vừa tắt và mọi ui_click sau đó
+        // bị gán sai màn.
+        private static string _baseScreen;
+
+        public static void Screen(string screenName) => Emit(ToSnake(screenName));
+
+        /// <summary>Màn nền (Home/InGame/page của PageManager). Nhớ lại để popup đóng thì quay về đúng chỗ.</summary>
+        public static void ScreenBase(string screenName)
         {
             var snake = ToSnake(screenName);
+            _baseScreen = snake;
+            Emit(snake);
+        }
+
+        /// <summary>
+        /// Popup vừa đóng -> log lại màn ĐANG thực sự hiển thị. <paramref name="popupTypeName"/> là popup
+        /// còn lại dưới stack; null = không còn popup nào mở (quay về màn nền).
+        /// </summary>
+        public static void ScreenBack(string popupTypeName)
+        {
+            var target = string.IsNullOrEmpty(popupTypeName) ? _baseScreen : ToSnake(popupTypeName);
+            if (string.IsNullOrEmpty(target)) return;   // chưa biết màn nền -> không đoán bừa
+            if (target == _lastScreen) return;          // đang ở đúng màn rồi -> khỏi log trùng
+            Emit(target);
+        }
+
+        private static void Emit(string snake)
+        {
             var payload = new Dictionary<string, object>
             {
                 [ParamName.ScreenName] = snake,

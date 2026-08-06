@@ -32,8 +32,14 @@ namespace MNV
 
         private void OnEnable()
         {
-            btnGetMore.gameObject.SetActive(_gameAdsService.CanShowReward(RewardPlacement.RefillLives));
-            
+            var canShowReward = _gameAdsService.CanShowReward(RewardPlacement.RefillLives);
+            btnGetMore.gameObject.SetActive(canShowReward);
+
+            // ad_offered đúng lúc NÚT HIỆN RA (docs), không phải lúc bấm. OnEnable chạy 1 lần/1 lần
+            // mở popup nên không cần guard chống trùng.
+            if (canShowReward)
+                _gameAdsService.NotifyRewardOffered(RewardPlacement.RefillLives);
+
             RefreshBtn();
         }
 

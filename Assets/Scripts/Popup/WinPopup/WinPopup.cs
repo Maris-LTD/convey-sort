@@ -61,6 +61,9 @@ namespace MNV.WinPopup
             {
                 adsNextButton.gameObject.SetActive(true);
                 adsGroupDetector.gameObject.SetActive(true);
+
+                // ad_offered đúng lúc NÚT HIỆN RA (docs), không phải lúc bấm.
+                gameAdsService.NotifyRewardOffered(RewardPlacement.Victory);
             }
         }
 

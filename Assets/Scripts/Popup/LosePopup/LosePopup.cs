@@ -60,8 +60,12 @@ namespace MNV
 
         private void OnEnable()
         {
-            adsContinueButton.gameObject.SetActive(
-                _gameAdsService.CanShowReward(RewardPlacement.PlayOnContinue));
+            var canShowReward = _gameAdsService.CanShowReward(RewardPlacement.PlayOnContinue);
+            adsContinueButton.gameObject.SetActive(canShowReward);
+
+            // ad_offered đúng lúc NÚT HIỆN RA (docs), không phải lúc bấm.
+            if (canShowReward)
+                _gameAdsService.NotifyRewardOffered(RewardPlacement.PlayOnContinue);
         }
 
         public override void Refresh()
