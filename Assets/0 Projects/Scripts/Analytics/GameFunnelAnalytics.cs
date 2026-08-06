@@ -25,11 +25,17 @@ namespace BallSort.Analytics
             var n = prefabName.Replace("(Clone)", string.Empty)
                 .Replace("_", string.Empty).Replace(" ", string.Empty).ToLowerInvariant();
 
-            if (n.Contains("undo")) return TutorialType.UndoBooster;
+            // 5 tuyến của TutorialData.asset (level 1/4/8/15/18). Khớp theo tên prefab GỐC —
+            // "removecolor" phải xét TRƯỚC "addslot"/"shuffle" thì thứ tự nào cũng an toàn vì
+            // không tên nào là con của tên nào; giữ thứ tự này để đọc theo level.
             if (n.Contains("level1") || n.Contains("firstlevel")) return TutorialType.FirstLevel;
+            if (n.Contains("undo")) return TutorialType.UndoBooster;
+            if (n.Contains("shuffle")) return TutorialType.ShuffleBooster;
+            if (n.Contains("addslot")) return TutorialType.AddSlotBooster;
+            if (n.Contains("removecolor")) return TutorialType.RemoveColorBooster;
 
-            // tutorial_type là enum ĐÓNG: giá trị lạ bị gom về 'unknown'. ShuffleBoosterTut hiện
-            // chưa khai trong registry -> cần khai thêm rồi regen schema.
+            // tutorial_type là enum ĐÓNG: giá trị lạ bị gom về 'unknown'. Thêm tuyến tutorial mới
+            // -> khai trong registry rồi regen schema TRƯỚC khi map ở đây.
             AnalyticsDebug.Log($"tutorial_type: chưa map prefab '{prefabName}' -> bỏ trống");
             return null;
         }

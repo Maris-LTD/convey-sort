@@ -194,14 +194,25 @@ namespace BallSort.Analytics
                 {
                     if (h?.movers == null) continue;
                     foreach (var m in h.movers)
-                        if (m != null) into.Add(m.colorId);
+                    {
+                        // colorId < 0 = SLOT TRỐNG, không phải một màu: MoverFactory trả null cho nó
+                        // và LevelImportService bỏ qua ("skip empty slots"). Không lọc thì mọi level
+                        // có ống chưa đầy đều dôi đúng 1 vào obstacles_total — 246/252 level bundled.
+                        if (m != null && m.colorId >= 0) into.Add(m.colorId);
+                    }
                 }
             }
         }
 
         // progress_pct = SỐ MOVER ĐANG NẰM ĐÚNG CHỖ / tổng mover còn trên bàn.
-        // "Đúng chỗ" = đoạn liên tiếp cùng màu tính từ đáy holder (movers[0]) — đúng cách người chơi
-        // gom, nên chỉ số tăng dần mượt thay vì nhảy bậc.
+        // "Đúng chỗ" = đoạn liên tiếp cùng màu tính từ ĐÁY holder — đúng cách người chơi gom, nên
+        // chỉ số tăng dần mượt thay vì nhảy bậc.
+        //
+        // ⚠️ ĐÁY = movers[Count-1], KHÔNG phải movers[0]. Ống nạp từ ĐUÔI lên
+        // (MoverReceptionValidator.FindLastEmptySlot đặt mover vào cuối dải null đầu list) và nhả từ
+        // index 0 (HolderReleaseHandler) ⇒ index 0 là MIỆNG ống. Quét xuôi thì ống chưa đầy luôn có
+        // movers[0] == null ⇒ run = 0, tức chỉ ống ĐẦY mới được tính — đúng cái case công thức này
+        // sinh ra để tránh.
         //
         // Vì sao KHÔNG dùng lại "số holder IsCompleted / số màu": IsCompleted chỉ bật khi một ống đầy
         // hẳn một màu, mà điều kiện thua là spline đầy + không mover nào vào được — tức người chơi
@@ -211,7 +222,8 @@ namespace BallSort.Analytics
         //
         // Mẫu số lấy LIVE (không phải snapshot) để RemoveColor làm giảm cả tử lẫn mẫu -> pct không
         // bị kẹt trần khi dùng booster.
-        // ⚠️ ĐÃ ĐỔI CÔNG THỨC so với v1 -> progress_pct_version phải là 2 (xem HomeInitializer).
+        // ⚠️ ĐÃ ĐỔI CÔNG THỨC so với v1 -> registry chốt progress_pct.version = 2, SDK tự lấy qua
+        //    GameSchema. Đổi tiếp công thức thì phải bump ở registry, đừng sửa im lặng ở đây.
         private (float pct, Dictionary<string, object> materials) Progress()
         {
             var holder = Eject.GetService<IHolderService>();
@@ -220,37 +232,68 @@ namespace BallSort.Analytics
 
             if (holder != null)
             {
-                var unsortedColors = new HashSet<int>();
+                // obstacles_remaining = số màu CHƯA gom xong. "Xong" = mọi mover còn lại của màu đó
+                // nằm trong CÙNG một đoạn đáy — nên phải đếm theo MÀU chứ không theo holder: một màu
+                // chia đôi hai ống thì chưa xong, dù mỗi ống đều có đoạn đáy đẹp.
+                var colorTotal = new Dictionary<int, int>();    // màu -> số mover còn trên bàn
+                var colorBestRun = new Dictionary<int, int>();  // màu -> đoạn đáy DÀI NHẤT của nó
 
                 foreach (var h in holder.Holders)
                 {
                     var movers = h.Movers;
                     if (movers == null) continue;
 
-                    int run = 0;
-                    bool runOpen = movers.Count > 0 && movers[0] != null;
-                    int runColor = runOpen ? movers[0].TrueColorId : -1;
+                    int run = 0, runColor = -1;
+                    bool runOpen = true;   // chưa gặp mover nào -> vẫn mở được run ở đáy
 
-                    foreach (var m in movers)
+                    // Quét NGƯỢC: từ đáy (index cuối) lên miệng (index 0).
+                    for (int i = movers.Count - 1; i >= 0; i--)
                     {
-                        if (m == null) continue;
-                        total++;
+                        var m = movers[i];
+                        if (m == null)
+                        {
+                            // Lỗ GIỮA dải (booster RemoveColor để lại) cắt run; slot trống ở đáy khi
+                            // chưa gom được mover nào thì bỏ qua.
+                            if (run > 0) runOpen = false;
+                            continue;
+                        }
 
-                        if (runOpen && m.TrueColorId == runColor) run++;
-                        else { runOpen = false; unsortedColors.Add(m.TrueColorId); }
+                        total++;
+                        Bump(colorTotal, m.TrueColorId);
+
+                        if (runOpen && (run == 0 || m.TrueColorId == runColor))
+                        {
+                            runColor = m.TrueColorId;
+                            run++;
+                        }
+                        else
+                        {
+                            runOpen = false;
+                        }
                     }
+
                     sorted += run;
+                    if (run > 0)
+                    {
+                        colorBestRun.TryGetValue(runColor, out int best);
+                        if (run > best) colorBestRun[runColor] = run;
+                    }
                 }
 
                 foreach (var m in holder.GetMoversOnSplines())
                 {
                     if (m == null) continue;
                     total++;                       // trên spline = chưa xếp
-                    unsortedColors.Add(m.TrueColorId);
+                    Bump(colorTotal, m.TrueColorId);
                 }
 
+                int done = 0;
+                foreach (var kv in colorTotal)
+                    if (colorBestRun.TryGetValue(kv.Key, out int best) && best == kv.Value) done++;
+
                 pct = total > 0 ? 100f * sorted / total : 0f;
-                remaining = Mathf.Min(unsortedColors.Count, _levelTotalColors);
+                // Clamp phòng hờ: mẫu số obstacles_total là snapshot lúc level_start, còn số này live.
+                remaining = Mathf.Min(colorTotal.Count - done, _levelTotalColors);
                 AnalyticsDebug.Log($"Progress(): sorted={sorted}/{total} movers pct={pct:F1} coloursLeft={remaining}");
             }
             else
@@ -264,6 +307,12 @@ namespace BallSort.Analytics
                 [ParamName.ObstaclesTotal] = _levelTotalColors,  // chụp lúc level_start
             };
             return (pct, materials);
+        }
+
+        private static void Bump(Dictionary<int, int> counts, int key)
+        {
+            counts.TryGetValue(key, out int n);
+            counts[key] = n + 1;
         }
 
         public void Dispose()

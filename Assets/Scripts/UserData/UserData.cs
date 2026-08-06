@@ -153,7 +153,7 @@ namespace MNV
             // trừ (unlimited life đã return ở trên) — log ở call site sẽ đếm cả lượt không tốn mạng.
             BallSort.Analytics.GameEconomyAnalytics.Spend(
                 VCGames.LiveOps.Analytics.Game.ResourceType.Life, 1,
-                BallSort.Analytics.GameEconomyAnalytics.PendingRegistry.SinkPlayLevel);
+                VCGames.LiveOps.Analytics.Game.Sink.PlayLevel);
 
             if (Data.life == MAX_LIFE - 1)
             {
@@ -265,7 +265,7 @@ namespace MNV
                 {
                     BallSort.Analytics.GameEconomyAnalytics.Earn(
                         VCGames.LiveOps.Analytics.Game.ResourceType.Life, gained,
-                        BallSort.Analytics.GameEconomyAnalytics.PendingRegistry.SourceLifeRegen);
+                        VCGames.LiveOps.Analytics.Game.Source.LifeRegen);
                 }
 
                 OnLifeChange?.Invoke();
