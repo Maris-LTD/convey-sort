@@ -2760,7 +2760,9 @@ MonoBehaviour:
   sfxToggle: {fileID: 6556346504116435}
   vibrationToggle: {fileID: 7188200196801528130}
   notificationToggle: {fileID: 5880098814377545784}
+  restorePurchase: {fileID: 6340993362311943832}
   SupportBtn: {fileID: 6470851690853010555}
+  privacy: {fileID: 1583734295549311354}
 --- !u!1 &956458013298009768 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8169788305695889152, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
@@ -2823,6 +2825,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3259913439437483036, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
   m_PrefabInstance: {fileID: 8946099751780151720}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6340993362311943832 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3159650684461541168, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+  m_PrefabInstance: {fileID: 8946099751780151720}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!225 &7365088463216738917 stripped
 CanvasGroup:
   m_CorrespondingSourceObject: {fileID: 1878250342019003341, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}

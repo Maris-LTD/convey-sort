@@ -86,13 +86,26 @@ namespace BallSort.OutGame
 
         private void SetInputBlocked(bool blocked)
         {
-            playButton.SetInteract(!blocked);
-            blockedButtons.ForEach(b => b.interactable = !blocked);
+            if (playButton != null)
+                playButton.SetInteract(!blocked);
+
+            blockedButtons.ForEach(b =>
+            {
+                if (b != null)
+                    b.interactable = !blocked;
+            });
 
             if (blocked)
                 PageSwipeGate.Block(this);
             else
                 PageSwipeGate.Unblock(this);
+        }
+
+        // EntrySequence bị Unity huỷ khi page tắt (bấm tab khác giữa chừng) → SetInputBlocked(false)
+        // ở cuối coroutine không bao giờ chạy, gate + button kẹt vĩnh viễn. Phải tự nhả ở đây.
+        private void OnDisable()
+        {
+            SetInputBlocked(false);
         }
 
         private void RefreshOfferButtons()
