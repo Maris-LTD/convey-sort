@@ -20,6 +20,7 @@ namespace MNV
             }
 
             bool shouldShow = behaviour.ShouldShow();
+            behaviour.OnSetup(shouldShow);
             gameObject.SetActive(shouldShow);
 
             if (shouldShow)

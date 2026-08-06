@@ -1870,7 +1870,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 450, y: -740}
+  m_AnchoredPosition: {x: 450, y: -1190}
   m_SizeDelta: {x: 900, y: 0}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &7602384324233722541
@@ -3717,7 +3717,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 25}
+  m_AnchoredPosition: {x: 0, y: 150}
   m_SizeDelta: {x: 900, y: 1240}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6049825214560211430
@@ -6921,7 +6921,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 25}
+  m_AnchoredPosition: {x: 0, y: 150}
   m_SizeDelta: {x: 900, y: 1240}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7053484411476775694
@@ -7189,7 +7189,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 25}
+  m_AnchoredPosition: {x: 0, y: 150}
   m_SizeDelta: {x: 900, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1823949181990152653
@@ -7783,7 +7783,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4205714765370689826, guid: 5118998053971db41ab769bf81ec8a80, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 491
+      value: 435
       objectReference: {fileID: 0}
     - target: {fileID: 4205714765370689826, guid: 5118998053971db41ab769bf81ec8a80, type: 3}
       propertyPath: m_LocalPosition.x
@@ -9267,9 +9267,17 @@ PrefabInstance:
       propertyPath: m_Scale3D.z
       value: 80
       objectReference: {fileID: 0}
+    - target: {fileID: 3891868912454936114, guid: f8aef57168d906847a0c3eeebdb9eacd, type: 3}
+      propertyPath: m_SortingLayer
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5454989268230474347, guid: f8aef57168d906847a0c3eeebdb9eacd, type: 3}
       propertyPath: m_Name
       value: UI-Win popup UI
+      objectReference: {fileID: 0}
+    - target: {fileID: 5673143221788451595, guid: f8aef57168d906847a0c3eeebdb9eacd, type: 3}
+      propertyPath: m_SortingLayer
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6664290451038199690, guid: f8aef57168d906847a0c3eeebdb9eacd, type: 3}
       propertyPath: m_Pivot.x
