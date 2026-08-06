@@ -24,6 +24,8 @@ namespace BallSort.Gameplay
         [SerializeField] private BoxCollider2D  boxCollider2D;
         [SerializeField] private Transform receivePivot0;
         [SerializeField] private Transform receivePivot1;
+
+        [SerializeField] private GameObject conveyor;
         
         public ColorConfigDb colorConfig;
         public Renderer BoxOut => holderRenderers[0];
@@ -201,7 +203,7 @@ namespace BallSort.Gameplay
 
             if (_moverContainer != null) _moverContainer.CacheReleaseSide();
 
-            HolderLayers.Apply(gameObject, holder);
+            HolderLayers.Apply(gameObject, holder, conveyor);
             HolderAnimator.PlayIdle();
         }
 
@@ -259,7 +261,7 @@ namespace BallSort.Gameplay
         private void UpdateHolderLayer()
         {
             if (_holder == null) return;
-            HolderLayers.Apply(gameObject, _holder);
+            HolderLayers.Apply(gameObject, _holder, conveyor);
         }
     }
 }

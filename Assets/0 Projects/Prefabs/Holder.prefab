@@ -325,6 +325,7 @@ MonoBehaviour:
   boxCollider2D: {fileID: 2352057089320229282}
   receivePivot0: {fileID: 4856643901939532123}
   receivePivot1: {fileID: 906072887419862774}
+  conveyor: {fileID: 7685405390414487944}
   colorConfig: {fileID: 11400000, guid: dcb14326c44059e41ad51eec45c5d7ec, type: 2}
 --- !u!61 &2352057089320229282
 BoxCollider2D:
@@ -1254,5 +1255,10 @@ PrefabInstance:
 --- !u!4 &7053723159202593586 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a40deef6b8ffb004eaa97f417658f1d9, type: 3}
+  m_PrefabInstance: {fileID: 7379537947488034009}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &7685405390414487944 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a40deef6b8ffb004eaa97f417658f1d9, type: 3}
   m_PrefabInstance: {fileID: 7379537947488034009}
   m_PrefabAsset: {fileID: 0}
