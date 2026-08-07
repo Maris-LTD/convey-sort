@@ -21,13 +21,12 @@ namespace BallSort.MagicStreak
         // (đang phục vụ Leaderboard với đơn vị giờ).
         private static void Grant(RewardData reward)
         {
-            // Magic streak có Source riêng trong registry. Earn SAU khi grant để balance_after đúng.
+            // Magic streak có Source riêng trong registry.
             const string source = LoaGame.Source.MagicStreak;
             switch (reward.itemType)
             {
                 case ItemType.Coin:
-                    UserData.AddCoin(reward.amount, isEventCallLater: true);
-                    GameEconomyAnalytics.Earn(LoaGame.ResourceType.Coin, reward.amount, source);
+                    UserData.AddCoin(reward.amount, isEventCallLater: true, source: source);
                     break;
 
                 case ItemType.Live:
@@ -35,23 +34,19 @@ namespace BallSort.MagicStreak
                     break;
 
                 case ItemType.Booster1:
-                    UserData.AddQuantity(BoosterType.Undo, reward.amount);
-                    GameEconomyAnalytics.Earn(GameEconomyAnalytics.BoosterResource(BoosterType.Undo), reward.amount, source);
+                    UserData.AddQuantity(BoosterType.Undo, reward.amount, source);
                     break;
 
                 case ItemType.Booster2:
-                    UserData.AddQuantity(BoosterType.Shuffle, reward.amount);
-                    GameEconomyAnalytics.Earn(GameEconomyAnalytics.BoosterResource(BoosterType.Shuffle), reward.amount, source);
+                    UserData.AddQuantity(BoosterType.Shuffle, reward.amount, source);
                     break;
 
                 case ItemType.Booster3:
-                    UserData.AddQuantity(BoosterType.AddSlot, reward.amount);
-                    GameEconomyAnalytics.Earn(GameEconomyAnalytics.BoosterResource(BoosterType.AddSlot), reward.amount, source);
+                    UserData.AddQuantity(BoosterType.AddSlot, reward.amount, source);
                     break;
 
                 case ItemType.Booster4:
-                    UserData.AddQuantity(BoosterType.RemoveColor, reward.amount);
-                    GameEconomyAnalytics.Earn(GameEconomyAnalytics.BoosterResource(BoosterType.RemoveColor), reward.amount, source);
+                    UserData.AddQuantity(BoosterType.RemoveColor, reward.amount, source);
                     break;
             }
         }

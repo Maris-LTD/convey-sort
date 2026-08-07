@@ -2,7 +2,7 @@
 // Constant event schema — game: ballsort
 // SINH TỰ ĐỘNG TỪ big-data/schema/registry/ — ĐỪNG SỬA TAY.
 // Sửa registry rồi chạy: make -C big-data/schema/tools gen
-// core.yaml v1.0.0 · games/ballsort.yaml v1.0.0
+// core.yaml v1.0.0 · games/ballsort.yaml v1.3.0
 // Phần dùng chung (EventName, ParamName, AnalyticsSchema) nằm ở VCGames.LiveOps.Analytics trong package SDK.
 // </auto-generated>
 
@@ -18,7 +18,7 @@ namespace VCGames.LiveOps.Analytics.Game
         /// <summary>Version công thức progress_pct (games/ballsort.yaml).
         /// SDK tự lấy qua RegisterSchema bên dưới — game KHÔNG cần truyền vào Init.
         /// Đổi công thức mà quên bump version = mọi biểu đồ Fail Point trộn hai công thức.</summary>
-        public const int ProgressPctVersion = 1;
+        public const int ProgressPctVersion = 2;
 
         /// <summary>Nối constant trên vào SDK trước mọi Awake (tức trước LiveOpsAnalytics.Init).
         /// Game KHÔNG gọi tay. Cần override thì set AnalyticsOptions.ProgressPctVersion.</summary>
@@ -122,24 +122,51 @@ namespace VCGames.LiveOps.Analytics.Game
         };
     }
 
-    /// <summary>enum placement — mode: open. Giá trị chưa khai vẫn được GHI NGUYÊN VĂN; khai muộn không mất data.</summary>
-    public static class Placement
+    /// <summary>enum liveops_event_id — mode: open. Giá trị chưa khai vẫn được GHI NGUYÊN VĂN; khai muộn không mất data.</summary>
+    public static class LiveopsEventId
     {
-        public const string ExtraMove = "extra_move";
-        public const string MoreLives = "more_lives";
-        public const string DoubleReward = "double_reward";
-        public const string LevelEnd = "level_end";
-        public const string FreeBooster = "free_booster";
-        public const string FreeCoin = "free_coin";
+        public const string MagicStreak = "magic_streak";
+        public const string Journey = "journey";
+        public const string WeeklyReward = "weekly_reward";
 
         public static readonly string[] All =
         {
-            ExtraMove,
-            MoreLives,
-            DoubleReward,
-            LevelEnd,
-            FreeBooster,
-            FreeCoin,
+            MagicStreak,
+            Journey,
+            WeeklyReward,
+        };
+    }
+
+    /// <summary>enum placement — mode: open. Giá trị chưa khai vẫn được GHI NGUYÊN VĂN; khai muộn không mất data.</summary>
+    public static class Placement
+    {
+        public const string Victory = "victory";
+        public const string PlayOnContinue = "play_on_continue";
+        public const string BoosterUndo = "booster_undo";
+        public const string BoosterShuffle = "booster_shuffle";
+        public const string BoosterAddSlot = "booster_add_slot";
+        public const string BoosterRemoveColor = "booster_remove_color";
+        public const string RefillLives = "refill_lives";
+        public const string WinLevel = "win_level";
+        public const string LoseLevel = "lose_level";
+        public const string TryLevelAgain = "try_level_again";
+        public const string ResumeLevel = "resume_level";
+        public const string QuitLevel = "quit_level";
+
+        public static readonly string[] All =
+        {
+            Victory,
+            PlayOnContinue,
+            BoosterUndo,
+            BoosterShuffle,
+            BoosterAddSlot,
+            BoosterRemoveColor,
+            RefillLives,
+            WinLevel,
+            LoseLevel,
+            TryLevelAgain,
+            ResumeLevel,
+            QuitLevel,
         };
     }
 
@@ -201,25 +228,46 @@ namespace VCGames.LiveOps.Analytics.Game
         public const string Shop = "shop";
         /// <summary>TÊN DÀNH RIÊNG của core — dùng đúng nghĩa này, đừng đặt tên khác cho cùng một thứ.</summary>
         public const string Leaderboard = "leaderboard";
-        /// <summary>TÊN DÀNH RIÊNG của core — dùng đúng nghĩa này, đừng đặt tên khác cho cùng một thứ.</summary>
-        public const string Settings = "settings";
         public const string Journey = "journey";
         public const string InGame = "in_game";
-        public const string WinPopup = "win_popup";
-        public const string LosePopup = "lose_popup";
-        public const string RetryPopup = "retry_popup";
-        public const string QuitPopup = "quit_popup";
-        public const string NoMovesPopup = "no_moves_popup";
-        public const string MoreLivesPopup = "more_lives_popup";
-        public const string BuyBoosterPopup = "buy_booster_popup";
-        public const string MiniShopPopup = "mini_shop_popup";
+        public const string AddSlotPreUsePopup = "add_slot_pre_use_popup";
         public const string AdsConfirmPopup = "ads_confirm_popup";
-        public const string RewardPopup = "reward_popup";
-        public const string NewFeaturePopup = "new_feature_popup";
-        public const string RatePopup = "rate_popup";
-        public const string PurchaseProcessingPopup = "purchase_processing_popup";
-        public const string PurchaseFailedPopup = "purchase_failed_popup";
+        public const string BuyBoosterPopup = "buy_booster_popup";
+        public const string ConfirmFailPopup = "confirm_fail_popup";
+        public const string DailyBonusPopup = "daily_bonus_popup";
+        public const string EditInfoPopup = "edit_info_popup";
+        public const string FindOpponentPopup = "find_opponent_popup";
+        public const string InGameSettingsPopup = "in_game_settings_popup";
+        public const string InfoPopup = "info_popup";
+        public const string JourneyRewardChapterPopup = "journey_reward_chapter_popup";
+        public const string LeaderboardInfoPopup = "leaderboard_info_popup";
         public const string Loading = "loading";
+        public const string LosePopup = "lose_popup";
+        public const string MagicStreakEventPopup = "magic_streak_event_popup";
+        public const string MagicStreakInfoPopup = "magic_streak_info_popup";
+        public const string MagicStreakPopup = "magic_streak_popup";
+        public const string MiniShopPopup = "mini_shop_popup";
+        public const string MoreLivesPopup = "more_lives_popup";
+        public const string NewFeaturePopup = "new_feature_popup";
+        public const string NewWinPopup = "new_win_popup";
+        public const string NoMovesPopup = "no_moves_popup";
+        public const string NotifyPopup = "notify_popup";
+        public const string PurchaseFailedPopup = "purchase_failed_popup";
+        public const string PurchaseProcessingPopup = "purchase_processing_popup";
+        public const string QuitPopup = "quit_popup";
+        public const string RatePopup = "rate_popup";
+        public const string RemoveAdsOfferPopup = "remove_ads_offer_popup";
+        public const string RemoveColorPreUsePopup = "remove_color_pre_use_popup";
+        public const string RetryPopup = "retry_popup";
+        public const string RewardPopup = "reward_popup";
+        /// <summary>TÊN DÀNH RIÊNG của core — dùng đúng nghĩa này, đừng đặt tên khác cho cùng một thứ.</summary>
+        public const string Settings = "settings";
+        public const string ShuffleBoosterPreUsePopup = "shuffle_booster_pre_use_popup";
+        public const string StarterPackOfferPopup = "starter_pack_offer_popup";
+        public const string UndoBoosterPreUsePopup = "undo_booster_pre_use_popup";
+        public const string WarningPopup = "warning_popup";
+        public const string WeeklyRewardPopup = "weekly_reward_popup";
+        public const string WinPopup = "win_popup";
         /// <summary>TÊN DÀNH RIÊNG của core — dùng đúng nghĩa này, đừng đặt tên khác cho cùng một thứ.</summary>
         public const string Map = "map";
         /// <summary>TÊN DÀNH RIÊNG của core — dùng đúng nghĩa này, đừng đặt tên khác cho cùng một thứ.</summary>
@@ -232,24 +280,45 @@ namespace VCGames.LiveOps.Analytics.Game
             Home,
             Shop,
             Leaderboard,
-            Settings,
             Journey,
             InGame,
-            WinPopup,
-            LosePopup,
-            RetryPopup,
-            QuitPopup,
-            NoMovesPopup,
-            MoreLivesPopup,
-            BuyBoosterPopup,
-            MiniShopPopup,
+            AddSlotPreUsePopup,
             AdsConfirmPopup,
-            RewardPopup,
-            NewFeaturePopup,
-            RatePopup,
-            PurchaseProcessingPopup,
-            PurchaseFailedPopup,
+            BuyBoosterPopup,
+            ConfirmFailPopup,
+            DailyBonusPopup,
+            EditInfoPopup,
+            FindOpponentPopup,
+            InGameSettingsPopup,
+            InfoPopup,
+            JourneyRewardChapterPopup,
+            LeaderboardInfoPopup,
             Loading,
+            LosePopup,
+            MagicStreakEventPopup,
+            MagicStreakInfoPopup,
+            MagicStreakPopup,
+            MiniShopPopup,
+            MoreLivesPopup,
+            NewFeaturePopup,
+            NewWinPopup,
+            NoMovesPopup,
+            NotifyPopup,
+            PurchaseFailedPopup,
+            PurchaseProcessingPopup,
+            QuitPopup,
+            RatePopup,
+            RemoveAdsOfferPopup,
+            RemoveColorPreUsePopup,
+            RetryPopup,
+            RewardPopup,
+            Settings,
+            ShuffleBoosterPreUsePopup,
+            StarterPackOfferPopup,
+            UndoBoosterPreUsePopup,
+            WarningPopup,
+            WeeklyRewardPopup,
+            WinPopup,
             Map,
             LiveopsEvent,
             LevelSelect,
@@ -269,6 +338,8 @@ namespace VCGames.LiveOps.Analytics.Game
         public const string BoosterUndo = "booster_undo";
         /// <summary>class: booster</summary>
         public const string BuyBooster = "buy_booster";
+        /// <summary>class: gameplay</summary>
+        public const string PlayLevel = "play_level";
         /// <summary>class: life</summary>
         public const string RefillLife = "refill_life";
         /// <summary>class: continue</summary>
@@ -281,6 +352,7 @@ namespace VCGames.LiveOps.Analytics.Game
             BoosterShuffle,
             BoosterUndo,
             BuyBooster,
+            PlayLevel,
             RefillLife,
             Revive,
         };
@@ -289,31 +361,42 @@ namespace VCGames.LiveOps.Analytics.Game
     /// <summary>enum source — mode: closed. Giá trị lạ bị gom về 'unknown' + cảnh báo.</summary>
     public static class Source
     {
+        /// <summary>class: other</summary>
+        public const string Coin = "coin";
         /// <summary>class: retention</summary>
         public const string DailyBonus = "daily_bonus";
         /// <summary>class: purchase</summary>
         public const string Iap = "iap";
+        /// <summary>class: liveops</summary>
+        public const string Journey = "journey";
         /// <summary>class: social</summary>
         public const string Leaderboard = "leaderboard";
         /// <summary>class: gameplay</summary>
         public const string LevelWin = "level_win";
+        /// <summary>class: retention</summary>
+        public const string LifeRegen = "life_regen";
         /// <summary>class: liveops</summary>
         public const string LiveopsEvent = "liveops_event";
+        /// <summary>class: liveops</summary>
+        public const string MagicStreak = "magic_streak";
         /// <summary>class: ads</summary>
         public const string RewardedAd = "rewarded_ad";
-        public const string Journey = "journey";
-        public const string MagicStreak = "magic_streak";
+        /// <summary>class: retention</summary>
+        public const string WelcomeBack = "welcome_back";
 
         public static readonly string[] All =
         {
+            Coin,
             DailyBonus,
             Iap,
+            Journey,
             Leaderboard,
             LevelWin,
+            LifeRegen,
             LiveopsEvent,
-            RewardedAd,
-            Journey,
             MagicStreak,
+            RewardedAd,
+            WelcomeBack,
         };
     }
 
@@ -322,11 +405,17 @@ namespace VCGames.LiveOps.Analytics.Game
     {
         public const string FirstLevel = "first_level";
         public const string UndoBooster = "undo_booster";
+        public const string ShuffleBooster = "shuffle_booster";
+        public const string AddSlotBooster = "add_slot_booster";
+        public const string RemoveColorBooster = "remove_color_booster";
 
         public static readonly string[] All =
         {
             FirstLevel,
             UndoBooster,
+            ShuffleBooster,
+            AddSlotBooster,
+            RemoveColorBooster,
         };
     }
 

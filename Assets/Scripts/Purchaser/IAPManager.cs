@@ -54,8 +54,13 @@ namespace MNV
 
         private void OnStoreConnected()
         {
+            // Cờ oneTime của config SHOP là nguồn sự thật cho product type: đổi cờ ở remote config
+            // là đổi cả cách store xử lý. Register sai thành Consumable thì ConfirmPurchase consume
+            // token -> store thôi báo owned -> quyền remove_ads/starter chết theo PlayerPrefs.
             var productDefinitions = Service.GetBundles()
-                .Select(bundle => new ProductDefinition(bundle.productId, ProductType.Consumable))
+                .Select(bundle => new ProductDefinition(
+                    bundle.productId,
+                    bundle.oneTime ? ProductType.NonConsumable : ProductType.Consumable))
                 .ToList();
 
             m_StoreController.FetchProducts(productDefinitions);
@@ -126,9 +131,37 @@ namespace MNV
                 $"Reason: {order.FailureReason}, Details: {order.Details}");
 
             // Chỉ log fail sau khi luồng thanh toán đã khởi động (đúng chỗ này), không log khi đóng popup.
-            BallSort.Analytics.AnalyticsDebug.Log($"iap_purchase_failed product={product?.definition.id} reason={order.FailureReason}");
+            var failReason = MapFailReason(order.FailureReason);
+            BallSort.Analytics.AnalyticsDebug.Log(
+                $"iap_purchase_failed product={product?.definition.id} reason={failReason} (unity={order.FailureReason})");
             LiveOpsSdk.LiveOpsAnalytics.Iap.PurchaseFailed(
-                product?.definition.id, TakeWhere(product?.definition.id), order.FailureReason.ToString());
+                product?.definition.id, TakeWhere(product?.definition.id), failReason);
+        }
+
+
+        private static string MapFailReason(PurchaseFailureReason reason)
+        {
+            switch (reason)
+            {
+                case PurchaseFailureReason.UserCancelled:
+                    return LiveOpsSdk.IapFailReason.UserCancel;
+                case PurchaseFailureReason.PaymentDeclined:
+                    return LiveOpsSdk.IapFailReason.PaymentDeclined;
+
+                // Store báo đã có giao dịch thành công cho đúng product này.
+                case PurchaseFailureReason.DuplicateTransaction:
+                    return LiveOpsSdk.IapFailReason.AlreadyOwned;
+
+
+                case PurchaseFailureReason.PurchasingUnavailable:
+                case PurchaseFailureReason.ProductUnavailable:
+                case PurchaseFailureReason.StoreNotConnected:
+                    return LiveOpsSdk.IapFailReason.StoreUnavailable;
+
+                // ExistingPurchasePending / SignatureInvalid / ValidationFailure / PurchaseMissing:
+                default:
+                    return LiveOpsSdk.IapFailReason.Unknown;
+            }
         }
 
         private void OnPurchaseConfirmed(Order order)
@@ -159,8 +192,23 @@ namespace MNV
             PopupManager.Instance.Show<PurchaseFailedPopup>();
         }
 
-        // Subscribed only to silence SDK warnings about missing listeners on Connect/FetchProducts.
-        private void OnProductsFetched(List<Product> products) { }
+        private void OnProductsFetched(List<Product> products)
+        {
+#if UNITY_EDITOR || UNITY_STANDALONE
+            // FakeStore tra "$0.01" cho moi product -> bo qua de ShopItem dung gia trong config.
+            IapPriceCatalog.SetPrices(null);
+#else
+            var prices = new Dictionary<string, string>(products.Count);
+            foreach (var product in products)
+            {
+                var localizedPrice = product?.metadata?.localizedPriceString;
+                if (!string.IsNullOrEmpty(localizedPrice))
+                    prices[product.definition.id] = localizedPrice;
+            }
+
+            IapPriceCatalog.SetPrices(prices);
+#endif
+        }
 
         private void OnProductsFetchFailed(ProductFetchFailed failure)
         {
@@ -197,6 +245,16 @@ namespace MNV
                     _pendingValidation.Remove(productId);
                     ShowPurchaseFailed();
                     Debug.Log("Purchase verification failed.");
+
+                    // Ca đáng lo nhất: store đã trừ tiền mà game không grant. Không log ở đây thì nó
+                    // vô hình trong data. Registry chưa có hằng 'validation_failed' -> 'unknown',
+                    // chi tiết status/code để ở debug log.
+                    BallSort.Analytics.AnalyticsDebug.Log(
+                        $"iap_purchase_failed product={productId} reason=unknown (adjust verify: " +
+                        $"status={verificationResult?.VerificationStatus} code={verificationResult?.Code} " +
+                        $"message={verificationResult?.Message})");
+                    LiveOpsSdk.LiveOpsAnalytics.Iap.PurchaseFailed(
+                        productId, TakeWhere(productId), LiveOpsSdk.IapFailReason.Unknown);
                 }
             });
 #endif

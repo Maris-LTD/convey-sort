@@ -40,7 +40,7 @@ namespace BallSort.Gameplay
                 {
                     var instance = _hiddenPrefabInstance;
                     _hiddenPrefabInstance = null;
-                    _audio.Play(SfxId.HiddenUnlock);
+                    _audio.Play(SfxId.HiddenUnlock,0.5f);
                     instance.Open(() => _spawner.Return(instance.gameObject));
                 }
                 _view.Display.DisplayRenderer.enabled = true;
@@ -52,6 +52,7 @@ namespace BallSort.Gameplay
                 if (_hiddenPrefabInstance == null && _hiddenPrefab != null)
                 {
                     var go = _spawner.Spawn(_hiddenPrefab, _view.transform.position, _view.transform);
+                    go.transform.localRotation = Quaternion.identity;
                     _hiddenPrefabInstance = go.GetComponent<HiddenView>();
                 }
             }

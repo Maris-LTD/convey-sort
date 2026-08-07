@@ -10,7 +10,8 @@ namespace BallSort.Tutorial
         [SerializeField] private TutorialDatabase tutorialDatabase;
 
         private TutorialInstance _activeTutorial;
-        
+        private string _activeTutorialType;
+
         [Inject] private readonly ISpawner _spawner;
         [Inject] private readonly IEventBus _eventBus;
 
@@ -36,6 +37,9 @@ namespace BallSort.Tutorial
             if (tutorial == null)
                 return;
 
+            // Lấy type từ tên prefab GỐC — instance rent ra bị gắn hậu tố "(Clone)".
+            _activeTutorialType = Analytics.GameFunnelAnalytics.ResolveType(tutorial.gameObject.name);
+
             _activeTutorial = _spawner.Rent(tutorial.gameObject, this.transform).GetComponent<TutorialInstance>();
             _activeTutorial.RectTransform.localScale = Vector3.one;
             _activeTutorial.RectTransform.localRotation = Quaternion.identity;
@@ -48,6 +52,10 @@ namespace BallSort.Tutorial
 
             _activeTutorial.Show();
 
+            _activeTutorial.SetOnStepCallback(step =>
+                Analytics.GameFunnelAnalytics.TutorialStep(_activeTutorialType, step));
+
+            Analytics.GameFunnelAnalytics.TutorialStart(_activeTutorialType);
             _activeTutorial.StartTutorial();
 
             _eventBus.Publish(new TutorialStartedEvent());
@@ -59,8 +67,10 @@ namespace BallSort.Tutorial
 
         private void HandleTutorialCompleted()
         {
+            Analytics.GameFunnelAnalytics.TutorialComplete(_activeTutorialType);
             _eventBus.Publish(new TutorialCompletedEvent());
             _activeTutorial = null;
+            _activeTutorialType = null;
         }
     }
 }

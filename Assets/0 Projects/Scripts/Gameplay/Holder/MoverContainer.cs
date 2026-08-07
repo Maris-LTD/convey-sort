@@ -13,7 +13,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameAudio _gameAudio;
         [Inject] private readonly IGameHaptic _haptic;
-        
+
         [SerializeField] private HolderView holderView;
         [SerializeField] private MoverMovementData movementData;
 
@@ -101,7 +101,7 @@ namespace BallSort.Gameplay
             }
 
             float nextExitAllowedTime = 0f;
-            Mover pendingFollower = null;   // set when a pair's leader is scheduled; its follower trails it
+            Mover pendingFollower = null; // set when a pair's leader is scheduled; its follower trails it
             float pendingLeaderExit = 0f;
             float pendingLeaderStepDuration = 0f;
 
@@ -129,7 +129,8 @@ namespace BallSort.Gameplay
                     : forwardDuration / Mathf.Max(1, stepCount);
 
                 // 1. Shift forward step by step
-                AnimationCurve fwdCurve = movementData != null ? movementData.forwardCurve : AnimationCurve.Linear(0, 0, 1, 1);
+                AnimationCurve fwdCurve =
+                    movementData != null ? movementData.forwardCurve : AnimationCurve.Linear(0, 0, 1, 1);
                 for (int s = 0; s < stepCount; s++)
                 {
                     int next = curr - width;
@@ -172,11 +173,14 @@ namespace BallSort.Gameplay
 
                 float exitHeight = movementData != null ? movementData.releaseBezierHeight : 0.5f;
                 float exitOffset = movementData != null ? movementData.releaseBezierOffsetDistance : 0.3f;
-                AnimationCurve exitCurve = movementData != null ? movementData.releaseExitCurve : AnimationCurve.Linear(0, 0, 1, 1);
+                AnimationCurve exitCurve = movementData != null
+                    ? movementData.releaseExitCurve
+                    : AnimationCurve.Linear(0, 0, 1, 1);
 
                 float exitBaseScale = movementData != null ? movementData.inScale : 1f;
                 float exitScalePeak = movementData != null ? movementData.jumpScalePeak : 1.2f;
-                AnimationCurve exitScaleCurve = movementData != null ? movementData.jumpScaleCurve : AnimationCurve.Constant(0, 1, 0);
+                AnimationCurve exitScaleCurve =
+                    movementData != null ? movementData.jumpScaleCurve : AnimationCurve.Constant(0, 1, 0);
 
                 (Vector3 startPos, Vector3 midPoint) exitState = default;
 
@@ -192,7 +196,8 @@ namespace BallSort.Gameplay
                     .OnUpdate(() =>
                     {
                         float curvedT = exitCurve.Evaluate(exitT);
-                        Vector3 pos = EvaluateQuadraticBezier(exitState.startPos, exitState.midPoint, targetPos, curvedT);
+                        Vector3 pos =
+                            EvaluateQuadraticBezier(exitState.startPos, exitState.midPoint, targetPos, curvedT);
                         moverView.transform.position = pos;
 
                         float scale = Mathf.LerpUnclamped(exitBaseScale, exitScalePeak, exitScaleCurve.Evaluate(exitT));
@@ -208,9 +213,10 @@ namespace BallSort.Gameplay
                     {
                         holderView.Holder.CompleteRelease();
                     }
-                    _eventBus.Publish<MoverViewReleasedEvent>(new ()
+
+                    _eventBus.Publish<MoverViewReleasedEvent>(new()
                     {
-                        Holder =  holderView.Holder
+                        Holder = holderView.Holder
                     });
                 });
 
@@ -266,6 +272,7 @@ namespace BallSort.Gameplay
             {
                 if (req.moverView != null && req.moverView.Mover == mover) return req;
             }
+
             return null;
         }
 
@@ -312,6 +319,7 @@ namespace BallSort.Gameplay
                     reservedSlot = slot;
                 }
             }
+
             return reservedSlot;
         }
 
@@ -357,7 +365,8 @@ namespace BallSort.Gameplay
                     bool incomingIsFollower = incomingLong != null && !incomingLong.IsLeader;
 
                     var occupantLong = LongMoverReception.GetModifier(occupiedMover.MovementContext?.mover);
-                    bool occupantIsFollower = occupantLong != null && !occupantLong.IsLeader && occupantLong.Group != null;
+                    bool occupantIsFollower =
+                        occupantLong != null && !occupantLong.IsLeader && occupantLong.Group != null;
 
                     if (occupantIsFollower && !incomingIsFollower && !occupantLong.Group.Contains(incomingMover))
                     {
@@ -376,9 +385,8 @@ namespace BallSort.Gameplay
 
         public void ReceiveMover(int index, MoverView moverView)
         {
-                            
-            _gameAudio.Play(SfxId.BallToPark);
-            _haptic.Play(HapticType.LightImpact);
+            _gameAudio.Play(SfxId.BallToPark,0.5f);
+            _haptic.Play(HapticType.Selection);
             var seq = DOTween.Sequence();
             seq.Append(TweenMoverToHolder(index, moverView));
             if (index >= Width)
@@ -389,7 +397,7 @@ namespace BallSort.Gameplay
             seq.OnComplete(() =>
             {
                 holderView.Holder.CompleteReceive();
-                _eventBus.Publish<MoverViewArrivedInHolderEvent>(new ());
+                _eventBus.Publish<MoverViewArrivedInHolderEvent>(new());
                 moverView.movement.StopMoving();
                 int layerId = LayerMask.NameToLayer(HolderLayers.Name(holderView.Holder));
                 if (layerId != -1)
@@ -416,11 +424,13 @@ namespace BallSort.Gameplay
             float offset = movementData != null ? movementData.bezierOffsetDistance : 0.3f;
             Vector3 offsetDir = (movementData != null ? movementData.bezierOffsetDirection : Vector3.right)
                                 * _releaseSideSign;
-            AnimationCurve curve = movementData != null ? movementData.receiveToCurve : AnimationCurve.Linear(0, 0, 1, 1);
+            AnimationCurve curve =
+                movementData != null ? movementData.receiveToCurve : AnimationCurve.Linear(0, 0, 1, 1);
 
             float baseScale = movementData != null ? movementData.inScale : 1f;
             float scalePeak = movementData != null ? movementData.jumpScalePeak : 1.2f;
-            AnimationCurve scaleCurve = movementData != null ? movementData.jumpScaleCurve : AnimationCurve.Constant(0, 1, 0);
+            AnimationCurve scaleCurve =
+                movementData != null ? movementData.jumpScaleCurve : AnimationCurve.Constant(0, 1, 0);
 
             Vector3 midPoint = (startPos + targetPosition) / 2f;
             midPoint += -Vector3.forward * height;
@@ -453,7 +463,8 @@ namespace BallSort.Gameplay
             var targetPosition = holderView.GetSlot(toIndex).position;
 
             float duration = movementData != null ? movementData.backwardDuration : 0.3f;
-            AnimationCurve curve = movementData != null ? movementData.backwardCurve : AnimationCurve.Linear(0, 0, 1, 1);
+            AnimationCurve curve =
+                movementData != null ? movementData.backwardCurve : AnimationCurve.Linear(0, 0, 1, 1);
 
             return moverView.transform.DOMove(targetPosition, duration).SetEase(curve);
         }
@@ -463,7 +474,8 @@ namespace BallSort.Gameplay
             var holder = holderView != null ? holderView.Holder : null;
             if (_boardService == null || holder == null) return;
 
-            Vector3 forward = _boardService.GetMovementDirection(holderView.transform.position, holder.Data.linkedTrack);
+            Vector3 forward =
+                _boardService.GetMovementDirection(holderView.transform.position, holder.Data.linkedTrack);
             if (forward.sqrMagnitude < 1e-6f) return;
 
             // Board nằm trên mặt XY, trục nhìn là Z. Âm => holder bên trái chiều chạy, dương => bên phải.

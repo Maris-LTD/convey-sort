@@ -171,6 +171,10 @@ namespace MNV
                     GameId = "ballsort",   // TRÙNG LiveOpsOptions.GameId
                     ApiKey = AnalyticsApiKey,
                     VerboseLogging = Debug.isDebugBuild,
+
+                    // ProgressPctVersion KHÔNG khai ở đây: registry đã chốt version 2 và
+                    // GameSchema tự nối vào SDK trước Awake. Override tay ở đây chỉ dùng khi game
+                    // có nhiều mode với nghĩa progress khác nhau.
                 });
 
                 // KHÔNG gán `true` thẳng: Init chỉ ném khi options thiếu field. Lỗi khác (đĩa đầy,

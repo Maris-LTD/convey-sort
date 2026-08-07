@@ -13,7 +13,14 @@ namespace BallSort
     {
         [SerializeField] private OfferCatalogConfig offerCatalog;
 
+        // Backstop cho ca không có callback nào về (crash/ANR trong lúc ad đang mở): quá ngưỡng này
+        // thì coi như không còn ad, thà flush level_fail hơi sớm còn hơn mất hẳn phần còn lại session.
+        private const float AdShowingTimeoutSeconds = 180f;
+
         private LevelAnalyticsTracker _levelAnalytics;
+        private System.IDisposable _adsImpressionSub;
+        private bool _adShowing;
+        private float _adShowingSince;
 
         public void Register(IScope scope)
         {
@@ -37,22 +44,66 @@ namespace BallSort
 
         private void Start()
         {
-            // Subscribe EventBus ở Start (sau mọi Awake, kể cả EventBusAdapter.Awake()→Clear()).
-            // Level analytics đi qua SDK LiveOpsAnalytics.Level (Economy/IAP/UserActivity log
-            // trực tiếp tại call-site nên không cần khởi tạo ở đây).
+            
             BallSort.Analytics.AnalyticsDebug.Log("ServiceRegister.Start(): khởi tạo analytics trackers.");
             _levelAnalytics = new LevelAnalyticsTracker(EventBusAdapter.Instance);
             _levelAnalytics.Initialize();
 
-            // Ad revenue/impression: AdsManager init async -> forwarder tự chờ rồi subscribe.
-            var adImpressionGo = new GameObject("AdImpressionForwarder");
-            DontDestroyOnLoad(adImpressionGo);
-            adImpressionGo.AddComponent<AdImpressionForwarder>().Init();
+         
+            var adsAnalyticsGo = new GameObject("AdsAnalyticsTracker");
+            DontDestroyOnLoad(adsAnalyticsGo);
+            adsAnalyticsGo.AddComponent<AdsAnalyticsTracker>().Init();
 
-            // Ad funnel: Shown/Finished/Failed/Clicked bám MaxSdkCallbacks (GameAdsManager gọi BeginShow).
-            var adFunnelGo = new GameObject("AdsFunnelTracker");
-            DontDestroyOnLoad(adFunnelGo);
-            adFunnelGo.AddComponent<AdsFunnelTracker>().Init();
+            // Ad fullscreen gây OnApplicationPause(true) giả -> phải biết để không flush nhầm level_fail.
+            _adsImpressionSub = EventBusAdapter.Instance
+                .SubscribeAsDisposable<Gameplay.Events.TrackAdsImpressionEvent>(OnAdsImpression);
+        }
+
+        private void OnAdsImpression(Gameplay.Events.TrackAdsImpressionEvent e)
+        {
+            _adShowing = e.isOpen;
+            if (e.isOpen)
+                _adShowingSince = Time.realtimeSinceStartup;
+        }
+        private bool IsAdShowing()
+        {
+            if (!_adShowing) return false;
+
+            var funnel = AdsAnalyticsTracker.Instance;
+            if (funnel != null && !funnel.IsShowing)
+            {
+                _adShowing = false;
+                return false;
+            }
+
+            if (Time.realtimeSinceStartup - _adShowingSince >= AdShowingTimeoutSeconds)
+            {
+                AnalyticsDebug.Log(
+                    $"Cờ ad-đang-mở treo quá {AdShowingTimeoutSeconds}s -> hạ cờ, tiếp tục flush level_fail.");
+                _adShowing = false;
+                return false;
+            }
+
+            return true;
+        }
+
+        // Kill app ở màn thua = mất hẳn level_fail: _lossPending chỉ được flush lúc retry hoặc quit.
+        // SDK đã persist queue xuống disk nên bắn ở đây là sống qua session-kill.
+        //
+        // Bỏ qua khi đang có ad fullscreen: rewarded revive mở từ màn thua cũng đẩy app sang
+        // pause, flush ở đó sẽ ra CẢ level_fail lẫn level_complete cho cùng một lượt.
+        private void OnApplicationPause(bool pauseStatus)
+        {
+            if (IsAdShowing()) return;
+
+            if (pauseStatus)
+                _levelAnalytics?.FlushPendingFail();
+        }
+
+        protected override void OnApplicationQuit()
+        {
+            base.OnApplicationQuit();
+            _levelAnalytics?.FlushPendingFail();
         }
 
         private void RegisterOfferServices()
@@ -126,6 +177,8 @@ namespace BallSort
             EjectService<IAdsConfigService>.Unregister();
             EjectService<IGameAdsService>.Unregister();
 
+            _adsImpressionSub?.Dispose();
+            _adsImpressionSub = null;
             _levelAnalytics?.Dispose();
             _levelAnalytics = null;
         }

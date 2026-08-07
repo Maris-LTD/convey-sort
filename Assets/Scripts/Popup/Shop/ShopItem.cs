@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using DG.Tweening;
@@ -6,7 +7,8 @@ using Dreamteck;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using LoaGame = VCGames.LiveOps.Analytics.Game;
+using BallSort.Analytics;                                  // ToEventValue()
+using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
 
 namespace MNV
 {
@@ -53,17 +55,38 @@ namespace MNV
         }
 
         private bool _offerShownLogged;
+        private Coroutine _offerShownRoutine;
+
+        // 'where' do container sở hữu gói khai báo (mỗi ShopItem chỉ nằm trong đúng 1 container).
+        private PurchaseWhere _offerWhere = PurchaseWhere.Shop;
+        private bool _offerWhereAssigned;
+
+        public void SetOfferWhere(PurchaseWhere where)
+        {
+            _offerWhere = where;
+            _offerWhereAssigned = true;
+        }
 
         private void Awake()
         {
             buttonsBuy.ForEach(btnBuy => btnBuy.onClick.AddListener(OnClickBuy));
         }
 
-        // Reset khi item ẩn (đóng popup/đổi tab) -> lần mở sau mới log offer_shown lại.
+        // Bị tắt = container quyết định KHÔNG trình bày gói này (hoặc popup đã đóng) -> huỷ lượt
+        // log đang chờ và mở lại cờ cho lần hiện sau. Unity tự dừng coroutine khi object tắt.
         private void OnDisable()
         {
+            _offerShownRoutine = null;
             _offerShownLogged = false;
+            IapPriceCatalog.OnPricesUpdated -= RefreshPrice;
         }
+
+        private void OnEnable()
+        {
+            ScheduleOfferShown();
+            IapPriceCatalog.OnPricesUpdated += RefreshPrice;
+        }
+        
 
         public void SetUp(BundleDetail data, Action callBack = null)
         {
@@ -71,44 +94,41 @@ namespace MNV
             Refresh();
             OnBuySuccess = callBack;
 
-            // iap_offer_shown: CHỈ 1 lần/lần mở. SetUp bị gọi lại khi RefreshItems (sau mỗi lần mua)
-            // -> guard để không log trùng, tránh phồng mẫu số Conversion (R33).
-            if (gameObject.activeSelf && !_offerShownLogged)
-            {
-                _offerShownLogged = true;
-                BallSort.Analytics.GameIapAnalytics.OfferShown(data.productId, ResolveOfferWhere());
-                // [Amore] hệ log thứ 2, độc lập: IapOpen (Status=1).
-                BallSort.Analytics.Amore.AmoreLogger.IapOpen(ResolveAmorePosition(), data.productId);
-            }
+            // Item đang bật sẵn thì OnEnable không chạy lại -> tự đặt lịch ở đây.
+            ScheduleOfferShown();
         }
 
-        // [Amore] position của Amore chỉ có home/in_game/shop.
-        private string ResolveAmorePosition()
+        /// <summary>
+        /// Hoãn iap_offer_shown sang cuối frame thay vì log ngay lúc item bật.
+        /// </summary>
+        private void ScheduleOfferShown()
         {
-            if (GetComponentInParent<LoseGameShop>(true) != null) return BallSort.Analytics.Amore.AmoreLogger.Position.InGame;
-            if (GetComponentInParent<MiniShopPopup>(true) != null) return BallSort.Analytics.Amore.AmoreLogger.Position.InGame;
-            if (GetComponentInParent<BallSort.OutGame.ShopPage>(true) != null) return BallSort.Analytics.Amore.AmoreLogger.Position.Shop;
-            return BallSort.Analytics.Amore.AmoreLogger.Position.Home;
+            if (_offerShownLogged || _offerShownRoutine != null || !gameObject.activeInHierarchy)
+                return;
+
+            _offerShownRoutine = StartCoroutine(LogOfferShownAfterLayout());
         }
 
-        // Xác định 'where' theo ĐÚNG LOẠI container chứa gói (không đoán chuỗi, không default mù).
-        // Một ShopItem chỉ nằm trong đúng 1 container -> map 1-1 sang PurchaseWhere của registry.
+        private IEnumerator LogOfferShownAfterLayout()
+        {
+            yield return null;   // để container dựng xong layout của frame này
+
+            _offerShownRoutine = null;
+
+            if (_offerShownLogged || bundleDetail == null || !gameObject.activeInHierarchy)
+                yield break;
+
+            _offerShownLogged = true;
+            BallSort.Analytics.GameIapAnalytics.OfferShown(bundleDetail.productId, ResolveOfferWhere());
+        }
+
         private string ResolveOfferWhere()
         {
-            if (GetComponentInParent<MiniShopPopup>(true) != null)
-                return LoaGame.PurchaseWhere.MiniShop;
-            if (GetComponentInParent<LoseGameShop>(true) != null)
-                return LoaGame.PurchaseWhere.OutOfMovesPopup;   // LoseGameShop nằm trong LosePopup/QuitPopup
-            if (GetComponentInParent<Monetization.StarterPackOfferPopup>(true) != null)
-                return LoaGame.PurchaseWhere.StarterPack;
-            if (GetComponentInParent<Monetization.RemoveAdsOfferPopup>(true) != null)
-                return LoaGame.PurchaseWhere.RemoveAdsOffer;
-            if (GetComponentInParent<BallSort.OutGame.ShopPage>(true) != null)
-                return LoaGame.PurchaseWhere.Shop;
+            // Chưa gán = container mới quên gọi SetOfferWhere -> cảnh báo thay vì âm thầm ghi sai 'where'.
+            if (!_offerWhereAssigned)
+                Debug.LogWarning($"[Analytics] ShopItem '{name}' chưa được container gán where -> mặc định shop.");
 
-            // Không khớp container nào đã biết -> cảnh báo để bổ sung, tạm trả shop.
-            Debug.LogWarning($"[Analytics] ShopItem '{name}' không nằm trong container mua đã biết -> where=shop. Bổ sung mapping nếu có container mới.");
-            return LoaGame.PurchaseWhere.Shop;
+            return _offerWhere.ToEventValue();
         }
 
         public void Refresh()
@@ -131,8 +151,17 @@ namespace MNV
             if (txtLive != null)
                 txtLive.text = bundleDetail.timeLimitMin < 60 ? $"{bundleDetail.timeLimitMin}m" : $"{bundleDetail.timeLimitMin / 60}h";
 
-            if (txtPrice != null)
-                txtPrice.text = $"{bundleDetail.price}$";
+            RefreshPrice();
+        }
+
+        private void RefreshPrice()
+        {
+            if (txtPrice == null || bundleDetail == null)
+                return;
+
+            txtPrice.text = IapPriceCatalog.TryGet(bundleDetail.productId, out var localizedPrice)
+                ? localizedPrice
+                : bundleDetail.price.ToString("0.##", CultureInfo.InvariantCulture) + "$";
         }
 
         private void OnClickBuy()
@@ -170,6 +199,10 @@ namespace MNV
         public int boostersAmount;
         public int timeLimitMin;
         public float price;
+
+        // Gói chỉ mua được MỘT LẦN (remove_ads, starter pack) -> phải register là NonConsumable,
+        // không thì store consume token và người chơi mất quyền khi cài lại máy.
+        public bool oneTime;
 
         private List<RewardData> _rewards;
 

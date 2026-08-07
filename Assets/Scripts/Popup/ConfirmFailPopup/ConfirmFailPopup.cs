@@ -28,18 +28,18 @@ namespace MNV
 
         public void Init(bool withHoldOn, Action onConfirm = null)
         {
+            _sweepTween?.Kill();
+            resourceContainer.anchoredPosition = Vector2.zero;
+
+            holdOnController.gameObject.SetActive(withHoldOn);
+            icon.SetActive(!withHoldOn);
+
             if (withHoldOn)
             {
                 holdOnController.Init();
-                icon.SetActive(false);
-            }
-            else
-            {
-                holdOnController.gameObject.SetActive(false);
-                icon.SetActive(true);
+                _resourceWidth = resourceContainer.GetChild(0).GetComponent<RectTransform>().rect.width;
             }
 
-            _resourceWidth = resourceContainer.GetChild(0).GetComponent<RectTransform>().rect.width;
             _onConfirm = onConfirm;
         }
 

@@ -12,11 +12,11 @@ namespace BallSort.Adapter
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameCoinData _gameCoinData;
         
-        public void OnLevelStart(int level, LevelType levelType)
+        public void OnLevelStart(int level, LevelType levelType, string entry = null)
         {
             if (TestSession.HasPendingLevel) return;
             LevelManager.Instance.OnLevelStarted(level);
-            _eventBus.Publish(new TrackLevelStartedEvent { Level = level, Type = levelType });
+            _eventBus.Publish(new TrackLevelStartedEvent { Level = level, Type = levelType, Entry = entry });
         }
 
         public void OnLevelFailed(int level, LevelType levelType)
@@ -46,10 +46,8 @@ namespace BallSort.Adapter
             }
             
             var winCoins = GameConfigAdapter.WinCoin * coinMultiplier;
-            _gameCoinData.AddCoin(winCoins, isEventCallLater: true, addToCache: true);
-            Analytics.GameEconomyAnalytics.Earn(
-                VCGames.LiveOps.Analytics.Game.ResourceType.Coin, winCoins,
-                VCGames.LiveOps.Analytics.Game.Source.LevelWin);
+            _gameCoinData.AddCoin(winCoins, isEventCallLater: true, addToCache: true,
+                source: VCGames.LiveOps.Analytics.Game.Source.LevelWin);
             _eventBus.Publish(new TrackLevelCompletedEvent { Level = level, Type = levelType });
         }
     }

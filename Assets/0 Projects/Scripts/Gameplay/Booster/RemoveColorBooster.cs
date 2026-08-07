@@ -1,13 +1,20 @@
+using System.Collections.Generic;
 using System.Linq;
 using BallSort.Gameplay.Events;
 using DG.Tweening;
 using Electron.Eject;
+using MNV;
 
 namespace BallSort.Gameplay
 {
     public class RemoveColorBooster : ABaseBooster
     {
+        private const float RemoveAnimationDuration = 1f;
+        private const float CompactStagger = 0.08f;
+        private const float CompactTimeout = 1.5f;
+
         [Inject] private readonly IEventBus _eventBus;
+        private readonly HolderCompactService _compactService = new();
         public override BoosterType BoosterType => BoosterType.RemoveColor;
         public override BoosterTargetKind TargetKind => BoosterTargetKind.None;
 
@@ -75,18 +82,21 @@ namespace BallSort.Gameplay
                 onComplete?.Invoke();
                 return BoosterResult.Fail("No active sheeps to remove.");
             }
-
+            // Tiếng KHÔNG phát ở đây: đây mới là lúc tool bắt đầu bay khỏi nút. Nó được phát trong
+            // RemoveColorBoosterAnimation, đúng mốc tool chạm giữa màn hình.
             _eventBus.Publish(new PlayRemoveColorBoosterAnimationEvent()
             {
                 FromRect = t.sourceRect,
                 OnComplete = () =>
                 {
                     bool anyRemoved = false;
+                    var touchedHolders = new List<Holder>();
                     foreach (var holder in accessibleHolders)
                     {
                         if (holder.RemoveMoversByColor(colorId))
                         {
                             anyRemoved = true;
+                            touchedHolders.Add(holder);
                         }
                     }
 
@@ -100,12 +110,31 @@ namespace BallSort.Gameplay
                         _eventBus.Publish(new HolderCompletedEvent { Holder = null, CompletedColor = colorId });
                     }
 
-                    DOVirtual.DelayedCall(1f, () => onComplete?.Invoke());
+                    // Compact only after the removed sheeps finished vanishing, otherwise the survivors
+                    // would slide down through the ones still playing their remove animation.
+                    DOVirtual.DelayedCall(RemoveAnimationDuration, () => CompactThenComplete(touchedHolders, onComplete));
                 }
             });
 
             return BoosterResult.Ok;
         }
+
+        private void CompactThenComplete(List<Holder> holders, System.Action onComplete)
+        {
+            bool completed = false;
+
+            void CompleteOnce()
+            {
+                if (completed) return;
+                completed = true;
+                onComplete?.Invoke();
+            }
+
+            _compactService.CompactAll(holders, CompactStagger, CompleteOnce);
+            // Safety net: a killed reposition tween (level unload, restart) must not swallow the callback.
+            DOVirtual.DelayedCall(CompactTimeout, CompleteOnce);
+        }
+
         private static bool IsHolderLocked(Holder holder)
         {
             foreach (var mod in holder.Modifiers)

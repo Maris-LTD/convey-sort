@@ -146,6 +146,10 @@ namespace BallSort.Gameplay.Events
     {
         public BoosterType type;
         public int quantity;
+
+        // Hằng Source.* của registry (coin / rewarded_ad). Nơi cộng booster (DefaultBoosterInventory)
+        // không biết người chơi lấy booster bằng cách nào nên phải đi kèm event.
+        public string source;
     }
 
     public struct BoosterItemArrivedEvent
@@ -270,6 +274,18 @@ namespace BallSort.Gameplay.Events
     {
         public int Level;
         public LevelType Type;
+        /// <summary>Hằng EntryPoint.* của registry. Rỗng -> analytics coi như vào từ map.</summary>
+        public string Entry;
+    }
+
+    /// <summary>
+    /// Bấm Retry giữa lúc ĐANG chơi (chưa thua). Phải publish TRƯỚC GameRetryEvent: analytics cần
+    /// đọc bàn cờ còn nguyên để chốt level_quit(restart) cho lượt bị bỏ, mà GameRetryEvent thì
+    /// reset bàn ngay trong cùng lượt publish.
+    /// </summary>
+    public struct TrackLevelRestartEvent
+    {
+        public int Level;
     }
 
     public struct TrackLevelFailedEvent

@@ -14,7 +14,12 @@ namespace BallSort.OutGame
         
         private void Awake()
         {
-            button.onClick.AddListener(() => _gamePopup.Show<PopupSettings>());
+            button.onClick.AddListener(() =>
+            {
+                Analytics.GameScreenAnalytics.Click(
+                    VCGames.LiveOps.Analytics.Game.ElementId.BtnSettings);
+                _gamePopup.Show<PopupSettings>();
+            });
         }
     }
 }

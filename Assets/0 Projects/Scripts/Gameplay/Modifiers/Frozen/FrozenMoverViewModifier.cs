@@ -15,6 +15,9 @@ namespace BallSort.Gameplay
             public FrozenView frozenViewInstance;
             public List<MoverView> moverViews = new();
             public FrozenGroup frozenGroup;
+
+            // The group view is shared, so only the first covered member owns its cover state.
+            public bool groupCovered;
         }
 
         private static readonly Dictionary<int, GroupViewContext> ActiveContexts = new();
@@ -26,6 +29,8 @@ namespace BallSort.Gameplay
         private FrozenGroup _frozenGroup;
         private GameObject _iceInstance;
         private GameObject _iceVfxPrefab;
+        private MoverCoverController _cover;
+        private bool _ownsGroupCover;
 
         [Inject] private readonly ISpawner _spawner;
         [Inject] private readonly IVfxSpawnService _vfxSpawnService;
@@ -89,6 +94,34 @@ namespace BallSort.Gameplay
             }
 
             SpawnIce();
+
+            _cover = new MoverCoverController();
+            _cover.Bind(model);
+            if (!_cover.IsCovered) return;
+
+            _cover.Register(_iceInstance);
+
+            if (!context.groupCovered && context.frozenViewInstance != null)
+            {
+                context.groupCovered = true;
+                _ownsGroupCover = true;
+                _cover.Register(context.frozenViewInstance.gameObject);
+            }
+        }
+
+        private void ReleaseGroupCover()
+        {
+            if (!_ownsGroupCover) return;
+            _ownsGroupCover = false;
+
+            if (ActiveContexts.TryGetValue(_groupId, out var context))
+            {
+                context.groupCovered = false;
+                if (context.frozenViewInstance != null)
+                {
+                    _cover?.Unregister(context.frozenViewInstance.gameObject);
+                }
+            }
         }
 
         private void SpawnIce()
@@ -104,6 +137,7 @@ namespace BallSort.Gameplay
         private void ReturnIce()
         {
             if (_iceInstance == null) return;
+            _cover?.Unregister(_iceInstance);
             if (_spawner != null) _spawner.Return(_iceInstance);
             _iceInstance = null;
         }
@@ -121,6 +155,8 @@ namespace BallSort.Gameplay
             
             _gameAudio.Play(SfxId.Frozen2);
 
+            ReleaseGroupCover();
+
             if (ActiveContexts.TryGetValue(_groupId, out var context))
             {
                 if (context.frozenViewInstance != null)
@@ -134,6 +170,9 @@ namespace BallSort.Gameplay
         public void Unbind()
         {
             ReturnIce();
+            ReleaseGroupCover();
+            _cover?.Dispose();
+            _cover = null;
 
             if (_frozenGroup != null)
             {

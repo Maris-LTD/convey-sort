@@ -64,6 +64,11 @@ namespace MNV
         private void OnEnable()
         {
             RefreshAdsButton();
+
+            // ad_offered đúng lúc NÚT HIỆN RA (docs). Chỉ bắn ở OnEnable — RefreshAdsButton còn được
+            // gọi từ Setup() nên đặt trong đó sẽ đếm dư 2 lần mỗi lần mở popup.
+            if (btnGetMore.gameObject.activeSelf)
+                _gameAdsService.NotifyRewardOffered(ToRewardPlacement(_boosterType));
         }
 
         private void RefreshAdsButton()
@@ -74,14 +79,9 @@ namespace MNV
         private void OnBuyCoin()
         {
             BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnBuyBooster);
-            if (_gameCoinData.SpendCoin(_totalCoinCost))
+            if (_gameCoinData.SpendCoin(_totalCoinCost, VCGames.LiveOps.Analytics.Game.Sink.BuyBooster))
             {
-                BallSort.Analytics.GameEconomyAnalytics.Spend(
-                    VCGames.LiveOps.Analytics.Game.ResourceType.Coin, _totalCoinCost,
-                    VCGames.LiveOps.Analytics.Game.Sink.BuyBooster);
-                // [Amore] hệ log thứ 2, độc lập.
-                BallSort.Analytics.Amore.AmoreLogger.Coin(-_totalCoinCost, BallSort.Analytics.Amore.AmoreLogger.CoinSource.BuyBooster);
-                GrantBooster(_quantityPerPurchase);
+                GrantBooster(_quantityPerPurchase, VCGames.LiveOps.Analytics.Game.Source.Coin);
             }
             else
             {
@@ -91,18 +91,21 @@ namespace MNV
 
         private void OnBuyAds()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnWatchAd);
             _gameAdsService.TryShowReward(
                 ToRewardPlacement(_boosterType),
-                () => GrantBooster(1),
+                () => GrantBooster(1, VCGames.LiveOps.Analytics.Game.Source.RewardedAd),
                 null);
         }
 
-        private void GrantBooster(int quantity)
+        private void GrantBooster(int quantity, string source)
         {
             _eventBus.Publish(new BoosterPurchasedEvent
             {
                 type = _boosterType,
-                quantity = quantity
+                quantity = quantity,
+                source = source
             });
 
             Hide();

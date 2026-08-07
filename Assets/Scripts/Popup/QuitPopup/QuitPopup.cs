@@ -90,6 +90,8 @@ namespace MNV
 
         private void OnHomeButtonClicked()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnQuit);
             gameAdsService.TryShowInter(InterPlacement.QuitLevel, ShowHomeLoading, ShowHomeLoading);
         }
 
@@ -103,6 +105,8 @@ namespace MNV
 
         private void OnRetryButtonClicked()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnRetry);
             if (UserData.Data.life <= 0)
             {
                 PopupManager.Instance.Show<MoreLivesPopup>()

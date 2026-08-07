@@ -10,6 +10,7 @@ namespace BallSort.Gameplay.Board
     {
         [Inject] private readonly ISpawner _spawner;
         private readonly List<MovingSlotPoint> _slotPoints = new();
+        private readonly Dictionary<Transform, MovingSlotPoint> _slotByTransform = new();
 
         public IReadOnlyList<MovingSlotPoint> SlotPoints => _slotPoints;
 
@@ -30,6 +31,7 @@ namespace BallSort.Gameplay.Board
                 }
             }
             _slotPoints.Clear();
+            _slotByTransform.Clear();
         }
 
         public void SetupSlots(int totalSlots, float segment, GameObject slotPointPrefab, Transform parent)
@@ -42,13 +44,39 @@ namespace BallSort.Gameplay.Board
             {
                 double startDist = i * segment;
                 var go = CreateSlotPointVisual(slotPointPrefab, parent);
-                _slotPoints.Add(new MovingSlotPoint
+                Register(new MovingSlotPoint
                 {
                     gameObject = go,
+                    transform = go.transform,
                     distance = startDist,
                     targetDistance = startDist
                 });
             }
+        }
+
+        private void Register(MovingSlotPoint slot)
+        {
+            _slotPoints.Add(slot);
+            if (slot.transform != null)
+            {
+                _slotByTransform[slot.transform] = slot;
+            }
+        }
+
+        // Movers target slot point transforms, so their arc position and track are already known
+        // here. Lets MovingSpline skip re-deriving both by projecting onto every track each frame.
+        public bool TryGetSlotInfo(Transform slotTransform, out double cumulativeDistance, out int trackId)
+        {
+            cumulativeDistance = 0.0;
+            trackId = -1;
+
+            if (slotTransform == null) return false;
+            if (!_slotByTransform.TryGetValue(slotTransform, out var slot)) return false;
+            if (slot.trackId < 0) return false;
+
+            cumulativeDistance = slot.distance;
+            trackId = slot.trackId;
+            return true;
         }
 
         private GameObject CreateSlotPointVisual(GameObject slotPointPrefab, Transform parent)
@@ -115,10 +143,11 @@ namespace BallSort.Gameplay.Board
             var newSlot = new MovingSlotPoint
             {
                 gameObject = go,
+                transform = go.transform,
                 distance = initialDist,
                 targetDistance = baseDistance + (_slotPoints.Count) * newSegment
             };
-            _slotPoints.Add(newSlot);
+            Register(newSlot);
 
             // Update targetDistance for all slots
             for (int i = 0; i < _slotPoints.Count; i++)
@@ -134,52 +163,32 @@ namespace BallSort.Gameplay.Board
             }
         }
 
-        public void UpdateSlotPositions(float totalLength, bool isForward, List<PathTrack> orderedTracks)
+        public void UpdateSlotPositions(BoardPathManager pathManager, bool isForward)
         {
-            if (orderedTracks.Count == 0 || totalLength <= 0f) return;
+            if (_slotPoints.Count == 0 || pathManager == null) return;
+
+            float directionSign = isForward ? 1f : -1f;
 
             foreach (var sp in _slotPoints)
             {
-                if (sp.gameObject == null) continue;
+                if (sp.transform == null) continue;
 
-                double wrappedDist = sp.distance % totalLength;
-                if (wrappedDist < 0) wrappedDist += totalLength;
-
-                double currentSum = 0;
-                bool positionSet = false;
-
-                foreach (var track in orderedTracks)
+                if (!pathManager.TryGetTrackAtDistance(sp.distance, out var track, out int trackId,
+                        out double percent))
                 {
-                    float len = track.Length();
-                    if (wrappedDist >= currentSum && wrappedDist <= currentSum + len)
-                    {
-                        double localDist = wrappedDist - currentSum;
-                        double percent = len > 0f ? localDist / len : 0.0;
-
-                        var sample = track.SplineComputer.Evaluate(percent);
-                        sp.gameObject.transform.position = sample.position;
-
-                        Vector3 direction = sample.forward * (isForward ? 1f : -1f);
-                        direction.z = 0f;
-                        direction.Normalize();
-                        sp.gameObject.transform.rotation = Quaternion.LookRotation(sample.up, direction.sqrMagnitude > 0.0001f ? direction : Vector3.up);
-
-                        positionSet = true;
-                        break;
-                    }
-
-                    currentSum += len;
+                    continue;
                 }
 
-                if (!positionSet && orderedTracks.Count > 0)
-                {
-                    var sample = orderedTracks[^1].SplineComputer.Evaluate(1.0);
-                    sp.gameObject.transform.position = sample.position;
-                    Vector3 direction = sample.forward * (isForward ? 1f : -1f);
-                    direction.z = 0f;
-                    direction.Normalize();
-                    sp.gameObject.transform.rotation = Quaternion.LookRotation(sample.up, direction.sqrMagnitude > 0.0001f ? direction : Vector3.up);
-                }
+                sp.trackId = trackId;
+
+                var sample = track.SplineComputer.Evaluate(percent);
+                sp.transform.position = sample.position;
+
+                Vector3 direction = sample.forward * directionSign;
+                direction.z = 0f;
+                direction.Normalize();
+                sp.transform.rotation = Quaternion.LookRotation(
+                    sample.up, direction.sqrMagnitude > 0.0001f ? direction : Vector3.up);
             }
         }
 
@@ -188,9 +197,9 @@ namespace BallSort.Gameplay.Board
             List<Transform> list = new List<Transform>();
             foreach (var sp in _slotPoints)
             {
-                if (sp != null && sp.gameObject != null)
+                if (sp != null && sp.transform != null)
                 {
-                    list.Add(sp.gameObject.transform);
+                    list.Add(sp.transform);
                 }
             }
             return list;

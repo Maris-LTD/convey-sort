@@ -52,6 +52,8 @@ namespace BallSort.Gameplay
                 var boosterData = _boosterData.GetBoosterData(boosterType);
                 if (boosterData is { isCollectDefault: false })
                 {
+                    // Không truyền source: booster tặng lúc mở khoá chưa có Source tương ứng trong
+                    // registry, log ra sẽ thành 'unknown'. Giữ nguyên hành vi cũ (không log).
                     _boosterData.AddQuantity(boosterType, GameConfigAdapter.DefaultBooster);
                     boosterData.isCollectDefault = true;
                 }
@@ -84,9 +86,7 @@ namespace BallSort.Gameplay
             {
                 if (!evt.isFreeBooster)
                 {
-                    _boosterData.SpendBooster(evt.type, 1);
-                    BallSort.Analytics.GameEconomyAnalytics.Spend(
-                        BallSort.Analytics.GameEconomyAnalytics.BoosterResource(evt.type), 1,
+                    _boosterData.SpendBooster(evt.type, 1,
                         BallSort.Analytics.GameEconomyAnalytics.BoosterSink(evt.type));
                 }
                 PublishQuantityChanged(evt.type);
@@ -98,7 +98,7 @@ namespace BallSort.Gameplay
             if (evt.quantity <= 0)
                 return;
 
-            _boosterData.AddQuantity(evt.type, evt.quantity);
+            _boosterData.AddQuantity(evt.type, evt.quantity, evt.source);
             _displayCache[evt.type] = _displayCache.GetValueOrDefault(evt.type, 0) + evt.quantity;
             PublishQuantityChanged(evt.type);
         }

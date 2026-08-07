@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BallSort.OutGame;
 using Electron.Eject;
 using UnityEngine;
+using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
 
 namespace MNV.Monetization
 {
@@ -12,6 +13,9 @@ namespace MNV.Monetization
         [Inject] private readonly IIapService _iapService;
 
         protected IapOfferConfig Offer { get; private set; }
+
+        /// <summary>Mỗi popup offer là một 'where' riêng trong analytics.</summary>
+        protected abstract PurchaseWhere OfferWhere { get; }
 
         public event Action OnClosed;
         public event Action<string> ProductPurchased;
@@ -33,6 +37,7 @@ namespace MNV.Monetization
                 return;
 
             var bundle = _iapService.GetBundle(productId);
+            item.SetOfferWhere(OfferWhere);
             item.SetUp(bundle, () => OnItemPurchased(productId));
             item.gameObject.SetActive(true);
         }

@@ -61,6 +61,9 @@ namespace MNV.WinPopup
             {
                 adsNextButton.gameObject.SetActive(true);
                 adsGroupDetector.gameObject.SetActive(true);
+
+                // ad_offered đúng lúc NÚT HIỆN RA (docs), không phải lúc bấm.
+                gameAdsService.NotifyRewardOffered(RewardPlacement.Victory);
             }
         }
 
@@ -130,6 +133,8 @@ namespace MNV.WinPopup
 
         private void OnClickAdsNext()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnWatchAd);
             DisableButton();
             gameAdsService.TryShowReward(RewardPlacement.Victory, () =>
             {
@@ -137,10 +142,8 @@ namespace MNV.WinPopup
                 {
                     float multiplier = adsGroupDetector.StopRunning();
                     var ad = (int)(_coin * _coinMultiplier * (multiplier - 1));
-                    _gameCoinData.AddCoin(ad, true, addToCache: true);
-                    BallSort.Analytics.GameEconomyAnalytics.Earn(
-                        VCGames.LiveOps.Analytics.Game.ResourceType.Coin, ad,
-                        VCGames.LiveOps.Analytics.Game.Source.RewardedAd);
+                    _gameCoinData.AddCoin(ad, true, addToCache: true,
+                        source: VCGames.LiveOps.Analytics.Game.Source.RewardedAd);
                 }
 
                 ShowLoadingAndLoadNextLevel();
@@ -149,6 +152,8 @@ namespace MNV.WinPopup
 
         private void OnClickDefaultNext()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnNextLevel);
             DisableButton();
 
             if (adsGroupDetector != null)

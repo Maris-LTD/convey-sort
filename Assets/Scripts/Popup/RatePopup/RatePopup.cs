@@ -55,6 +55,8 @@ public class RatePopup : PopupBase
 
     private void BtnRateOnClick()
     {
+        BallSort.Analytics.GameScreenAnalytics.Click(
+            VCGames.LiveOps.Analytics.Game.ElementId.BtnRateUs);
         if (numStar >= 4)
         {
             RequestReview();

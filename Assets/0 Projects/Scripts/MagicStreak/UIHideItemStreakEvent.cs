@@ -1,5 +1,3 @@
-using System;
-using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.MagicStreak
@@ -8,25 +6,18 @@ namespace BallSort.MagicStreak
     {
         [SerializeField] private CanvasGroup[] _canvasGroup;
 
-        [Inject] private readonly IMagicStreakController _magicStreakController;
-
-        private void OnEnable()
+        public void Apply(bool streakShown)
         {
-            var eventActivate = _magicStreakController.IsEventActive;
             foreach (var canvasGroup in _canvasGroup)
             {
-                if (!eventActivate)
-                {
-                    canvasGroup.alpha = 1;
-                    canvasGroup.blocksRaycasts = true;
-                    canvasGroup.interactable = true;
-                    continue;
-                }
+                if (canvasGroup == null) continue;
 
-                canvasGroup.alpha = 0;
-                canvasGroup.blocksRaycasts = false;
-                canvasGroup.interactable = false;
+                canvasGroup.alpha = streakShown ? 0 : 1;
+                canvasGroup.blocksRaycasts = !streakShown;
+                canvasGroup.interactable = !streakShown;
             }
+
+            gameObject.SetActive(streakShown);
         }
     }
 }

@@ -40,6 +40,9 @@ namespace MNV
         
         public void OnShowNextResource()
         {
+            if (_currentResourceIndex < 0 || _currentResourceIndex >= _activeResources.Count)
+                return;
+
             _activeResources[_currentResourceIndex].Behaviour.OnShow();
         }
     }

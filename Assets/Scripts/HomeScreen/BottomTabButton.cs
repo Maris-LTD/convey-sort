@@ -19,6 +19,15 @@ namespace MNV
 
         void OnClick()
         {
+            var elementId = pageType switch
+            {
+                PageType.Shop => VCGames.LiveOps.Analytics.Game.ElementId.BtnShop,
+                PageType.Leaderboard => VCGames.LiveOps.Analytics.Game.ElementId.BtnLeaderboard,
+                _ => null,
+            };
+            if (elementId != null)
+                BallSort.Analytics.GameScreenAnalytics.Click(elementId);
+
             PageManager.Instance.Open(pageType);
         }
     }

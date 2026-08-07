@@ -17,19 +17,19 @@ namespace BallSort.OutGame
         [SerializeField] private Transform boxRoot;
         [SerializeField] private int boxCount = 9;
 
-        [Header("Panels")] 
-        [SerializeField] private GameObject boxesPanel;
+        [Header("Panels")] [SerializeField] private GameObject boxesPanel;
         [SerializeField] private GameObject claimRewardPanel;
         [SerializeField] private RectTransform rewardTarget;
         [SerializeField] private GameObject hiddenFadePanel;
 
-        [Header("Rewards Items")]
-        [SerializeField] private RewardItemUI rewardItemPrefab;
+        [Header("Rewards Items")] [SerializeField]
+        private RewardItemUI rewardItemPrefab;
+
         [SerializeField] private RewardSpriteConfig spriteConfig;
         [SerializeField] private ItemSize itemSize = ItemSize.medium;
 
-        [Header("Claim")]
-        [SerializeField] private Button claimButton;
+        [Header("Claim")] [SerializeField] private Button claimButton;
+        [SerializeField] private Button panelClaimButton;
         [SerializeField] private CanvasGroup claimGroup;
         [SerializeField] private GameObject congratsText;
         [SerializeField] private float claimFadeDuration = 0.25f;
@@ -44,6 +44,10 @@ namespace BallSort.OutGame
         [SerializeField] private float claimDelay = 0.4f;
 
         [SerializeField] private bool flyRewardToCenter;
+
+        [Tooltip("Sfx phát khi quà bay tới center xong.")] [SerializeField]
+        private SfxId moveDoneSfx = SfxId.RewardAppear;
+
         [SerializeField] private float moveDuration = 0.35f;
         [SerializeField] private float moveStagger = 0.1f;
         [SerializeField] private Ease moveEase = Ease.InOutQuad;
@@ -64,11 +68,12 @@ namespace BallSort.OutGame
         private CanvasGroup _congratsGroup;
         private CanvasGroup _boxesGroup;
         private CanvasGroup _panelHiddenGroup;
+        private bool _isClaim;
 
         public override void Init()
         {
             claimButton.onClick.AddListener(OnClaimClicked);
-
+            panelClaimButton.onClick.AddListener(OnClaimClicked);
             _claimButtonGroup = GetOrAddGroup(claimButton.gameObject);
             _boxesGroup = GetOrAddGroup(boxesPanel);
             if (congratsText != null)
@@ -108,16 +113,19 @@ namespace BallSort.OutGame
 
             _picked = false;
             _layoutGroup.enabled = true;
-            
+            _isClaim = false;
             hiddenFadePanel.SetActive(false);
             _panelHiddenGroup.alpha = 0f;
-            
+
             boxesPanel.SetActive(true);
-            _boxesGroup.alpha = 1f; 
+            _boxesGroup.alpha = 1f;
             claimRewardPanel.SetActive(false);
             ClearRewardTarget();
 
             claimButton.interactable = true;
+            // Tap nền chỉ được phép claim SAU khi đã mở box (bật lại ở ShowClaimAndCongrats).
+            // Trước đó mà bấm được thì user bị grant + đóng popup âm thầm khi chưa thấy quà.
+            panelClaimButton.interactable = false;
             HideClaimAndCongrats();
             if (claimGroup != null) claimGroup.alpha = 1f;
 
@@ -174,18 +182,55 @@ namespace BallSort.OutGame
 
         private void EnsureBoxes()
         {
-            if (_boxes.Count == boxCount) return;
+            if (NeedsRebuild())
+            {
+                foreach (var box in _boxes)
+                    if (box != null)
+                        Destroy(box.gameObject);
+                _boxes.Clear();
+
+                for (int i = 0; i < boxCount; i++)
+                {
+                    DailyBonusBoxUI box = Instantiate(boxPrefab, boxRoot);
+                    box.OnPicked += HandlePicked;
+                    _boxes.Add(box);
+                }
+
+                return;
+            }
+
+            RestoreBoxesToRoot();
+        }
+
+        private bool NeedsRebuild()
+        {
+            if (_boxes.Count != boxCount) return true;
 
             foreach (var box in _boxes)
-                if (box != null)
-                    Destroy(box.gameObject);
-            _boxes.Clear();
+                if (box == null)
+                    return true;
 
-            for (int i = 0; i < boxCount; i++)
+            return false;
+        }
+
+        // RevealSequence kéo box thắng ra khỏi boxRoot (sang hiddenFadePanel) để nó nổi
+        // trên lớp tối. Popup được cache & tái dùng, nên nếu không trả box về boxRoot thì
+        // lần mở sau grid bị thiếu box (9 -> 8 -> 7...) và box cũ nằm trong hiddenFadePanel
+        // sẽ hiện lại ở vị trí cũ, chồng lên box mới.
+        private void RestoreBoxesToRoot()
+        {
+            for (int i = 0; i < _boxes.Count; i++)
             {
-                DailyBonusBoxUI box = Instantiate(boxPrefab, boxRoot);
-                box.OnPicked += HandlePicked;
-                _boxes.Add(box);
+                Transform tr = _boxes[i].transform;
+
+                if (tr.parent != boxRoot)
+                    tr.SetParent(boxRoot, false);
+
+                tr.SetSiblingIndex(i);
+                tr.localScale = Vector3.one;
+                tr.localRotation = Quaternion.identity;
+
+                _boxes[i].gameObject.SetActive(true);
             }
         }
 
@@ -214,7 +259,7 @@ namespace BallSort.OutGame
 
             picked.PlayOpen();
 
-         
+
             yield return new WaitForSeconds(picked.RevealSettleDuration + winnerHold);
 
 
@@ -235,7 +280,7 @@ namespace BallSort.OutGame
                 losers[i].Fill(single, rewardItemPrefab, spriteConfig, itemSize);
             }
 
-            
+
             float settleMax = 0f;
             for (int i = 0; i < losers.Count; i++)
             {
@@ -273,6 +318,9 @@ namespace BallSort.OutGame
         {
             claimRewardPanel.SetActive(true);
             if (claimGroup != null) claimGroup.alpha = 1f;
+
+            // Quà đã reveal xong: từ giờ tap nền = claim (thay cho hành vi đóng-không-claim cũ).
+            panelClaimButton.interactable = true;
 
             _claimTween?.Kill();
             Sequence seq = DOTween.Sequence();
@@ -319,11 +367,11 @@ namespace BallSort.OutGame
                 Transform tr = items[i].transform;
                 tr.SetParent(rewardTarget, true);
 
-                
+
                 float step = ItemWidth(items[i]) * claimItemScale + itemGap;
                 Vector3 offset = rewardTarget.TransformVector((i - (count - 1) * 0.5f) * step, 0f, 0f);
                 Vector3 target = rewardTarget.position + offset;
-                
+
                 float startAt = i * moveStagger;
                 seq.Insert(startAt, tr.DOMove(target, moveDuration).SetEase(moveEase));
                 seq.Insert(startAt, tr.DOScale(claimItemScale, moveDuration).SetEase(moveEase));
@@ -337,6 +385,8 @@ namespace BallSort.OutGame
             yield return seq.WaitForCompletion();
             _moveTween = null;
 
+            AudioManager.Instance.PlaySfx(moveDoneSfx);
+
             boxesPanel.SetActive(false);
         }
 
@@ -347,7 +397,12 @@ namespace BallSort.OutGame
 
         private void OnClaimClicked()
         {
+            if (_isClaim) return;
+            
+            _isClaim = true;
             claimButton.interactable = false;
+            panelClaimButton.interactable = false;
+
             _onClaim?.Invoke();
             Hide();
         }

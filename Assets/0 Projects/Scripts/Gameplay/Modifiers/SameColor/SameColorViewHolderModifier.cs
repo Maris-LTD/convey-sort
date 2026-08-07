@@ -17,7 +17,7 @@ namespace BallSort.Gameplay
                 _originalInMaterial = view.BoxIn.sharedMaterial;
 
                 view.BoxOut.sharedMaterial = view.colorConfig.GetSameColorOutMaterial(owned.RequiredColor);
-                view.BoxIn.sharedMaterial = view.colorConfig.GetSameColorInMaterial(owned.RequiredColor);
+                // view.BoxIn.sharedMaterial = view.colorConfig.GetSameColorInMaterial(owned.RequiredColor);
             }
         }
 

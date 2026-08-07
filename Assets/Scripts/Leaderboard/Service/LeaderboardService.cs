@@ -47,10 +47,19 @@ namespace MNV
 
         public void ClaimSeasonReward(RewardData[] rewards)
         {
+
+            var data = UserData.Data;
+            bool hadPendingSeason = data != null && data.lastEndedSeasonId != 0;
+
             if (rewards != null)
                 RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.Leaderboard);
 
             ClearPending();
+
+
+            if (hadPendingSeason && rewards != null && rewards.Length > 0)
+                BallSort.Analytics.GameFunnelAnalytics.EventComplete(
+                    VCGames.LiveOps.Analytics.Game.LiveopsEventId.WeeklyReward);
         }
 
         public UniTask<List<LeaderboardEntry>> LoadBoardAsync()

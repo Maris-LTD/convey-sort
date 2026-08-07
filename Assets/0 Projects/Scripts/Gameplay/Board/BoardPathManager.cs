@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using BallSort.Common.Pooling;
 using BallSort.GameData;
 using Electron.Eject;
@@ -12,12 +11,16 @@ namespace BallSort.Gameplay.Board
         [Inject] private readonly ISpawner _spawner;
         
         private readonly Dictionary<int, PathTrack> _pathTracks = new();
+        private readonly PathLengthTable _lengths = new();
 
         public IReadOnlyDictionary<int, PathTrack> PathTracks => _pathTracks;
 
+        // Returns the live internal list instead of a copy: this is queried every frame from
+        // BoardController.Update and from GetCumulativeDistance, so it must not allocate.
+        // Callers only read it.
         public List<PathTrack> GetOrderedTracks()
         {
-            return _pathTracks.Values.ToList();
+            return _lengths.Tracks;
         }
 
         public void Clear()
@@ -37,6 +40,7 @@ namespace BallSort.Gameplay.Board
                 }
             }
             _pathTracks.Clear();
+            _lengths.Clear();
         }
 
         public void SetupTracks(List<TrackData> tracksData, PathTrack pathTrackPrefab, Transform parent)
@@ -66,13 +70,18 @@ namespace BallSort.Gameplay.Board
 
                 pathObj.Setup(track.nodes, track.isClosed);
                 _pathTracks.Add(track.trackId, pathObj);
+                _lengths.Add(track.trackId, pathObj);
             }
         }
 
-        public float GetTotalPathLength()
-        {
-            return _pathTracks.Sum(x => x.Value.Length());
-        }
+        public float GetTotalPathLength() => _lengths.TotalLength;
+
+        public bool TryGetTrackAtDistance(double distance, out PathTrack track, out int trackId,
+            out double percent) => _lengths.TryGetTrackAtDistance(distance, out track, out trackId, out percent);
+
+        public bool TryGetCumulativeDistanceOnTrack(int trackId, Vector3 position,
+            out double cumulativeDistance) =>
+            _lengths.TryGetCumulativeDistanceOnTrack(trackId, position, out cumulativeDistance);
 
         public PathTrack GetPath(int pathId)
         {
@@ -98,9 +107,9 @@ namespace BallSort.Gameplay.Board
                 }
             }
 
-            if (isFound && _pathTracks.Count > 0)
+            if (isFound)
             {
-                return _pathTracks.First().Value;
+                return _lengths.First;
             }
 
             return null;
@@ -118,10 +127,7 @@ namespace BallSort.Gameplay.Board
                         return prev;
                     }
 
-                    if (_pathTracks.Count > 0)
-                    {
-                        return _pathTracks.Last().Value;
-                    }
+                    return _lengths.Last;
                 }
                 prev = pathTrack.Value;
             }

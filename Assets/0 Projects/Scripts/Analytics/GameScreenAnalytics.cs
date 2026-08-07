@@ -1,23 +1,61 @@
 using System.Collections.Generic;
 using System.Text;
 using VCGames.LiveOps.Analytics;
+using Game = VCGames.LiveOps.Analytics.Game;
 
 namespace BallSort.Analytics
 {
-    /// <summary>
-    /// Helper mỏng bọc SDK cho User Activity: màn hình (screen_view) và click (ui_click).
-    /// screen_name/element_id là enum OPEN nên nhận cả giá trị chưa khai; ta chuẩn hoá tên
-    /// kiểu PascalCase (vd "NoMovesPopup") -> snake_case ("no_moves_popup") để KHỚP đúng
-    /// các hằng ScreenName trong registry (chúng chính là snake_case của tên popup).
-    /// </summary>
     public static class GameScreenAnalytics
     {
-        // previous_screen là THỦ CÔNG (docs): giữ màn trước để dựng navigation graph.
         private static string _lastScreen;
 
-        public static void Screen(string screenName)
+        private static string _baseScreen;
+
+
+        private static readonly Dictionary<string, string> ScreenNameOverrides = new()
         {
-            var snake = ToSnake(screenName);
+            ["LoadingPopup"] = Game.ScreenName.Loading,
+            ["PopupSettings"] = Game.ScreenName.Settings,
+            ["MagicStreakPopUp"] = Game.ScreenName.MagicStreakPopup,
+            // Pre-use popup của booster: tên class ngắn hơn hằng registry.
+            ["AddSlotBoosterPreUI"] = Game.ScreenName.AddSlotPreUsePopup,
+            ["RemoveColorBoosterPreUI"] = Game.ScreenName.RemoveColorPreUsePopup,
+            ["ShuffleBoosterPreUI"] = Game.ScreenName.ShuffleBoosterPreUsePopup,
+            ["UndoBoosterPreUI"] = Game.ScreenName.UndoBoosterPreUsePopup,
+        };
+
+        private static string Resolve(string typeName)
+        {
+            if (!string.IsNullOrEmpty(typeName) && ScreenNameOverrides.TryGetValue(typeName, out var mapped))
+                return mapped;
+            return ToSnake(typeName);
+        }
+
+        public static void Screen(string screenName) => Emit(Resolve(screenName));
+
+        /// <summary>Màn nền (Home/InGame/page của PageManager). Nhớ lại để popup đóng thì quay về đúng chỗ.</summary>
+        public static void ScreenBase(string screenName)
+        {
+            var snake = Resolve(screenName);
+            _baseScreen = snake;
+            
+            if (snake == _lastScreen)
+                return;
+
+            Emit(snake);
+        }
+
+     
+        public static void ScreenBack(string popupTypeName)
+        {
+            var target = string.IsNullOrEmpty(popupTypeName) ? _baseScreen : Resolve(popupTypeName);
+            if (string.IsNullOrEmpty(target)) return;   // chưa biết màn nền -> không đoán bừa
+            if (target == _lastScreen) return;          // đang ở đúng màn rồi -> khỏi log trùng
+            Emit(target);
+        }
+
+        private static void Emit(string snake)
+        {
             var payload = new Dictionary<string, object>
             {
                 [ParamName.ScreenName] = snake,

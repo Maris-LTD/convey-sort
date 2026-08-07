@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -27,19 +28,28 @@ namespace BallSort.Gameplay
 
         public static void Apply(GameObject root, int layer)
         {
+            Apply(root, layer, null);
+        }
+
+        public static void Apply(GameObject root, int layer, params GameObject[] exception)
+        {
+            if (exception != null && exception.Contains(root))
+            {
+                return;
+            }
             root.layer = layer;
             foreach (Transform child in root.transform)
             {
-                Apply(child.gameObject, layer);
+                Apply(child.gameObject, layer, exception);
             }
         }
 
-        public static void Apply(GameObject root, Holder holder)
+        public static void Apply(GameObject root, Holder holder, params GameObject[] exception)
         {
             int layerId = LayerMask.NameToLayer(Name(holder));
             if (layerId != -1)
             {
-                Apply(root, layerId);
+                Apply(root, layerId, exception);
             }
         }
     }
