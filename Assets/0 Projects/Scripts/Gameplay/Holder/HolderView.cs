@@ -73,7 +73,7 @@ namespace BallSort.Gameplay
             else
             {
                 _gameAudio.Play(SfxId.TapOutFail);
-                _haptic.Play(HapticType.Failure);
+                // _haptic.Play(HapticType.Failure);
             }
         }
 
