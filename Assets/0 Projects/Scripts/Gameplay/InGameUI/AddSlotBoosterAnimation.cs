@@ -79,8 +79,8 @@ namespace BallSort.Gameplay
 
             _activeSequence.OnComplete(() =>
             {
-                if (vfxParticle != null) vfxParticle.Play();
                 if (vfxGameObject != null) vfxGameObject.SetActive(true);
+                if (vfxParticle != null) vfxParticle.Play();
 
                 icon.gameObject.SetActive(false);
                 onComplete?.Invoke();

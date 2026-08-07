@@ -86,7 +86,6 @@ GameObject:
   - component: {fileID: 7646907180930139317}
   - component: {fileID: 6883721954521227195}
   - component: {fileID: 4184077737399587520}
-  - component: {fileID: 647497565693012703}
   m_Layer: 5
   m_Name: HoldOn
   m_TagString: Untagged
@@ -156,20 +155,6 @@ MonoBehaviour:
   resources:
   - {fileID: 8522672236307781056}
   - {fileID: 4998843750217232490}
---- !u!114 &647497565693012703
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 194920806661052312}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RectMask2D
-  m_Padding: {x: 0, y: 0, z: 0, w: 0}
-  m_Softness: {x: 0, y: 0}
 --- !u!1 &329705293450494226
 GameObject:
   m_ObjectHideFlags: 0
