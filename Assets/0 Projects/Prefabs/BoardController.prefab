@@ -45,5 +45,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.Board.BoardController
   pathTrackPrefab: {fileID: 2670152760112516974, guid: 8a35c91376a488c4f8041175d2bfdcbc, type: 3}
-  v: 5
   slotPointPrefab: {fileID: 2674336483360273812, guid: 7b494f781a784294b8a4c7495f9de290, type: 3}
+  movementData: {fileID: 0}
+  isForward: 1
+  arrowPrefab: {fileID: 6723124369878622485, guid: b936791895cdaf44fbc1ac9a20df8a96, type: 3}
+  totalArrows: 4
+  arrowSpeed: 1

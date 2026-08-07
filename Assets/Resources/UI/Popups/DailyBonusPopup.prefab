@@ -359,7 +359,7 @@ MonoBehaviour:
     m_NumColorKeys: 2
     m_NumAlphaKeys: 2
   _reverseTexture: 0
-  _offset: 0
+  _offset: 1
   _animationTrigger: 1
   _scrollDeltaTime: 0
   _scrollSpeed: 800
@@ -2268,10 +2268,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_0_Projects.Scripts.OutGame.DailyBonus.UI.DailyBonusPopup
   bgCanvasGroup: {fileID: 4804898822794194940}
   content: {fileID: 1755887777090598205}
-  closeButtons:
-  - {fileID: 3722579834387683225}
-  - {fileID: 5532816560806256117}
-  alphaPanel: 250
+  closeButtons: []
+  alphaPanel: 253
   boxPrefab: {fileID: 8167680061039267938, guid: 9b5c2f7d00977374c95bdd99b7f3e5a5, type: 3}
   boxRoot: {fileID: 1769682352828489090}
   boxCount: 9
@@ -2283,6 +2281,7 @@ MonoBehaviour:
   spriteConfig: {fileID: 11400000, guid: cd852bcff0dca1e4780bd1d0635d0ae9, type: 2}
   itemSize: 0
   claimButton: {fileID: 5532816560806256117}
+  panelClaimButton: {fileID: 3722579834387683225}
   claimGroup: {fileID: 5939931092111988835}
   congratsText: {fileID: 2090965206481479309}
   claimFadeDuration: 0.25

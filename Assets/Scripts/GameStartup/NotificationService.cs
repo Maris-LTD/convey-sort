@@ -45,10 +45,6 @@ namespace MNV.Notification
             {
                 RefreshSchedule();
             }
-            else
-            {
-                RequestPermission();
-            }
         }
 
         public static void Init()

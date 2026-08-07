@@ -24,6 +24,7 @@ namespace MNV
         private bool wasPressed;
         private bool tracking;
         private bool dragging;
+        private int trackedTouchId;
         private Vector2 startPosition;
         private float dragOriginX;
         private float lastX;
@@ -81,6 +82,20 @@ namespace MNV
                 return;
             }
 
+            // Đa chạm: nhả ngón đang kéo trong khi ngón khác còn giữ thì press vẫn true nhưng
+            // position nhảy sang ngón mới → deltaX vọt lên hàng trăm px trong 1 frame. Huỷ luôn.
+            int touchId = CurrentTouchId();
+
+            if (pressed && wasPressed && touchId != trackedTouchId)
+            {
+                AbortDrag();
+
+                trackedTouchId = touchId;
+                wasPressed = true;
+
+                return;
+            }
+
             if (pressed && !wasPressed)
                 Begin(position);
             else if (pressed)
@@ -91,10 +106,18 @@ namespace MNV
             wasPressed = pressed;
         }
 
+        private static int CurrentTouchId()
+        {
+            Touchscreen touchscreen = Touchscreen.current;
+
+            return touchscreen != null ? touchscreen.primaryTouch.touchId.ReadValue() : 0;
+        }
+
         private void Begin(Vector2 position)
         {
             tracking = false;
             dragging = false;
+            trackedTouchId = CurrentTouchId();
 
             if (drag == null || !RectTransformUtility.RectangleContainsScreenPoint(area, position, uiCamera))
                 return;

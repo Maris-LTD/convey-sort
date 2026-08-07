@@ -17,7 +17,7 @@ namespace BallSort
             set => _isAdsEnabled = value;
         }
 
-        private static bool _isAdsEnabled = false;
+        private static bool _isAdsEnabled = true;
 
         public bool TryShowInter(InterPlacement placement, Action onComplete, Action onFail)
         {

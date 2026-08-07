@@ -115,8 +115,8 @@ namespace MNV
 
             var boosterCount = rewards.Count(r => IsBooster(r.itemType));
 
-            var boosterSize = GetItemSize(boosterCount);
             var defaultSize = GetItemSize(rewards.Length - boosterCount);
+            var boosterSize = ClampSize(GetItemSize(boosterCount), defaultSize);
 
             bool isLessThan3 = rewards.Length < 3;
             for (int i = 0; i < rewards.Length; i++)
@@ -137,7 +137,9 @@ namespace MNV
                 item.gameObject.SetActive(true);
             }
 
-            row2.gameObject.SetActive(HasBooster(rewards));
+            rowMid.gameObject.SetActive(isLessThan3);
+            row1.gameObject.SetActive(!isLessThan3);
+            row2.gameObject.SetActive(!isLessThan3 && HasBooster(rewards));
 
             PlayShowElements();
         }
@@ -163,6 +165,7 @@ namespace MNV
         {
             animTargets.Clear();
             if (title != null && title.gameObject.activeSelf) animTargets.Add(title.transform);
+            if (rowMid != null && rowMid.gameObject.activeSelf) animTargets.Add(rowMid.transform);
             if (row1 != null && row1.gameObject.activeSelf) animTargets.Add(row1.transform);
             if (row2 != null && row2.gameObject.activeSelf) animTargets.Add(row2.transform);
             if (btnClaim != null && btnClaim.gameObject.activeSelf) animTargets.Add(btnClaim.transform);
@@ -171,6 +174,7 @@ namespace MNV
         private void HideElementsInstant()
         {
             if (title != null) title.transform.localScale = Vector3.zero;
+            if (rowMid != null) rowMid.transform.localScale = Vector3.zero;
             if (row1 != null) row1.transform.localScale = Vector3.zero;
             if (row2 != null) row2.transform.localScale = Vector3.zero;
             if (btnClaim != null) btnClaim.transform.localScale = Vector3.zero;
@@ -179,6 +183,7 @@ namespace MNV
         private void KillElementTweens()
         {
             if (title != null) title.transform.DOKill();
+            if (rowMid != null) rowMid.transform.DOKill();
             if (row1 != null) row1.transform.DOKill();
             if (row2 != null) row2.transform.DOKill();
             if (btnClaim != null) btnClaim.transform.DOKill();
@@ -242,6 +247,9 @@ namespace MNV
             return null;
         }
 
+        private static ItemSize ClampSize(ItemSize size, ItemSize max) =>
+            (ItemSize)Mathf.Min((int)size, (int)max);
+
         private ItemSize GetItemSize(int num)
         {
             if (num < 2) return ItemSize.large;
@@ -253,9 +261,9 @@ namespace MNV
 
         private void SetSpacing(ItemSize itemSize)
         {
-            if (itemSize == ItemSize.large) row1.spacing = row2.spacing = 200;
-            else if (itemSize == ItemSize.medium) row1.spacing = row2.spacing = 100;
-            else if (itemSize == ItemSize.small) row1.spacing = row2.spacing = 50;
+            if (itemSize == ItemSize.large) row1.spacing = row2.spacing = rowMid.spacing = 200;
+            else if (itemSize == ItemSize.medium) row1.spacing = row2.spacing = rowMid.spacing = 100;
+            else if (itemSize == ItemSize.small) row1.spacing = row2.spacing = rowMid.spacing = 50;
         }
     }
 }

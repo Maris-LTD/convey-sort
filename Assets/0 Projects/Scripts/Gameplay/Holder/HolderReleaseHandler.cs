@@ -31,14 +31,14 @@ namespace BallSort.Gameplay
             if (_holderState.IsReceiving || _holderState.IsReleasing)
             {
                 _audio.Play(SfxId.TapOutFail);
-                _haptic.Play(HapticType.Failure);
+                // _haptic.Play(HapticType.Failure);
                 return;
             }
 
             if (_gameStatusService != null && _gameStatusService.GetReleasingHoldersCount() > 1)
             {
                 _audio.Play(SfxId.TapOutFail);
-                _haptic.Play(HapticType.Failure);
+                // _haptic.Play(HapticType.Failure);
                 return;
             }
 
@@ -71,7 +71,7 @@ namespace BallSort.Gameplay
             if (allowedToRelease <= 0)
             {
                 _audio.Play(SfxId.TapOutFail);
-                _haptic.Play(HapticType.Failure);
+                // _haptic.Play(HapticType.Failure);
                 return;
             }
 
@@ -105,7 +105,7 @@ namespace BallSort.Gameplay
             }
             
             _audio.Play(SfxId.TapOutSuccess,0.5f);
-            _haptic.Play(HapticType.Success);
+            _haptic.Play(HapticType.Selection);
         }
     }
 }

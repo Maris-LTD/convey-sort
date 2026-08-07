@@ -10,6 +10,8 @@ namespace MNV
     {
         public void OnShow() { }
 
+        public void OnSetup(bool willShow) { }
+
         public bool ShouldShow()
         {
             // By default, life is always shown when we are in hold on (i.e. retry popup is shown).
@@ -23,15 +25,25 @@ namespace MNV
     public class CrownHoldOnResourceBehaviour : IHoldOnResourceBehaviour
     {
         [SerializeField] private UIStreak _uiStreak;
+        [SerializeField] private UIHideItemStreakEvent _hideItemStreakEvent;
 
         [Inject] private readonly IMagicStreakController _magicStreakController;
 
         public void OnShow()
         {
-            _uiStreak?.TweenToStreak(0, 0.3f);
+            _uiStreak?.PlayLoseLoop(0, 0.3f);
         }
 
-        public bool ShouldShow() { return _magicStreakController.IsEventActive; }
+        public void OnSetup(bool willShow)
+        {
+            if (_hideItemStreakEvent != null)
+                _hideItemStreakEvent.Apply(willShow);
+        }
+
+        public bool ShouldShow()
+        {
+            return _magicStreakController.IsEventActive && _magicStreakController.CurrentStreak > 1; 
+        }
 
         public int GetQuantity()
         {
