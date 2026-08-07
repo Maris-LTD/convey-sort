@@ -6,7 +6,7 @@ namespace MNV
     [Serializable]
     public class RemoveAdsPackBehaviour : IPackBehaviour
     {
-        private const string RemoveAdsKey = "removeAds";
+        private const string RemoveAdsKey = "remove_ads";
         
         public bool ValidateActiveSelf(bool validate)
         {
