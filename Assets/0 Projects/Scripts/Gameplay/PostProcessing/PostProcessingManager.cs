@@ -13,7 +13,7 @@ namespace BallSort.Gameplay
         [SerializeField] private RenderObjects highLightOpaque;
         [SerializeField] private RenderObjects highlightTransparent;
         [SerializeField] private Camera mainCamera;
-
+        
         private float _defaultPostExposure;
         private ColorAdjustments _colorAdjustments;
 

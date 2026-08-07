@@ -108,6 +108,52 @@ namespace MNV
             return popup.IsShowing;
         }
 
+        /// <summary>
+        /// Như IsShowing nhưng tính cả lúc popup đang chạy tween đóng.
+        /// </summary>
+        public bool IsVisible<T>() where T : PopupBase
+        {
+            Type type = typeof(T);
+
+            if (!popupCache.TryGetValue(type, out PopupBase popup))
+                return false;
+
+            return popup != null && popup.IsVisible;
+        }
+
+        /// <summary>
+        /// Có bất kỳ popup nào đang chiếm màn hình (kể cả đang fade-out) hay không.
+        /// Dùng trước khi show popup tự động (daily bonus, offer...) để không đè lên
+        /// popup đang mở.
+        /// </summary>
+        public bool IsAnyVisible()
+        {
+            foreach (var popup in popupCache.Values)
+            {
+                if (popup != null && popup.IsVisible)
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Giống <see cref="IsAnyVisible"/> nhưng bỏ qua chính popup kiểu T.
+        /// </summary>
+        public bool IsAnyVisibleExcept<T>() where T : PopupBase
+        {
+            foreach (var pair in popupCache)
+            {
+                if (pair.Key == typeof(T))
+                    continue;
+
+                if (pair.Value != null && pair.Value.IsVisible)
+                    return true;
+            }
+
+            return false;
+        }
+
         public void CloseTopPopup()
         {
             while (popupStack.Count > 0)

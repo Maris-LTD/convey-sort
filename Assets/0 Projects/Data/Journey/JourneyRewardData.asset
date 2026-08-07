@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: JourneyRewardData
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Journey.JourneyRewardData
   rewards:
+  - rid: 7786619448724553827
   - rid: 2
   - rid: 3
   - rid: 4
@@ -73,7 +74,7 @@ MonoBehaviour:
         name: Chapter 1
         start: 1
         end: 20
-        imageIndex: 0
+        imageIndex: 1
     - rid: 5
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
@@ -102,7 +103,7 @@ MonoBehaviour:
         name: Chapter 2
         start: 21
         end: 40
-        imageIndex: 1
+        imageIndex: 2
     - rid: 9
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
@@ -131,7 +132,7 @@ MonoBehaviour:
         name: Chapter 3
         start: 41
         end: 60
-        imageIndex: 2
+        imageIndex: 3
     - rid: 13
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
@@ -160,7 +161,7 @@ MonoBehaviour:
         name: Chapter 4
         start: 61
         end: 80
-        imageIndex: 3
+        imageIndex: 4
     - rid: 17
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
@@ -189,7 +190,7 @@ MonoBehaviour:
         name: Chapter 5
         start: 81
         end: 100
-        imageIndex: 4
+        imageIndex: 5
     - rid: 21
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
@@ -225,7 +226,7 @@ MonoBehaviour:
         name: Chapter 6
         start: 101
         end: 150
-        imageIndex: 5
+        imageIndex: 6
     - rid: 26
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
@@ -261,7 +262,7 @@ MonoBehaviour:
         name: Chapter 7
         start: 151
         end: 200
-        imageIndex: 6
+        imageIndex: 7
     - rid: 32
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
@@ -276,7 +277,7 @@ MonoBehaviour:
         name: Chapter 8
         start: 201
         end: 250
-        imageIndex: 7
+        imageIndex: 8
     - rid: 36
       type: {class: LevelRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
       data:
@@ -314,4 +315,12 @@ MonoBehaviour:
         name: Chapter 9
         start: 251
         end: 300
-        imageIndex: 8
+        imageIndex: 9
+    - rid: 7786619448724553827
+      type: {class: ChapterRewardJourney, ns: BallSort.Journey, asm: Assembly-CSharp}
+      data:
+        level: 1
+        name: Chapter 0
+        start: 0
+        end: 0
+        imageIndex: 0

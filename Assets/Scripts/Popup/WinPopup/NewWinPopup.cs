@@ -129,6 +129,11 @@ namespace MNV.WinPopup
             if (_activeFace.levelText != null)
                 _activeFace.levelText.text = $"Level {_levelIndex}";
 
+            // Slider magic streak phải xét theo level VỪA CHƠI (_levelIndex), không theo
+            // UserData.level (đã ++ trước khi win popup hiện) -> tránh rò slider sang màn
+            // win của level ngay dưới mốc trigger (vd hiện ở "Level 19").
+            GetComponentInChildren<BallSort.MagicStreak.MagicStreakEndLevel>(true)?.Setup(_levelIndex);
+
             _activeFace.defaultCoin.text = $"+{_coin * _coinMultiplier}";
             _activeFace.adsCoin.text = $"<sprite=0>{_coin * _coinMultiplier * AdsMultiplier}";
 

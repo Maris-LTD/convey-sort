@@ -24,6 +24,8 @@ namespace BallSort.Gameplay
         [SerializeField] private BoxCollider2D  boxCollider2D;
         [SerializeField] private Transform receivePivot0;
         [SerializeField] private Transform receivePivot1;
+
+        [SerializeField] private GameObject conveyor;
         
         public ColorConfigDb colorConfig;
         public Renderer BoxOut => holderRenderers[0];
@@ -71,7 +73,7 @@ namespace BallSort.Gameplay
             else
             {
                 _gameAudio.Play(SfxId.TapOutFail);
-                _haptic.Play(HapticType.Failure);
+                // _haptic.Play(HapticType.Failure);
             }
         }
 
@@ -148,8 +150,8 @@ namespace BallSort.Gameplay
             _originalMaterials ??= holderRenderers.Select(r => r != null ? r.sharedMaterial : null).ToList();
             if (holderRenderers.Count > 0 && holderRenderers[0] != null && outMaterial != null)
                 holderRenderers[0].sharedMaterial = outMaterial;
-            if (holderRenderers.Count > 1 && holderRenderers[1] != null && inMaterial != null)
-                holderRenderers[1].sharedMaterial = inMaterial;
+            // if (holderRenderers.Count > 1 && holderRenderers[1] != null && inMaterial != null)
+            //     holderRenderers[1].sharedMaterial = inMaterial;
         }
 
         public void RestoreOriginalMaterials()
@@ -164,7 +166,10 @@ namespace BallSort.Gameplay
 
         public void SetMoverView(int index, MoverView moverView) => moverViewStack.Set(index, moverView);
 
-        public void Bind(Holder holder, IBoardService boardService, IGameplayRegistry registry)
+        public void PlayPopIn(float startDelay) => moverViewStack.PlayPopIn(startDelay);
+
+        // spawnMovers = false leaves the holder empty (level-transition visual: the real level pops its movers in).
+        public void Bind(Holder holder, IBoardService boardService, IGameplayRegistry registry, bool spawnMovers = true)
         {
             _holder = holder;
             _registry = registry;
@@ -184,7 +189,7 @@ namespace BallSort.Gameplay
             // Bind view modifiers FIRST using the Hybrid pattern
             viewModifierBinder.Bind(this, holder.Modifiers);
 
-            moverViewStack.Spawn(holder);
+            moverViewStack.Spawn(holder, spawnMovers);
 
             var pos = transform.position;
             var moveDir = boardService.GetMovementDirection(pos, holder.Data.linkedTrack);
@@ -198,7 +203,7 @@ namespace BallSort.Gameplay
 
             if (_moverContainer != null) _moverContainer.CacheReleaseSide();
 
-            HolderLayers.Apply(gameObject, holder);
+            HolderLayers.Apply(gameObject, holder, conveyor);
             HolderAnimator.PlayIdle();
         }
 
@@ -231,6 +236,7 @@ namespace BallSort.Gameplay
             _holder.OnMoverReceived += moverViewStack.OnReceived;
             _holder.OnMoverRemoved += moverViewStack.OnRemoved;
             _holder.OnMoverRepositionedRequested += moverViewStack.OnReposition;
+            _holder.OnMoverCompactRequested += moverViewStack.OnCompact;
             _holder.OnLayerChanged += UpdateHolderLayer;
         }
 
@@ -240,6 +246,7 @@ namespace BallSort.Gameplay
             _holder.OnMoverReceived -= moverViewStack.OnReceived;
             _holder.OnMoverRemoved -= moverViewStack.OnRemoved;
             _holder.OnMoverRepositionedRequested -= moverViewStack.OnReposition;
+            _holder.OnMoverCompactRequested -= moverViewStack.OnCompact;
             _holder.OnLayerChanged -= UpdateHolderLayer;
         }
 
@@ -254,7 +261,7 @@ namespace BallSort.Gameplay
         private void UpdateHolderLayer()
         {
             if (_holder == null) return;
-            HolderLayers.Apply(gameObject, _holder);
+            HolderLayers.Apply(gameObject, _holder, conveyor);
         }
     }
 }

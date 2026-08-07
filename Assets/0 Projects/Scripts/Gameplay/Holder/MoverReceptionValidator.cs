@@ -28,21 +28,22 @@ namespace BallSort.Gameplay
                 return false;
             }
 
-            if (IsReceptionBlockedByResidents(holderMovers))
-            {
-                return false;
-            }
-
             Mover firstMover = null;
-            foreach (var m in holderMovers)
+            int firstMoverIndex = -1;
+            for (int i = 0; i < holderMovers.Count; i++)
             {
-                if (m != null)
+                if (holderMovers[i] != null)
                 {
-                    firstMover = m;
+                    firstMover = holderMovers[i];
+                    firstMoverIndex = i;
                     break;
                 }
             }
 
+            if (IsReceptionBlocked(holderMovers, firstMoverIndex, currentHolder.Width))
+            {
+                return false;
+            }
 
             bool canReceive = !(firstMover != null &&
                                 firstMover.ColorId != mover.ColorId);
@@ -84,10 +85,19 @@ namespace BallSort.Gameplay
         }
 
 
-        private bool IsReceptionBlockedByResidents(IReadOnlyList<Mover> holderMovers)
+        // Only the front-most occupied layer (row of Width slots) can block reception: an incoming mover
+        // stacks onto that layer, so blockers sitting deeper in the holder are irrelevant.
+        private bool IsReceptionBlocked(IReadOnlyList<Mover> holderMovers, int firstMoverIndex, int width)
         {
-            foreach (var m in holderMovers)
+            if (firstMoverIndex < 0) return false;
+
+            if (width <= 0) width = 1;
+            int layerStart = firstMoverIndex / width * width;
+            int layerEnd = System.Math.Min(layerStart + width, holderMovers.Count);
+
+            for (int i = layerStart; i < layerEnd; i++)
             {
+                var m = holderMovers[i];
                 if (m == null) continue;
 
                 foreach (var mod in m.Modifiers)

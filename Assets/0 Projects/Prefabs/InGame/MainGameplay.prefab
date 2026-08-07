@@ -49,6 +49,8 @@ MonoBehaviour:
   movementData: {fileID: 11400000, guid: 799a2926dceb64046a766b134906937d, type: 2}
   viewPool: {fileID: 4358998894697254507}
   splineMoverRemover: {fileID: 5171173711363411234}
+  popInStartDelay: 1.5
+  popInHolderStagger: 0.05
 --- !u!114 &4358998894697254507
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -594,6 +596,8 @@ MonoBehaviour:
   tutorialManager: {fileID: 0}
   boosterManager: {fileID: 5083686567708499698}
   newFeatureIntro: {fileID: 553008950733195959}
+  colorConfig: {fileID: 11400000, guid: dcb14326c44059e41ad51eec45c5d7ec, type: 2}
+  logLevelBalance: 1
 --- !u!114 &5473087127103868882
 MonoBehaviour:
   m_ObjectHideFlags: 0

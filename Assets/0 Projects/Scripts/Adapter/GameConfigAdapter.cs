@@ -163,5 +163,15 @@ namespace BallSort.Adapter
                 return remoteValue;
             }
         }
+
+        public static string LevelBalanceConfig
+        {
+            get
+            {
+                const string defaultString = "H4sIAAAAAAAA/82QwQrCQAxEf0chgUxq+ztSqNBDtdCb0I93YgsrbERP4rJkBhLeThbamDTQzqSDwkxgUKc6taW2hrNCeEWW/jbMVx3nabgsB9fTUaf+Tgta+Y+BFRJRk7PGGk5jsY3t+sNM/Nzt2SRX9DctwapKjr9yorGvi5QV9gMMNawg62iFW1yW0GMYNTSN+N59iX3WBwoDbr/MAgAA";
+                var remoteValue = RemoteConfigManager.GetString("LevelBalanceConfig", defaultString);
+                return string.IsNullOrEmpty(remoteValue) ? defaultString : remoteValue;
+            }
+        }
     }
 }

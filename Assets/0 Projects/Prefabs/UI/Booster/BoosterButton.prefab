@@ -1102,6 +1102,7 @@ GameObject:
   - component: {fileID: 4892989740699656567}
   - component: {fileID: 2118357192943558584}
   - component: {fileID: 6120699074712158765}
+  - component: {fileID: 3062951552602617791}
   m_Layer: 5
   m_Name: Unlocked
   m_TagString: Untagged
@@ -1246,6 +1247,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3062951552602617791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6523532542065630976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eada39a799bc21b42b689ff0c9cd5c76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.MyButton
 --- !u!1 &6718551702767253863
 GameObject:
   m_ObjectHideFlags: 0
@@ -1573,6 +1586,7 @@ MonoBehaviour:
           m_BoolArgument: 0
         m_CallState: 2
   rewardSfxId: 43
+  rewardHapticType: 1
 --- !u!114 &223702759730342752
 MonoBehaviour:
   m_ObjectHideFlags: 0

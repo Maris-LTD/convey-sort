@@ -16,6 +16,7 @@ namespace MNV.Notification
     {
         private const string TAG = "[NotificationService]";
         private const string CONFIG_PATH = "NotificationConfig";
+        private const string ENABLED_KEY = "notification_enabled";
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         private const string AndroidPostNotificationPermission =
@@ -23,6 +24,28 @@ namespace MNV.Notification
 #endif
 
         private static NotificationConfig config;
+
+        public static bool IsEnabled =>
+            PlayerPrefs.GetInt(ENABLED_KEY, 1) == 1;
+
+        public static void SetEnabled(bool enabled)
+        {
+            PlayerPrefs.SetInt(ENABLED_KEY, enabled ? 1 : 0);
+            PlayerPrefs.Save();
+
+            if (!enabled)
+            {
+                ClearAll();
+
+                Debug.Log($"{TAG} Disabled. Cleared all notifications.");
+                return;
+            }
+
+            if (HasPermission())
+            {
+                RefreshSchedule();
+            }
+        }
 
         public static void Init()
         {
@@ -119,6 +142,12 @@ namespace MNV.Notification
 
         private static void ScheduleAll()
         {
+            if (!IsEnabled)
+            {
+                Debug.Log($"{TAG} Disabled by setting. Skip schedule.");
+                return;
+            }
+
             if (config.notifications == null ||
                 config.notifications.Length == 0)
                 return;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using MNV;
 using UnityEngine;
 
@@ -30,6 +30,9 @@ namespace BallSort.Journey
 #endif
         private string imageIndex;
         
+        private static readonly System.Collections.Generic.Dictionary<string, Sprite> SpriteCache = new();
+        private static readonly System.Collections.Generic.Dictionary<string, Sprite> BackgroundSpriteCache = new();
+
         [NonSerialized] private Sprite _sprite;
         [NonSerialized] private Sprite _rewardBackgroundSprite;
 
@@ -37,8 +40,14 @@ namespace BallSort.Journey
         {
             get
             {
-                if (_sprite == null)
-                    _sprite = Resources.Load<Sprite>("UI/Journey/ChapterImage/" + imageIndex);
+                if (_sprite == null && !string.IsNullOrEmpty(imageIndex))
+                {
+                    if (!SpriteCache.TryGetValue(imageIndex, out _sprite) || _sprite == null)
+                    {
+                        _sprite = Resources.Load<Sprite>("UI/Journey/ChapterImage/" + imageIndex);
+                        SpriteCache[imageIndex] = _sprite;
+                    }
+                }
                 return _sprite;
             }
         }
@@ -47,11 +56,25 @@ namespace BallSort.Journey
         {
             get
             {
-                if (_rewardBackgroundSprite == null)
-                    _rewardBackgroundSprite = Resources.Load<Sprite>("UI/Journey/Background/" + imageIndex);
+                if (_rewardBackgroundSprite == null && !string.IsNullOrEmpty(imageIndex))
+                {
+                    if (!BackgroundSpriteCache.TryGetValue(imageIndex, out _rewardBackgroundSprite) || _rewardBackgroundSprite == null)
+                    {
+                        _rewardBackgroundSprite = Resources.Load<Sprite>("UI/Journey/Background/" + imageIndex);
+                        BackgroundSpriteCache[imageIndex] = _rewardBackgroundSprite;
+                    }
+                }
                 return _rewardBackgroundSprite;
             }
         }
+
+        /// <summary>
+        /// Chapter DEFAULT: ảnh "0" là ảnh journey ai cũng có sẵn từ đầu, không phải thưởng mở khoá
+        /// theo mốc level. Nên nó không có khoảng "Level start - end" để hiển thị.
+        /// </summary>
+        public bool IsDefaultChapter => imageIndex == DefaultImageIndex;
+
+        private const string DefaultImageIndex = "0";
 
         public override bool IsValid()
         {

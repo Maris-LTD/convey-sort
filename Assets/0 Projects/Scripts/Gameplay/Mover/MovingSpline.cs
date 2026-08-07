@@ -20,6 +20,7 @@ namespace BallSort.Gameplay
         private Vector3 _lastPosition;
         private readonly Dictionary<Holder, double> _currentTrackHolders = new();
         private readonly Dictionary<Holder, (double minDist, double maxDist)> _holderReceivingRanges = new();
+        private readonly HashSet<int> _visitedTracks = new();
         private System.IDisposable _holderSpawnedSubscription;
 
         private float _transitionProgress;
@@ -80,11 +81,11 @@ namespace BallSort.Gameplay
             float minDistance = float.MaxValue;
 
             int currTrackId = _currentTrackId;
-            HashSet<int> visited = new HashSet<int>();
+            _visitedTracks.Clear();
 
-            while (!visited.Contains(currTrackId))
+            while (!_visitedTracks.Contains(currTrackId))
             {
-                visited.Add(currTrackId);
+                _visitedTracks.Add(currTrackId);
                 var path = board.GetPath(currTrackId);
                 if (path != null && path.SplineComputer != null)
                 {
@@ -180,7 +181,10 @@ namespace BallSort.Gameplay
         {
             if (!_isMoving || _currentPath == null) return;
 
-            var currentPos = movementContext.movement.transform.position;
+            var moverTransform = movementContext.movement.transform;
+            var movementData = movementContext.movement.MovementData;
+
+            var currentPos = moverTransform.position;
             _traveledDistance += Vector3.Distance(currentPos, _lastPosition);
             _lastPosition = currentPos;
 
@@ -188,6 +192,14 @@ namespace BallSort.Gameplay
             Transform target = movementContext.movement.TargetObject;
             if (target != null)
             {
+                // The target is a slot point, so the board already tracks its arc position and the
+                // track it sits on. Reading those avoids projecting onto every track to re-derive
+                // what is already known.
+                double targetSlotDist = 0.0;
+                int targetSlotTrackId = -1;
+                bool hasSlotInfo = board != null &&
+                                   board.TryGetSlotInfo(target, out targetSlotDist, out targetSlotTrackId);
+
                 // Check if target is behind the mover along the path loop
                 bool isTargetBehind = false;
                 if (board != null)
@@ -195,8 +207,17 @@ namespace BallSort.Gameplay
                     double totalLength = board.GetTotalPathLength();
                     if (totalLength > 0f)
                     {
-                        double moverDist = board.GetCumulativeDistance(movementContext.movement.transform.position);
-                        double targetDist = board.GetCumulativeDistance(target.position);
+                        // The mover is re-parented onto _currentPath on every track switch, so its
+                        // arc position comes from that single spline instead of a search over all.
+                        if (!board.TryGetCumulativeDistanceOnTrack(_currentTrackId, currentPos,
+                                out double moverDist))
+                        {
+                            moverDist = board.GetCumulativeDistance(currentPos);
+                        }
+
+                        double targetDist = hasSlotInfo
+                            ? targetSlotDist
+                            : board.GetCumulativeDistance(target.position);
 
                         double distanceForward;
                         if (board.V >= 0f)
@@ -222,7 +243,9 @@ namespace BallSort.Gameplay
                     return;
                 }
 
-                int targetTrackId = GetTrackIdOfPosition(target.position);
+                int targetTrackId = hasSlotInfo
+                    ? targetSlotTrackId
+                    : GetTrackIdOfPosition(target.position);
                 bool isSameTrack = (targetTrackId == _currentTrackId);
 
                 if (_transitionProgress < 1f)
@@ -245,22 +268,22 @@ namespace BallSort.Gameplay
                     }
 
                     // Follow target/end position and rotation
-                    float speed = (movementContext.movement.MovementData != null)
-                        ? movementContext.movement.MovementData.lerpSpeed
+                    float speed = (movementData != null)
+                        ? movementData.lerpSpeed
                         : 5f;
 
                     _transitionProgress += Time.deltaTime * speed;
                     float t = Mathf.Clamp01(_transitionProgress);
 
-                    lerpTargetPos.z += movementContext.movement.MovementData.onSplineOffset;
-                    
-                    movementContext.movement.transform.position = Vector3.Lerp(
+                    lerpTargetPos.z += movementData.onSplineOffset;
+
+                    moverTransform.position = Vector3.Lerp(
                         _startPosition,
                         lerpTargetPos,
                         t
                     );
 
-                    movementContext.movement.transform.rotation = Quaternion.Slerp(
+                    moverTransform.rotation = Quaternion.Slerp(
                         _startRotation,
                         lerpTargetRot,
                         t
@@ -288,14 +311,14 @@ namespace BallSort.Gameplay
                                     : nextPath.SplineComputer.Evaluate(0.0);
                                 
                                 var targetPos = sampleNextStart.position;
-                                targetPos.z += movementContext.movement.MovementData.onSplineOffset;
+                                targetPos.z += movementData.onSplineOffset;
 
-                                movementContext.movement.transform.position = targetPos;
-                                movementContext.movement.transform.rotation = GetSampleRotation(sampleNextStart);
+                                moverTransform.position = targetPos;
+                                moverTransform.rotation = GetSampleRotation(sampleNextStart);
 
                                 // Reset transition to continue lerping towards the target on the new track
-                                _startPosition = movementContext.movement.transform.position;
-                                _startRotation = movementContext.movement.transform.rotation;
+                                _startPosition = moverTransform.position;
+                                _startRotation = moverTransform.rotation;
                                 _transitionProgress = 0f;
                             }
                         }
@@ -304,10 +327,10 @@ namespace BallSort.Gameplay
                 else
                 {
                     var targetPos = target.position;
-                    targetPos.z += movementContext.movement.MovementData.onSplineOffset;
-                    
-                    movementContext.movement.transform.position = targetPos;
-                    movementContext.movement.transform.rotation = target.rotation;
+                    targetPos.z += movementData.onSplineOffset;
+
+                    moverTransform.position = targetPos;
+                    moverTransform.rotation = target.rotation;
 
                     if (!isSameTrack)
                     {
@@ -335,7 +358,7 @@ namespace BallSort.Gameplay
                         float trackLen = _currentPath.Length();
                         bool closed = _currentPath.IsClosed;
                         double moverCumDist = _currentPath.SplineComputer
-                            .Project(movementContext.movement.transform.position).percent * trackLen;
+                            .Project(moverTransform.position).percent * trackLen;
 
                         // Swept range [sweepLo, sweepHi]: the arc travelled this frame. On a closed
                         // track the percent wraps 1->0 at the seam, so unwrap the per-frame delta to
@@ -354,7 +377,7 @@ namespace BallSort.Gameplay
                                 // until it actually travels into a receive window; don't count the
                                 // teleport gap as travelled distance.
                                 _traveledDistance = 0f;
-                                _lastPosition = movementContext.movement.transform.position;
+                                _lastPosition = moverTransform.position;
                                 _hasLastCumDist = false;
                                 return;
                             }

@@ -103,7 +103,7 @@ namespace MNV
             }
             else
             {
-                OpenConfirmFailPopup();
+                OpenQuitPopup();
             }
         }
 
@@ -115,21 +115,9 @@ namespace MNV
             _sweepTween = holdOnController.GetComponent<RectTransform>().DOAnchorPosX(targetX, SweepDuration).OnComplete(holdOnController.OnShowNextResource);
         }
 
-        private void OpenConfirmFailPopup()
-        {
-            var confirmFailPopup = PopupManager.Instance.Get<ConfirmFailPopup>();
-            if (confirmFailPopup != null)
-            {
-                confirmFailPopup.Init(false, OnConfirmFailPopup);
-            }
-
-            PopupManager.Instance.Show<ConfirmFailPopup>();
-        }
-
-        private void OnConfirmFailPopup()
+        private void OpenQuitPopup()
         {
             PopupManager.Instance.Hide<LosePopup>();
-            PopupManager.Instance.Hide<ConfirmFailPopup>();
 
             var quitPopup = PopupManager.Instance.Get<QuitPopup>();
             if (quitPopup != null)

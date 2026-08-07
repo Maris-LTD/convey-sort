@@ -192,8 +192,23 @@ namespace MNV
             PopupManager.Instance.Show<PurchaseFailedPopup>();
         }
 
-        // Subscribed only to silence SDK warnings about missing listeners on Connect/FetchProducts.
-        private void OnProductsFetched(List<Product> products) { }
+        private void OnProductsFetched(List<Product> products)
+        {
+#if UNITY_EDITOR || UNITY_STANDALONE
+            // FakeStore tra "$0.01" cho moi product -> bo qua de ShopItem dung gia trong config.
+            IapPriceCatalog.SetPrices(null);
+#else
+            var prices = new Dictionary<string, string>(products.Count);
+            foreach (var product in products)
+            {
+                var localizedPrice = product?.metadata?.localizedPriceString;
+                if (!string.IsNullOrEmpty(localizedPrice))
+                    prices[product.definition.id] = localizedPrice;
+            }
+
+            IapPriceCatalog.SetPrices(prices);
+#endif
+        }
 
         private void OnProductsFetchFailed(ProductFetchFailed failure)
         {

@@ -9,7 +9,7 @@ namespace BallSort.GameData
 {
     public static class LevelLoader
     {
-        public const int MaxLevelIndex = 215;
+        public const int MaxLevelIndex = 189;
         public const float ReadyTimeoutSeconds = 3f;
 
         // Đồng bộ có chủ đích: LevelSlideController cần board dựng xong ngay trong frame onArrived,

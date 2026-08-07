@@ -13,7 +13,9 @@ namespace BallSort.Gameplay
     {
         
         [SerializeField] private Animator animator;
-        
+        [SerializeField] private float popInDuration = 0.25f;
+        [SerializeField] private float popInStagger = 0.05f;
+
         [Inject] private readonly ISpawner _spawner;
         [Inject] private readonly IEventBus _eventBus;
 
@@ -32,6 +34,31 @@ namespace BallSort.Gameplay
             animator.SetTrigger(_completed);
         }
         
+        // Start-of-level pop: deepest slot first, each mover scaling up from zero.
+        public void AnimatePopIn(IReadOnlyList<MoverView> views, float startDelay)
+        {
+            if (views == null) return;
+
+            float delay = startDelay;
+            for (int i = views.Count - 1; i >= 0; i--)
+            {
+                var moverView = views[i];
+                if (moverView == null) continue;
+
+                // Resting scale comes from MoverMovementData.inScale, so capture it instead of assuming one.
+                Vector3 restScale = moverView.transform.localScale;
+                moverView.transform.localScale = Vector3.zero;
+
+                var tween = moverView.transform.DOScale(restScale, popInDuration)
+                    .SetDelay(delay)
+                    .SetEase(Ease.OutBack);
+                tween.OnComplete(() => _activeTweens.Remove(tween));
+                _activeTweens.Add(tween);
+
+                delay += popInStagger;
+            }
+        }
+
         public void AnimateRemove(MoverView moverView, int index, IGameplayRegistry registry)
         {
             if (moverView == null) return;
@@ -56,7 +83,7 @@ namespace BallSort.Gameplay
         }
 
         public void AnimateReposition(IReadOnlyList<(MoverView view, Transform slot)> moves, Holder holder,
-            Action onComplete)
+            Action onComplete, bool sideStep = true)
         {
             int total = moves.Count;
             if (total == 0)
@@ -92,12 +119,13 @@ namespace BallSort.Gameplay
 
                 seq.Append(moverView.transform.DOLocalMoveZ(-liftHeight, durationLift).SetEase(Ease.OutQuad));
 
-                if (isGoingDown)
+                if (sideStep && isGoingDown)
                 {
                     seq.Append(moverView.transform.DOLocalMoveX(tempLocalX, durationX1).SetEase(Ease.InOutQuad));
                 }
-                else
+                else if (sideStep)
                 {
+                    // Keeps upward movers in sync with the ones taking the sideways detour.
                     seq.AppendInterval(durationX1);
                 }
 
