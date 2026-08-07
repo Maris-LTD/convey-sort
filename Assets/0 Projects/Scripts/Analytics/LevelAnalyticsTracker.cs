@@ -69,16 +69,18 @@ namespace BallSort.Analytics
         {
             if (reasonIds == null || reasonIds.Count == 0) return FailReason.Other;
 
+            // Không return ở nhánh default: id lạ phải ĐI TIẾP sang phần tử sau, nếu không
+            // reasonIds = [<id lạ>, "no_move"] bị gom hết về `other` và mất lý do thật.
             foreach (var id in reasonIds)
             {
                 switch (id)
                 {
-                    case "no_move": return FailReason.OutOfMoves;
+                    // KHÔNG phải OutOfMoves: ball sort không có ngân sách lượt, thua = KẸT.
+                    // Nhãn `no_move` giữ nguyên token của game, class là `deadlock` (registry).
+                    case "no_move": return FailReason.NoMove;
                     case "deadlock": return FailReason.Deadlock;
                     case "out_of_lives": return FailReason.OutOfLives;
                     case "trap": return FailReason.Trap;
-                    default:
-                        return FailReason.Other;
                 }
             }
 
