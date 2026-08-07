@@ -250,6 +250,7 @@ namespace BallSort.MagicStreak
             UserData.Data.magicStreakClaimedMilestones = 0;
             UserData.Data.magicStreakEventCompleted = false;
             UserData.Data.magicStreakActivationWeek = GetISOWeekNumber(now);
+            UserData.Data.magicStreakIntroScrolled = false;
             UserData.Save();
 
             _remainingTime = GetTimeRemaining();

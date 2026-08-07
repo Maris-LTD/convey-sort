@@ -29,6 +29,16 @@ namespace BallSort.Journey
                 _rewardImage.sprite = chapterReward.Sprite;
                 _chapterNameText.text = chapterReward.name;
                 _levelRangeText.text = $"Level {chapterReward.start} - {chapterReward.end}";
+
+                if (chapterReward.start == 0 && chapterReward.end == 0)
+                {
+                    _levelRangeText.gameObject.SetActive(false);
+                }
+                else
+                {
+                    _levelRangeText.gameObject.SetActive(true);
+                }
+                
                 return;
             }
 
