@@ -11,8 +11,8 @@ GameObject:
   - component: {fileID: 3376607704636337613}
   - component: {fileID: 35244044622962737}
   - component: {fileID: 803543514774798540}
-  - component: {fileID: 8675392643561029690}
   - component: {fileID: 8460615251846209031}
+  - component: {fileID: 8675392643561029690}
   m_Layer: 5
   m_Name: SuperHardGroup
   m_TagString: Untagged
@@ -79,31 +79,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &8675392643561029690
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 138492771744206006}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ed911e8922bb7b408a8465e024d4eb6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ChocDino.UIFX::ChocDino.UIFX.DropShadowFilter
-  _strength: 1
-  _renderSpace: 0
-  _expand: 1
-  _sourceArea: 0
-  _downSample: 8
-  _blur: 12
-  _sourceAlpha: 1
-  _angle: 180
-  _distance: 8
-  _spread: 0
-  _hardness: 1
-  _color: {r: 0, g: 0, b: 0, a: 0.7058824}
-  _mode: 2
 --- !u!114 &8460615251846209031
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -198,6 +173,31 @@ MonoBehaviour:
   _sourceAlpha: 1
   _alphaMin: 0
   _alphaMax: 255
+--- !u!114 &8675392643561029690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 138492771744206006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ed911e8922bb7b408a8465e024d4eb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChocDino.UIFX::ChocDino.UIFX.DropShadowFilter
+  _strength: 1
+  _renderSpace: 0
+  _expand: 1
+  _sourceArea: 0
+  _downSample: 8
+  _blur: 12
+  _sourceAlpha: 1
+  _angle: 180
+  _distance: 8
+  _spread: 0
+  _hardness: 1
+  _color: {r: 0, g: 0, b: 0, a: 0.7058824}
+  _mode: 2
 --- !u!1 &418606809814157813
 GameObject:
   m_ObjectHideFlags: 0
@@ -2044,8 +2044,8 @@ GameObject:
   - component: {fileID: 5447342548803430490}
   - component: {fileID: 2646301870139111196}
   - component: {fileID: 7690561779829173493}
-  - component: {fileID: 5899547737863891948}
   - component: {fileID: 748670984401891288}
+  - component: {fileID: 5899547737863891948}
   m_Layer: 5
   m_Name: HardGroup
   m_TagString: Untagged
@@ -2112,31 +2112,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &5899547737863891948
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6894501464435362383}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ed911e8922bb7b408a8465e024d4eb6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ChocDino.UIFX::ChocDino.UIFX.DropShadowFilter
-  _strength: 1
-  _renderSpace: 0
-  _expand: 1
-  _sourceArea: 0
-  _downSample: 8
-  _blur: 12
-  _sourceAlpha: 1
-  _angle: 180
-  _distance: 8
-  _spread: 0
-  _hardness: 1
-  _color: {r: 0, g: 0, b: 0, a: 0.7058824}
-  _mode: 2
 --- !u!114 &748670984401891288
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2231,6 +2206,31 @@ MonoBehaviour:
   _sourceAlpha: 1
   _alphaMin: 0
   _alphaMax: 255
+--- !u!114 &5899547737863891948
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6894501464435362383}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ed911e8922bb7b408a8465e024d4eb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChocDino.UIFX::ChocDino.UIFX.DropShadowFilter
+  _strength: 1
+  _renderSpace: 0
+  _expand: 1
+  _sourceArea: 0
+  _downSample: 8
+  _blur: 12
+  _sourceAlpha: 1
+  _angle: 180
+  _distance: 8
+  _spread: 0
+  _hardness: 1
+  _color: {r: 0, g: 0, b: 0, a: 0.7058824}
+  _mode: 2
 --- !u!1 &7236062946197384038
 GameObject:
   m_ObjectHideFlags: 0
@@ -2861,8 +2861,8 @@ GameObject:
   - component: {fileID: 7433019211982821436}
   - component: {fileID: 5650049703162822110}
   - component: {fileID: 1244280449694253284}
-  - component: {fileID: 6280199088435287542}
   - component: {fileID: 8859748074277311487}
+  - component: {fileID: 6280199088435287542}
   m_Layer: 5
   m_Name: NormalGroup
   m_TagString: Untagged
@@ -2928,31 +2928,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &6280199088435287542
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8845202005668380568}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ed911e8922bb7b408a8465e024d4eb6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ChocDino.UIFX::ChocDino.UIFX.DropShadowFilter
-  _strength: 1
-  _renderSpace: 0
-  _expand: 1
-  _sourceArea: 0
-  _downSample: 8
-  _blur: 12
-  _sourceAlpha: 1
-  _angle: 180
-  _distance: 8
-  _spread: 0
-  _hardness: 1
-  _color: {r: 0, g: 0, b: 0, a: 0.7058824}
-  _mode: 2
 --- !u!114 &8859748074277311487
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3047,6 +3022,31 @@ MonoBehaviour:
   _sourceAlpha: 1
   _alphaMin: 0
   _alphaMax: 255
+--- !u!114 &6280199088435287542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8845202005668380568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ed911e8922bb7b408a8465e024d4eb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChocDino.UIFX::ChocDino.UIFX.DropShadowFilter
+  _strength: 1
+  _renderSpace: 0
+  _expand: 1
+  _sourceArea: 0
+  _downSample: 8
+  _blur: 12
+  _sourceAlpha: 1
+  _angle: 180
+  _distance: 8
+  _spread: 0
+  _hardness: 1
+  _color: {r: 0, g: 0, b: 0, a: 0.7058824}
+  _mode: 2
 --- !u!1 &8989110961314775721
 GameObject:
   m_ObjectHideFlags: 0
