@@ -78,20 +78,15 @@ namespace MNV
         {
             _offerShownRoutine = null;
             _offerShownLogged = false;
+            IapPriceCatalog.OnPricesUpdated -= RefreshPrice;
         }
 
         private void OnEnable()
         {
             ScheduleOfferShown();
-        private void OnEnable()
-        {
             IapPriceCatalog.OnPricesUpdated += RefreshPrice;
         }
-
-        private void OnDisable()
-        {
-            IapPriceCatalog.OnPricesUpdated -= RefreshPrice;
-        }
+        
 
         public void SetUp(BundleDetail data, Action callBack = null)
         {
