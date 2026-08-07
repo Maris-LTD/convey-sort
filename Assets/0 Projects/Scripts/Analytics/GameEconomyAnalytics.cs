@@ -9,8 +9,6 @@ namespace BallSort.Analytics
     /// <summary>
     /// Helper mỏng bọc SDK cho dòng tài nguyên (economy). Gọi tại call-site nơi biết rõ
     /// nguồn (Source.*) / đích (Sink.*). Bắn qua SDK LiveOpsAnalytics (event resource_earn/spend),
-    /// KHÔNG dùng tên tự đặt — dùng đúng hằng trong AnalyticsSchema (registry studio).
-    ///
     /// resourceType/source/sink là các hằng closed-enum: giá trị lạ sẽ bị SDK gom về 'unknown'.
     /// </summary>
     public static class GameEconomyAnalytics
@@ -31,7 +29,6 @@ namespace BallSort.Analytics
         public static void Spend(string resourceType, long amount, string sink)
         {
             if (amount <= 0) return;
-            // amount LUÔN DƯƠNG; nhận/tiêu phân biệt bằng event (resource_earn vs resource_spend).
             AnalyticsDebug.Log($"resource_spend {resourceType} {amount} sink={sink} balance={BalanceOf(resourceType)}");
             LiveOpsAnalytics.Track(EventName.ResourceSpend, new Dictionary<string, object>
             {

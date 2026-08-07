@@ -78,7 +78,7 @@ namespace BallSort
 
             // Interstitial KHÔNG có nút -> game tự khởi động, nên offered+requested cùng lúc là ĐÚNG
             // (docs: "Requested – user taps or game initiates playback"). Chỉ rewarded mới cần tách.
-            // Shown/Finished/Clicked/DisplayFailed do AdsFunnelTracker bắn từ MaxSdkCallbacks.
+            // Shown/Finished/Clicked/DisplayFailed do AdsAnalyticsTracker bắn từ MaxSdkCallbacks.
             var reqId = LiveOpsAnalytics.Ads.Offered(AdFormat.Interstitial, pl);
             LiveOpsAnalytics.Ads.Requested(reqId, AdFormat.Interstitial, pl);
 
@@ -86,7 +86,7 @@ namespace BallSort
 
             if (interReady && interAllowed)
             {
-                Analytics.AdsFunnelTracker.Instance?.BeginShow(reqId, AdFormat.Interstitial, pl);
+                Analytics.AdsAnalyticsTracker.Instance?.BeginShow(reqId, AdFormat.Interstitial, pl);
                 if (AdsManager.Instance.ShowInterstitial(() =>
                     {
                         onComplete?.Invoke();
@@ -108,7 +108,7 @@ namespace BallSort
                     _adsConfigService.NotifyInterShown();
                     return true;
                 }
-                Analytics.AdsFunnelTracker.Instance?.CancelShow(); // show không khởi động được
+                Analytics.AdsAnalyticsTracker.Instance?.CancelShow(); // show không khởi động được
             }
 
             onFail?.Invoke();
@@ -156,8 +156,8 @@ namespace BallSort
 
             if (rewardReady && rewardAllowed)
             {
-                // Shown/Finished (kèm isRewardGranted THẬT, cả khi đóng sớm)/Clicked -> AdsFunnelTracker.
-                Analytics.AdsFunnelTracker.Instance?.BeginShow(reqId, AdFormat.Rewarded, pl);
+                // Shown/Finished (kèm isRewardGranted THẬT, cả khi đóng sớm)/Clicked -> AdsAnalyticsTracker.
+                Analytics.AdsAnalyticsTracker.Instance?.BeginShow(reqId, AdFormat.Rewarded, pl);
                 if (AdsManager.Instance.ShowRewarded(() =>
                     {
                         onComplete?.Invoke();
@@ -179,7 +179,7 @@ namespace BallSort
                     _adsConfigService.NotifyRewardShown();
                     return true;
                 }
-                Analytics.AdsFunnelTracker.Instance?.CancelShow();
+                Analytics.AdsAnalyticsTracker.Instance?.CancelShow();
             }
 
             onFail?.Invoke();

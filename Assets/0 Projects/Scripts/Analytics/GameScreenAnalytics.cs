@@ -5,27 +5,13 @@ using Game = VCGames.LiveOps.Analytics.Game;
 
 namespace BallSort.Analytics
 {
-    /// <summary>
-    /// Helper mỏng bọc SDK cho User Activity: màn hình (screen_view) và click (ui_click).
-    /// screen_name/element_id là enum OPEN nên nhận cả giá trị chưa khai; ta chuẩn hoá tên
-    /// kiểu PascalCase (vd "NoMovesPopup") -> snake_case ("no_moves_popup") để KHỚP đúng
-    /// các hằng ScreenName trong registry (chúng chính là snake_case của tên popup).
-    /// </summary>
     public static class GameScreenAnalytics
     {
-        // previous_screen là THỦ CÔNG (docs): giữ màn trước để dựng navigation graph.
         private static string _lastScreen;
 
-        // Màn NỀN đang mở (Home/InGame/page) — KHÔNG phải popup. Cần để lúc đóng popup cuối cùng
-        // biết quay về đâu; thiếu nó thì _lastScreen dính lại popup vừa tắt và mọi ui_click sau đó
-        // bị gán sai màn.
         private static string _baseScreen;
 
-        // Tên CLASS không snake ra đúng hằng registry. Không đổi tên class vì prefab tham chiếu
-        // script theo tên đó — đổi là vỡ tham chiếu; map ở đây rẻ hơn và không rủi ro.
-        //   LoadingPopup    -> loading            (registry chỉ có 'loading')
-        //   PopupSettings   -> settings           (class đặt ngược, file tên SettingsPopup.cs)
-        //   MagicStreakPopUp-> magic_streak_popup (chữ 'U' hoa làm ToSnake cắt thành pop_up)
+
         private static readonly Dictionary<string, string> ScreenNameOverrides = new()
         {
             ["LoadingPopup"] = Game.ScreenName.Loading,
@@ -52,20 +38,14 @@ namespace BallSort.Analytics
         {
             var snake = Resolve(screenName);
             _baseScreen = snake;
-
-            // Chặn trùng: màn nền được chốt từ nhiều chỗ độc lập (PlaySceneController.GotoOutGame
-            // và PageManager.Start cùng khai Home, thứ tự Start() giữa chúng không xác định), nên
-            // không chặn thì một lần vào Home ra hai screen_view, cái sau còn có previous_screen=home.
+            
             if (snake == _lastScreen)
                 return;
 
             Emit(snake);
         }
 
-        /// <summary>
-        /// Popup vừa đóng -> log lại màn ĐANG thực sự hiển thị. <paramref name="popupTypeName"/> là popup
-        /// còn lại dưới stack; null = không còn popup nào mở (quay về màn nền).
-        /// </summary>
+     
         public static void ScreenBack(string popupTypeName)
         {
             var target = string.IsNullOrEmpty(popupTypeName) ? _baseScreen : Resolve(popupTypeName);

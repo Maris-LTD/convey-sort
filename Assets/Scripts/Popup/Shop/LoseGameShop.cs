@@ -4,6 +4,7 @@ using System.Linq;
 using BallSort.OutGame;
 using Electron.Eject;
 using UnityEngine;
+using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
 
 namespace MNV
 {
@@ -26,7 +27,7 @@ namespace MNV
 
         private void Awake()
         {
-            _allItems = GetComponentsInChildren<ShopItem>(true).ToList();
+            _allItems = CollectItems();
             indicator.OnKnobClicked += OnKnobClicked;
             pager.OnPageChanged += OnPageChanged;
         }
@@ -54,7 +55,7 @@ namespace MNV
 
         public void Setup()
         {
-            _allItems ??= GetComponentsInChildren<ShopItem>(true).ToList();
+            _allItems ??= CollectItems();
 
             _shownItems.Clear();
 
@@ -89,6 +90,14 @@ namespace MNV
             pager.Setup(_shownItems.Select(i => (RectTransform)i.transform).ToList());
             indicator.Setup(_shownItems.Count);
             indicator.SetSelected(0);
+        }
+
+        // LoseGameShop nằm trong LosePopup/QuitPopup -> mọi gói trong đây thuộc out_of_moves_popup.
+        private List<ShopItem> CollectItems()
+        {
+            var items = GetComponentsInChildren<ShopItem>(true).ToList();
+            items.ForEach(item => item.SetOfferWhere(PurchaseWhere.OutOfMovesPopup));
+            return items;
         }
 
         private void OnPackPurchased(ShopItem item)

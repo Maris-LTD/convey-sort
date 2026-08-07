@@ -44,27 +44,15 @@ namespace BallSort
 
         private void Start()
         {
-            // Subscribe EventBus ở Start (sau mọi Awake, kể cả EventBusAdapter.Awake()→Clear()).
-            // Level analytics đi qua SDK LiveOpsAnalytics.Level (Economy/IAP/UserActivity log
-            // trực tiếp tại call-site nên không cần khởi tạo ở đây).
+            
             BallSort.Analytics.AnalyticsDebug.Log("ServiceRegister.Start(): khởi tạo analytics trackers.");
             _levelAnalytics = new LevelAnalyticsTracker(EventBusAdapter.Instance);
             _levelAnalytics.Initialize();
 
-            // Ad revenue/impression: AdsManager init async -> forwarder tự chờ rồi subscribe.
-            var adImpressionGo = new GameObject("AdImpressionForwarder");
-            DontDestroyOnLoad(adImpressionGo);
-            adImpressionGo.AddComponent<AdImpressionForwarder>().Init();
-
-            // Ad funnel: Shown/Finished/Failed/Clicked bám MaxSdkCallbacks (GameAdsManager gọi BeginShow).
-            var adFunnelGo = new GameObject("AdsFunnelTracker");
-            DontDestroyOnLoad(adFunnelGo);
-            adFunnelGo.AddComponent<AdsFunnelTracker>().Init();
-
-            // ui_click btn_back: phím back cứng Android, thuần log (không đổi điều hướng).
-            var backKeyGo = new GameObject("BackKeyAnalytics");
-            DontDestroyOnLoad(backKeyGo);
-            backKeyGo.AddComponent<BackKeyAnalytics>();
+         
+            var adsAnalyticsGo = new GameObject("AdsAnalyticsTracker");
+            DontDestroyOnLoad(adsAnalyticsGo);
+            adsAnalyticsGo.AddComponent<AdsAnalyticsTracker>().Init();
 
             // Ad fullscreen gây OnApplicationPause(true) giả -> phải biết để không flush nhầm level_fail.
             _adsImpressionSub = EventBusAdapter.Instance
@@ -77,15 +65,11 @@ namespace BallSort
             if (e.isOpen)
                 _adShowingSince = Time.realtimeSinceStartup;
         }
-
-        // isOpen=false chỉ được publish trong onComplete của AdsManager.Show*, nên ad chết giữa chừng
-        // là cờ kẹt true và MỌI level_fail sau đó của session bị bỏ. Nguồn tin cậy hơn là
-        // AdsFunnelTracker: cờ _active của nó do chính MaxSdkCallbacks hạ.
         private bool IsAdShowing()
         {
             if (!_adShowing) return false;
 
-            var funnel = AdsFunnelTracker.Instance;
+            var funnel = AdsAnalyticsTracker.Instance;
             if (funnel != null && !funnel.IsShowing)
             {
                 _adShowing = false;

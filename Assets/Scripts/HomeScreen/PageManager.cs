@@ -54,11 +54,8 @@ namespace MNV
 
             tabVisuals[pageIndexes[PageType.Home]].SetSelected(true, 0);
 
-            // Chốt màn nền ngay từ đầu. Thiếu bước này thì popup nào mở trước lần Open() đầu tiên
-            // (vd LoadingPopup lúc boot) khi đóng sẽ không biết quay về đâu -> _lastScreen kẹt lại
-            // popup đã tắt và mọi ui_click sau đó bị gán sai màn.
-            BallSort.Analytics.GameScreenAnalytics.ScreenBase(
-                VCGames.LiveOps.Analytics.Game.ScreenName.Home);
+            // BallSort.Analytics.GameScreenAnalytics.ScreenBase(
+            //     VCGames.LiveOps.Analytics.Game.ScreenName.Home);
         }
 
         public void Open(PageType targetType)

@@ -7,7 +7,8 @@ using Dreamteck;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using LoaGame = VCGames.LiveOps.Analytics.Game;
+using BallSort.Analytics;                                  // ToEventValue()
+using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
 
 namespace MNV
 {
@@ -56,6 +57,16 @@ namespace MNV
         private bool _offerShownLogged;
         private Coroutine _offerShownRoutine;
 
+        // 'where' do container sở hữu gói khai báo (mỗi ShopItem chỉ nằm trong đúng 1 container).
+        private PurchaseWhere _offerWhere = PurchaseWhere.Shop;
+        private bool _offerWhereAssigned;
+
+        public void SetOfferWhere(PurchaseWhere where)
+        {
+            _offerWhere = where;
+            _offerWhereAssigned = true;
+        }
+
         private void Awake()
         {
             buttonsBuy.ForEach(btnBuy => btnBuy.onClick.AddListener(OnClickBuy));
@@ -86,15 +97,6 @@ namespace MNV
 
         /// <summary>
         /// Hoãn iap_offer_shown sang cuối frame thay vì log ngay lúc item bật.
-        ///
-        /// Các container dựng layout bằng nhiều nhịp SetActive trong CÙNG một frame:
-        /// MiniShopPopup.SetupInitialPacks tắt hết rồi bật lại cái được chọn (mà bật root popup
-        /// cũng đã kích OnEnable của item còn sót từ lần mở trước) — log ngay thì ra HAI event cho
-        /// một lần mở. LoseGameShop.Setup thì gọi SetUp cho MỌI item, và Refresh() bên trong SetUp
-        /// tự bật object lên — log ngay thì đếm cả gói không hề được trình bày.
-        ///
-        /// Chờ hết frame rồi mới log: item nào bị tắt đi trong lúc dựng layout thì coroutine chết
-        /// theo object và không log. Chỉ những gói THỰC SỰ còn hiện mới vào mẫu số Conversion (R33).
         /// </summary>
         private void ScheduleOfferShown()
         {
@@ -117,24 +119,13 @@ namespace MNV
             BallSort.Analytics.GameIapAnalytics.OfferShown(bundleDetail.productId, ResolveOfferWhere());
         }
 
-        // Xác định 'where' theo ĐÚNG LOẠI container chứa gói (không đoán chuỗi, không default mù).
-        // Một ShopItem chỉ nằm trong đúng 1 container -> map 1-1 sang PurchaseWhere của registry.
         private string ResolveOfferWhere()
         {
-            if (GetComponentInParent<MiniShopPopup>(true) != null)
-                return LoaGame.PurchaseWhere.MiniShop;
-            if (GetComponentInParent<LoseGameShop>(true) != null)
-                return LoaGame.PurchaseWhere.OutOfMovesPopup;   // LoseGameShop nằm trong LosePopup/QuitPopup
-            if (GetComponentInParent<Monetization.StarterPackOfferPopup>(true) != null)
-                return LoaGame.PurchaseWhere.StarterPack;
-            if (GetComponentInParent<Monetization.RemoveAdsOfferPopup>(true) != null)
-                return LoaGame.PurchaseWhere.RemoveAdsOffer;
-            if (GetComponentInParent<BallSort.OutGame.ShopPage>(true) != null)
-                return LoaGame.PurchaseWhere.Shop;
+            // Chưa gán = container mới quên gọi SetOfferWhere -> cảnh báo thay vì âm thầm ghi sai 'where'.
+            if (!_offerWhereAssigned)
+                Debug.LogWarning($"[Analytics] ShopItem '{name}' chưa được container gán where -> mặc định shop.");
 
-            // Không khớp container nào đã biết -> cảnh báo để bổ sung, tạm trả shop.
-            Debug.LogWarning($"[Analytics] ShopItem '{name}' không nằm trong container mua đã biết -> where=shop. Bổ sung mapping nếu có container mới.");
-            return LoaGame.PurchaseWhere.Shop;
+            return _offerWhere.ToEventValue();
         }
 
         public void Refresh()
