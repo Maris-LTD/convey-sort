@@ -33,10 +33,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1013935719371324732}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -15}
-  m_SizeDelta: {x: 120, y: 120}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -105}
+  m_SizeDelta: {x: 120, y: 119.999985}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1835832883506485212
 CanvasRenderer:
@@ -259,10 +259,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1013935719371324732}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 72.3, y: 46.2}
-  m_SizeDelta: {x: 56.44, y: 71.1634}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 72.3, y: -43.800003}
+  m_SizeDelta: {x: 56.44, y: 71.16339}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4537352326798451058
 CanvasRenderer:
@@ -409,10 +409,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1013935719371324732}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 90.8752}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -180}
+  m_SizeDelta: {x: 216, y: 90.87517}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &4715309913179592013
 CanvasRenderer:
@@ -533,6 +533,7 @@ GameObject:
   - component: {fileID: 1263507836643227392}
   - component: {fileID: 3706231420043620321}
   - component: {fileID: 3309080224672465670}
+  - component: {fileID: 2361475215230066355}
   m_Layer: 5
   m_Name: TabButton
   m_TagString: Untagged
@@ -644,7 +645,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 7519835798029085190}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2361475215230066355}
+        m_TargetAssemblyTypeName: BallSort.Utils.SfxPlay, Assembly-CSharp
+        m_MethodName: PlaySfx
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &2200351786186461114
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -689,8 +702,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MNV.BottomTabContent
   icon: {fileID: 1037162356506633207}
   label: {fileID: 1764334034282284922}
-  selectedIconScale: 2
-  selectedIconOffsetY: 130
+  selectedIconScale: 1.8
+  selectedIconOffsetY: 110
 --- !u!114 &3706231420043620321
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -742,3 +755,16 @@ MonoBehaviour:
     duration: 0.1
     ease: 6
   haptic: 1
+--- !u!114 &2361475215230066355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8869228599371924942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 738891c70f914dde84f8245577ecf2fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.SfxPlay
+  sfxId: 60

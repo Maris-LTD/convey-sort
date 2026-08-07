@@ -36,6 +36,9 @@ namespace BallSort.Journey
         private const int MAX_SPAWN_PER_FRAME = 2;
         private const int UNLIMITED_SPAWN = int.MaxValue;
 
+        // Sai số cho phép giữa scroll hiện tại và vị trí căn giữa item current level.
+        private const float NAV_SNAP_THRESHOLD = 20f;
+
         private readonly JourneyItemHeightCache _heightCache = new();
 
         /// Height dùng để ước lượng vùng chưa spawn. Tự chỉnh theo item đã đo thật, nên window
@@ -62,6 +65,7 @@ namespace BallSort.Journey
         private float _viewportHeight;
 
         private int _cachedLevel = -1;                              // userLevel lần Refresh trước (-1 = chưa cache)
+        private int _currentLevelIndex = -1;                        // cache FindCurrentLevelDataIndex (-1 = chưa cache)
         private Dictionary<int, float> _targetProgress = new();  // dataIndex → target fillAmount
 
         // Guard: chặn CheckItemRecycling trong lúc đang reset/layout toàn bộ,
@@ -102,7 +106,8 @@ namespace BallSort.Journey
         public override void Show(bool fromRight)
         {
             base.Show(fromRight);
-            
+
+            _currentLevelIndex = -1;
             StopAnimationRoutines();
             _animationRoutine = StartCoroutine(DoAnimation());
         }
@@ -119,6 +124,18 @@ namespace BallSort.Journey
             {
                 StopCoroutine(_animationRoutine);
                 _animationRoutine = null;
+            }
+        }
+
+        /// Cache vì UpdateNavButtonsVisibility chạy mỗi frame scroll, còn FindCurrentLevelDataIndex
+        /// phải quét mảng rewards. Invalidate ở Show() (level có thể đã đổi giữa 2 lần mở page).
+        private int CurrentLevelIndex
+        {
+            get
+            {
+                if (_currentLevelIndex < 0)
+                    _currentLevelIndex = FindCurrentLevelDataIndex();
+                return _currentLevelIndex;
             }
         }
 
@@ -268,7 +285,7 @@ namespace BallSort.Journey
             // đủ viewport. Phải gọi tay sau khi nhả guard, không thì window đứng nguyên ở
             // đúng windowSize vừa spawn.
             CheckItemRecycling(UNLIMITED_SPAWN);
-            UpdateBottomButtonVisibility();
+            UpdateNavButtonsVisibility();
         }
 
         /// Spawn các item [startIndex, endIndex] lên content, bắt đầu từ startY
@@ -534,12 +551,12 @@ namespace BallSort.Journey
 
         private void ScrollToCurrent()
         {
-            InitialLayout(FindCurrentLevelDataIndex());
+            InitialLayout(CurrentLevelIndex);
         }
 
         private void ScrollToTop()
         {
-            TweenToTarget(FindCurrentLevelDataIndex());
+            TweenToTarget(CurrentLevelIndex);
         }
 
         private void ScrollToBottom()
@@ -606,6 +623,7 @@ namespace BallSort.Journey
                     // Tween kết thúc là content dừng hẳn → không còn onValueChanged nào để fill
                     // tiếp phần bị MAX_SPAWN_PER_FRAME cắt trong lúc tween. Fill nốt tại đây.
                     CheckItemRecycling(UNLIMITED_SPAWN);
+                    UpdateNavButtonsVisibility();
                 })
                 .OnKill(() =>
                 {
@@ -613,15 +631,27 @@ namespace BallSort.Journey
                 });
         }
 
-        private void UpdateBottomButtonVisibility()
+        /// Đang đứng ở item current level → ẩn cả 2 nút (không còn đích nào để nhảy tới).
+        /// Ngoài ra nút bottom vẫn ẩn khi content đã ở đáy.
+        private void UpdateNavButtonsVisibility()
         {
-            if (_scrollView == null || _bottomButton == null) return;
+            if (_scrollView == null) return;
 
-            bool isAtBottom = _scrollView.content.anchoredPosition.y >= -1;
-            var go = _bottomButton.gameObject;
-            if (go.activeSelf == !isAtBottom) return;
+            float posY = _scrollView.content.anchoredPosition.y;
+            bool atCurrentLevel = Mathf.Abs(posY - GetTargetAnchoredPositionY(CurrentLevelIndex)) <= NAV_SNAP_THRESHOLD;
 
-            go.SetActive(!isAtBottom);
+            SetActive(_topButton, !atCurrentLevel);
+            SetActive(_bottomButton, !atCurrentLevel && posY < -1f);
+        }
+
+        private static void SetActive(Button button, bool active)
+        {
+            if (button == null) return;
+
+            var go = button.gameObject;
+            if (go.activeSelf == active) return;
+
+            go.SetActive(active);
         }
 
         /// Jump đến một vị trí xa — reset pool và spawn lại window quanh dataIndex
@@ -739,7 +769,7 @@ namespace BallSort.Journey
         public void OnValueChanged(Vector2 value)
         {
             CheckItemRecycling();
-            UpdateBottomButtonVisibility();
+            UpdateNavButtonsVisibility();
         }
 
         // ─── Helper ────────────────────────────────────────────────────────────
