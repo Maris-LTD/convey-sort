@@ -11,7 +11,7 @@ namespace BallSort.GameFlow
 
         [Inject] readonly IGamePopup _gamePopup;
         [Inject] readonly IGameAdsService _gameAdsService;
-        
+
         private void Awake()
         {
             Application.targetFrameRate = 60;
@@ -20,8 +20,12 @@ namespace BallSort.GameFlow
             {
                 shaderVariantCollection.WarmUp();
             }
+
+#if !UNITY_EDITOR
+          Debug.unityLogger.logEnabled = false;
+#endif
         }
-        
+
         private void Start()
         {
             // Bypasses the show animation since we are in the loading scene
