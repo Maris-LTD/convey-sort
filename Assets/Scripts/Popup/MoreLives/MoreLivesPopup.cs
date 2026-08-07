@@ -32,9 +32,17 @@ namespace MNV
 
         private void OnEnable()
         {
-            btnGetMore.gameObject.SetActive(_gameAdsService.CanShowReward(RewardPlacement.RefillLives));
-            
+            var canShowReward = _gameAdsService.CanShowReward(RewardPlacement.RefillLives);
+            btnGetMore.gameObject.SetActive(canShowReward);
+
+            // RefreshBtn TRƯỚC: khi đầy/vô hạn mạng nó tắt btnGetMore, mà ad_offered chỉ được tính
+            // khi nút thật sự hiện ra — bắn trước sẽ đếm dư mỗi lần mở popup lúc full life.
             RefreshBtn();
+
+            // ad_offered đúng lúc NÚT HIỆN RA (docs), không phải lúc bấm. OnEnable chạy 1 lần/1 lần
+            // mở popup nên không cần guard chống trùng.
+            if (canShowReward && btnGetMore.gameObject.activeSelf)
+                _gameAdsService.NotifyRewardOffered(RewardPlacement.RefillLives);
         }
 
         private void Start()
@@ -45,9 +53,11 @@ namespace MNV
 
         private void OnBuyCoin()
         {
-            if (_gameCoinData.SpendCoin(_refillCoin))
+            BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnRefillLife);
+            if (_gameCoinData.SpendCoin(_refillCoin, VCGames.LiveOps.Analytics.Game.Sink.RefillLife))
             {
-                UserData.AddLife(5);
+                // AddLife tự log phần thực nhận (chặn trần MAX_LIFE) với source truyền vào.
+                UserData.AddLife(5, source: VCGames.LiveOps.Analytics.Game.Source.Coin);
                 RefreshBtn();
                 if (_onHideComplete != null)
                     HideAndInvokeCallback();
@@ -72,10 +82,12 @@ namespace MNV
 
         private void OnBuyAds()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnWatchAd);
             _gameAdsService.TryShowReward(
                 RewardPlacement.RefillLives,
                 () => {
-                    UserData.AddLife(1);
+                    UserData.AddLife(1, source: VCGames.LiveOps.Analytics.Game.Source.RewardedAd);
                     RefreshBtn();
                     if (_onHideComplete != null)
                         HideAndInvokeCallback();

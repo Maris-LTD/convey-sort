@@ -43,6 +43,7 @@ namespace BallSort.OutGame
 
         private void PlayButtonClick()
         {
+            Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnPlay);
             OnButtonClick?.Invoke();
         }
 

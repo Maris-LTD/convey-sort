@@ -250,7 +250,9 @@ namespace BallSort.OutGame
             _gameCoinData.IsCollectDefaultCoin = true;
 
             var rewardPopup = PopupManager.Instance.Get<RewardPopup>();
-            _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache: true);
+
+            _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache: true,
+                source: VCGames.LiveOps.Analytics.Game.Source.DailyBonus);
             rewardPopup.Setup("Collect Reward!", new RewardData(ItemType.Coin, GameConfigAdapter.DefaultCoin));
             PopupManager.Instance.Show<RewardPopup>();
 

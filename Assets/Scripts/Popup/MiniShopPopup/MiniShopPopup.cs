@@ -5,6 +5,7 @@ using DG.Tweening;
 using Electron.Eject;
 using UnityEngine;
 using UnityEngine.UI;
+using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
 
 namespace MNV
 {
@@ -41,6 +42,7 @@ namespace MNV
             base.Awake();
 
             _allItems = GetComponentsInChildren<ShopItem>(true).ToList();
+            _allItems.ForEach(item => item.SetOfferWhere(PurchaseWhere.MiniShop));
             moreOfferButton.onClick.AddListener(OnMoreOfferClicked);
         }
 

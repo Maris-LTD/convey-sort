@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using DG.Tweening;
@@ -6,6 +7,8 @@ using Dreamteck;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using BallSort.Analytics;                                  // ToEventValue()
+using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
 
 namespace MNV
 {
@@ -51,26 +54,81 @@ namespace MNV
             return packBehaviour?.ValidateActiveSelf(levelValid) ?? levelValid;
         }
 
+        private bool _offerShownLogged;
+        private Coroutine _offerShownRoutine;
+
+        // 'where' do container sở hữu gói khai báo (mỗi ShopItem chỉ nằm trong đúng 1 container).
+        private PurchaseWhere _offerWhere = PurchaseWhere.Shop;
+        private bool _offerWhereAssigned;
+
+        public void SetOfferWhere(PurchaseWhere where)
+        {
+            _offerWhere = where;
+            _offerWhereAssigned = true;
+        }
+
         private void Awake()
         {
             buttonsBuy.ForEach(btnBuy => btnBuy.onClick.AddListener(OnClickBuy));
         }
 
-        private void OnEnable()
-        {
-            IapPriceCatalog.OnPricesUpdated += RefreshPrice;
-        }
-
+        // Bị tắt = container quyết định KHÔNG trình bày gói này (hoặc popup đã đóng) -> huỷ lượt
+        // log đang chờ và mở lại cờ cho lần hiện sau. Unity tự dừng coroutine khi object tắt.
         private void OnDisable()
         {
+            _offerShownRoutine = null;
+            _offerShownLogged = false;
             IapPriceCatalog.OnPricesUpdated -= RefreshPrice;
         }
+
+        private void OnEnable()
+        {
+            ScheduleOfferShown();
+            IapPriceCatalog.OnPricesUpdated += RefreshPrice;
+        }
+        
 
         public void SetUp(BundleDetail data, Action callBack = null)
         {
             bundleDetail = data;
             Refresh();
             OnBuySuccess = callBack;
+
+            // Item đang bật sẵn thì OnEnable không chạy lại -> tự đặt lịch ở đây.
+            ScheduleOfferShown();
+        }
+
+        /// <summary>
+        /// Hoãn iap_offer_shown sang cuối frame thay vì log ngay lúc item bật.
+        /// </summary>
+        private void ScheduleOfferShown()
+        {
+            if (_offerShownLogged || _offerShownRoutine != null || !gameObject.activeInHierarchy)
+                return;
+
+            _offerShownRoutine = StartCoroutine(LogOfferShownAfterLayout());
+        }
+
+        private IEnumerator LogOfferShownAfterLayout()
+        {
+            yield return null;   // để container dựng xong layout của frame này
+
+            _offerShownRoutine = null;
+
+            if (_offerShownLogged || bundleDetail == null || !gameObject.activeInHierarchy)
+                yield break;
+
+            _offerShownLogged = true;
+            BallSort.Analytics.GameIapAnalytics.OfferShown(bundleDetail.productId, ResolveOfferWhere());
+        }
+
+        private string ResolveOfferWhere()
+        {
+            // Chưa gán = container mới quên gọi SetOfferWhere -> cảnh báo thay vì âm thầm ghi sai 'where'.
+            if (!_offerWhereAssigned)
+                Debug.LogWarning($"[Analytics] ShopItem '{name}' chưa được container gán where -> mặc định shop.");
+
+            return _offerWhere.ToEventValue();
         }
 
         public void Refresh()
@@ -108,7 +166,8 @@ namespace MNV
 
         private void OnClickBuy()
         {
-            IAPManager.Instance.BuyIAP(bundleDetail, OnBuySuccess);
+            BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnPurchase);
+            IAPManager.Instance.BuyIAP(bundleDetail, OnBuySuccess, ResolveOfferWhere());
         }
 
 
@@ -140,6 +199,10 @@ namespace MNV
         public int boostersAmount;
         public int timeLimitMin;
         public float price;
+
+        // Gói chỉ mua được MỘT LẦN (remove_ads, starter pack) -> phải register là NonConsumable,
+        // không thì store consume token và người chơi mất quyền khi cài lại máy.
+        public bool oneTime;
 
         private List<RewardData> _rewards;
 

@@ -20,8 +20,10 @@ namespace BallSort
 
     public interface IGameCoinData
     {
-        void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true, bool addToCache = false);
-        bool SpendCoin(int amount);
+        // source/sink = hằng Source.*/Sink.* của registry; bỏ trống thì không log economy.
+        void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true, bool addToCache = false,
+            string source = null);
+        bool SpendCoin(int amount, string sink = null);
         int DisplayCoin { get; }
         int CachedCoin { get; }
         void ReleaseCache(int amount);
@@ -51,8 +53,8 @@ namespace BallSort
     {
         BoosterData GetBoosterData(BoosterType boosterType);
         int GetBoosterAmount(BoosterType boosterType);
-        void AddQuantity(BoosterType boosterType, int quantity);
-        void SpendBooster(BoosterType boosterType, int quantity);
+        void AddQuantity(BoosterType boosterType, int quantity, string source = null);
+        void SpendBooster(BoosterType boosterType, int quantity, string sink = null);
     }
 
     public class GameUserData : MonoBehaviour, IEjectable, IGameUserData, IGameCoinData, IGameLiveData, IGameBoosterData, IGamePurchasedData
@@ -90,12 +92,13 @@ namespace BallSort
         public int CachedCoin => _cachedCoin;
         public int DisplayCoin => Mathf.Max(0, UserData.Data.coin - _cachedCoin);
 
-        public void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true, bool addToCache = false)
+        public void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true, bool addToCache = false,
+            string source = null)
         {
             if (addToCache && amount > 0)
                 _cachedCoin += amount;
 
-            UserData.AddCoin(amount, isEventCallLater, isSaveDataNow);
+            UserData.AddCoin(amount, isEventCallLater, isSaveDataNow, source);
         }
 
         public void ReleaseCache(int amount)
@@ -107,9 +110,9 @@ namespace BallSort
             UserData.UpdateCoinUI();
         }
 
-        public bool SpendCoin(int amount)
+        public bool SpendCoin(int amount, string sink = null)
         {
-            return UserData.SpendCoin(amount);
+            return UserData.SpendCoin(amount, sink);
         }
 
         public bool UseLife()
@@ -151,14 +154,14 @@ namespace BallSort
             return UserData.GetBoosterAmount(boosterType);
         }
 
-        public void AddQuantity(BoosterType boosterType, int quantity)
+        public void AddQuantity(BoosterType boosterType, int quantity, string source = null)
         {
-            UserData.AddQuantity(boosterType, quantity);
+            UserData.AddQuantity(boosterType, quantity, source);
         }
 
-        public void SpendBooster(BoosterType boosterType, int quantity)
+        public void SpendBooster(BoosterType boosterType, int quantity, string sink = null)
         {
-            UserData.SpendBooster(boosterType, quantity);
+            UserData.SpendBooster(boosterType, quantity, sink);
         }
 
         public bool IsRemoveAdsPurchased()

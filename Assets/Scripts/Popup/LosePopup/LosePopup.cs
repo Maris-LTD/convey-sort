@@ -60,8 +60,12 @@ namespace MNV
 
         private void OnEnable()
         {
-            adsContinueButton.gameObject.SetActive(
-                _gameAdsService.CanShowReward(RewardPlacement.PlayOnContinue));
+            var canShowReward = _gameAdsService.CanShowReward(RewardPlacement.PlayOnContinue);
+            adsContinueButton.gameObject.SetActive(canShowReward);
+
+            // ad_offered đúng lúc NÚT HIỆN RA (docs), không phải lúc bấm.
+            if (canShowReward)
+                _gameAdsService.NotifyRewardOffered(RewardPlacement.PlayOnContinue);
         }
 
         public override void Refresh()
@@ -87,6 +91,11 @@ namespace MNV
         
         private void OnCloseButtonClicked()
         {
+            // Awake ở đây tự wire closeButtons (không gọi base.Awake) nên hook btn_close chung ở
+            // PopupBase không chạy cho popup này -> phải log tay.
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnClose);
+
             if (holdOnController.MoveToNextResource())
             {
                 AnimateSweep();
@@ -139,7 +148,8 @@ namespace MNV
 
         private void OnDefaultContinueButtonClicked()
         {
-            if (!_gameCoinData.SpendCoin(continueCoinCost))
+            BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnContinue);
+            if (!_gameCoinData.SpendCoin(continueCoinCost, VCGames.LiveOps.Analytics.Game.Sink.Revive))
             {
                 PopupManager.Instance.Show<MiniShopPopup>();
                 return;
@@ -150,6 +160,8 @@ namespace MNV
 
         private void OnAdsContinueButtonClicked()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnWatchAd);
             _gameAdsService.TryShowReward(
                 RewardPlacement.PlayOnContinue,
                 () => ContinueAndHide(true),

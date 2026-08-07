@@ -1,8 +1,12 @@
+using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
+
 namespace MNV.Monetization
 {
     [PopupPath("UI/Popups/RemoveAdsOffer")]
     public class RemoveAdsOfferPopup : OfferPopupBase
     {
+        protected override PurchaseWhere OfferWhere => PurchaseWhere.RemoveAdsOffer;
+
         protected override void BuildLayout()
         {
             for (int i = 0; i < shopItems.Count; i++)

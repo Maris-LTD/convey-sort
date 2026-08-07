@@ -102,6 +102,25 @@ namespace MNV
 
             currentType = targetType;
             currentPage = page;
+
+            TrackPageOpened(targetType);
+        }
+
+        // Vuốt và bấm tab là CÙNG một hành vi "mở page" với người chơi, nên phải sinh cùng bộ log —
+        // để hai đường tự log riêng là cách phễu lệch im lặng (vuốt sang Journey không tính join).
+        private static void TrackPageOpened(PageType targetType)
+        {
+            BallSort.Analytics.GameScreenAnalytics.ScreenBase(targetType.ToString());
+
+            if (targetType == PageType.Journey)
+                BallSort.Analytics.GameFunnelAnalytics.EventJoin(
+                    VCGames.LiveOps.Analytics.Game.LiveopsEventId.Journey, oncePerSession: true);
+
+            // Leaderboard tuần CHÍNH LÀ event weekly_reward. Cùng lý do chặn trùng như journey:
+            // đây là màn mở đi mở lại trong một session, join chỉ có nghĩa "lượt tham gia đầu tiên".
+            if (targetType == PageType.Leaderboard)
+                BallSort.Analytics.GameFunnelAnalytics.EventJoin(
+                    VCGames.LiveOps.Analytics.Game.LiveopsEventId.WeeklyReward, oncePerSession: true);
         }
 
         public void Open(PageType targetType)
@@ -113,6 +132,8 @@ namespace MNV
 
             if (!pageDict.TryGetValue(targetType, out SlidePage nextPage) || currentPage == nextPage)
                 return;
+
+            TrackPageOpened(targetType);
 
             bool moveRight = true;
 
