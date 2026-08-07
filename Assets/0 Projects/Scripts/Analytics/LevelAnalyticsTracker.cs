@@ -70,23 +70,23 @@ namespace BallSort.Analytics
 
         private static string MapFailReason(List<string> reasonIds)
         {
-            if (reasonIds == null || reasonIds.Count == 0) return FailReason.Other;
+            if (reasonIds == null || reasonIds.Count == 0) return LoaGame.FailReason.Other;
 
             foreach (var id in reasonIds)
             {
                 switch (id)
                 {
-                    case "no_move": return FailReason.OutOfMoves;
-                    case "deadlock": return FailReason.Deadlock;
-                    case "out_of_lives": return FailReason.OutOfLives;
-                    case "trap": return FailReason.Trap;
+                    case "no_move": return LoaGame.FailReason.OutOfMoves;
+                    case "deadlock": return LoaGame.FailReason.Deadlock;
+                    case "out_of_lives": return LoaGame.FailReason.OutOfLives;
+                    case "trap": return LoaGame.FailReason.Trap;
                     default:
-                        return FailReason.Other;
+                        return LoaGame.FailReason.Other;
                 }
             }
 
             AnalyticsDebug.Log($"MapFailReason: chưa map '{string.Join(",", reasonIds)}' -> other");
-            return FailReason.Other;
+            return LoaGame.FailReason.Other;
         }
 
       
@@ -107,7 +107,7 @@ namespace BallSort.Analytics
             _lossPending = false;
             AnalyticsDebug.Log(
                 $"level_fail position={_lossPosition} durMs={_lossDurationMs} progressPct={_lossPct:F1} reason={_lossReason} boosters={_lossBoosters} revives={_lossRevives}");
-            LiveOpsAnalytics.Level.Fail(Ref(_lossPosition), _lossDurationMs, _lossReason ?? FailReason.Other,
+            LiveOpsAnalytics.Level.Fail(Ref(_lossPosition), _lossDurationMs, _lossReason ?? LoaGame.FailReason.Other,
                 _lossBoosters, _lossRevives, _lossPct, _lossMaterials);
         }
 

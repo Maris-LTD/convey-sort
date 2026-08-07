@@ -16,9 +16,21 @@ namespace BallSort.Analytics.Amore
     {
         private const string P = "AMORE_C_";
 
+        private static bool _loaded;
+
+        /// <summary>
+        /// Các tracker Amore bootstrap ở AfterSceneLoad, không đảm bảo thứ tự. Save() trước Load()
+        /// sẽ ghi counter 0 đè lên dữ liệu đã lưu, nên phải nạp lười trước khi ghi.
+        /// </summary>
+        private static void EnsureLoaded()
+        {
+            if (!_loaded) Load();
+        }
+
         /// <summary>Gọi 1 lần lúc khởi động: nạp counter + reset các số theo ngày nếu sang ngày mới.</summary>
         public static void Load()
         {
+            _loaded = true;
             AmoreData.firstRvView = PlayerPrefs.GetInt(P + "firstRv", 1) == 1;   // 1 = chưa xem RV lần nào
             AmoreData.firstIntView = PlayerPrefs.GetInt(P + "firstInt", 1) == 1;
 
@@ -40,7 +52,8 @@ namespace BallSort.Analytics.Amore
 
             // Counter "đến khi hết level" phải sống qua retry / kill app.
             AmoreData.failed = PlayerPrefs.GetInt(P + "failed", 0);
-            AmoreData.totalTimePlayInLevel = long.TryParse(PlayerPrefs.GetString(P + "totalTime", "0"), out var tt) ? tt : 0;
+            // Key đổi tên vì đơn vị đổi từ ms -> GIÂY (API Core mới nhận giây).
+            AmoreData.totalTimePlayInLevel = long.TryParse(PlayerPrefs.GetString(P + "totalTimeSec", "0"), out var tt) ? tt : 0;
             AmoreData.booster_1_UsedUntilEndLevel = PlayerPrefs.GetInt(P + "but1", 0);
             AmoreData.booster_2_UsedUntilEndLevel = PlayerPrefs.GetInt(P + "but2", 0);
             AmoreData.booster_3_UsedUntilEndLevel = PlayerPrefs.GetInt(P + "but3", 0);
@@ -66,6 +79,8 @@ namespace BallSort.Analytics.Amore
         /// <summary>Gọi sau mỗi lần counter đổi.</summary>
         public static void Save()
         {
+            EnsureLoaded();
+
             PlayerPrefs.SetInt(P + "firstRv", AmoreData.firstRvView ? 1 : 0);
             PlayerPrefs.SetInt(P + "firstInt", AmoreData.firstIntView ? 1 : 0);
             PlayerPrefs.SetInt(P + "dailyRv", AmoreData.dailyRvView);
@@ -85,7 +100,7 @@ namespace BallSort.Analytics.Amore
             PlayerPrefs.SetInt(P + "playIndex", AmoreData.playIndex);
 
             PlayerPrefs.SetInt(P + "failed", AmoreData.failed);
-            PlayerPrefs.SetString(P + "totalTime", AmoreData.totalTimePlayInLevel.ToString());
+            PlayerPrefs.SetString(P + "totalTimeSec", AmoreData.totalTimePlayInLevel.ToString());
             PlayerPrefs.SetInt(P + "but1", AmoreData.booster_1_UsedUntilEndLevel);
             PlayerPrefs.SetInt(P + "but2", AmoreData.booster_2_UsedUntilEndLevel);
             PlayerPrefs.SetInt(P + "but3", AmoreData.booster_3_UsedUntilEndLevel);

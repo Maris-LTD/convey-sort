@@ -22,9 +22,21 @@ namespace BallSort.Analytics.Amore
         public static DateTime LastOpenUtc { get; private set; }
         public static int DaysPlayed { get; private set; }
 
+        private static bool _initialized;
+
+        /// <summary>
+        /// Các tracker Amore đều bootstrap ở AfterSceneLoad nên KHÔNG đảm bảo thứ tự — tracker nào
+        /// bắn event trước cũng phải thấy mốc thời gian đúng, không phải DateTime.MinValue.
+        /// </summary>
+        public static void EnsureInitialized()
+        {
+            if (!_initialized) TouchOpenApp();
+        }
+
         /// <summary>Gọi 1 lần lúc mở app (trước khi bắn event Amore đầu tiên).</summary>
         public static void TouchOpenApp()
         {
+            _initialized = true;
             var now = DateTime.UtcNow;
 
             var firstTicks = LoadLong(KeyFirstOpen);

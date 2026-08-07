@@ -117,6 +117,7 @@ namespace MNV
             {
                 BallSort.Analytics.GameEconomyAnalytics.Earn(
                     VCGames.LiveOps.Analytics.Game.ResourceType.Coin, amount, source);
+                BallSort.Analytics.Amore.AmoreLogger.CoinEarn(amount, source);
             }
 
             if(!isEventCallLater)
@@ -137,6 +138,7 @@ namespace MNV
             {
                 BallSort.Analytics.GameEconomyAnalytics.Spend(
                     VCGames.LiveOps.Analytics.Game.ResourceType.Coin, amount, sink);
+                BallSort.Analytics.Amore.AmoreLogger.CoinSpend(amount, sink);
             }
 
             OnCoinChange?.Invoke();
@@ -209,6 +211,7 @@ namespace MNV
             {
                 BallSort.Analytics.GameEconomyAnalytics.Earn(
                     VCGames.LiveOps.Analytics.Game.ResourceType.Life, gained, source);
+                BallSort.Analytics.Amore.AmoreLogger.LifeEarn(gained, source);
             }
 
             if(!isEventCallLater)
@@ -283,6 +286,8 @@ namespace MNV
                     BallSort.Analytics.GameEconomyAnalytics.Earn(
                         VCGames.LiveOps.Analytics.Game.ResourceType.Life, gained,
                         VCGames.LiveOps.Analytics.Game.Source.LifeRegen);
+                    BallSort.Analytics.Amore.AmoreLogger.LifeEarn(
+                        gained, VCGames.LiveOps.Analytics.Game.Source.LifeRegen);
                 }
 
                 OnLifeChange?.Invoke();

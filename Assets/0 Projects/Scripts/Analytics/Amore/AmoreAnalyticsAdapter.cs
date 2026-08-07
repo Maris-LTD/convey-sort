@@ -25,6 +25,9 @@ namespace BallSort.Analytics.Amore
     {
         private const string KeyLevelInProgress = "AMORE_LEVEL_IN_PROGRESS"; // phát hiện kill app giữa level
 
+        // BallSort không có vòng loop level (chơi hết là hết), nên is_loop luôn 0.
+        private const bool IsLoop = false;
+
         private readonly List<IDisposable> _subs = new();
 
         private int _level;
@@ -44,7 +47,6 @@ namespace BallSort.Analytics.Amore
         {
             AmoreSession.TouchOpenApp();
             AmoreCounters.Load();      // GameData của Amobear không persist -> tự nạp lại counter
-            AmobearCoreBridge.Init();
 
             var bus = EventBusAdapter.Instance;
             _subs.Add(bus.SubscribeAsDisposable<TrackLevelStartedEvent>(OnLevelStart));
@@ -60,11 +62,34 @@ namespace BallSort.Analytics.Amore
             {
                 PlayerPrefs.SetInt(KeyLevelInProgress, 0);
                 PlayerPrefs.Save();
-                AmoreDebug.Log("LevelFail reason=ResetProcess (kill app giữa level phiên trước)");
-                AnalyticManager.Instance?.LogLevelFail(0, FailReason.ResetProcess, 0, 0);
+                var resetCtx = AmoreContext.Current;
+                AmoreDebug.Event("LevelFail", resetCtx,
+                    ("fail_reason", FailReason.ResetProcess), ("note", "kill app giữa level phiên trước"));
+                AnalyticManager.Instance?.LogLevelFail(resetCtx, 0, FailReason.ResetProcess,
+                    0, 0, IsLoop, AmoreBoosterMap.UsedInLevel(),
+                    AmoreData.reviveAdsUsedInLevel, AmoreData.reviveCoinUsedInLevel);
             }
 
-            AmoreDebug.Log("AmoreAnalyticsAdapter ready (log độc lập qua Amobear.Core).");
+            LogSetupDiagnostic();
+        }
+
+        /// <summary>
+        /// Hai lỗi setup hay gặp đều biểu hiện là "im lặng không có event": (1) AnalyticManager
+        /// prefab bị destroy khi rời scene Loading, (2) quên add AmbAdjust vào GameObject Services
+        /// nên 3 event Adjust không có listener. In rõ ra Console để không phải đoán.
+        /// </summary>
+        private static void LogSetupDiagnostic()
+        {
+            var manager = AnalyticManager.Instance;
+            if (manager != null) manager.IsDebug = AmoreDebug.Enabled;
+
+            var ambAdjust = FindAnyObjectByType<AmbAdjust>() != null;
+
+            AmoreDebug.Log("── Amore setup ──" +
+                $"\n  AnalyticManager : {(manager != null ? "OK" : "NULL  -> kéo prefab AnalyticManager làm CON của GameObject 'Services' trong Loading.unity")}" +
+                $"\n  AmbAdjust       : {(ambAdjust ? "OK" : "THIẾU -> Add Component AmbAdjust vào GameObject 'Services' trong Loading.unity")}" +
+                $"\n  AppMetrica key  : xem AppMetricaActivator (log Amore đi vào app của key đó)" +
+                $"\n  days_played={AmoreSession.DaysPlayed} firstOpenUtc={AmoreSession.FirstOpenUtc:u}");
         }
 
         private void OnDestroy()
@@ -97,11 +122,25 @@ namespace BallSort.Analytics.Amore
             AmoreCounters.Save();
 
             // Profile Status=1: level_max + level_display.
-            AppMetricaProfile.LogProfile(MNV.UserData.Level, MNV.UserData.Level);
-            AnalyticManager.Instance?.LogProfileLevel();
+            // level_max = level lớn nhất ĐÃ HOÀN THÀNH. UserData.Level là level đang chơi (bắt đầu
+            // từ 1, ++ mỗi lần win) nên đã hoàn thành = Level - 1.
+            var levelMax = Mathf.Max(0, MNV.UserData.Level - 1);
+            AmoreDebug.Log($"Profile level_max={levelMax} level_display={MNV.UserData.Level}");
+            AppMetricaProfile.LogProfile(levelMax, MNV.UserData.Level);
+            AnalyticManager.Instance?.LogProfileLevel(MNV.UserData.Level, MNV.UserData.Level);
 
-            AmoreDebug.Log($"LevelStart level={_level} bc=[{string.Join(",", AmoreBoosterMap.Counts())}]");
-            AnalyticManager.Instance?.LogLevelStart();
+            // is_first: level này chưa fail lần nào (counter `failed` chỉ reset khi qua level).
+            var isFirst = AmoreData.failed == 0;
+            var bc = AmoreBoosterMap.Counts();
+            var infinity = MNV.UserData.IsUnlimitedLife;
+            var ctx = AmoreContext.Current;
+
+            AmoreDebug.Event("LevelStart", ctx,
+                ("is_life_infinity", infinity), ("is_loop", IsLoop), ("is_first", isFirst),
+                ("bc_1..4", bc),
+                ("coin_balance", MNV.UserData.Data.coin), ("life_balance", MNV.UserData.Data.life));
+            AnalyticManager.Instance?.LogLevelStart(ctx, infinity, IsLoop, isFirst, bc,
+                MNV.UserData.Data.coin, MNV.UserData.Data.life);
         }
 
         private void OnLevelComplete(TrackLevelCompletedEvent e)
@@ -114,12 +153,25 @@ namespace BallSort.Analytics.Amore
             var timePlay = TimePlaySeconds();
             var coinReward = CoinReward(e.Type);
             AmoreData.timePlayLevel = timePlay;
-            AmoreData.totalTimePlayInLevel += timePlay * 1000L;
+            AmoreData.totalTimePlayInLevel += timePlay;   // API mới nhận GIÂY, không phải ms
 
-            AmoreDebug.Log($"LevelComplete level={e.Level} coinReward={coinReward} timePlay={timePlay}s " +
-                           $"but=[{AmoreData.booster_1_UsedUntilEndLevel},{AmoreData.booster_2_UsedUntilEndLevel}," +
-                           $"{AmoreData.booster_3_UsedUntilEndLevel},{AmoreData.booster_4_UsedUntilEndLevel}]");
-            AnalyticManager.Instance?.LogLevelComplete(coinReward, (int)timePlay);
+            var but = AmoreBoosterMap.UsedUntilEndLevel();
+            var bu = AmoreBoosterMap.UsedInLevel();
+
+            var ctx = AmoreContext.Current;
+            AmoreDebug.Event("LevelComplete", ctx,
+                ("is_loop", IsLoop), ("but_1..4", but), ("bu_1..4", bu),
+                ("revive_ads_total", AmoreData.reviveAdsUsedUntilEndLevel),
+                ("revive_coin_total", AmoreData.reviveCoinUsedUntilInLevel),
+                ("revive_ads", AmoreData.reviveAdsUsedInLevel),
+                ("revive_coin", AmoreData.reviveCoinUsedInLevel),
+                ("time_play", timePlay), ("total_time_play", AmoreData.totalTimePlayInLevel),
+                ("level_attempt", AmoreData.failed + 1), ("coin_reward", coinReward));
+            AnalyticManager.Instance?.LogLevelComplete(ctx, coinReward, (int)timePlay,
+                (int)AmoreData.totalTimePlayInLevel, IsLoop, but, bu,
+                AmoreData.reviveAdsUsedUntilEndLevel, AmoreData.reviveCoinUsedUntilInLevel,
+                AmoreData.reviveAdsUsedInLevel, AmoreData.reviveCoinUsedInLevel,
+                AmoreData.failed, AmoreData.failed + 1);
 
             // Qua level -> reset counter tích luỹ "đến khi hết level".
             AmoreData.booster_1_UsedUntilEndLevel = 0;
@@ -148,14 +200,25 @@ namespace BallSort.Analytics.Amore
 
             var timePlay = TimePlaySeconds();
             AmoreData.timePlayLevel = timePlay;
-            AmoreData.totalTimePlayInLevel += timePlay * 1000L;
+            AmoreData.totalTimePlayInLevel += timePlay;
             AmoreData.failed += 1;
             SnapshotBlocks();
 
-            AmoreDebug.Log($"LevelFail level={_level} reason={reason} timePlay={timePlay}s " +
-                           $"object_total={AmoreData.totalBlockInLevel} object_unsolve={AmoreData.totalBlockUnsolveInLevel}");
-            AnalyticManager.Instance?.LogLevelFail(timePlay, reason,
-                AmoreData.totalBlockInLevel, AmoreData.totalBlockUnsolveInLevel);
+            var bu = AmoreBoosterMap.UsedInLevel();
+
+            var ctx = AmoreContext.Current;
+            AmoreDebug.Event("LevelFail", ctx,
+                ("fail_reason", reason), ("is_loop", IsLoop), ("bu_1..4", bu),
+                ("revive_ads", AmoreData.reviveAdsUsedInLevel),
+                ("revive_coin", AmoreData.reviveCoinUsedInLevel),
+                ("time_play", timePlay),
+                ("object_total", AmoreData.totalBlockInLevel),
+                ("object_unsolve", AmoreData.totalBlockUnsolveInLevel));
+            // Tham số 5 tên là totalBlockResolve nhưng doc chỉ có object_total + object_unsolve
+            // => truyền object_unsolve. Cần Amobear xác nhận lúc remote-check.
+            AnalyticManager.Instance?.LogLevelFail(ctx, timePlay, reason,
+                AmoreData.totalBlockInLevel, AmoreData.totalBlockUnsolveInLevel, IsLoop, bu,
+                AmoreData.reviveAdsUsedInLevel, AmoreData.reviveCoinUsedInLevel);
             AmoreCounters.Save();
         }
 
