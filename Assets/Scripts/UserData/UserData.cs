@@ -105,22 +105,39 @@ namespace MNV
 
         #region Coin
 
-        public static void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true)
+        /// <param name="source">Hằng <c>Source.*</c> để log resource_earn. Bỏ trống = không log.
+        /// Log ngay sau khi cộng để balance_after đúng.</param>
+        public static void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true,
+            string source = null)
         {
             Data.coin += amount;
             Save();
 
-            if(!isEventCallLater) 
+            if (amount > 0 && !string.IsNullOrEmpty(source))
+            {
+                BallSort.Analytics.GameEconomyAnalytics.Earn(
+                    VCGames.LiveOps.Analytics.Game.ResourceType.Coin, amount, source);
+            }
+
+            if(!isEventCallLater)
                 OnCoinChange?.Invoke();
         }
 
-        public static bool SpendCoin(int amount)
+        /// <param name="sink">Hằng <c>Sink.*</c> để log resource_spend. Bỏ trống = không log.
+        /// Chỉ log khi trừ được thật (thiếu coin đã return false ở trên).</param>
+        public static bool SpendCoin(int amount, string sink = null)
         {
             if (Data.coin < amount)
                 return false;
 
             Data.coin -= amount;
             Save();
+
+            if (amount > 0 && !string.IsNullOrEmpty(sink))
+            {
+                BallSort.Analytics.GameEconomyAnalytics.Spend(
+                    VCGames.LiveOps.Analytics.Game.ResourceType.Coin, amount, sink);
+            }
 
             OnCoinChange?.Invoke();
 
@@ -629,7 +646,9 @@ namespace MNV
             return data.quantity;
         }
 
-        public static void AddQuantity(BoosterType boosterType, int quantity)
+        /// <param name="source">Hằng <c>Source.*</c> để log resource_earn. Bỏ trống = không log
+        /// (booster mặc định lúc mở khoá chưa có Source tương ứng trong registry).</param>
+        public static void AddQuantity(BoosterType boosterType, int quantity, string source = null)
         {
             BoosterData data = null;
             switch (boosterType)
@@ -652,10 +671,17 @@ namespace MNV
             {
                 data.quantity += quantity;
                 Save();
+
+                if (quantity > 0 && !string.IsNullOrEmpty(source))
+                {
+                    BallSort.Analytics.GameEconomyAnalytics.Earn(
+                        BallSort.Analytics.GameEconomyAnalytics.BoosterResource(boosterType), quantity, source);
+                }
             }
         }
 
-        public static void SpendBooster(BoosterType boosterType, int quantity)
+        /// <param name="sink">Hằng <c>Sink.*</c> để log resource_spend. Bỏ trống = không log.</param>
+        public static void SpendBooster(BoosterType boosterType, int quantity, string sink = null)
         {
             BoosterData data = null;
             switch (boosterType)
@@ -678,6 +704,12 @@ namespace MNV
             {
                 data.quantity -= quantity;
                 Save();
+
+                if (quantity > 0 && !string.IsNullOrEmpty(sink))
+                {
+                    BallSort.Analytics.GameEconomyAnalytics.Spend(
+                        BallSort.Analytics.GameEconomyAnalytics.BoosterResource(boosterType), quantity, sink);
+                }
             }
         }
 

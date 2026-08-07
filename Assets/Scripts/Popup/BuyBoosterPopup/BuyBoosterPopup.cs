@@ -79,12 +79,9 @@ namespace MNV
         private void OnBuyCoin()
         {
             BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnBuyBooster);
-            if (_gameCoinData.SpendCoin(_totalCoinCost))
+            if (_gameCoinData.SpendCoin(_totalCoinCost, VCGames.LiveOps.Analytics.Game.Sink.BuyBooster))
             {
-                BallSort.Analytics.GameEconomyAnalytics.Spend(
-                    VCGames.LiveOps.Analytics.Game.ResourceType.Coin, _totalCoinCost,
-                    VCGames.LiveOps.Analytics.Game.Sink.BuyBooster);
-                GrantBooster(_quantityPerPurchase);
+                GrantBooster(_quantityPerPurchase, VCGames.LiveOps.Analytics.Game.Source.Coin);
             }
             else
             {
@@ -98,16 +95,17 @@ namespace MNV
                 VCGames.LiveOps.Analytics.Game.ElementId.BtnWatchAd);
             _gameAdsService.TryShowReward(
                 ToRewardPlacement(_boosterType),
-                () => GrantBooster(1),
+                () => GrantBooster(1, VCGames.LiveOps.Analytics.Game.Source.RewardedAd),
                 null);
         }
 
-        private void GrantBooster(int quantity)
+        private void GrantBooster(int quantity, string source)
         {
             _eventBus.Publish(new BoosterPurchasedEvent
             {
                 type = _boosterType,
-                quantity = quantity
+                quantity = quantity,
+                source = source
             });
 
             Hide();

@@ -25,27 +25,22 @@ namespace MNV
                     GameEconomyAnalytics.Earn(ResourceType.RemoveAds, 1, source);
                     break;
                 case ItemType.Coin:
-                    UserData.AddCoin(reward.amount, true);
-                    GameEconomyAnalytics.Earn(ResourceType.Coin, reward.amount, source);
+                    UserData.AddCoin(reward.amount, true, source: source);
                     break;
                 case ItemType.Live:
                     UserData.SetUnlimitedLife(reward.amount);
                     break;
                 case ItemType.Booster1:
-                    UserData.AddQuantity(BoosterType.Undo, reward.amount);
-                    GameEconomyAnalytics.Earn(GameEconomyAnalytics.BoosterResource(BoosterType.Undo), reward.amount, source);
+                    UserData.AddQuantity(BoosterType.Undo, reward.amount, source);
                     break;
                 case ItemType.Booster2:
-                    UserData.AddQuantity(BoosterType.Shuffle, reward.amount);
-                    GameEconomyAnalytics.Earn(GameEconomyAnalytics.BoosterResource(BoosterType.Shuffle), reward.amount, source);
+                    UserData.AddQuantity(BoosterType.Shuffle, reward.amount, source);
                     break;
                 case ItemType.Booster3:
-                    UserData.AddQuantity(BoosterType.AddSlot, reward.amount);
-                    GameEconomyAnalytics.Earn(GameEconomyAnalytics.BoosterResource(BoosterType.AddSlot), reward.amount, source);
+                    UserData.AddQuantity(BoosterType.AddSlot, reward.amount, source);
                     break;
                 case ItemType.Booster4:
-                    UserData.AddQuantity(BoosterType.RemoveColor, reward.amount);
-                    GameEconomyAnalytics.Earn(GameEconomyAnalytics.BoosterResource(BoosterType.RemoveColor), reward.amount, source);
+                    UserData.AddQuantity(BoosterType.RemoveColor, reward.amount, source);
                     break;
             }
         }

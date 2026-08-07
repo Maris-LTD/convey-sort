@@ -146,6 +146,10 @@ namespace BallSort.Gameplay.Events
     {
         public BoosterType type;
         public int quantity;
+
+        // Hằng Source.* của registry (coin / rewarded_ad). Nơi cộng booster (DefaultBoosterInventory)
+        // không biết người chơi lấy booster bằng cách nào nên phải đi kèm event.
+        public string source;
     }
 
     public struct BoosterItemArrivedEvent

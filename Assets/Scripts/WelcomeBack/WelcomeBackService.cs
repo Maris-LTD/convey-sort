@@ -212,8 +212,7 @@ namespace MNV
                 switch (reward.itemType)
                 {
                     case ItemType.Coin:
-                        UserData.AddCoin(reward.amount, isEventCallLater : true);
-                        BallSort.Analytics.GameEconomyAnalytics.Earn(VCGames.LiveOps.Analytics.Game.ResourceType.Coin, reward.amount, source);
+                        UserData.AddCoin(reward.amount, isEventCallLater : true, source: source);
                         break;
 
                     case ItemType.Live:
@@ -221,23 +220,19 @@ namespace MNV
                         break;
 
                     case ItemType.Booster1:
-                        UserData.AddQuantity(BoosterType.Undo,reward.amount);
-                        BallSort.Analytics.GameEconomyAnalytics.Earn(BallSort.Analytics.GameEconomyAnalytics.BoosterResource(BoosterType.Undo), reward.amount, source);
+                        UserData.AddQuantity(BoosterType.Undo, reward.amount, source);
                         break;
 
                     case ItemType.Booster2:
-                        UserData.AddQuantity(BoosterType.Shuffle,reward.amount);
-                        BallSort.Analytics.GameEconomyAnalytics.Earn(BallSort.Analytics.GameEconomyAnalytics.BoosterResource(BoosterType.Shuffle), reward.amount, source);
+                        UserData.AddQuantity(BoosterType.Shuffle, reward.amount, source);
                         break;
 
                     case ItemType.Booster3:
-                        UserData.AddQuantity(BoosterType.AddSlot,reward.amount);
-                        BallSort.Analytics.GameEconomyAnalytics.Earn(BallSort.Analytics.GameEconomyAnalytics.BoosterResource(BoosterType.AddSlot), reward.amount, source);
+                        UserData.AddQuantity(BoosterType.AddSlot, reward.amount, source);
                         break;
 
                     case ItemType.Booster4:
-                        UserData.AddQuantity(BoosterType.RemoveColor,reward.amount);
-                        BallSort.Analytics.GameEconomyAnalytics.Earn(BallSort.Analytics.GameEconomyAnalytics.BoosterResource(BoosterType.RemoveColor), reward.amount, source);
+                        UserData.AddQuantity(BoosterType.RemoveColor, reward.amount, source);
                         break;
                 }
             }

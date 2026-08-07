@@ -46,10 +46,8 @@ namespace BallSort.Adapter
             }
             
             var winCoins = GameConfigAdapter.WinCoin * coinMultiplier;
-            _gameCoinData.AddCoin(winCoins, isEventCallLater: true, addToCache: true);
-            Analytics.GameEconomyAnalytics.Earn(
-                VCGames.LiveOps.Analytics.Game.ResourceType.Coin, winCoins,
-                VCGames.LiveOps.Analytics.Game.Source.LevelWin);
+            _gameCoinData.AddCoin(winCoins, isEventCallLater: true, addToCache: true,
+                source: VCGames.LiveOps.Analytics.Game.Source.LevelWin);
             _eventBus.Publish(new TrackLevelCompletedEvent { Level = level, Type = levelType });
         }
     }

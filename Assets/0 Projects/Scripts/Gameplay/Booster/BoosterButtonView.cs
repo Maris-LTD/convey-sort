@@ -211,17 +211,18 @@ namespace BallSort.Gameplay
 
         private void BuyWithCoinAndUse()
         {
-            if (!_gameCoinData.SpendCoin(_totalCoinCost))
+            if (!_gameCoinData.SpendCoin(_totalCoinCost, VCGames.LiveOps.Analytics.Game.Sink.BuyBooster))
             {
                 PopupManager.Instance.Show<MiniShopPopup>();
                 return;
             }
 
-            BallSort.Analytics.GameEconomyAnalytics.Spend(
-                VCGames.LiveOps.Analytics.Game.ResourceType.Coin, _totalCoinCost,
-                VCGames.LiveOps.Analytics.Game.Sink.BuyBooster);
-
-            _eventBus.Publish(new BoosterPurchasedEvent { type = _type, quantity = _quantityPerPurchase });
+            _eventBus.Publish(new BoosterPurchasedEvent
+            {
+                type = _type,
+                quantity = _quantityPerPurchase,
+                source = VCGames.LiveOps.Analytics.Game.Source.Coin
+            });
             // No fly animation on direct buy: release the display-cache so quantity shows immediately.
             _eventBus.Publish(new BoosterFlyCompletedEvent { type = _type });
             _eventBus.Publish(new RequestUseBoosterEvent

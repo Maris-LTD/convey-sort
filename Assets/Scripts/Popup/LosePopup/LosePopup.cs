@@ -149,15 +149,11 @@ namespace MNV
         private void OnDefaultContinueButtonClicked()
         {
             BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnContinue);
-            if (!_gameCoinData.SpendCoin(continueCoinCost))
+            if (!_gameCoinData.SpendCoin(continueCoinCost, VCGames.LiveOps.Analytics.Game.Sink.Revive))
             {
                 PopupManager.Instance.Show<MiniShopPopup>();
                 return;
             }
-
-            BallSort.Analytics.GameEconomyAnalytics.Spend(
-                VCGames.LiveOps.Analytics.Game.ResourceType.Coin, continueCoinCost,
-                VCGames.LiveOps.Analytics.Game.Sink.Revive);
 
             ContinueAndHide(false);
         }

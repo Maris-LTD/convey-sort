@@ -54,11 +54,8 @@ namespace MNV
         private void OnBuyCoin()
         {
             BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnRefillLife);
-            if (_gameCoinData.SpendCoin(_refillCoin))
+            if (_gameCoinData.SpendCoin(_refillCoin, VCGames.LiveOps.Analytics.Game.Sink.RefillLife))
             {
-                BallSort.Analytics.GameEconomyAnalytics.Spend(
-                    VCGames.LiveOps.Analytics.Game.ResourceType.Coin, _refillCoin,
-                    VCGames.LiveOps.Analytics.Game.Sink.RefillLife);
                 // AddLife tự log phần thực nhận (chặn trần MAX_LIFE) với source truyền vào.
                 UserData.AddLife(5, source: VCGames.LiveOps.Analytics.Game.Source.Coin);
                 RefreshBtn();
