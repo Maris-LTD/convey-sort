@@ -47,9 +47,7 @@ namespace MNV
 
         public void ClaimSeasonReward(RewardData[] rewards)
         {
-            // Đọc TRƯỚC ClearPending: còn mùa đã kết thúc đang treo = đây là lượt nhận thưởng thật.
-            // LeaderboardPage.PlayRewardAsync có nhánh finally gọi bù, lượt gọi thứ hai thấy
-            // pending = 0 nên không bắn complete lần nữa.
+
             var data = UserData.Data;
             bool hadPendingSeason = data != null && data.lastEndedSeasonId != 0;
 
@@ -58,9 +56,7 @@ namespace MNV
 
             ClearPending();
 
-            // Choke point duy nhất của cả 3 call site (WeeklyRewardClaimer + 2 nhánh của
-            // LeaderboardPage.PlayRewardAsync) -> bắn ở đây thì không thiếu ở nhánh fallback.
-            // Thưởng KHÔNG log ở đây: nó đi bằng resource_earn(source=leaderboard) trong RewardGranter.
+
             if (hadPendingSeason && rewards != null && rewards.Length > 0)
                 BallSort.Analytics.GameFunnelAnalytics.EventComplete(
                     VCGames.LiveOps.Analytics.Game.LiveopsEventId.WeeklyReward);

@@ -138,11 +138,7 @@ namespace MNV
                 product?.definition.id, TakeWhere(product?.definition.id), failReason);
         }
 
-        /// <summary>
-        /// iap_fail_reason là enum ĐÓNG của registry: gửi thẳng tên enum của Unity ("UserCancelled"…)
-        /// thì consumer gom hết về 'unknown' và mất luôn khả năng tách "không muốn mua" (vấn đề giá)
-        /// với "muốn mà không mua được" (vấn đề kỹ thuật, mất tiền thật).
-        /// </summary>
+
         private static string MapFailReason(PurchaseFailureReason reason)
         {
             switch (reason)
@@ -156,15 +152,13 @@ namespace MNV
                 case PurchaseFailureReason.DuplicateTransaction:
                     return LiveOpsSdk.IapFailReason.AlreadyOwned;
 
-                // Không nói được chuyện gì với store: tắt trong settings, product không tồn tại,
-                // hoặc chưa Connect() xong.
+
                 case PurchaseFailureReason.PurchasingUnavailable:
                 case PurchaseFailureReason.ProductUnavailable:
                 case PurchaseFailureReason.StoreNotConnected:
                     return LiveOpsSdk.IapFailReason.StoreUnavailable;
 
                 // ExistingPurchasePending / SignatureInvalid / ValidationFailure / PurchaseMissing:
-                // registry chưa có hằng riêng, để 'unknown' + chi tiết ở debug log.
                 default:
                     return LiveOpsSdk.IapFailReason.Unknown;
             }
