@@ -533,6 +533,7 @@ GameObject:
   - component: {fileID: 1263507836643227392}
   - component: {fileID: 3706231420043620321}
   - component: {fileID: 3309080224672465670}
+  - component: {fileID: 2361475215230066355}
   m_Layer: 5
   m_Name: TabButton
   m_TagString: Untagged
@@ -644,7 +645,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 7519835798029085190}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2361475215230066355}
+        m_TargetAssemblyTypeName: BallSort.Utils.SfxPlay, Assembly-CSharp
+        m_MethodName: PlaySfx
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &2200351786186461114
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -742,3 +755,16 @@ MonoBehaviour:
     duration: 0.1
     ease: 6
   haptic: 1
+--- !u!114 &2361475215230066355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8869228599371924942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 738891c70f914dde84f8245577ecf2fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.SfxPlay
+  sfxId: 60

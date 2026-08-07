@@ -997,6 +997,7 @@ GameObject:
   - component: {fileID: 1938594418080274076}
   - component: {fileID: 3329436006864059484}
   - component: {fileID: 234203268173439298}
+  - component: {fileID: 663661344566273002}
   m_Layer: 5
   m_Name: PlayButton
   m_TagString: Untagged
@@ -1085,6 +1086,19 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &663661344566273002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2423761342587614159}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 738891c70f914dde84f8245577ecf2fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.SfxPlay
+  sfxId: 42
 --- !u!1 &3079394231161468050
 GameObject:
   m_ObjectHideFlags: 0

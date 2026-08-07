@@ -33,7 +33,7 @@ namespace BallSort.OutGame
         private void Awake()
         {
             playButton.ForEach(x => x.onClick?.AddListener(PlayButtonClick));
-            SetUp(_gameUserData.Level - 1);
+            SetUpLevel(_gameUserData.Level - 1);
         }
 
         private void OnDestroy()
@@ -56,7 +56,7 @@ namespace BallSort.OutGame
 
             if (_lastLevelIndex == 0)
             {
-                SetUp(_gameUserData.Level - 1);
+                SetUpLevel(_gameUserData.Level - 1);
             }
             animator.SetTrigger(_setUp);
             return true;
@@ -64,10 +64,10 @@ namespace BallSort.OutGame
 
         public void SetUp()
         {
-            SetUp(_gameUserData.Level);
+            SetUpLevel(_gameUserData.Level);
         }
 
-        public void SetUp(int levelIndex)
+        public void SetUpLevel(int levelIndex)
         {
             _lastLevelIndex = levelIndex;
             var levelType = GetLevelType(levelIndex);
