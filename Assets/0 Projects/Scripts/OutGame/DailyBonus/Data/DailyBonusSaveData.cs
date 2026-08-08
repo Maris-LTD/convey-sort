@@ -35,6 +35,19 @@ namespace BallSort.OutGame
 
         public bool HasClaimedAllDays(int maxClaimDays) => totalClaimed >= maxClaimDays;
 
+        /// <summary>
+        /// Save từ bản chưa có <see cref="totalClaimed"/> deserialize ra 0 dù user đã nhận vài
+        /// ngày -> được nhận lại đủ 15 ngày.
+        /// </summary>
+        public void Migrate()
+        {
+            if (totalClaimed < 0)
+                totalClaimed = 0;
+
+            if (totalClaimed == 0 && (lastClaimUtcTicks > 0 || lastClaimDayIndex >= 0))
+                totalClaimed = 1;
+        }
+
         public void MarkClaimed(int todayDayIndex, long nowUtcTicks)
         {
             lastClaimDayIndex = todayDayIndex;
