@@ -17,12 +17,13 @@ namespace BallSort.Gameplay.Board
         [SerializeField] private MoverMovementData movementData;
         [SerializeField] private bool isForward = true;
         [SerializeField] private GameObject arrowPrefab;
-        [SerializeField] private int totalArrows = 12;
+        [SerializeField] private float arrowSegment = 2f;
         [SerializeField] private float arrowSpeed = 1.5f;
 
         private readonly BoardPathManager _pathManager = new();
         private readonly BoardSlotManager _slotManager = new();
         private readonly BoardArrowManager _arrowManager = new();
+        private int _totalArrows;
 
         [Inject] private readonly ISpawner _spawner;
         [Inject] private readonly IEventBus _eventBus;
@@ -84,7 +85,9 @@ namespace BallSort.Gameplay.Board
                 {
                     _slotManager.UpdateSlotPositions(_pathManager, isForward);
                 }
-                _arrowManager.SetupArrows(totalArrows, arrowPrefab, transform, totalLength);
+
+                _totalArrows = (int)(totalLength / arrowSegment);
+                _arrowManager.SetupArrows(_totalArrows, arrowPrefab, transform, totalLength);
                 _arrowManager.UpdateArrowPositions(_pathManager, isForward);
             }
         }
