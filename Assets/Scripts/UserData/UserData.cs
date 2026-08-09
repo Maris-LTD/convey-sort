@@ -16,6 +16,7 @@ namespace MNV
 
         public static event Action OnCoinChange, OnLifeChange;
         public static event Action<Sprite> OnAvatarChange;
+        public static event Action<string> OnNameChange;
 
         private static Dictionary<int, int> dicAvatarUnlocked;
 
@@ -426,6 +427,7 @@ namespace MNV
             Data.playerName = playerName;
 
             OnAvatarChange?.Invoke(spr);
+            OnNameChange?.Invoke(playerName);
 
             Save();
         }

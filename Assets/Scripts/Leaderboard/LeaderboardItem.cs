@@ -70,6 +70,17 @@ namespace MNV
             }
             
             UpdateChestReward(data.Rank);
+
+            if (data.IsMe)
+            {
+                UserData.OnAvatarChange += OnAvatarChange;
+                UserData.OnNameChange += OnNameChange;
+            }
+            else
+            {
+                UserData.OnAvatarChange -= OnAvatarChange;
+                UserData.OnNameChange -= OnNameChange;
+            }
         }
 
         private void UpdateChestReward(int rank)
@@ -90,6 +101,22 @@ namespace MNV
                         Chest.SetupRewards(rank, rewardData.ToRewardDataArray());
                     }
                 }
+            }
+        }
+        
+        private void OnAvatarChange(Sprite avtChange)
+        {
+            if (imgAvatar != null)
+            {
+                imgAvatar.sprite = avtChange;
+            }
+        }
+
+        private void OnNameChange(string playerName)
+        {
+            if (txtName != null)
+            {
+                txtName.text = playerName;
             }
         }
     }
