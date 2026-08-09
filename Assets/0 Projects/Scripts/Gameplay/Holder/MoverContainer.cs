@@ -109,10 +109,79 @@ namespace BallSort.Gameplay
                 }
             }
 
+            // Calculate exact release cumulative distance and total path length
+            double targetCumDist = 0.0;
+            double releaseCumDist = 0.0;
+            float totalLength = 0f;
+
+            if (_boardService != null && holderView != null && holderView.TargetReleasePivot != null)
+            {
+                totalLength = _boardService.GetTotalPathLength();
+                targetCumDist = _boardService.GetCumulativeDistance(holderView.TargetReleasePivot.position);
+                releaseCumDist = targetCumDist - _boardService.Segment;
+                if (releaseCumDist < 0) releaseCumDist += totalLength;
+            }
+
             float baseTimeOffset = 0f;
             if (Time.time < _lastExitAbsoluteTime)
             {
                 baseTimeOffset = _lastExitAbsoluteTime - Time.time;
+            }
+            else
+            {
+                // Align first mover of the batch with the oncoming slot
+                if (_boardService != null && totalLength > 0f)
+                {
+                    var slots = _boardService.GetSlotPointTransforms();
+                    float absV = Mathf.Abs(_boardService.V);
+
+                    if (slots != null && slots.Count > 0 && absV > 0.0001f)
+                    {
+                        double minDelayDist = double.MaxValue;
+                        Transform oncomingSlot = null;
+
+                        foreach (var slot in slots)
+                        {
+                            if (slot == null) continue;
+                            double slotCumDist;
+                            if (_boardService.TryGetSlotInfo(slot, out double cachedDist, out _))
+                            {
+                                slotCumDist = cachedDist;
+                            }
+                            else
+                            {
+                                slotCumDist = _boardService.GetCumulativeDistance(slot.position);
+                            }
+
+                            double distToRelease;
+                            if (_boardService.V >= 0f)
+                            {
+                                distToRelease = (releaseCumDist - slotCumDist) % totalLength;
+                            }
+                            else
+                            {
+                                distToRelease = (slotCumDist - releaseCumDist) % totalLength;
+                            }
+
+                            if (distToRelease < 0)
+                            {
+                                distToRelease += totalLength;
+                            }
+
+                            if (distToRelease < minDelayDist)
+                            {
+                                minDelayDist = distToRelease;
+                                oncomingSlot = slot;
+                            }
+                        }
+
+                        if (oncomingSlot != null)
+                        {
+                            float calculatedDelay = (float)(minDelayDist / absV);
+                            baseTimeOffset = calculatedDelay;
+                        }
+                    }
+                }
             }
 
             float nextExitAllowedTime = baseTimeOffset;
@@ -177,7 +246,7 @@ namespace BallSort.Gameplay
                     var slots = board.GetSlotPointTransforms();
                     if (slots is not { Count: > 0 }) return;
 
-                    var reservedSlot = ResolveReservedSlot(moverView, slots);
+                    var reservedSlot = ResolveReservedSlot(moverView, slots, releaseCumDist, totalLength);
                     if (reservedSlot != null)
                     {
                         AssignSlotPointCascading(moverView.movement, reservedSlot, slots);
@@ -300,7 +369,7 @@ namespace BallSort.Gameplay
         // The point a freshly-exited mover claims. Normally the one nearest the release pivot, but a Long
         // follower claims the point directly BEHIND its leader (the upstream neighbour of the leader's point),
         // so the capsule stays contiguous instead of the follower being cascaded to the back of the batch.
-        private Transform ResolveReservedSlot(MoverView moverView, List<Transform> slots)
+        private Transform ResolveReservedSlot(MoverView moverView, List<Transform> slots, double releaseCumDist, double totalLength)
         {
             var longMod = LongMoverReception.GetModifier(moverView != null ? moverView.Mover : null);
             if (longMod != null && !longMod.IsLeader && longMod.Group != null && longMod.Group.Leader != null)
@@ -321,20 +390,34 @@ namespace BallSort.Gameplay
                 }
             }
 
-            return NearestSlotToReleasePivot(slots);
+            return NearestSlotToReleaseCumDist(slots, releaseCumDist, totalLength);
         }
 
-        private Transform NearestSlotToReleasePivot(List<Transform> slots)
+        private Transform NearestSlotToReleaseCumDist(List<Transform> slots, double releaseCumDist, double totalLength)
         {
             Transform reservedSlot = null;
-            float minVal = float.MaxValue;
+            double minDist = double.MaxValue;
+
             foreach (var slot in slots)
             {
                 if (slot == null) continue;
-                float d = Vector3.Distance(holderView.ReleasePivot.position, slot.position);
-                if (d < minVal)
+
+                double slotCumDist;
+                if (_boardService != null && _boardService.TryGetSlotInfo(slot, out double cachedDist, out _))
                 {
-                    minVal = d;
+                    slotCumDist = cachedDist;
+                }
+                else
+                {
+                    slotCumDist = _boardService != null ? _boardService.GetCumulativeDistance(slot.position) : 0.0;
+                }
+
+                double diff = System.Math.Abs(slotCumDist - releaseCumDist);
+                double d = System.Math.Min(diff, totalLength - diff);
+
+                if (d < minDist)
+                {
+                    minDist = d;
                     reservedSlot = slot;
                 }
             }
