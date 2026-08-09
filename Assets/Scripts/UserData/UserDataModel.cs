@@ -52,7 +52,7 @@ namespace MNV
         private static readonly Random _rng = new Random();
         public UserDataModel()
         {
-            coin = 0;
+            coin = 1000;
             level = 1;
             life = 5;
             nextLifeRecoverTimeTicks = 0;
