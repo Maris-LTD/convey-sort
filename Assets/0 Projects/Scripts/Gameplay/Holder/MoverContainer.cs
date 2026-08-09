@@ -20,11 +20,15 @@ namespace BallSort.Gameplay
         private IBoardService _boardService;
         private IGameplayRegistry _registry;
         private IGameStatusService _statusService;
+        private float _lastExitAbsoluteTime = 0f;
+        private float[] _slotVacantAbsoluteTime;
 
         public void Initialize(IBoardService boardService, IGameplayRegistry registry)
         {
             _boardService = boardService;
             _registry = registry;
+            _lastExitAbsoluteTime = 0f;
+            _slotVacantAbsoluteTime = null;
         }
 
         private class ReleaseRequest
@@ -73,6 +77,11 @@ namespace BallSort.Gameplay
             float outDuration = movementData != null ? movementData.outOfHolderDuration : 0.3f;
 
             int totalSlots = holderView.Holder != null ? holderView.Holder.Movers.Count : 8;
+            if (_slotVacantAbsoluteTime == null || _slotVacantAbsoluteTime.Length != totalSlots)
+            {
+                _slotVacantAbsoluteTime = new float[totalSlots];
+            }
+
             float[] slotVacantTime = new float[totalSlots];
             for (int p = 0; p < totalSlots; p++)
             {
@@ -96,11 +105,17 @@ namespace BallSort.Gameplay
                 }
                 else
                 {
-                    slotVacantTime[p] = 0f;
+                    slotVacantTime[p] = Mathf.Max(0f, _slotVacantAbsoluteTime[p] - Time.time);
                 }
             }
 
-            float nextExitAllowedTime = 0f;
+            float baseTimeOffset = 0f;
+            if (Time.time < _lastExitAbsoluteTime)
+            {
+                baseTimeOffset = _lastExitAbsoluteTime - Time.time;
+            }
+
+            float nextExitAllowedTime = baseTimeOffset;
             Mover pendingFollower = null; // set when a pair's leader is scheduled; its follower trails it
             float pendingLeaderExit = 0f;
             float pendingLeaderStepDuration = 0f;
@@ -142,6 +157,7 @@ namespace BallSort.Gameplay
 
                     // Update vacant time for the slot we just left
                     slotVacantTime[curr] = shiftStartTime;
+                    _slotVacantAbsoluteTime[curr] = Time.time + shiftStartTime;
 
                     arriveTime = shiftStartTime + stepDuration;
                     curr = next;
@@ -222,6 +238,7 @@ namespace BallSort.Gameplay
 
                 // Update vacant time for the exit slot
                 slotVacantTime[curr] = exitStartTime;
+                _slotVacantAbsoluteTime[curr] = Time.time + exitStartTime;
 
                 // A Long pair's leader defers the "next exit" gate to its follower, so the two halves exit
                 // back-to-back as one unit; everything else advances the gate normally.
@@ -241,6 +258,8 @@ namespace BallSort.Gameplay
                     pendingLeaderStepDuration = 0f;
                 }
             }
+
+            _lastExitAbsoluteTime = Time.time + nextExitAllowedTime;
         }
 
         // Places each Long pair's follower directly after its leader (pairs stay contiguous); everything else
