@@ -295,7 +295,13 @@ namespace BallSort.OutGame
             }
 
             // Để tạm đây, sau này có thể check điều kiện để request permission
-            NotificationService.RequestPermission();
+            bool isDone = false;
+            NotificationService.RequestPermission(granted =>
+            {
+                isDone = true;
+            });
+
+            yield return new WaitUntil(() => isDone);
         }
 
         /// <summary>
