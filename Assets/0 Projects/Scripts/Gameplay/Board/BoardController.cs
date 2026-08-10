@@ -19,6 +19,10 @@ namespace BallSort.Gameplay.Board
         [SerializeField] private GameObject arrowPrefab;
         [SerializeField] private float arrowSegment = 2f;
         [SerializeField] private float arrowSpeed = 1.5f;
+        [SerializeField] private Material trackSharedMaterial;
+        [SerializeField] private Color warningColor;
+        [SerializeField] private float warningTintDuration = 0.4f;
+        [SerializeField] private int warningRemainingSlots = 2;
 
         private readonly BoardPathManager _pathManager = new();
         private readonly BoardSlotManager _slotManager = new();
@@ -33,6 +37,8 @@ namespace BallSort.Gameplay.Board
         
         private float _v;
         private IDisposable _subscribeDisposable;
+        private IDisposable _moversCountDisposable;
+        private TrackWarningTinter _warningTinter;
 
         public float Segment { get; private set; }
 
@@ -50,17 +56,34 @@ namespace BallSort.Gameplay.Board
 
         public void Initialize()
         {
+            _warningTinter ??= new TrackWarningTinter(trackSharedMaterial, warningColor, warningTintDuration);
             _subscribeDisposable = _eventBus.SubscribeAsDisposable<AddSlotRuntimeEvent>(HandleAddSlotRuntimeEvent);
+            _moversCountDisposable = _eventBus.SubscribeAsDisposable<MoversCountChangedEvent>(HandleMoversCountChanged);
         }
 
         public void Clear()
         {
+            StopWarning();
             _subscribeDisposable.Dispose();
+            _moversCountDisposable?.Dispose();
+            _moversCountDisposable = null;
         }
 
         private void HandleAddSlotRuntimeEvent(AddSlotRuntimeEvent e)
         {
             AddSlotRuntime(e.number);
+        }
+
+        private void HandleMoversCountChanged(MoversCountChangedEvent e)
+        {
+            if (e.MaxCount <= 0)
+            {
+                StopWarning();
+                return;
+            }
+
+            if (e.ActiveCount >= e.MaxCount - warningRemainingSlots) StartWarning();
+            else StopWarning();
         }
 
         public void SetupPath(List<TrackData> tracksData, int totalSlots, float movingSpeed)
@@ -164,6 +187,7 @@ namespace BallSort.Gameplay.Board
 
         private void OnDestroy()
         {
+            StopWarning();
             _slotManager.Clear();
             _arrowManager.Clear();
             _pathManager.Clear();
@@ -172,6 +196,16 @@ namespace BallSort.Gameplay.Board
         private void OnDrawGizmos()
         {
             _slotManager.DrawGizmos();
+        }
+
+        public void StartWarning()
+        {
+            _warningTinter?.Start();
+        }
+
+        public void StopWarning()
+        {
+            _warningTinter?.Stop();
         }
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using BallSort.Gameplay;
 using BallSort.Gameplay.Events;
@@ -31,6 +32,13 @@ namespace BallSort.Common.Command
 
         public bool CanUndo => _undoStack.Count > 0;
         public bool CanRedo => _redoStack.Count > 0;
+
+        public event Action<int> UndoStackChanged;
+
+        private void NotifyUndoStackChanged()
+        {
+            UndoStackChanged?.Invoke(_undoStack.Count);
+        }
 
         private void Start()
         {
@@ -80,6 +88,7 @@ namespace BallSort.Common.Command
             command.Execute();
             _undoStack.Push(command);
             _redoStack.Clear();
+            NotifyUndoStackChanged();
         }
 
         /// <summary>
@@ -92,6 +101,7 @@ namespace BallSort.Common.Command
                 var command = _undoStack.Pop();
                 bool result = command.Undo();
                 _redoStack.Push(command);
+                NotifyUndoStackChanged();
                 return result;
             }
 
@@ -108,6 +118,7 @@ namespace BallSort.Common.Command
                 var command = _redoStack.Pop();
                 command.Execute();
                 _undoStack.Push(command);
+                NotifyUndoStackChanged();
             }
         }
 
@@ -116,8 +127,10 @@ namespace BallSort.Common.Command
         /// </summary>
         public void Clear()
         {
+            bool hadUndo = _undoStack.Count > 0;
             _undoStack.Clear();
             _redoStack.Clear();
+            if (hadUndo) NotifyUndoStackChanged();
         }
 
         public ICommand GetFirstUndo()
