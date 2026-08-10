@@ -16,6 +16,8 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 
         private readonly DailyBonusService _service;
 
+        private bool _isShowing;
+
         public DailyBonusPresenter(DailyBonusService service)
         {
             _service = service;
@@ -23,34 +25,47 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 
         public IEnumerator CheckAndShow()
         {
-            DailyBonusResult result = _service.TryBuild();
-            if (result == null)
+            // 2 EntrySequence chạy song song (HomePage.ShowSceneEntry gọi lại lúc page chưa tắt)
+            // thì lần Setup() sau ghi đè _result -> user mở ra quà A nhưng nhận quà B.
+            if (_isShowing)
                 yield break;
 
-            // Popup khác có thể vẫn đang mở (user tự bấm shop/setting) hoặc mới gọi Hide()
-            // và còn đang chạy tween đóng. Show ngay lúc đó là đè lên nó (PopupManager.Show
-            // luôn SetAsLastSibling). Đợi layer popup sạch rồi mới show.
-            float deadline = Time.unscaledTime + PopupLayerTimeout;
-            while (PopupManager.Instance.IsAnyVisible())
+            _isShowing = true;
+            try
             {
-                if (Time.unscaledTime >= deadline)
-                {
-                    Debug.LogWarning("[DailyBonus] Popup khác chiếm layer quá lâu → bỏ qua lượt show này.");
+                DailyBonusResult result = _service.TryBuild();
+                if (result == null)
                     yield break;
+
+                // Popup khác có thể vẫn đang mở (user tự bấm shop/setting) hoặc mới gọi Hide()
+                // và còn đang chạy tween đóng. Show ngay lúc đó là đè lên nó (PopupManager.Show
+                // luôn SetAsLastSibling). Đợi layer popup sạch rồi mới show.
+                float deadline = Time.unscaledTime + PopupLayerTimeout;
+                while (PopupManager.Instance.IsAnyVisible())
+                {
+                    if (Time.unscaledTime >= deadline)
+                    {
+                        Debug.LogWarning("[DailyBonus] Popup khác chiếm layer quá lâu → bỏ qua lượt show này.");
+                        yield break;
+                    }
+
+                    yield return null;
                 }
 
+                var popup = PopupManager.Instance.Get<DailyBonusPopup>();
+                popup.Setup(result, () => _service.Claim((result)));
+
+                PopupManager.Instance.Show<DailyBonusPopup>();
+
                 yield return null;
+
+                // Chờ cả tween đóng, tránh step tiếp theo của entry sequence show đè lên.
+                yield return new WaitUntil(() => !PopupManager.Instance.IsVisible<DailyBonusPopup>());
             }
-
-            var popup = PopupManager.Instance.Get<DailyBonusPopup>();
-            popup.Setup(result, () => _service.Claim((result)));
-
-            PopupManager.Instance.Show<DailyBonusPopup>();
-
-            yield return null;
-
-            // Chờ cả tween đóng, tránh step tiếp theo của entry sequence show đè lên.
-            yield return new WaitUntil(() => !PopupManager.Instance.IsVisible<DailyBonusPopup>());
+            finally
+            {
+                _isShowing = false;
+            }
         }
     }
 }

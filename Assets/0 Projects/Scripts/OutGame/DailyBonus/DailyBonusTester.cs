@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System.Collections.Generic;
 using MNV;
 using UnityEngine;
@@ -73,3 +74,4 @@ namespace BallSort.OutGame
         }
     }
 }
+#endif
