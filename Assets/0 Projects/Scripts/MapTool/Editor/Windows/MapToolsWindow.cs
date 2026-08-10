@@ -343,7 +343,11 @@ namespace BallSort.MapTool.Editor
                         activeColors.Add(mover.colorId);
                         foreach (var mod in mover.AllModifiers())
                         {
-                            if (mod is LockMoverConfig lockMover) activeColors.Add(lockMover.keyColorId);
+                            switch (mod)
+                            {
+                                case LockMoverConfig lockMover: activeColors.Add(lockMover.keyColorId); break;
+                                case CamouflageConfig camo: activeColors.Add(camo.camoColorId); break;
+                            }
                         }
                     }
                 }
@@ -424,10 +428,16 @@ namespace BallSort.MapTool.Editor
                         }
                         foreach (var mod in mover.AllModifiers())
                         {
-                            if (mod is LockMoverConfig lockMover && lockMover.keyColorId == sourceColorId)
+                            switch (mod)
                             {
-                                lockMover.keyColorId = targetColorId;
-                                count++;
+                                case LockMoverConfig lockMover when lockMover.keyColorId == sourceColorId:
+                                    lockMover.keyColorId = targetColorId;
+                                    count++;
+                                    break;
+                                case CamouflageConfig camo when camo.camoColorId == sourceColorId:
+                                    camo.camoColorId = targetColorId;
+                                    count++;
+                                    break;
                             }
                         }
                     }

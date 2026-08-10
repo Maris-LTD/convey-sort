@@ -17,6 +17,7 @@ namespace BallSort.Gameplay
         private readonly HolderState _holderState;
         private readonly HolderEmptiness _holderEmptiness = new();
         private readonly HolderCompletion _holderChecker = new();
+        private readonly CamouflagePeelService _camouflagePeel = new();
         private readonly HolderMonoColor _holderMonoColor = new();
         private readonly MoverReceptionValidator _receptionValidator = new();
         private readonly IHolderShuffle _holderShuffle;
@@ -65,15 +66,16 @@ namespace BallSort.Gameplay
 
             _holderState.OnReceiveCompleted += () =>
             {
-                if (IsCompleted)
+                if (!IsCompleted) return;
+
+                if (ResolveCamouflagePeel() && !IsCompleted) return;
+
+                int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
+                _eventBus.Publish(new HolderCompletedEvent()
                 {
-                    int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
-                    _eventBus.Publish(new HolderCompletedEvent()
-                    {
-                        Holder = this,
-                        CompletedColor = completedColor
-                    });
-                }
+                    Holder = this,
+                    CompletedColor = completedColor
+                });
             };
             
             ModifierFactory.AttachHolderModifiers(this);
@@ -129,7 +131,20 @@ namespace BallSort.Gameplay
 
         public void StartLevel()
         {
+            // Level có thể được author sẵn một park đầy camo ball cùng màu giả: phải lột ngay lúc vào
+            // màn, nếu không park đó bị coi là đã hoàn thành và người chơi thắng luôn.
+            if (IsCompleted) ResolveCamouflagePeel();
             UpdateClickableMovers();
+        }
+
+        // Park đầy camo ball cùng màu giả là "hoàn thành giả": lột ngụy trang để lộ màu thật rồi để
+        // IsCompleted tự đánh giá lại. Trả về true khi lần completed này phải bị nuốt.
+        private bool ResolveCamouflagePeel()
+        {
+            if (!_camouflagePeel.TryPeel(_movers, out bool countsAsCompletion)) return false;
+
+            UpdateClickableMovers();
+            return !countsAsCompletion;
         }
 
         // Mở rộng số slot: chèn slot trống ở đầu list => mover hiện có dồn xuống các index lớn (đáy holder)
@@ -269,7 +284,9 @@ namespace BallSort.Gameplay
             for (int i = 0; i < _movers.Count; i++)
             {
                 var mover = _movers[i];
-                if (mover != null && mover.TrueColorId == colorId)
+                // Camo ball không tương tác với Remove Color: lớp ngụy trang che luôn màu thật.
+                if (mover != null && mover.TrueColorId == colorId &&
+                    !CamouflageMoverModifier.IsCamouflagedMover(mover))
                 {
                     UnregisterMover(mover);
                     _movers[i] = null;

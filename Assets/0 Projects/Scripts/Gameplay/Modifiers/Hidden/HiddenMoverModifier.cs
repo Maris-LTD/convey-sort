@@ -4,7 +4,7 @@ using Electron.Eject;
 
 namespace BallSort.Gameplay
 {
-    public class HiddenMoverModifier : IMoverModifier
+    public class HiddenMoverModifier : IMoverModifier, IColorMaskMoverModifier
     {
         [Inject] private readonly IEventBus _eventBus;
         private Mover _mover;
@@ -25,15 +25,34 @@ namespace BallSort.Gameplay
             _removedSub = _eventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(OnMoverRemoved);
         }
 
-        public bool ModifyCanClick(bool currentCanClick)
+        public bool IsRevealed => _isRevealed;
+
+        // Hidden là lớp trong, Camouflage bọc ngoài nó.
+        public int MaskLayer => MaskLayers.Hidden;
+        public bool IsMaskActive => !_isRevealed;
+        public int MaskedColorId => -1;
+
+        // Lớp ngụy trang vừa bị bóc: giờ Hidden mới bắt đầu tính điều kiện reveal của mình.
+        public void OnOuterMaskRemoved()
         {
-            return _isRevealed && currentCanClick;
+            CheckRevealState();
         }
 
-        public int ModifyColorId(int currentColorId)
+        public bool ModifyCanClick(bool currentCanClick)
         {
-            return _isRevealed ? currentColorId : -1;
+            if (_isRevealed) return currentCanClick;
+
+            // Còn lớp ngoài (Camouflage) thì Hidden nằm im: người chơi vẫn phải di chuyển được ball
+            // theo lớp ngoài, nếu không park sẽ không bao giờ lấp đầy được để bóc lớp đó ra.
+            if (!IsOutermostMask()) return currentCanClick;
+
+            return false;
         }
+
+        // Màu ẩn được cấp qua MaskedColorId; Mover.ColorId tự chọn lớp ngoài cùng.
+        public int ModifyColorId(int currentColorId) => currentColorId;
+
+        private bool IsOutermostMask() => _mover != null && _mover.IsOutermostMask(this);
 
         public bool ModifyCanShuffle(bool canShuffle)
         {
@@ -67,6 +86,10 @@ namespace BallSort.Gameplay
         private void CheckRevealState()
         {
             if (_isRevealed) return;
+
+            // Còn lớp ngoài che thì chưa tới lượt Hidden — reveal lúc này sẽ làm mất luôn lớp trong
+            // khi lớp ngoài được bóc.
+            if (!IsOutermostMask()) return;
 
             var holder = FindMyHolder();
             if (holder == null) return;

@@ -1,3 +1,4 @@
+using System.Linq;
 using BallSort.Common.Pooling;
 using Electron.Eject;
 using MNV;
@@ -16,12 +17,14 @@ namespace BallSort.Gameplay
         
         private MoverView _view;
         private Mover _model;
+        private HiddenMoverModifier _modifier;
 
         public void Bind(MoverView view, Mover model)
         {
             _view = view;
             _model = model;
-            
+            _modifier = model.Modifiers.OfType<HiddenMoverModifier>().FirstOrDefault();
+
             _model.OnStateChanged += HandleStateChanged;
 
             _hiddenPrefab = Resources.Load<GameObject>(_hiddenPrefabSource);
@@ -33,15 +36,31 @@ namespace BallSort.Gameplay
         {
             if (_model == null) return;
 
-            // If the mover has been revealed:
-            if (_model.ColorId != -1)
+            // Nắp Hidden chỉ hiện khi Hidden là lớp NGOÀI CÙNG. Nếu còn Camouflage bọc ngoài thì phải
+            // nhường hẳn hình ảnh cho nó, không được đọc ColorId (lúc đó ColorId là màu giả != -1 nên
+            // sẽ bị hiểu nhầm là đã reveal).
+            bool covered = _modifier != null
+                ? !_modifier.IsRevealed && _model.IsOutermostMask(_modifier)
+                : _model.ColorId == -1;
+
+            if (!covered)
             {
                 if (_hiddenPrefabInstance != null)
                 {
                     var instance = _hiddenPrefabInstance;
                     _hiddenPrefabInstance = null;
-                    _audio.Play(SfxId.HiddenUnlock,0.5f);
-                    instance.Open(() => _spawner.Return(instance.gameObject));
+
+                    // Chỉ chơi animation mở + sfx khi thật sự được reveal. Trường hợp nắp phải nhường
+                    // chỗ cho một lớp ngoài thì trả về pool im lặng.
+                    if (_modifier == null || _modifier.IsRevealed)
+                    {
+                        _audio.Play(SfxId.HiddenUnlock, 0.5f);
+                        instance.Open(() => _spawner.Return(instance.gameObject));
+                    }
+                    else
+                    {
+                        _spawner.Return(instance.gameObject);
+                    }
                 }
                 _view.Display.DisplayRenderer.enabled = true;
             }
@@ -65,6 +84,7 @@ namespace BallSort.Gameplay
                 _model.OnStateChanged -= HandleStateChanged;
                 _model = null;
             }
+            _modifier = null;
 
             if (_hiddenPrefabInstance != null)
             {
