@@ -46,7 +46,8 @@ namespace AdjustSdk
         {
             var isAdjustManifestUsed = false;
             var androidPluginsPath = Path.Combine(Application.dataPath, "Plugins/Android");
-            var adjustManifestPath = Path.Combine(Application.dataPath, "Adjust/Native/Android/AdjustAndroidManifest.xml");
+            // SDK đã move sang Assets/Amobear/Adjust; path cũ "Adjust/..." không còn tồn tại.
+            var adjustManifestPath = Path.Combine(Application.dataPath, "Amobear/Adjust/Native/Android/AdjustAndroidManifest.xml");
             var appManifestPath = Path.Combine(Application.dataPath, "Plugins/Android/AndroidManifest.xml");
 
             // Check if user has already created AndroidManifest.xml file in its location.

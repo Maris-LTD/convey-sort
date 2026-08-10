@@ -5,13 +5,7 @@ using LoaGame = VCGames.LiveOps.Analytics.Game;
 
 namespace BallSort.Analytics.Amore
 {
-    /// <summary>
-    /// Facade Amore cho các event Status = 1 phải gọi từ call-site (vì cần biết ngữ cảnh):
-    /// IapOpen, IapSuccess, CoinTransaction, LifeTransaction.
-    ///
-    /// ĐỘC LẬP với log LiveOps: call-site chỉ THÊM 1 dòng gọi hàm ở đây, không sửa/không xoá
-    /// dòng nào của hệ LiveOps. Prefix log là [Amore].
-    /// </summary>
+
     public static class AmoreLogger
     {
         // ── Source hằng (theo sheet Event) ────────────────────────────────────
@@ -31,12 +25,6 @@ namespace BallSort.Analytics.Amore
             public const string Iap = "iap";
             public const string CountDown = "count_down";
         }
-
-        // Position: xem AmorePosition (đọc IGameContextService.IsInGame).
-
-        // ── Map hằng LiveOps -> hằng Amore ────────────────────────────────────
-        // Sheet Event: "chỉ gửi lên những trường hợp được liệt kê" => ngoài whitelist trả null
-        // và bỏ log, không tự đặt tên source mới.
 
         private static string CoinEarnSource(string source) => source switch
         {
@@ -68,9 +56,6 @@ namespace BallSort.Analytics.Amore
         {
             if (string.IsNullOrEmpty(productId)) return;
 
-            // Doc R78: "không cần gửi lên event khi open shop" -> chỉ log popup pack / click mua
-            // coin, life. ShopPage bị loại, các container còn lại (mini_shop, out_of_moves_popup,
-            // starter_pack, remove_ads_offer) vẫn log.
             if (purchaseWhere == LoaGame.PurchaseWhere.Shop) return;
 
             var position = AmorePosition.Current;   // IapOpen chỉ có home | in_game
@@ -99,17 +84,15 @@ namespace BallSort.Analytics.Amore
             AmoreData.buyIapCount += 1;
             AmoreData.iapAmount += revenue;
             AmoreData.iapCurrency = currencyCode;
-            AmoreCounters.Save();
+            AmoreCounters.Flush();   // tiền thật -> ghi disk ngay
         }
 
         // ── Economy ───────────────────────────────────────────────────────────
-        // Gọi từ UserData.AddCoin/SpendCoin/AddLife (nơi duy nhất biết số dư sau thay đổi và
-        // phần THỰC nhận sau khi chặn trần MAX_LIFE).
+
 
         public static void CoinEarn(int amount, string liveOpsSource)
         {
-            // Coin từ rewarded ads KHÔNG phải CoinTransaction (doc chỉ liệt kê iap/refill_life/
-            // buy_booster/revive) nhưng là param `coin` của AdsRvComplete.
+
             if (liveOpsSource == LoaGame.Source.RewardedAd)
                 AmoreAdsTracker.ReportRewardCoin(amount);
 

@@ -1207,7 +1207,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2369662702609791303, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_fontSize
-      value: 8.55
+      value: 16
       objectReference: {fileID: 0}
     - target: {fileID: 2369662702609791303, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_fontAsset
@@ -1464,7 +1464,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1860573725}
     m_Modifications:
     - target: {fileID: 3169889253394628307, guid: 2573bd9c560de784e901e7564d634cc5, type: 3}
       propertyPath: m_Name
@@ -1476,7 +1476,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6638776285660392066, guid: 2573bd9c560de784e901e7564d634cc5, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6638776285660392066, guid: 2573bd9c560de784e901e7564d634cc5, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1488,15 +1488,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6638776285660392066, guid: 2573bd9c560de784e901e7564d634cc5, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 6638776285660392066, guid: 2573bd9c560de784e901e7564d634cc5, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 6638776285660392066, guid: 2573bd9c560de784e901e7564d634cc5, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 6638776285660392066, guid: 2573bd9c560de784e901e7564d634cc5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1515,6 +1515,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2573bd9c560de784e901e7564d634cc5, type: 3}
+--- !u!4 &1253246812 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6638776285660392066, guid: 2573bd9c560de784e901e7564d634cc5, type: 3}
+  m_PrefabInstance: {fileID: 1253246811}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1315333199
 GameObject:
   m_ObjectHideFlags: 0
@@ -1639,6 +1644,7 @@ MonoBehaviour:
     magicStreakEventStartTimeTicks: 0
     magicStreakEventCompleted: 0
     magicStreakActivationWeek: 0
+    magicStreakIntroScrolled: 0
     journeyRewardClaimed: -1
     journeyImageIndex: -1
     isCollectDefaultCoin: 0
@@ -2150,7 +2156,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1253246812}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1860573726
@@ -2223,4 +2230,3 @@ SceneRoots:
   - {fileID: 942683696}
   - {fileID: 1755090821}
   - {fileID: 1662298814}
-  - {fileID: 1253246811}

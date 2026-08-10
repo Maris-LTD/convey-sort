@@ -4,13 +4,7 @@ using UnityEngine;
 
 namespace BallSort.Analytics.Amore
 {
-    /// <summary>
-    /// Echo log cho hệ Amore, prefix [Amore] để phân biệt rõ với [Analytics] của hệ LiveOps.
-    ///
-    /// KHÔNG bọc #if: bug IAP verify chỉ lộ ở build Android thật, nên phải xem log được ở đó
-    /// (adb logcat -s Unity). Mặc định bật ở Editor + Development Build, tắt ở release —
-    /// muốn bật ở release thì set AmoreDebug.Enabled = true (hoặc dùng scripting define AMORE_LOG).
-    /// </summary>
+
     public static class AmoreDebug
     {
 #if AMORE_LOG
@@ -25,10 +19,7 @@ namespace BallSort.Analytics.Amore
             Debug.Log($"[Amore] {message}");
         }
 
-        /// <summary>
-        /// Log 1 event kèm ĐẦY ĐỦ param đúng tên trong sheet Event: ParamDefault (từ ctx) trước,
-        /// rồi param riêng của event. Dùng để đối chiếu 1-1 với file spec khi test.
-        /// </summary>
+
         public static void Event(string eventName, AnalyticContext ctx, params (string key, object value)[] parameters)
         {
             if (!Enabled) return;

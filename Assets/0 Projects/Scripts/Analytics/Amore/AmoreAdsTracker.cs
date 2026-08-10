@@ -8,15 +8,6 @@ using AmoreData = global::GameData;
 
 namespace BallSort.Analytics.Amore
 {
-    /// <summary>
-    /// Amore — nhóm ADS (Status = 1): AdsRvOffer, AdsRvComplete, AdsIntOffer, AdsIntComplete.
-    ///
-    /// ĐỘC LẬP với log LiveOps: chỉ ĐỌC `TrackAdsImpressionEvent` trên EventBus (event mà game vốn
-    /// đã publish) + doanh thu từ `AdsManager.OnAdRevenuePaid`. Không sửa GameAdsManager/AdsFunnelTracker.
-    ///
-    /// isOpen=true  -> ad bắt đầu hiện  => *Offer
-    /// isOpen=false -> ad xong/nhận thưởng => *Complete
-    /// </summary>
     public class AmoreAdsTracker : MonoBehaviour
     {
         private readonly List<IDisposable> _subs = new();
@@ -25,9 +16,6 @@ namespace BallSort.Analytics.Amore
         private float _revenue;           // USD từ ILRD của lượt hiện tại
         private bool _subscribedRevenue;
 
-        // Coin THẬT user nhận từ lượt rewarded đang chạy. Không tính được từ placement vì x2-win là
-        // `coin * multiplier * (AdsMultiplier-1)`, chỉ call-site biết. Lấy qua hook AddCoin
-        // (source=rewarded_ad) — chạy trong onComplete nên luôn TRƯỚC event Complete.
         private static int _rewardCoinGranted;
 
         public static void ReportRewardCoin(int coin)
@@ -76,11 +64,7 @@ namespace BallSort.Analytics.Amore
             if (info != null && info.Revenue > 0) _revenue = (float)info.Revenue;
         }
 
-        /// <summary>
-        /// AdsRvOffer — gọi từ `GameAdsManager.NotifyRewardOffered` (lúc popup hiện nút xem ads),
-        /// KHÔNG phải lúc ad đã hiện: doc định nghĩa offer là "user click vào xem button open popup
-        /// có chứa ads". Log ở lúc show thì Offer luôn == Complete, mất hết ý nghĩa funnel.
-        /// </summary>
+
         public static void LogRvOffer(RewardPlacement placement)
         {
             var ctx = AmoreContext.Current;
@@ -99,7 +83,8 @@ namespace BallSort.Analytics.Amore
             AmoreDebug.Event("AdsIntOffer", ctx, ("ad_id", adId));
             AmoreData.totalInterOffer += 1;
             AnalyticManager.Instance?.LogAdsIntOffer(ctx, adId);
-            AmoreCounters.Save();
+            // Offer -> Complete cách nhau vài giây, và show ads là app pause (đã flush ở đó).
+            AmoreCounters.Write();
         }
 
         private void OnAdsImpression(TrackAdsImpressionEvent e)
@@ -132,7 +117,7 @@ namespace BallSort.Analytics.Amore
                     ("ad_duration", duration));
                 AnalyticManager.Instance?.LogAdsIntComplete(ctx, adId, isFirst, _revenue,
                     AmoreData.dailyIntView, duration, 0);
-                AmoreCounters.Save();
+                AmoreCounters.Flush();
             }
             else
             {
@@ -154,7 +139,7 @@ namespace BallSort.Analytics.Amore
                     ("daily_rv_views", AmoreData.dailyRvView), ("ad_duration", duration));
                 AnalyticManager.Instance?.LogAdsRvComplete(ctx, pos, adId, isFirst, _revenue,
                     AmoreData.dailyRvView, duration, coinRw, 0);
-                AmoreCounters.Save();
+                AmoreCounters.Flush();
             }
         }
 
@@ -172,11 +157,9 @@ namespace BallSort.Analytics.Amore
             _ => "unknown",
         };
 
-        // RefillLives mở được ở cả home lẫn in-game (hết mạng giữa màn), nên KHÔNG suy từ placement
-        // mà đọc trạng thái game thật.
+
         private static string RewardPosition() => AmorePosition.Current;
 
-        // Doc chỉ khai ad_id interstitial là next_level.
         private static string InterAdId() => "next_level";
     }
 }

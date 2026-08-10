@@ -6,12 +6,7 @@ using AmoreData = global::GameData;
 
 namespace BallSort.Analytics.Amore
 {
-    /// <summary>
-    /// Thứ tự booster dùng cho Amore: bc_1..bc_4 / bu_1..bu_4 / but_1..but_4 xếp theo ĐÚNG THỨ TỰ UNLOCK
-    /// (booster unlock sớm nhất = index 0 = *_1). Booster CHƯA UNLOCK luôn gửi 0.
-    ///
-    /// Độc lập hoàn toàn với phần log LiveOps — chỉ đọc dữ liệu, không sửa gì.
-    /// </summary>
+
     public static class AmoreBoosterMap
     {
         private static readonly BoosterType[] Fallback =

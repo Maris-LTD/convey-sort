@@ -4,11 +4,7 @@ using LoaGame = VCGames.LiveOps.Analytics.Game;
 
 namespace BallSort.Analytics.Amore
 {
-    /// <summary>
-    /// `position` của sheet Event = user ĐANG Ở ĐÂU, không phải loại popup nào. Suy từ container
-    /// (mini_shop/starter_pack/...) là sai: MiniShopPopup và các offer popup mở được ở CẢ home lẫn
-    /// in-game, nên gần như mọi event đều ra "home". Nguồn sự thật là IGameContextService.IsInGame.
-    /// </summary>
+
     public static class AmorePosition
     {
         public const string Home = "home";

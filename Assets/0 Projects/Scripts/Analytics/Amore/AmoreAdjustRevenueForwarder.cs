@@ -6,11 +6,7 @@ namespace BallSort.Analytics.Amore
 {
     /// <summary>
     /// Đẩy doanh thu ads (ILRD của MAX) sang Adjust qua event AdjustTrackCustomAdRevenue của
-    /// Amobear Core. Trước đây `AdjustManager.TrackAdRevenue` là private và không có call-site nào
-    /// nên doanh thu ads CHƯA BAO GIỜ về Adjust.
-    ///
-    /// File riêng, tự bootstrap -> không sửa file ads nào của game và không đụng hệ log LiveOps
-    /// (AdsAnalyticsTracker vẫn subscribe cùng event một cách độc lập).
+    /// Amobear Core.
     /// </summary>
     public class AmoreAdjustRevenueForwarder : MonoBehaviour
     {

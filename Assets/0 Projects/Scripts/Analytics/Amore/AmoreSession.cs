@@ -3,14 +3,7 @@ using UnityEngine;
 
 namespace BallSort.Analytics.Amore
 {
-    /// <summary>
-    /// Số liệu phiên/cài đặt cho ParamDefault của Amore: time_since_install, time_since_open_app,
-    /// days_played. Lưu bằng PlayerPrefs KEY RIÊNG của Amore để không đụng dữ liệu nào của game
-    /// hay của hệ log LiveOps.
-    ///
-    /// days_played đếm SỐ NGÀY KHÁC NHAU user có mở game (day 1 + day 3 chơi => 2), chỉ cập nhật
-    /// lúc mở app (đúng note trong file yêu cầu).
-    /// </summary>
+
     public static class AmoreSession
     {
         private const string KeyFirstOpen = "AMORE_FIRST_OPEN_TICKS";
@@ -24,10 +17,7 @@ namespace BallSort.Analytics.Amore
 
         private static bool _initialized;
 
-        /// <summary>
-        /// Các tracker Amore đều bootstrap ở AfterSceneLoad nên KHÔNG đảm bảo thứ tự — tracker nào
-        /// bắn event trước cũng phải thấy mốc thời gian đúng, không phải DateTime.MinValue.
-        /// </summary>
+
         public static void EnsureInitialized()
         {
             if (!_initialized) TouchOpenApp();
@@ -60,8 +50,9 @@ namespace BallSort.Analytics.Amore
                 DaysPlayed += 1;
                 PlayerPrefs.SetInt(KeyDaysPlayed, DaysPlayed);
                 PlayerPrefs.SetInt(KeyLastDay, today);
-                PlayerPrefs.Save();
             }
+
+            PlayerPrefs.Save();   // 1 lần cho cả 3 mốc trên, chạy 1 lần mỗi phiên
         }
 
         private static long LoadLong(string key)
@@ -73,7 +64,6 @@ namespace BallSort.Analytics.Amore
         private static void SaveLong(string key, long value)
         {
             PlayerPrefs.SetString(key, value.ToString());
-            PlayerPrefs.Save();
         }
     }
 }

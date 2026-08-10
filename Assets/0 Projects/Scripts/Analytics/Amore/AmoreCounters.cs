@@ -4,30 +4,20 @@ using AmoreData = global::GameData;
 
 namespace BallSort.Analytics.Amore
 {
-    /// <summary>
-    /// Amobear `GameData` chỉ là static thuần (không persist, mất khi tắt app) — đúng như doc nói
-    /// "bỏ các field trong GameData" và để game tự lo lưu. Lớp này lưu/khôi phục các counter mà
-    /// sheet Event cần: is_first (rv/int/iap), daily_rv_views, daily_int_views, tổng doanh thu/lượt,
-    /// và các counter "đến khi hết level" (sống qua retry, qua kill app).
-    ///
-    /// Dùng PlayerPrefs KEY RIÊNG `AMORE_C_*` -> không đụng dữ liệu game hay hệ log LiveOps.
-    /// </summary>
+
     public static class AmoreCounters
     {
         private const string P = "AMORE_C_";
 
         private static bool _loaded;
 
-        /// <summary>
-        /// Các tracker Amore bootstrap ở AfterSceneLoad, không đảm bảo thứ tự. Save() trước Load()
-        /// sẽ ghi counter 0 đè lên dữ liệu đã lưu, nên phải nạp lười trước khi ghi.
-        /// </summary>
+
         private static void EnsureLoaded()
         {
             if (!_loaded) Load();
         }
 
-        /// <summary>Gọi 1 lần lúc khởi động: nạp counter + reset các số theo ngày nếu sang ngày mới.</summary>
+      
         public static void Load()
         {
             _loaded = true;
@@ -73,11 +63,11 @@ namespace BallSort.Analytics.Amore
             AmoreData.dailyRvView = 0;
             AmoreData.dailyIntView = 0;
             PlayerPrefs.SetInt(P + "dailyDay", today);
-            Save();
+            Write();
         }
 
-        /// <summary>Gọi sau mỗi lần counter đổi.</summary>
-        public static void Save()
+
+        public static void Write()
         {
             EnsureLoaded();
 
@@ -107,7 +97,12 @@ namespace BallSort.Analytics.Amore
             PlayerPrefs.SetInt(P + "but4", AmoreData.booster_4_UsedUntilEndLevel);
             PlayerPrefs.SetInt(P + "revAdsEnd", AmoreData.reviveAdsUsedUntilEndLevel);
             PlayerPrefs.SetInt(P + "revCoinEnd", AmoreData.reviveCoinUsedUntilInLevel);
+        }
 
+
+        public static void Flush()
+        {
+            Write();
             PlayerPrefs.Save();
         }
     }
