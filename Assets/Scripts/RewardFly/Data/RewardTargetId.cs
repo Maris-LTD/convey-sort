@@ -5,6 +5,8 @@ namespace MNV.RewardFly
         None = 0,
         CoinBar = 1,
         EventButton = 2,
+        PlayButton = 3,
+        LifeBar = 4,
         BoosterUndo = 10,
         BoosterShuffle = 11,
         BoosterAddSlot = 12,

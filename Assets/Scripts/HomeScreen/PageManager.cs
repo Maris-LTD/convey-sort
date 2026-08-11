@@ -123,8 +123,15 @@ namespace MNV
                     VCGames.LiveOps.Analytics.Game.LiveopsEventId.WeeklyReward, oncePerSession: true);
         }
 
-        public void Open(PageType targetType)
+        // force = điều hướng do hệ thống tự gọi (fly reward kéo về Home, sequence nội bộ),
+        // luôn đi qua gate. Mọi đường do user bấm phải để force = false.
+        public void Open(PageType targetType, bool force = false)
         {
+            // Gate đang chặn (anim Play/entry sequence/coin fly): bấm tab mà vẫn đổi page sẽ tắt
+            // HomePage → Unity huỷ EntrySequence giữa chừng → mất reward + kẹt overlay tap guard.
+            if (!force && PageSwipeGate.IsBlocked)
+                return;
+
             // Bấm tab có thể xảy ra giữa lúc đang drag hoặc đang snap (ngón thứ 2, hoặc tap ngay sau khi thả).
             // Phải cắt drag trước, nếu không Commit() sẽ ghi đè kết quả Open và để 2 page cùng active.
             if (swipeDrag != null)
