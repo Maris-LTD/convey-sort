@@ -97,6 +97,12 @@ namespace BallSort.Gameplay
         {
             return mask != null && ReferenceEquals(OutermostActiveMask(), mask);
         }
+        
+        public bool IsMaskedBehindOuterLayer(IMoverModifier modifier)
+        {
+            var mask = OutermostActiveMask();
+            return mask != null && !ReferenceEquals(mask, modifier);
+        }
 
         public void NotifyOuterMaskRemoved()
         {

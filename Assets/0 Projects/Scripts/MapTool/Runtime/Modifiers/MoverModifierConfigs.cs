@@ -12,6 +12,8 @@ namespace BallSort.MapTool.Modifiers
         public override string ToMechanicData() => string.Empty;
         public override void FromMechanicData(string data) { }
 
+        public override int PreviewMaskLayer => MaskLayers.Hidden;
+
         // Mirrors runtime HiddenMoverView: hide the mover's own display and cover it with the HiddenView.
         // The host is a freshly regenerated mover preview (destroyed on refresh), so disabling its renderer
         // needs no restore. The real color underneath is shown by a gizmo (see MapHiddenGizmoDrawer).
@@ -23,6 +25,10 @@ namespace BallSort.MapTool.Modifiers
 
             return SpawnView("Mechanics/HiddenView", host);
         }
+
+
+        public override GameObject CreateInnerPreview(Transform host, ColorConfigDb colors)
+            => SpawnView("Mechanics/HiddenView", host);
     }
 
     /// <summary>Mover is frozen as part of a group; melts after enough holder completions.</summary>
@@ -103,6 +109,9 @@ namespace BallSort.MapTool.Modifiers
 
         public override MechanicType Type => MechanicType.Camouflage;
 
+        // camoColorId = -1 là camo hỏng: runtime coi như không có lớp che, preview cũng vậy.
+        public override int PreviewMaskLayer => camoColorId >= 0 ? MaskLayers.Camouflage : -1;
+
         public override string ToMechanicData() =>
             JsonUtility.ToJson(new CamouflageMetaData
             {
@@ -119,8 +128,7 @@ namespace BallSort.MapTool.Modifiers
             countsAsCompletion = meta.countsAsCompletion;
         }
 
-        // Giống runtime: sơn ball bằng material ngụy trang của MÀU GIẢ. Màu thật bên dưới được hiện
-        // bằng gizmo (xem MapCamouflageGizmoDrawer), nếu không designer sẽ không kiểm tra được level.
+
         public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
         {
             if (colors == null || !HasColor(colors, camoColorId)) return null;

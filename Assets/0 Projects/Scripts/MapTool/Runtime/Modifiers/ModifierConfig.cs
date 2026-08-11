@@ -37,6 +37,8 @@ namespace BallSort.MapTool.Modifiers
         /// the modifier has no spawned visual. Bypasses the runtime model/event flow on purpose.
         /// </summary>
         public virtual GameObject CreatePreview(Transform host, ColorConfigDb colors) => null;
+        
+        public virtual GameObject CreateInnerPreview(Transform host, ColorConfigDb colors) => null;
 
         /// <summary>True if the color database defines the given colorId (guards view SetUp against throwing).</summary>
         protected static bool HasColor(ColorConfigDb colors, int colorId)
@@ -119,5 +121,7 @@ namespace BallSort.MapTool.Modifiers
     /// <summary>Base for modifiers that attach to a mover (type-safe; the mover picker only lists these).</summary>
     public abstract class MoverModifierConfig : ModifierConfig
     {
+
+        public virtual int PreviewMaskLayer => -1;
     }
 }
