@@ -1,10 +1,11 @@
+using Solo.MOST_IN_ONE;
 using UnityEngine;
 
 namespace MNV
 {
     public class HapticManager : SingletonDontDestroy<HapticManager>
     {
-        [SerializeField] private float minInterval = 0.03f;
+        [SerializeField] private float minInterval = 0.05f;
 
         private IHapticBackend _backend;
         private float _lastPlayTime = -1f;
@@ -19,7 +20,12 @@ namespace MNV
                 return;
 
             Settings = new HapticSettings();
-            _backend = new HandheldHapticBackend();
+            _backend = new MostHapticBackend();
+
+            // Pack có toggle PlayerPrefs riêng ("MOST Haptic Toggle") chặn mọi Generate().
+            // HapticSettings mới là cổng duy nhất của game, nên ép toggle của pack luôn mở.
+            if (!MOST_HapticFeedback.HapticsEnabled)
+                MOST_HapticFeedback.HapticsEnabled = true;
         }
 
         public void Play(HapticType type)
