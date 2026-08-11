@@ -98,54 +98,54 @@ namespace BallSort.MapTool.Modifiers
             => SpawnView("Mechanics/ScrewView", host);
     }
 
-    /// <summary>Ball thường được ngụy trang bằng một màu giả; lột khi một park đầy camo ball cùng màu giả.</summary>
+    /// <summary>
+    /// Đánh dấu ball là camo ball. Không có tham số: ball chơi như một ball thường mang đúng colorId của
+    /// nó (đó chính là màu ngụy trang), còn màu thật và mechanic sau khi lột nằm ở bảng lộ diện cấp level
+    /// (<see cref="CamouflageGroupEntry"/> → <c>LevelData.camouflageData</c>), soạn bằng cửa sổ
+    /// Camouflage Data.
+    /// </summary>
     public sealed class CamouflageConfig : MoverModifierConfig
     {
-        [Tooltip("Màu ngụy trang hiển thị bên ngoài. Màu thật là colorId của mover. -1 = không ngụy trang.")]
-        public int camoColorId = -1;
-
-        [Tooltip("Park đầy camo ball cùng màu giả có tính là một lần hoàn thành park không (mở khoá GlassRoom, tan băng Frozen...).")]
-        public bool countsAsCompletion;
-
         public override MechanicType Type => MechanicType.Camouflage;
 
-        // camoColorId = -1 là camo hỏng: runtime coi như không có lớp che, preview cũng vậy.
-        public override int PreviewMaskLayer => camoColorId >= 0 ? MaskLayers.Camouflage : -1;
+        public override string ToMechanicData() => string.Empty;
+        public override void FromMechanicData(string data) { }
 
-        public override string ToMechanicData() =>
-            JsonUtility.ToJson(new CamouflageMetaData
-            {
-                camoColorId = camoColorId,
-                countsAsCompletion = countsAsCompletion
-            });
+        // Không còn là lớp che: trước khi lột, ball hiển thị đúng màu của chính nó.
+        public override int PreviewMaskLayer => -1;
 
-        public override void FromMechanicData(string data)
-        {
-            if (string.IsNullOrEmpty(data)) return;
-            var meta = JsonUtility.FromJson<CamouflageMetaData>(data);
-            if (meta == null) return;
-            camoColorId = meta.camoColorId;
-            countsAsCompletion = meta.countsAsCompletion;
-        }
-
-
+        // Sơn bằng material ngụy trang CÙNG MÀU (có hoạ tiết) thay vì main material, để designer phân
+        // biệt được camo ball với ball thường cùng màu — đúng như người chơi thấy lúc chạy.
         public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
         {
-            if (colors == null || !HasColor(colors, camoColorId)) return null;
+            if (colors == null) return null;
 
             var mover = host.GetComponent<MoverView>();
             var renderer = mover != null && mover.Display != null ? mover.Display.DisplayRenderer : null;
             if (renderer == null) return null;
 
-            var material = colors.GetCamouflageMaterial(camoColorId);
-            if (material == null) material = colors.GetMainMaterial(camoColorId);
+            int colorId = ResolveColorId(colors, renderer);
+            if (colorId < 0) return null;
+
+            var material = colors.GetCamouflageMaterial(colorId);
             if (material != null) renderer.sharedMaterial = material;
 
             // Prefab vỏ ngụy trang là tuỳ chọn: chưa có art thì SpawnView trả null và preview chỉ đổi material.
             var go = SpawnView("Mechanics/CamouflageView", host);
             if (go != null)
-                SetUpPreservingScale(go, () => go.GetComponent<CamouflageView>()?.SetUp(camoColorId, colors));
+                SetUpPreservingScale(go, () => go.GetComponent<CamouflageView>()?.SetUp(colorId, colors));
             return go;
+        }
+
+        // Config không giữ colorId (nó thuộc về MoverEntry), và host là preview vừa được sinh lại nên
+        // renderer đang mang main material của đúng màu đó — dò ngược ra colorId từ material.
+        private static int ResolveColorId(ColorConfigDb colors, Renderer renderer)
+        {
+            foreach (var config in colors.Configs)
+            {
+                if (config.mainMaterial == renderer.sharedMaterial) return config.colorId;
+            }
+            return -1;
         }
     }
 

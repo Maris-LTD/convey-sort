@@ -1,67 +1,60 @@
-using System;
-using Newtonsoft.Json;
+using BallSort.GameData;
 
 namespace BallSort.Gameplay
 {
-    [Serializable]
-    public class CamouflageMetaData
-    {
-        // Màu giả hiển thị bên ngoài. Màu thật nằm ở MoverData.colorId.
-        public int camoColorId = -1;
-
-        // Park đầy camo ball cùng màu giả có được tính là một lần hoàn thành park không.
-        public bool countsAsCompletion;
-    }
-
     /// <summary>
-    /// Ball thường khoác lớp ngụy trang: hiển thị màu giả cho tới khi một park được lấp đầy bằng
-    /// camo ball cùng màu giả, lúc đó lớp ngụy trang bị lột và lộ màu thật.
+    /// Ball ngụy trang: chơi y hệt một ball thường mang màu <c>MoverData.colorId</c> (màu camo). Khi một
+    /// holder được lấp đầy toàn camo ball cùng màu, holder "hoàn thành giả" và mỗi ball trong đó được lột,
+    /// nhận màu + mechanic từ hàng đợi FIFO cấp level (<see cref="ICamouflageRevealService"/>).
+    ///
+    /// Modifier này KHÔNG phải lớp che (<see cref="IColorMaskMoverModifier"/>): trước khi lột không có gì
+    /// bị che, sau khi lột màu mới thay hẳn màu gốc — nên nó là <see cref="IRevealColorMoverModifier"/>.
+    /// Không có tham số nào trong metaData; toàn bộ dữ liệu lộ diện nằm ở <c>LevelData.camouflageData</c>.
     /// </summary>
-    public class CamouflageMoverModifier : IMoverModifier, IColorMaskMoverModifier
+    public class CamouflageMoverModifier : IMoverModifier, IRevealColorMoverModifier
     {
         private Mover _mover;
+        private int _revealedColorId = -1;
 
         public bool IsCamouflaged { get; private set; } = true;
 
-        // Khởi tạo -1: metaData rỗng/hỏng thì ModifyColorId phải trả về màu thật, chứ không phải màu 0.
-        public int CamoColorId { get; } = -1;
-        public bool CountsAsCompletion { get; }
-
-        public CamouflageMoverModifier(string metaData)
-        {
-            var data = Parse(metaData);
-            if (data == null) return;
-
-            CamoColorId = data.camoColorId;
-            CountsAsCompletion = data.countsAsCompletion;
-        }
+        public bool HasRevealedColor => !IsCamouflaged && _revealedColorId >= 0;
+        public int RevealedColorId => _revealedColorId;
 
         public void Initialize(Mover mover)
         {
             _mover = mover;
         }
 
-        // Camouflage là lớp ngoài cùng: bọc ngoài cả Hidden.
-        public int MaskLayer => MaskLayers.Camouflage;
-        public bool IsMaskActive => IsCamouflaged && CamoColorId != -1;
-        public int MaskedColorId => CamoColorId;
-
-        // Không có lớp nào bọc ngoài Camouflage nên không cần làm gì.
-        public void OnOuterMaskRemoved() { }
-
         public bool ModifyCanClick(bool currentCanClick) => currentCanClick;
 
-        // Màu giả được cấp qua MaskedColorId; Mover.ColorId tự chọn lớp ngoài cùng.
+        // Màu do TrueColorId cấp (qua IRevealColorMoverModifier), không fold ở đây.
         public int ModifyColorId(int currentColorId) => currentColorId;
 
-        // Shuffle tương tác bình thường.
         public bool ModifyCanShuffle(bool canShuffle) => canShuffle;
 
-        public void Peel()
+        /// <summary>
+        /// Lột lớp ngụy trang và áp dụng entry lấy từ hàng đợi. Gọi đúng một lần cho mỗi ball.
+        /// </summary>
+        public void Reveal(BallRevealData reveal)
         {
             if (!IsCamouflaged) return;
 
             IsCamouflaged = false;
+
+            // reveal null = hàng đợi cạn (data sai). Vẫn phải lột để ball không kẹt ở trạng thái camo,
+            // chỉ là nó giữ nguyên màu đang mang và không nhận mechanic nào.
+            if (reveal != null && reveal.colorId >= 0) _revealedColorId = reveal.colorId;
+
+            if (reveal != null && reveal.mechanicType != MechanicType.None)
+            {
+                _mover?.AddModifier(ModifierFactory.CreateMoverModifier(new MechanicEntry
+                {
+                    mechanicType = (int)reveal.mechanicType,
+                    mechanicData = string.Empty,
+                }));
+            }
+
             _mover?.NotifyStateChanged();
         }
 
@@ -79,21 +72,6 @@ namespace BallSort.Gameplay
                 if (mod is CamouflageMoverModifier { IsCamouflaged: true }) return true;
             }
             return false;
-        }
-
-        private static CamouflageMetaData Parse(string metaData)
-        {
-            if (string.IsNullOrWhiteSpace(metaData)) return null;
-
-            try
-            {
-                return JsonConvert.DeserializeObject<CamouflageMetaData>(metaData);
-            }
-            catch (Exception ex)
-            {
-                UnityEngine.Debug.LogError($"[CamouflageMoverModifier] Failed to parse metaData '{metaData}': {ex}");
-                return null;
-            }
         }
     }
 }

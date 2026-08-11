@@ -23,7 +23,7 @@ namespace BallSort.Gameplay
                 return false;
             }
 
-            if (GetMoverExclusiveKey(mover) != GetHolderExclusiveKey(modifiers))
+            if (ExclusiveKeys.Of(mover) != ExclusiveKeys.Of(modifiers))
             {
                 return false;
             }
@@ -110,31 +110,6 @@ namespace BallSort.Gameplay
             }
 
             return false;
-        }
-
-        private string GetMoverExclusiveKey(Mover mover)
-        {
-            foreach (var mod in mover.Modifiers)
-            {
-                if (mod is not IExclusiveMoverModifier exclusive) continue;
-                
-                if (mover.IsMaskedBehindOuterLayer(mod)) continue;
-
-                return exclusive.ExclusiveKey;
-            }
-            return null;
-        }
-
-        private string GetHolderExclusiveKey(IReadOnlyList<IHolderModifier> modifiers)
-        {
-            foreach (var mod in modifiers)
-            {
-                if (mod is IExclusiveHolderModifier exclusive)
-                {
-                    return exclusive.ExclusiveKey;
-                }
-            }
-            return null;
         }
 
         private int FindLastEmptySlot(IReadOnlyList<Mover> movers)
