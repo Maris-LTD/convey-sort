@@ -122,7 +122,31 @@ namespace BallSort.LevelBalance
                 if (holder.movers == null) continue;
                 for (int i = 0; i < holder.movers.Count; i++)
                 {
-                    CollectColorIds(SafeParse(holder.movers[i]?.metaData), ColorBoundMoverMechanics, result);
+                    var mechanics = SafeParse(holder.movers[i]?.metaData);
+                    CollectColorIds(mechanics, ColorBoundMoverMechanics, result);
+                    CollectCamouflageColorIds(mechanics, result);
+                }
+            }
+        }
+
+        // Camouflage nhúng màu giả trong JSON nên không đọc được bằng int.TryParse như các mechanic khác.
+        private static void CollectCamouflageColorIds(List<MechanicEntry> mechanics, HashSet<int> result)
+        {
+            if (mechanics == null) return;
+
+            for (int i = 0; i < mechanics.Count; i++)
+            {
+                var entry = mechanics[i];
+                if (entry == null || entry.mechanicType != (int)MechanicType.Camouflage) continue;
+
+                try
+                {
+                    var meta = JsonUtility.FromJson<CamouflageMetaData>(entry.mechanicData);
+                    if (meta != null && meta.camoColorId >= 0) result.Add(meta.camoColorId);
+                }
+                catch
+                {
+                    // metaData hỏng thì bỏ qua, không làm hỏng cả pass đổi màu.
                 }
             }
         }

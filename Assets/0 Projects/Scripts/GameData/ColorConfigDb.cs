@@ -12,9 +12,11 @@ namespace BallSort.GameData
         [ColorUsage(false, true)] public Color keyColor;
         [ColorUsage(false, true)] public Color sameColorInColor;
         [ColorUsage(false, true)] public Color sameColorOutColor;
+        [ColorUsage(false, true)] public Color camouflageColor;
         public Material mainMaterial;
         public Material starMaterial;
         public Material keyMaterial;
+        public Material camouflageMaterial;
         public Material sameColorInMaterial;
         public Material sameColorOutMaterial;
         public List<Material> extraMaterials = new();
@@ -66,6 +68,17 @@ namespace BallSort.GameData
             }
 
             return _colorConfigDict[id].starMaterial;
+        }
+
+        // Chưa có art riêng cho lớp ngụy trang thì trả về null để caller fallback sang main material.
+        public Material GetCamouflageMaterial(int id)
+        {
+            if (!_colorConfigDict.ContainsKey(id))
+            {
+                BuildConfig();
+            }
+
+            return _colorConfigDict.TryGetValue(id, out var config) ? config.camouflageMaterial : null;
         }
 
         public Material GetKeyMaterial(int id)

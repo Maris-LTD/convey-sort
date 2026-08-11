@@ -7,7 +7,12 @@ namespace MNV
     {
         protected void Awake()
         {
-            GetComponent<Button>().onClick.AddListener(() => PopupManager.Instance.Show<PopupSettings>());
+            GetComponent<Button>().onClick.AddListener(() =>
+            {
+                BallSort.Analytics.GameScreenAnalytics.Click(
+                    VCGames.LiveOps.Analytics.Game.ElementId.BtnSettings);
+                PopupManager.Instance.Show<PopupSettings>();
+            });
         }
     }
 }

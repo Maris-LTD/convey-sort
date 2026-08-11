@@ -77,17 +77,29 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             // tin _saveData trong RAM: chặn double-grant khi Claim bị gọi 2 lần (callback cũ của
             // popup được cache, hoặc một DailyBonusService instance khác đã claim ngày hôm nay).
             Load();
-            if (!_dailyBonusConfig.DebugAlwaysShow && HasClaimedToday())
+            if (!_dailyBonusConfig.DebugAlwaysShow && (HasClaimedToday() || HasClaimedAllDays))
             {
-                Debug.LogWarning("[DailyBonus] Hôm nay đã nhận rồi → bỏ qua lượt claim này.");
+                Debug.LogWarning("[DailyBonus] Hôm nay đã nhận rồi (hoặc đã hết lượt lifetime) → bỏ qua lượt claim này.");
                 return;
             }
 
-            GrantGifts(result.mainGifts);
-            UserData.CallALlEvent();
-
+            // Mark + persist TRƯỚC khi grant: grant bắn event UI (OnCoinChange/OnLifeChange),
+            // một listener bẩn throw giữa chừng là quà đã cộng mà ngày chưa bị tiêu → user
+            // claim lại được lần 2 cùng ngày. Thà mất quà khi lỗi còn hơn double-grant.
             _saveData.MarkClaimed(GetTodayRrDay(), NowUtc.Ticks);
             Save();
+
+            try
+            {
+                GrantGifts(result.mainGifts);
+                UserData.CallALlEvent();
+            }
+            catch (Exception e)
+            {
+                // Không để exception văng ngược lên onClick của popup: Hide() sẽ bị skip
+                // trong khi mọi button đã disable → popup kẹt, user phải kill app.
+                Debug.LogError($"[DailyBonus] Grant quà lỗi (ngày đã được mark claim): {e}");
+            }
         }
 
         /// <summary>
@@ -113,7 +125,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             }
 
             if (others != null)
-                RewardGranter.GrantAll(others);
+                RewardGranter.GrantAll(others, VCGames.LiveOps.Analytics.Game.Source.DailyBonus);
         }
 
 

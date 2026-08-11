@@ -64,6 +64,11 @@ namespace BallSort.Gameplay
         {
             get
             {
+                // Các lớp che (Camouflage/Hidden) xếp chồng nhau: chỉ lớp ngoài cùng có hiệu lực, nên
+                // giải theo MaskLayer chứ không fold theo thứ tự metaData (đảo thứ tự sẽ ra 2 kết quả).
+                var mask = OutermostActiveMask();
+                if (mask != null) return mask.MaskedColorId;
+
                 int color = Data.colorId;
                 foreach (var mod in _modifiers)
                 {
@@ -74,6 +79,32 @@ namespace BallSort.Gameplay
         }
 
         public int TrueColorId => Data.colorId;
+
+        public IColorMaskMoverModifier OutermostActiveMask()
+        {
+            IColorMaskMoverModifier outermost = null;
+            foreach (var mod in _modifiers)
+            {
+                if (mod is not IColorMaskMoverModifier mask || !mask.IsMaskActive) continue;
+                // >= : hai lớp cùng cấp thì cái đứng sau trong list được coi là ngoài hơn, để kết quả
+                // vẫn xác định thay vì phụ thuộc thứ tự duyệt.
+                if (outermost == null || mask.MaskLayer >= outermost.MaskLayer) outermost = mask;
+            }
+            return outermost;
+        }
+
+        public bool IsOutermostMask(IColorMaskMoverModifier mask)
+        {
+            return mask != null && ReferenceEquals(OutermostActiveMask(), mask);
+        }
+
+        public void NotifyOuterMaskRemoved()
+        {
+            foreach (var mod in _modifiers)
+            {
+                if (mod is IColorMaskMoverModifier mask) mask.OnOuterMaskRemoved();
+            }
+        }
 
         public Mover(MoverData data, IGameStatusService statusService)
         {

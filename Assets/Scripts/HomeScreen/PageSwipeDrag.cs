@@ -13,7 +13,7 @@ namespace MNV
         [SerializeField] private float snapDuration = 0.22f;
         [SerializeField, Range(0f, 1f)] private float edgeResistance = 0.35f;
 
-        private const float DirectionHysteresis = 0.01f;
+        private const float DirectionHysteresis = 0.03f;
 
         private SlidePage current;
         private SlidePage neighbor;
@@ -30,6 +30,37 @@ namespace MNV
         {
             if (pageManager == null)
                 pageManager = GetComponent<PageManager>();
+
+            if (pageManager != null)
+                pageManager.RegisterSwipeDrag(this);
+        }
+
+        private void OnDisable()
+        {
+            ForceStop();
+        }
+
+        // Cắt drag/snap và đưa page hiện tại về đúng vị trí ngay lập tức.
+        // Bắt buộc gọi trước khi PageManager.Open() đổi page, nếu không state của 2 bên sẽ lệch nhau.
+        public void ForceStop()
+        {
+            if (neighbor != null)
+            {
+                neighbor.HideImmediate();
+                neighbor = null;
+            }
+
+            if (current != null)
+            {
+                current.RectTransform.DOKill();
+                current.SetDragX(0f);
+                current.CompleteShow();
+            }
+
+            current = null;
+            direction = 0;
+            snapEndTime = 0f;
+            IsDragging = false;
         }
 
         public bool Begin()
@@ -43,8 +74,11 @@ namespace MNV
             if (current == null || width <= 0f)
                 return false;
 
+            // Có thể đang cắt ngang tween Show() của Open() → page đứng luôn ở x = 0,
+            // phải chốt CompleteShow thủ công vì DOKill không chạy OnComplete.
             current.RectTransform.DOKill();
             current.SetDragX(0f);
+            current.CompleteShow();
 
             direction = 0;
             neighbor = null;
@@ -55,7 +89,7 @@ namespace MNV
 
         public void Drag(float deltaX)
         {
-            if (!IsDragging)
+            if (!IsDragging || current == null)
                 return;
 
             int wanted = deltaX < 0f ? 1 : -1;
@@ -75,7 +109,7 @@ namespace MNV
 
         public void End(float deltaX, float velocityX)
         {
-            if (!IsDragging)
+            if (!IsDragging || current == null)
                 return;
 
             IsDragging = false;
@@ -93,7 +127,7 @@ namespace MNV
 
         public void Cancel()
         {
-            if (!IsDragging)
+            if (!IsDragging || current == null)
                 return;
 
             IsDragging = false;
@@ -102,22 +136,31 @@ namespace MNV
 
         private void SetDirection(int value)
         {
-            if (neighbor != null)
-            {
-                neighbor.HideImmediate();
-                neighbor = null;
-            }
-
             direction = value;
 
-            if (direction == 0)
+            SlidePage next = null;
+            PageType nextType = neighborType;
+
+            if (direction != 0 &&
+                pageManager.TryGetNeighbor(direction, out SlidePage page, out PageType type))
+            {
+                next = page;
+                nextType = type;
+            }
+
+            // Đổi hướng nhưng vẫn ra cùng một page (hoặc cùng ở mép) → không teardown/Show lại,
+            // tránh chạy lặp hiệu ứng nội dung của page khi ngón tay rung quanh điểm bắt đầu.
+            if (next == neighbor)
                 return;
 
-            if (!pageManager.TryGetNeighbor(direction, out SlidePage page, out PageType type))
-                return;
+            if (neighbor != null)
+                neighbor.HideImmediate();
 
-            neighbor = page;
-            neighborType = type;
+            neighbor = next;
+            neighborType = nextType;
+
+            if (neighbor == null)
+                return;
 
             neighbor.PrepareDrag(direction > 0);
             neighbor.SetDragX(direction * width);
@@ -130,6 +173,10 @@ namespace MNV
             int dir = direction;
 
             neighbor = null;
+
+            // current phải trỏ sang page mới ngay, nếu không ForceStop() giữa lúc snap
+            // sẽ kéo page đang bay ra quay về x = 0 và để nó đứng chồng lên page mới.
+            current = incoming;
 
             float remaining = Mathf.Clamp01((width - Mathf.Abs(deltaX)) / width);
             float duration = Mathf.Max(snapDuration * remaining, 0.08f);
@@ -148,12 +195,14 @@ namespace MNV
         private void Rollback()
         {
             SlidePage outgoing = neighbor;
+            SlidePage settling = current;
             int dir = direction;
 
             neighbor = null;
             snapEndTime = Time.unscaledTime + snapDuration;
 
-            current.MoveX(0f, snapDuration);
+            settling.MoveX(0f, snapDuration)
+                .OnComplete(settling.CompleteShow);
 
             if (outgoing != null)
             {

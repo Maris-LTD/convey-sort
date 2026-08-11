@@ -110,7 +110,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -258.5}
+  m_AnchoredPosition: {x: 0, y: -237}
   m_SizeDelta: {x: 600, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1533462334291270294
@@ -144,7 +144,7 @@ MonoBehaviour:
   m_text: You Will Loss
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: dac419f4a5f3fa846b06e6a6d65ca054, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: a4f4ee4ddf48249488c5dfb3ff29a188, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -168,8 +168,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 80
-  m_fontSizeBase: 80
+  m_fontSize: 70
+  m_fontSizeBase: 70
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -355,24 +355,32 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 255473210947372335, guid: 63609572178b38946a26adc830ff70c3, type: 3}
+      propertyPath: m_fontSize
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 255473210947372335, guid: 63609572178b38946a26adc830ff70c3, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 255473210947372335, guid: 63609572178b38946a26adc830ff70c3, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 2100000, guid: 0369783bf4a970c4fa39dd5aef64c16d, type: 2}
+      objectReference: {fileID: 2100000, guid: df46672136cb006479bf874d9db7c708, type: 2}
     - target: {fileID: 329705293450494226, guid: 63609572178b38946a26adc830ff70c3, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1599676533448582132, guid: 63609572178b38946a26adc830ff70c3, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 2100000, guid: dac419f4a5f3fa846b06e6a6d65ca054, type: 2}
+      objectReference: {fileID: 2100000, guid: a4f4ee4ddf48249488c5dfb3ff29a188, type: 2}
     - target: {fileID: 3552657106955405979, guid: 63609572178b38946a26adc830ff70c3, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3552657106955405979, guid: 63609572178b38946a26adc830ff70c3, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3552657106955405979, guid: 63609572178b38946a26adc830ff70c3, type: 3}
       propertyPath: m_SizeDelta.x
@@ -384,20 +392,20 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3552657106955405979, guid: 63609572178b38946a26adc830ff70c3, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 1200
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3552657106955405979, guid: 63609572178b38946a26adc830ff70c3, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -275
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3712349994814234856, guid: 63609572178b38946a26adc830ff70c3, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 2100000, guid: 0369783bf4a970c4fa39dd5aef64c16d, type: 2}
+      objectReference: {fileID: 2100000, guid: df46672136cb006479bf874d9db7c708, type: 2}
     - target: {fileID: 3714424489316657368, guid: 63609572178b38946a26adc830ff70c3, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 2100000, guid: dac419f4a5f3fa846b06e6a6d65ca054, type: 2}
+      objectReference: {fileID: 2100000, guid: a4f4ee4ddf48249488c5dfb3ff29a188, type: 2}
     - target: {fileID: 6778333450748578605, guid: 63609572178b38946a26adc830ff70c3, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -752,7 +760,7 @@ MonoBehaviour:
   content: {fileID: 6676665209215058855}
   closeButtons:
   - {fileID: 927010690210104881}
-  alphaPanel: 250
+  alphaPanel: 253
   confirmButton: {fileID: 6062995351009708419}
   holdOnController: {fileID: 7809916055054202006}
   resourceContainer: {fileID: 4354405097905267427}

@@ -49,6 +49,10 @@ namespace BallSort.Gameplay
             _onUse = onUse;
             gameObject.SetActive(true);
 
+            // Đường này KHÔNG đi qua PopupManager.Show<T>() (tự SetActive), nên phải tự log —
+            // thiếu nó thì 4 màn *_pre_use_popup của registry không bao giờ có data.
+            Analytics.GameScreenAnalytics.Screen(GetType().Name);
+
             cancelButton.gameObject.SetActive(!isFreeUse);
             
             if (useButton != null)
@@ -60,6 +64,12 @@ namespace BallSort.Gameplay
         public virtual void Hide(Action onHideComplete = null)
         {
             gameObject.SetActive(false);
+
+            // Popup này không nằm trong popupStack (tự SetActive, không qua PopupManager) nên vòng
+            // poll của PopupManager không thấy nó đóng. Không log lại thì _lastScreen kẹt ở
+            // *_pre_use_popup và mọi ui_click sau đó bị gán sai màn.
+            Analytics.GameScreenAnalytics.ScreenBack(null);
+
             onHideComplete?.Invoke();
         }
 

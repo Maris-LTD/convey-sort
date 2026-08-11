@@ -17,6 +17,8 @@ namespace BallSort.Journey
         [Inject] private readonly IJourneyController _journeyController;
         [Inject] private readonly IGamePopup _gamePopup;
 
+        private int _chapterRewardIndex;
+
         private void Start()
         {
             _claimButton.onClick.AddListener(OnClaimReward);
@@ -26,9 +28,20 @@ namespace BallSort.Journey
         {
             if (_journeyController.GetRewardJourney(index) is ChapterRewardJourney chapterReward)
             {
+                _chapterRewardIndex = index;
                 _rewardImage.sprite = chapterReward.Sprite;
                 _chapterNameText.text = chapterReward.name;
                 _levelRangeText.text = $"Level {chapterReward.start} - {chapterReward.end}";
+
+                if (chapterReward.start == 0 && chapterReward.end == 0)
+                {
+                    _levelRangeText.gameObject.SetActive(false);
+                }
+                else
+                {
+                    _levelRangeText.gameObject.SetActive(true);
+                }
+                
                 return;
             }
 
@@ -44,6 +57,14 @@ namespace BallSort.Journey
 
             // Nhận chapter reward (đồng thời advance claimedIndex qua các level đã đạt).
             _journeyController.OnClaimReward();
+
+            _journeyController.ChangeImage(_chapterRewardIndex);
+
+            // Xong một chương = xong một vòng của journey. Phần thưởng KHÔNG log ở đây — nó đi
+            // bằng resource_earn(source=journey) trong RewardGranter.
+            BallSort.Analytics.GameFunnelAnalytics.EventComplete(
+                VCGames.LiveOps.Analytics.Game.LiveopsEventId.Journey);
+
             Hide();
 
             // Sau đó nhận level reward (nếu có).
@@ -51,7 +72,7 @@ namespace BallSort.Journey
             {
                 var rewardPopup = _gamePopup.Show<RewardPopup>();
                 rewardPopup.Setup("Journey Rewards!", levelRewards.ToArray());
-                RewardGranter.GrantAll(levelRewards);
+                RewardGranter.GrantAll(levelRewards, VCGames.LiveOps.Analytics.Game.Source.Journey);
             }
         }
     }

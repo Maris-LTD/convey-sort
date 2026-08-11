@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BallSort.Gameplay;
+using DG.Tweening;
 using Electron.Eject;
 using MNV;
 using TMPro;
@@ -20,11 +21,18 @@ namespace BallSort.MagicStreak
         [SerializeField] private Transform _rewardGridContainer;
         [SerializeField] private UIRewardMagicStreak _rewardCellPrefab;
 
+        [Header("Intro Scroll")]
+        [SerializeField] private float _introScrollDelay = 0.35f;
+        [SerializeField] private float _introScrollDuration = 1.2f;
+        [SerializeField] private Ease _introScrollEase = Ease.InOutCubic;
+
         [Inject] private readonly IGamePopup _gamePopup;
 
         private readonly float _itemHeight = 350f;
 
         private List<UIRewardMagicStreak> _rewardCells = new();
+
+        private Tween _introScrollTween;
 
         [Inject] private readonly IMagicStreakController _magicStreakController;
         
@@ -74,39 +82,84 @@ namespace BallSort.MagicStreak
         {
             RefreshRewardCells();
             _slider.PlayEnterAnimation();
-            ScrollToCurrentProgress();
+
+            KillIntroScroll();
+
+            if (UserData.Data.magicStreakIntroScrolled)
+                ScrollToCurrentProgress();
+            else
+                PlayIntroScroll();
+        }
+
+        public override void Hide()
+        {
+            KillIntroScroll();
+            base.Hide();
+        }
+
+        // Lần đầu mở popup của mỗi event: quét từ mốc cao nhất xuống mốc đang tới để
+        // user thấy toàn bộ dải reward trước khi bắt đầu nhận.
+        private void PlayIntroScroll()
+        {
+            UserData.Data.magicStreakIntroScrolled = true;
+            UserData.Save();
+
+            if (!TryGetNormalizedPosition(GetFocusMilestoneIndex(), out float target))
+                return;
+
+            _scrollRect.StopMovement();
+            _scrollRect.verticalNormalizedPosition = 1f;
+
+            if (Mathf.Approximately(target, 1f))
+                return;
+
+            _introScrollTween = DOTween
+                .To(() => _scrollRect.verticalNormalizedPosition,
+                    v => _scrollRect.verticalNormalizedPosition = v,
+                    target, _introScrollDuration)
+                .SetDelay(_introScrollDelay)
+                .SetEase(_introScrollEase)
+                .SetLink(gameObject);
+        }
+
+        private void KillIntroScroll()
+        {
+            _introScrollTween?.Kill();
+            _introScrollTween = null;
         }
 
         private void ScrollToCurrentProgress()
         {
-            if (_magicStreakController == null || _scrollRect == null || _rewardCells.Count == 0) return;
+            if (!TryGetNormalizedPosition(GetFocusMilestoneIndex(), out float position)) return;
 
-            int index = GetFocusMilestoneIndex();
-            if (index < 0 || index >= _rewardCells.Count) return;
+            _scrollRect.StopMovement();
+            _scrollRect.verticalNormalizedPosition = position;
+        }
+
+        private bool TryGetNormalizedPosition(int index, out float position)
+        {
+            position = 0f;
+
+            if (_magicStreakController == null || _scrollRect == null || _rewardCells.Count == 0) return false;
+            if (index < 0 || index >= _rewardCells.Count) return false;
 
             var contentRect = _scrollRect.content;
+            if (contentRect == null) return false;
+
             var viewportRect = _scrollRect.viewport != null
                 ? _scrollRect.viewport
                 : (RectTransform)_scrollRect.transform;
 
-            if (contentRect == null) return;
-
             float scrollable = contentRect.rect.height - viewportRect.rect.height;
-
-            _scrollRect.StopMovement();
-
-            if (scrollable <= 0f)
-            {
-                _scrollRect.verticalNormalizedPosition = 0f;
-                return;
-            }
+            if (scrollable <= 0f) return true;
 
             // Content pivot ở đáy nên anchoredPosition.y của cell = toạ độ tính từ đáy content.
             var cellRect = _rewardCells[index].GetComponent<RectTransform>();
             float cellCenterY = cellRect.anchoredPosition.y + (0.5f - cellRect.pivot.y) * cellRect.rect.height;
             float viewportBottomY = cellCenterY - viewportRect.rect.height * 0.5f;
 
-            _scrollRect.verticalNormalizedPosition = Mathf.Clamp01(viewportBottomY / scrollable);
+            position = Mathf.Clamp01(viewportBottomY / scrollable);
+            return true;
         }
 
         private int GetFocusMilestoneIndex()
@@ -139,7 +192,7 @@ namespace BallSort.MagicStreak
             }
 
             // Claim xong: progress/claimed đã đổi → tween lại toàn bộ dải bar.
-            RewardGranter.GrantAll(rewards);
+            RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.MagicStreak);
             RefreshRewardCells(animate: true);
             ShowRewardPopup(rewards);
             _magicStreakController.RefreshSlider();

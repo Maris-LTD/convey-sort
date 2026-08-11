@@ -9,6 +9,8 @@ namespace MNV
 
         [SerializeField] private AudioSource sourceB;
 
+        [SerializeField] private float musicVolume = 0.7f;
+
         private bool usingA = true;
 
         public void Play(
@@ -26,7 +28,7 @@ namespace MNV
 
             next.Play();
 
-            next.DOFade(1f, fade);
+            next.DOFade(musicVolume, fade);
 
             current.DOFade(0f, fade)
                 .OnComplete(() => { current.Stop(); });
@@ -40,7 +42,7 @@ namespace MNV
         {
             AudioSource current = usingA ? sourceA : sourceB;
 
-            current.DOFade(0f, 1f)
+            current.DOFade(0f, musicVolume)
                 .OnComplete(() => { current.Stop(); }
                 );
         }

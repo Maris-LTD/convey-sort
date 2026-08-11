@@ -13,6 +13,7 @@ namespace BallSort.MapTool.Editor
         private bool _mainFold = true;
         private bool _starFold;
         private bool _keyFold;
+        private bool _camoFold;
         private bool _inFold;
         private bool _outFold;
         private bool _extraFold;
@@ -44,6 +45,7 @@ namespace BallSort.MapTool.Editor
             _mainFold = DrawGroup(_mainFold, "Main Materials", listProp, DrawMainRow);
             _starFold = DrawGroup(_starFold, "Star Materials", listProp, DrawStarRow);
             _keyFold = DrawGroup(_keyFold, "Key Materials", listProp, DrawKeyRow);
+            _camoFold = DrawGroup(_camoFold, "Camouflage Materials", listProp, DrawCamouflageRow);
             _inFold = DrawGroup(_inFold, "Same Color - In", listProp, DrawInRow);
             _outFold = DrawGroup(_outFold, "Same Color - Out", listProp, DrawOutRow);
             _extraFold = DrawGroup(_extraFold, "Extra Materials", listProp, DrawExtraRow);
@@ -82,6 +84,7 @@ namespace BallSort.MapTool.Editor
         private static void DrawMainRow(SerializedProperty element) => DrawColorMatRow(element, "mainColor", "mainMaterial");
         private static void DrawStarRow(SerializedProperty element) => DrawColorMatRow(element, "starColor", "starMaterial");
         private static void DrawKeyRow(SerializedProperty element) => DrawColorMatRow(element, "keyColor", "keyMaterial");
+        private static void DrawCamouflageRow(SerializedProperty element) => DrawColorMatRow(element, "camouflageColor", "camouflageMaterial");
         private static void DrawInRow(SerializedProperty element) => DrawColorMatRow(element, "sameColorInColor", "sameColorInMaterial");
         private static void DrawOutRow(SerializedProperty element) => DrawColorMatRow(element, "sameColorOutColor", "sameColorOutMaterial");
 

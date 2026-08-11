@@ -24,6 +24,7 @@ namespace MNV
 
         private PageType currentType;
         private SlidePage currentPage;
+        private PageSwipeDrag swipeDrag;
 
         private float with;
 
@@ -50,12 +51,26 @@ namespace MNV
             currentPage = pageDict[PageType.Home];
             currentType = PageType.Home;
 
-            currentPage.gameObject.SetActive(true);
+            currentPage.ShowImmediate();
 
-            tabVisuals[pageIndexes[PageType.Home]].SetSelected(true, 0);
+            SetTabSelected(pageIndexes[PageType.Home], true, 0f);
         }
 
         public SlidePage CurrentPage => currentPage;
+
+        public void RegisterSwipeDrag(PageSwipeDrag drag)
+        {
+            swipeDrag = drag;
+        }
+
+        private void SetTabSelected(int index, bool selected, float tweenTime = 0.2f)
+        {
+            if (tabVisuals == null || index < 0 || index >= tabVisuals.Length)
+                return;
+
+            if (tabVisuals[index] != null)
+                tabVisuals[index].SetSelected(selected, tweenTime);
+        }
 
         public bool TryGetNeighbor(int direction, out SlidePage page, out PageType type)
         {
@@ -82,19 +97,43 @@ namespace MNV
                 !pageDict.TryGetValue(targetType, out SlidePage page))
                 return;
 
-            tabVisuals[pageIndexes[currentType]].SetSelected(false);
-            tabVisuals[pageIndexes[targetType]].SetSelected(true);
+            SetTabSelected(pageIndexes[currentType], false);
+            SetTabSelected(pageIndexes[targetType], true);
 
             currentType = targetType;
             currentPage = page;
+
+            TrackPageOpened(targetType);
+        }
+
+        // Vuốt và bấm tab là CÙNG một hành vi "mở page" với người chơi, nên phải sinh cùng bộ log —
+        // để hai đường tự log riêng là cách phễu lệch im lặng (vuốt sang Journey không tính join).
+        private static void TrackPageOpened(PageType targetType)
+        {
+            BallSort.Analytics.GameScreenAnalytics.ScreenBase(targetType.ToString());
+
+            if (targetType == PageType.Journey)
+                BallSort.Analytics.GameFunnelAnalytics.EventJoin(
+                    VCGames.LiveOps.Analytics.Game.LiveopsEventId.Journey, oncePerSession: true);
+
+            // Leaderboard tuần CHÍNH LÀ event weekly_reward. Cùng lý do chặn trùng như journey:
+            // đây là màn mở đi mở lại trong một session, join chỉ có nghĩa "lượt tham gia đầu tiên".
+            if (targetType == PageType.Leaderboard)
+                BallSort.Analytics.GameFunnelAnalytics.EventJoin(
+                    VCGames.LiveOps.Analytics.Game.LiveopsEventId.WeeklyReward, oncePerSession: true);
         }
 
         public void Open(PageType targetType)
         {
-            SlidePage nextPage = pageDict[targetType];
+            // Bấm tab có thể xảy ra giữa lúc đang drag hoặc đang snap (ngón thứ 2, hoặc tap ngay sau khi thả).
+            // Phải cắt drag trước, nếu không Commit() sẽ ghi đè kết quả Open và để 2 page cùng active.
+            if (swipeDrag != null)
+                swipeDrag.ForceStop();
 
-            if (currentPage == nextPage)
+            if (!pageDict.TryGetValue(targetType, out SlidePage nextPage) || currentPage == nextPage)
                 return;
+
+            TrackPageOpened(targetType);
 
             bool moveRight = true;
 
@@ -107,14 +146,12 @@ namespace MNV
 
                 currentPage.Hide(moveRight);
 
-                tabVisuals[currentIndex].SetSelected(false);
+                SetTabSelected(currentIndex, false);
             }
 
             nextPage.Show(moveRight);
 
-            int nextIndex = pageIndexes[targetType];
-
-            tabVisuals[nextIndex].SetSelected(true);
+            SetTabSelected(pageIndexes[targetType], true);
 
             currentPage = nextPage;
             currentType = targetType;

@@ -3,6 +3,7 @@ using System.Linq;
 using BallSort.Gameplay.Events;
 using DG.Tweening;
 using Electron.Eject;
+using MNV;
 
 namespace BallSort.Gameplay
 {
@@ -51,12 +52,15 @@ namespace BallSort.Gameplay
 
             var roadMovers = holderService.GetMoversOnSplines();
 
+            // Camo ball bị loại khỏi tally: lớp ngụy trang che màu thật nên booster không được chọn
+            // theo chúng, và Holder.RemoveMoversByColor cũng bỏ qua chúng lúc xoá.
             var allMovers = accessibleHolders
                 .SelectMany(h => h.Movers)
                 .Concat(roadMovers)
                 .Where(m => m != null
                     && !completedColors.Contains(m.TrueColorId)
-                    && !frozenColors.Contains(m.TrueColorId))
+                    && !frozenColors.Contains(m.TrueColorId)
+                    && !CamouflageMoverModifier.IsCamouflagedMover(m))
                 .ToList();
 
             if (allMovers.Count == 0)
@@ -81,7 +85,8 @@ namespace BallSort.Gameplay
                 onComplete?.Invoke();
                 return BoosterResult.Fail("No active sheeps to remove.");
             }
-
+            // Tiếng KHÔNG phát ở đây: đây mới là lúc tool bắt đầu bay khỏi nút. Nó được phát trong
+            // RemoveColorBoosterAnimation, đúng mốc tool chạm giữa màn hình.
             _eventBus.Publish(new PlayRemoveColorBoosterAnimationEvent()
             {
                 FromRect = t.sourceRect,

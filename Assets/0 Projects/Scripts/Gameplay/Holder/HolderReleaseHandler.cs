@@ -11,6 +11,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameAudio _audio;
         [Inject] private readonly IGameHaptic _haptic;
+        [Inject] private readonly IHolderService _holderService;
         private readonly Holder _holder;
         private readonly MoverMovementData _movementData;
         private readonly HolderState _holderState;
@@ -28,17 +29,17 @@ namespace BallSort.Gameplay
 
         public void HandleRelease(Mover mover)
         {
-            if (_holderState.IsReceiving || _holderState.IsReleasing)
+            if (_holderState.IsReceiving)
             {
                 _audio.Play(SfxId.TapOutFail);
-                _haptic.Play(HapticType.Failure);
+                // _haptic.Play(HapticType.Failure);
                 return;
             }
 
             if (_gameStatusService != null && _gameStatusService.GetReleasingHoldersCount() > 1)
             {
                 _audio.Play(SfxId.TapOutFail);
-                _haptic.Play(HapticType.Failure);
+                // _haptic.Play(HapticType.Failure);
                 return;
             }
 
@@ -71,7 +72,7 @@ namespace BallSort.Gameplay
             if (allowedToRelease <= 0)
             {
                 _audio.Play(SfxId.TapOutFail);
-                _haptic.Play(HapticType.Failure);
+                // _haptic.Play(HapticType.Failure);
                 return;
             }
 
@@ -105,7 +106,9 @@ namespace BallSort.Gameplay
             }
             
             _audio.Play(SfxId.TapOutSuccess,0.5f);
-            _haptic.Play(HapticType.Success);
+            _haptic.Play(HapticType.Selection);
+
+            _holder.UpdateClickableMovers();
         }
     }
 }

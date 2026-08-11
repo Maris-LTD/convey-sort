@@ -42,6 +42,7 @@ namespace MNV
         public long magicStreakEventStartTimeTicks;
         public bool magicStreakEventCompleted;
         public int magicStreakActivationWeek; // Track week (ISO 8601) event was activated to prevent re-activation
+        public bool magicStreakIntroScrolled;
 
         // Journey
         public int journeyRewardClaimed;
@@ -51,7 +52,7 @@ namespace MNV
         private static readonly Random _rng = new Random();
         public UserDataModel()
         {
-            coin = 0;
+            coin = 1000;
             level = 1;
             life = 5;
             nextLifeRecoverTimeTicks = 0;
@@ -67,6 +68,7 @@ namespace MNV
             magicStreakEventStartTimeTicks = 0;
             magicStreakEventCompleted = false;
             magicStreakActivationWeek = 0;
+            magicStreakIntroScrolled = false;
 
             journeyRewardClaimed = -1;
             journeyImageIndex = -1;

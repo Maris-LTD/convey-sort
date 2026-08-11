@@ -7,6 +7,7 @@ using MNV.Notification;
 using System.Collections;
 using UnityEngine;
 using VCGames.LiveOps;
+using VCGames.LiveOps.Analytics;
 
 namespace MNV
 {
@@ -19,6 +20,7 @@ namespace MNV
         public static bool MAXReady { get; private set; }
         public static bool RemoteConfigReady { get; private set; }
         public static bool LiveOpsReady { get; private set; }
+        public static bool AnalyticsReady { get; private set; }
 
         private void Start()
         {
@@ -30,6 +32,10 @@ namespace MNV
         private IEnumerator InitializeServices()
         {
             Debug.Log("=== Initialize Services ===");
+
+            // Trước LiveOps: analytics phải chạy được cả khi LiveOps init hỏng — đó đúng là lúc
+            // sdk_diagnostic cần log nhất. Không async, không chặn frame.
+            InitAnalytics();
 
             // Không chặn game
             StartCoroutine(InitFirebase());
@@ -150,6 +156,44 @@ namespace MNV
 
         #endregion
 
+        #region Analytics
+
+        // API key KHÔNG phải secret — sống trong binary là thiết kế (như GA4/Amplitude), server xoay
+        // key được mà không cần app update. Đừng đẩy vào ScriptableObject "cho an toàn".
+        private const string AnalyticsApiKey = "vcak_TImGANp4IEilrdvMuWS9TZRyIDKe_hsWbuofAicAIgw";
+
+        private void InitAnalytics()
+        {
+            try
+            {
+                LiveOpsAnalytics.Init(new AnalyticsOptions
+                {
+                    GameId = "ballsort",   // TRÙNG LiveOpsOptions.GameId
+                    ApiKey = AnalyticsApiKey,
+                    VerboseLogging = Debug.isDebugBuild,
+
+                    // ProgressPctVersion KHÔNG khai ở đây: registry đã chốt version 2 và
+                    // GameSchema tự nối vào SDK trước Awake. Override tay ở đây chỉ dùng khi game
+                    // có nhiều mode với nghĩa progress khác nhau.
+                });
+
+                // KHÔNG gán `true` thẳng: Init chỉ ném khi options thiếu field. Lỗi khác (đĩa đầy,
+                // không quyền ghi) bị nuốt bên trong SDK và module tắt hẳn — catch dưới không chạy,
+                // nên gán tay là báo Ready đúng lúc analytics đang chết.
+                AnalyticsReady = LiveOpsAnalytics.IsInitialized;
+            }
+            catch (Exception e)
+            {
+                // Chỉ throw khi options thiếu field bắt buộc — bug tích hợp. Nuốt ở đây để một dòng
+                // config sai không kéo sập cả chuỗi init (Firebase/Adjust/CMP/Ads nằm sau nó).
+                Debug.LogError($"Analytics init failed: {e}");
+            }
+
+            Debug.Log($"Analytics Ready: {AnalyticsReady}");
+        }
+
+        #endregion
+
         #region LiveOps
 
         private IEnumerator InitLiveOps()
@@ -176,7 +220,7 @@ namespace MNV
             Debug.Log($"LiveOps Ready: {LiveOpsReady} (levels: {LiveOps.Levels.Count})");
             // ID để admin add vào Test Devices trên Console. Tester bản store lấy bằng overlay:
             // chạm 7 lần góc trên-trái.
-            Debug.Log($"LiveOps channel: {LiveOps.Channel} · DeviceId: {LiveOps.DeviceId} · UserId: {LiveOps.UserId}");
+            Debug.Log($"LiveOps channel: {LiveOps.Channel} · InstallId: {LiveOps.InstallId}");
             LiveOpsTesterIdOverlay.Install();
         }
 

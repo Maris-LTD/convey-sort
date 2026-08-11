@@ -15,7 +15,7 @@ namespace BallSort.LevelBalance
         // Khay bị cổng chặn theo tiến trình ván chơi (mở sau khi hoàn thành khay khác / sau khi có chìa).
         private static readonly MechanicType[] ExcludedHolderMechanics =
         {
-            MechanicType.Container, MechanicType.Tunnel, MechanicType.GlassRoom, MechanicType.Locked
+            MechanicType.Container, MechanicType.Tunnel, MechanicType.GlassRoom, MechanicType.Locked, MechanicType.Garage
         };
 
         // Chìa mở khay khác — độ sâu của nó quyết định thời điểm mở, tráo là hỏng lời giải.

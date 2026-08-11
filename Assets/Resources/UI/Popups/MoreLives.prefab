@@ -585,7 +585,7 @@ MonoBehaviour:
     29:00'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: e6c40f686159c254c94860af26ff3476, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: a4f4ee4ddf48249488c5dfb3ff29a188, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -609,10 +609,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 70.15
-  m_fontSizeBase: 36
+  m_fontSize: 65
+  m_fontSizeBase: 65
   m_fontWeight: 400
-  m_enableAutoSizing: 1
+  m_enableAutoSizing: 0
   m_fontSizeMin: 60
   m_fontSizeMax: 120
   m_fontStyle: 0
@@ -902,7 +902,7 @@ MonoBehaviour:
   closeButtons:
   - {fileID: 3545303712806092214}
   - {fileID: 6126396697750430255}
-  alphaPanel: 250
+  alphaPanel: 253
   btnGetMore: {fileID: 2076254276370835814}
   btnReFill: {fileID: 1829752261453437090}
   coinRefillText: {fileID: 8880633217299885199}
@@ -924,6 +924,7 @@ MonoBehaviour:
   isPopup: 1
   timeLives: {fileID: 6617592820580116553}
   numberLives: {fileID: 408004892482514781}
+  plusIcon: {fileID: 0}
 --- !u!114 &6126396697750430255 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7065117141058727033, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
@@ -1041,7 +1042,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1453181413253837445, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_text
-      value: OKAY
+      value: OK
       objectReference: {fileID: 0}
     - target: {fileID: 1453181413253837445, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_fontSize

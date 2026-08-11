@@ -117,8 +117,14 @@ namespace MNV.WinPopup
                 superHardFace.root.SetActive(_activeFace == superHardFace);
 
             bool canShowReward = gameAdsService.CanShowReward(RewardPlacement.Victory);
+            bool adsButtonVisible = _levelIndex >= GameConfigAdapter.LevelTox2WinReward && canShowReward;
             if (_activeFace.adsNextButton != null)
-                _activeFace.adsNextButton.gameObject.SetActive(_levelIndex >= GameConfigAdapter.LevelTox2WinReward && canShowReward);
+                _activeFace.adsNextButton.gameObject.SetActive(adsButtonVisible);
+
+            // ad_offered đúng lúc NÚT HIỆN RA (docs). Show() có guard IsShowing nên chạy 1 lần/1 lần mở.
+            // Điều kiện hiện nút gồm cả gate level, không chỉ CanShowReward.
+            if (adsButtonVisible)
+                gameAdsService.NotifyRewardOffered(RewardPlacement.Victory);
 
             if (_activeFace.levelText != null)
                 _activeFace.levelText.text = $"Level {_levelIndex}";
@@ -164,16 +170,20 @@ namespace MNV.WinPopup
 
         private void OnClickAdsNext()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnWatchAd);
             gameAdsService.TryShowReward(RewardPlacement.Victory, () =>
             {
                 var extra = (int)(_coin * _coinMultiplier * (AdsMultiplier - 1));
-                _gameCoinData.AddCoin(extra, true, addToCache: true);
+                _gameCoinData.AddCoin(extra, true, addToCache: true,
+                    source: VCGames.LiveOps.Analytics.Game.Source.RewardedAd);
                 ProceedAfterClaim();
             }, null);
         }
 
         private void OnClickDefaultNext()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnNextLevel);
             gameAdsService.TryShowInter(InterPlacement.WinLevel, ProceedAfterClaim, ProceedAfterClaim);
         }
 

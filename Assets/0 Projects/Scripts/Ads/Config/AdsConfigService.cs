@@ -35,46 +35,66 @@ namespace BallSort
             _rewardLimit = rewardLimit;
         }
 
-        public bool CanShowInter(InterPlacement placement)
+        public bool CanShowInter(InterPlacement placement) => CanShowInter(placement, out _);
+
+        public bool CanShowInter(InterPlacement placement, out AdsBlockReason reason)
         {
             var config = Resolve();
             if (config == null)
-                return Reject(AdsConfigLog.Enabled ? $"Inter[{placement}] không tìm được config phù hợp" : null);
+                return Reject(AdsBlockReason.NoConfig, out reason,
+                    AdsConfigLog.Enabled ? $"Inter[{placement}] không tìm được config phù hợp" : null);
 
             int level = _userContext.Level;
             if (level < config.levelUnlock || level < config.inter.levelUnlock)
-                return Reject(AdsConfigLog.Enabled ? $"Inter[{placement}] chưa mở khoá (level {level} < unlock {config.levelUnlock}/{config.inter.levelUnlock})" : null);
+                return Reject(AdsBlockReason.LevelLocked, out reason,
+                    AdsConfigLog.Enabled ? $"Inter[{placement}] chưa mở khoá (level {level} < unlock {config.levelUnlock}/{config.inter.levelUnlock})" : null);
 
             if (!IsFlagOn(config.inter.flags, _placementMap.InterIndex(placement)))
-                return Reject(AdsConfigLog.Enabled ? $"Inter[{placement}] cờ đang TẮT" : null);
+                return Reject(AdsBlockReason.FlagOff, out reason,
+                    AdsConfigLog.Enabled ? $"Inter[{placement}] cờ đang TẮT" : null);
 
             if (!_interCadence.IsReady(config.inter, level))
-                return Reject(AdsConfigLog.Enabled ? $"Inter[{placement}] chưa tới hạn (mỗi {config.inter.intervalInSeconds}s / {config.inter.intervalInLevel} level)" : null);
+                return Reject(AdsBlockReason.Cadence, out reason,
+                    AdsConfigLog.Enabled ? $"Inter[{placement}] chưa tới hạn (mỗi {config.inter.intervalInSeconds}s / {config.inter.intervalInLevel} level)" : null);
 
             if (AdsConfigLog.Enabled)
                 AdsConfigLog.Log($"Inter[{placement}] ĐƯỢC PHÉP (level {level})");
+            reason = AdsBlockReason.None;
             return true;
         }
 
-        public bool CanShowReward(RewardPlacement placement)
+        public bool CanShowReward(RewardPlacement placement) => CanShowReward(placement, out _);
+
+        public bool CanShowReward(RewardPlacement placement, out AdsBlockReason reason)
         {
             var config = Resolve();
             if (config == null)
-                return Reject(AdsConfigLog.Enabled ? $"Reward[{placement}] không tìm được config phù hợp" : null);
+                return Reject(AdsBlockReason.NoConfig, out reason,
+                    AdsConfigLog.Enabled ? $"Reward[{placement}] không tìm được config phù hợp" : null);
 
             int level = _userContext.Level;
             if (level < config.levelUnlock || level < config.reward.levelUnlock)
-                return Reject(AdsConfigLog.Enabled ? $"Reward[{placement}] chưa mở khoá (level {level} < unlock {config.levelUnlock}/{config.reward.levelUnlock})" : null);
+                return Reject(AdsBlockReason.LevelLocked, out reason,
+                    AdsConfigLog.Enabled ? $"Reward[{placement}] chưa mở khoá (level {level} < unlock {config.levelUnlock}/{config.reward.levelUnlock})" : null);
 
             if (!IsFlagOn(config.reward.flags, _placementMap.RewardIndex(placement)))
-                return Reject(AdsConfigLog.Enabled ? $"Reward[{placement}] cờ đang TẮT" : null);
+                return Reject(AdsBlockReason.FlagOff, out reason,
+                    AdsConfigLog.Enabled ? $"Reward[{placement}] cờ đang TẮT" : null);
 
             if (!_rewardLimit.IsWithinLimit(config.reward, level))
-                return Reject(AdsConfigLog.Enabled ? $"Reward[{placement}] vượt giới hạn ({config.reward.limitInLevel}/level)" : null);
+                return Reject(AdsBlockReason.LimitReached, out reason,
+                    AdsConfigLog.Enabled ? $"Reward[{placement}] vượt giới hạn ({config.reward.limitInLevel}/level)" : null);
 
             if (AdsConfigLog.Enabled)
                 AdsConfigLog.Log($"Reward[{placement}] ĐƯỢC PHÉP (level {level})");
+            reason = AdsBlockReason.None;
             return true;
+        }
+
+        private static bool Reject(AdsBlockReason blocked, out AdsBlockReason reason, string log)
+        {
+            reason = blocked;
+            return Reject(log);
         }
 
         public void NotifyInterShown()

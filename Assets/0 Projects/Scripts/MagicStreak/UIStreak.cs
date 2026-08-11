@@ -32,6 +32,11 @@ namespace BallSort.MagicStreak
         [SerializeField] private Vector3 _tooltipFlipEuler = new Vector3(0f, 180f, 0f);
         [SerializeField] private Vector2 _tooltipAnchor = new Vector2(0f, 1f);
 
+        [Header("Lose Loop")]
+        [SerializeField] private float _loseDownDuration = 0.35f;
+        [SerializeField] private float _loseHold = 0.4f;
+        [SerializeField] private float _losePunchScale = 1.12f;
+
         private const float StepDelay = 0.15f;
         private const string ShownStreakKey = "MagicStreak_ShownStreak";
 
@@ -39,6 +44,7 @@ namespace BallSort.MagicStreak
 
         private Tween _moveTween;
         private Tween _sizeTween;
+        private Sequence _loseLoopSeq;
         private Sequence _tooltipSeq;
         private readonly Vector3[] _tooltipCorners = new Vector3[4];
 
@@ -87,11 +93,12 @@ namespace BallSort.MagicStreak
 
             var targetItem = _streakItems[index];
             _currentItem.anchoredPosition = targetItem.anchoredPosition;
-            _currentItem.sizeDelta = targetItem.rect.size + new Vector2(30, 63);
-            _streakText.text = "x" + MagicStreakEventController.GetMultiplier(streak);
+            _currentItem.sizeDelta = ItemSize(targetItem);
+            _currentItem.localScale = Vector3.one;
+            ApplyText(streak);
         }
 
-        public void TweenToStreak(int targetStreak, float delay = 0, Action onComplete = null)
+        public void TweenToStreak(int targetStreak, float delay = 0, Action onComplete = null, LoopType loopType = LoopType.Restart, int loopCount = 1)
         {
             KillTweens();
 
@@ -109,7 +116,8 @@ namespace BallSort.MagicStreak
             _moveTween = _currentItem.DOAnchorPos(targetPos, StepDelay)
                 .SetEase(Ease.InOutSine)
                 .SetDelay(delay)
-                .SetLink(_currentItem.gameObject);
+                .SetLink(_currentItem.gameObject)
+                .SetLoops(loopCount,  loopType);
 
             _sizeTween = _currentItem.DOSizeDelta(targetSize, StepDelay)
                 .SetEase(Ease.InOutSine)
@@ -119,9 +127,81 @@ namespace BallSort.MagicStreak
                 {
                     _streakText.text = "x" + MagicStreakEventController.GetMultiplier(targetStreak);
                     onComplete?.Invoke();
-                });
+                })
+                .SetLoops(loopCount,  loopType);;
         }
 
+        public void PlayLoseLoop(int targetStreak = 0, float delay = 0f)
+        {
+            int currentStreak = _magicStreakController.CurrentStreak;
+            SetStreak(currentStreak);
+
+            if (delay > 0f)
+            {
+                _moveTween = DOVirtual.DelayedCall(delay, () => BuildLoseLoop(currentStreak, targetStreak), false)
+                    .SetLink(_currentItem.gameObject);
+                return;
+            }
+
+            BuildLoseLoop(currentStreak, targetStreak);
+        }
+
+        public void StopLoseLoop()
+        {
+            SetStreak(_magicStreakController.CurrentStreak);
+        }
+
+        private void BuildLoseLoop(int currentStreak, int targetStreak)
+        {
+            int fromIndex = ItemIndex(currentStreak);
+            int toIndex = ItemIndex(targetStreak);
+            if (fromIndex < 0 || fromIndex >= _streakItems.Length) return;
+
+            _loseLoopSeq = DOTween.Sequence().SetLink(_currentItem.gameObject);
+
+            // Streak 1 và 0 dùng chung item đầu tiên nên không có quãng đường để trượt, chỉ nhấn scale.
+            if (fromIndex == toIndex)
+            {
+                _loseLoopSeq
+                    .Append(_currentItem.DOScale(_losePunchScale, _loseDownDuration).SetEase(Ease.OutQuad))
+                    .AppendInterval(_loseHold)
+                    .AppendCallback(() => _currentItem.localScale = Vector3.one)
+                    .AppendInterval(_loseHold)
+                    .SetLoops(-1);
+                return;
+            }
+
+            var fromItem = _streakItems[fromIndex];
+            var toItem = _streakItems[toIndex];
+            var fromPos = fromItem.anchoredPosition;
+            var fromSize = ItemSize(fromItem);
+            var toPos = toItem.anchoredPosition;
+            var toSize = ItemSize(toItem);
+
+            _loseLoopSeq
+                .Append(_currentItem.DOAnchorPos(toPos, _loseDownDuration).SetEase(Ease.InOutSine))
+                .Join(_currentItem.DOSizeDelta(toSize, _loseDownDuration).SetEase(Ease.InOutSine))
+                .AppendCallback(() => ApplyText(targetStreak))
+                .AppendInterval(_loseHold)
+                .AppendCallback(() =>
+                {
+                    _currentItem.anchoredPosition = fromPos;
+                    _currentItem.sizeDelta = fromSize;
+                    ApplyText(currentStreak);
+                })
+                .AppendInterval(_loseHold)
+                .SetLoops(-1);
+        }
+
+        private Vector2 ItemSize(RectTransform item)
+        {
+            return item.rect.size + new Vector2(30, 63);
+        }
+
+        private void ApplyText(int streak)
+        {
+            _streakText.text = "x" + MagicStreakEventController.GetMultiplier(streak);
+        }
 
         public bool TryShowTooltip(PointerEventData eventData)
         {
@@ -301,10 +381,13 @@ namespace BallSort.MagicStreak
         {
             _moveTween?.Kill();
             _sizeTween?.Kill();
+            _loseLoopSeq?.Kill();
+            _loseLoopSeq = null;
         }
 
         private void OnDisable()
         {
+            KillTweens();
             HideTooltipImmediate();
         }
 

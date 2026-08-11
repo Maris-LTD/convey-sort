@@ -35,22 +35,27 @@ namespace BallSort.GameFlow
             scope.Unregister<ILevelTrackerManager>();
         }
 
-        public void StartLevel(int levelIndex)
+        public void StartLevel(int levelIndex, string entry = null)
         {
             _currentLevelIndex = levelIndex;
             _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
-            _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.LoadLevelType(_currentLevelIndex));
+            _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.LoadLevelType(_currentLevelIndex), entry);
             _gameAudio.PlayLvMusic(LevelLoader.LoadLevelType(_currentLevelIndex));
         }
 
         public void QuitToHome()
         {
+            _eventBus.Publish(new TrackLevelQuitEvent
+            {
+                Level = _currentLevelIndex,
+                Type = LevelLoader.LoadLevelType(_currentLevelIndex)
+            });
             _playSceneController?.GotoHome();
         }
 
         public void RetryLevel()
         {
-            StartLevel(_currentLevelIndex);
+            StartLevel(_currentLevelIndex, VCGames.LiveOps.Analytics.Game.EntryPoint.Replay);
         }
 
         public void LoadNextLevel()

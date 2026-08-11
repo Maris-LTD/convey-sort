@@ -5,6 +5,7 @@ using Electron.Eject;
 using MNV;
 using UnityEngine;
 using UnityEngine.UI;
+using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
 
 namespace BallSort.OutGame
 {
@@ -30,6 +31,17 @@ namespace BallSort.OutGame
         private bool _isInitialize;
         
         [Inject] private readonly IIapService _iapService;
+
+        // Gán cho cả item đang tắt: OnEnable/RefreshItems chỉ quét item đang bật, item mở khoá sau
+        // sẽ không đi qua đó nữa.
+        protected override void Awake()
+        {
+            base.Awake();
+            foreach (var item in GetComponentsInChildren<ShopItem>(true))
+            {
+                item.SetOfferWhere(PurchaseWhere.Shop);
+            }
+        }
 
         private void OnEnable()
         {

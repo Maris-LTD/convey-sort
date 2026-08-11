@@ -1210,7 +1210,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.7311321, g: 0.80326706, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2407,12 +2407,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1453181413253837445, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_fontSize
-      value: 72
+      value: 65
       objectReference: {fileID: 0}
     - target: {fileID: 1453181413253837445, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: m_fontSizeBase
-      value: 72
+      value: 65
       objectReference: {fileID: 0}
+    - target: {fileID: 1453181413253837445, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: 4bba5111184fe19459f9b3c09a36a332, type: 2}
     - target: {fileID: 6730227591248209244, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
       propertyPath: scale.multiplier.x
       value: 0.96
@@ -2595,6 +2599,10 @@ PrefabInstance:
       value: 65
       objectReference: {fileID: 0}
     - target: {fileID: 5297245461402456861, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: bf045ba43f6f1fa4aad598effb62ab1d, type: 2}
+    - target: {fileID: 5297245461402456861, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
       propertyPath: m_TextWrappingMode
       value: 0
       objectReference: {fileID: 0}
@@ -2755,12 +2763,14 @@ MonoBehaviour:
   content: {fileID: 5647399745191893063}
   closeButtons:
   - {fileID: 2173752939683044817}
-  alphaPanel: 250
+  alphaPanel: 253
   musicToggle: {fileID: 557830158440698494}
   sfxToggle: {fileID: 6556346504116435}
   vibrationToggle: {fileID: 7188200196801528130}
   notificationToggle: {fileID: 5880098814377545784}
+  restorePurchase: {fileID: 6340993362311943832}
   SupportBtn: {fileID: 6470851690853010555}
+  privacy: {fileID: 1583734295549311354}
 --- !u!1 &956458013298009768 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8169788305695889152, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
@@ -2823,6 +2833,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3259913439437483036, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
   m_PrefabInstance: {fileID: 8946099751780151720}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6340993362311943832 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3159650684461541168, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+  m_PrefabInstance: {fileID: 8946099751780151720}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!225 &7365088463216738917 stripped
 CanvasGroup:
   m_CorrespondingSourceObject: {fileID: 1878250342019003341, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}

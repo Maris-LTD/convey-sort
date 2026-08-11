@@ -92,6 +92,55 @@ namespace BallSort.MapTool.Modifiers
             => SpawnView("Mechanics/ScrewView", host);
     }
 
+    /// <summary>Ball thường được ngụy trang bằng một màu giả; lột khi một park đầy camo ball cùng màu giả.</summary>
+    public sealed class CamouflageConfig : MoverModifierConfig
+    {
+        [Tooltip("Màu ngụy trang hiển thị bên ngoài. Màu thật là colorId của mover. -1 = không ngụy trang.")]
+        public int camoColorId = -1;
+
+        [Tooltip("Park đầy camo ball cùng màu giả có tính là một lần hoàn thành park không (mở khoá GlassRoom, tan băng Frozen...).")]
+        public bool countsAsCompletion;
+
+        public override MechanicType Type => MechanicType.Camouflage;
+
+        public override string ToMechanicData() =>
+            JsonUtility.ToJson(new CamouflageMetaData
+            {
+                camoColorId = camoColorId,
+                countsAsCompletion = countsAsCompletion
+            });
+
+        public override void FromMechanicData(string data)
+        {
+            if (string.IsNullOrEmpty(data)) return;
+            var meta = JsonUtility.FromJson<CamouflageMetaData>(data);
+            if (meta == null) return;
+            camoColorId = meta.camoColorId;
+            countsAsCompletion = meta.countsAsCompletion;
+        }
+
+        // Giống runtime: sơn ball bằng material ngụy trang của MÀU GIẢ. Màu thật bên dưới được hiện
+        // bằng gizmo (xem MapCamouflageGizmoDrawer), nếu không designer sẽ không kiểm tra được level.
+        public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
+        {
+            if (colors == null || !HasColor(colors, camoColorId)) return null;
+
+            var mover = host.GetComponent<MoverView>();
+            var renderer = mover != null && mover.Display != null ? mover.Display.DisplayRenderer : null;
+            if (renderer == null) return null;
+
+            var material = colors.GetCamouflageMaterial(camoColorId);
+            if (material == null) material = colors.GetMainMaterial(camoColorId);
+            if (material != null) renderer.sharedMaterial = material;
+
+            // Prefab vỏ ngụy trang là tuỳ chọn: chưa có art thì SpawnView trả null và preview chỉ đổi material.
+            var go = SpawnView("Mechanics/CamouflageView", host);
+            if (go != null)
+                SetUpPreservingScale(go, () => go.GetComponent<CamouflageView>()?.SetUp(camoColorId, colors));
+            return go;
+        }
+    }
+
     public sealed class StarMoverConfig : MoverModifierConfig
     {
         public override MechanicType Type => MechanicType.Star;
