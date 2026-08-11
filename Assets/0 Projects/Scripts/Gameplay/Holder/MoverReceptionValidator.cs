@@ -116,10 +116,11 @@ namespace BallSort.Gameplay
         {
             foreach (var mod in mover.Modifiers)
             {
-                if (mod is IExclusiveMoverModifier exclusive)
-                {
-                    return exclusive.ExclusiveKey;
-                }
+                if (mod is not IExclusiveMoverModifier exclusive) continue;
+                
+                if (mover.IsMaskedBehindOuterLayer(mod)) continue;
+
+                return exclusive.ExclusiveKey;
             }
             return null;
         }

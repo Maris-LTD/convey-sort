@@ -1,4 +1,5 @@
 using BallSort.GameData;
+using BallSort.Gameplay;
 using BallSort.MapTool.Modifiers;
 using UnityEditor;
 using UnityEngine;
@@ -32,11 +33,15 @@ namespace BallSort.MapTool.Editor
                     var mover = entry.movers[i];
                     if (mover == null) continue;
                     bool hidden = false;
+                    bool covered = false;
                     foreach (var mod in mover.AllModifiers())
                     {
-                        if (mod is HiddenConfig) { hidden = true; break; }
+                        if (mod is HiddenConfig) hidden = true;
+                        // Còn lớp che ngoài Hidden (Camouflage): ruột đã được MoverAuthoringService spawn
+                        // thành ball thật thu nhỏ, gizmo chỉ chồng lên nó.
+                        else if (mod.PreviewMaskLayer > MaskLayers.Hidden) covered = true;
                     }
-                    if (!hidden) continue;
+                    if (!hidden || covered) continue;
                     if (!HasColor(colors, mover.colorId)) continue;
 
                     Gizmos.color = colors.GetColor(mover.colorId);
