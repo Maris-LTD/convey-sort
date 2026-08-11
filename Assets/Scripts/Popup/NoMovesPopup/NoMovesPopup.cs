@@ -16,6 +16,8 @@ namespace MNV
         [SerializeField] private RectTransform title;
         [SerializeField] private Button continueButton;
         [SerializeField] private Button giveUpButton;
+        
+        [SerializeField] private CanvasGroup contentCanvasGroup;
 
         [Header("Title Anim")]
         [SerializeField] private Vector2 titleStartPosition = Vector2.zero;
@@ -98,8 +100,9 @@ namespace MNV
             title.localScale = Vector3.zero;
             continueButton.transform.localScale = Vector3.zero;
             giveUpButton.transform.localScale = Vector3.zero;
+            contentCanvasGroup.alpha = 0;
 
-            float moveStart = titleAppearDuration + titleHoldDuration;
+            float moveStart = titleAppearDuration + titleHoldDuration + 0.2f;
             float halfMove = titleMoveDuration * 0.5f;
             float buttonStart = moveStart + buttonStartDelay;
 
@@ -108,7 +111,9 @@ namespace MNV
             
             _showSequence = DOTween.Sequence();
 
-            _showSequence.Insert(0f,
+            _showSequence.Insert(0, contentCanvasGroup.DOFade(1, 0.2f));
+            
+            _showSequence.Insert(0.2f,
                 title.DOScale(1f, titleAppearDuration).SetEase(titleAppearEase));
 
             _showSequence.Insert(moveStart,

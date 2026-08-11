@@ -104,11 +104,12 @@ namespace MNV
             });
         }
 
-        public void Setup(string titleString, params RewardData[] rewards)
+        public void Setup(string titleString, float fontSize = 100, params RewardData[] rewards)
         {
             HideAllItems();
 
             title.text = titleString;
+            title.fontSize = fontSize;
 
             ItemSize size = GetItemSize(rewards.Length);
             SetSpacing(size);

@@ -253,7 +253,7 @@ namespace BallSort.OutGame
 
             _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache: true,
                 source: VCGames.LiveOps.Analytics.Game.Source.DailyBonus);
-            rewardPopup.Setup("Collect Reward!", new RewardData(ItemType.Coin, GameConfigAdapter.DefaultCoin));
+            rewardPopup.Setup("Collect Reward!", 100, new RewardData(ItemType.Coin, GameConfigAdapter.DefaultCoin));
             PopupManager.Instance.Show<RewardPopup>();
 
             yield return null;
@@ -271,7 +271,7 @@ namespace BallSort.OutGame
 
             RewardData[] rewards = currentConfig.ToRewards();
             WelcomeBackService.Claim(currentConfig);
-            PopupManager.Instance.Show<RewardPopup>().Setup("Welcome back!", rewards);
+            PopupManager.Instance.Show<RewardPopup>().Setup("Welcome back!", 100, rewards);
 
             yield return null;
             yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
@@ -382,7 +382,7 @@ namespace BallSort.OutGame
         public void TestReward(RewardData[] rewards)
         {
             var popupRW = PopupManager.Instance.Get<RewardPopup>();
-            popupRW.Setup("Welcome back!", rewards);
+            popupRW.Setup("Welcome back!", 100, rewards);
             PopupManager.Instance.Show<RewardPopup>();
         }
     }
