@@ -81,11 +81,14 @@ namespace BallSort.MapTool.Editor.Validation
                         "nhóm dư không bao giờ xếp kín được một holder nên không lột được.");
                 }
 
+                // Runtime tách hai nhóm bằng Mover.ColorMatchId nên camo ball KHÔNG gộp được với ball
+                // thường cùng màu — không còn kẹt màn. Vẫn cảnh báo vì hai nhóm chỉ khác nhau ở hoạ tiết,
+                // và mỗi nhóm phải tự chia hết cho sức chứa holder.
                 if (plainCounts.TryGetValue(pair.Key, out int plain) && plain > 0)
                 {
-                    yield return ValidationIssue.Error(
-                        $"Camouflage màu {pair.Key}: còn {plain} ball thường cùng màu. Người chơi có thể xếp " +
-                        "kín holder bằng hỗn hợp camo + ball thường, holder hoàn thành mà không lột => kẹt màn.");
+                    yield return ValidationIssue.Warning(
+                        $"Camouflage màu {pair.Key}: còn {plain} ball thường cùng màu. Hai loại không xếp " +
+                        "chung được, người chơi chỉ phân biệt bằng hoạ tiết — cân nhắc đổi màu ngụy trang.");
                 }
             }
 

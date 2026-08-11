@@ -5,6 +5,7 @@ using BallSort;
 using BallSort.GameData;
 using BallSort.Gameplay;
 using BallSort.Gameplay.Events;
+using BallSort.Gameplay.Modifiers;
 using Electron.Eject;
 using UnityEditor;
 using UnityEngine;
@@ -37,7 +38,10 @@ namespace BallSort.MapTool.Editor.Tests
 
             var previousBus = Eject.GetService<IEventBus>();
             var previousReveal = Eject.GetService<ICamouflageRevealService>();
+            var previousReservation = Eject.GetService<IColorReservationService>();
             EjectService<IEventBus>.Register(new TestEventBus());
+            // MoverReceptionValidator đọc service này, không đăng ký thì test reception ném NRE.
+            EjectService<IColorReservationService>.Register(new ColorReservationService());
 
             try
             {
@@ -62,6 +66,7 @@ namespace BallSort.MapTool.Editor.Tests
             {
                 EjectService<IEventBus>.Register(previousBus);
                 EjectService<ICamouflageRevealService>.Register(previousReveal);
+                EjectService<IColorReservationService>.Register(previousReservation);
             }
 
             string header = failed == 0
@@ -79,11 +84,14 @@ namespace BallSort.MapTool.Editor.Tests
             yield return T("Camo lột với hàng đợi cạn: giữ nguyên màu, không kẹt", CamoRevealWithEmptyQueue);
             yield return T("Camo lột ra Hidden: mechanic mới được gắn vào", CamoRevealAttachesHidden);
             yield return T("Camo không chặn click", CamoDoesNotBlockClick);
+            yield return T("Camo và ball thường cùng colorId là hai nhóm màu khác nhau", CamoColorIsSeparateNamespace);
+            yield return T("Camo lột ra đúng màu ngụy trang: tách khỏi camo chưa lột", RevealedToCamoColorLeavesCamoGroup);
             yield return T("Hidden alone: -1, reveal ra màu thật", HiddenAlone);
             yield return T("Holder camo-complete: lột, không complete, không publish", HolderPeelSwallowsCompletion);
             yield return T("Holder camo-complete + countsAsCompletion: vẫn publish", HolderPeelWithCountsAsCompletion);
             yield return T("Holder camo-complete lộ ra cùng màu: complete thật, publish", HolderPeelRevealsSingleColor);
-            yield return T("Holder trộn camo + ball thường: KHÔNG lột", MixedHolderDoesNotPeel);
+            yield return T("Holder không nhận ball thường lên camo ball cùng màu", PlainBallCannotStackOnCamo);
+            yield return T("Holder trộn camo + ball thường: KHÔNG lột, KHÔNG hoàn thành", MixedHolderDoesNotPeel);
             yield return T("Lộ ra Star trong park thường: park không được tính là xong", StarRevealBlocksNormalHolderCompletion);
             yield return T("Hai holder camo: tiêu thụ hàng đợi theo FIFO", TwoHoldersConsumeQueueInOrder);
             yield return T("Holder thường: complete bình thường, publish event", NormalHolderStillCompletes);
@@ -138,6 +146,32 @@ namespace BallSort.MapTool.Editor.Tests
             var mover = BuildMover(CamoColor, Camo());
             mover.SetClickable(true);
             IsTrue(mover.CanClick, "camo ball di chuyển được như ball thường");
+        }
+
+        // Màu ngụy trang là màu BÊN NGOÀI: nó không được lẫn với màu thật cùng số, nếu không ball thường
+        // xếp chồng lên camo ball và holder "hoàn thành" mà không lột được.
+        private static void CamoColorIsSeparateNamespace()
+        {
+            var camo = BuildMover(CamoColor, Camo());
+            var plain = BuildMover(CamoColor);
+            var otherCamo = BuildMover(CamoColor, Camo());
+
+            AreEqual(CamoColor, camo.ColorId, "màu hiển thị vẫn là màu ngụy trang");
+            IsTrue(camo.ColorMatchId != plain.ColorMatchId,
+                "camo ball và ball thường cùng colorId không được coi là cùng màu");
+            AreEqual(otherCamo.ColorMatchId, camo.ColorMatchId,
+                "hai camo ball cùng màu ngụy trang vẫn phải khớp nhau");
+        }
+
+        private static void RevealedToCamoColorLeavesCamoGroup()
+        {
+            var stillCamo = BuildMover(CamoColor, Camo());
+            var peeled = BuildMover(CamoColor, Camo());
+            Reveal(peeled, CamoColor);
+
+            AreEqual(CamoColor, peeled.ColorMatchId, "lột xong thì về đúng nhóm màu thật");
+            IsTrue(peeled.ColorMatchId != stillCamo.ColorMatchId,
+                "ball đã lột không được gộp với camo ball chưa lột dù trùng số màu");
         }
 
         private static void HiddenAlone()
@@ -202,11 +236,23 @@ namespace BallSort.MapTool.Editor.Tests
             AreEqual(RevealA, completed[0].CompletedColor, "màu hoàn thành là màu sau khi lột");
         }
 
+        // Luật nhận ball phải chặn ngay từ đầu, nếu không người chơi tự tay dựng ra holder trộn.
+        private static void PlainBallCannotStackOnCamo()
+        {
+            var holder = BuildHolder(2, 2, null, null, null, MoverDataOf(CamoColor, Camo()));
+
+            IsFalse(holder.CanReceiveMover(BuildMover(CamoColor), out _),
+                "ball thường cùng colorId không được xếp lên camo ball");
+            IsTrue(holder.CanReceiveMover(BuildMover(CamoColor, Camo()), out _),
+                "camo ball cùng màu ngụy trang thì vẫn nhận bình thường");
+        }
+
         private static void MixedHolderDoesNotPeel()
         {
             LoadQueue(CamoColor, false, RevealA, RevealB, RevealA, RevealB);
 
-            // 3 camo ball + 1 ball THƯỜNG cùng màu camo: holder vẫn complete theo màu, nhưng không được lột.
+            // 3 camo ball + 1 ball THƯỜNG cùng màu camo (map cũ author sai — luật nhận ball không cho
+            // dựng trạng thái này nữa): hai nhóm màu khác nhau nên holder không hoàn thành, không lột.
             var holder = BuildHolder(2, 2,
                 null,
                 MoverDataOf(CamoColor, Camo()),
@@ -217,7 +263,8 @@ namespace BallSort.MapTool.Editor.Tests
             holder.ReceiveMover(BuildMover(CamoColor, Camo()), 0);
             holder.CompleteReceive();
 
-            AreEqual(1, completed.Count, "holder trộn hoàn thành như holder thường");
+            IsFalse(holder.IsCompleted, "holder trộn camo + ball thường không được tính là xong");
+            AreEqual(0, completed.Count, "và không publish HolderCompletedEvent");
             IsTrue(CamouflageMoverModifier.IsCamouflagedMover(holder.Movers[0]),
                 "không ball nào được lột khi holder còn ball thường");
             AreEqual(CamoColor, holder.Movers[0].ColorId, "màu giữ nguyên");
