@@ -17,7 +17,7 @@ namespace MNV
             if (spinner != null)
             {
                 _spinTween?.Kill();
-                _spinTween = spinner.DORotate(new Vector3(0, 0, -360), spinDuration, RotateMode.FastBeyond360)
+                _spinTween = spinner.DOLocalRotate(new Vector3(0, 0, -360), spinDuration, RotateMode.FastBeyond360)
                     .SetEase(Ease.Linear)
                     .SetLoops(-1, LoopType.Restart);
             }

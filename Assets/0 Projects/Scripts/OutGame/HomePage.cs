@@ -341,7 +341,7 @@ namespace BallSort.OutGame
 
             _journeyController.RefreshPendingRewards();
 
-            if (_journeyController.PendingChapterReward)
+            if (_journeyController.PendingChapterReward || _journeyController.PendingLevelReward)
                 PageManager.Instance.Open(PageType.Journey);
 
             yield break;

@@ -149,6 +149,11 @@ namespace MNV
             KillElementTweens();
             CollectAnimTargets();
 
+            foreach (var btn in closeButtons)
+            {
+                btn.interactable = false;
+            }
+            
             Sequence seq = DOTween.Sequence();
             float t = elementStartDelay;
 
@@ -156,9 +161,17 @@ namespace MNV
             foreach (var target in animTargets)
             {
                 target.localScale = Vector3.zero;
-                seq.Insert(t, target.DOScale(1f, elementDuration).SetEase(showEase, showOvershoot));
+                seq.Insert(target == btnClaim.transform ? t + 2.5f : t, target.DOScale(1f, elementDuration).SetEase(showEase, showOvershoot));
                 t += elementStagger;
             }
+            
+            seq.OnComplete(() =>
+            {
+                foreach (var btn in closeButtons)
+                {
+                    btn.interactable = true;
+                }  
+            });
         }
 
         private void CollectAnimTargets()

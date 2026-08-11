@@ -34,7 +34,9 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         [SerializeField] private bool debugForceExceptionCase;
 
         public int StartAtLevel => startAtLevel;
-        public int MaxClaimDays => maxClaimDays;
+
+        // = 0 thì HasClaimedAllDays luôn true -> popup không bao giờ hiện và chết âm thầm.
+        public int MaxClaimDays => Mathf.Max(1, maxClaimDays);
         public bool DebugAlwaysShow => debugAlwaysShow;
         public bool DebugForceExceptionCase => debugForceExceptionCase;
         

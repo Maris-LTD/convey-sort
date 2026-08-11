@@ -80,6 +80,9 @@ namespace MNV
             if (!string.IsNullOrEmpty(where))
                 _pendingWhere[bundle.productId] = where;
 
+            Debug.Log($"[IAPManager] BuyIAP requested - Product: '{bundle.productId}', Price: {bundle.price}, " +
+                $"OneTime: {bundle.oneTime}, Where: {where ?? "(null)"}");
+
             m_StoreController.PurchaseProduct(bundle.productId);
         }
 
@@ -96,18 +99,26 @@ namespace MNV
         private void OnPurchasePending(PendingOrder order)
         {
             var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
-            if (product != null)
+            if (product == null)
             {
-                var productId = product.definition.id;
-                var bundle = Service.GetBundle(productId);
-
-                if (bundle != null)
-                {
-                    PopupManager.Instance.Show<PurchaseProcessingPopup>();
-                    _pendingValidation[productId] = (bundle, order);
-                    ValidatePurchase(productId, bundle, order);
-                }
+                Debug.LogWarning("[IAPManager] Purchase pending but order has no product");
+                return;
             }
+
+            var productId = product.definition.id;
+            var bundle = Service.GetBundle(productId);
+
+            if (bundle == null)
+            {
+                Debug.LogWarning($"[IAPManager] Purchase pending for unknown bundle '{productId}' - skip validation");
+                return;
+            }
+
+            Debug.Log($"[IAPManager] Purchase pending - Product: '{productId}', Txn: {order.Info?.TransactionID}, start validation");
+
+            PopupManager.Instance.Show<PurchaseProcessingPopup>();
+            _pendingValidation[productId] = (bundle, order);
+            ValidatePurchase(productId, bundle, order);
         }
 
         private void InvokePurchaseSuccess(string productId)
@@ -169,8 +180,13 @@ namespace MNV
             var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
             if (product != null)
             {
+                Debug.Log($"[IAPManager] Purchase confirmed - Product: '{product.definition.id}', Txn: {order.Info?.TransactionID}");
                 InvokePurchaseSuccess(product.definition.id);
                 _pendingValidation.Remove(product.definition.id);
+            }
+            else
+            {
+                Debug.LogWarning("[IAPManager] Purchase confirmed but order has no product");
             }
         }
 
@@ -223,28 +239,33 @@ namespace MNV
         private void ValidatePurchase(string productId, BundleDetail bundle, PendingOrder order)
         {
 #if UNITY_EDITOR
+            Debug.Log($"[IAPManager] Validate skipped in editor - Product: '{productId}', auto-grant");
             GrantPurchaseReward(bundle, productId, order);
             m_StoreController.ConfirmPurchase(order);
 #else
+            Debug.Log($"[IAPManager] Validate start - Product: '{productId}', ReceiptLength: {order.Info?.Receipt?.Length ?? 0}");
+
             AdjustPlayStorePurchase purchase = new AdjustPlayStorePurchase(productId, order.Info.Receipt);
             Adjust.VerifyPlayStorePurchase(purchase, (verificationResult) =>
             {
-                Debug.Log("Verification status: " + verificationResult.VerificationStatus);
-                Debug.Log("Code: " + verificationResult.Code);
-                Debug.Log("Message: " + verificationResult.Message);
-
                 var status = verificationResult?.VerificationStatus?.Trim().ToLowerInvariant() ?? "no_result";
+                Debug.Log($"[IAPManager] Validate result - Product: '{productId}', Status: {verificationResult?.VerificationStatus}, " +
+                    $"Code: {verificationResult?.Code}, Message: {verificationResult?.Message}");
+
                 if (status == "passed" || status == "success" || status == "verified")
                 {
+                    Debug.Log($"[IAPManager] Validate passed - Product: '{productId}', granting reward");
                     GrantPurchaseReward(bundle, productId, order);
                     m_StoreController.ConfirmPurchase(order);
                 }
                 else
                 {
+                    Debug.LogWarning($"[IAPManager] Validate FAILED - Product: '{productId}', Status: {status}, " +
+                        $"Code: {verificationResult?.Code}, Message: {verificationResult?.Message} - no reward granted");
+
                     _onPurchaseSuccess.Remove(productId);
                     _pendingValidation.Remove(productId);
                     ShowPurchaseFailed();
-                    Debug.Log("Purchase verification failed.");
 
                     // Ca đáng lo nhất: store đã trừ tiền mà game không grant. Không log ở đây thì nó
                     // vô hình trong data. Registry chưa có hằng 'validation_failed' -> 'unknown',
@@ -262,6 +283,9 @@ namespace MNV
 
         private void GrantPurchaseReward(BundleDetail bundle, string productId, PendingOrder order)
         {
+            Debug.Log($"[IAPManager] Grant reward - Product: '{productId}', Rewards: {bundle.Rewards?.Count ?? 0}, " +
+                $"Price: {bundle.price}, EV: {bundle.GetEV()}");
+
             HidePurchaseProcessing();
             PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!",bundle.Rewards.ToArray());
             RewardGranter.GrantAll(bundle.Rewards, LoaGame.Source.Iap);

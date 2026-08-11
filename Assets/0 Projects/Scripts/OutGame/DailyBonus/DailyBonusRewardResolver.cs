@@ -93,9 +93,11 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             return RewardData.Live(minutes);
         }
 
+        private static readonly int[] CoinSteps = { 100, 200, 300 };
+
         private static int CoinToFloor(int currentCoin)
         {
-            foreach (int amount in new[] { 100, 200, 300 })
+            foreach (int amount in CoinSteps)
             {
                 if (currentCoin + amount > CoinFloor)
                     return amount;
