@@ -22,6 +22,11 @@ namespace BallSort.Gameplay
         {
             if (_model == null || _view == null || _view.Display == null) return;
 
+            // Còn lớp che bọc ngoài (Camouflage/Hidden) thì lớp đó sở hữu hình ảnh của ball; sơn
+            // material sao lúc này sẽ tranh material với nó. Peel/reveal bắn OnStateChanged nên hàm
+            // này sẽ được gọi lại đúng lúc lớp che biến mất.
+            if (_model.OutermostActiveMask() != null) return;
+
             int colorId = _model.ColorId;
             if (colorId == -1) return;
 

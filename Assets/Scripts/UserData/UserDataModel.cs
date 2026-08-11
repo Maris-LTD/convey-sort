@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Random = UnityEngine.Random;
+// using Random = UnityEngine.Random;
 
 namespace MNV
 {
@@ -42,16 +42,17 @@ namespace MNV
         public long magicStreakEventStartTimeTicks;
         public bool magicStreakEventCompleted;
         public int magicStreakActivationWeek; // Track week (ISO 8601) event was activated to prevent re-activation
+        public bool magicStreakIntroScrolled;
 
         // Journey
         public int journeyRewardClaimed;
         public int journeyImageIndex;
 
         public bool isCollectDefaultCoin;
-
+        private static readonly Random _rng = new Random();
         public UserDataModel()
         {
-            coin = 0;
+            coin = 1000;
             level = 1;
             life = 5;
             nextLifeRecoverTimeTicks = 0;
@@ -67,11 +68,12 @@ namespace MNV
             magicStreakEventStartTimeTicks = 0;
             magicStreakEventCompleted = false;
             magicStreakActivationWeek = 0;
+            magicStreakIntroScrolled = false;
 
             journeyRewardClaimed = -1;
             journeyImageIndex = -1;
 
-            playerName = "Player";
+            playerName = GenerateUsername();
             matchFail = 0;
             firstTryWin = 0;
             winStreakCount = 0;
@@ -98,7 +100,7 @@ namespace MNV
 
             for (int i = 0; i < 5; i++)
             {
-                sb.Append(Chars[Random.Range(0, Chars.Length)]);
+                sb.Append(Chars[_rng.Next(Chars.Length)]);
             }
 
             return sb.ToString();

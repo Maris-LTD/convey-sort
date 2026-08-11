@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using BallSort.Analytics;
 using BallSort.Gameplay;
 using MNV;
+using LoaGame = VCGames.LiveOps.Analytics.Game;
 
 namespace BallSort.MagicStreak
 {
@@ -19,10 +21,12 @@ namespace BallSort.MagicStreak
         // (đang phục vụ Leaderboard với đơn vị giờ).
         private static void Grant(RewardData reward)
         {
+            // Magic streak có Source riêng trong registry.
+            const string source = LoaGame.Source.MagicStreak;
             switch (reward.itemType)
             {
                 case ItemType.Coin:
-                    UserData.AddCoin(reward.amount, isEventCallLater: true);
+                    UserData.AddCoin(reward.amount, isEventCallLater: true, source: source);
                     break;
 
                 case ItemType.Live:
@@ -30,19 +34,19 @@ namespace BallSort.MagicStreak
                     break;
 
                 case ItemType.Booster1:
-                    UserData.AddQuantity(BoosterType.Undo, reward.amount);
+                    UserData.AddQuantity(BoosterType.Undo, reward.amount, source);
                     break;
 
                 case ItemType.Booster2:
-                    UserData.AddQuantity(BoosterType.Shuffle, reward.amount);
+                    UserData.AddQuantity(BoosterType.Shuffle, reward.amount, source);
                     break;
 
                 case ItemType.Booster3:
-                    UserData.AddQuantity(BoosterType.AddSlot, reward.amount);
+                    UserData.AddQuantity(BoosterType.AddSlot, reward.amount, source);
                     break;
 
                 case ItemType.Booster4:
-                    UserData.AddQuantity(BoosterType.RemoveColor, reward.amount);
+                    UserData.AddQuantity(BoosterType.RemoveColor, reward.amount, source);
                     break;
             }
         }

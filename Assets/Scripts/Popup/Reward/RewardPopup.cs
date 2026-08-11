@@ -16,23 +16,21 @@ namespace MNV
 
         [SerializeField] private TMP_Text title;
 
-        [Header("Parents")]
-        [SerializeField] private HorizontalLayoutGroup row1;
+        [Header("Parents")] [SerializeField] private HorizontalLayoutGroup row1;
         [SerializeField] private HorizontalLayoutGroup row2;
-        [SerializeField] private HorizontalLayoutGroup row3;
+        [SerializeField] private HorizontalLayoutGroup rowMid;
+        [Header("Prefab")] [SerializeField] private RewardItemUI rewardItemPrefab;
 
-        [Header("Prefab")]
-        [SerializeField] private RewardItemUI rewardItemPrefab;
+        [Header("Config")] [SerializeField] private RewardSpriteConfig spriteConfig;
 
-        [Header("Config")]
-        [SerializeField] private RewardSpriteConfig spriteConfig;
+        [Header("Animation - Background")] [SerializeField]
+        private float bgFadeDuration = 0.2f;
 
-        [Header("Animation - Background")]
-        [SerializeField] private float bgFadeDuration = 0.2f;
         [SerializeField] private Ease bgFadeEase = Ease.OutQuad;
 
-        [Header("Animation - Elements")]
-        [SerializeField] private float elementStartDelay = 0.05f;
+        [Header("Animation - Elements")] [SerializeField]
+        private float elementStartDelay = 0.05f;
+
         [SerializeField] private float elementDuration = 0.3f;
         [SerializeField] private float elementStagger = 0.07f;
         [SerializeField] private Ease showEase = Ease.OutBack;
@@ -47,13 +45,10 @@ namespace MNV
         private const string NoAdsString = "No Ads";
 
         [Inject] private readonly IGameAudio _gameAudio;
-        
+
         private void Start()
         {
-            btnClaim.onClick.AddListener(() =>
-            {
-                UserData.CallALlEvent();
-            });
+            btnClaim.onClick.AddListener(() => { UserData.CallALlEvent(); });
         }
 
         public override void Show()
@@ -104,6 +99,7 @@ namespace MNV
                     _onHideComplete?.Invoke();
                     _invokeCallbackOnHide = false;
                 }
+
                 _onHideComplete = null;
             });
         }
@@ -114,63 +110,38 @@ namespace MNV
 
             title.text = titleString;
 
-            if (rewards.Length <= 2)
-                SetupCentered(rewards);
-            else
-                SetupRows(rewards);
+            ItemSize size = GetItemSize(rewards.Length);
+            SetSpacing(size);
+
+            var boosterCount = rewards.Count(r => IsBooster(r.itemType));
+
+            var defaultSize = GetItemSize(rewards.Length - boosterCount);
+            var boosterSize = ClampSize(GetItemSize(boosterCount), defaultSize);
+
+            bool isLessThan3 = rewards.Length < 3;
+            for (int i = 0; i < rewards.Length; i++)
+            {
+                RewardItemUI item = GetItem(i);
+
+                if (isLessThan3)
+                {
+                    item.transform.SetParent(rowMid.transform, false);
+                }
+                else
+                {
+                    item.transform.SetParent(IsBooster(rewards[i].itemType) ? row2.transform : row1.transform, false);
+                }
+
+                SetupItem(item, rewards[i], IsBooster(rewards[i].itemType) ? boosterSize : defaultSize);
+
+                item.gameObject.SetActive(true);
+            }
+
+            rowMid.gameObject.SetActive(isLessThan3);
+            row1.gameObject.SetActive(!isLessThan3);
+            row2.gameObject.SetActive(!isLessThan3 && HasBooster(rewards));
 
             PlayShowElements();
-        }
-
-        private void SetupCentered(RewardData[] rewards)
-        {
-            row1.gameObject.SetActive(false);
-            row2.gameObject.SetActive(false);
-            if (row3 != null) row3.gameObject.SetActive(true);
-
-            ItemSize size = GetItemSize(rewards.Length);
-            SetSpacing(size);
-
-            Transform parent = (row3 != null ? row3 : row1).transform;
-
-            for (int i = 0; i < rewards.Length; i++)
-            {
-                RewardItemUI item = GetItem(i);
-                item.transform.SetParent(parent, false);
-                SetupItem(item, rewards[i], size);
-                item.gameObject.SetActive(true);
-            }
-        }
-
-        private void SetupRows(RewardData[] rewards)
-        {
-            if (row3 != null) row3.gameObject.SetActive(false);
-
-            ItemSize size = GetItemSize(rewards.Length);
-            SetSpacing(size);
-
-            int boosterCount = rewards.Count(r => IsBooster(r.itemType));
-            int defaultCount = rewards.Length - boosterCount;
-
-            ItemSize boosterSize = GetItemSize(boosterCount);
-            ItemSize defaultSize = GetItemSize(defaultCount);
-
-            if (boosterCount < defaultCount)
-                boosterSize = defaultSize;
-
-            for (int i = 0; i < rewards.Length; i++)
-            {
-                RewardItemUI item = GetItem(i);
-                bool isBooster = IsBooster(rewards[i].itemType);
-
-                item.transform.SetParent(isBooster ? row2.transform : row1.transform, false);
-                SetupItem(item, rewards[i], isBooster ? boosterSize : defaultSize);
-
-                item.gameObject.SetActive(true);
-            }
-
-            row1.gameObject.SetActive(true);
-            row2.gameObject.SetActive(HasBooster(rewards));
         }
 
         private void PlayShowElements()
@@ -180,7 +151,7 @@ namespace MNV
 
             Sequence seq = DOTween.Sequence();
             float t = elementStartDelay;
-            
+
             _gameAudio.Play(SfxId.RewardAppear);
             foreach (var target in animTargets)
             {
@@ -194,27 +165,27 @@ namespace MNV
         {
             animTargets.Clear();
             if (title != null && title.gameObject.activeSelf) animTargets.Add(title.transform);
+            if (rowMid != null && rowMid.gameObject.activeSelf) animTargets.Add(rowMid.transform);
             if (row1 != null && row1.gameObject.activeSelf) animTargets.Add(row1.transform);
             if (row2 != null && row2.gameObject.activeSelf) animTargets.Add(row2.transform);
-            if (row3 != null && row3.gameObject.activeSelf) animTargets.Add(row3.transform);
             if (btnClaim != null && btnClaim.gameObject.activeSelf) animTargets.Add(btnClaim.transform);
         }
 
         private void HideElementsInstant()
         {
             if (title != null) title.transform.localScale = Vector3.zero;
+            if (rowMid != null) rowMid.transform.localScale = Vector3.zero;
             if (row1 != null) row1.transform.localScale = Vector3.zero;
             if (row2 != null) row2.transform.localScale = Vector3.zero;
-            if (row3 != null) row3.transform.localScale = Vector3.zero;
             if (btnClaim != null) btnClaim.transform.localScale = Vector3.zero;
         }
 
         private void KillElementTweens()
         {
             if (title != null) title.transform.DOKill();
+            if (rowMid != null) rowMid.transform.DOKill();
             if (row1 != null) row1.transform.DOKill();
             if (row2 != null) row2.transform.DOKill();
-            if (row3 != null) row3.transform.DOKill();
             if (btnClaim != null) btnClaim.transform.DOKill();
         }
 
@@ -242,7 +213,8 @@ namespace MNV
         private static bool HasBooster(RewardData[] rewards)
         {
             foreach (var r in rewards)
-                if (IsBooster(r.itemType)) return true;
+                if (IsBooster(r.itemType))
+                    return true;
             return false;
         }
 
@@ -275,21 +247,23 @@ namespace MNV
             return null;
         }
 
+        private static ItemSize ClampSize(ItemSize size, ItemSize max) =>
+            (ItemSize)Mathf.Min((int)size, (int)max);
+
         private ItemSize GetItemSize(int num)
         {
             if (num < 2) return ItemSize.large;
-            if(num < 3) return ItemSize.medium;
-            if(num < 10) return ItemSize.small;
+            if (num < 3) return ItemSize.medium;
+            if (num < 10) return ItemSize.small;
 
             return ItemSize.medium;
         }
 
         private void SetSpacing(ItemSize itemSize)
         {
-            float spacing = itemSize == ItemSize.large ? 200 : itemSize == ItemSize.medium ? 100 : 50;
-            row1.spacing = spacing;
-            row2.spacing = spacing;
-            if (row3 != null) row3.spacing = spacing;
+            if (itemSize == ItemSize.large) row1.spacing = row2.spacing = rowMid.spacing = 200;
+            else if (itemSize == ItemSize.medium) row1.spacing = row2.spacing = rowMid.spacing = 100;
+            else if (itemSize == ItemSize.small) row1.spacing = row2.spacing = rowMid.spacing = 50;
         }
     }
 }

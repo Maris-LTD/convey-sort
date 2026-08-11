@@ -18,6 +18,9 @@ namespace MNV
         [SerializeField] private float findDuration = 2.5f;
         [SerializeField] private string findingFormat = "Finding Opponent {0}/{1}";
 
+        [SerializeField] private GameObject finding;
+        [SerializeField] private GameObject loading;
+        
         private int totalOpponents = 30;
         private float findElapsed;
         private int currentFound = -1;
@@ -25,7 +28,8 @@ namespace MNV
         public void Setup(int total, bool matchmaking)
         {
             totalOpponents = Mathf.Max(1, total);
-            findingText.gameObject.SetActive(matchmaking);
+            finding.SetActive(matchmaking);
+            loading.SetActive(!matchmaking);
         }
 
         public override void Show()

@@ -16,9 +16,14 @@ namespace BallSort.Gameplay.Board
         [SerializeField] private GameObject slotPointPrefab;
         [SerializeField] private MoverMovementData movementData;
         [SerializeField] private bool isForward = true;
+        [SerializeField] private GameObject arrowPrefab;
+        [SerializeField] private float arrowSegment = 2f;
+        [SerializeField] private float arrowSpeed = 1.5f;
 
         private readonly BoardPathManager _pathManager = new();
         private readonly BoardSlotManager _slotManager = new();
+        private readonly BoardArrowManager _arrowManager = new();
+        private int _totalArrows;
 
         [Inject] private readonly ISpawner _spawner;
         [Inject] private readonly IEventBus _eventBus;
@@ -74,27 +79,36 @@ namespace BallSort.Gameplay.Board
             // Setup slot points
             _slotManager.SetupSlots(totalSlots, Segment, slotPointPrefab, transform);
 
-            if (_pathManager.PathTracks.Count > 0 && totalSlots > 0 && totalLength > 0f)
+            if (_pathManager.PathTracks.Count > 0 && totalLength > 0f)
             {
-                _slotManager.UpdateSlotPositions(totalLength, isForward, _pathManager.GetOrderedTracks());
+                if (totalSlots > 0)
+                {
+                    _slotManager.UpdateSlotPositions(_pathManager, isForward);
+                }
+
+                _totalArrows = (int)(totalLength / arrowSegment);
+                _arrowManager.SetupArrows(_totalArrows, arrowPrefab, transform, totalLength);
+                _arrowManager.UpdateArrowPositions(_pathManager, isForward);
             }
         }
 
         private void Update()
         {
             if (_gameStatusService.CurrentStatus != GameStatus.InGame) return;
-            if (_slotManager.SlotPoints.Count == 0) return;
-
-            var orderedTracks = _pathManager.GetOrderedTracks();
-            if (orderedTracks.Count == 0) return;
 
             float totalLength = _pathManager.GetTotalPathLength();
             if (totalLength <= 0f) return;
 
-            _v = movementData.movingPointVelocity * (isForward ? 1f : -1f);
+            if (_slotManager.SlotPoints.Count > 0)
+            {
+                _v = movementData.movingPointVelocity * (isForward ? 1f : -1f);
+                _slotManager.MoveSlots(_v, Time.deltaTime, totalLength);
+                _slotManager.UpdateSlotPositions(_pathManager, isForward);
+            }
 
-            _slotManager.MoveSlots(_v, Time.deltaTime, totalLength);
-            _slotManager.UpdateSlotPositions(totalLength, isForward, orderedTracks);
+            // Move and update arrow indicators
+            _arrowManager.MoveArrows(arrowSpeed * (isForward ? 1f : -1f), Time.deltaTime, totalLength);
+            _arrowManager.UpdateArrowPositions(_pathManager, isForward);
         }
 
         public void AddSlotRuntime(int slotToAdd = 1)
@@ -117,7 +131,7 @@ namespace BallSort.Gameplay.Board
 
             if (_pathManager.PathTracks.Count > 0 && totalSlots > 0 && totalLength > 0f)
             {
-                _slotManager.UpdateSlotPositions(totalLength, isForward, _pathManager.GetOrderedTracks());
+                _slotManager.UpdateSlotPositions(_pathManager, isForward);
             }
 
             _gameAudio.Play(SfxId.Add2);
@@ -137,6 +151,12 @@ namespace BallSort.Gameplay.Board
 
         public double GetCumulativeDistance(Vector3 pos) => _pathManager.GetCumulativeDistance(pos);
 
+        public bool TryGetCumulativeDistanceOnTrack(int trackId, Vector3 position, out double cumulativeDistance) =>
+            _pathManager.TryGetCumulativeDistanceOnTrack(trackId, position, out cumulativeDistance);
+
+        public bool TryGetSlotInfo(Transform slotTransform, out double cumulativeDistance, out int trackId) =>
+            _slotManager.TryGetSlotInfo(slotTransform, out cumulativeDistance, out trackId);
+
         public List<Transform> GetSlotPointTransforms() => _slotManager.GetSlotPointTransforms();
 
         public Vector3 GetMovementDirection(Vector3 position, int trackId) =>
@@ -145,6 +165,7 @@ namespace BallSort.Gameplay.Board
         private void OnDestroy()
         {
             _slotManager.Clear();
+            _arrowManager.Clear();
             _pathManager.Clear();
         }
 

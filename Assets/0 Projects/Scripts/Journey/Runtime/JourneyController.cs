@@ -232,6 +232,8 @@ namespace BallSort.Journey
                 UserData.Data.journeyImageIndex = index;
                 UserData.Save();
                 OnImageChange?.Invoke();
+                // User Activity: đổi background journey. element_id OPEN nên ghi nguyên văn.
+                BallSort.Analytics.GameScreenAnalytics.Click("btn_change_background");
             }
         }
 

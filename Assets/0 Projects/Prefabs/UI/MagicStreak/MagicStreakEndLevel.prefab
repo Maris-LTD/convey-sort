@@ -40,7 +40,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 491}
+  m_SizeDelta: {x: 0, y: 435}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &7688272580407766969
 CanvasRenderer:
@@ -462,7 +462,7 @@ MonoBehaviour:
   m_text: Completed
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 8dab741f78397e744808a116f4d690ed, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: b9fe3c25cbfcedd48bd42d6d349129d9, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -743,7 +743,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9141410530226660531, guid: bf6fa073a75990549960484392393d45, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9141410530226660531, guid: bf6fa073a75990549960484392393d45, type: 3}
       propertyPath: m_AnchorMin.x
@@ -751,7 +751,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9141410530226660531, guid: bf6fa073a75990549960484392393d45, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9141410530226660531, guid: bf6fa073a75990549960484392393d45, type: 3}
       propertyPath: m_SizeDelta.x
@@ -795,7 +795,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9141410530226660531, guid: bf6fa073a75990549960484392393d45, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -60
+      value: 186
       objectReference: {fileID: 0}
     - target: {fileID: 9141410530226660531, guid: bf6fa073a75990549960484392393d45, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

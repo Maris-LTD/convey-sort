@@ -20,6 +20,7 @@ namespace MNV
             }
 
             bool shouldShow = behaviour.ShouldShow();
+            behaviour.OnSetup(shouldShow);
             gameObject.SetActive(shouldShow);
 
             if (shouldShow)
@@ -27,7 +28,7 @@ namespace MNV
                 int quantity = behaviour.GetQuantity();
                 if (quantityText != null)
                 {
-                    quantityText.text = $"x{quantity}";
+                    quantityText.text = $"-{quantity}";
                 }
             }
 

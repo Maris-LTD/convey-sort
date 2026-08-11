@@ -100,7 +100,7 @@ namespace BallSort.MagicStreak
         /// - Đã vượt qua mốc đó (towardIndex &lt; claimed) → 1
         /// - Đang tiến tới mốc đó (mốc kế claimable) → currentProgress / required
         /// - Chưa tới → 0
-        /// Dùng cho: fake cell (towardIndex = 0), cell i (towardIndex = i + 1).
+        /// Dùng cho cell i (towardIndex = i + 1) — bar của cell i nối lên cell i + 1.
         /// </summary>
         public float GetSegmentFill(int towardIndex, int currentProgress)
         {

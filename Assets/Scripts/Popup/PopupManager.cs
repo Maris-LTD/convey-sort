@@ -75,6 +75,8 @@ namespace MNV
 
             popupStack.Push(popup);
 
+            BallSort.Analytics.GameScreenAnalytics.Screen(type.Name);
+
             return popup as T;
         }
 
@@ -106,6 +108,52 @@ namespace MNV
             return popup.IsShowing;
         }
 
+        /// <summary>
+        /// Như IsShowing nhưng tính cả lúc popup đang chạy tween đóng.
+        /// </summary>
+        public bool IsVisible<T>() where T : PopupBase
+        {
+            Type type = typeof(T);
+
+            if (!popupCache.TryGetValue(type, out PopupBase popup))
+                return false;
+
+            return popup != null && popup.IsVisible;
+        }
+
+        /// <summary>
+        /// Có bất kỳ popup nào đang chiếm màn hình (kể cả đang fade-out) hay không.
+        /// Dùng trước khi show popup tự động (daily bonus, offer...) để không đè lên
+        /// popup đang mở.
+        /// </summary>
+        public bool IsAnyVisible()
+        {
+            foreach (var popup in popupCache.Values)
+            {
+                if (popup != null && popup.IsVisible)
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Giống <see cref="IsAnyVisible"/> nhưng bỏ qua chính popup kiểu T.
+        /// </summary>
+        public bool IsAnyVisibleExcept<T>() where T : PopupBase
+        {
+            foreach (var pair in popupCache)
+            {
+                if (pair.Key == typeof(T))
+                    continue;
+
+                if (pair.Value != null && pair.Value.IsVisible)
+                    return true;
+            }
+
+            return false;
+        }
+
         public void CloseTopPopup()
         {
             while (popupStack.Count > 0)
@@ -118,6 +166,48 @@ namespace MNV
                     return;
                 }
             }
+        }
+
+        // screen_view lúc ĐÓNG popup. Không log thì _lastScreen dính lại popup vừa tắt và mọi
+        // ui_click sau đó bị gán sai màn (vd btn_purchase ghi @ purchase_failed_popup).
+        //
+        // Phải kiểm theo frame chứ KHÔNG hook vào đường đóng: PopupBase.Awake wire nút close thẳng
+        // vào Hide() của chính popup, 17 popup override Hide(), và một số (NoMovesPopup) không gọi
+        // base.Hide(). Hook ở PopupManager.Hide() chỉ bắt được thiểu số. Peek + đọc bool mỗi frame
+        // là đủ rẻ và không lọt đường nào.
+        // Theo dõi popup đang ở ĐỈNH; đỉnh đổi = màn đang hiển thị đổi.
+        // Không so "đỉnh có còn showing không" được, vì CloseTopPopup() pop TRƯỚC rồi mới Hide —
+        // lúc đó đỉnh mới vẫn đang showing và thay đổi sẽ lọt.
+        private PopupBase _lastTopPopup;
+
+        private void Update()
+        {
+            PopupBase top = PeekShowing();
+            if (ReferenceEquals(top, _lastTopPopup))
+                return;
+
+            _lastTopPopup = top;
+
+            // null = không còn popup nào -> ScreenBack tự quay về màn nền.
+            // Lúc MỞ popup thì đỉnh cũng đổi, nhưng Show() đã log rồi nên ScreenBack thấy trùng
+            // _lastScreen và bỏ qua — không sinh log kép.
+            BallSort.Analytics.GameScreenAnalytics.ScreenBack(
+                top != null ? top.GetType().Name : null);
+        }
+
+        // Bỏ các entry đã tắt ở đỉnh rồi trả popup đang thực sự hiển thị (null = hết popup).
+        private PopupBase PeekShowing()
+        {
+            while (popupStack.Count > 0)
+            {
+                PopupBase top = popupStack.Peek();
+                if (top != null && top.IsShowing)
+                    return top;
+
+                popupStack.Pop();
+            }
+
+            return null;
         }
 
         public void Preload<T>() where T : PopupBase

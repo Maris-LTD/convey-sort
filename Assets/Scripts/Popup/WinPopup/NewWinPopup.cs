@@ -117,11 +117,22 @@ namespace MNV.WinPopup
                 superHardFace.root.SetActive(_activeFace == superHardFace);
 
             bool canShowReward = gameAdsService.CanShowReward(RewardPlacement.Victory);
+            bool adsButtonVisible = _levelIndex >= GameConfigAdapter.LevelTox2WinReward && canShowReward;
             if (_activeFace.adsNextButton != null)
-                _activeFace.adsNextButton.gameObject.SetActive(_levelIndex >= GameConfigAdapter.LevelTox2WinReward && canShowReward);
+                _activeFace.adsNextButton.gameObject.SetActive(adsButtonVisible);
+
+            // ad_offered đúng lúc NÚT HIỆN RA (docs). Show() có guard IsShowing nên chạy 1 lần/1 lần mở.
+            // Điều kiện hiện nút gồm cả gate level, không chỉ CanShowReward.
+            if (adsButtonVisible)
+                gameAdsService.NotifyRewardOffered(RewardPlacement.Victory);
 
             if (_activeFace.levelText != null)
                 _activeFace.levelText.text = $"Level {_levelIndex}";
+
+            // Slider magic streak phải xét theo level VỪA CHƠI (_levelIndex), không theo
+            // UserData.level (đã ++ trước khi win popup hiện) -> tránh rò slider sang màn
+            // win của level ngay dưới mốc trigger (vd hiện ở "Level 19").
+            GetComponentInChildren<BallSort.MagicStreak.MagicStreakEndLevel>(true)?.Setup(_levelIndex);
 
             _activeFace.defaultCoin.text = $"+{_coin * _coinMultiplier}";
             _activeFace.adsCoin.text = $"<sprite=0>{_coin * _coinMultiplier * AdsMultiplier}";
@@ -159,16 +170,20 @@ namespace MNV.WinPopup
 
         private void OnClickAdsNext()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnWatchAd);
             gameAdsService.TryShowReward(RewardPlacement.Victory, () =>
             {
                 var extra = (int)(_coin * _coinMultiplier * (AdsMultiplier - 1));
-                _gameCoinData.AddCoin(extra, true, addToCache: true);
+                _gameCoinData.AddCoin(extra, true, addToCache: true,
+                    source: VCGames.LiveOps.Analytics.Game.Source.RewardedAd);
                 ProceedAfterClaim();
             }, null);
         }
 
         private void OnClickDefaultNext()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnNextLevel);
             gameAdsService.TryShowInter(InterPlacement.WinLevel, ProceedAfterClaim, ProceedAfterClaim);
         }
 

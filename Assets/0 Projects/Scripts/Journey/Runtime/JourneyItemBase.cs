@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using DG.Tweening;
 using MNV;
@@ -25,6 +26,12 @@ namespace BallSort.Journey
         protected bool _canShowPreview;
         protected int _cachedLevel;
 
+        // Method group → Action tạo delegate mới mỗi lần convert, mà SetupBase chạy mỗi lần
+        // spawn item. Cache lại để -=/+= không alloc. Delegate so sánh theo target+method nên
+        // vẫn unsubscribe đúng kể cả instance cũ do lần convert trước tạo ra.
+        private Action _refreshItemHandler;
+        protected Action RefreshItemHandler => _refreshItemHandler ??= OnRefreshItem;
+
         protected abstract Slider GetProgressSlider();
         protected abstract int GetDisplayLevelEnd();
         protected abstract void OnSetUp();
@@ -37,7 +44,7 @@ namespace BallSort.Journey
 
         protected virtual void OnDisableEvents()
         {
-            JourneyController.OnRewardClaimed -= OnRefreshItem;
+            JourneyController.OnRewardClaimed -= RefreshItemHandler;
         }
 
         protected void SetupBase(int prevDisplayLevel, float progress, bool isUnlocked, bool isClaim, int index, int startLevel)
@@ -66,8 +73,8 @@ namespace BallSort.Journey
 
             OnSetUp();
 
-            JourneyController.OnRewardClaimed -= OnRefreshItem;
-            JourneyController.OnRewardClaimed += OnRefreshItem;
+            JourneyController.OnRewardClaimed -= RefreshItemHandler;
+            JourneyController.OnRewardClaimed += RefreshItemHandler;
         }
 
         protected void UpdateLevelValueTextVisibility()
@@ -79,7 +86,7 @@ namespace BallSort.Journey
             _levelValueText.transform.parent.gameObject.SetActive(shouldShowText);
 
             if (shouldShowText)
-                _levelValueText.text = currentLevel.ToString();
+                _levelValueText.text = JourneyTextCache.Number(currentLevel);
         }
 
         public IEnumerator DoSliderAnimation(float value)
@@ -113,9 +120,8 @@ namespace BallSort.Journey
                 .OnUpdate(() =>
                 {
                     if (levelRange > 0)
-                        _levelValueText.text = Mathf.RoundToInt(
-                            Mathf.Lerp(_prevDisplayLevel, displayLevelEnd, slider.value)
-                        ).ToString();
+                        _levelValueText.text = JourneyTextCache.Number(Mathf.RoundToInt(
+                            Mathf.Lerp(_prevDisplayLevel, displayLevelEnd, slider.value)));
                 })
                 .SetLink(slider.gameObject).SetTarget(slider);
 
@@ -125,7 +131,7 @@ namespace BallSort.Journey
             if (!shouldShowText)
                 labelParent.SetActive(false);
             else
-                _levelValueText.text = endLevel.ToString();
+                _levelValueText.text = JourneyTextCache.Number(endLevel);
 
             yield return OnAnimationComplete(value);
         }

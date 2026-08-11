@@ -11,6 +11,7 @@ using Electron.Eject;
 using MNV.Monetization;
 using MNV.Notification;
 using MNV.WelcomeBack;
+using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,6 +29,7 @@ namespace BallSort.OutGame
         [SerializeField] private DailyBonusConfig dailyBonusConfig;
         [SerializeField] private OfferCatalogConfig offerCatalog;
         [SerializeField] private string removeAdsOfferId = "remove_ads";
+        [SerializeField] private string coinFlyWaitMessage = "Please wait";
 
         public event Action OnPlayClicked;
 
@@ -41,10 +43,12 @@ namespace BallSort.OutGame
         [Inject] private readonly ISegmentTrackingStore _segmentStore;
 
         private DailyBonusPresenter _dailyBonus;
+
         private DailyBonusPresenter DailyBonus =>
             _dailyBonus ??= new DailyBonusPresenter(new DailyBonusService(dailyBonusConfig, _segmentStore));
 
         private WelcomeBackService _welcomeBackService;
+
         private WelcomeBackService WelcomeBackService =>
             _welcomeBackService ??= new WelcomeBackService(new WelcomeBackConfigFactory().Create());
 
@@ -62,14 +66,23 @@ namespace BallSort.OutGame
             if (magicStreakSlider != null && magicStreakSlider.gameObject.activeSelf)
                 magicStreakSlider.PlayEnterAnimation();
 
-            playButton.SetInteract(false);
-            blockedButtons.ForEach(b => b.interactable = false);
+            SetInputBlocked(true);
             StartCoroutine(EntrySequence());
         }
 
         private IEnumerator EntrySequence()
         {
             yield return new WaitForSeconds(sceneEntryDelay);
+            
+            if (playButton.StartSetUpAnimation())
+            {
+                yield return new WaitForSeconds(1.8f);
+            }
+            else
+            {
+                yield return new WaitForSeconds(0.5f);
+            }
+
 
             yield return CollectDefaultCoin();
             yield return ClaimWelcomeBack();
@@ -79,10 +92,30 @@ namespace BallSort.OutGame
             yield return DailyBonus.CheckAndShow();
             yield return CheckToRequestNotify();
 
-            playButton.SetInteract(true);
-            blockedButtons.ForEach(b => b.interactable = true);
+            SetInputBlocked(false);
             yield return ShowJourneyReward();
         }
+
+        private void SetInputBlocked(bool blocked)
+        {
+            if (playButton != null)
+                playButton.SetInteract(!blocked);
+
+            blockedButtons.ForEach(b =>
+            {
+                if (b != null)
+                    b.interactable = !blocked;
+            });
+
+            if (blocked)
+                PageSwipeGate.Block(this);
+            else
+                PageSwipeGate.Unblock(this);
+        }
+
+        // EntrySequence bị Unity huỷ khi page tắt (bấm tab khác giữa chừng) → SetInputBlocked(false)
+        // ở cuối coroutine không bao giờ chạy, gate + button kẹt vĩnh viễn. Phải tự nhả ở đây.
+        private void OnDisable() { SetInputBlocked(false); }
 
         private void RefreshOfferButtons()
         {
@@ -130,12 +163,11 @@ namespace BallSort.OutGame
             {
                 playButton.OnButtonClick -= (HandlePlayButtonClicked);
             }
+
+            // Gate là static: nếu scene bị đổi giữa EntrySequence thì phải nhả, không thì swipe chết luôn.
+            PageSwipeGate.Unblock(this);
         }
 
-        private void OnEnable()
-        {
-            playButton.SetUp(_gameUserData.Level);
-        }
 
         private void HandlePlayButtonClicked()
         {
@@ -151,10 +183,7 @@ namespace BallSort.OutGame
             ContinueToPlay();
         }
 
-        private void ContinueToPlay()
-        {
-            OnPlayClicked?.Invoke();
-        }
+        private void ContinueToPlay() { OnPlayClicked?.Invoke(); }
 
         /// <summary>
         /// "Check offer" của AdsConfirmPopup → mở RemoveAdsOffer popup.
@@ -175,7 +204,7 @@ namespace BallSort.OutGame
             {
                 popup.Setup(offer);
 
-               
+
                 void OnPurchased(string productId)
                 {
                     _offerService?.NotifyChanged();
@@ -213,15 +242,17 @@ namespace BallSort.OutGame
             if (_gameCoinData.IsCollectDefaultCoin)
                 yield break;
 
-            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay + 1)
             {
                 yield break;
             }
 
             _gameCoinData.IsCollectDefaultCoin = true;
-            
+
             var rewardPopup = PopupManager.Instance.Get<RewardPopup>();
-            _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache:true);
+
+            _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache: true,
+                source: VCGames.LiveOps.Analytics.Game.Source.DailyBonus);
             rewardPopup.Setup("Collect Reward!", new RewardData(ItemType.Coin, GameConfigAdapter.DefaultCoin));
             PopupManager.Instance.Show<RewardPopup>();
 
@@ -258,14 +289,20 @@ namespace BallSort.OutGame
 
         private IEnumerator CheckToRequestNotify()
         {
-            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay)
+            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay + 1)
             {
                 yield break;
             }
 
             // Để tạm đây, sau này có thể check điều kiện để request permission
-            NotificationService.RequestPermission();
-        }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
+            bool isDone = false;
+            NotificationService.RequestPermission(granted =>
+            {
+                isDone = true;
+            });
+
+            yield return new WaitUntil(() => isDone);
+        }
 
         /// <summary>
         /// Kiểm tra & show MagicStreakPopUp. Đợi user đóng rồi mới tiếp tục sequence.
@@ -316,8 +353,12 @@ namespace BallSort.OutGame
                 yield break;
 
             bool done = false;
+            // Coin đang bay: button trên Home đã disable, overlay này bắt tap để bung
+            // toast "Please wait" làm phản hồi cho user.
+            CoinFlyTapGuard.SetActive(true, coinFlyWaitMessage);
             coinRewardPresenter.Play(() => done = true);
             yield return new WaitUntil(() => done);
+            CoinFlyTapGuard.SetActive(false);
         }
 
         /// <summary>
@@ -334,6 +375,15 @@ namespace BallSort.OutGame
             // Giữ nguyên fill cũ; đợi transition xong (OnShowComplete) mới tween tăng dần.
             if (shouldShow)
                 magicStreakSlider.ShowKeepFill();
+        }
+
+
+        [Button]
+        public void TestReward(RewardData[] rewards)
+        {
+            var popupRW = PopupManager.Instance.Get<RewardPopup>();
+            popupRW.Setup("Welcome back!", rewards);
+            PopupManager.Instance.Show<RewardPopup>();
         }
     }
 }

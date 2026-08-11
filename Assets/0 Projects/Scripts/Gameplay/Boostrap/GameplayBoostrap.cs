@@ -7,6 +7,7 @@ using BallSort.Gameplay.GameCamera;
 using BallSort.Gameplay.Modifiers;
 using BallSort.Gameplay.Services;
 using BallSort.Global;
+using BallSort.LevelBalance;
 using BallSort.Tutorial;
 using Electron.Eject;
 using UnityEngine;
@@ -22,13 +23,18 @@ namespace BallSort.Gameplay
         [SerializeField] private GameStatusService gameStatusService;
         [SerializeField] private ObjectPooler pooler;
         [SerializeField] private InGameUIManager inGameUIManager;
-        [SerializeField] private PostProcessingManager postProcessingManager;
         [SerializeField] private TutorialManager tutorialManager;
         [SerializeField] private BoosterManager boosterManager;
         [SerializeField] private NewFeatureIntroPresenter newFeatureIntro;
-
+        [SerializeField] private ColorConfigDb colorConfig;
+        [SerializeField] private bool logLevelBalance = true;
+        
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IRequestBus _requestBus;
+        [Inject] private readonly ILevelBalanceService _levelBalanceService;
+
+        private GameLevelBalanceContext _levelBalanceContext;
+        private FocusLayerHighlighter _focusLayerHighlighter;
 
         private void Awake()
         {
@@ -42,8 +48,9 @@ namespace BallSort.Gameplay
 
             boosterManager?.Initialize();
 
-            postProcessingManager?.Setup();
-            
+            _focusLayerHighlighter = new FocusLayerHighlighter(_eventBus, cameraController);
+            _focusLayerHighlighter.Setup();
+
             tutorialManager?.Initialize();
            
             _eventBus.Subscribe<PlayLevelEvent>(HandlePlayLevelEvent);
@@ -64,6 +71,11 @@ namespace BallSort.Gameplay
             EjectService<ILockManager>.Register(new LockManager());
             EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory(_eventBus));
             EjectService<MNV.IReviveOfferService>.Register(new MNV.ReviveOfferService());
+            LevelBalanceLog.Enabled = logLevelBalance;
+            var levelBalanceStore = new PlayerPrefsLevelBalanceStore();
+            _levelBalanceContext = new GameLevelBalanceContext(levelBalanceStore);
+            EjectService<ILevelBalanceService>.Register(
+                LevelBalanceServiceFactory.CreateRemote(colorConfig, _levelBalanceContext, levelBalanceStore));
         }
 
         private void UnregisterServices()
@@ -74,6 +86,7 @@ namespace BallSort.Gameplay
             DisposeAndUnregister<ILockManager>();
             DisposeAndUnregister<IBoosterInventory>();
             DisposeAndUnregister<MNV.IReviveOfferService>();
+            DisposeAndUnregister<ILevelBalanceService>();
         }
 
         private static void DisposeAndUnregister<T>()
@@ -112,7 +125,7 @@ namespace BallSort.Gameplay
             _requestBus.UnregisterHandler<GetHolderPositionRequest, HolderPositionResponse>(
                 HandleGetHolderPositionRequest);
 
-            postProcessingManager?.Clear();
+            _focusLayerHighlighter?.Clear();
 
             boardController?.Clear();
 
@@ -144,7 +157,10 @@ namespace BallSort.Gameplay
                     return;
                 }
 
-                Setup(data);
+                _levelBalanceContext.NotifyLevelStarted(levelIndex);
+                data = _levelBalanceService.ResolveLevel(data);
+
+                Setup(data, levelIndex);
 
                 inGameUIManager.SetUp(levelIndex);
 
@@ -169,7 +185,7 @@ namespace BallSort.Gameplay
             }
         }
 
-        private void Setup(LevelData data)
+        private void Setup(LevelData data, int levelIndex = 0)
         {
             levelData = data;
 
@@ -200,7 +216,7 @@ namespace BallSort.Gameplay
 
             if (holderManager != null)
             {
-                holderManager.SetUp(levelData);
+                holderManager.SetUp(levelData, levelIndex);
             }
             else
             {

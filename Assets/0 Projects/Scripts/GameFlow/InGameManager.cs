@@ -4,6 +4,7 @@ using BallSort.GameData;
 using BallSort.GameFlow.LevelTransition;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
+using MNV;
 using UnityEngine;
 
 namespace BallSort.GameFlow
@@ -34,22 +35,27 @@ namespace BallSort.GameFlow
             scope.Unregister<ILevelTrackerManager>();
         }
 
-        public void StartLevel(int levelIndex)
+        public void StartLevel(int levelIndex, string entry = null)
         {
             _currentLevelIndex = levelIndex;
             _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
-            _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.LoadLevelType(_currentLevelIndex));
+            _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.LoadLevelType(_currentLevelIndex), entry);
             _gameAudio.PlayLvMusic(LevelLoader.LoadLevelType(_currentLevelIndex));
         }
 
         public void QuitToHome()
         {
+            _eventBus.Publish(new TrackLevelQuitEvent
+            {
+                Level = _currentLevelIndex,
+                Type = LevelLoader.LoadLevelType(_currentLevelIndex)
+            });
             _playSceneController?.GotoHome();
         }
 
         public void RetryLevel()
         {
-            StartLevel(_currentLevelIndex);
+            StartLevel(_currentLevelIndex, VCGames.LiveOps.Analytics.Game.EntryPoint.Replay);
         }
 
         public void LoadNextLevel()
@@ -123,7 +129,7 @@ namespace BallSort.GameFlow
                 }));
                 return;
             }
-
+            _gameAudio.Play(SfxId.Win);
             _gamePopup.Get<MNV.WinPopup.NewWinPopup>()?.Setup(_currentLevelIndex, LevelLoader.LoadLevelType(_currentLevelIndex));
             _gamePopup.Show<MNV.WinPopup.NewWinPopup>();
         }

@@ -18,6 +18,8 @@ namespace BallSort.Gameplay
         Screw = 8,
         Star = 9,
         LongMover = 10,
+        Garage = 11,
+        Camouflage = 12,
     }
 
     [Serializable]
@@ -103,6 +105,7 @@ namespace BallSort.Gameplay
                 MechanicType.Screw => new ScrewMoverModifier(),
                 MechanicType.Star => new StarMoverModifier(),
                 MechanicType.LongMover => new LongMoverModifier(entry.mechanicData),
+                MechanicType.Camouflage => new CamouflageMoverModifier(entry.mechanicData),
                 _ => null
             };
         }
@@ -117,6 +120,7 @@ namespace BallSort.Gameplay
                 MechanicType.Tunnel => new TunnelHolderModifier(),
                 MechanicType.Locked => new LockHolderModifier(entry.mechanicData),
                 MechanicType.Star => new StarHolderModifier(),
+                MechanicType.Garage => new GarageHolderModifier(entry.mechanicData),
                 _ => null
             };
         }

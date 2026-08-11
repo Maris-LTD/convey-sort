@@ -38,13 +38,15 @@ namespace BallSort.MapTool.Modifiers
                 int col = i % width;
                 positions.Add(new Vector3(xStart + col * spacing, yStart - row * spacing, z));
             }
+
             return positions;
         }
 
         public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
         {
             var go = SpawnView("Mechanics/ContainerView", host);
-            if (go != null && HasColor(colors, requiredColorId)) go.GetComponent<ContainerView>()?.SetUp(requiredColorId);
+            if (go != null && HasColor(colors, requiredColorId))
+                go.GetComponent<ContainerView>()?.SetUp(requiredColorId);
             return go;
         }
     }
@@ -52,8 +54,8 @@ namespace BallSort.MapTool.Modifiers
     /// <summary>Holder is locked until N other holders complete.</summary>
     public sealed class GlassRoomConfig : HolderModifierConfig
     {
-        [Tooltip("Number of other holder completions required before this unlocks.")]
-        [MinValue(0)] public int requiredCompletions = 1;
+        [Tooltip("Number of other holder completions required before this unlocks.")] [MinValue(0)]
+        public int requiredCompletions = 1;
 
         public override MechanicType Type => MechanicType.GlassRoom;
         public override string ToMechanicData() => requiredCompletions.ToString();
@@ -63,6 +65,23 @@ namespace BallSort.MapTool.Modifiers
         {
             var go = SpawnView("Mechanics/GlassRoomView", host);
             if (go != null) go.GetComponent<GlassRoomView>()?.SetUp(requiredCompletions);
+            return go;
+        }
+    }
+
+    public sealed class GarageConfig : HolderModifierConfig
+    {
+        [Tooltip("Number of other holder completions required before this unlocks.")] [MinValue(0)]
+        public int requiredCompletions = 1;
+
+        public override MechanicType Type => MechanicType.Garage;
+        public override string ToMechanicData() => requiredCompletions.ToString();
+        public override void FromMechanicData(string data) => int.TryParse(data, out requiredCompletions);
+
+        public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
+        {
+            var go = SpawnView("Mechanics/GarageView", host);
+            if (go != null) go.GetComponent<GarageView>()?.SetUp(requiredCompletions);
             return go;
         }
     }
@@ -84,7 +103,7 @@ namespace BallSort.MapTool.Modifiers
             if (host == null || !HasColor(colors, requiredColorId)) return null;
             host.GetComponent<HolderView>()?.OverrideMaterials(
                 colors.GetSameColorOutMaterial(requiredColorId),
-                colors.GetSameColorInMaterial(requiredColorId));
+                colors.GetSameColorOutMaterial(requiredColorId));
             return null;
         }
     }
@@ -94,7 +113,10 @@ namespace BallSort.MapTool.Modifiers
     {
         public override MechanicType Type => MechanicType.Tunnel;
         public override string ToMechanicData() => string.Empty;
-        public override void FromMechanicData(string data) { }
+
+        public override void FromMechanicData(string data)
+        {
+        }
 
         public override int MoverCapacity(int defaultSlotCount) => -1;
 
@@ -119,13 +141,14 @@ namespace BallSort.MapTool.Modifiers
             float rowSpacing = slots > width
                 ? (holder.transform.InverseTransformPoint(holder.GetSlot(width).position) - basePos).magnitude
                 : colSpacing;
-            
+
             for (int i = 0; i < moverCount; i++)
             {
                 int row = i / width;
                 int col = i % width;
                 positions.Add(basePos + Vector3.right * (colSpacing * col) + Vector3.down * (rowSpacing * row));
             }
+
             return positions;
         }
 
@@ -135,11 +158,12 @@ namespace BallSort.MapTool.Modifiers
             HideHolderRenderers(host);
 
             var tunnelInstance = go.transform.GetChild(5);
-            tunnelInstance.transform.position = new Vector3(tunnelInstance.transform.position.x, tunnelInstance.transform.position.y, 2);
+            tunnelInstance.transform.position = new Vector3(tunnelInstance.transform.position.x,
+                tunnelInstance.transform.position.y, 2);
 
             var tunnelText = go.transform.GetChild(6);
             tunnelText.gameObject.SetActive(false);
-            
+
             return go;
         }
     }
@@ -152,6 +176,7 @@ namespace BallSort.MapTool.Modifiers
 
         public override MechanicType Type => MechanicType.Locked;
         public override string ToMechanicData() => lockColorId.ToString();
+
         public override void FromMechanicData(string data)
         {
             if (!int.TryParse(data, out lockColorId)) lockColorId = -1;
@@ -162,10 +187,10 @@ namespace BallSort.MapTool.Modifiers
             var go = SpawnView("Mechanics/Lock", host);
             if (go != null && HasColor(colors, lockColorId))
                 SetUpPreservingScale(go, () => go.GetComponent<LockView>()?.SetUp(lockColorId, false));
-            
+
             var boxLid = go.transform.GetChild(1).GetChild(0);
             boxLid.gameObject.SetActive(false);
-            
+
             return go;
         }
     }
@@ -176,7 +201,10 @@ namespace BallSort.MapTool.Modifiers
 
         public override MechanicType Type => MechanicType.Star;
         public override string ToMechanicData() => string.Empty;
-        public override void FromMechanicData(string data) { }
+
+        public override void FromMechanicData(string data)
+        {
+        }
 
         public override Vector2Int HolderSize => new Vector2Int(2, 6);
 
@@ -190,6 +218,7 @@ namespace BallSort.MapTool.Modifiers
                 var view = prefab != null ? prefab.GetComponent<StarView>() : null;
                 _starSlotCount = view != null && view.Slots != null ? view.Slots.Count : defaultSlotCount;
             }
+
             return _starSlotCount;
         }
 

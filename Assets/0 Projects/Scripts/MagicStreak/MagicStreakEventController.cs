@@ -25,6 +25,8 @@ namespace BallSort.MagicStreak
 
         public int CurrentStreak => UserData.Data.magicStreakCount;
 
+        public int TriggerLevel => TRIGGER_LEVEL;
+
         public MagicStreakRewardController RewardController => _rewardController ??= new MagicStreakRewardController(new MagicStreakRewardConfigFactory().Create());
 
         private TimeSpan _remainingTime;
@@ -248,7 +250,11 @@ namespace BallSort.MagicStreak
             UserData.Data.magicStreakClaimedMilestones = 0;
             UserData.Data.magicStreakEventCompleted = false;
             UserData.Data.magicStreakActivationWeek = GetISOWeekNumber(now);
+            UserData.Data.magicStreakIntroScrolled = false;
             UserData.Save();
+
+            BallSort.Analytics.GameFunnelAnalytics.EventJoin(
+                VCGames.LiveOps.Analytics.Game.LiveopsEventId.MagicStreak);
 
             _remainingTime = GetTimeRemaining();
 
@@ -295,6 +301,9 @@ namespace BallSort.MagicStreak
             UserData.Data.magicStreakEventCompleted = true;
             UserData.Data.magicStreakCount = 0;
             UserData.Save();
+
+            BallSort.Analytics.GameFunnelAnalytics.EventComplete(
+                VCGames.LiveOps.Analytics.Game.LiveopsEventId.MagicStreak);
 
             // Chỉ show complete popup khi còn reward chưa nhận (còn mốc claimable).
             bool hasUnclaimedReward =

@@ -16,6 +16,7 @@ namespace MNV
 
         public static event Action OnCoinChange, OnLifeChange;
         public static event Action<Sprite> OnAvatarChange;
+        public static event Action<string> OnNameChange;
 
         private static Dictionary<int, int> dicAvatarUnlocked;
 
@@ -105,22 +106,39 @@ namespace MNV
 
         #region Coin
 
-        public static void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true)
+        /// <param name="source">Hằng <c>Source.*</c> để log resource_earn. Bỏ trống = không log.
+        /// Log ngay sau khi cộng để balance_after đúng.</param>
+        public static void AddCoin(int amount, bool isEventCallLater = false, bool isSaveDataNow = true,
+            string source = null)
         {
             Data.coin += amount;
             Save();
 
-            if(!isEventCallLater) 
+            if (amount > 0 && !string.IsNullOrEmpty(source))
+            {
+                BallSort.Analytics.GameEconomyAnalytics.Earn(
+                    VCGames.LiveOps.Analytics.Game.ResourceType.Coin, amount, source);
+            }
+
+            if(!isEventCallLater)
                 OnCoinChange?.Invoke();
         }
 
-        public static bool SpendCoin(int amount)
+        /// <param name="sink">Hằng <c>Sink.*</c> để log resource_spend. Bỏ trống = không log.
+        /// Chỉ log khi trừ được thật (thiếu coin đã return false ở trên).</param>
+        public static bool SpendCoin(int amount, string sink = null)
         {
             if (Data.coin < amount)
                 return false;
 
             Data.coin -= amount;
             Save();
+
+            if (amount > 0 && !string.IsNullOrEmpty(sink))
+            {
+                BallSort.Analytics.GameEconomyAnalytics.Spend(
+                    VCGames.LiveOps.Analytics.Game.ResourceType.Coin, amount, sink);
+            }
 
             OnCoinChange?.Invoke();
 
@@ -149,6 +167,12 @@ namespace MNV
 
             Data.life--;
 
+            // Sink năng lượng chính của game. Log ở đây vì đây là chỗ DUY NHẤT một mạng thật sự bị
+            // trừ (unlimited life đã return ở trên) — log ở call site sẽ đếm cả lượt không tốn mạng.
+            BallSort.Analytics.GameEconomyAnalytics.Spend(
+                VCGames.LiveOps.Analytics.Game.ResourceType.Life, 1,
+                VCGames.LiveOps.Analytics.Game.Sink.PlayLevel);
+
             if (Data.life == MAX_LIFE - 1)
             {
                 Data.nextLifeRecoverTimeTicks =
@@ -164,10 +188,14 @@ namespace MNV
             return true;
         }
 
-        public static void AddLife(int amount, bool isEventCallLater = false)
+        /// <param name="source">Hằng <c>Source.*</c> để log resource_earn. Bỏ trống = không log.
+        /// Log ở đây chứ không ở call site vì chỉ tại đây mới biết phần THỰC nhận sau khi chặn trần
+        /// MAX_LIFE — cộng 5 mạng lúc đang có 3/5 thì chỉ vào 2, log 5 là thổi phồng economy.</param>
+        public static void AddLife(int amount, bool isEventCallLater = false, string source = null)
         {
             RefreshLife();
 
+            int lifeBefore = Data.life;
             Data.life = Mathf.Min(MAX_LIFE, Data.life + amount);
 
             if (Data.life >= MAX_LIFE)
@@ -177,58 +205,93 @@ namespace MNV
 
             Save();
 
+            int gained = Data.life - lifeBefore;
+            if (gained > 0 && !string.IsNullOrEmpty(source))
+            {
+                BallSort.Analytics.GameEconomyAnalytics.Earn(
+                    VCGames.LiveOps.Analytics.Game.ResourceType.Life, gained, source);
+            }
+
             if(!isEventCallLater)
                 OnLifeChange?.Invoke();
         }
+
+        // Chống TÁI NHẬP. Analytics đọc số dư qua UserData.Data, mà getter đó lại gọi RefreshLife().
+        // Không chặn thì mỗi lần hồi mạng sẽ tự gọi lại chính nó TRƯỚC khi nextLifeRecoverTimeTicks
+        // kịp dời tới, nên cứ thế cộng thêm mạng tới khi đầy — vừa sai data vừa CHO KHÔNG người chơi
+        // tối đa MAX_LIFE mạng mỗi lần hồi.
+        private static bool _refreshingLife;
 
         public static void RefreshLife()
         {
             if (_data == null)
                 return;
 
-            if (_data.life >= MAX_LIFE)
-            {
-                _data.life = MAX_LIFE;
-                _data.nextLifeRecoverTimeTicks = 0;
-                return;
-            }
-
-            if (_data.nextLifeRecoverTimeTicks <= 0)
+            if (_refreshingLife)
                 return;
 
-            DateTime now = DateTime.UtcNow;
-
-            DateTime recoverTime =
-                new DateTime(_data.nextLifeRecoverTimeTicks);
-
-            if (now < recoverTime)
-                return;
-
-            TimeSpan elapsed = now - recoverTime;
-
-            int recoveredLives =
-                1 + (int)(elapsed.TotalMinutes / LIFE_RECOVER_MINUTES);
-
-            _data.life =
-                Mathf.Min(MAX_LIFE, _data.life + recoveredLives);
-
-            if (_data.life >= MAX_LIFE)
+            _refreshingLife = true;
+            try
             {
-                _data.nextLifeRecoverTimeTicks = 0;
+                if (_data.life >= MAX_LIFE)
+                {
+                    _data.life = MAX_LIFE;
+                    _data.nextLifeRecoverTimeTicks = 0;
+                    return;
+                }
+
+                if (_data.nextLifeRecoverTimeTicks <= 0)
+                    return;
+
+                DateTime now = DateTime.UtcNow;
+
+                DateTime recoverTime =
+                    new DateTime(_data.nextLifeRecoverTimeTicks);
+
+                if (now < recoverTime)
+                    return;
+
+                TimeSpan elapsed = now - recoverTime;
+
+                int recoveredLives =
+                    1 + (int)(elapsed.TotalMinutes / LIFE_RECOVER_MINUTES);
+
+                int lifeBefore = _data.life;
+                _data.life =
+                    Mathf.Min(MAX_LIFE, _data.life + recoveredLives);
+
+                if (_data.life >= MAX_LIFE)
+                {
+                    _data.nextLifeRecoverTimeTicks = 0;
+                }
+                else
+                {
+                    DateTime nextRecoverTime =
+                        recoverTime.AddMinutes(
+                            recoveredLives * LIFE_RECOVER_MINUTES);
+
+                    _data.nextLifeRecoverTimeTicks =
+                        nextRecoverTime.Ticks;
+                }
+
+                Save();
+
+                // Log SAU khi state đã nhất quán, và chỉ phần THỰC SỰ cộng được (recoveredLives có
+                // thể vượt trần MAX_LIFE). Vẫn nằm trong guard nên BalanceOf đọc được số đúng.
+                int gained = _data.life - lifeBefore;
+                if (gained > 0)
+                {
+                    BallSort.Analytics.GameEconomyAnalytics.Earn(
+                        VCGames.LiveOps.Analytics.Game.ResourceType.Life, gained,
+                        VCGames.LiveOps.Analytics.Game.Source.LifeRegen);
+                }
+
+                OnLifeChange?.Invoke();
             }
-            else
+            finally
             {
-                DateTime nextRecoverTime =
-                    recoverTime.AddMinutes(
-                        recoveredLives * LIFE_RECOVER_MINUTES);
-
-                _data.nextLifeRecoverTimeTicks =
-                    nextRecoverTime.Ticks;
+                _refreshingLife = false;
             }
-
-            Save();
-
-            OnLifeChange?.Invoke();
         }
 
         public static TimeSpan GetLifeCountdown()
@@ -364,6 +427,7 @@ namespace MNV
             Data.playerName = playerName;
 
             OnAvatarChange?.Invoke(spr);
+            OnNameChange?.Invoke(playerName);
 
             Save();
         }
@@ -584,7 +648,9 @@ namespace MNV
             return data.quantity;
         }
 
-        public static void AddQuantity(BoosterType boosterType, int quantity)
+        /// <param name="source">Hằng <c>Source.*</c> để log resource_earn. Bỏ trống = không log
+        /// (booster mặc định lúc mở khoá chưa có Source tương ứng trong registry).</param>
+        public static void AddQuantity(BoosterType boosterType, int quantity, string source = null)
         {
             BoosterData data = null;
             switch (boosterType)
@@ -607,10 +673,17 @@ namespace MNV
             {
                 data.quantity += quantity;
                 Save();
+
+                if (quantity > 0 && !string.IsNullOrEmpty(source))
+                {
+                    BallSort.Analytics.GameEconomyAnalytics.Earn(
+                        BallSort.Analytics.GameEconomyAnalytics.BoosterResource(boosterType), quantity, source);
+                }
             }
         }
 
-        public static void SpendBooster(BoosterType boosterType, int quantity)
+        /// <param name="sink">Hằng <c>Sink.*</c> để log resource_spend. Bỏ trống = không log.</param>
+        public static void SpendBooster(BoosterType boosterType, int quantity, string sink = null)
         {
             BoosterData data = null;
             switch (boosterType)
@@ -633,6 +706,12 @@ namespace MNV
             {
                 data.quantity -= quantity;
                 Save();
+
+                if (quantity > 0 && !string.IsNullOrEmpty(sink))
+                {
+                    BallSort.Analytics.GameEconomyAnalytics.Spend(
+                        BallSort.Analytics.GameEconomyAnalytics.BoosterResource(boosterType), quantity, sink);
+                }
             }
         }
 

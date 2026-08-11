@@ -48,8 +48,10 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 
             if (UserData.Level <= _dailyBonusConfig.StartAtLevel)
                 return false;
-            return !_saveData.HasClaimedToday(GetTodayRrDay());
+            return !HasClaimedToday();
         }
+
+        private bool HasClaimedToday() => _saveData.HasClaimedToday(GetTodayRrDay(), NowUtc);
 
         public DailyBonusResult TryBuild()
         {
@@ -71,11 +73,33 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             if (result?.mainGifts == null)
                 return;
 
-            GrantGifts(result.mainGifts);
-            UserData.CallALlEvent();
+            // Chốt lại ngay trước khi grant, và đọc lại từ PlayerPrefs (nguồn chân lý) thay vì
+            // tin _saveData trong RAM: chặn double-grant khi Claim bị gọi 2 lần (callback cũ của
+            // popup được cache, hoặc một DailyBonusService instance khác đã claim ngày hôm nay).
+            Load();
+            if (!_dailyBonusConfig.DebugAlwaysShow && (HasClaimedToday() || HasClaimedAllDays))
+            {
+                Debug.LogWarning("[DailyBonus] Hôm nay đã nhận rồi (hoặc đã hết lượt lifetime) → bỏ qua lượt claim này.");
+                return;
+            }
 
+            // Mark + persist TRƯỚC khi grant: grant bắn event UI (OnCoinChange/OnLifeChange),
+            // một listener bẩn throw giữa chừng là quà đã cộng mà ngày chưa bị tiêu → user
+            // claim lại được lần 2 cùng ngày. Thà mất quà khi lỗi còn hơn double-grant.
             _saveData.MarkClaimed(GetTodayRrDay(), NowUtc.Ticks);
             Save();
+
+            try
+            {
+                GrantGifts(result.mainGifts);
+                UserData.CallALlEvent();
+            }
+            catch (Exception e)
+            {
+                // Không để exception văng ngược lên onClick của popup: Hide() sẽ bị skip
+                // trong khi mọi button đã disable → popup kẹt, user phải kill app.
+                Debug.LogError($"[DailyBonus] Grant quà lỗi (ngày đã được mark claim): {e}");
+            }
         }
 
         /// <summary>
@@ -101,7 +125,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             }
 
             if (others != null)
-                RewardGranter.GrantAll(others);
+                RewardGranter.GrantAll(others, VCGames.LiveOps.Analytics.Game.Source.DailyBonus);
         }
 
 

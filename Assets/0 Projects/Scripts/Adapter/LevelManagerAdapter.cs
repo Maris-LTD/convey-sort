@@ -12,23 +12,27 @@ namespace BallSort.Adapter
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameCoinData _gameCoinData;
         
-        public void OnLevelStart(int level, LevelType levelType)
+        public void OnLevelStart(int level, LevelType levelType, string entry = null)
         {
             if (TestSession.HasPendingLevel) return;
             LevelManager.Instance.OnLevelStarted(level);
-            _eventBus.Publish<TrackLevelStartedEvent>(new());
+            _eventBus.Publish(new TrackLevelStartedEvent { Level = level, Type = levelType, Entry = entry });
         }
 
         public void OnLevelFailed(int level, LevelType levelType)
         {
             if (TestSession.HasPendingLevel) return;
             LevelManager.Instance.OnLevelFailed(level);
-            _eventBus.Publish<TrackLevelFailedEvent>(new());
+            _eventBus.Publish(new TrackLevelFailedEvent { Level = level, Type = levelType });
         }
 
         public void OnLevelComplete(int level, LevelType levelType)
         {
-            if (TestSession.HasPendingLevel) return;
+            if (TestSession.HasPendingLevel)
+            {
+                Analytics.AnalyticsDebug.Log("OnLevelComplete BỎ QUA (HasPendingLevel = test/preview) -> không cộng reward, không log.");
+                return;
+            }
             LevelManager.Instance.OnLevelCompleted(level);
 
             var coinMultiplier = 1;
@@ -41,8 +45,10 @@ namespace BallSort.Adapter
                 coinMultiplier = GameConfigAdapter.SuperHardMultiplier;
             }
             
-            _gameCoinData.AddCoin(GameConfigAdapter.WinCoin * coinMultiplier, isEventCallLater: true, addToCache: true);
-            _eventBus.Publish<TrackLevelCompletedEvent>(new());
+            var winCoins = GameConfigAdapter.WinCoin * coinMultiplier;
+            _gameCoinData.AddCoin(winCoins, isEventCallLater: true, addToCache: true,
+                source: VCGames.LiveOps.Analytics.Game.Source.LevelWin);
+            _eventBus.Publish(new TrackLevelCompletedEvent { Level = level, Type = levelType });
         }
     }
 }
