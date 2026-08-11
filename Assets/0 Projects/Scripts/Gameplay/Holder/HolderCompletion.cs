@@ -19,10 +19,12 @@ namespace BallSort.Gameplay
             // star ball sẽ được tính là xong, người chơi qua màn mà không cần dùng tới Star holder.
             if (ExclusiveKeys.HasMismatch(movers, modifiers)) return false;
 
-            int firstColor = movers[0].ColorId;
+            // ColorMatchId chứ không phải ColorId: camo ball chỉ hoàn thành cùng camo ball, ball thường
+            // cùng colorId (kể cả ball vừa lột ra đúng màu ngụy trang) không được tính chung.
+            int firstColor = movers[0].ColorMatchId;
             foreach (var mover in movers)
             {
-                if (mover.ColorId != firstColor)
+                if (mover.ColorMatchId != firstColor)
                     return false;
             }
 

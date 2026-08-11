@@ -25,7 +25,9 @@ namespace BallSort.Gameplay
 
         public bool ModifyCanReceiveMover(Mover mover, bool currentCanReceive)
         {
-            return (mover.ColorId == _requiredColor ) &&  currentCanReceive;
+            // ColorMatchId: camo ball mang màu ngụy trang trùng số với _requiredColor vẫn không thuộc
+            // holder này — màu thật của nó chỉ lộ ra sau khi lột.
+            return (mover.ColorMatchId == _requiredColor) && currentCanReceive;
         }
 
         public bool ModifyIsCompleted(bool currentIsCompleted)

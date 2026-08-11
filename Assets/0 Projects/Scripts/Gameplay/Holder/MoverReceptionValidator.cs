@@ -45,8 +45,10 @@ namespace BallSort.Gameplay
                 return false;
             }
 
+            // So bằng ColorMatchId: camo ball và ball thường cùng colorId là hai nhóm khác nhau, không
+            // được xếp chồng lên nhau (nếu không holder sẽ "hoàn thành" mà không lột được => kẹt màn).
             bool canReceive = !(firstMover != null &&
-                                firstMover.ColorId != mover.ColorId);
+                                firstMover.ColorMatchId != mover.ColorMatchId);
 
             // Step 3: Apply modifier overrides
             foreach (var mod in modifiers)
@@ -59,7 +61,9 @@ namespace BallSort.Gameplay
                 return false;
             }
 
-            if (_colorReservation.IsColorReservedByOtherHolder(mover.ColorId, currentHolder))
+            // Chỗ đặt chỗ chỉ giữ màu THẬT (SameColor holder đăng ký requiredColor), nên camo ball tra
+            // bằng khoá camo của nó và không bị màu thật cùng số chặn.
+            if (_colorReservation.IsColorReservedByOtherHolder(mover.ColorMatchId, currentHolder))
             {
                 return false;
             }

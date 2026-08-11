@@ -6,8 +6,8 @@ namespace BallSort.Gameplay
 {
     /// <summary>
     /// Lột ngụy trang cho một holder vừa "hoàn thành". Chỉ chạy khi TOÀN BỘ ball trong holder đều là camo
-    /// ball chưa lột — holder trộn camo với ball thường không được lột (validator ở map tool chặn kịch bản
-    /// đó ngay từ khâu author bằng cách cấm dùng chung một màu cho cả hai loại).
+    /// ball chưa lột. Holder trộn camo với ball thường không dựng được nữa (<see cref="Mover.ColorMatchId"/>
+    /// tách hai nhóm ngay từ lúc nhận ball), nhưng vẫn kiểm lại ở đây cho map cũ author sai.
     /// </summary>
     public class CamouflagePeelService
     {

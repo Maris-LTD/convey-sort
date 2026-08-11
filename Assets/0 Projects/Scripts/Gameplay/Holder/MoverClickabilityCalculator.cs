@@ -29,7 +29,7 @@ namespace BallSort.Gameplay
                 var t = movers[i];
                 if (t == null) continue;
 
-                int cId = t.ColorId;
+                int cId = t.ColorMatchId;
                 if (cId == -1)
                 {
                     break;

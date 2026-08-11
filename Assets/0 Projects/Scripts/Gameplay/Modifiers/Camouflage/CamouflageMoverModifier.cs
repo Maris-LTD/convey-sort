@@ -2,15 +2,6 @@ using BallSort.GameData;
 
 namespace BallSort.Gameplay
 {
-    /// <summary>
-    /// Ball ngụy trang: chơi y hệt một ball thường mang màu <c>MoverData.colorId</c> (màu camo). Khi một
-    /// holder được lấp đầy toàn camo ball cùng màu, holder "hoàn thành giả" và mỗi ball trong đó được lột,
-    /// nhận màu + mechanic từ hàng đợi FIFO cấp level (<see cref="ICamouflageRevealService"/>).
-    ///
-    /// Modifier này KHÔNG phải lớp che (<see cref="IColorMaskMoverModifier"/>): trước khi lột không có gì
-    /// bị che, sau khi lột màu mới thay hẳn màu gốc — nên nó là <see cref="IRevealColorMoverModifier"/>.
-    /// Không có tham số nào trong metaData; toàn bộ dữ liệu lộ diện nằm ở <c>LevelData.camouflageData</c>.
-    /// </summary>
     public class CamouflageMoverModifier : IMoverModifier, IRevealColorMoverModifier
     {
         private Mover _mover;
@@ -41,9 +32,7 @@ namespace BallSort.Gameplay
             if (!IsCamouflaged) return;
 
             IsCamouflaged = false;
-
-            // reveal null = hàng đợi cạn (data sai). Vẫn phải lột để ball không kẹt ở trạng thái camo,
-            // chỉ là nó giữ nguyên màu đang mang và không nhận mechanic nào.
+            
             if (reveal != null && reveal.colorId >= 0) _revealedColorId = reveal.colorId;
 
             if (reveal != null && reveal.mechanicType != MechanicType.None)
