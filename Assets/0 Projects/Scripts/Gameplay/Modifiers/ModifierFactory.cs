@@ -95,7 +95,9 @@ namespace BallSort.Gameplay
             }
         }
 
-        private static IMoverModifier CreateMoverModifier(MechanicEntry entry)
+        // public: camo lột ra một mechanic mới giữa màn và phải dựng nó qua đúng đường này —
+        // nhiều modifier có [Inject] nên không được new tay.
+        public static IMoverModifier CreateMoverModifier(MechanicEntry entry)
         {
             return (MechanicType)entry.mechanicType switch
             {
@@ -105,7 +107,7 @@ namespace BallSort.Gameplay
                 MechanicType.Screw => new ScrewMoverModifier(),
                 MechanicType.Star => new StarMoverModifier(),
                 MechanicType.LongMover => new LongMoverModifier(entry.mechanicData),
-                MechanicType.Camouflage => new CamouflageMoverModifier(entry.mechanicData),
+                MechanicType.Camouflage => new CamouflageMoverModifier(),
                 _ => null
             };
         }

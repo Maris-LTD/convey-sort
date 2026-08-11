@@ -74,13 +74,12 @@ namespace BallSort.Gameplay
             instance.Open(() => _spawner.Return(instance.gameObject));
         }
 
-        // MoverDisplay đã sơn ball bằng main material của màu giả; ghi đè bằng material ngụy trang
-        // (có hoạ tiết) nếu ColorConfigDb đã cấu hình.
+        // MoverDisplay đã sơn ball bằng main material của màu camo; ghi đè bằng material ngụy trang
+        // (cùng màu nhưng có hoạ tiết) để người chơi phân biệt được camo ball với ball thường cùng màu.
         private void ApplyCamouflageMaterial()
         {
-            // Chỉ sơn khi camo đang là lớp ngoài cùng (camoColorId = -1 do author sai thì lớp trong
-            // như Hidden mới là lớp ngoài cùng và nó sở hữu hình ảnh).
-            if (!_model.IsOutermostMask(_modifier)) return;
+            // Lớp che khác (Hidden) đang phủ ngoài thì nó sở hữu hình ảnh, camo không được ghi đè.
+            if (_model.OutermostActiveMask() != null) return;
 
             var display = _view.Display;
             if (display == null || display.DisplayRenderer == null) return;
@@ -88,7 +87,7 @@ namespace BallSort.Gameplay
             var db = display.ColorConfigDb;
             if (db == null) return;
 
-            var material = db.GetCamouflageMaterial(_modifier.CamoColorId);
+            var material = db.GetCamouflageMaterial(_model.Data.colorId);
             if (material == null) return;
 
             display.DisplayRenderer.sharedMaterial = material;
@@ -106,7 +105,7 @@ namespace BallSort.Gameplay
             _shellInstance = go.GetComponent<CamouflageView>();
             if (_shellInstance != null)
             {
-                _shellInstance.SetUp(_modifier.CamoColorId, _view.Display != null ? _view.Display.ColorConfigDb : null);
+                _shellInstance.SetUp(_model.Data.colorId, _view.Display != null ? _view.Display.ColorConfigDb : null);
             }
         }
 

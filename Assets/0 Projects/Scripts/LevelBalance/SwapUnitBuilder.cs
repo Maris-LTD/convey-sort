@@ -22,8 +22,8 @@ namespace BallSort.LevelBalance
 
     public class SwapUnitBuilder
     {
-        // Camouflage nằm trong danh sách này vì màu của camo ball mang hai nghĩa (màu giả + màu thật),
-        // balancer tráo layer sẽ phá thiết kế "xếp full park theo màu giả" của designer.
+        // Camouflage nằm trong danh sách này vì số camo ball mỗi màu phải chia hết cho sức chứa holder
+        // (đủ để xếp kín ít nhất một holder mới lột được), balancer tráo layer sẽ phá bất biến đó.
         private static readonly MechanicType[] LockedMoverMechanics =
             { MechanicType.Hidden, MechanicType.Screw, MechanicType.Frozen, MechanicType.Camouflage };
 

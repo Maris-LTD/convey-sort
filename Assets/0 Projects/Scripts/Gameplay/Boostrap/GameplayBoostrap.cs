@@ -69,6 +69,7 @@ namespace BallSort.Gameplay
             EjectService<IFrozenManager>.Register(new FrozenManager(_eventBus));
             EjectService<ILongMoverManager>.Register(new LongMoverManager(_eventBus, registry));
             EjectService<ILockManager>.Register(new LockManager());
+            EjectService<ICamouflageRevealService>.Register(new CamouflageRevealService());
             EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory(_eventBus));
             EjectService<MNV.IReviveOfferService>.Register(new MNV.ReviveOfferService());
             LevelBalanceLog.Enabled = logLevelBalance;
@@ -84,6 +85,7 @@ namespace BallSort.Gameplay
             DisposeAndUnregister<IFrozenManager>();
             DisposeAndUnregister<ILongMoverManager>();
             DisposeAndUnregister<ILockManager>();
+            DisposeAndUnregister<ICamouflageRevealService>();
             DisposeAndUnregister<IBoosterInventory>();
             DisposeAndUnregister<MNV.IReviveOfferService>();
             DisposeAndUnregister<ILevelBalanceService>();
@@ -213,6 +215,10 @@ namespace BallSort.Gameplay
             {
                 Debug.LogWarning("boardController or levelData.pathData is null.", this);
             }
+
+            // Phải nạp TRƯỚC holderManager.SetUp: Holder.StartLevel() có thể lột ngay lúc dựng board
+            // (level author sẵn một holder đầy camo ball), lúc đó hàng đợi phải sẵn sàng.
+            Eject.GetService<ICamouflageRevealService>()?.LoadLevel(levelData.camouflageData);
 
             if (holderManager != null)
             {

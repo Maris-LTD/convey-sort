@@ -122,31 +122,49 @@ namespace BallSort.LevelBalance
                 if (holder.movers == null) continue;
                 for (int i = 0; i < holder.movers.Count; i++)
                 {
-                    var mechanics = SafeParse(holder.movers[i]?.metaData);
+                    var mover = holder.movers[i];
+                    var mechanics = SafeParse(mover?.metaData);
                     CollectColorIds(mechanics, ColorBoundMoverMechanics, result);
-                    CollectCamouflageColorIds(mechanics, result);
+                    CollectCamouflageColorIds(mover, mechanics, result);
                 }
             }
         }
 
-        // Camouflage nhúng màu giả trong JSON nên không đọc được bằng int.TryParse như các mechanic khác.
-        private static void CollectCamouflageColorIds(List<MechanicEntry> mechanics, HashSet<int> result)
+        // Camo ball mang chính màu ngụy trang trong colorId, và màu đó là KHOÁ tra cứu vào
+        // LevelData.camouflageData. Đổi nó đi thì hàng đợi lộ diện không tìm thấy nhóm nào => level kẹt.
+        private static void CollectCamouflageColorIds(MoverData mover, List<MechanicEntry> mechanics,
+            HashSet<int> result)
         {
-            if (mechanics == null) return;
+            if (mover == null || mechanics == null || mover.colorId < 0) return;
 
             for (int i = 0; i < mechanics.Count; i++)
             {
                 var entry = mechanics[i];
                 if (entry == null || entry.mechanicType != (int)MechanicType.Camouflage) continue;
 
-                try
+                result.Add(mover.colorId);
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Màu do bảng lộ diện tham chiếu (cả màu camo lẫn màu thật sau khi lột). Chúng nằm ngoài
+        /// <c>HolderData</c> nên pass đổi màu phải nạp riêng, nếu không camo sẽ lộ ra màu không còn tồn tại.
+        /// </summary>
+        public static void CollectCamouflageDataColorIds(IEnumerable<CamouflageData> camouflageData,
+            HashSet<int> result)
+        {
+            if (camouflageData == null || result == null) return;
+
+            foreach (var group in camouflageData)
+            {
+                if (group == null) continue;
+                if (group.colorId >= 0) result.Add(group.colorId);
+
+                if (group.ballRevealData == null) continue;
+                foreach (var reveal in group.ballRevealData)
                 {
-                    var meta = JsonUtility.FromJson<CamouflageMetaData>(entry.mechanicData);
-                    if (meta != null && meta.camoColorId >= 0) result.Add(meta.camoColorId);
-                }
-                catch
-                {
-                    // metaData hỏng thì bỏ qua, không làm hỏng cả pass đổi màu.
+                    if (reveal != null && reveal.colorId >= 0) result.Add(reveal.colorId);
                 }
             }
         }

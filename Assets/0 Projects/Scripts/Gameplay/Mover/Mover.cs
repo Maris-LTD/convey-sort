@@ -69,7 +69,7 @@ namespace BallSort.Gameplay
                 var mask = OutermostActiveMask();
                 if (mask != null) return mask.MaskedColorId;
 
-                int color = Data.colorId;
+                int color = TrueColorId;
                 foreach (var mod in _modifiers)
                 {
                     color = mod.ModifyColorId(color);
@@ -78,7 +78,20 @@ namespace BallSort.Gameplay
             }
         }
 
-        public int TrueColorId => Data.colorId;
+        // Màu gốc của ball. Camouflage thay hẳn màu này khi được lột, nên phải hỏi modifier trước khi
+        // đọc Data.colorId — Data là LevelData đang nằm trong cache, không được sửa.
+        public int TrueColorId
+        {
+            get
+            {
+                foreach (var mod in _modifiers)
+                {
+                    if (mod is IRevealColorMoverModifier { HasRevealedColor: true } reveal)
+                        return reveal.RevealedColorId;
+                }
+                return Data.colorId;
+            }
+        }
 
         public IColorMaskMoverModifier OutermostActiveMask()
         {
@@ -118,10 +131,17 @@ namespace BallSort.Gameplay
             _gameStatusService = statusService;
         }
 
+        // Bắn sau khi modifier đã Initialize: MoverView dựa vào đây để gắn view modifier cho những
+        // mechanic được thêm SAU lúc Bind (ví dụ Hidden/Star xuất hiện khi camo được lột).
+        public event Action<IMoverModifier> OnModifierAdded;
+
         public void AddModifier(IMoverModifier modifier)
         {
+            if (modifier == null) return;
+
             _modifiers.Add(modifier);
             modifier.Initialize(this);
+            OnModifierAdded?.Invoke(modifier);
         }
 
         public void NotifyStateChanged()
