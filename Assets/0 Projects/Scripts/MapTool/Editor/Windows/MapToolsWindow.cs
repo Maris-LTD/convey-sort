@@ -346,7 +346,6 @@ namespace BallSort.MapTool.Editor
                             switch (mod)
                             {
                                 case LockMoverConfig lockMover: activeColors.Add(lockMover.keyColorId); break;
-                                case CamouflageConfig camo: activeColors.Add(camo.camoColorId); break;
                             }
                         }
                     }
@@ -360,6 +359,20 @@ namespace BallSort.MapTool.Editor
                         case SameColorConfig sameColor: activeColors.Add(sameColor.requiredColorId); break;
                         case LockHolderConfig lockHolder: activeColors.Add(lockHolder.lockColorId); break;
                     }
+                }
+            }
+
+            // Bảng lộ diện của camouflage nằm ngoài holder nhưng vẫn tham chiếu màu: bỏ sót thì Swap
+            // Colors sẽ coi màu reveal là "chưa dùng" và ghi đè lên nó.
+            foreach (var group in context.CamouflageGroups)
+            {
+                if (group == null) continue;
+                activeColors.Add(group.camoColorId);
+
+                if (group.reveals == null) continue;
+                foreach (var reveal in group.reveals)
+                {
+                    if (reveal != null) activeColors.Add(reveal.colorId);
                 }
             }
             return activeColors.ToList();
@@ -434,10 +447,6 @@ namespace BallSort.MapTool.Editor
                                     lockMover.keyColorId = targetColorId;
                                     count++;
                                     break;
-                                case CamouflageConfig camo when camo.camoColorId == sourceColorId:
-                                    camo.camoColorId = targetColorId;
-                                    count++;
-                                    break;
                             }
                         }
                     }
@@ -460,6 +469,27 @@ namespace BallSort.MapTool.Editor
                             count++;
                             break;
                     }
+                }
+            }
+
+            // Màu camo là KHOÁ tra cứu vào nhóm lộ diện, đổi màu ball mà không đổi khoá thì hàng đợi
+            // không còn tìm thấy nhóm nào.
+            foreach (var group in context.CamouflageGroups)
+            {
+                if (group == null) continue;
+
+                if (group.camoColorId == sourceColorId)
+                {
+                    group.camoColorId = targetColorId;
+                    count++;
+                }
+
+                if (group.reveals == null) continue;
+                foreach (var reveal in group.reveals)
+                {
+                    if (reveal == null || reveal.colorId != sourceColorId) continue;
+                    reveal.colorId = targetColorId;
+                    count++;
                 }
             }
 

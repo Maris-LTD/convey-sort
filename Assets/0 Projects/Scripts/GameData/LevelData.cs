@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Gameplay;
 
 namespace BallSort.GameData
 {
@@ -23,6 +24,9 @@ namespace BallSort.GameData
 
         public List<TrackData> pathData;
         public LightData lightData;
+        
+        public List<CamouflageData> camouflageData;
+        
     }
 
     [Serializable]
@@ -74,5 +78,32 @@ namespace BallSort.GameData
     {
         public int number;
         public Vector3Data position;
+    }
+
+    /// <summary>
+    /// Bảng lộ diện của một màu ngụy trang, khoá bằng chính màu đó (<see cref="colorId"/> — mỗi màu camo
+    /// chỉ xuất hiện một lần trong level). Camo ball chơi như ball thường mang màu này; khi một holder
+    /// được lấp đầy toàn camo ball màu này thì các ball trong đó nhận entry theo đúng thứ tự
+    /// <see cref="ballRevealData"/>, không gắn với ball hay holder cụ thể nào.
+    /// </summary>
+    [Serializable]
+    public class CamouflageData
+    {
+        public int colorId;
+
+        // Lần hoàn thành giả (holder đầy camo ball) có tính là một lần hoàn thành holder không —
+        // Frozen đếm tan băng, GlassRoom/Container mở khoá đều dựa vào đó.
+        public bool countsAsCompletion;
+
+        public List<BallRevealData>  ballRevealData;
+    }
+
+    [Serializable]
+    public class BallRevealData
+    {
+        public int colorId;
+
+        // Chỉ None/Hidden/Star: ba mechanic không tham số nên biểu diễn được bằng đúng enum này.
+        public MechanicType mechanicType;
     }
 }

@@ -5,6 +5,7 @@ using BallSort;
 using BallSort.GameData;
 using BallSort.Gameplay;
 using BallSort.Gameplay.Events;
+using BallSort.Gameplay.Modifiers;
 using Electron.Eject;
 using UnityEditor;
 using UnityEngine;
@@ -12,7 +13,9 @@ using UnityEngine;
 namespace BallSort.MapTool.Editor.Tests
 {
     /// <summary>
-    /// Test cho hệ lớp che màu (Camouflage bọc Hidden bọc màu thật).
+    /// Test cho màu ball khi có mechanic can thiệp: Hidden (lớp che, màu thật nằm dưới) và Camouflage
+    /// (không che gì — ball chơi như ball thường mang màu ngụy trang, khi được lột thì nhận màu mới từ
+    /// hàng đợi cấp level).
     ///
     /// Không dùng Unity Test Framework được: gameplay code nằm trong Assembly-CSharp (predefined
     /// assembly), mà asmdef của test không thể reference predefined assembly. Nên đây là editor
@@ -20,9 +23,10 @@ namespace BallSort.MapTool.Editor.Tests
     /// </summary>
     public static class ColorMaskLayerTests
     {
-        private const int TrueColor = 5;
         private const int CamoColor = 3;
-        private const int OtherTrueColor = 7;
+        private const int RevealA = 5;
+        private const int RevealB = 7;
+        private const int PlainColor = 9;
 
         // public để chạy được cả bằng menu và bằng CLI:
         // Unity.exe -batchmode -quit -projectPath . -executeMethod BallSort.MapTool.Editor.Tests.ColorMaskLayerTests.Run
@@ -33,7 +37,11 @@ namespace BallSort.MapTool.Editor.Tests
             int passed = 0, failed = 0;
 
             var previousBus = Eject.GetService<IEventBus>();
+            var previousReveal = Eject.GetService<ICamouflageRevealService>();
+            var previousReservation = Eject.GetService<IColorReservationService>();
             EjectService<IEventBus>.Register(new TestEventBus());
+            // MoverReceptionValidator đọc service này, không đăng ký thì test reception ném NRE.
+            EjectService<IColorReservationService>.Register(new ColorReservationService());
 
             try
             {
@@ -41,6 +49,8 @@ namespace BallSort.MapTool.Editor.Tests
                 {
                     try
                     {
+                        // Mỗi test tự nạp hàng đợi của nó; đăng ký lại service để con trỏ FIFO về 0.
+                        EjectService<ICamouflageRevealService>.Register(new CamouflageRevealService());
                         test.Value();
                         passed++;
                         log.AppendLine($"  PASS  {test.Key}");
@@ -55,6 +65,8 @@ namespace BallSort.MapTool.Editor.Tests
             finally
             {
                 EjectService<IEventBus>.Register(previousBus);
+                EjectService<ICamouflageRevealService>.Register(previousReveal);
+                EjectService<IColorReservationService>.Register(previousReservation);
             }
 
             string header = failed == 0
@@ -67,192 +79,241 @@ namespace BallSort.MapTool.Editor.Tests
 
         private static IEnumerable<KeyValuePair<string, Action>> AllTests()
         {
-            yield return T("Camo alone: hiện màu giả, lột ra màu thật", CamoAlone);
-            yield return T("Camo hỏng metaData: fallback về màu thật, không phải màu 0", CamoBrokenMetaFallsBackToTrueColor);
+            yield return T("Camo chưa lột: hiện đúng màu của chính nó", CamoShowsOwnColorBeforeReveal);
+            yield return T("Camo lột: đổi cả ColorId lẫn TrueColorId", CamoRevealChangesTrueColor);
+            yield return T("Camo lột với hàng đợi cạn: giữ nguyên màu, không kẹt", CamoRevealWithEmptyQueue);
+            yield return T("Camo lột ra Hidden: mechanic mới được gắn vào", CamoRevealAttachesHidden);
+            yield return T("Camo không chặn click", CamoDoesNotBlockClick);
+            yield return T("Camo và ball thường cùng colorId là hai nhóm màu khác nhau", CamoColorIsSeparateNamespace);
+            yield return T("Camo lột ra đúng màu ngụy trang: tách khỏi camo chưa lột", RevealedToCamoColorLeavesCamoGroup);
             yield return T("Hidden alone: -1, reveal ra màu thật", HiddenAlone);
-            yield return T("3 lớp (camo primary): camo -> hidden -> màu thật", ThreeLayersCamoFirst);
-            yield return T("3 lớp ĐẢO THỨ TỰ: kết quả không đổi", ThreeLayersOrderIndependent);
-            yield return T("3 lớp: Hidden không chặn click khi còn camo", HiddenDoesNotBlockClickWhileCamouflaged);
-            yield return T("3 lớp: Hidden không tự reveal khi còn camo", HiddenDoesNotRevealWhileCamouflaged);
-            yield return T("Park camo-complete: lột, không complete, không publish event", ParkPeelSwallowsCompletion);
-            yield return T("Park camo-complete + countsAsCompletion: vẫn publish event", ParkPeelWithCountsAsCompletionPublishes);
-            yield return T("Park camo-complete 3 lớp: lột xong lộ Hidden, park không complete", ParkPeelRevealsHiddenLayer);
-            yield return T("Park không có camo: complete bình thường, publish event", NormalParkStillCompletes);
+            yield return T("Holder camo-complete: lột, không complete, không publish", HolderPeelSwallowsCompletion);
+            yield return T("Holder camo-complete + countsAsCompletion: vẫn publish", HolderPeelWithCountsAsCompletion);
+            yield return T("Holder camo-complete lộ ra cùng màu: complete thật, publish", HolderPeelRevealsSingleColor);
+            yield return T("Holder không nhận ball thường lên camo ball cùng màu", PlainBallCannotStackOnCamo);
+            yield return T("Holder trộn camo + ball thường: KHÔNG lột, KHÔNG hoàn thành", MixedHolderDoesNotPeel);
+            yield return T("Lộ ra Star trong park thường: park không được tính là xong", StarRevealBlocksNormalHolderCompletion);
+            yield return T("Hai holder camo: tiêu thụ hàng đợi theo FIFO", TwoHoldersConsumeQueueInOrder);
+            yield return T("Holder thường: complete bình thường, publish event", NormalHolderStillCompletes);
         }
 
         private static KeyValuePair<string, Action> T(string name, Action body) => new(name, body);
 
         // ===================== Mover-level =====================
 
-        private static void CamoAlone()
+        private static void CamoShowsOwnColorBeforeReveal()
         {
-            var mover = BuildMover(TrueColor, Camo(CamoColor));
+            var mover = BuildMover(CamoColor, Camo());
 
-            AreEqual(CamoColor, mover.ColorId, "màu hiển thị lúc còn ngụy trang");
-            AreEqual(TrueColor, mover.TrueColorId, "TrueColorId luôn là màu thật");
-
-            Peel(mover);
-            AreEqual(TrueColor, mover.ColorId, "màu sau khi lột");
+            AreEqual(CamoColor, mover.ColorId, "camo ball hiển thị đúng màu của nó");
+            AreEqual(CamoColor, mover.TrueColorId, "chưa lột thì màu thật cũng là màu camo");
         }
 
-        private static void CamoBrokenMetaFallsBackToTrueColor()
+        private static void CamoRevealChangesTrueColor()
         {
-            var mover = BuildMover(TrueColor, Entry(MechanicType.Camouflage, ""));
-            AreEqual(TrueColor, mover.ColorId, "metaData rỗng phải trả màu thật");
+            var mover = BuildMover(CamoColor, Camo());
+            Reveal(mover, RevealA);
 
-            var mover2 = BuildMover(TrueColor, Camo(-1));
-            AreEqual(TrueColor, mover2.ColorId, "camoColorId = -1 phải trả màu thật");
+            AreEqual(RevealA, mover.ColorId, "màu hiển thị sau khi lột");
+            AreEqual(RevealA, mover.TrueColorId,
+                "màu THẬT phải đổi theo, nếu không Remove Color booster sẽ ăn nhầm màu");
+        }
+
+        private static void CamoRevealWithEmptyQueue()
+        {
+            var mover = BuildMover(CamoColor, Camo());
+            RevealRaw(mover, null);
+
+            AreEqual(CamoColor, mover.ColorId, "thiếu data thì giữ nguyên màu đang mang");
+            IsFalse(CamouflageMoverModifier.IsCamouflagedMover(mover),
+                "vẫn phải lột, nếu không holder kẹt ở trạng thái hoàn thành giả vĩnh viễn");
+        }
+
+        private static void CamoRevealAttachesHidden()
+        {
+            var mover = BuildMover(CamoColor, Camo());
+            RevealRaw(mover, new BallRevealData { colorId = RevealA, mechanicType = MechanicType.Hidden });
+
+            AreEqual(-1, mover.ColorId, "Hidden vừa gắn vào phải che màu mới");
+            AreEqual(RevealA, mover.TrueColorId, "màu thật nằm dưới lớp Hidden");
+
+            RevealHidden(mover);
+            AreEqual(RevealA, mover.ColorId, "reveal Hidden ra màu đã cấu hình");
+        }
+
+        private static void CamoDoesNotBlockClick()
+        {
+            var mover = BuildMover(CamoColor, Camo());
+            mover.SetClickable(true);
+            IsTrue(mover.CanClick, "camo ball di chuyển được như ball thường");
+        }
+
+        // Màu ngụy trang là màu BÊN NGOÀI: nó không được lẫn với màu thật cùng số, nếu không ball thường
+        // xếp chồng lên camo ball và holder "hoàn thành" mà không lột được.
+        private static void CamoColorIsSeparateNamespace()
+        {
+            var camo = BuildMover(CamoColor, Camo());
+            var plain = BuildMover(CamoColor);
+            var otherCamo = BuildMover(CamoColor, Camo());
+
+            AreEqual(CamoColor, camo.ColorId, "màu hiển thị vẫn là màu ngụy trang");
+            IsTrue(camo.ColorMatchId != plain.ColorMatchId,
+                "camo ball và ball thường cùng colorId không được coi là cùng màu");
+            AreEqual(otherCamo.ColorMatchId, camo.ColorMatchId,
+                "hai camo ball cùng màu ngụy trang vẫn phải khớp nhau");
+        }
+
+        private static void RevealedToCamoColorLeavesCamoGroup()
+        {
+            var stillCamo = BuildMover(CamoColor, Camo());
+            var peeled = BuildMover(CamoColor, Camo());
+            Reveal(peeled, CamoColor);
+
+            AreEqual(CamoColor, peeled.ColorMatchId, "lột xong thì về đúng nhóm màu thật");
+            IsTrue(peeled.ColorMatchId != stillCamo.ColorMatchId,
+                "ball đã lột không được gộp với camo ball chưa lột dù trùng số màu");
         }
 
         private static void HiddenAlone()
         {
-            var mover = BuildMover(TrueColor, Entry(MechanicType.Hidden, ""));
+            var mover = BuildMover(RevealA, Entry(MechanicType.Hidden, ""));
             AreEqual(-1, mover.ColorId, "Hidden chưa reveal");
 
             mover.SetClickable(true);
             IsFalse(mover.CanClick, "Hidden chưa reveal thì không click được");
 
             RevealHidden(mover);
-            AreEqual(TrueColor, mover.ColorId, "reveal ra màu thật");
+            AreEqual(RevealA, mover.ColorId, "reveal ra màu thật");
             mover.SetClickable(true);
             IsTrue(mover.CanClick, "reveal xong thì click được");
         }
 
-        private static void ThreeLayersCamoFirst()
-        {
-            var mover = BuildMover(TrueColor, Camo(CamoColor), Entry(MechanicType.Hidden, ""));
-
-            AreEqual(CamoColor, mover.ColorId, "lớp 1: thấy màu giả");
-
-            Peel(mover);
-            AreEqual(-1, mover.ColorId, "lớp 2: lột camo ra thấy Hidden");
-
-            RevealHidden(mover);
-            AreEqual(TrueColor, mover.ColorId, "lớp 3: reveal Hidden ra màu thật");
-        }
-
-        private static void ThreeLayersOrderIndependent()
-        {
-            // Hidden đứng TRƯỚC camo trong metaData — trước khi có hệ MaskLayer thì case này cho kết
-            // quả ngược lại (camo bị Hidden đè hoặc ngược lại, tuỳ thứ tự fold).
-            var mover = BuildMover(TrueColor, Entry(MechanicType.Hidden, ""), Camo(CamoColor));
-
-            AreEqual(CamoColor, mover.ColorId, "camo vẫn là lớp ngoài dù đứng sau Hidden");
-
-            Peel(mover);
-            AreEqual(-1, mover.ColorId, "lột camo ra vẫn thấy Hidden");
-
-            RevealHidden(mover);
-            AreEqual(TrueColor, mover.ColorId, "reveal ra màu thật");
-        }
-
-        private static void HiddenDoesNotBlockClickWhileCamouflaged()
-        {
-            var mover = BuildMover(TrueColor, Camo(CamoColor), Entry(MechanicType.Hidden, ""));
-            mover.SetClickable(true);
-            IsTrue(mover.CanClick, "còn camo thì Hidden phải nằm im, ball vẫn di chuyển được");
-
-            Peel(mover);
-            mover.SetClickable(true);
-            IsFalse(mover.CanClick, "lột camo xong Hidden mới chặn click");
-        }
-
-        private static void HiddenDoesNotRevealWhileCamouflaged()
-        {
-            // Điều kiện reveal của Hidden là "index < 2 hoặc ô cách 2 slot phía trước đang trống".
-            // Park 2x2 với slot 0 trống => ball ở slot 2 thoả điều kiện NGAY LÚC NÀY.
-            // Nếu Hidden không nằm im dưới lớp camo, nó sẽ reveal ở bước LevelSetUp; sau đó slot 0 được
-            // lấp đầy làm điều kiện sai đi, nên lột camo ra phải vẫn còn lớp Hidden.
-            var holder = BuildHolder(2, 2,
-                null,
-                MoverDataOf(OtherTrueColor, Camo(CamoColor)),
-                MoverDataOf(TrueColor, Camo(CamoColor), Entry(MechanicType.Hidden, "")),
-                MoverDataOf(OtherTrueColor, Camo(CamoColor)));
-
-            var probe = holder.Movers[2];
-            Eject.GetService<IEventBus>().Publish(new LevelSetUpEvent());
-            AreEqual(CamoColor, probe.ColorId, "còn camo thì vẫn thấy màu giả");
-
-            // Lấp slot 0 => điều kiện vị trí của Hidden không còn đúng nữa.
-            holder.ReceiveMover(BuildMover(OtherTrueColor, Camo(CamoColor)), 0);
-            holder.CompleteReceive();
-
-            AreEqual(-1, probe.ColorId,
-                "Hidden phải nằm im dưới lớp camo, lột ra vẫn còn che vì slot phía trước đã bị lấp");
-        }
-
         // ===================== Holder-level =====================
 
-        private static void ParkPeelSwallowsCompletion()
+        private static void HolderPeelSwallowsCompletion()
         {
-            // Park 2x2: 3 camo ball cùng màu giả + 1 slot trống, rồi nhận ball camo thứ 4.
-            var holder = BuildHolder(2, 2,
-                null,
-                MoverDataOf(TrueColor, Camo(CamoColor)),
-                MoverDataOf(OtherTrueColor, Camo(CamoColor)),
-                MoverDataOf(TrueColor, Camo(CamoColor)));
+            LoadQueue(CamoColor, false, RevealA, RevealB, RevealA, RevealB);
 
+            var holder = BuildCamoHolder();
             var completed = CaptureCompletions();
-            var incoming = BuildMover(OtherTrueColor, Camo(CamoColor));
 
-            holder.ReceiveMover(incoming, 0);
-            IsTrue(holder.IsCompleted, "đủ 4 ball cùng màu giả => completed theo màu giả");
+            holder.ReceiveMover(BuildMover(CamoColor, Camo()), 0);
+            IsTrue(holder.IsCompleted, "đủ 4 camo ball cùng màu => completed theo màu camo");
 
             holder.CompleteReceive();
 
             AreEqual(0, completed.Count, "hoàn thành giả không được publish HolderCompletedEvent");
-            IsFalse(holder.IsCompleted, "lột xong màu thật lẫn nhau => park không còn complete");
-            AreEqual(TrueColor, holder.Movers[1].ColorId, "ball trong park đã lộ màu thật");
+            IsFalse(holder.IsCompleted, "lột ra hai màu khác nhau => holder không còn complete");
+            AreEqual(RevealA, holder.Movers[0].ColorId, "slot 0 nhận entry #0");
+            AreEqual(RevealB, holder.Movers[1].ColorId, "slot 1 nhận entry #1");
         }
 
-        private static void ParkPeelWithCountsAsCompletionPublishes()
+        private static void HolderPeelWithCountsAsCompletion()
         {
+            LoadQueue(CamoColor, true, RevealA, RevealB, RevealA, RevealB);
+
+            var holder = BuildCamoHolder();
+            var completed = CaptureCompletions();
+
+            holder.ReceiveMover(BuildMover(CamoColor, Camo()), 0);
+            holder.CompleteReceive();
+
+            AreEqual(1, completed.Count, "bật countsAsCompletion thì vẫn tick như holder thường");
+        }
+
+        private static void HolderPeelRevealsSingleColor()
+        {
+            LoadQueue(CamoColor, false, RevealA, RevealA, RevealA, RevealA);
+
+            var holder = BuildCamoHolder();
+            var completed = CaptureCompletions();
+
+            holder.ReceiveMover(BuildMover(CamoColor, Camo()), 0);
+            holder.CompleteReceive();
+
+            IsTrue(holder.IsCompleted, "lột ra toàn một màu => holder complete thật");
+            AreEqual(1, completed.Count, "và phải publish đúng một lần");
+            AreEqual(RevealA, completed[0].CompletedColor, "màu hoàn thành là màu sau khi lột");
+        }
+
+        // Luật nhận ball phải chặn ngay từ đầu, nếu không người chơi tự tay dựng ra holder trộn.
+        private static void PlainBallCannotStackOnCamo()
+        {
+            var holder = BuildHolder(2, 2, null, null, null, MoverDataOf(CamoColor, Camo()));
+
+            IsFalse(holder.CanReceiveMover(BuildMover(CamoColor), out _),
+                "ball thường cùng colorId không được xếp lên camo ball");
+            IsTrue(holder.CanReceiveMover(BuildMover(CamoColor, Camo()), out _),
+                "camo ball cùng màu ngụy trang thì vẫn nhận bình thường");
+        }
+
+        private static void MixedHolderDoesNotPeel()
+        {
+            LoadQueue(CamoColor, false, RevealA, RevealB, RevealA, RevealB);
+
+            // 3 camo ball + 1 ball THƯỜNG cùng màu camo (map cũ author sai — luật nhận ball không cho
+            // dựng trạng thái này nữa): hai nhóm màu khác nhau nên holder không hoàn thành, không lột.
             var holder = BuildHolder(2, 2,
                 null,
-                MoverDataOf(TrueColor, Camo(CamoColor, countsAsCompletion: true)),
-                MoverDataOf(OtherTrueColor, Camo(CamoColor, countsAsCompletion: true)),
-                MoverDataOf(TrueColor, Camo(CamoColor, countsAsCompletion: true)));
+                MoverDataOf(CamoColor, Camo()),
+                MoverDataOf(CamoColor),
+                MoverDataOf(CamoColor, Camo()));
 
             var completed = CaptureCompletions();
-            holder.ReceiveMover(BuildMover(OtherTrueColor, Camo(CamoColor, countsAsCompletion: true)), 0);
+            holder.ReceiveMover(BuildMover(CamoColor, Camo()), 0);
             holder.CompleteReceive();
 
-            AreEqual(1, completed.Count, "bật countsAsCompletion thì vẫn tick như park thường");
+            IsFalse(holder.IsCompleted, "holder trộn camo + ball thường không được tính là xong");
+            AreEqual(0, completed.Count, "và không publish HolderCompletedEvent");
+            IsTrue(CamouflageMoverModifier.IsCamouflagedMover(holder.Movers[0]),
+                "không ball nào được lột khi holder còn ball thường");
+            AreEqual(CamoColor, holder.Movers[0].ColorId, "màu giữ nguyên");
         }
 
-        private static void ParkPeelRevealsHiddenLayer()
+        private static void StarRevealBlocksNormalHolderCompletion()
         {
-            // 4 ball 3 lớp: camo ngoài, Hidden trong. Lột camo => 2 ball đầu (index < 2) reveal ra màu
-            // thật, 2 ball sau vẫn Hidden (-1) => park chắc chắn không complete.
-            var holder = BuildHolder(2, 2,
-                null,
-                MoverDataOf(TrueColor, Camo(CamoColor), Entry(MechanicType.Hidden, "")),
-                MoverDataOf(OtherTrueColor, Camo(CamoColor), Entry(MechanicType.Hidden, "")),
-                MoverDataOf(TrueColor, Camo(CamoColor), Entry(MechanicType.Hidden, "")));
+            LoadQueue(CamoColor, false, MechanicType.Star, RevealA, RevealA, RevealA, RevealA);
 
+            var holder = BuildCamoHolder();
             var completed = CaptureCompletions();
-            holder.ReceiveMover(BuildMover(OtherTrueColor, Camo(CamoColor), Entry(MechanicType.Hidden, "")), 0);
-            IsTrue(holder.IsCompleted, "còn camo thì park complete theo màu giả");
 
+            holder.ReceiveMover(BuildMover(CamoColor, Camo()), 0);
             holder.CompleteReceive();
 
-            AreEqual(0, completed.Count, "hoàn thành giả không publish event");
-            IsFalse(holder.IsCompleted, "lột camo ra lớp Hidden => park không complete");
-            AreEqual(OtherTrueColor, holder.Movers[0].ColorId, "slot 0 (index < 2) reveal ra màu thật");
-            AreEqual(-1, holder.Movers[3].ColorId, "slot 3 vẫn còn lớp Hidden");
+            AreEqual(RevealA, holder.Movers[0].ColorId, "ball đã lộ ra đúng màu cấu hình");
+            IsFalse(holder.IsCompleted,
+                "star ball chỉ thuộc về Star holder nên park thường không được tính là xong");
+            AreEqual(0, completed.Count, "và không publish HolderCompletedEvent");
         }
 
-        private static void NormalParkStillCompletes()
+        private static void TwoHoldersConsumeQueueInOrder()
         {
-            var holder = BuildHolder(2, 2, null, MoverDataOf(TrueColor), MoverDataOf(TrueColor), MoverDataOf(TrueColor));
+            LoadQueue(CamoColor, false, RevealA, RevealA, RevealA, RevealA, RevealB, RevealB, RevealB, RevealB);
+
+            var first = BuildCamoHolder();
+            first.ReceiveMover(BuildMover(CamoColor, Camo()), 0);
+            first.CompleteReceive();
+
+            var second = BuildCamoHolder();
+            second.ReceiveMover(BuildMover(CamoColor, Camo()), 0);
+            second.CompleteReceive();
+
+            AreEqual(RevealA, first.Movers[3].ColorId, "holder hoàn thành trước nhận block đầu");
+            AreEqual(RevealB, second.Movers[0].ColorId, "holder hoàn thành sau nhận block kế tiếp");
+        }
+
+        private static void NormalHolderStillCompletes()
+        {
+            var holder = BuildHolder(2, 2, null,
+                MoverDataOf(PlainColor), MoverDataOf(PlainColor), MoverDataOf(PlainColor));
 
             var completed = CaptureCompletions();
-            holder.ReceiveMover(BuildMover(TrueColor), 0);
+            holder.ReceiveMover(BuildMover(PlainColor), 0);
             holder.CompleteReceive();
 
-            AreEqual(1, completed.Count, "park thường vẫn publish HolderCompletedEvent");
-            AreEqual(TrueColor, completed[0].CompletedColor, "màu hoàn thành đúng");
-            IsTrue(holder.IsCompleted, "park thường giữ trạng thái complete");
+            AreEqual(1, completed.Count, "holder thường vẫn publish HolderCompletedEvent");
+            AreEqual(PlainColor, completed[0].CompletedColor, "màu hoàn thành đúng");
+            IsTrue(holder.IsCompleted, "holder thường giữ trạng thái complete");
         }
 
         // ===================== Helpers =====================
@@ -260,27 +321,45 @@ namespace BallSort.MapTool.Editor.Tests
         private static MechanicEntry Entry(MechanicType type, string data) =>
             new() { mechanicType = (int)type, mechanicData = data };
 
-        private static MechanicEntry Camo(int camoColorId, bool countsAsCompletion = false) =>
-            Entry(MechanicType.Camouflage, JsonUtility.ToJson(new CamouflageMetaData
-            {
-                camoColorId = camoColorId,
-                countsAsCompletion = countsAsCompletion
-            }));
+        private static MechanicEntry Camo() => Entry(MechanicType.Camouflage, string.Empty);
 
-        private static MoverData MoverDataOf(int trueColorId, params MechanicEntry[] mechanics)
+        private static void LoadQueue(int camoColorId, bool countsAsCompletion, params int[] revealColors)
+            => LoadQueue(camoColorId, countsAsCompletion, MechanicType.None, revealColors);
+
+        private static void LoadQueue(int camoColorId, bool countsAsCompletion, MechanicType mechanic,
+            params int[] revealColors)
+        {
+            var reveals = new List<BallRevealData>();
+            foreach (int colorId in revealColors)
+            {
+                reveals.Add(new BallRevealData { colorId = colorId, mechanicType = mechanic });
+            }
+
+            Eject.GetService<ICamouflageRevealService>().LoadLevel(new List<CamouflageData>
+            {
+                new()
+                {
+                    colorId = camoColorId,
+                    countsAsCompletion = countsAsCompletion,
+                    ballRevealData = reveals,
+                }
+            });
+        }
+
+        private static MoverData MoverDataOf(int colorId, params MechanicEntry[] mechanics)
         {
             return new MoverData
             {
-                colorId = trueColorId,
+                colorId = colorId,
                 metaData = mechanics == null || mechanics.Length == 0
                     ? string.Empty
                     : Newtonsoft.Json.JsonConvert.SerializeObject(mechanics)
             };
         }
 
-        private static Mover BuildMover(int trueColorId, params MechanicEntry[] mechanics)
+        private static Mover BuildMover(int colorId, params MechanicEntry[] mechanics)
         {
-            var mover = new Mover(MoverDataOf(trueColorId, mechanics), null);
+            var mover = new Mover(MoverDataOf(colorId, mechanics), null);
             ModifierFactory.AttachMoverModifiers(mover);
             return mover;
         }
@@ -300,6 +379,16 @@ namespace BallSort.MapTool.Editor.Tests
             return new Holder(data, null, null);
         }
 
+        // Holder 2x2 với 3 camo ball và slot 0 trống, sẵn sàng nhận ball camo thứ tư.
+        private static Holder BuildCamoHolder()
+        {
+            return BuildHolder(2, 2,
+                null,
+                MoverDataOf(CamoColor, Camo()),
+                MoverDataOf(CamoColor, Camo()),
+                MoverDataOf(CamoColor, Camo()));
+        }
+
         private static List<HolderCompletedEvent> CaptureCompletions()
         {
             var captured = new List<HolderCompletedEvent>();
@@ -307,13 +396,22 @@ namespace BallSort.MapTool.Editor.Tests
             return captured;
         }
 
-        private static void Peel(Mover mover)
+        private static void Reveal(Mover mover, int colorId)
+        {
+            RevealRaw(mover, new BallRevealData { colorId = colorId, mechanicType = MechanicType.None });
+        }
+
+        private static void RevealRaw(Mover mover, BallRevealData reveal)
         {
             foreach (var mod in mover.Modifiers)
             {
-                if (mod is CamouflageMoverModifier camo) camo.Peel();
+                if (mod is CamouflageMoverModifier camo)
+                {
+                    camo.Reveal(reveal);
+                    return;
+                }
             }
-            mover.NotifyOuterMaskRemoved();
+            throw new Exception("mover không có CamouflageMoverModifier");
         }
 
         // Hidden reveal chỉ chạy qua event/vị trí. Ở test cấp Mover không có holder nên bơm trực tiếp

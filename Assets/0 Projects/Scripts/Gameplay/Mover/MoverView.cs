@@ -44,23 +44,12 @@ namespace BallSort.Gameplay
             // Bind view modifiers using the Hybrid pattern
             foreach (var modelMod in mover.Modifiers)
             {
-                var viewModType = Modifiers.ViewModifierMapping.GetViewModifierType(modelMod.GetType());
-                if (viewModType == null) continue;
-
-                var viewMod = GetComponent(viewModType) as IMoverViewModifier;
-                if (viewMod == null)
-                {
-                    var comp = gameObject.AddComponent(viewModType);
-                    _dynamicComponents.Add(comp);
-                    viewMod = comp as IMoverViewModifier;
-                }
-
-                if (viewMod != null)
-                {
-                    viewMod.Bind(this, mover);
-                    _viewModifiers.Add(viewMod);
-                }
+                AttachViewModifier(modelMod);
             }
+
+            // Mechanic có thể được gắn thêm giữa màn (camo lột ra Hidden/Star), lúc đó vòng lặp trên
+            // đã chạy xong từ lâu nên phải bắt qua event.
+            _mover.OnModifierAdded += AttachViewModifier;
 
             int inHolderLayer = LayerMask.NameToLayer("InHolder");
             if (inHolderLayer != -1)
@@ -69,8 +58,36 @@ namespace BallSort.Gameplay
             }
         }
 
+        private void AttachViewModifier(IMoverModifier modelMod)
+        {
+            if (modelMod == null || _mover == null) return;
+
+            var viewModType = Modifiers.ViewModifierMapping.GetViewModifierType(modelMod.GetType());
+            if (viewModType == null) return;
+
+            var viewMod = GetComponent(viewModType) as IMoverViewModifier;
+            if (viewMod == null)
+            {
+                var comp = gameObject.AddComponent(viewModType);
+                _dynamicComponents.Add(comp);
+                viewMod = comp as IMoverViewModifier;
+            }
+            else if (_viewModifiers.Contains(viewMod))
+            {
+                // Prefab đã mang sẵn component này và nó đã bind rồi — bind lại sẽ nhân đôi subscription.
+                return;
+            }
+
+            if (viewMod == null) return;
+
+            viewMod.Bind(this, _mover);
+            _viewModifiers.Add(viewMod);
+        }
+
         public void Unbind(IGameplayRegistry registry)
         {
+            if (_mover != null) _mover.OnModifierAdded -= AttachViewModifier;
+
             foreach (var viewMod in _viewModifiers)
             {
                 viewMod.Unbind();
@@ -120,6 +137,7 @@ namespace BallSort.Gameplay
             if (_mover != null)
             {
                 _mover.OnClickableChanged -= SetInteract;
+                _mover.OnModifierAdded -= AttachViewModifier;
             }
         }
 

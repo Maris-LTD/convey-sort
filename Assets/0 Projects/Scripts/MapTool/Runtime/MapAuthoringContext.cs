@@ -80,6 +80,12 @@ namespace BallSort.MapTool
         [OdinSerialize, NonSerialized, ListDrawerSettings(IsReadOnly = true, ShowFoldout = false)]
         private List<HolderEntry> holders = new();
 
+        // Cấp level, không gắn với holder nào: bảng lộ diện của từng màu ngụy trang.
+        // Odin-serialized cho đồng bộ với holders (cùng một blob serializationData).
+        [Title("Camouflage")]
+        [OdinSerialize, NonSerialized, ListDrawerSettings(IsReadOnly = true, ShowFoldout = false)]
+        private List<CamouflageGroupEntry> camouflageGroups = new();
+
         private static readonly ValueDropdownList<int> MoveDirOptions = new()
         {
             { "Forward (1)", 1 },
@@ -255,5 +261,32 @@ namespace BallSort.MapTool
             holders.RemoveAll(e => e == null || e.view == null);
             return holders.Count != before;
         }
+
+        // ----- Camouflage -----
+
+        public IReadOnlyList<CamouflageGroupEntry> CamouflageGroups => camouflageGroups;
+
+        public CamouflageGroupEntry GetCamouflageGroup(int camoColorId)
+        {
+            foreach (var group in camouflageGroups)
+            {
+                if (group != null && group.camoColorId == camoColorId) return group;
+            }
+            return null;
+        }
+
+        /// <summary>Adds a group, ignoring a colorId that already has one (one group per camo color).</summary>
+        public void RegisterCamouflageGroup(CamouflageGroupEntry entry)
+        {
+            if (entry == null || GetCamouflageGroup(entry.camoColorId) != null) return;
+            camouflageGroups.Add(entry);
+        }
+
+        public void UnregisterCamouflageGroup(int camoColorId)
+        {
+            camouflageGroups.RemoveAll(g => g == null || g.camoColorId == camoColorId);
+        }
+
+        public void ClearCamouflageGroups() => camouflageGroups.Clear();
     }
 }

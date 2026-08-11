@@ -42,7 +42,39 @@ namespace BallSort.MapTool.Editor
                 continueHolders = continueHolders,
                 pathData = BuildTracks(context),
                 lightData = BuildLight(context),
+                camouflageData = BuildCamouflage(context),
             };
+        }
+
+        private static List<CamouflageData> BuildCamouflage(MapAuthoringContext context)
+        {
+            var groups = new List<CamouflageData>();
+            foreach (var group in context.CamouflageGroups)
+            {
+                if (group == null) continue;
+
+                var reveals = new List<BallRevealData>();
+                if (group.reveals != null)
+                {
+                    foreach (var reveal in group.reveals)
+                    {
+                        if (reveal == null) continue;
+                        reveals.Add(new BallRevealData
+                        {
+                            colorId = reveal.colorId,
+                            mechanicType = reveal.mechanicType,
+                        });
+                    }
+                }
+
+                groups.Add(new CamouflageData
+                {
+                    colorId = group.camoColorId,
+                    countsAsCompletion = group.countsAsCompletion,
+                    ballRevealData = reveals,
+                });
+            }
+            return groups;
         }
 
         public bool Export(MapAuthoringContext context, string folderPath, string fileName)

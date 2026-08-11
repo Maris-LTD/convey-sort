@@ -23,7 +23,7 @@ namespace BallSort.Gameplay
                 return false;
             }
 
-            if (GetMoverExclusiveKey(mover) != GetHolderExclusiveKey(modifiers))
+            if (ExclusiveKeys.Of(mover) != ExclusiveKeys.Of(modifiers))
             {
                 return false;
             }
@@ -45,8 +45,10 @@ namespace BallSort.Gameplay
                 return false;
             }
 
+            // So bằng ColorMatchId: camo ball và ball thường cùng colorId là hai nhóm khác nhau, không
+            // được xếp chồng lên nhau (nếu không holder sẽ "hoàn thành" mà không lột được => kẹt màn).
             bool canReceive = !(firstMover != null &&
-                                firstMover.ColorId != mover.ColorId);
+                                firstMover.ColorMatchId != mover.ColorMatchId);
 
             // Step 3: Apply modifier overrides
             foreach (var mod in modifiers)
@@ -59,7 +61,9 @@ namespace BallSort.Gameplay
                 return false;
             }
 
-            if (_colorReservation.IsColorReservedByOtherHolder(mover.ColorId, currentHolder))
+            // Chỗ đặt chỗ chỉ giữ màu THẬT (SameColor holder đăng ký requiredColor), nên camo ball tra
+            // bằng khoá camo của nó và không bị màu thật cùng số chặn.
+            if (_colorReservation.IsColorReservedByOtherHolder(mover.ColorMatchId, currentHolder))
             {
                 return false;
             }
@@ -110,31 +114,6 @@ namespace BallSort.Gameplay
             }
 
             return false;
-        }
-
-        private string GetMoverExclusiveKey(Mover mover)
-        {
-            foreach (var mod in mover.Modifiers)
-            {
-                if (mod is not IExclusiveMoverModifier exclusive) continue;
-                
-                if (mover.IsMaskedBehindOuterLayer(mod)) continue;
-
-                return exclusive.ExclusiveKey;
-            }
-            return null;
-        }
-
-        private string GetHolderExclusiveKey(IReadOnlyList<IHolderModifier> modifiers)
-        {
-            foreach (var mod in modifiers)
-            {
-                if (mod is IExclusiveHolderModifier exclusive)
-                {
-                    return exclusive.ExclusiveKey;
-                }
-            }
-            return null;
         }
 
         private int FindLastEmptySlot(IReadOnlyList<Mover> movers)

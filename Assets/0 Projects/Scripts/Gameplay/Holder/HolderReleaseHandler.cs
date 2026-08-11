@@ -47,7 +47,7 @@ namespace BallSort.Gameplay
             int clickedIndex = movers.IndexOf(mover);
             if (clickedIndex < 0) return;
 
-            int colorId = mover.ColorId;
+            int colorId = mover.ColorMatchId;
             List<int> indicesToRelease = new List<int>();
 
             for (int i = 0; i < movers.Count; i++)
@@ -55,7 +55,7 @@ namespace BallSort.Gameplay
                 var m = movers[i];
                 if (m == null) continue;
 
-                if (m.ColorId == colorId)
+                if (m.ColorMatchId == colorId)
                 {
                     if (m.CanClick)
                     {

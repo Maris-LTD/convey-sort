@@ -55,6 +55,7 @@ namespace BallSort.MapTool.Editor
             BuildHolders(context, data.holders, isContinue: false);
             BuildHolders(context, data.continueHolders, isContinue: true);
             BuildLight(context, data.lightData);
+            BuildCamouflage(context, data.camouflageData);
 
             EditorUtility.SetDirty(context);
 
@@ -86,6 +87,10 @@ namespace BallSort.MapTool.Editor
                 UnityEditor.Undo.DestroyObjectImmediate(context.LightView.gameObject);
                 context.SetLightView(null);
             }
+
+            // RegisterCamouflageGroup bỏ qua colorId đã có, nên không xoá thì nhóm của level trước sẽ
+            // ở lại và đè lên nhóm cùng màu của level đang nạp.
+            context.ClearCamouflageGroups();
         }
 
         private static void BuildTracks(MapAuthoringContext context, List<TrackData> tracks)
@@ -166,6 +171,32 @@ namespace BallSort.MapTool.Editor
                 });
             }
             return list;
+        }
+
+        private static void BuildCamouflage(MapAuthoringContext context, List<CamouflageData> camouflageData)
+        {
+            if (camouflageData == null) return;
+
+            foreach (var group in camouflageData)
+            {
+                if (group == null) continue;
+
+                var entry = new CamouflageGroupEntry(group.colorId)
+                {
+                    countsAsCompletion = group.countsAsCompletion,
+                };
+
+                if (group.ballRevealData != null)
+                {
+                    foreach (var reveal in group.ballRevealData)
+                    {
+                        if (reveal == null) continue;
+                        entry.reveals.Add(new BallRevealEntry(reveal.colorId, reveal.mechanicType));
+                    }
+                }
+
+                context.RegisterCamouflageGroup(entry);
+            }
         }
 
         private void BuildLight(MapAuthoringContext context, LightData lightData)

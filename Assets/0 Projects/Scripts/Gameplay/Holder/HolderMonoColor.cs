@@ -14,10 +14,10 @@ namespace BallSort.Gameplay
 
                 if (!found)
                 {
-                    color = mover.ColorId;
+                    color = mover.ColorMatchId;
                     found = true;
                 }
-                else if (mover.ColorId != color)
+                else if (mover.ColorMatchId != color)
                 {
                     return false;
                 }
