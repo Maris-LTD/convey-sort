@@ -167,7 +167,7 @@ namespace BallSort
         public bool IsRemoveAdsPurchased()
         {
             var boughtProduct = UserData.Data.productBuyeds;
-            bool isRemoveAdsPurchased = boughtProduct.Any(x => x.productId.Contains("removeAds"));
+            bool isRemoveAdsPurchased = boughtProduct.Any(x => x.productId.Contains("remove_ads"));
             return isRemoveAdsPurchased;
         }
 

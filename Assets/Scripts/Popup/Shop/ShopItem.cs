@@ -221,7 +221,7 @@ namespace MNV
         {
             var rewards = new List<RewardData>();
 
-            if (productId.Contains("removeAds"))
+            if (productId.Contains("remove_ads"))
             {
                 rewards.Add(RewardData.RemoveAds());
             }

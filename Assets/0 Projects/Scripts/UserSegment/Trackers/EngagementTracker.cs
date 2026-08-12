@@ -21,7 +21,7 @@ namespace BallSort.UserSegment
             if (data.installDayTicks == 0)
                 data.installDayTicks = now.Date.Ticks;
 
-            RollDailyBonusLocalDay(data, now);
+            SegmentDayRoll.Ensure(data, now);
 
             if (IsNewSession(data, now))
             {
@@ -31,6 +31,7 @@ namespace BallSort.UserSegment
 
                 data.winSession = 0;
                 data.loseSession = 0;
+                data.sessionPlaySeconds = 0;
             }
 
             data.sessionStartTicks = now.Ticks;
@@ -49,8 +50,12 @@ namespace BallSort.UserSegment
                     if (data.playTimes.Count > 0)
                         data.playTimes[^1] += seconds;
 
-                    // Play-time theo ngày local cho Daily Bonus (reset ở RollDailyBonusLocalDay).
+                    // Play-time theo ngày local cho Daily Bonus (reset ở SegmentDayRoll).
                     data.dayPlaySeconds += seconds;
+
+                    // sessionStartTicks bị stamp lại ở mỗi lần resume, không cộng dồn ở đây thì
+                    // play-time/session bị cắt về 0 sau mỗi lần user rời app một lát.
+                    data.sessionPlaySeconds += seconds;
                 }
             }
 
@@ -83,26 +88,8 @@ namespace BallSort.UserSegment
             data.playTimes.Add(0);
             data.dayTotal++;
             // winDay/loseDay/dayPlaySeconds KHÔNG reset ở đây nữa: chúng theo ngày LOCAL
-            // (RollDailyBonusLocalDay) để đồng bộ cổng claim của Daily Bonus, còn block này
+            // (SegmentDayRoll) để đồng bộ cổng claim của Daily Bonus, còn block này
             // theo rrDay/UTC cho analytics.
-        }
-
-        /// <summary>
-        /// Reset các bộ đếm "trong ngày" của Daily Bonus (winDay/loseDay/dayPlaySeconds) theo
-        /// mốc nửa đêm LOCAL, khớp với cổng claim (<see cref="BallSort.OutGame.DailyBonusSaveData"/>
-        /// cũng dùng local date). Tách khỏi rrDay/UTC — rrDay chỉ dùng cho analytics & phân loại D0/D1.
-        /// Cadence reset = đầu session (giống EnsureToday cũ), chỉ khác mốc là local thay vì UTC.
-        /// </summary>
-        private static void RollDailyBonusLocalDay(SegmentTrackingData data, DateTime nowUtc)
-        {
-            long todayLocalTicks = nowUtc.ToLocalTime().Date.Ticks;
-            if (data.dailyDayLocalTicks == todayLocalTicks)
-                return;
-
-            data.dailyDayLocalTicks = todayLocalTicks;
-            data.winDay = 0;
-            data.loseDay = 0;
-            data.dayPlaySeconds = 0;
         }
     }
 }

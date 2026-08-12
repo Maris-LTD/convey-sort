@@ -7,7 +7,7 @@ namespace BallSort.OutGame
     public class IAPDataConfig : IShopData
     {
         private const string Config =
-            "H4sIAAAAAAAA/23QQQrDIBAF0BNNccaY1GVv0BuIJBJCYwPGZuXhq05CEyiCm8fXP9Mv0/tp+5dBozXgLV8CECD1B3QFOgZ1BmxqpNkz4myki5Fmo0tO1Zzac+qS0zWn9fFmweD8srnHsJ6qIFwFuT6yEUhIa7QhumCoiGCoJ63ezjN/V2wvQtW8G6aP5/m4C2uTndJsw+gqyoq46z1vps3Z0fLK+N3f9KiAmvSZ4+RtdH8mbQVIAR3lkbZpc6auiNhkKfYFe6vyKagBAAA=";
+            "H4sIAAAAAAAA/23QWwrDIBAF0BVNcSaa1NWIJBJCY1Py+nLx1dE+LEXw53D1zvTLdDcP298MGq0BL/ESgAChf0uXpMuiKkHJIVlSokLSCUlnpDqpOKlKUtVJzUmtX88mXZ1fTmfssH31QfghzFNgRoIGwrbbdXerEUlEBj5h83ae84/cppQhRu+G6fClD9fJKqNTmO06urIDVix8jRtqY3i05WFW+VkCKiAZjnmfvN3dv3lbAY2AjuJc5xTn4m6UrUndnm2Sa9S0AQAA";
 
         private const string IapKey = "SHOP";
         

@@ -21,6 +21,7 @@ namespace BallSort.UserSegment
             var data = _store.Data;
             data.failNum++;
             data.lastTryAgainNum++;
+            data.loseStreakDay++;
 
             data.loseSession++;
             data.loseDay++;
@@ -33,6 +34,7 @@ namespace BallSort.UserSegment
                 data.firstTryWinNum++;
 
             data.lastTryAgainNum = 0;
+            data.loseStreakDay = 0;
             data.winSession++;
             data.winDay++;
         }

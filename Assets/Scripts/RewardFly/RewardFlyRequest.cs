@@ -8,12 +8,22 @@ namespace MNV.RewardFly
         public string RewardId;
         public RewardTargetId TargetId;
         public RectTransform From;
+
+        /// <summary>Ưu tiên hơn <see cref="From"/> khi HasValue.</summary>
+        public RewardFlySource FromSnapshot;
+
         public int Amount = 1;
 
         public bool PresentFirst;
         public float PresentHold = 0.3f;
 
+        /// <summary>Spawn với đúng size của điểm xuất phát (icon trong popup) rồi mới co về size đích.</summary>
+        public bool StartAtSourceSize;
+
         public Sprite IconOverride;
+
+        /// <summary>Text thay cho "xN" (vd: life hiện dạng thời gian).</summary>
+        public string AmountText;
 
         public Action<int> OnItemArrived;
         public Action OnComplete;

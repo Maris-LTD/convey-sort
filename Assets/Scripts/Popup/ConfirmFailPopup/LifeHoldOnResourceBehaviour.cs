@@ -18,7 +18,7 @@ namespace MNV
             return true;
         }
 
-        public int GetQuantity() { return 1; }
+        public string GetQuantityText() { return "-1"; }
     }
 
     [Serializable]
@@ -45,10 +45,10 @@ namespace MNV
             return _magicStreakController.IsEventActive && _magicStreakController.CurrentStreak > 1; 
         }
 
-        public int GetQuantity()
+        public string GetQuantityText()
         {
             var currentStreak = _magicStreakController.CurrentStreak;
-            return MagicStreakEventController.GetMultiplier(currentStreak);
+            return $"x{MagicStreakEventController.GetMultiplier(currentStreak)}";
         }
     }
 }

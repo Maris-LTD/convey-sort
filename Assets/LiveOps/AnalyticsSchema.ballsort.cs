@@ -2,7 +2,7 @@
 // Constant event schema — game: ballsort
 // SINH TỰ ĐỘNG TỪ big-data/schema/registry/ — ĐỪNG SỬA TAY.
 // Sửa registry rồi chạy: make -C big-data/schema/tools gen
-// core.yaml v1.0.0 · games/ballsort.yaml v1.3.0
+// core.yaml v1.0.0 · games/ballsort.yaml v1.5.0
 // Phần dùng chung (EventName, ParamName, AnalyticsSchema) nằm ở VCGames.LiveOps.Analytics trong package SDK.
 // </auto-generated>
 
@@ -100,6 +100,8 @@ namespace VCGames.LiveOps.Analytics.Game
     {
         /// <summary>class: deadlock</summary>
         public const string Deadlock = "deadlock";
+        /// <summary>class: deadlock</summary>
+        public const string NoMove = "no_move";
         /// <summary>class: other</summary>
         public const string Other = "other";
         /// <summary>class: out_of_resource</summary>
@@ -114,6 +116,7 @@ namespace VCGames.LiveOps.Analytics.Game
         public static readonly string[] All =
         {
             Deadlock,
+            NoMove,
             Other,
             OutOfLives,
             OutOfMoves,
@@ -230,6 +233,7 @@ namespace VCGames.LiveOps.Analytics.Game
         public const string Leaderboard = "leaderboard";
         public const string Journey = "journey";
         public const string InGame = "in_game";
+        public const string ComingSoon = "coming_soon";
         public const string AddSlotPreUsePopup = "add_slot_pre_use_popup";
         public const string AdsConfirmPopup = "ads_confirm_popup";
         public const string BuyBoosterPopup = "buy_booster_popup";
@@ -282,6 +286,7 @@ namespace VCGames.LiveOps.Analytics.Game
             Leaderboard,
             Journey,
             InGame,
+            ComingSoon,
             AddSlotPreUsePopup,
             AdsConfirmPopup,
             BuyBoosterPopup,

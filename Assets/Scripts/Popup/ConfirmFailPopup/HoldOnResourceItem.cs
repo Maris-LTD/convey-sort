@@ -25,10 +25,9 @@ namespace MNV
 
             if (shouldShow)
             {
-                int quantity = behaviour.GetQuantity();
                 if (quantityText != null)
                 {
-                    quantityText.text = $"-{quantity}";
+                    quantityText.text = behaviour.GetQuantityText();
                 }
             }
 

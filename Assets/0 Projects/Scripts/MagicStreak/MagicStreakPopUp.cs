@@ -59,7 +59,7 @@ namespace BallSort.MagicStreak
             }
 
             var rewardPopup = _gamePopup.Show<RewardPopup>();
-            rewardPopup.Setup("Magic Streak!", rewards.ToArray());
+            rewardPopup.Setup("Magic Streak!", 125, rewards.ToArray());
 
             rewardPopup.SetOnHideComplete(() =>
             {

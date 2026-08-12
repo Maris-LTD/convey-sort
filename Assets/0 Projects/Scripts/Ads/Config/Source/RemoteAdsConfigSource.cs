@@ -7,7 +7,7 @@ namespace BallSort
         private const string AdsConfigKey = "CONFIG_IAA";
 
         private const string DefaultConfig =
-            "H4sIAAAAAAAA/42O0QmAQAxDF6qQVA/FZW6RDG97VeingaQ8mo/cGwWdED18QT4wWbKfV0gZK8lKVr6tGWSeH9uVXfOjQxgfxIwGo4MveABwSXPotQAAAA==";
+            "H4sIAAAAAAAA/43OwQnAMAwDwIVckFxCQ5fJIhq+TvVo84vBEgd++D4o6IKYtR3KhkHMYWy23rKCpJNOOkcpEk7N4zgXJf+qTwKf2qK0Hpe6MKG7AAAA";
 
         public string GetRawConfig()
         {

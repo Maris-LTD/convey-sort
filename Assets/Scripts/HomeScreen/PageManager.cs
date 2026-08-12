@@ -102,22 +102,14 @@ namespace MNV
 
             currentType = targetType;
             currentPage = page;
-            tabVisuals[pageIndexes[PageType.Home]].SetSelected(true, 0);
 
-            // BallSort.Analytics.GameScreenAnalytics.ScreenBase(
-            //     VCGames.LiveOps.Analytics.Game.ScreenName.Home);
+            TrackPageOpened(targetType);
         }
 
-        public void Open(PageType targetType)
+        // Vuốt và bấm tab là CÙNG một hành vi "mở page" với người chơi, nên phải sinh cùng bộ log —
+        // để hai đường tự log riêng là cách phễu lệch im lặng (vuốt sang Journey không tính join).
+        private static void TrackPageOpened(PageType targetType)
         {
-            // Bấm tab có thể xảy ra giữa lúc đang drag hoặc đang snap (ngón thứ 2, hoặc tap ngay sau khi thả).
-            // Phải cắt drag trước, nếu không Commit() sẽ ghi đè kết quả Open và để 2 page cùng active.
-            if (swipeDrag != null)
-                swipeDrag.ForceStop();
-
-            if (!pageDict.TryGetValue(targetType, out SlidePage nextPage) || currentPage == nextPage)
-                return;
-
             BallSort.Analytics.GameScreenAnalytics.ScreenBase(targetType.ToString());
 
             if (targetType == PageType.Journey)
@@ -129,6 +121,26 @@ namespace MNV
             if (targetType == PageType.Leaderboard)
                 BallSort.Analytics.GameFunnelAnalytics.EventJoin(
                     VCGames.LiveOps.Analytics.Game.LiveopsEventId.WeeklyReward, oncePerSession: true);
+        }
+
+        // force = điều hướng do hệ thống tự gọi (fly reward kéo về Home, sequence nội bộ),
+        // luôn đi qua gate. Mọi đường do user bấm phải để force = false.
+        public void Open(PageType targetType, bool force = false)
+        {
+            // Gate đang chặn (anim Play/entry sequence/coin fly): bấm tab mà vẫn đổi page sẽ tắt
+            // HomePage → Unity huỷ EntrySequence giữa chừng → mất reward + kẹt overlay tap guard.
+            if (!force && PageSwipeGate.IsBlocked)
+                return;
+
+            // Bấm tab có thể xảy ra giữa lúc đang drag hoặc đang snap (ngón thứ 2, hoặc tap ngay sau khi thả).
+            // Phải cắt drag trước, nếu không Commit() sẽ ghi đè kết quả Open và để 2 page cùng active.
+            if (swipeDrag != null)
+                swipeDrag.ForceStop();
+
+            if (!pageDict.TryGetValue(targetType, out SlidePage nextPage) || currentPage == nextPage)
+                return;
+
+            TrackPageOpened(targetType);
 
             bool moveRight = true;
 

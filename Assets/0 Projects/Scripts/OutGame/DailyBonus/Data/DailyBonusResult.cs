@@ -13,7 +13,5 @@ namespace BallSort.OutGame
             this.mainGifts = mainGifts;
             this.fillerGifts = fillerGifts;
         }
-        
-        public bool IsException => mainGifts != null && mainGifts.Count > 1;
     }
 }

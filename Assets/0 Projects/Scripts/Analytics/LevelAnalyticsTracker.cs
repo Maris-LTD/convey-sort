@@ -72,6 +72,8 @@ namespace BallSort.Analytics
         {
             if (reasonIds == null || reasonIds.Count == 0) return LoaGame.FailReason.Other;
 
+            // Không return ở nhánh default: id lạ phải ĐI TIẾP sang phần tử sau, nếu không
+            // reasonIds = [<id lạ>, "no_move"] bị gom hết về `other` và mất lý do thật.
             foreach (var id in reasonIds)
             {
                 switch (id)

@@ -32,11 +32,14 @@ namespace BallSort.UserSegment
         public int winDay;
         public int loseDay;
 
+        public int loseStreakDay; // streak thua trong NGÀY LOCAL (lastTryAgainNum là counter lifetime)
+
         // Mốc "ngày" cho Daily Bonus: tính theo NGÀY LỊCH LOCAL để đồng bộ với cổng claim
         // (DailyBonusSaveData.HasClaimedToday cũng dùng local date). Tách khỏi rrDay/UTC vì
         // rrDay chỉ dùng cho analytics & phân loại D0/D1 (install-based).
         public long dailyDayLocalTicks; // ticks của local .Date lần reset day-counter gần nhất, 0 = chưa set
         public long dayPlaySeconds;     // giây chơi tích luỹ trong NGÀY LOCAL hiện tại (song song winDay/loseDay)
+        public long sessionPlaySeconds; // giây chơi đã flush của SESSION hiện tại (session gộp qua pause < 5p)
 
         #endregion
 

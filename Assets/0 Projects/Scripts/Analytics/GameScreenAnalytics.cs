@@ -22,6 +22,9 @@ namespace BallSort.Analytics
             ["RemoveColorBoosterPreUI"] = Game.ScreenName.RemoveColorPreUsePopup,
             ["ShuffleBoosterPreUI"] = Game.ScreenName.ShuffleBoosterPreUsePopup,
             ["UndoBoosterPreUI"] = Game.ScreenName.UndoBoosterPreUsePopup,
+            // Tab thứ 5 chưa có nội dung (GameObject `CommingSoon`). Tên enum còn là tên tạm của
+            // game team — map ở đây thay vì đổi enum, để tên tạm không chảy thẳng vào screen_name.
+            ["SomethingIdkReplaceLater"] = Game.ScreenName.ComingSoon,
         };
 
         private static string Resolve(string typeName)
