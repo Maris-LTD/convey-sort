@@ -12,16 +12,42 @@ namespace BallSort.Gameplay
         private Transform _front;
         private Transform _back;
 
+        // Capsule không phải con của ball nên không tự nhận layer của chúng. Booster Shuffle lúc chọn target
+        // kéo riêng layer "InHolder" lên camera top-UI; không bám theo thì capsule chìm dưới lớp mờ và trông
+        // như bị ẩn đi. Layer còn đổi khi ball ra Road/vào Park nên phải theo dõi liên tục, không set một lần.
+        private int _layer = -1;
+
         public void Bind(MoverView front, MoverView back)
         {
             _front = front != null ? front.transform : null;
             _back = back != null ? back.transform : null;
+            _layer = -1;
             UpdateTransform();
+            SyncLayer();
         }
 
         private void LateUpdate()
         {
             UpdateTransform();
+            SyncLayer();
+        }
+
+        private void SyncLayer()
+        {
+            var source = _front != null ? _front : _back;
+            if (source == null) return;
+
+            int layer = source.gameObject.layer;
+            if (layer == _layer) return;
+
+            _layer = layer;
+            ApplyLayer(transform, layer);
+        }
+
+        private static void ApplyLayer(Transform root, int layer)
+        {
+            root.gameObject.layer = layer;
+            for (int i = 0; i < root.childCount; i++) ApplyLayer(root.GetChild(i), layer);
         }
 
         private void UpdateTransform()

@@ -14,6 +14,11 @@ namespace BallSort.Gameplay
                 if (holder.IsCompleted || holder.IsEmpty)
                     return false;
 
+                // Không còn hai khối nào để tráo (ví dụ cả Park là một cụm Chained) thì booster sẽ không
+                // đổi được gì — từ chối target thay vì tiêu booster vô ích.
+                if (!holder.CanShuffleRows)
+                    return false;
+
                 bool canShuffle = true;
                 foreach (var mod in holder.Modifiers)
                 {

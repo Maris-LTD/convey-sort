@@ -6,6 +6,8 @@ namespace BallSort.Gameplay
 {
     public class HolderCompactService
     {
+        private readonly List<Mover> _chainBuffer = new();
+
         public bool NeedsCompaction(Holder holder)
         {
             if (holder == null) return false;
@@ -44,13 +46,25 @@ namespace BallSort.Gameplay
                 if (mover == null) continue;
                 if (Array.IndexOf(packed, mover) >= 0) continue;
 
-                var group = LongMoverReception.GetModifier(mover)?.Group;
-                var partner = group?.Other(mover);
-                bool placed = partner != null && movers.Contains(partner)
-                    ? TryPlacePair(packed, width, group.Leader, group.Follower)
-                    : TryPlaceSingle(packed, mover);
+                bool placed;
 
-                // Bail out without touching the live layout so a half-placed pair can never be committed.
+                // Cụm Chained còn dây phải rơi nguyên khối và đúng căn hàng, nếu không khung xích sẽ vắt
+                // qua hai hàng lệch nhau.
+                var chainBlock = ChainedCompact.GetLiveBlock(mover, movers, width, _chainBuffer);
+                if (chainBlock != null)
+                {
+                    placed = ChainedCompact.TryPlaceBlock(packed, width, chainBlock);
+                }
+                else
+                {
+                    var group = LongMoverReception.GetModifier(mover)?.Group;
+                    var partner = group?.Other(mover);
+                    placed = partner != null && movers.Contains(partner)
+                        ? TryPlacePair(packed, width, group.Leader, group.Follower)
+                        : TryPlaceSingle(packed, mover);
+                }
+
+                // Bail out without touching the live layout so a half-placed pair/cụm can never be committed.
                 if (!placed)
                 {
                     onComplete?.Invoke();

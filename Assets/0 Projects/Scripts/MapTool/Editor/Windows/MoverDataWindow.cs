@@ -24,6 +24,7 @@ namespace BallSort.MapTool.Editor
         }
 
         private readonly IMoverAuthoringService _service = new MoverAuthoringService();
+        private readonly IChainedAuthoringService _chainedService = new ChainedAuthoringService();
 
         // Transient inspector state — never persisted (keeps the window valid to save into a Unity layout).
         [System.NonSerialized] private MapAuthoringContext _context;
@@ -176,6 +177,36 @@ namespace BallSort.MapTool.Editor
             ReselectPreviews();
         }
 
+        [Title("Chained Ball"), PropertyOrder(60), ShowIf(nameof(HasSelection))]
+        [InfoBox("Chọn TRỌN 2..4 hàng liền nhau trong cùng một Park rồi bấm Chain — tool tự cấp groupId " +
+                 "và gán order theo thứ tự hàng (0 = hàng gần miệng Park nhất).")]
+        [Button("Chain Selected Rows"), GUIColor(0.55f, 0.75f, 0.95f)]
+        private void ChainSelected()
+        {
+            if (_context == null) return;
+
+            if (!_chainedService.Chain(_context, _targets, out string error))
+            {
+                EditorUtility.DisplayDialog("Chained Ball", error, "OK");
+                return;
+            }
+
+            ReselectPreviews();
+            Repaint();
+        }
+
+        [PropertyOrder(61), ShowIf(nameof(HasSelection))]
+        [Button("Unchain Selected"), GUIColor(0.9f, 0.6f, 0.5f)]
+        private void UnchainSelected()
+        {
+            if (_context == null) return;
+            if (!_chainedService.Unchain(_context, _targets)) return;
+
+            ReselectPreviews();
+            Repaint();
+        }
+
+        private bool HasSelection => _targets.Count > 0;
         private bool IsSingle => SingleEntry != null;
         private bool IsMulti => _targets.Count > 1;
 

@@ -185,6 +185,9 @@ namespace BallSort.Gameplay
             });
         }
 
+        // Còn ít nhất hai khối tráo được. Park mà toàn bộ các hàng thuộc cùng một cụm Chained => false.
+        public bool CanShuffleRows => _holderShuffle.CanExecute(_movers, Width);
+
         public bool ShuffleMoversByRow(Action onComplete = null)
         {
             bool defaultResult = true;
