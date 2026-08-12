@@ -94,13 +94,22 @@ namespace BallSort.Gameplay
             var holder = FindMyHolder();
             if (holder == null) return;
 
-            int myIndex = holder.Movers.IndexOf(_mover);
-            if (myIndex == -1) return;
+            // Long ball chiếm 2 slot cùng cột nhưng là MỘT viên: nắp Hidden phải mở theo nửa trước
+            // (leader). Nửa sau luôn bị chính leader chắn nên tự nó sẽ không bao giờ đủ điều kiện.
+            int anchorIndex = holder.Movers.IndexOf(RevealAnchor());
+            if (anchorIndex == -1) return;
 
-            if (myIndex < 2 || holder.Movers[myIndex - 2] == null)
+            int width = holder.Width;
+            if (anchorIndex < width || holder.Movers[anchorIndex - width] == null)
             {
                 Reveal();
             }
+        }
+
+        private Mover RevealAnchor()
+        {
+            var group = LongMoverReception.GetModifier(_mover)?.Group;
+            return group != null && group.IsComplete ? group.Leader : _mover;
         }
 
         private Holder FindMyHolder()
@@ -126,6 +135,29 @@ namespace BallSort.Gameplay
 
             var holder = FindMyHolder();
             holder?.UpdateClickableMovers();
+
+            RevealLongPartner();
+        }
+
+        // Hai nửa của long ball phải mở cùng lúc, nếu không nửa sau sẽ ở lại dưới nắp Hidden vĩnh viễn.
+        private void RevealLongPartner()
+        {
+            var partner = LongMoverReception.GetModifier(_mover)?.Group?.Other(_mover);
+            if (partner == null) return;
+
+            foreach (var mod in partner.Modifiers)
+            {
+                if (mod is HiddenMoverModifier hidden) hidden.RevealAsLongPartner();
+            }
+        }
+
+        private void RevealAsLongPartner()
+        {
+            if (_isRevealed) return;
+            // Nửa này còn bị Camouflage bọc ngoài: giữ Hidden lại, OnOuterMaskRemoved sẽ mở sau.
+            if (!IsOutermostMask()) return;
+
+            Reveal();
         }
 
         public void Dispose()

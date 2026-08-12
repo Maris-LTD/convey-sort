@@ -54,7 +54,7 @@ namespace BallSort.Gameplay
                     // chỗ cho một lớp ngoài thì trả về pool im lặng.
                     if (_modifier == null || _modifier.IsRevealed)
                     {
-                        _audio.Play(SfxId.HiddenUnlock, 0.5f);
+                        if (ShouldPlayUnlockSfx()) _audio.Play(SfxId.HiddenUnlock, 0.5f);
                         instance.Open(() => _spawner.Return(instance.gameObject));
                     }
                     else
@@ -75,6 +75,12 @@ namespace BallSort.Gameplay
                     _hiddenPrefabInstance = go.GetComponent<HiddenView>();
                 }
             }
+        }
+        
+        private bool ShouldPlayUnlockSfx()
+        {
+            var longMod = LongMoverReception.GetModifier(_model);
+            return longMod == null || longMod.IsLeader;
         }
 
         public void Unbind()
