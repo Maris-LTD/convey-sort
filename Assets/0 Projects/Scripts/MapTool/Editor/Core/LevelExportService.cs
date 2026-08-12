@@ -44,7 +44,37 @@ namespace BallSort.MapTool.Editor
                 pathData = BuildTracks(context),
                 lightData = BuildLight(context),
                 camouflageData = BuildCamouflage(context),
+                glassConveyors = BuildGlassConveyors(context),
             };
+        }
+
+        // The tunnel is anchored by arc distance along the whole path loop, measured fresh at export time
+        // from the handle positions. Nothing about its shape or its sealed holders is stored: both are
+        // re-derived at load, so reordering or reshaping a path cannot leave stale data behind.
+        private static List<GlassConveyorData> BuildGlassConveyors(MapAuthoringContext context)
+        {
+            var result = new List<GlassConveyorData>();
+
+            var road = new RoadSampler(context.Paths);
+            if (!road.IsValid) return result;
+
+            foreach (var entry in context.GlassConveyors)
+            {
+                if (entry == null || !entry.IsValid) continue;
+
+                result.Add(new GlassConveyorData
+                {
+                    startDistance = (float)road.Project(entry.startHandle.position),
+                    endDistance = (float)road.Project(entry.endHandle.position),
+                    requiredCompletions = entry.requiredCompletions,
+                    nodeCount = entry.nodeCount,
+                    widthScale = entry.widthScale,
+                    depthOffset = entry.depthOffset,
+                    lateralOffset = entry.lateralOffset,
+                });
+            }
+
+            return result;
         }
 
         private static List<CamouflageData> BuildCamouflage(MapAuthoringContext context)

@@ -26,7 +26,7 @@ namespace BallSort.Gameplay
             if (animator == null) animator = GetComponentInChildren<Animator>(true);
         }
 
-        private void OnDisable()
+        protected virtual void OnDisable()
         {
             _countTween?.Kill();
             if (_openRoutine != null)
@@ -36,7 +36,7 @@ namespace BallSort.Gameplay
             }
         }
 
-        public void SetUp(int requiredCompletions)
+        public virtual void SetUp(int requiredCompletions)
         {
             if (animator != null) animator.Play(IdleState, 0, 0f);
 
@@ -56,7 +56,7 @@ namespace BallSort.Gameplay
             }
         }
 
-        public void Open(Action onComplete = null)
+        public virtual void Open(Action onComplete = null)
         {
             if (_openRoutine != null) StopCoroutine(_openRoutine);
             _openRoutine = StartCoroutine(OpenRoutine(onComplete));

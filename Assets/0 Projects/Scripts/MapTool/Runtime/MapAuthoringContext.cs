@@ -43,6 +43,10 @@ namespace BallSort.MapTool
         [SerializeField, Required, AssetsOnly]
         private LightView lightViewPrefab;
 
+        [Tooltip("Runtime GlassConveyor prefab reused as the authoring object so the scene shows the real tunnel.")]
+        [SerializeField, AssetsOnly]
+        private GlassConveyorView glassConveyorPrefab;
+
         [Title("Map Size")]
         [Tooltip("Full play-area width (world units). Camera fits this size; the bounds are centered on this object.")]
         [SerializeField, MinValue(0f)]
@@ -86,6 +90,11 @@ namespace BallSort.MapTool
         [OdinSerialize, NonSerialized, ListDrawerSettings(IsReadOnly = true, ShowFoldout = false)]
         private List<CamouflageGroupEntry> camouflageGroups = new();
 
+        // Cấp level, gắn với path chứ không gắn với holder nào: mái kính chắn một đoạn Road.
+        [Title("Glass Conveyors")]
+        [OdinSerialize, NonSerialized, ListDrawerSettings(IsReadOnly = true, ShowFoldout = false)]
+        private List<GlassConveyorEntry> glassConveyors = new();
+
         private static readonly ValueDropdownList<int> MoveDirOptions = new()
         {
             { "Forward (1)", 1 },
@@ -103,6 +112,8 @@ namespace BallSort.MapTool
         public ColorConfigDb ColorConfigDb => colorConfigDb;
 
         public LightView LightViewPrefab => lightViewPrefab;
+
+        public GlassConveyorView GlassConveyorPrefab => glassConveyorPrefab;
 
         public LightView LightView => lightView;
 
@@ -288,5 +299,49 @@ namespace BallSort.MapTool
         }
 
         public void ClearCamouflageGroups() => camouflageGroups.Clear();
+
+        // ----- Glass Conveyors -----
+
+        public IReadOnlyList<GlassConveyorEntry> GlassConveyors => glassConveyors;
+
+        public int GlassConveyorCount => glassConveyors.Count;
+
+        public GlassConveyorEntry GetGlassConveyorEntry(GlassConveyorView view)
+        {
+            if (view == null) return null;
+            foreach (var entry in glassConveyors)
+            {
+                if (entry != null && entry.view == view) return entry;
+            }
+            return null;
+        }
+
+        public int IndexOf(GlassConveyorView view)
+        {
+            for (int i = 0; i < glassConveyors.Count; i++)
+            {
+                if (glassConveyors[i] != null && glassConveyors[i].view == view) return i;
+            }
+            return -1;
+        }
+
+        public void RegisterGlassConveyor(GlassConveyorEntry entry)
+        {
+            if (entry?.view == null || GetGlassConveyorEntry(entry.view) != null) return;
+            glassConveyors.Add(entry);
+        }
+
+        public void UnregisterGlassConveyor(GlassConveyorView view)
+        {
+            glassConveyors.RemoveAll(e => e == null || e.view == view);
+        }
+
+        /// <summary>Drops entries whose tunnel GameObject was destroyed in the hierarchy.</summary>
+        public bool PruneNullGlassConveyors()
+        {
+            int before = glassConveyors.Count;
+            glassConveyors.RemoveAll(e => e == null || e.view == null);
+            return glassConveyors.Count != before;
+        }
     }
 }

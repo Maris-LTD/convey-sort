@@ -26,8 +26,10 @@ namespace BallSort.GameData
         public LightData lightData;
         
         public List<CamouflageData> camouflageData;
-        
+
+        public List<GlassConveyorData> glassConveyors;
     }
+    
 
     [Serializable]
     public class MoverData
