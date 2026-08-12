@@ -44,9 +44,7 @@ namespace BallSort.Gameplay
             {
                 return false;
             }
-
-            // So bằng ColorMatchId: camo ball và ball thường cùng colorId là hai nhóm khác nhau, không
-            // được xếp chồng lên nhau (nếu không holder sẽ "hoàn thành" mà không lột được => kẹt màn).
+            
             bool canReceive = !(firstMover != null &&
                                 firstMover.ColorMatchId != mover.ColorMatchId);
 
@@ -61,8 +59,7 @@ namespace BallSort.Gameplay
                 return false;
             }
 
-            // Chỗ đặt chỗ chỉ giữ màu THẬT (SameColor holder đăng ký requiredColor), nên camo ball tra
-            // bằng khoá camo của nó và không bị màu thật cùng số chặn.
+            
             if (_colorReservation.IsColorReservedByOtherHolder(mover.ColorMatchId, currentHolder))
             {
                 return false;
@@ -81,7 +78,7 @@ namespace BallSort.Gameplay
                 return true;
             }
 
-            int deepestEmpty = FindLastEmptySlot(holderMovers);
+            int deepestEmpty = FindDeepestEmptySlot(holderMovers, currentHolder.Width);
             if (deepestEmpty == -1) return false;
 
             targetSlotIndex = deepestEmpty;
@@ -116,15 +113,21 @@ namespace BallSort.Gameplay
             return false;
         }
 
-        private int FindLastEmptySlot(IReadOnlyList<Mover> movers)
+        private int FindDeepestEmptySlot(IReadOnlyList<Mover> movers, int width)
         {
-            int index = -1;
-            while (index + 1 <= movers.Count - 1 && movers[index + 1] == null)
+            if (width <= 0) width = 1;
+
+            for (int i = movers.Count - 1; i >= 0; i--)
             {
-                index++;
+                if (movers[i] != null) continue;
+
+                int below = i + width;
+                if (below < movers.Count && movers[below] == null) continue;
+
+                return i;
             }
 
-            return index;
+            return -1;
         }
     }
 }
