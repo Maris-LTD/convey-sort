@@ -236,16 +236,20 @@ namespace MNV
             Debug.LogWarning($"[IAPManager] Store disconnected: {description.message}");
         }
 
-        private void ValidatePurchase(string productId, BundleDetail bundle, PendingOrder order)
+        private void  ValidatePurchase(string productId, BundleDetail bundle, PendingOrder order)
         {
 #if UNITY_EDITOR
             Debug.Log($"[IAPManager] Validate skipped in editor - Product: '{productId}', auto-grant");
             GrantPurchaseReward(bundle, productId, order);
             m_StoreController.ConfirmPurchase(order);
 #else
-            Debug.Log($"[IAPManager] Validate start - Product: '{productId}', ReceiptLength: {order.Info?.Receipt?.Length ?? 0}");
+            // Adjust cần purchaseToken của Google, KHÔNG phải receipt JSON của Unity.
+            // Với GooglePlay, Unity IAP set Info.TransactionID = purchaseToken (GooglePurchaseConverter).
+            var purchaseToken = order.Info?.TransactionID;
+            var receipt = order.Info?.Receipt;
+            Debug.Log($"[IAPManager] Validate start - Product: '{productId}'\nToken: {purchaseToken}\nReceipt: {receipt}");
 
-            AdjustPlayStorePurchase purchase = new AdjustPlayStorePurchase(productId, order.Info.Receipt);
+            AdjustPlayStorePurchase purchase = new AdjustPlayStorePurchase(productId, purchaseToken);
             Adjust.VerifyPlayStorePurchase(purchase, (verificationResult) =>
             {
                 var status = verificationResult?.VerificationStatus?.Trim().ToLowerInvariant() ?? "no_result";
@@ -261,7 +265,8 @@ namespace MNV
                 else
                 {
                     Debug.LogWarning($"[IAPManager] Validate FAILED - Product: '{productId}', Status: {status}, " +
-                        $"Code: {verificationResult?.Code}, Message: {verificationResult?.Message} - no reward granted");
+                        $"Code: {verificationResult?.Code}, Message: {verificationResult?.Message} - no reward granted" +
+                        $"\nToken: {purchaseToken}\nReceipt: {receipt}");
 
                     _onPurchaseSuccess.Remove(productId);
                     _pendingValidation.Remove(productId);
