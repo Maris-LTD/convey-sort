@@ -51,19 +51,10 @@ namespace MNV
 
             yield return new WaitForSeconds(1f);
 
-            yield return InitCMP();
+            yield return InitAds();
 
-#if UNITY_IOS
-        yield return InitATT();
-#else
-            ATTReady = true;
-#endif
-
-            if (AdsManager.Instance != null)
-            {
-                AdsManager.Instance.Init();
-            }
-
+            // Sau InitAds: xin quyền notification khi ATT/CMP dialog đã đóng, tránh 2 dialog hệ thống
+            // chồng nhau trên iOS.
             NotificationService.Init();
         }
 
@@ -99,40 +90,42 @@ namespace MNV
 
         #endregion
 
-        #region CMP
+        #region Ads (MAX + CMP + ATT)
 
-        private IEnumerator InitCMP()
+        // MAX Terms Flow (bật trong AppLovin Integration Manager) show ATT rồi CMP bên trong
+        // InitializeSdk, và OnSdkInitializedEvent chỉ bắn sau khi flow đóng. Nên đây là cổng duy nhất
+        // cho cả 3 cờ — đừng tự gọi ATT/CMP riêng nữa, sẽ hỏi user 2 lần.
+        private IEnumerator InitAds()
         {
+            if (AdsManager.Instance == null)
+            {
+                Debug.LogError("AdsManager.Instance is null. MAX/CMP/ATT skipped.");
+
+                yield break;
+            }
+
             bool done = false;
 
-            ConsentManager.ShowConsent(() =>
+            void OnMaxInitialized(MaxSdkBase.SdkConfiguration config)
             {
+                MaxSdkCallbacks.OnSdkInitializedEvent -= OnMaxInitialized;
+
+                MAXReady = true;
                 CMPReady = true;
+                ATTReady = ATTManager.IsDetermined;
                 done = true;
-            });
 
-            yield return WaitUntilOrTimeout(() => done, 10f);
+                Debug.Log($"MAX Ready: {MAXReady} · Geography: {config.ConsentFlowUserGeography} · ATT Ready: {ATTReady}");
+            }
 
-            Debug.Log($"CMP Ready: {CMPReady}");
-        }
+            MaxSdkCallbacks.OnSdkInitializedEvent += OnMaxInitialized;
 
-        #endregion
+            AdsManager.Instance.Init();
 
-        #region ATT
+            // 30s vì flow có dialog chờ user bấm, không chỉ là network.
+            yield return WaitUntilOrTimeout(() => done, 30f);
 
-        private IEnumerator InitATT()
-        {
-            bool done = false;
-
-            ATTManager.RequestTracking(() =>
-            {
-                ATTReady = true;
-                done = true;
-            });
-
-            yield return WaitUntilOrTimeout(() => done, 10f);
-
-            Debug.Log($"ATT Ready: {ATTReady}");
+            MaxSdkCallbacks.OnSdkInitializedEvent -= OnMaxInitialized;
         }
 
         #endregion
