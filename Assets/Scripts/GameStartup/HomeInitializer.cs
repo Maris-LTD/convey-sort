@@ -22,6 +22,9 @@ namespace MNV
         public static bool LiveOpsReady { get; private set; }
         public static bool AnalyticsReady { get; private set; }
 
+        // Cổng cho Loading scene: true khi ATT/CMP đã đóng (hoặc timeout / không có gì để show).
+        public static bool PrivacyFlowCompleted { get; private set; }
+
         private void Start()
         {
             DontDestroyOnLoad(gameObject);
@@ -101,6 +104,8 @@ namespace MNV
             {
                 Debug.LogError("AdsManager.Instance is null. MAX/CMP/ATT skipped.");
 
+                PrivacyFlowCompleted = true;
+
                 yield break;
             }
 
@@ -112,10 +117,21 @@ namespace MNV
 
                 MAXReady = true;
                 CMPReady = true;
-                ATTReady = ATTManager.IsDetermined;
                 done = true;
 
-                Debug.Log($"MAX Ready: {MAXReady} · Geography: {config.ConsentFlowUserGeography} · ATT Ready: {ATTReady}");
+                // SdkConfiguration.AppTrackingStatus chỉ tồn tại khi target iOS (MaxSdkBase.cs:182).
+#if UNITY_IOS
+                // Unavailable = iOS < 14: không có gì để hỏi, vẫn tính là xong.
+                ATTReady = config.AppTrackingStatus != MaxSdkBase.AppTrackingStatus.NotDetermined;
+
+                string attStatus = config.AppTrackingStatus.ToString();
+#else
+                ATTReady = true;
+
+                string attStatus = "N/A";
+#endif
+
+                Debug.Log($"MAX Ready: {MAXReady} · Geography: {config.ConsentFlowUserGeography} · ATT: {attStatus}");
             }
 
             MaxSdkCallbacks.OnSdkInitializedEvent += OnMaxInitialized;
@@ -126,6 +142,9 @@ namespace MNV
             yield return WaitUntilOrTimeout(() => done, 30f);
 
             MaxSdkCallbacks.OnSdkInitializedEvent -= OnMaxInitialized;
+
+            // Set cả khi timeout: consent hỏng không được phép treo Loading scene mãi.
+            PrivacyFlowCompleted = true;
         }
 
         #endregion
