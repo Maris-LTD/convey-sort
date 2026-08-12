@@ -71,7 +71,7 @@ namespace BallSort.Journey
             if (hasPendingLevel && levelRewards != null && levelRewards.Count > 0)
             {
                 var rewardPopup = _gamePopup.Show<RewardPopup>();
-                rewardPopup.Setup("Journey Rewards!", levelRewards.ToArray());
+                rewardPopup.Setup("Journey Rewards!", 100, levelRewards.ToArray());
                 RewardGranter.GrantAll(levelRewards, VCGames.LiveOps.Analytics.Game.Source.Journey);
             }
         }

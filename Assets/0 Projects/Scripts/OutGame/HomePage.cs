@@ -43,6 +43,7 @@ namespace BallSort.OutGame
         [Inject] private readonly ISegmentTrackingStore _segmentStore;
 
         private DailyBonusPresenter _dailyBonus;
+        private bool _coinFlyGuardOn;
 
         private DailyBonusPresenter DailyBonus =>
             _dailyBonus ??= new DailyBonusPresenter(new DailyBonusService(dailyBonusConfig, _segmentStore));
@@ -115,7 +116,17 @@ namespace BallSort.OutGame
 
         // EntrySequence bị Unity huỷ khi page tắt (bấm tab khác giữa chừng) → SetInputBlocked(false)
         // ở cuối coroutine không bao giờ chạy, gate + button kẹt vĩnh viễn. Phải tự nhả ở đây.
-        private void OnDisable() { SetInputBlocked(false); }
+        // Overlay tap guard cũng vậy: bỏ sót là toàn game hết ăn tap.
+        private void OnDisable()
+        {
+            SetInputBlocked(false);
+
+            if (_coinFlyGuardOn)
+            {
+                _coinFlyGuardOn = false;
+                CoinFlyTapGuard.SetActive(false);
+            }
+        }
 
         private void RefreshOfferButtons()
         {
@@ -253,11 +264,18 @@ namespace BallSort.OutGame
 
             _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache: true,
                 source: VCGames.LiveOps.Analytics.Game.Source.DailyBonus);
-            rewardPopup.Setup("Collect Reward!", new RewardData(ItemType.Coin, GameConfigAdapter.DefaultCoin));
+            rewardPopup.Setup("Collect Reward!", 100, new RewardData(ItemType.Coin, GameConfigAdapter.DefaultCoin));
             PopupManager.Instance.Show<RewardPopup>();
 
             yield return null;
+            yield return WaitRewardPopupDone();
+        }
+
+        // Popup tắt xong mới tới màn fly reward; chờ cả hai để không chèn popup kế tiếp lên giữa màn fly.
+        private IEnumerator WaitRewardPopupDone()
+        {
             yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
+            yield return new WaitUntil(() => !MNV.RewardFly.RewardClaimFlyRunner.IsPlaying);
         }
 
         private IEnumerator ClaimWelcomeBack()
@@ -271,10 +289,10 @@ namespace BallSort.OutGame
 
             RewardData[] rewards = currentConfig.ToRewards();
             WelcomeBackService.Claim(currentConfig);
-            PopupManager.Instance.Show<RewardPopup>().Setup("Welcome back!", rewards);
+            PopupManager.Instance.Show<RewardPopup>().Setup("Welcome back!", 100, rewards);
 
             yield return null;
-            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
+            yield return WaitRewardPopupDone();
         }
 
         private IEnumerator PresentOffers()
@@ -342,7 +360,7 @@ namespace BallSort.OutGame
             _journeyController.RefreshPendingRewards();
 
             if (_journeyController.PendingChapterReward || _journeyController.PendingLevelReward)
-                PageManager.Instance.Open(PageType.Journey);
+                PageManager.Instance.Open(PageType.Journey, force: true);
 
             yield break;
         }
@@ -355,9 +373,11 @@ namespace BallSort.OutGame
             bool done = false;
             // Coin đang bay: button trên Home đã disable, overlay này bắt tap để bung
             // toast "Please wait" làm phản hồi cho user.
+            _coinFlyGuardOn = true;
             CoinFlyTapGuard.SetActive(true, coinFlyWaitMessage);
             coinRewardPresenter.Play(() => done = true);
             yield return new WaitUntil(() => done);
+            _coinFlyGuardOn = false;
             CoinFlyTapGuard.SetActive(false);
         }
 
@@ -382,7 +402,7 @@ namespace BallSort.OutGame
         public void TestReward(RewardData[] rewards)
         {
             var popupRW = PopupManager.Instance.Get<RewardPopup>();
-            popupRW.Setup("Welcome back!", rewards);
+            popupRW.Setup("Welcome back!", 100, rewards);
             PopupManager.Instance.Show<RewardPopup>();
         }
     }

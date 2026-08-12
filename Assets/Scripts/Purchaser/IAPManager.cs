@@ -287,7 +287,7 @@ namespace MNV
                 $"Price: {bundle.price}, EV: {bundle.GetEV()}");
 
             HidePurchaseProcessing();
-            PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!",bundle.Rewards.ToArray());
+            PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!",100, bundle.Rewards.ToArray());
             RewardGranter.GrantAll(bundle.Rewards, LoaGame.Source.Iap);
             UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
 
