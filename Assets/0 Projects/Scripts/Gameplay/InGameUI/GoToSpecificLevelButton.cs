@@ -31,8 +31,18 @@ namespace BallSort.Gameplay
             {
                 _loadingPopup.SetOnShowComplete(() =>
                 {
-                    _levelFlowService.ToggleInGame(level);
-                    _loadingPopup.TweenProgress(1, 0.5f, () => _gamePopup.Hide<LoadingPopup>());
+                    // Phải qua GotoInGame chứ không ToggleInGame: nhảy thẳng vào board thì SDK không
+                    // fetch level đích, LevelLoader chỉ còn đọc cache và rơi về bản bundled trong
+                    // project — tức QA soi một bộ level khác hẳn bộ đang live trên console.
+                    // Tween chạy trong onEntered vì cổng chờ mạng tới 3s: tắt loading theo nhịp 0.5s
+                    // cũ sẽ để màn hình trống từ lúc loading tắt tới lúc board dựng.
+                    bool entered = _levelFlowService.GotoInGame(level,
+                        () => _loadingPopup.TweenProgress(1, 0.5f, () => _gamePopup.Hide<LoadingPopup>()));
+
+                    // Bị chặn (một cú vào màn khác đang trong cổng) = không ai bắn onEntered nữa.
+                    // StartManualLoading đã tắt auto-hide, nên không tự dọn ở đây là overlay kẹt cứng
+                    // tới hết phiên. Cửa sổ này rộng đúng 3s khi blob còn nguội — lúc QA hay bấm dồn.
+                    if (!entered) _gamePopup.Hide<LoadingPopup>();
                 });
             }
 
