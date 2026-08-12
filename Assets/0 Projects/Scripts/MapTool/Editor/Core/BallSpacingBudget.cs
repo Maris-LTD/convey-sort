@@ -9,7 +9,7 @@ namespace BallSort.MapTool.Editor
     // around the authored duration — otherwise the release timing drifts away from the tuned animations.
     public readonly struct BallSpacingBudget
     {
-        public const float DurationPlus = 0.01f;
+        public const float DurationPlus = 0.005f;
         public const float DurationMinus = 0.005f;
 
         // Guards the integer bounds against float noise (a length that divides exactly would otherwise
