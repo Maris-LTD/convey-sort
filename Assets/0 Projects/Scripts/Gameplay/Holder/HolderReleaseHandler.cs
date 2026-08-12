@@ -19,7 +19,8 @@ namespace BallSort.Gameplay
         private readonly Action<int, float> _onMoverReleasedCallback;
         private readonly List<Mover> _chainBuffer = new();
 
-        public HolderReleaseHandler(Holder holder, MoverMovementData movementData, HolderState holderState, IGameStatusService gameStatusService, Action<int, float> onMoverReleasedCallback)
+        public HolderReleaseHandler(Holder holder, MoverMovementData movementData, HolderState holderState,
+            IGameStatusService gameStatusService, Action<int, float> onMoverReleasedCallback)
         {
             _holder = holder;
             _movementData = movementData;
@@ -83,13 +84,14 @@ namespace BallSort.Gameplay
                 return;
             }
 
-            if (indicesToRelease.Count > allowedToRelease)
-            {
-                indicesToRelease = indicesToRelease.GetRange(0, allowedToRelease);
-            }
+            // Cắt theo sức chứa Road, tính theo đơn vị: cặp Long chiếm 2 chỗ và luôn ra nguyên cặp.
+            LongMoverReleaseGuard.TrimToCapacity(movers, indicesToRelease, allowedToRelease);
 
-            // Never release one half of a Long pair without the other.
-            LongMoverReleaseGuard.EnsureAtomicPairs(movers, indicesToRelease);
+            if (indicesToRelease.Count == 0)
+            {
+                _audio.Play(SfxId.TapOutFail);
+                return;
+            }
 
             // Release matching movers with staggered delays
             float delay = 0f;
@@ -111,8 +113,8 @@ namespace BallSort.Gameplay
                     delay += staggerTime;
                 }
             }
-            
-            _audio.Play(SfxId.TapOutSuccess,0.5f);
+
+            _audio.Play(SfxId.TapOutSuccess, 0.5f);
             _haptic.Play(HapticType.Selection);
 
             _holder.UpdateClickableMovers();
