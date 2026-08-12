@@ -19,11 +19,29 @@ namespace MNV
 
         private void OnEnable()
         {
-            idClicked = UserData.Data.avatarId;
+            RestoreSavedAvatar();
             forceRename = UsernameValidator.IsDefaultName(UserData.Data.playerName);
 
             usernameInput.SetTextWithoutNotify(forceRename ? string.Empty : UserData.Data.playerName);
             RefreshCloseButtons();
+        }
+
+        private void RestoreSavedAvatar()
+        {
+            idClicked = UserData.Data.avatarId;
+
+            Sprite saved = AvatarDatabase.GetAvatar(idClicked);
+            if (saved != null)
+                img.sprite = saved;
+
+            if (cells == null)
+                return;
+
+            foreach (var cell in cells)
+            {
+                if (cell != null)
+                    cell.Refersh(idClicked);
+            }
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
