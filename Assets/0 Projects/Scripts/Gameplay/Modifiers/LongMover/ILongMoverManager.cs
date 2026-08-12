@@ -4,5 +4,7 @@ namespace BallSort.Gameplay
     {
         void Initialize();
         LongMoverGroup GetGroup(int groupId);
+        
+        int CountPendingPairs(int colorMatchId, Holder targetHolder);
     }
 }
