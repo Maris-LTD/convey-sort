@@ -109,15 +109,23 @@ namespace BallSort.MapTool.Editor
             {
                 SpawnMoverPreviews(context, holder);
             }
-            RebuildFrozenGroups(context);
-            LongMoverGroupPreviewBuilder.Rebuild(context);
+            RebuildGroupVisuals(context);
         }
 
         public void RefreshPreviews(MapAuthoringContext context, HolderView holder)
         {
             SpawnMoverPreviews(context, holder);
+            RebuildGroupVisuals(context);
+        }
+
+        // Chuẩn hoá cụm Chained TRƯỚC khi dựng lại visual: mọi thao tác thêm/xoá/di chuyển mover đều làm
+        // lệch lưới hàng, nên order/groupId phải được tính lại từ vị trí hiện tại rồi mới vẽ.
+        private static void RebuildGroupVisuals(MapAuthoringContext context)
+        {
+            ChainedGroupNormalizer.Normalize(context);
             RebuildFrozenGroups(context);
             LongMoverGroupPreviewBuilder.Rebuild(context);
+            ChainedGroupPreviewBuilder.Rebuild(context);
         }
 
         // Spawns the colored mover previews (and per-mover modifier visuals) for a single holder.
@@ -263,8 +271,7 @@ namespace BallSort.MapTool.Editor
             {
                 if (entry?.view != null) SpawnMoverPreviews(context, entry.view);
             }
-            RebuildFrozenGroups(context);
-            LongMoverGroupPreviewBuilder.Rebuild(context);
+            RebuildGroupVisuals(context);
         }
 
         public void SyncFrozenRemaining(MapAuthoringContext context, int groupId, int remaining)

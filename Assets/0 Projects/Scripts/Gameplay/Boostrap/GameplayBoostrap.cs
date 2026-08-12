@@ -68,6 +68,7 @@ namespace BallSort.Gameplay
             EjectService<IColorReservationService>.Register(new ColorReservationService());
             EjectService<IFrozenManager>.Register(new FrozenManager(_eventBus));
             EjectService<ILongMoverManager>.Register(new LongMoverManager(_eventBus, registry));
+            EjectService<IChainedMoverManager>.Register(new ChainedMoverManager(_eventBus));
             EjectService<ILockManager>.Register(new LockManager());
             EjectService<ICamouflageRevealService>.Register(new CamouflageRevealService());
             EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory(_eventBus));
@@ -84,6 +85,7 @@ namespace BallSort.Gameplay
             DisposeAndUnregister<IColorReservationService>();
             DisposeAndUnregister<IFrozenManager>();
             DisposeAndUnregister<ILongMoverManager>();
+            DisposeAndUnregister<IChainedMoverManager>();
             DisposeAndUnregister<ILockManager>();
             DisposeAndUnregister<ICamouflageRevealService>();
             DisposeAndUnregister<IBoosterInventory>();

@@ -29,6 +29,7 @@ namespace BallSort.Gameplay.Modifiers
             RegisterMapping(Prefix + nameof(LongMoverModifier), Prefix + nameof(LongMoverViewModifier));
             RegisterMapping(Prefix + nameof(GarageHolderModifier), Prefix + nameof(GarageViewHolderModifier));
             RegisterMapping(Prefix + nameof(CamouflageMoverModifier), Prefix + nameof(CamouflageMoverViewModifier));
+            RegisterMapping(Prefix + nameof(ChainedMoverModifier), Prefix + nameof(ChainedMoverViewModifier));
             _initialized = true;
         }
 

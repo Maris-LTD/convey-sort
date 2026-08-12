@@ -17,6 +17,7 @@ namespace BallSort.Gameplay
         private readonly HolderState _holderState;
         private readonly IGameStatusService _gameStatusService;
         private readonly Action<int, float> _onMoverReleasedCallback;
+        private readonly List<Mover> _chainBuffer = new();
 
         public HolderReleaseHandler(Holder holder, MoverMovementData movementData, HolderState holderState, IGameStatusService gameStatusService, Action<int, float> onMoverReleasedCallback)
         {
@@ -47,24 +48,30 @@ namespace BallSort.Gameplay
             int clickedIndex = movers.IndexOf(mover);
             if (clickedIndex < 0) return;
 
-            int colorId = mover.ColorMatchId;
             List<int> indicesToRelease = new List<int>();
 
-            for (int i = 0; i < movers.Count; i++)
+            // Cụm Chained ra Road nguyên cụm và KHÔNG theo rào màu (một cụm có thể gồm nhiều màu). Chỗ cắt
+            // theo sức chứa Road bên dưới chính là "ngắt xích": phần đầu cụm ra, phần còn lại đứt dây ở lại.
+            if (!ChainedRelease.TryBuildReleaseSet(movers, mover, _chainBuffer, indicesToRelease))
             {
-                var m = movers[i];
-                if (m == null) continue;
+                int colorId = mover.ColorMatchId;
 
-                if (m.ColorMatchId == colorId)
+                for (int i = 0; i < movers.Count; i++)
                 {
-                    if (m.CanClick)
+                    var m = movers[i];
+                    if (m == null) continue;
+
+                    if (m.ColorMatchId == colorId)
                     {
-                        indicesToRelease.Add(i);
+                        if (m.CanClick)
+                        {
+                            indicesToRelease.Add(i);
+                        }
                     }
-                }
-                else
-                {
-                    break;
+                    else
+                    {
+                        break;
+                    }
                 }
             }
 
