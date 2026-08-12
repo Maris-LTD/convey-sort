@@ -2,6 +2,7 @@ using AdjustSdk;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BallSort.GameFlow;
 using UnityEngine;
 using UnityEngine.Purchasing;
 using BallSort.OutGame;
@@ -17,7 +18,9 @@ namespace MNV
         private Dictionary<string, (BundleDetail bundle, PendingOrder order)> _pendingValidation = new();
 
         private readonly Dictionary<string, Action> _onPurchaseSuccess = new();
+        private IGameContextService _context;
 
+        
         // Nơi khởi luồng mua (PurchaseWhere.*) theo productId — để iap_purchase/failed ghi đúng 'where'
         // cho breakdown "by where" (Excel R28). Set ở BuyIAP, đọc lúc grant/fail.
         private readonly Dictionary<string, string> _pendingWhere = new();
@@ -27,6 +30,8 @@ namespace MNV
         void Start()
         {
             InitializePurchasing();
+            
+            _context = Eject.GetService<IGameContextService>();
         }
 
         async void InitializePurchasing()
@@ -293,7 +298,7 @@ namespace MNV
 
             HidePurchaseProcessing();
             PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!",100, bundle.Rewards.ToArray());
-            RewardGranter.GrantAll(bundle.Rewards, LoaGame.Source.Iap);
+            RewardGranter.GrantAll(bundle.Rewards, LoaGame.Source.Iap, addToCache: !_context?.IsInGame ?? false);
             UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
 
             // Analytics IAP: dùng giá THẬT từ store (micros tiền tệ bản địa) + TransactionID store,

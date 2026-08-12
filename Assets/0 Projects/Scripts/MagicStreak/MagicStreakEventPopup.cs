@@ -192,7 +192,7 @@ namespace BallSort.MagicStreak
             }
 
             // Claim xong: progress/claimed đã đổi → tween lại toàn bộ dải bar.
-            RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.MagicStreak);
+            RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.MagicStreak, true);
             RefreshRewardCells(animate: true);
             ShowRewardPopup(rewards);
             _magicStreakController.RefreshSlider();

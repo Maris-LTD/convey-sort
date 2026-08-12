@@ -72,10 +72,19 @@ namespace MNV.RewardFly
         }
 
         // Reserve() đã chặn input từ lúc bấm nút; nếu rốt cuộc không bay thì phải nhả ra.
+        // Quà booster/life được grant dạng hoãn (addToCache) cũng phải cộng ngay tại đây,
+        // không thì không có màn fly nào để nhả chúng ra.
         private static void ReleaseIdleBlock(RewardClaimFlyRunner runner)
         {
+            FlushPendingRewards();
+
             if (runner != null && !runner._running)
                 runner.SetInputBlocked(false);
+        }
+
+        private static void FlushPendingRewards()
+        {
+            Eject.GetService<IGameRewardCache>()?.FlushPending();
         }
 
         private static RewardClaimFlyRunner Runner
@@ -91,6 +100,9 @@ namespace MNV.RewardFly
 
         private void OnDestroy()
         {
+            // Scene đổi giữa lúc đang bay: quà hoãn phải cộng ngay, không thì mất trắng.
+            FlushPendingRewards();
+
             // Gate là static: scene đổi giữa lúc đang bay mà không nhả thì swipe chết luôn.
             PageSwipeGate.Unblock(this);
 
@@ -133,6 +145,9 @@ namespace MNV.RewardFly
 
             _running = false;
 
+            // Chốt chặn: plan không có chặng item (quà bị lọc amount <= 0) thì pending vẫn phải cộng.
+            FlushPendingRewards();
+
             // Reserve() của popup kế tiếp có thể đã chặn lại → đừng nhả đè lên nó.
             if (!_reserved)
                 SetInputBlocked(false);
@@ -154,12 +169,16 @@ namespace MNV.RewardFly
 
             int remaining = steps.Count;
             bool isCoinStage = false;
+            bool isItemStage = false;
+            float maxDelay = 0f;
 
             for (int i = 0; i < steps.Count; i++)
             {
                 RewardClaimStep step = steps[i];
                 bool isCoin = step.RewardId == RewardIds.Coin;
                 isCoinStage |= isCoin;
+                isItemStage |= !isCoin;
+                maxDelay = Mathf.Max(maxDelay, step.Delay);
 
                 GameServices.RewardFly.Fly(new RewardFlyRequest
                 {
@@ -171,16 +190,22 @@ namespace MNV.RewardFly
                     IconOverride = step.Icon,
                     AmountText = step.AmountText,
                     StartAtSourceSize = step.StartAtSourceSize,
+                    StartDelay = step.Delay,
                     OnItemArrived = isCoin ? ReleaseCoinShare : (System.Action<int>)null,
                     OnComplete = () => remaining--
                 });
             }
 
-            float deadline = Time.time + StageTimeout;
+            float deadline = Time.time + StageTimeout + maxDelay;
             yield return new WaitUntil(() => remaining <= 0 || Time.time >= deadline);
 
             if (isCoinStage && _coinData != null)
                 _coinData.ReleaseCache(_coinData.CachedCoin);
+
+            // Booster/life cộng thật khi icon đã tới đích (hoặc hết StageTimeout) → thanh life
+            // và số booster nhảy đúng lúc item chạm nơi, không nhảy trước lúc popup vừa đóng.
+            if (isItemStage)
+                FlushPendingRewards();
 
             yield return new WaitForSeconds(StageGap);
         }
