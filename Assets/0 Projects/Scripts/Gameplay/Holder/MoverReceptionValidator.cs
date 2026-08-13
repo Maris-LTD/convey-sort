@@ -7,6 +7,7 @@ namespace BallSort.Gameplay
     public class MoverReceptionValidator
     {
         [Inject] private readonly IColorReservationService _colorReservation;
+        [Inject] private readonly ILongMoverManager _longMoverManager;
 
         public bool CanReceive(Mover mover,
             IReadOnlyList<Mover> holderMovers,
@@ -80,6 +81,14 @@ namespace BallSort.Gameplay
 
             int deepestEmpty = FindDeepestEmptySlot(holderMovers, currentHolder.Width);
             if (deepestEmpty == -1) return false;
+            
+            int pendingPairs = _longMoverManager?.CountPendingPairs(mover.ColorMatchId, currentHolder) ?? 0;
+            if (pendingPairs > 0 &&
+                LongMoverReception.TryGetPairSafeSlot(holderMovers, currentHolder.Width, pendingPairs, out int safeSlot))
+            {
+                targetSlotIndex = safeSlot;
+                return true;
+            }
 
             targetSlotIndex = deepestEmpty;
             return true;
