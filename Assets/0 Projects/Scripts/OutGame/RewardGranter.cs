@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using BallSort;
 using BallSort.Analytics;
 using BallSort.Gameplay;
+using Electron.Eject;
 using VCGames.LiveOps.Analytics.Game;
 
 namespace MNV
@@ -9,13 +11,17 @@ namespace MNV
     {
         // source = hằng Source.* (registry): iap / daily_bonus / leaderboard / rewarded_ad /
         // level_win / liveops_event. Truyền để analytics phân tách nguồn coin/booster.
-        public static void GrantAll(IEnumerable<RewardData> rewards, string source)
+        // addToCache = true khi sau đó có màn reward fly: coin cộng vào data ngay nhưng bị giữ khỏi
+        // DisplayCoin, còn booster/life thì HOÃN cộng — cả hai chỉ hiện ra khi item bay tới đích
+        // (RewardClaimFlyRunner gọi ReleaseCache/FlushPending).
+        // Chỉ bật khi chắc chắn có fly, không thì cache không ai nhả và UI hụt quà.
+        public static void GrantAll(IEnumerable<RewardData> rewards, string source, bool addToCache = false)
         {
             foreach (var reward in rewards)
-                Grant(reward, source);
+                Grant(reward, source, addToCache);
         }
 
-        private static void Grant(RewardData reward, string source)
+        private static void Grant(RewardData reward, string source, bool addToCache)
         {
             switch (reward.itemType)
             {
@@ -25,24 +31,62 @@ namespace MNV
                     GameEconomyAnalytics.Earn(ResourceType.RemoveAds, 1, source);
                     break;
                 case ItemType.Coin:
-                    UserData.AddCoin(reward.amount, true, source: source);
+                    AddCoin(reward.amount, source, addToCache);
                     break;
                 case ItemType.Live:
-                    UserData.SetUnlimitedLife(reward.amount);
+                    AddUnlimitedLife(reward.amount, addToCache);
                     break;
                 case ItemType.Booster1:
-                    UserData.AddQuantity(BoosterType.Undo, reward.amount, source);
+                    AddBooster(BoosterType.Undo, reward.amount, source, addToCache);
                     break;
                 case ItemType.Booster2:
-                    UserData.AddQuantity(BoosterType.Shuffle, reward.amount, source);
+                    AddBooster(BoosterType.Shuffle, reward.amount, source, addToCache);
                     break;
                 case ItemType.Booster3:
-                    UserData.AddQuantity(BoosterType.AddSlot, reward.amount, source);
+                    AddBooster(BoosterType.AddSlot, reward.amount, source, addToCache);
                     break;
                 case ItemType.Booster4:
-                    UserData.AddQuantity(BoosterType.RemoveColor, reward.amount, source);
+                    AddBooster(BoosterType.RemoveColor, reward.amount, source, addToCache);
                     break;
             }
+        }
+
+        // Scene gameplay/bootstrap có thể chưa register GameUserData → fallback thẳng UserData
+        // để không nuốt quà, đổi lại lần đó không có cache.
+        private static void AddCoin(int amount, string source, bool addToCache)
+        {
+            IGameCoinData coinData = Eject.GetService<IGameCoinData>();
+            if (coinData == null)
+            {
+                UserData.AddCoin(amount, true, source: source);
+                return;
+            }
+
+            coinData.AddCoin(amount, isEventCallLater: true, addToCache: addToCache, source: source);
+        }
+
+        private static void AddBooster(BoosterType boosterType, int amount, string source, bool addToCache)
+        {
+            IGameBoosterData boosterData = Eject.GetService<IGameBoosterData>();
+            if (boosterData == null)
+            {
+                UserData.AddQuantity(boosterType, amount, source);
+                return;
+            }
+
+            boosterData.AddQuantity(boosterType, amount, source, addToCache);
+        }
+
+        private static void AddUnlimitedLife(int minutes, bool addToCache)
+        {
+            IGameLiveData liveData = Eject.GetService<IGameLiveData>();
+            if (liveData == null)
+            {
+                UserData.SetUnlimitedLife(minutes);
+                return;
+            }
+
+            liveData.SetUnlimitedLife(minutes, addToCache);
         }
     }
 }

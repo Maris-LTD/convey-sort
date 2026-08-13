@@ -1,4 +1,5 @@
 using AdjustSdk;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,7 +19,7 @@ namespace MNV
 #if UNITY_ANDROID
             string appToken = "2balgc03c8n4";
 #elif UNITY_IOS
-        string appToken = "YOUR_IOS_TOKEN";
+        string appToken = "aj56w1wgjoqo";
 #else
         string appToken = string.Empty;
 #endif
@@ -67,8 +68,11 @@ namespace MNV
             Adjust.TrackEvent(adjustEvent);
         }
 
-        private static void TrackAdRevenue(MaxSdkBase.AdInfo adInfo)
+        public static void TrackAdRevenue(MaxSdkBase.AdInfo adInfo)
         {
+            if (!isInitialized)
+                return;
+
             AdjustAdRevenue adjustAdRevenue = new AdjustAdRevenue("applovin_max_sdk");
 
             adjustAdRevenue.SetRevenue(adInfo.Revenue, "USD");
@@ -78,10 +82,48 @@ namespace MNV
 
             Adjust.TrackAdRevenue(adjustAdRevenue);
         }
+
+        // transactionId: Android = purchaseToken của Google, iOS = transactionId của StoreKit.
+        // Verify + track doanh thu trong CÙNG một call: bản Verify... thuần chỉ xác thực, Adjust
+        // không ghi nhận revenue -> ROAS IAP bằng 0.
+        public static void VerifyAndTrackPurchase(
+            string productId,
+            string transactionId,
+            double revenue,
+            string currency,
+            Action<AdjustPurchaseVerificationResult> onVerified)
+        {
+            var adjustEvent = new AdjustEvent(AdjustEvents.IAP)
+            {
+                ProductId = productId,
+                DeduplicationId = transactionId,
+            };
+
+            if (revenue > 0d && !string.IsNullOrEmpty(currency))
+                adjustEvent.SetRevenue(revenue, currency);
+
+#if UNITY_IOS
+            adjustEvent.TransactionId = transactionId;
+
+            Adjust.VerifyAndTrackAppStorePurchase(adjustEvent, onVerified);
+#elif UNITY_ANDROID
+            adjustEvent.PurchaseToken = transactionId;
+
+            Adjust.VerifyAndTrackPlayStorePurchase(adjustEvent, onVerified);
+#else
+            onVerified?.Invoke(null);
+#endif
+        }
     }
 
     public class AdjustEvents
     {
+#if UNITY_ANDROID
         public const string IAP = "ry3fa9";
+#elif UNITY_IOS
+        public const string IAP = "guxk1i";
+#else
+        public const string IAP = "ry3fa9";
+#endif
     }
 }

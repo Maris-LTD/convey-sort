@@ -56,8 +56,11 @@ namespace MNV.Advertising
         {
             if (Instance == this)
             {
-                interstitialAd.OnRevenuePaid -= OnAdRevenuePaid;
-                rewardedAd.OnRevenuePaid -= OnAdRevenuePaid;
+                if (interstitialAd != null)
+                    interstitialAd.OnRevenuePaid -= RaiseAdRevenuePaid;
+
+                if (rewardedAd != null)
+                    rewardedAd.OnRevenuePaid -= RaiseAdRevenuePaid;
 
                 interstitialAd?.Dispose();
                 rewardedAd?.Dispose();
@@ -80,17 +83,52 @@ namespace MNV.Advertising
         {
             IsInitialized = true;
 
-            interstitialAd = new InterstitialAd(this, adConfig.interHigh, adConfig.interMedium, adConfig.interLow);
-            interstitialAd.OnRevenuePaid += OnAdRevenuePaid;
+            
+#if UNITY_ANDROID
+            string bannerId = adConfig.banner;
+            string interHighId = adConfig.interHigh;
+            string interMediumId = adConfig.interMedium;
+            string interLowId = adConfig.interLow;
+            string rewardHighId = adConfig.rewardHigh;
+            string rewardMediumId = adConfig.rewardMedium;
+            string rewardLowId = adConfig.rewardLow;
+#elif UNITY_IOS
+            string bannerId = adConfig.bannerIos;
+            string interHighId = adConfig.interHighIos;
+            string interMediumId = adConfig.interMediumIos;
+            string interLowId = adConfig.interLowIos;
+            string rewardHighId = adConfig.rewardHighIos;
+            string rewardMediumId = adConfig.rewardMediumIos;
+            string rewardLowId = adConfig.rewardLowIos;
+#else
+            string bannerId = adConfig.banner;
+            string interHighId = adConfig.interHigh;
+            string interMediumId = adConfig.interMedium;
+            string interLowId = adConfig.interLow;
+            string rewardHighId = adConfig.rewardHigh;
+            string rewardMediumId = adConfig.rewardMedium;
+            string rewardLowId = adConfig.rewardLow;
+#endif
+            
+            
+            interstitialAd = new InterstitialAd(this, interHighId, interMediumId, interLowId);
+            interstitialAd.OnRevenuePaid += RaiseAdRevenuePaid;
 
-            rewardedAd = new RewardedAd(this, adConfig.rewardHigh, adConfig.rewardMedium, adConfig.rewardLow);
-            rewardedAd.OnRevenuePaid += OnAdRevenuePaid;
+            rewardedAd = new RewardedAd(this, rewardHighId, rewardMediumId, rewardLowId);
+            rewardedAd.OnRevenuePaid += RaiseAdRevenuePaid;
 
-            bannerAd = new BannerAd(adConfig.banner);
+            bannerAd = new BannerAd(bannerId);
 
             interstitialAd.Init();
             rewardedAd.Init();
             bannerAd.Init();
+        }
+
+        // Không gán thẳng `OnRevenuePaid += OnAdRevenuePaid`: trong class, tên event trả về delegate
+        // đang giữ (null lúc này) chứ không phải chính event -> subscriber đăng ký sau không nhận gì.
+        private void RaiseAdRevenuePaid(string adUnitId, MaxSdkBase.AdInfo adInfo)
+        {
+            OnAdRevenuePaid?.Invoke(adUnitId, adInfo);
         }
 
         /// <summary>

@@ -46,6 +46,7 @@ namespace MNV.RewardFly
             RectTransform to,
             RewardSpawnPlan plan,
             float presentHold,
+            float startDelay,
             Sprite iconOverride,
             string amountText,
             bool startAtSourceSize,
@@ -66,7 +67,7 @@ namespace MNV.RewardFly
             for (int i = 0; i < count; i++)
             {
                 int amount = plan.Amounts[i];
-                FlySingle(def, startPos, targetPos, startSize, targetSize,i * def.PerItemDelay, presentHold, amount, plan.ShowAmountText, iconOverride, amountText, startAtSourceSize, () =>
+                FlySingle(def, startPos, targetPos, startSize, targetSize, startDelay + i * def.PerItemDelay, presentHold, amount, plan.ShowAmountText, iconOverride, amountText, startAtSourceSize, () =>
                 {
                     onItemArrived?.Invoke(amount);
                     completed++;
@@ -117,7 +118,10 @@ namespace MNV.RewardFly
             }
             else
             {
-                item.localScale = Vector3.one;
+                // Item đã active từ trước khi hết delay → giấu đi, không thì nó đứng chờ lộ ở điểm xuất phát.
+                item.localScale = delay > 0f ? Vector3.zero : Vector3.one;
+                if (delay > 0f)
+                    seq.AppendCallback(() => item.localScale = Vector3.one);
             }
 
             Vector2 scatterPos = startPos + UnityEngine.Random.insideUnitCircle * (def.ScatterRadius * (showAmountText ? 0 : 1));

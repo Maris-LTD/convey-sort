@@ -52,7 +52,7 @@ namespace MNV
             bool hadPendingSeason = data != null && data.lastEndedSeasonId != 0;
 
             if (rewards != null)
-                RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.Leaderboard);
+                RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.Leaderboard, true);
 
             ClearPending();
 

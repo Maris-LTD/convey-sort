@@ -54,6 +54,14 @@ namespace MNV
             showCompleted = true;
         }
 
+        // Page bị Hide() bằng tween sẽ nằm ở x = ±Width; bật lại mà không kéo về 0 thì page ở ngoài màn hình.
+        public void ResetToCenter()
+        {
+            RectTransform rect = RectTransform;
+            rect.DOKill();
+            rect.anchoredPosition = new Vector2(0, rect.anchoredPosition.y);
+        }
+
         public void HideImmediate()
         {
             RectTransform.DOKill();

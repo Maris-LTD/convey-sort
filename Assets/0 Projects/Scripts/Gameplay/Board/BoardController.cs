@@ -86,8 +86,11 @@ namespace BallSort.Gameplay.Board
             else StopWarning();
         }
 
-        public void SetupPath(List<TrackData> tracksData, int totalSlots, float movingSpeed)
+        public void SetupPath(List<TrackData> tracksData, int totalSlots, float movingSpeed,
+            float defaultOutOfDuration = 0f)
         {
+            LevelMovementApplier.Apply(movementData, movingSpeed, defaultOutOfDuration);
+
             // Clear and setup path tracks
             _pathManager.SetupTracks(tracksData, pathTrackPrefab, transform);
 

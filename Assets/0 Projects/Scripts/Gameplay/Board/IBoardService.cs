@@ -9,7 +9,8 @@ namespace BallSort.Gameplay.Board
         float V { get; set; }
         bool IsForward { get; set; }
         float Segment { get; }
-        void SetupPath(List<TrackData> tracksData, int totalSlots, float movingSpeed);
+        void SetupPath(List<TrackData> tracksData, int totalSlots, float movingSpeed,
+            float defaultOutOfDuration = 0f);
         PathTrack GetPath(int pathId);
         PathTrack GetNextPath(int pathId);
         PathTrack GetPrevPath(int pathId);
