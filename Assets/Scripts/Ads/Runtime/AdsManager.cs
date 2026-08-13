@@ -56,8 +56,11 @@ namespace MNV.Advertising
         {
             if (Instance == this)
             {
-                interstitialAd.OnRevenuePaid -= OnAdRevenuePaid;
-                rewardedAd.OnRevenuePaid -= OnAdRevenuePaid;
+                if (interstitialAd != null)
+                    interstitialAd.OnRevenuePaid -= RaiseAdRevenuePaid;
+
+                if (rewardedAd != null)
+                    rewardedAd.OnRevenuePaid -= RaiseAdRevenuePaid;
 
                 interstitialAd?.Dispose();
                 rewardedAd?.Dispose();
@@ -109,16 +112,23 @@ namespace MNV.Advertising
             
             
             interstitialAd = new InterstitialAd(this, interHighId, interMediumId, interLowId);
-            interstitialAd.OnRevenuePaid += OnAdRevenuePaid;
+            interstitialAd.OnRevenuePaid += RaiseAdRevenuePaid;
 
             rewardedAd = new RewardedAd(this, rewardHighId, rewardMediumId, rewardLowId);
-            rewardedAd.OnRevenuePaid += OnAdRevenuePaid;
+            rewardedAd.OnRevenuePaid += RaiseAdRevenuePaid;
 
             bannerAd = new BannerAd(bannerId);
 
             interstitialAd.Init();
             rewardedAd.Init();
             bannerAd.Init();
+        }
+
+        // Không gán thẳng `OnRevenuePaid += OnAdRevenuePaid`: trong class, tên event trả về delegate
+        // đang giữ (null lúc này) chứ không phải chính event -> subscriber đăng ký sau không nhận gì.
+        private void RaiseAdRevenuePaid(string adUnitId, MaxSdkBase.AdInfo adInfo)
+        {
+            OnAdRevenuePaid?.Invoke(adUnitId, adInfo);
         }
 
         /// <summary>

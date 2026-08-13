@@ -243,19 +243,26 @@ namespace MNV
 
         private void  ValidatePurchase(string productId, BundleDetail bundle, PendingOrder order)
         {
-#if UNITY_EDITOR
+            // Ngoài Android/iOS, Adjust không có API verify: callback không bao giờ được gọi ->
+            // purchase treo. Auto-grant như editor.
+#if UNITY_EDITOR || (!UNITY_ANDROID && !UNITY_IOS)
             Debug.Log($"[IAPManager] Validate skipped in editor - Product: '{productId}', auto-grant");
             GrantPurchaseReward(bundle, productId, order);
             m_StoreController.ConfirmPurchase(order);
 #else
-            // Adjust cần purchaseToken của Google, KHÔNG phải receipt JSON của Unity.
-            // Với GooglePlay, Unity IAP set Info.TransactionID = purchaseToken (GooglePurchaseConverter).
+            // Adjust cần purchaseToken của Google (Android) / transactionId StoreKit (iOS), KHÔNG
+            // phải receipt JSON của Unity. Unity IAP set Info.TransactionID đúng giá trị đó cho cả 2.
             var purchaseToken = order.Info?.TransactionID;
             var receipt = order.Info?.Receipt;
+            var priceMeta = order.CartOrdered.Items().FirstOrDefault()?.Product?.metadata;
             Debug.Log($"[IAPManager] Validate start - Product: '{productId}'\nToken: {purchaseToken}\nReceipt: {receipt}");
 
-            AdjustPlayStorePurchase purchase = new AdjustPlayStorePurchase(productId, purchaseToken);
-            Adjust.VerifyPlayStorePurchase(purchase, (verificationResult) =>
+            AdjustManager.VerifyAndTrackPurchase(
+                productId,
+                purchaseToken,
+                priceMeta != null ? (double)priceMeta.localizedPrice : 0d,
+                priceMeta?.isoCurrencyCode,
+                (verificationResult) =>
             {
                 var status = verificationResult?.VerificationStatus?.Trim().ToLowerInvariant() ?? "no_result";
                 Debug.Log($"[IAPManager] Validate result - Product: '{productId}', Status: {verificationResult?.VerificationStatus}, " +

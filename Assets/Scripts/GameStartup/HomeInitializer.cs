@@ -86,6 +86,10 @@ namespace MNV
         {
             AdjustManager.Initialize();
 
+            // Subscribe MaxSdkCallbacks trực tiếp (static, không cần MAX init xong) để không phụ
+            // thuộc thứ tự Adjust/MAX trong chuỗi init.
+            AdjustAdRevenueReporter.Enable();
+
             AdjustReady = true;
 
             Debug.Log($"Adjust Ready: {AdjustReady}");
