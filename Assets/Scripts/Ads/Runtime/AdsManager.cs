@@ -80,13 +80,41 @@ namespace MNV.Advertising
         {
             IsInitialized = true;
 
-            interstitialAd = new InterstitialAd(this, adConfig.interHigh, adConfig.interMedium, adConfig.interLow);
+            
+#if UNITY_ANDROID
+            string bannerId = adConfig.banner;
+            string interHighId = adConfig.interHigh;
+            string interMediumId = adConfig.interMedium;
+            string interLowId = adConfig.interLow;
+            string rewardHighId = adConfig.rewardHigh;
+            string rewardMediumId = adConfig.rewardMedium;
+            string rewardLowId = adConfig.rewardLow;
+#elif UNITY_IOS
+            string bannerId = adConfig.bannerIos;
+            string interHighId = adConfig.interHighIos;
+            string interMediumId = adConfig.interMediumIos;
+            string interLowId = adConfig.interLowIos;
+            string rewardHighId = adConfig.rewardHighIos;
+            string rewardMediumId = adConfig.rewardMediumIos;
+            string rewardLowId = adConfig.rewardLowIos;
+#else
+            string bannerId = adConfig.banner;
+            string interHighId = adConfig.interHigh;
+            string interMediumId = adConfig.interMedium;
+            string interLowId = adConfig.interLow;
+            string rewardHighId = adConfig.rewardHigh;
+            string rewardMediumId = adConfig.rewardMedium;
+            string rewardLowId = adConfig.rewardLow;
+#endif
+            
+            
+            interstitialAd = new InterstitialAd(this, interHighId, interMediumId, interLowId);
             interstitialAd.OnRevenuePaid += OnAdRevenuePaid;
 
-            rewardedAd = new RewardedAd(this, adConfig.rewardHigh, adConfig.rewardMedium, adConfig.rewardLow);
+            rewardedAd = new RewardedAd(this, rewardHighId, rewardMediumId, rewardLowId);
             rewardedAd.OnRevenuePaid += OnAdRevenuePaid;
 
-            bannerAd = new BannerAd(adConfig.banner);
+            bannerAd = new BannerAd(bannerId);
 
             interstitialAd.Init();
             rewardedAd.Init();

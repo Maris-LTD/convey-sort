@@ -18,7 +18,7 @@ namespace MNV
 #if UNITY_ANDROID
             string appToken = "2balgc03c8n4";
 #elif UNITY_IOS
-        string appToken = "YOUR_IOS_TOKEN";
+        string appToken = "aj56w1wgjoqo";
 #else
         string appToken = string.Empty;
 #endif
@@ -82,6 +82,12 @@ namespace MNV
 
     public class AdjustEvents
     {
+#if UNITY_ANDROID
         public const string IAP = "ry3fa9";
+#elif UNITY_IOS
+        public const string IAP = "guxk1i";
+#else
+        public const string IAP = "ry3fa9";
+#endif
     }
 }
