@@ -1,4 +1,3 @@
-using AdjustSdk;
 using Amobear.Core;
 using Newtonsoft.Json.Linq;
 using System;
@@ -241,8 +240,7 @@ namespace MNV
             Debug.LogWarning($"[IAPManager] Store disconnected: {description.message}");
         }
 
-        // Amobear Core tự verify + track revenue qua AmbAdjust khi nhận event. Độc lập với gate
-        // Adjust.VerifyPlayStorePurchase bên dưới (gate đó chỉ verify, không track).
+        // Amobear Core tự verify + track revenue qua AmbAdjust khi nhận event (chỉ để log).
         private void DispatchAdjustVerify(string productId, string purchaseToken, PendingOrder order)
         {
             var transactionId = order.Info.TransactionID;
@@ -287,65 +285,18 @@ namespace MNV
 
         private static string CurrencyOf(PendingOrder order) =>
             order.CartOrdered.Items().FirstOrDefault()?.Product?.metadata?.isoCurrencyCode ?? "USD";
-
+        
         private void ValidatePurchase(string productId, BundleDetail bundle, PendingOrder order)
         {
 #if UNITY_EDITOR
             Debug.Log($"[IAPManager] Validate skipped in editor - Product: '{productId}', auto-grant");
-            GrantPurchaseReward(bundle, productId, order);
-            m_StoreController.ConfirmPurchase(order);
 #elif UNITY_IOS
-            // iOS chưa có luồng verify của Adjust -> grant ngay, chỉ đẩy event cho Amobear tracking.
             DispatchAdjustVerify(productId, null, order);
+#else
+            DispatchAdjustVerify(productId, ExtractGooglePurchaseToken(order.Info.Receipt), order);
+#endif
             GrantPurchaseReward(bundle, productId, order);
             m_StoreController.ConfirmPurchase(order);
-#else
-            var purchaseToken = ExtractGooglePurchaseToken(order.Info.Receipt);
-            DispatchAdjustVerify(productId, purchaseToken, order);
-
-            if (string.IsNullOrEmpty(purchaseToken))
-            {
-                // Fail-open: lỗi parse receipt không được phép chặn pack đã trả tiền.
-                Debug.LogWarning($"[IAPManager] Bỏ qua Adjust verify cho {productId} (thiếu purchaseToken), grant luôn.");
-                GrantPurchaseReward(bundle, productId, order);
-                m_StoreController.ConfirmPurchase(order);
-                return;
-            }
-
-            AdjustPlayStorePurchase purchase = new AdjustPlayStorePurchase(productId, purchaseToken);
-            Adjust.VerifyPlayStorePurchase(purchase, (verificationResult) =>
-            {
-                var status = verificationResult?.VerificationStatus?.Trim().ToLowerInvariant() ?? "no_result";
-                Debug.Log($"[IAPManager] Validate result - Product: '{productId}', Status: {verificationResult?.VerificationStatus}, " +
-                    $"Code: {verificationResult?.Code}, Message: {verificationResult?.Message}");
-
-                if (status == "passed" || status == "success" || status == "verified")
-                {
-                    Debug.Log($"[IAPManager] Validate passed - Product: '{productId}', granting reward");
-                    GrantPurchaseReward(bundle, productId, order);
-                    m_StoreController.ConfirmPurchase(order);
-                }
-                else
-                {
-                    Debug.LogWarning($"[IAPManager] Validate FAILED - Product: '{productId}', Status: {status}, " +
-                        $"Code: {verificationResult?.Code}, Message: {verificationResult?.Message} - no reward granted");
-
-                    _onPurchaseSuccess.Remove(productId);
-                    _pendingValidation.Remove(productId);
-                    ShowPurchaseFailed();
-
-                    // Ca đáng lo nhất: store đã trừ tiền mà game không grant. Không log ở đây thì nó
-                    // vô hình trong data. Registry chưa có hằng 'validation_failed' -> 'unknown',
-                    // chi tiết status/code để ở debug log.
-                    BallSort.Analytics.AnalyticsDebug.Log(
-                        $"iap_purchase_failed product={productId} reason=unknown (adjust verify: " +
-                        $"status={verificationResult?.VerificationStatus} code={verificationResult?.Code} " +
-                        $"message={verificationResult?.Message})");
-                    LiveOpsSdk.LiveOpsAnalytics.Iap.PurchaseFailed(
-                        productId, TakeWhere(productId), LiveOpsSdk.IapFailReason.Unknown);
-                }
-            });
-#endif
         }
 
         private void GrantPurchaseReward(BundleDetail bundle, string productId, PendingOrder order)
@@ -354,23 +305,22 @@ namespace MNV
                 $"Price: {bundle.price}, EV: {bundle.GetEV()}");
 
             HidePurchaseProcessing();
-            PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!",bundle.Rewards.ToArray());
+            PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!",100f,bundle.Rewards.ToArray());
 
-            // 'where' đọc 1 lần rồi dùng cho cả Amore và LiveOps — TakeWhere() xoá entry sau khi gọi.
+          
             var where = TakeWhere(productId);
 
-            // [Amore] hệ log thứ 2, độc lập — gọi TRƯỚC khi grant để coin_before đúng (Status=1).
+         
             var amoreMeta = order.CartOrdered.Items().FirstOrDefault()?.Product?.metadata;
             BallSort.Analytics.Amore.AmoreLogger.IapSuccess(where, productId,
                 amoreMeta != null ? (float)amoreMeta.localizedPrice : bundle.price,
                 amoreMeta?.isoCurrencyCode ?? "USD");
 
-            // CoinTransaction(source=iap) đã được log ở UserData.AddCoin qua Source.Iap.
+           
             RewardGranter.GrantAll(bundle.Rewards, LoaGame.Source.Iap);
             UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
 
-            // Analytics IAP: dùng giá THẬT từ store (micros tiền tệ bản địa) + TransactionID store,
-            // KHÔNG dùng bundle.price nội bộ. SDK tự dedup theo transaction_id + set purchase_number.
+            
             var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
             var meta = product?.metadata;
             BallSort.Analytics.AnalyticsDebug.Log($"iap_purchase product={productId} price={meta?.localizedPrice} {meta?.isoCurrencyCode} txn={order.Info.TransactionID}");
@@ -384,7 +334,7 @@ namespace MNV
                 PriceLocalMicros = meta != null ? LiveOpsSdk.IapAnalytics.Micros(meta.localizedPrice) : 0,
                 CurrencyLocal = meta?.isoCurrencyCode,
                 Quantity = 1,
-                Where = where, // nơi mua thật, thread từ BuyIAP (fallback shop)
+                Where = where, 
             });
         }
     }
