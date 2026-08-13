@@ -14,8 +14,7 @@ namespace BallSort.Gameplay
                 if (holder.IsCompleted || holder.IsEmpty)
                     return false;
 
-                // Không còn hai khối nào để tráo (ví dụ cả Park là một cụm Chained) thì booster sẽ không
-                // đổi được gì — từ chối target thay vì tiêu booster vô ích.
+
                 if (!holder.CanShuffleRows)
                     return false;
 
@@ -27,6 +26,7 @@ namespace BallSort.Gameplay
 
                 return canShuffle;
             }
+
             return false;
         }
 
@@ -35,9 +35,15 @@ namespace BallSort.Gameplay
             if (t.target is Holder holder)
             {
                 Debug.Log($"[Booster] Applied booster: {BoosterType} on Holder");
-                holder.ShuffleMoversByRow(onComplete);
+                if (!holder.ShuffleMoversByRow(onComplete))
+                {
+                    onComplete?.Invoke();
+                    return BoosterResult.Fail("Cannot shuffle this holder.");
+                }
+
                 return BoosterResult.Ok;
             }
+
             onComplete?.Invoke();
             return BoosterResult.Fail("Invalid target. Target must be a Holder.");
         }
