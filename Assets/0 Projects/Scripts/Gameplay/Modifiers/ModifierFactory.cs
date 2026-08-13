@@ -20,6 +20,7 @@ namespace BallSort.Gameplay
         LongMover = 10,
         Garage = 11,
         Camouflage = 12,
+        Chained = 13,
     }
 
     [Serializable]
@@ -108,6 +109,7 @@ namespace BallSort.Gameplay
                 MechanicType.Star => new StarMoverModifier(),
                 MechanicType.LongMover => new LongMoverModifier(entry.mechanicData),
                 MechanicType.Camouflage => new CamouflageMoverModifier(),
+                MechanicType.Chained => new ChainedMoverModifier(entry.mechanicData),
                 _ => null
             };
         }

@@ -45,7 +45,7 @@ namespace MNV
 
         private async UniTask ShowDefaultPopupAsync(RewardData[] rewards, string title, Action onGranted)
         {
-            PopupManager.Instance.Show<RewardPopup>().Setup(title, rewards);
+            PopupManager.Instance.Show<RewardPopup>().Setup(title, 100, rewards);
 
             await UniTask.WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
 

@@ -1,7 +1,24 @@
-using BallSort.GameData;
+using System;
+using System.Collections.Generic;
 
 namespace BallSort.Gameplay
 {
+    [Serializable]
+    public class CamouflageData
+    {
+        public int colorId;
+        public bool countsAsCompletion;
+
+        public List<BallRevealData> ballRevealData;
+    }
+
+    [Serializable]
+    public class BallRevealData
+    {
+        public int colorId;
+        public MechanicType mechanicType;
+    }
+
     public class CamouflageMoverModifier : IMoverModifier, IRevealColorMoverModifier
     {
         private Mover _mover;
@@ -32,7 +49,7 @@ namespace BallSort.Gameplay
             if (!IsCamouflaged) return;
 
             IsCamouflaged = false;
-            
+
             if (reveal != null && reveal.colorId >= 0) _revealedColorId = reveal.colorId;
 
             if (reveal != null && reveal.mechanicType != MechanicType.None)
@@ -60,6 +77,7 @@ namespace BallSort.Gameplay
             {
                 if (mod is CamouflageMoverModifier { IsCamouflaged: true }) return true;
             }
+
             return false;
         }
     }

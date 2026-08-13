@@ -1,6 +1,7 @@
 using BallSort;
 using Electron.Eject;
 using MNV.Notification;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -25,6 +26,7 @@ namespace MNV
         [SerializeField] private Button SupportBtn;
 
         [SerializeField] private Button privacy;
+        [SerializeField] private TMP_Text version;
         
         [Inject] private readonly IGameToast _toast;
         private void OnEnable()
@@ -66,6 +68,11 @@ namespace MNV
             if (privacy != null)
             {
                 privacy.onClick.AddListener(OnPrivacyClick);
+            }
+
+            if (version != null)
+            {
+                version.text = $"Ver : {Application.version}";
             }
         }
 

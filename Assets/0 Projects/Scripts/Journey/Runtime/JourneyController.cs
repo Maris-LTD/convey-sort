@@ -83,6 +83,11 @@ namespace BallSort.Journey
                 if (!reward.IsValid())
                     continue;
 
+                if (reward is ChapterRewardJourney { IsDefaultChapter: true })
+                {
+                    continue;
+                }
+
                 yield return (index, reward);
             }
         }

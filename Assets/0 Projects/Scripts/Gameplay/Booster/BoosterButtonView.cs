@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using BallSort;
 using BallSort.Adapter;
+using BallSort.Common.Command;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
 using Electron.Eject;
@@ -30,9 +31,13 @@ namespace BallSort.Gameplay
         [SerializeField] private GameObject freeTag;
         [SerializeField] private TMP_Text priceText;
 
+        [Header("Undo Availability")]
+        [SerializeField] private ImageStateSprite undoBackground;
+        [SerializeField] private ImageStateSprite undoForeground;
+
         [Header("Refs")]
         [SerializeField] private List<Button> clickButton;
-        
+
         private BoosterType _type;
         private IDisposable _quantitySubscription;
         private IDisposable _focusSubscription;
@@ -43,6 +48,10 @@ namespace BallSort.Gameplay
         private bool _isUnlocked;
         private int _quantity;
         private bool _isInputFocused;
+        private CommandManager _commandManager;
+        private bool _canUseUndo;
+        private Sprite _iconEnabledSprite;
+        private Sprite _iconDisabledSprite;
 
         [Inject] private readonly IGameStatusService _gameStatusService;
         [Inject] private readonly IEventBus _eventBus;
@@ -68,6 +77,12 @@ namespace BallSort.Gameplay
             _focusSubscription = _eventBus.SubscribeAsDisposable<BoosterFocusEvent>(OnBoosterFocus);
             _consumedSubscription = _eventBus.SubscribeAsDisposable<BoosterConsumedEvent>(OnBoosterConsumed);
             _purchasedSubscription = _eventBus.SubscribeAsDisposable<BoosterPurchasedEvent>(OnBoosterPurchased);
+
+            // Initialize() có thể chạy trước khi CommandManager.Awake() kịp set Instance.
+            if (_type == BoosterType.Undo)
+            {
+                SubscribeUndoAvailability();
+            }
         }
 
         private void OnDestroy()
@@ -80,6 +95,42 @@ namespace BallSort.Gameplay
             _focusSubscription?.Dispose();
             _consumedSubscription?.Dispose();
             _purchasedSubscription?.Dispose();
+
+            if (_commandManager != null)
+            {
+                _commandManager.UndoStackChanged -= OnUndoStackChanged;
+                _commandManager = null;
+            }
+        }
+
+        private void SubscribeUndoAvailability()
+        {
+            if (_commandManager != null) return;
+
+            _commandManager = CommandManager.Instance;
+            if (_commandManager == null) return;
+
+            _commandManager.UndoStackChanged += OnUndoStackChanged;
+            RefreshUndoAvailability();
+        }
+
+        private void OnUndoStackChanged(int undoCount)
+        {
+            RefreshUndoAvailability();
+        }
+
+        private void RefreshUndoAvailability()
+        {
+            _canUseUndo = _commandManager != null && _commandManager.CanUndo;
+
+            undoBackground?.Apply(_canUseUndo);
+            undoForeground?.Apply(_canUseUndo);
+
+            if (unlockedMainIcon != null)
+            {
+                var iconSprite = _canUseUndo ? _iconEnabledSprite : _iconDisabledSprite;
+                if (iconSprite != null) unlockedMainIcon.sprite = iconSprite;
+            }
         }
 
         private void OnBoosterFocus(BoosterFocusEvent evt)
@@ -94,12 +145,20 @@ namespace BallSort.Gameplay
             {
                 if (lockedMainIcon != null) lockedMainIcon.sprite = config.lockedIconSprite;
                 if (unlockedMainIcon != null) unlockedMainIcon.sprite = config.unlockedIconSprite;
+
+                _iconEnabledSprite = config.unlockedIconSprite;
+                _iconDisabledSprite = config.lockedIconSprite;
             }
             
             _levelUnlock = levelUnlock;
             _isFree = isFree;
 
             UpdateVisuals(initialQuantity, levelUnlock, isUnlocked, isFree);
+
+            if (_type == BoosterType.Undo)
+            {
+                SubscribeUndoAvailability();
+            }
             
             _quantityPerPurchase = GameConfigAdapter.BoosterPerPurchase;
             _totalCoinCost = _quantityPerPurchase * BoosterPriceConfig.GetCoinPrice(_type);
@@ -158,6 +217,12 @@ namespace BallSort.Gameplay
             if (!_isUnlocked)
             {
                 _toast.Show("Booster will be unlocked at Lv. " + _levelUnlock);
+                return;
+            }
+
+            if (_type == BoosterType.Undo && !_canUseUndo)
+            {
+                _toast.Show("Can not undo now!");
                 return;
             }
 

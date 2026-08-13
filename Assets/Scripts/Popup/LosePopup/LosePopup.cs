@@ -16,6 +16,7 @@ namespace MNV
     {
         [SerializeField] private Button defaultContinueButton;
         [SerializeField] private Button adsContinueButton;
+        [SerializeField] private Button monoContinueButton;
         [SerializeField] private HoldOnController holdOnController;
         [SerializeField] private CanvasGroup allCanvasGroup;
         [SerializeField] private TMP_Text titleText;
@@ -28,6 +29,7 @@ namespace MNV
 
         private Tween _hideTween;
         private Tween _sweepTween;
+        private bool _isFadingByBackground;
         private float _reasonWidth;
         private const float SweepDuration = 0.3f;
 
@@ -42,7 +44,8 @@ namespace MNV
             }
             defaultContinueButton.onClick.AddListener(OnDefaultContinueButtonClicked);
             adsContinueButton.onClick.AddListener(OnAdsContinueButtonClicked);
-
+            monoContinueButton.onClick.AddListener(OnDefaultContinueButtonClicked);
+            
             if (loseGameShop != null)
                 loseGameShop.OnRevivePurchased += OnRevivePurchased;
         }
@@ -60,8 +63,16 @@ namespace MNV
 
         private void OnEnable()
         {
+            // Nếu popup bị ẩn/mất focus lúc đang giữ tay, OnPointerUp không bao giờ tới -> alpha kẹt ở 0.
+            _hideTween?.Kill();
+            _isFadingByBackground = false;
+            allCanvasGroup.alpha = 1f;
+
             var canShowReward = _gameAdsService.CanShowReward(RewardPlacement.PlayOnContinue);
             adsContinueButton.gameObject.SetActive(canShowReward);
+            defaultContinueButton.gameObject.SetActive(canShowReward);
+            
+            monoContinueButton.gameObject.SetActive(!canShowReward);
 
             // ad_offered đúng lúc NÚT HIỆN RA (docs), không phải lúc bấm.
             if (canShowReward)
@@ -136,12 +147,22 @@ namespace MNV
 
         public void OnPointerDown(PointerEventData eventData)
         {
+            // Script nằm ở root nên nhận cả event bubble từ mọi graphic con -> phải chặn lại,
+            // chỉ fade khi bấm đúng lớp background mờ (bgCanvasGroup).
+            if (eventData.pointerCurrentRaycast.gameObject != bgCanvasGroup.gameObject)
+                return;
+
+            _isFadingByBackground = true;
             _hideTween?.Kill();
             _hideTween = allCanvasGroup.DOFade(0, 0.3f);
         }
 
         public void OnPointerUp(PointerEventData eventData)
         {
+            if (!_isFadingByBackground)
+                return;
+
+            _isFadingByBackground = false;
             _hideTween?.Kill();
             _hideTween = allCanvasGroup.DOFade(1, 0.3f);
         }
