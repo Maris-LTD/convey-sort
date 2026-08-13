@@ -51,6 +51,11 @@ namespace BallSort.MapTool.Editor
             context.SetMoveDir(data.moveDir);
             context.SetLevelType(data.levelType);
 
+            // Level cũ ghi speedMoving = 0 và chưa có defaultOutOfDuration -> lấy fallback để không về 0.
+            var movement = LevelMovementValues.FromLevel(data);
+            context.SetSpeedMoving(movement.Velocity);
+            context.SetDefaultOutOfDuration(movement.Duration);
+
             BuildTracks(context, data.pathData);
             BuildHolders(context, data.holders, isContinue: false);
             BuildHolders(context, data.continueHolders, isContinue: true);
