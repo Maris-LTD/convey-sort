@@ -259,6 +259,11 @@ namespace BallSort.Gameplay
                 UnsubscribeHolder();
             }
         }
+        
+        private void PlayCompletedAnimation()
+        {
+            if (holderAnimator != null) holderAnimator.PlayCompletedAnimation();
+        }
 
         private void PlayCompletedAnimation()
         {

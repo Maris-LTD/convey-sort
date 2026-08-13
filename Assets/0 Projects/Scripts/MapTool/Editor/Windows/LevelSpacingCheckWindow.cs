@@ -15,7 +15,7 @@ namespace BallSort.MapTool.Editor
         private static void Open()
         {
             var window = GetWindow<LevelSpacingCheckWindow>("Check Levels");
-            window.minSize = new Vector2(900, 420);
+            window.minSize = new Vector2(1040, 420);
             window.Show();
         }
 
@@ -85,16 +85,33 @@ namespace BallSort.MapTool.Editor
         [OnValueChanged(nameof(RebuildFiltered))]
         private bool failuresOnly = true;
 
+        [Title("Filter (min = max ⇒ lọc đúng 1 giá trị)")]
+        [SerializeField, HideLabel]
+        [OnValueChanged(nameof(RebuildFiltered), IncludeChildren = true)]
+        private LevelSpacingFilter filter = new();
+
+        [Button("Bỏ hết filter"), EnableIf("@filter.Any")]
+        private void ClearFilter()
+        {
+            filter.Clear();
+            RebuildFiltered();
+        }
+
         [ShowInInspector, ReadOnly, DisplayAsString, HideLabel, PropertySpace(4)]
         private string Summary
         {
             get
             {
                 if (!_hasRun) return "Bấm Kiểm tra folder để quét.";
+
                 int failed = _results.Count(r => !r.passed);
-                return failed == 0
+                string head = failed == 0
                     ? $"Cả {_results.Count} level đều hợp lệ ✓"
                     : $"{failed}/{_results.Count} level chưa hợp lệ";
+
+                return _filtered.Count == _results.Count
+                    ? head
+                    : $"{head} — đang hiện {_filtered.Count} dòng";
             }
         }
 
@@ -104,17 +121,21 @@ namespace BallSort.MapTool.Editor
 
         private void RebuildFiltered()
         {
-            _filtered = failuresOnly ? _results.Where(r => !r.passed).ToList() : new List<LevelSpacingReport>(_results);
+            _filtered = _results
+                .Where(r => !failuresOnly || !r.passed)
+                .Where(r => filter.Matches(r))
+                .ToList();
         }
 
         [PropertySpace]
-        [Button("Log level sai ra Console", ButtonSizes.Medium), EnableIf(nameof(HasFailures))]
+        [Button("Log các dòng đang hiện ra Console", ButtonSizes.Medium), EnableIf(nameof(HasRows))]
         private void LogFailures()
         {
-            foreach (var report in _results.Where(r => !r.passed))
+            foreach (var report in _filtered)
             {
                 var asset = AssetDatabase.LoadAssetAtPath<TextAsset>(report.assetPath);
-                Debug.Log($"[BallSpacing] {report.level} (velocity {report.velocity}, " +
+                Debug.Log($"[BallSpacing] {report.level} ({report.status}, {report.balls} ball, " +
+                          $"{report.holders}+{report.continueHolders} holder, velocity {report.velocity}, " +
                           $"mục tiêu {report.targetDuration}): {report.note}", asset);
             }
         }
@@ -122,7 +143,7 @@ namespace BallSort.MapTool.Editor
         private List<LevelSpacingReport> _results = new();
         private bool _hasRun;
 
-        private bool HasFailures => _results.Any(r => !r.passed);
+        private bool HasRows => _filtered.Count > 0;
 
         protected override void OnEnable()
         {
