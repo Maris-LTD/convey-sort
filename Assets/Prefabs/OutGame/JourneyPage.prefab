@@ -288,6 +288,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5447719888394086795}
   - component: {fileID: 5607671602505279294}
+  - component: {fileID: 1815012194305417373}
   m_Layer: 5
   m_Name: JourneyPage
   m_TagString: Untagged
@@ -335,7 +336,22 @@ MonoBehaviour:
   _scrollView: {fileID: 3462784150051913978}
   _topButton: {fileID: 4161117901803354346}
   _bottomButton: {fileID: 8331060475568195219}
-  blockRayCast: {fileID: 4969724474189768031}
+  inputGate: {fileID: 1815012194305417373}
+--- !u!114 &1815012194305417373
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4042241247528341732}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 759997f87b9ea3b41baee0a8e7a71061, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.PageInputGate
+  blockRaycast: {fileID: 0}
+  blockedButtons: []
+  blockPageSwipe: 1
 --- !u!1 &4855169786846642110
 GameObject:
   m_ObjectHideFlags: 0
