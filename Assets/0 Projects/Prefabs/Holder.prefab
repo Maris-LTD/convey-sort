@@ -429,7 +429,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2728813662780942537
 Transform:
   m_ObjectHideFlags: 0
@@ -843,18 +843,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5685808624546797743}
     m_Modifications:
-    - target: {fileID: -6622046350912870225, guid: fe9b18a9dbb0d4d478c4ba2aff9a89ad, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 54c643d75553d5f499e507c785b3d6b7, type: 2}
-    - target: {fileID: -6448436907360543113, guid: fe9b18a9dbb0d4d478c4ba2aff9a89ad, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 54c643d75553d5f499e507c785b3d6b7, type: 2}
-    - target: {fileID: -3244302959663472934, guid: fe9b18a9dbb0d4d478c4ba2aff9a89ad, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 79d69d5c96c1fbd4b9ed465b32ca678b, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.02
@@ -918,6 +906,18 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 79d69d5c96c1fbd4b9ed465b32ca678b, type: 3}
       propertyPath: m_Name
       value: 8Slot_Holder
+      objectReference: {fileID: 0}
+    - target: {fileID: -6622046350912870225, guid: fe9b18a9dbb0d4d478c4ba2aff9a89ad, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 54c643d75553d5f499e507c785b3d6b7, type: 2}
+    - target: {fileID: -6448436907360543113, guid: fe9b18a9dbb0d4d478c4ba2aff9a89ad, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 54c643d75553d5f499e507c785b3d6b7, type: 2}
+    - target: {fileID: -3244302959663472934, guid: fe9b18a9dbb0d4d478c4ba2aff9a89ad, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

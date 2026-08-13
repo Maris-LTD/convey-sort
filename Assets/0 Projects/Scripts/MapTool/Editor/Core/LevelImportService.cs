@@ -56,7 +56,7 @@ namespace BallSort.MapTool.Editor
             context.SetSpeedMoving(movement.Velocity);
             context.SetDefaultOutOfDuration(movement.Duration);
 
-            BuildTracks(context, data.pathData);
+            LevelPathRebuilder.Build(context, data.pathData, Undo);
             BuildHolders(context, data.holders, isContinue: false);
             BuildHolders(context, data.continueHolders, isContinue: true);
             BuildLight(context, data.lightData);
@@ -74,11 +74,7 @@ namespace BallSort.MapTool.Editor
 
         private void ClearExisting(MapAuthoringContext context)
         {
-            foreach (var path in context.Paths.ToList())
-            {
-                if (path != null) UnityEditor.Undo.DestroyObjectImmediate(path.gameObject);
-            }
-            context.PruneNullPaths();
+            LevelPathRebuilder.DestroyAll(context);
 
             foreach (var entry in context.Holders.ToList())
             {
@@ -90,24 +86,6 @@ namespace BallSort.MapTool.Editor
             {
                 UnityEditor.Undo.DestroyObjectImmediate(context.LightView.gameObject);
                 context.SetLightView(null);
-            }
-        }
-
-        private static void BuildTracks(MapAuthoringContext context, List<TrackData> tracks)
-        {
-            if (tracks == null) return;
-
-            foreach (var track in tracks.OrderBy(t => t.trackId))
-            {
-                if (track?.nodes == null || track.nodes.Count < 2) continue;
-
-                var go = (GameObject)PrefabUtility.InstantiatePrefab(context.PathTrackPrefab.gameObject, context.Root);
-                UnityEditor.Undo.RegisterCreatedObjectUndo(go, Undo);
-
-                var path = go.GetComponent<PathTrack>();
-                path.Setup(track.nodes, track.isClosed);
-                context.RegisterPath(path);
-                go.name = $"Path_{context.IndexOf(path)}";
             }
         }
 
