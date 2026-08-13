@@ -8,6 +8,7 @@ namespace MNV
     public class UICoin : MonoBehaviour
     {
         [SerializeField] private TextMeshProUGUI txtCoin;
+        [SerializeField] private GameObject plusIcon;
         [SerializeField] private bool isOpenShop;
 
         [Inject] private readonly IGameCoinData _gameCoinData;
@@ -17,6 +18,11 @@ namespace MNV
         {
             UserData.OnCoinChange += Refresh;
             Refresh();
+
+            if (plusIcon != null)
+            {
+                plusIcon.SetActive(isOpenShop);
+            }
         }
 
         private void OnDisable()
