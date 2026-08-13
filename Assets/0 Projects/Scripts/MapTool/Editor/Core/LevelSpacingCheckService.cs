@@ -77,6 +77,9 @@ namespace BallSort.MapTool.Editor
                 return Fail(report, "LỖI", $"Không đọc được level: {ex.Message}");
             }
 
+            report.holders = data?.holders?.Count ?? 0;
+            report.continueHolders = data?.continueHolders?.Count ?? 0;
+
             if (data?.pathData == null || data.pathData.Count == 0)
             {
                 return Fail(report, "LỖI", "Level không có path data.");
@@ -93,7 +96,9 @@ namespace BallSort.MapTool.Editor
             // Level cũ không khai báo movement -> runtime dùng fallback cố định, đánh dấu để phân biệt.
             string source = movement.Authored ? string.Empty : " (fallback)";
             report.velocity = budget.Valid ? $"{budget.Velocity:0.###}{source}" : "-";
+            report.velocityValue = budget.Velocity;
             report.outDuration = budget.BallCount > 0 ? $"{budget.CurrentDuration:0.###}s" : "-";
+            report.outDurationValue = budget.CurrentDuration;
             report.targetDuration = budget.Valid ? $"{budget.BaseDuration:0.###}s{source}" : "-";
 
             if (!budget.Valid) return Fail(report, "LỖI",
