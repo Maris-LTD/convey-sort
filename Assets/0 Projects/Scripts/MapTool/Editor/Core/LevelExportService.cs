@@ -33,10 +33,8 @@ namespace BallSort.MapTool.Editor
                 width = context.Width,
                 height = context.Height,
                 moveDir = context.MoveDir,
-                // 0 on purpose: BoardController only overrides MovingPointVelocity when speedMoving > 0, so
-                // the speed stays whatever MoverMovementData defines. The map is designed around that speed
-                // (see BallSpacingBudget) instead of carrying its own.
-                speedMoving = 0f,
+                speedMoving = context.SpeedMoving,
+                defaultOutOfDuration = context.DefaultOutOfDuration,
                 levelType = context.LevelType,
                 holders = holders,
                 continueHolders = continueHolders,

@@ -16,7 +16,8 @@ namespace BallSort.GameData
         public float width;
         public float height;
         public int moveDir;
-        public float speedMoving = 10f;
+        public float speedMoving = 8f;
+        public float defaultOutOfDuration;
         public LevelType levelType = LevelType.Normal;
         public List<HolderData> holders;
         public List<HolderData> continueHolders;
