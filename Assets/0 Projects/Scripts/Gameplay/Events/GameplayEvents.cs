@@ -79,6 +79,15 @@ namespace BallSort.Gameplay.Events
     }
 
     /// <summary>
+    /// Ball trong holder bị đổi chỗ mà không có ball nào ra/vào (shuffle booster). Mechanic phụ thuộc vị
+    /// trí trong holder (nắp Hidden xét ô phía trên) phải xét lại ở đây.
+    /// </summary>
+    public struct HolderMoversRearrangedEvent
+    {
+        public Holder Holder;
+    }
+
+    /// <summary>
     /// Event fired to request continuing the game after a loss.
     /// </summary>
     public struct ContinueGameEvent

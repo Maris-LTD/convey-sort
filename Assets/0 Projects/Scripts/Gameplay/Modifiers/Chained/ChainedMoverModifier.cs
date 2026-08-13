@@ -8,8 +8,7 @@ namespace BallSort.Gameplay
     public class ChainedMoverMetaData
     {
         public int groupId;
-
-        // Mắt xích thứ mấy trong cụm: 0 = hàng gần miệng Park nhất. Mọi ball cùng một hàng dùng chung order.
+        
         public int order;
     }
 

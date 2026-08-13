@@ -2,13 +2,6 @@ using System.Collections.Generic;
 
 namespace BallSort.Gameplay
 {
-    /// <summary>
-    /// Ball và holder mang khoá độc quyền phải khớp nhau: star ball chỉ thuộc về Star holder và ngược lại.
-    /// Dùng chung cho cả lúc nhận ball (<see cref="MoverReceptionValidator"/>) lẫn lúc xét hoàn thành
-    /// (<see cref="HolderCompletion"/>) — hai chỗ này bắt buộc phải cùng một định nghĩa, nếu không sẽ có
-    /// trạng thái lọt lưới: ball chuyển thành star KHI ĐÃ nằm trong holder (camo lột ra Star) thì luật
-    /// reception không bắt được, và holder thường sẽ được tính là xong với star ball bên trong.
-    /// </summary>
     public static class ExclusiveKeys
     {
         public static string Of(Mover mover)
