@@ -38,9 +38,12 @@ namespace BallSort.Gameplay
         public event Action<Action> OnMoverRepositionedRequested;
         public event Action<Action> OnMoverCompactRequested;
         public event Action OnLayerChanged;
+        public event Action OnCompleted;
 
         private Func<int> _allowedReleaseCountProvider;
-
+        private bool _completionRaised;
+        private bool _resolvingCompletion;
+        
         public void SetAllowedReleaseCountProvider(Func<int> provider) => _allowedReleaseCountProvider = provider;
         public int GetAllowedReleaseCount() => _allowedReleaseCountProvider?.Invoke() ?? int.MaxValue;
         public void RaiseLayerChanged() => OnLayerChanged?.Invoke();
@@ -63,18 +66,19 @@ namespace BallSort.Gameplay
                 _eventBus.Publish(new HolderReleaseCompletedEvent() { Holder = this });
             };
 
-            _holderState.OnReceiveCompleted += () =>
-            {
-                if (IsCompleted)
-                {
-                    int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
-                    _eventBus.Publish(new HolderCompletedEvent()
-                    {
-                        Holder = this,
-                        CompletedColor = completedColor
-                    });
-                }
-            };
+            // _holderState.OnReceiveCompleted += () =>
+            // {
+            //     if (IsCompleted)
+            //     {
+            //         int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
+            //         _eventBus.Publish(new HolderCompletedEvent()
+            //         {
+            //             Holder = this,
+            //             CompletedColor = completedColor
+            //         });
+            //     }
+            // };
+            _holderState.OnReceiveCompleted += TryRaiseCompletion;
             
             ModifierFactory.AttachHolderModifiers(this);
 
@@ -129,6 +133,7 @@ namespace BallSort.Gameplay
 
         public void StartLevel()
         {
+            _completionRaised = IsCompleted;
             UpdateClickableMovers();
         }
 
@@ -186,12 +191,51 @@ namespace BallSort.Gameplay
 
             return defaultResult;
         }
-        
+        public bool CanShuffleRows => _holderShuffle.CanExecute(_movers, Width);
         public void UpdateClickableMovers()
         {
             _clickabilityCalculator.UpdateClickableMovers(this);
+            TryRaiseCompletion();
         }
+        private void TryRaiseCompletion()
+        {
+            if (_resolvingCompletion) return;
 
+            // Còn ball đang bay vào: để lượt CompleteReceive cuối cùng chốt, tránh chốt lúc park mới đầy
+            // về mặt dữ liệu nhưng ball chưa đáp.
+            if (_holderState.IsReceiving) return;
+
+            if (!IsCompleted)
+            {
+                _completionRaised = false;
+                return;
+            }
+
+            if (_completionRaised) return;
+
+            _resolvingCompletion = true;
+            try
+            {
+                if (!IsCompleted) return;
+
+                _completionRaised = true;
+
+                int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
+                _eventBus.Publish(new HolderCompletedEvent()
+                {
+                    Holder = this,
+                    CompletedColor = completedColor
+                });
+
+                // Animation chạy đúng mốc này: mọi ball đang bay đã đáp xong VÀ park hoàn thành, không phụ
+                // thuộc ball nào đáp cuối.
+                OnCompleted?.Invoke();
+            }
+            finally
+            {
+                _resolvingCompletion = false;
+            }
+        }
         public void RegisterMover(Mover mover)
         {
             if (mover != null)

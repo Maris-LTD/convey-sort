@@ -194,6 +194,8 @@ namespace BallSort.Gameplay
 
             var type = _active.BoosterType;
 
+            _state = State.Applying;
+
             if (_preUseUIs.TryGetValue(type, out var preUseUI) && preUseUI != null)
             {
                 preUseUI.Hide(() => OnPreUseUIClosed(target, isFreeBooster));
@@ -206,7 +208,7 @@ namespace BallSort.Gameplay
 
         private void OnPreUseUIClosed(BoosterTarget target, bool isFreeBooster)
         {
-            if (_state != State.PreUse || _active == null) return;
+            if (_state != State.Applying || _active == null) return;
 
             var type = _active.BoosterType;
             var targetWithSource = new BoosterTarget(target.target, _sourceRect);

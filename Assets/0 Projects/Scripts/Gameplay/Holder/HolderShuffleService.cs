@@ -40,6 +40,22 @@ namespace BallSort.Gameplay
             onComplete?.Invoke();
         }
 
+        public bool CanExecute(List<Mover> movers, int columns)
+        {
+            if (movers == null || movers.Count == 0) return false;
+
+            int rowSize = columns > 0 ? columns : 2;
+            return FindCanShuffleRowIndices(BuildBlocks(movers, rowSize)).Count > 1;
+        }
+        
+        private List<List<Mover>> BuildBlocks(List<Mover> movers, int rowSize)
+        {
+            List<List<Mover>> rows = PartitionIntoRows(movers, rowSize);
+            rows = LongMoverShuffle.MergeAdjacentPairRows(rows, rowSize);
+            // rows = ChainedShuffle.MergeChainedRows(rows);
+            return rows;
+        }
+
         private List<List<Mover>> PartitionIntoRows(List<Mover> movers, int rowSize)
         {
             var rows = new List<List<Mover>>();
