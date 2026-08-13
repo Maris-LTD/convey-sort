@@ -265,11 +265,6 @@ namespace BallSort.Gameplay
             if (holderAnimator != null) holderAnimator.PlayCompletedAnimation();
         }
 
-        private void PlayCompletedAnimation()
-        {
-            if (holderAnimator != null) holderAnimator.PlayCompletedAnimation();
-        }
-
         private void UpdateHolderLayer()
         {
             if (_holder == null) return;
