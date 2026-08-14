@@ -146,12 +146,6 @@ namespace BallSort.Gameplay.Services
         {
             CheckGameStatus();
         }
-
-        private void HandleHolderCompletedEvent(HolderCompletedEvent evt)
-        {
-            CheckGameStatus();
-        }
-
         private void CheckGameStatus()
         {
             if (currentStatus != GameStatus.InGame) return;
