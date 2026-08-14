@@ -18,22 +18,45 @@ namespace BallSort.OutGame.HomeEntry.Steps
                 yield break;
 
             _controller.CheckExpiredNow();
+
+            // Event đã hết hạn mà còn mốc chưa nhận: trả thẳng quà, không dựng lại chuỗi
+            // MagicStreakPopUp -> Info -> EventPopup của một event không còn chạy.
+            // Phải xử lý TRƯỚC TryStartEvent vì StartEvent reset progress/claimed cho tuần mới.
+            if (_controller.PendingCompletePopup)
+            {
+                _controller.PendingCompletePopup = false;
+                yield return GrantLeftoverRewards();
+            }
+
             _controller.TryStartEvent();
 
             if (sliderView != null)
                 sliderView.Refresh();
 
-            if (!_controller.PendingIntroPopup && !_controller.PendingCompletePopup)
+            if (!_controller.PendingIntroPopup)
                 yield break;
 
             _controller.PendingIntroPopup = false;
-            _controller.PendingCompletePopup = false;
             PopupManager.Instance.Show<MagicStreakPopUp>();
 
             yield return null;
             yield return PopupWaits.Closed<MagicStreakPopUp>();
             yield return PopupWaits.Closed<MagicStreakInfoPopup>();
             yield return PopupWaits.Closed<MagicStreakEventPopup>();
+        }
+
+        private IEnumerator GrantLeftoverRewards()
+        {
+            var rewards = _controller.RewardController.ClaimAllAvailable(UserData.Data.magicStreakProgress);
+            if (rewards.Count == 0)
+                yield break;
+
+            RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.MagicStreak, true);
+
+            PopupManager.Instance.Show<RewardPopup>().Setup("Magic Streak!", 125, rewards.ToArray());
+
+            yield return null;
+            yield return PopupWaits.RewardPopupDone();
         }
     }
 }

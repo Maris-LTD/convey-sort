@@ -45,8 +45,13 @@ namespace BallSort.MagicStreak
             bool show = _magicStreakController.IsEventActive
                         && levelForGate >= _magicStreakController.TriggerLevel;
 
+            // alpha 0 vẫn ăn raycast -> slider vô hình mở được popup của event không chạy.
             if (_canvasGroup != null)
+            {
                 _canvasGroup.alpha = show ? 1f : 0f;
+                _canvasGroup.blocksRaycasts = show;
+                _canvasGroup.interactable = show;
+            }
         }
     }
 }
