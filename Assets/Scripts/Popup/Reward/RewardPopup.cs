@@ -54,10 +54,6 @@ namespace MNV
 
         private void Start()
         {
-            btnClaim.onClick.AddListener(() => { UserData.CallALlEvent(); });
-
-            // Chỉ diễn fly khi user tự đóng/nhận. Hide() còn bị gọi từ ngoài (LeaderboardPage.OnDisable)
-            // — lúc đó kéo về Home là cướp điều hướng của user.
             foreach (var btn in closeButtons)
             {
                 btn.onClick.AddListener(MarkUserDismissed);
@@ -72,10 +68,9 @@ namespace MNV
 
         private void MarkUserDismissed()
         {
+            UserData.CallALlEvent();
             _userDismissed = true;
 
-            // Chốt vị trí icon NGAY LÚC BẤM: anim đóng scale các row về 0 nên đọc sau đó là mọi icon
-            // dồn hết về tâm row.
             _flySources.Clear();
             foreach (var rect in _itemRects)
             {
@@ -153,8 +148,6 @@ namespace MNV
         {
             HideAllItems();
 
-            // Gộp cùng loại trước khi dựng UI: 200 coin + 300 coin ra một icon 500.
-            // _rewards phải là bản đã gộp để index còn khớp _itemRects/_flySources lúc bay.
             RewardData[] merged = RewardMerger.Merge(rewards);
 
             _rewards = merged;
