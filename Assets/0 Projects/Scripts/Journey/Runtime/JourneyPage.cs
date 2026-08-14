@@ -612,7 +612,7 @@ namespace BallSort.Journey
                         if (!Mathf.Approximately(targetY, exactTargetY))
                         {
                             targetY = exactTargetY;
-                            _scrollTween.ChangeEndValue(targetY, false);
+                            _scrollTween.ChangeEndValue(new Vector2(0f, targetY), false);
                         }
                     }
                 })
