@@ -893,10 +893,11 @@ MonoBehaviour:
   - {fileID: 1339733009351339948}
   - {fileID: 8239146824478716704}
   - {fileID: 3323335983565028895}
+  - {fileID: 1601521019663500035}
   - {fileID: 4697919405900134412}
   - {fileID: 3239849746555251789}
-  - {fileID: 2442749182577369357}
   - {fileID: 1153693920511993862}
+  - {fileID: 2442749182577369357}
 --- !u!114 &7051966410356460355
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -922,7 +923,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13d96e2a3e42c9348865483fadbac529, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.HomeInputGate
-  playButton: {fileID: 2824394595328388636}
+  blockRaycast: {fileID: 0}
   blockedButtons:
   - {fileID: 3648411582177849296}
   - {fileID: 2527702029313799143}
@@ -930,6 +931,8 @@ MonoBehaviour:
   - {fileID: 3267042293710954567}
   - {fileID: 8975558966523802965}
   - {fileID: 3509064937231392760}
+  blockPageSwipe: 1
+  playButton: {fileID: 2824394595328388636}
 --- !u!114 &5601764287776486302
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1090,12 +1093,13 @@ RectTransform:
   - {fileID: 3008884880553436243}
   - {fileID: 4531891224457245763}
   - {fileID: 5496881717917688196}
+  - {fileID: 7814633546170379665}
   - {fileID: 3914998643315813967}
   - {fileID: 5129816068120748920}
   - {fileID: 4118037839100061845}
   - {fileID: 2244819207615873089}
-  - {fileID: 340433725946331267}
   - {fileID: 1338870117206165751}
+  - {fileID: 340433725946331267}
   m_Father: {fileID: 8901683226491611223}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -1199,6 +1203,58 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 524851d2c3f323049a42fbe97bae9e87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.WelcomeBackStep
+--- !u!1 &5158260104196940204
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7814633546170379665}
+  - component: {fileID: 1601521019663500035}
+  m_Layer: 5
+  m_Name: MagicStreakProgressFlyStep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &7814633546170379665
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5158260104196940204}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143439238691430649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1601521019663500035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5158260104196940204}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f7dbc00511b9304b9384b625561c24e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.MagicStreakProgressFlyStep
+  sliderView: {fileID: 5601764287776486302}
+  flySource: {fileID: 5742768936199249982}
+  presentFirst: 1
+  presentHold: 0.3
 --- !u!1 &5251274130777020376
 GameObject:
   m_ObjectHideFlags: 0
@@ -3084,5 +3140,10 @@ MonoBehaviour:
 --- !u!224 &3956925137932612552 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5544256264987829207, guid: 77770b260e61a614cb0cf0152f7664ff, type: 3}
+  m_PrefabInstance: {fileID: 8798052077102960671}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &5742768936199249982 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3867074941875777569, guid: 77770b260e61a614cb0cf0152f7664ff, type: 3}
   m_PrefabInstance: {fileID: 8798052077102960671}
   m_PrefabAsset: {fileID: 0}
