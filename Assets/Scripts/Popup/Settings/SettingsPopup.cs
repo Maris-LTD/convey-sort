@@ -29,6 +29,9 @@ namespace MNV
         [SerializeField] private TMP_Text version;
         
         [Inject] private readonly IGameToast _toast;
+
+        private bool _restoring;
+
         private void OnEnable()
         {
             musicToggle.Setup(
@@ -49,8 +52,17 @@ namespace MNV
                 SupportBtn.onClick.AddListener(OnSupportBtnClicked);
 
             if (restorePurchase != null)
+            {
+                // Google Play không có restore thủ công (purchases tự về qua FetchPurchases), gọi ở đó
+                // luôn trả "not a supported platform" -> chỉ Apple mới cần nút này.
+#if UNITY_IOS
                 restorePurchase.onClick.AddListener(OnRestorePurchased);
-            
+#else
+                restorePurchase.gameObject.SetActive(false);
+#endif
+            }
+
+
             musicToggle.OnValueChanged =
                 OnMusicChanged;
 
@@ -139,9 +151,26 @@ namespace MNV
 
         private void OnRestorePurchased()
         {
-            _toast.Show("Coming Soon!");
+            if (_restoring)
+                return;
+
+            _restoring = true;
+            restorePurchase.interactable = false;
+            _toast.Show("Restoring purchases...");
+
+            IAPManager.Instance.RestorePurchases(success =>
+            {
+                _restoring = false;
+
+                if (restorePurchase != null)
+                    restorePurchase.interactable = true;
+
+                _toast.Show(success
+                    ? "Restore completed!"
+                    : "Nothing to restore. Please try again later.");
+            });
         }
-        
+
 
         private void OnPrivacyClick()
         {

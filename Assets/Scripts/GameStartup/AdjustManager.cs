@@ -93,6 +93,12 @@ namespace MNV
             string currency,
             Action<AdjustPurchaseVerificationResult> onVerified)
         {
+            if (!isInitialized)
+            {
+                onVerified?.Invoke(null);
+                return;
+            }
+
             var adjustEvent = new AdjustEvent(AdjustEvents.IAP)
             {
                 ProductId = productId,
@@ -113,6 +119,29 @@ namespace MNV
 #else
             onVerified?.Invoke(null);
 #endif
+        }
+
+        // Verify fail thì Adjust KHÔNG ghi event -> revenue IAP = 0. Track thẳng để không mất doanh
+        // thu; DeduplicationId = transactionId nên Adjust tự chặn double count.
+        public static void TrackPurchaseRevenue(
+            string productId,
+            string transactionId,
+            double revenue,
+            string currency)
+        {
+            if (!isInitialized)
+                return;
+
+            var adjustEvent = new AdjustEvent(AdjustEvents.IAP)
+            {
+                ProductId = productId,
+                DeduplicationId = transactionId,
+            };
+
+            if (revenue > 0d && !string.IsNullOrEmpty(currency))
+                adjustEvent.SetRevenue(revenue, currency);
+
+            Adjust.TrackEvent(adjustEvent);
         }
     }
 
