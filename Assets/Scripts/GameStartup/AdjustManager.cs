@@ -7,9 +7,21 @@ namespace MNV
 {
     public static class AdjustManager
     {
+        // Purchase verification của Adjust tra transaction qua App Store Server API, và endpoint
+        // (production hay sandbox) đi theo environment của SDK. Build Production + transaction sandbox
+        // (TestFlight/dev) => Apple trả không có transaction => code 20040 "Could not get transaction
+        // info". Bật define ADJUST_SANDBOX ở build test nếu muốn verify chạy được khi test.
+#if UNITY_EDITOR || ADJUST_SANDBOX
+        private const AdjustEnvironment SdkEnvironment = AdjustEnvironment.Sandbox;
+#else
+        private const AdjustEnvironment SdkEnvironment = AdjustEnvironment.Production;
+#endif
+
         private static bool isInitialized;
 
         public static bool IsInitialized => isInitialized;
+
+        public static string EnvironmentName => SdkEnvironment.ToString();
 
         public static void Initialize()
         {
@@ -24,19 +36,13 @@ namespace MNV
         string appToken = string.Empty;
 #endif
 
-            var config = new AdjustConfig(appToken,
-#if UNITY_EDITOR
-                AdjustEnvironment.Sandbox
-#else
-            AdjustEnvironment.Production
-#endif
-            );
+            var config = new AdjustConfig(appToken, SdkEnvironment);
 
             Adjust.InitSdk(config);
 
             isInitialized = true;
 
-            Debug.Log("Adjust Initialized");
+            Debug.Log($"Adjust Initialized - Environment: {SdkEnvironment}, Token: {appToken}");
         }
 
         public static void TrackEvent(string eventToken)

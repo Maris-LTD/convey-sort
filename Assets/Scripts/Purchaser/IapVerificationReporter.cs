@@ -18,6 +18,7 @@ namespace MNV
                     return;
 
                 Debug.LogWarning($"[IAPManager] Adjust verify not passed - Product: '{productId}', " +
+                    $"Txn: {transactionId}, Env: {AdjustManager.EnvironmentName}, " +
                     $"Status: {status}, Code: {result?.Code}, Message: {result?.Message} " +
                     "- reward vẫn grant, chỉ mất attribution");
 
