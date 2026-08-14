@@ -203,10 +203,12 @@ namespace BallSort.MagicStreak
             var rewardPopup = _gamePopup.Show<RewardPopup>();
             rewardPopup.Setup("Magic Streak!", 125, rewards.ToArray());
 
+            // Quà đã grant ở OnCellClaim (addToCache) và được RewardClaimFlyRunner nhả ra khi item
+            // bay tới đích. Grant lại ở đây là cộng lần 2.
+            // Đóng luôn cả dải event để không che màn fly; cell đã refresh ngay sau khi claim.
             rewardPopup.SetOnHideComplete(() =>
             {
-                MagicStreakRewardGranter.GrantAll(rewards);
-                RefreshRewardCells(animate: true);
+                _gamePopup.Hide(this);
             });
         }
 

@@ -64,6 +64,12 @@ namespace MNV
             }
         }
 
+        public override void SetOnHideComplete(System.Action callback)
+        {
+            _invokeCallbackOnHide = true;
+            base.SetOnHideComplete(callback);
+        }
+
         private void MarkUserDismissed()
         {
             _userDismissed = true;
