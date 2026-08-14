@@ -238,6 +238,7 @@ namespace BallSort.Gameplay
             _holder.OnMoverRepositionedRequested += moverViewStack.OnReposition;
             _holder.OnMoverCompactRequested += moverViewStack.OnCompact;
             _holder.OnLayerChanged += UpdateHolderLayer;
+            _holder.OnCompleted += PlayCompletedAnimation;
         }
 
         private void UnsubscribeHolder()
@@ -248,6 +249,7 @@ namespace BallSort.Gameplay
             _holder.OnMoverRepositionedRequested -= moverViewStack.OnReposition;
             _holder.OnMoverCompactRequested -= moverViewStack.OnCompact;
             _holder.OnLayerChanged -= UpdateHolderLayer;
+            _holder.OnCompleted -= PlayCompletedAnimation;
         }
 
         private void OnDestroy()
@@ -256,6 +258,11 @@ namespace BallSort.Gameplay
             {
                 UnsubscribeHolder();
             }
+        }
+        
+        private void PlayCompletedAnimation()
+        {
+            if (holderAnimator != null) holderAnimator.PlayCompletedAnimation();
         }
 
         private void UpdateHolderLayer()

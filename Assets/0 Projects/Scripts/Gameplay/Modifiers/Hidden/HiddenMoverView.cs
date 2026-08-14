@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using BallSort.Common.Pooling;
 using Electron.Eject;
@@ -9,6 +10,7 @@ namespace BallSort.Gameplay
     public class HiddenMoverView : MonoBehaviour, IMoverViewModifier
     {
         private readonly string _hiddenPrefabSource = "Mechanics/HiddenView";
+        private readonly List<Mover> _chainBuffer = new();
         private GameObject _hiddenPrefab;
         private HiddenView _hiddenPrefabInstance;
 
@@ -80,7 +82,12 @@ namespace BallSort.Gameplay
         private bool ShouldPlayUnlockSfx()
         {
             var longMod = LongMoverReception.GetModifier(_model);
-            return longMod == null || longMod.IsLeader;
+            if (longMod != null && !longMod.IsLeader) return false;
+
+            // Cả cụm chained mở cùng lúc: chỉ mắt đầu cụm phát sfx, nếu không sẽ chồng nhiều tiếng.
+            if (!ChainedRelease.TryGetLiveBlock(_model, _chainBuffer)) return true;
+
+            return _chainBuffer.Count == 0 || _chainBuffer[0] == _model;
         }
 
         public void Unbind()

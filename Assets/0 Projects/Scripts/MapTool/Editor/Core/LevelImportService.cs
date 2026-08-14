@@ -22,6 +22,9 @@ namespace BallSort.MapTool.Editor
         private readonly IModifierPreviewService _modifierPreviewService = new ModifierPreviewService();
         private readonly ILightAuthoringService _lightService = new LightAuthoringService();
 
+        private readonly IGlassConveyorAuthoringService _glassConveyorService =
+            new GlassConveyorAuthoringService();
+
         public bool LoadIntoScene(MapAuthoringContext context, string compressedText)
         {
             if (context == null)
@@ -51,11 +54,18 @@ namespace BallSort.MapTool.Editor
             context.SetMoveDir(data.moveDir);
             context.SetLevelType(data.levelType);
 
-            BuildTracks(context, data.pathData);
+            // Level cũ ghi speedMoving = 0 và chưa có defaultOutOfDuration -> lấy fallback để không về 0.
+            var movement = LevelMovementValues.FromLevel(data);
+            context.SetSpeedMoving(movement.Velocity);
+            context.SetDefaultOutOfDuration(movement.Duration);
+
+            LevelPathRebuilder.Build(context, data.pathData, Undo);
             BuildHolders(context, data.holders, isContinue: false);
             BuildHolders(context, data.continueHolders, isContinue: true);
             BuildLight(context, data.lightData);
             BuildCamouflage(context, data.camouflageData);
+            // After the paths exist: the tunnels are placed by arc distance along them.
+            BuildGlassConveyors(context, data.glassConveyors);
 
             EditorUtility.SetDirty(context);
 
@@ -70,11 +80,7 @@ namespace BallSort.MapTool.Editor
 
         private void ClearExisting(MapAuthoringContext context)
         {
-            foreach (var path in context.Paths.ToList())
-            {
-                if (path != null) UnityEditor.Undo.DestroyObjectImmediate(path.gameObject);
-            }
-            context.PruneNullPaths();
+            LevelPathRebuilder.DestroyAll(context);
 
             foreach (var entry in context.Holders.ToList())
             {
@@ -91,24 +97,74 @@ namespace BallSort.MapTool.Editor
             // RegisterCamouflageGroup bỏ qua colorId đã có, nên không xoá thì nhóm của level trước sẽ
             // ở lại và đè lên nhóm cùng màu của level đang nạp.
             context.ClearCamouflageGroups();
+
+            foreach (var entry in context.GlassConveyors.ToList())
+            {
+                if (entry?.view != null) UnityEditor.Undo.DestroyObjectImmediate(entry.view.gameObject);
+            }
+            context.PruneNullGlassConveyors();
         }
 
-        private static void BuildTracks(MapAuthoringContext context, List<TrackData> tracks)
+        // Rebuilds the tunnels by placing their two handles back at the exported arc distances; the mesh and
+        // the sealed-holder set are then re-derived from the road, exactly as at runtime.
+        private void BuildGlassConveyors(MapAuthoringContext context, List<GlassConveyorData> conveyors)
         {
-            if (tracks == null) return;
+            if (conveyors == null || conveyors.Count == 0) return;
 
-            foreach (var track in tracks.OrderBy(t => t.trackId))
+            if (context.GlassConveyorPrefab == null)
             {
-                if (track?.nodes == null || track.nodes.Count < 2) continue;
+                Debug.LogWarning("[LevelImportService] Level has glass conveyors but the context has no " +
+                                 "Glass Conveyor prefab assigned; skipped.");
+                return;
+            }
 
-                var go = (GameObject)PrefabUtility.InstantiatePrefab(context.PathTrackPrefab.gameObject, context.Root);
+            var road = new RoadSampler(context.Paths);
+            if (!road.IsValid) return;
+
+            foreach (var data in conveyors)
+            {
+                if (data == null) continue;
+
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(
+                    context.GlassConveyorPrefab.gameObject, context.Root);
                 UnityEditor.Undo.RegisterCreatedObjectUndo(go, Undo);
 
-                var path = go.GetComponent<PathTrack>();
-                path.Setup(track.nodes, track.isClosed);
-                context.RegisterPath(path);
-                go.name = $"Path_{context.IndexOf(path)}";
+                var view = go.GetComponent<GlassConveyorView>();
+
+                // Place the root once, before the handles are parented to it (Refit never moves it).
+                double span = GlassConveyorFitter.SpanOf(road, data.startDistance, data.endDistance);
+                if (road.TryEvaluate(data.startDistance + span * 0.5, out Vector3 anchor))
+                {
+                    go.transform.position = anchor;
+                }
+
+                var startHandle = BuildHandle(go.transform, "Start", road, data.startDistance);
+                var endHandle = BuildHandle(go.transform, "End", road, data.endDistance);
+
+                var entry = new GlassConveyorEntry(view, startHandle, endHandle)
+                {
+                    requiredCompletions = data.requiredCompletions,
+                    nodeCount = data.nodeCount,
+                    widthScale = data.widthScale > 0f ? data.widthScale : 1f,
+                    depthOffset = data.depthOffset,
+                    lateralOffset = data.lateralOffset,
+                };
+
+                context.RegisterGlassConveyor(entry);
+                go.name = $"GlassConveyor_{context.IndexOf(view)}";
+
+                _glassConveyorService.Refit(context, entry);
             }
+        }
+
+        private static Transform BuildHandle(Transform parent, string name, RoadSampler road, double distance)
+        {
+            var go = new GameObject(name);
+            UnityEditor.Undo.RegisterCreatedObjectUndo(go, Undo);
+            go.transform.SetParent(parent, false);
+
+            if (road.TryEvaluate(distance, out Vector3 position)) go.transform.position = position;
+            return go.transform;
         }
 
         private static void BuildHolders(MapAuthoringContext context, List<HolderData> holders, bool isContinue)

@@ -3,9 +3,9 @@ using UnityEditor;
 
 namespace BallSort.MapTool.Editor
 {
-    // The shared MoverMovementData asset is the authority for velocity/out-of-holder duration. The map tool
-    // only reads it, so it is resolved by asset search instead of a scene reference (the batch level checker
-    // runs with no authoring scene open).
+    // Velocity/out-of-holder duration are authored per level now, so the shared asset is only read to SHOW its
+    // current state (runtime overwrites it on every level setup). Resolved by asset search instead of a scene
+    // reference because the batch level checker runs with no authoring scene open.
     public static class MovementDataLocator
     {
         private static MoverMovementData _cached;

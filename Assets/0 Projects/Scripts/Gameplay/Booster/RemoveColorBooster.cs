@@ -31,8 +31,7 @@ namespace BallSort.Gameplay
 
             var holders = holderService.Holders;
 
-            // Camo ball bị loại khỏi cả hai tally: TrueColorId của nó lúc chưa lột là màu NGỤY TRANG,
-            // gom vào đây sẽ loại nhầm màu thật cùng số ra khỏi booster.
+
             var completedColors = holders
                 .Where(h => h.IsCompleted)
                 .SelectMany(h => h.Movers)
@@ -54,8 +53,6 @@ namespace BallSort.Gameplay
 
             var roadMovers = holderService.GetMoversOnSplines();
 
-            // Camo ball bị loại khỏi tally: lớp ngụy trang che màu thật nên booster không được chọn
-            // theo chúng, và Holder.RemoveMoversByColor cũng bỏ qua chúng lúc xoá.
             var allMovers = accessibleHolders
                 .SelectMany(h => h.Movers)
                 .Concat(roadMovers)

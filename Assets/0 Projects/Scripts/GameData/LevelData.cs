@@ -17,7 +17,8 @@ namespace BallSort.GameData
         public float width;
         public float height;
         public int moveDir;
-        public float speedMoving = 10f;
+        public float speedMoving = 8f;
+        public float defaultOutOfDuration;
         public LevelType levelType = LevelType.Normal;
         public List<HolderData> holders;
         public List<HolderData> continueHolders;
@@ -26,8 +27,10 @@ namespace BallSort.GameData
         public LightData lightData;
         
         public List<CamouflageData> camouflageData;
-        
+
+        public List<GlassConveyorData> glassConveyors;
     }
+    
 
     [Serializable]
     public class MoverData

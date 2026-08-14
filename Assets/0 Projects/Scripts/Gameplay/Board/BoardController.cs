@@ -86,8 +86,11 @@ namespace BallSort.Gameplay.Board
             else StopWarning();
         }
 
-        public void SetupPath(List<TrackData> tracksData, int totalSlots, float movingSpeed)
+        public void SetupPath(List<TrackData> tracksData, int totalSlots, float movingSpeed,
+            float defaultOutOfDuration = 0f)
         {
+            LevelMovementApplier.Apply(movementData, movingSpeed, defaultOutOfDuration);
+
             // Clear and setup path tracks
             _pathManager.SetupTracks(tracksData, pathTrackPrefab, transform);
 
@@ -171,6 +174,8 @@ namespace BallSort.Gameplay.Board
         public int GetPathId(PathTrack pathTrack) => _pathManager.GetPathId(pathTrack);
 
         public float GetTotalPathLength() => _pathManager.GetTotalPathLength();
+
+        public IReadOnlyList<PathTrack> GetOrderedTracks() => _pathManager.GetOrderedTracks();
 
         public double GetCumulativeDistance(Vector3 pos) => _pathManager.GetCumulativeDistance(pos);
 

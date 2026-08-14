@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using BallSort.Gameplay;
 using Electron.Eject;
@@ -36,10 +37,21 @@ namespace BallSort
         bool UseLife();
         bool HasLife();
         void AddLife(int amount, bool isEventCallLater = false);
+        void SetUnlimitedLife(int minutes, bool addToCache = false);
         TimeSpan GetLifeCountdown();
         event Action OnLifeChange;
         bool IsUnlimitedLive { get; }
         bool IsMaxLive { get; }
+    }
+
+    // Coin che bằng DisplayCoin được vì UI đọc qua adapter; booster/life thì UI (UILife,
+    // BoosterButtonView) đọc thẳng state nên cách duy nhất để giữ chúng "chưa tới" là HOÃN
+    // cộng thật cho tới khi item bay tới đích. FlushPending phải luôn được gọi (fly xong,
+    // fly timeout, pause app) nếu không quà treo trong RAM và mất khi kill app.
+    public interface IGameRewardCache
+    {
+        bool HasPending { get; }
+        void FlushPending();
     }
 
     public interface IGamePurchasedData
@@ -53,11 +65,11 @@ namespace BallSort
     {
         BoosterData GetBoosterData(BoosterType boosterType);
         int GetBoosterAmount(BoosterType boosterType);
-        void AddQuantity(BoosterType boosterType, int quantity, string source = null);
+        void AddQuantity(BoosterType boosterType, int quantity, string source = null, bool addToCache = false);
         void SpendBooster(BoosterType boosterType, int quantity, string sink = null);
     }
 
-    public class GameUserData : MonoBehaviour, IEjectable, IGameUserData, IGameCoinData, IGameLiveData, IGameBoosterData, IGamePurchasedData
+    public class GameUserData : MonoBehaviour, IEjectable, IGameUserData, IGameCoinData, IGameLiveData, IGameBoosterData, IGamePurchasedData, IGameRewardCache
     {
         public string UserName => UserData.UserName;
         public int Level => UserData.Level;
@@ -86,6 +98,9 @@ namespace BallSort
 
         public bool IsUnlimitedLive => UserData.IsUnlimitedLife;
         public bool IsMaxLive => UserData.Data.life >= UserData.MAX_LIFE;
+
+        private readonly List<(BoosterType type, int quantity, string source)> _pendingBoosters = new();
+        private int _pendingLifeMinutes;
 
         private int _cachedCoin;
 
@@ -134,6 +149,20 @@ namespace BallSort
             UserData.AddLife(amount, isEventCallLater);
         }
 
+        public void SetUnlimitedLife(int minutes, bool addToCache = false)
+        {
+            if (minutes <= 0)
+                return;
+
+            if (addToCache)
+            {
+                _pendingLifeMinutes += minutes;
+                return;
+            }
+
+            UserData.SetUnlimitedLife(minutes);
+        }
+
         public TimeSpan GetLifeCountdown()
         {
             return UserData.GetLifeCountdown();
@@ -154,9 +183,54 @@ namespace BallSort
             return UserData.GetBoosterAmount(boosterType);
         }
 
-        public void AddQuantity(BoosterType boosterType, int quantity, string source = null)
+        public void AddQuantity(BoosterType boosterType, int quantity, string source = null, bool addToCache = false)
         {
+            if (addToCache && quantity > 0)
+            {
+                _pendingBoosters.Add((boosterType, quantity, source));
+                return;
+            }
+
             UserData.AddQuantity(boosterType, quantity, source);
+        }
+
+        public bool HasPending => _pendingLifeMinutes > 0 || _pendingBoosters.Count > 0;
+
+        public void FlushPending()
+        {
+            if (_pendingBoosters.Count > 0)
+            {
+                for (int i = 0; i < _pendingBoosters.Count; i++)
+                {
+                    var pending = _pendingBoosters[i];
+                    UserData.AddQuantity(pending.type, pending.quantity, pending.source);
+                }
+
+                _pendingBoosters.Clear();
+            }
+
+            if (_pendingLifeMinutes > 0)
+            {
+                int minutes = _pendingLifeMinutes;
+                _pendingLifeMinutes = 0;
+                UserData.SetUnlimitedLife(minutes);
+            }
+        }
+
+        private void OnApplicationPause(bool pause)
+        {
+            if (pause)
+                FlushPending();
+        }
+
+        private void OnApplicationQuit()
+        {
+            FlushPending();
+        }
+
+        private void OnDestroy()
+        {
+            FlushPending();
         }
 
         public void SpendBooster(BoosterType boosterType, int quantity, string sink = null)
@@ -203,6 +277,7 @@ namespace BallSort
             scope.Register<IGameLiveData>(this);
             scope.Register<IGameBoosterData>(this);
             scope.Register<IGamePurchasedData>(this);
+            scope.Register<IGameRewardCache>(this);
         }
 
         public void Unregister(IScope scope)
@@ -212,6 +287,7 @@ namespace BallSort
             scope.Unregister<IGameLiveData>();
             scope.Unregister<IGameBoosterData>();
             scope.Unregister<IGamePurchasedData>();
+            scope.Unregister<IGameRewardCache>();
         }
     }
 }

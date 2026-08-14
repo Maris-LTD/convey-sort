@@ -71,6 +71,7 @@ namespace BallSort.Gameplay
             EjectService<IChainedMoverManager>.Register(new ChainedMoverManager(_eventBus));
             EjectService<ILockManager>.Register(new LockManager());
             EjectService<ICamouflageRevealService>.Register(new CamouflageRevealService());
+            EjectService<IGlassConveyorService>.Register(new GlassConveyorManager(_eventBus));
             EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory(_eventBus));
             EjectService<MNV.IReviveOfferService>.Register(new MNV.ReviveOfferService());
             LevelBalanceLog.Enabled = logLevelBalance;
@@ -88,6 +89,7 @@ namespace BallSort.Gameplay
             DisposeAndUnregister<IChainedMoverManager>();
             DisposeAndUnregister<ILockManager>();
             DisposeAndUnregister<ICamouflageRevealService>();
+            DisposeAndUnregister<IGlassConveyorService>();
             DisposeAndUnregister<IBoosterInventory>();
             DisposeAndUnregister<MNV.IReviveOfferService>();
             DisposeAndUnregister<ILevelBalanceService>();
@@ -211,7 +213,8 @@ namespace BallSort.Gameplay
             if (boardController != null && levelData.pathData != null)
             {
                 boardController.IsForward = levelData.moveDir != -1;
-                boardController.SetupPath(levelData.pathData, levelData.lightData.number, levelData.speedMoving);
+                boardController.SetupPath(levelData.pathData, levelData.lightData.number, levelData.speedMoving,
+                    levelData.defaultOutOfDuration);
             }
             else
             {
@@ -230,6 +233,10 @@ namespace BallSort.Gameplay
             {
                 Debug.LogWarning("holderManager is null.", this);
             }
+
+            // Sau holderManager.SetUp: tunnel lấy hình dạng từ path và tự dò các holder bị nó chắn,
+            // nên cả path lẫn holder đều phải tồn tại trước.
+            Eject.GetService<IGlassConveyorService>()?.LoadLevel(levelData.glassConveyors);
 
             if (inGameUIManager != null)
             {

@@ -38,6 +38,44 @@ namespace BallSort.Gameplay
             return group;
         }
 
+        // Relative to targetHolder: a pair parked in ANOTHER holder, queued in a tunnel or riding a spline all
+        // still have to land here eventually, so every one of them needs a column kept open. Only pairs already
+        // seated in targetHolder are settled.
+        public int CountPendingPairs(int colorMatchId, Holder targetHolder)
+        {
+            int count = 0;
+
+            for (int i = 0; i < _groups.Count; i++)
+            {
+                var group = _groups[i];
+                if (group == null || !group.IsComplete) continue;
+
+                var leader = group.Leader;
+                if (!IsInPlay(leader)) continue;
+                if (leader.ColorMatchId != colorMatchId) continue;
+                if (targetHolder != null && targetHolder.Movers.Contains(leader)) continue;
+
+                count++;
+            }
+
+            return count;
+        }
+
+        // Mover.Dispose() clears its modifiers, so a ball wiped by Remove Color leaves a stale group behind:
+        // no LongMoverModifier left => the pair is gone from the board and must not reserve slots any more.
+        private static bool IsInPlay(Mover mover)
+        {
+            if (mover == null) return false;
+
+            var modifiers = mover.Modifiers;
+            for (int i = 0; i < modifiers.Count; i++)
+            {
+                if (modifiers[i] is LongMoverModifier) return true;
+            }
+
+            return false;
+        }
+
         // When the leader lands, place its follower into the reserved back slot in the SAME synchronous
         // dispatch, so no other mover can steal the slot (never-split) and reception stays atomic.
         private void OnMoverArrived(MoverArrivedInHolderEvent evt)

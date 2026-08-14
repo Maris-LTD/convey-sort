@@ -13,6 +13,8 @@ namespace BallSort.Gameplay
 
         private readonly List<MoverView> _moverViews = new();
         private FrozenGroup _group;
+        private MoverView _rotationOwner;
+        private Transform _rotationSource;
 
         public void Bind(FrozenGroup group)
         {
@@ -22,6 +24,8 @@ namespace BallSort.Gameplay
             }
 
             _moverViews.Clear();
+            _rotationOwner = null;
+            _rotationSource = null;
             _group = group;
 
             if (_group != null)
@@ -58,6 +62,13 @@ namespace BallSort.Gameplay
         }
 #endif
 
+        // Khung + text không nằm dưới MoverView nên phải tự bám: ball frozen vẫn bị dồn chỗ (compact sau
+        // RemoveColor booster) và vị trí được tween, không có event nào để hook một lần. Giống ChainedView.
+        private void LateUpdate()
+        {
+            LayoutCoverage(null);
+        }
+
         private void LayoutCoverage(Transform parentOverride)
         {
             if (_moverViews == null || _moverViews.Count == 0) return;
@@ -65,11 +76,17 @@ namespace BallSort.Gameplay
             var firstMoverView = _moverViews[0];
             if (firstMoverView == null) return;
 
-            var holderView = firstMoverView.GetComponentInParent<HolderView>();
-            if (holderView == null) return;
+            if (_rotationSource == null || _rotationOwner != firstMoverView)
+            {
+                var holderView = firstMoverView.GetComponentInParent<HolderView>();
+                if (holderView == null) return;
+
+                _rotationOwner = firstMoverView;
+                _rotationSource = holderView.transform;
+            }
 
             if (parentOverride != null) transform.SetParent(parentOverride);
-            transform.rotation = holderView.transform.rotation;
+            transform.rotation = _rotationSource.rotation;
 
             float sumX = 0f;
             float sumY = 0f;

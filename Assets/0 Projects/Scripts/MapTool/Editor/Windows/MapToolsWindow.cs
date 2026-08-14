@@ -28,6 +28,7 @@ namespace BallSort.MapTool.Editor
 
         private readonly IPathAuthoringService _pathService = new PathAuthoringService();
         private readonly IHolderAuthoringService _holderService = new HolderAuthoringService();
+        private readonly IGlassConveyorAuthoringService _glassConveyorService = new GlassConveyorAuthoringService();
         private readonly IMoverAuthoringService _moverService = new MoverAuthoringService();
         private readonly IMapNormalizeService _normalizeService = new MapNormalizeService();
         private readonly ILightAuthoringService _lightService = new LightAuthoringService();
@@ -97,6 +98,36 @@ namespace BallSort.MapTool.Editor
             }
         }
 
+        [TabGroup("tabs", "Map"), Title("Movement")]
+        [ShowInInspector, LabelText("Speed Moving"), MinValue(0f), EnableIf(nameof(HasContext))]
+        [Tooltip("LevelData.speedMoving — tốc độ băng chuyền của level này (ghi đè movingPointVelocity khi vào game).")]
+        private float SpeedMoving
+        {
+            get => HasContext ? context.SpeedMoving : 0f;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Speed Moving");
+                context.SetSpeedMoving(value);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
+        [TabGroup("tabs", "Map")]
+        [ShowInInspector, LabelText("Default Out Of Duration"), MinValue(0f), EnableIf(nameof(HasContext))]
+        [Tooltip("LevelData.defaultOutOfDuration — out of holder mục tiêu; quyết định khoảng số ball hợp lệ.")]
+        private float DefaultOutOfDuration
+        {
+            get => HasContext ? context.DefaultOutOfDuration : 0f;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Default Out Of Duration");
+                context.SetDefaultOutOfDuration(value);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
         [TabGroup("tabs", "Map"), Title("Light")]
         [ShowInInspector, LabelText("Light Number"), MinValue(0), EnableIf(nameof(HasContext))]
         [Tooltip("Tổng số slot/light trên băng chuyền = số ball trên map.")]
@@ -143,7 +174,7 @@ namespace BallSort.MapTool.Editor
             get
             {
                 var budget = BallSpacingBudget.FromContext(context);
-                return $"Out of holder sẽ là {budget.CurrentDuration:0.###}s, cho phép " +
+                return $"Velocity {budget.Velocity:0.###} — out of holder sẽ là {budget.CurrentDuration:0.###}s, cho phép " +
                        $"{budget.DurationMin:0.###}–{budget.DurationMax:0.###}s. Hãy dùng {budget.RangeLabel} ball, " +
                        $"hoặc đưa tổng length spline về " +
                        $"{budget.LengthMinFor(budget.BallCount):0.##}–{budget.LengthMaxFor(budget.BallCount):0.##} " +
@@ -258,6 +289,50 @@ namespace BallSort.MapTool.Editor
         private HolderView[] Holders => HasContext
             ? context.Holders.Where(e => e?.view != null).Select(e => e.view).ToArray()
             : Array.Empty<HolderView>();
+
+        // ===================== Conveyors =====================
+
+        [TabGroup("tabs", "Conveyors")]
+        [InfoBox("A Glass Conveyor sits on the road, not on a holder. Drag its Start/End handles in the " +
+                 "Scene view — the length and curvature follow the road, and the parks it seals are " +
+                 "detected automatically (shown by the gizmo).")]
+        [Button(ButtonSizes.Large), GUIColor(0.5f, 0.85f, 0.5f), EnableIf(nameof(HasContext))]
+        private void CreateGlassConveyor()
+        {
+            if (_glassConveyorService.Create(context) != null) Repaint();
+        }
+
+        [TabGroup("tabs", "Conveyors"), ShowInInspector, ReadOnly, DisplayAsString, LabelText("Selected")]
+        private string SelectedGlassConveyorLabel
+        {
+            get
+            {
+                var conveyor = GetSelectedGlassConveyor();
+                return conveyor == null
+                    ? "(none — select a conveyor or one of its handles)"
+                    : $"conveyor {context.IndexOf(conveyor)} — {conveyor.name}";
+            }
+        }
+
+        [TabGroup("tabs", "Conveyors")]
+        [Button(ButtonSizes.Medium), GUIColor(0.9f, 0.5f, 0.5f), EnableIf(nameof(CanDeleteGlassConveyor))]
+        private void DeleteSelectedGlassConveyor()
+        {
+            var conveyor = GetSelectedGlassConveyor();
+            if (conveyor == null) return;
+            _glassConveyorService.Delete(context, conveyor);
+            Repaint();
+        }
+
+        [TabGroup("tabs", "Conveyors"), PropertySpace]
+        [Button("Refit All To Road"), EnableIf(nameof(HasContext))]
+        private void RefitAllGlassConveyors() => _glassConveyorService.RefitAll(context);
+
+        [TabGroup("tabs", "Conveyors"), Title("All Conveyors")]
+        [ShowInInspector, ListDrawerSettings(IsReadOnly = true, ShowFoldout = false), HideLabel]
+        private GlassConveyorEntry[] GlassConveyors => HasContext
+            ? context.GlassConveyors.Where(e => e?.view != null).ToArray()
+            : Array.Empty<GlassConveyorEntry>();
 
         // ===================== Movers =====================
 
@@ -534,6 +609,7 @@ namespace BallSort.MapTool.Editor
         private bool HasLight => HasContext && context.LightView != null;
         private bool CanReorderPath => HasContext && GetSelectedPath() != null;
         private bool CanDeleteHolder => HasContext && GetSelectedHolder() != null;
+        private bool CanDeleteGlassConveyor => HasContext && GetSelectedGlassConveyor() != null;
         private bool CanEditMovers => HasContext && GetActiveHolder() != null;
 
         protected override void OnEnable()
@@ -570,6 +646,14 @@ namespace BallSort.MapTool.Editor
             return holder != null && context.IndexOf(holder) >= 0 ? holder : null;
         }
 
+        // Also matches when a Start/End handle is selected, since that is what the designer usually drags.
+        private GlassConveyorView GetSelectedGlassConveyor()
+        {
+            if (!HasContext || Selection.activeGameObject == null) return null;
+            var conveyor = Selection.activeGameObject.GetComponentInParent<GlassConveyorView>();
+            return conveyor != null && context.IndexOf(conveyor) >= 0 ? conveyor : null;
+        }
+
         // Resolve context + clean lists BETWEEN frames only (never during a draw, or IMGUI's
         // Layout/Repaint passes can disagree on control count).
         private void RefreshContext()
@@ -586,6 +670,7 @@ namespace BallSort.MapTool.Editor
             {
                 context.PruneNullPaths();
                 context.PruneNullHolders();
+                context.PruneNullGlassConveyors();
 
                 var active = GetActiveColorIds();
                 if (active.Count > 0 && !active.Contains(sourceColorId))
