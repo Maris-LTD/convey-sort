@@ -17,6 +17,9 @@ namespace MNV
         private const AdjustEnvironment SdkEnvironment = AdjustEnvironment.Production;
 #endif
 
+        // SDK cho phép 1-360s. Chỉ có tác dụng khi ATT status còn notDetermined (lần chạy đầu).
+        private const int AttConsentWaitingSeconds = 120;
+
         private static bool isInitialized;
 
         public static bool IsInitialized => isInitialized;
@@ -37,6 +40,14 @@ namespace MNV
 #endif
 
             var config = new AdjustConfig(appToken, SdkEnvironment);
+
+#if UNITY_IOS
+            // Adjust gửi first session ngay lúc init, còn ATT dialog chỉ hiện sau InitAds (MAX terms
+            // flow) nên chậm hơn 1-2s -> install bị ghi nhận không có IDFA dù user bấm Allow ngay sau
+            // đó, và attribution chốt tại install nên không hồi tố được. Cờ này cho SDK giữ first
+            // session tới khi user trả lời ATT; hết interval mà chưa trả lời thì SDK tự gửi.
+            config.AttConsentWaitingInterval = AttConsentWaitingSeconds;
+#endif
 
             Adjust.InitSdk(config);
 
