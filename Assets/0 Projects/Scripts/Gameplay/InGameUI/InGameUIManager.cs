@@ -60,7 +60,13 @@ namespace BallSort.Gameplay
         private void Awake()
         {
             CacheShownPositions();
-            retryButton?.onClick.AddListener(HandleRetryButtonClick);
+            // Log ở listener chứ không trong HandleRetryButtonClick: hàm đó dùng chung với
+            // InGameSettingsPopup.OnClickRetry (đã tự log), gắn vào trong sẽ ra hai btn_retry.
+            retryButton?.onClick.AddListener(() =>
+            {
+                Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnRetry);
+                HandleRetryButtonClick();
+            });
             settingButton?.onClick.AddListener(HandleSettingButton);
             _eventBus.Subscribe<TutorialStartedEvent>(HandleTutorialStartedEvent);
             _eventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompletedEvent);
@@ -235,6 +241,9 @@ namespace BallSort.Gameplay
             }
         }
 
+        // KHÔNG log ui_click ở đây: hàm này vừa là handler của nút Retry trên HUD, vừa được
+        // InGameSettingsPopup gọi lại qua OnClickRetry (nơi đã log rồi) — log cả hai chỗ thì một cú
+        // bấm trong popup Settings ra hai btn_retry. Nút HUD log ở chỗ đăng ký listener.
         private void HandleRetryButtonClick()
         {
             var retryPopup = _gamePopup.Get<RetryPopup>();
@@ -243,6 +252,9 @@ namespace BallSort.Gameplay
             {
                 retryPopup.Initialize(() =>
                 {
+                    // TRƯỚC GameRetryEvent: bàn cờ còn nguyên nên analytics chốt được progress thật
+                    // của lượt bị bỏ. GameRetryEvent reset bàn ngay trong cùng lượt publish.
+                    _eventBus.Publish(new TrackLevelRestartEvent { Level = _gameUserData.Level });
                     _eventBus.Publish(new GameRetryEvent());
                     _levelTrackerManager.OnLevelFailed(_gameUserData.Level, LevelLoader.LoadLevelType(_gameUserData.Level));
                 });
@@ -331,6 +343,8 @@ namespace BallSort.Gameplay
             {
                 return;
             }
+
+            Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnSettings);
 
             var inGameSettings = PopupManager.Instance.Get<InGameSettingsPopup>();
             if (inGameSettings != null)

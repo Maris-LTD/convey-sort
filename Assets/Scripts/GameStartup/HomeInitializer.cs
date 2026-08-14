@@ -7,6 +7,7 @@ using MNV.Notification;
 using System.Collections;
 using UnityEngine;
 using VCGames.LiveOps;
+using VCGames.LiveOps.Analytics;
 
 namespace MNV
 {
@@ -19,6 +20,10 @@ namespace MNV
         public static bool MAXReady { get; private set; }
         public static bool RemoteConfigReady { get; private set; }
         public static bool LiveOpsReady { get; private set; }
+        public static bool AnalyticsReady { get; private set; }
+
+        // Cổng cho Loading scene: true khi ATT/CMP đã đóng (hoặc timeout / không có gì để show).
+        public static bool PrivacyFlowCompleted { get; private set; }
 
         private void Start()
         {
@@ -30,6 +35,10 @@ namespace MNV
         private IEnumerator InitializeServices()
         {
             Debug.Log("=== Initialize Services ===");
+
+            // Trước LiveOps: analytics phải chạy được cả khi LiveOps init hỏng — đó đúng là lúc
+            // sdk_diagnostic cần log nhất. Không async, không chặn frame.
+            InitAnalytics();
 
             // Không chặn game
             StartCoroutine(InitFirebase());
@@ -45,19 +54,10 @@ namespace MNV
 
             yield return new WaitForSeconds(1f);
 
-            yield return InitCMP();
+            yield return InitAds();
 
-#if UNITY_IOS
-        yield return InitATT();
-#else
-            ATTReady = true;
-#endif
-
-            if (AdsManager.Instance != null)
-            {
-                AdsManager.Instance.Init();
-            }
-
+            // Sau InitAds: xin quyền notification khi ATT/CMP dialog đã đóng, tránh 2 dialog hệ thống
+            // chồng nhau trên iOS.
             NotificationService.Init();
         }
 
@@ -86,6 +86,10 @@ namespace MNV
         {
             AdjustManager.Initialize();
 
+            // Subscribe MaxSdkCallbacks trực tiếp (static, không cần MAX init xong) để không phụ
+            // thuộc thứ tự Adjust/MAX trong chuỗi init.
+            AdjustAdRevenueReporter.Enable();
+
             AdjustReady = true;
 
             Debug.Log($"Adjust Ready: {AdjustReady}");
@@ -93,40 +97,58 @@ namespace MNV
 
         #endregion
 
-        #region CMP
+        #region Ads (MAX + CMP + ATT)
 
-        private IEnumerator InitCMP()
+        // MAX Terms Flow (bật trong AppLovin Integration Manager) show ATT rồi CMP bên trong
+        // InitializeSdk, và OnSdkInitializedEvent chỉ bắn sau khi flow đóng. Nên đây là cổng duy nhất
+        // cho cả 3 cờ — đừng tự gọi ATT/CMP riêng nữa, sẽ hỏi user 2 lần.
+        private IEnumerator InitAds()
         {
+            if (AdsManager.Instance == null)
+            {
+                Debug.LogError("AdsManager.Instance is null. MAX/CMP/ATT skipped.");
+
+                PrivacyFlowCompleted = true;
+
+                yield break;
+            }
+
             bool done = false;
 
-            ConsentManager.ShowConsent(() =>
+            void OnMaxInitialized(MaxSdkBase.SdkConfiguration config)
             {
+                MaxSdkCallbacks.OnSdkInitializedEvent -= OnMaxInitialized;
+
+                MAXReady = true;
                 CMPReady = true;
                 done = true;
-            });
 
-            yield return WaitUntilOrTimeout(() => done, 10f);
+                // SdkConfiguration.AppTrackingStatus chỉ tồn tại khi target iOS (MaxSdkBase.cs:182).
+#if UNITY_IOS
+                // Unavailable = iOS < 14: không có gì để hỏi, vẫn tính là xong.
+                ATTReady = config.AppTrackingStatus != MaxSdkBase.AppTrackingStatus.NotDetermined;
 
-            Debug.Log($"CMP Ready: {CMPReady}");
-        }
-
-        #endregion
-
-        #region ATT
-
-        private IEnumerator InitATT()
-        {
-            bool done = false;
-
-            ATTManager.RequestTracking(() =>
-            {
+                string attStatus = config.AppTrackingStatus.ToString();
+#else
                 ATTReady = true;
-                done = true;
-            });
 
-            yield return WaitUntilOrTimeout(() => done, 10f);
+                string attStatus = "N/A";
+#endif
 
-            Debug.Log($"ATT Ready: {ATTReady}");
+                Debug.Log($"MAX Ready: {MAXReady} · Geography: {config.ConsentFlowUserGeography} · ATT: {attStatus}");
+            }
+
+            MaxSdkCallbacks.OnSdkInitializedEvent += OnMaxInitialized;
+
+            AdsManager.Instance.Init();
+
+            // 30s vì flow có dialog chờ user bấm, không chỉ là network.
+            yield return WaitUntilOrTimeout(() => done, 30f);
+
+            MaxSdkCallbacks.OnSdkInitializedEvent -= OnMaxInitialized;
+
+            // Set cả khi timeout: consent hỏng không được phép treo Loading scene mãi.
+            PrivacyFlowCompleted = true;
         }
 
         #endregion
@@ -146,6 +168,44 @@ namespace MNV
             yield return WaitUntilOrTimeout(() => done, 20f);
 
             Debug.Log($"RemoteConfig Ready: {RemoteConfigReady}");
+        }
+
+        #endregion
+
+        #region Analytics
+
+        // API key KHÔNG phải secret — sống trong binary là thiết kế (như GA4/Amplitude), server xoay
+        // key được mà không cần app update. Đừng đẩy vào ScriptableObject "cho an toàn".
+        private const string AnalyticsApiKey = "vcak_TImGANp4IEilrdvMuWS9TZRyIDKe_hsWbuofAicAIgw";
+
+        private void InitAnalytics()
+        {
+            try
+            {
+                LiveOpsAnalytics.Init(new AnalyticsOptions
+                {
+                    GameId = "ballsort",   // TRÙNG LiveOpsOptions.GameId
+                    ApiKey = AnalyticsApiKey,
+                    VerboseLogging = Debug.isDebugBuild,
+
+                    // ProgressPctVersion KHÔNG khai ở đây: registry đã chốt version 2 và
+                    // GameSchema tự nối vào SDK trước Awake. Override tay ở đây chỉ dùng khi game
+                    // có nhiều mode với nghĩa progress khác nhau.
+                });
+
+                // KHÔNG gán `true` thẳng: Init chỉ ném khi options thiếu field. Lỗi khác (đĩa đầy,
+                // không quyền ghi) bị nuốt bên trong SDK và module tắt hẳn — catch dưới không chạy,
+                // nên gán tay là báo Ready đúng lúc analytics đang chết.
+                AnalyticsReady = LiveOpsAnalytics.IsInitialized;
+            }
+            catch (Exception e)
+            {
+                // Chỉ throw khi options thiếu field bắt buộc — bug tích hợp. Nuốt ở đây để một dòng
+                // config sai không kéo sập cả chuỗi init (Firebase/Adjust/CMP/Ads nằm sau nó).
+                Debug.LogError($"Analytics init failed: {e}");
+            }
+
+            Debug.Log($"Analytics Ready: {AnalyticsReady}");
         }
 
         #endregion
@@ -176,7 +236,7 @@ namespace MNV
             Debug.Log($"LiveOps Ready: {LiveOpsReady} (levels: {LiveOps.Levels.Count})");
             // ID để admin add vào Test Devices trên Console. Tester bản store lấy bằng overlay:
             // chạm 7 lần góc trên-trái.
-            Debug.Log($"LiveOps channel: {LiveOps.Channel} · DeviceId: {LiveOps.DeviceId} · UserId: {LiveOps.UserId}");
+            Debug.Log($"LiveOps channel: {LiveOps.Channel} · InstallId: {LiveOps.InstallId}");
             LiveOpsTesterIdOverlay.Install();
         }
 

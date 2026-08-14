@@ -1,8 +1,12 @@
+using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
+
 namespace MNV.Monetization
 {
     [PopupPath("UI/Popups/StarterPackOffer")]
     public class StarterPackOfferPopup : OfferPopupBase
     {
+        protected override PurchaseWhere OfferWhere => PurchaseWhere.StarterPack;
+
         protected override void BuildLayout()
         {
             foreach (var item in shopItems)

@@ -83,6 +83,11 @@ namespace BallSort.Journey
                 if (!reward.IsValid())
                     continue;
 
+                if (reward is ChapterRewardJourney { IsDefaultChapter: true })
+                {
+                    continue;
+                }
+
                 yield return (index, reward);
             }
         }
@@ -232,6 +237,8 @@ namespace BallSort.Journey
                 UserData.Data.journeyImageIndex = index;
                 UserData.Save();
                 OnImageChange?.Invoke();
+                // User Activity: đổi background journey. element_id OPEN nên ghi nguyên văn.
+                BallSort.Analytics.GameScreenAnalytics.Click("btn_change_background");
             }
         }
 

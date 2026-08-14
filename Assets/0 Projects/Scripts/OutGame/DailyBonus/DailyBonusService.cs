@@ -3,6 +3,7 @@ using BallSort.OutGame;
 using BallSort.UserSegment;
 using MNV;
 using UnityEngine;
+using VCGames.LiveOps.Analytics.Game;
 
 namespace _0_Projects.Scripts.OutGame.DailyBonus
 {
@@ -91,7 +92,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             try
             {
                 // RewardGranter cũng coi amount của ItemType.Live là PHÚT, không cần tách riêng.
-                RewardGranter.GrantAll(result.mainGifts);
+                RewardGranter.GrantAll(result.mainGifts, Source.DailyBonus, true);
                 UserData.CallALlEvent();
             }
             catch (Exception e)

@@ -49,16 +49,41 @@ namespace MNV.RewardFly
             _animator.Preload(def);
 
             RectTransform from = request.From != null ? request.From : _centerFallback;
+            if (!request.FromSnapshot.HasValue && from == null)
+            {
+                request.OnComplete?.Invoke();
+                return;
+            }
+
+            RewardFlySource snapshot = request.FromSnapshot;
+
+            Vector2 startPos;
+            if (!snapshot.HasValue)
+                startPos = _animator.ToLocal(from);
+            else
+                startPos = snapshot.IsLocal ? snapshot.Point : _animator.ScreenToLocal(snapshot.Point);
+
+            if (snapshot.ZeroLocalX)
+                startPos.x = 0f;
+
+            Vector2 startSize = snapshot.Size != Vector2.zero
+                ? snapshot.Size
+                : (from != null ? from.rect.size : Vector2.zero);
+
             float hold = request.PresentFirst ? request.PresentHold : 0f;
             string rewardId = request.RewardId;
 
             _animator.Fly(
                 def,
-                from,
+                startPos,
+                startSize,
                 target.Rect,
                 plan,
                 hold,
+                Mathf.Max(0f, request.StartDelay),
                 request.IconOverride,
+                request.AmountText,
+                request.StartAtSourceSize,
                 amount =>
                 {
                     request.OnItemArrived?.Invoke(amount);

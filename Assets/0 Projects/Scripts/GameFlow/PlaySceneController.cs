@@ -1,3 +1,4 @@
+using System;
 using BallSort.Adapter;
 using BallSort.GameData;
 using BallSort.Global;
@@ -76,29 +77,36 @@ namespace BallSort.GameFlow
             }
         }
 
-        public void GotoInGame(int levelIndex)
+        public bool GotoInGame(int levelIndex, Action onEntered = null)
         {
             // Level test từ MapTool/preview đã cầm sẵn LevelData — không qua cổng, vào thẳng.
             if (TestSession.HasPendingLevel)
             {
                 ToggleInGame(levelIndex);
-                return;
+                onEntered?.Invoke();
+                return true;
             }
 
             // Cổng chờ được nên Play có thể bị bấm lần hai trước khi vào màn; chặn để không dựng
             // board hai lần. Cache hit thì cổng xong trong cùng frame và cờ này vô hình.
-            if (_isEnteringGame) return;
+            // Lần bị chặn KHÔNG bắn onEntered, kể cả onEntered của chính nó: cú đang bay mang callback
+            // của RIÊNG nó (LoadNextLevel truyền null) nên bắn hộ ở đây là tắt UI che trước khi board
+            // dựng xong, hoặc tắt nhầm UI của người khác. Trả false để phía gọi tự dọn phần của mình.
+            if (_isEnteringGame) return false;
             _isEnteringGame = true;
 
             StartCoroutine(LevelLoader.EnsureReady(levelIndex, () =>
             {
                 _isEnteringGame = false;
                 ToggleInGame(levelIndex);
+                onEntered?.Invoke();
             }));
+            return true;
         }
 
         private void GotoOutGame()
         {
+            Analytics.GameScreenAnalytics.ScreenBase(VCGames.LiveOps.Analytics.Game.ScreenName.Home);
             ToggleOutGame();
             _gameAudio.PlayHomeMusic();
         }
@@ -111,6 +119,7 @@ namespace BallSort.GameFlow
         public void ToggleInGame(int levelIndex)
         {
             IsInGame = true;
+            Analytics.GameScreenAnalytics.ScreenBase(VCGames.LiveOps.Analytics.Game.ScreenName.InGame);
 
             if (outGameManager != null)
             {

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using BallSort;
 using BallSort.Adapter;
+using BallSort.Common.Command;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
 using Electron.Eject;
@@ -30,9 +31,13 @@ namespace BallSort.Gameplay
         [SerializeField] private GameObject freeTag;
         [SerializeField] private TMP_Text priceText;
 
+        [Header("Undo Availability")]
+        [SerializeField] private ImageStateSprite undoBackground;
+        [SerializeField] private ImageStateSprite undoForeground;
+
         [Header("Refs")]
         [SerializeField] private List<Button> clickButton;
-        
+
         private BoosterType _type;
         private IDisposable _quantitySubscription;
         private IDisposable _focusSubscription;
@@ -43,6 +48,10 @@ namespace BallSort.Gameplay
         private bool _isUnlocked;
         private int _quantity;
         private bool _isInputFocused;
+        private CommandManager _commandManager;
+        private bool _canUseUndo;
+        private Sprite _iconEnabledSprite;
+        private Sprite _iconDisabledSprite;
 
         [Inject] private readonly IGameStatusService _gameStatusService;
         [Inject] private readonly IEventBus _eventBus;
@@ -68,6 +77,12 @@ namespace BallSort.Gameplay
             _focusSubscription = _eventBus.SubscribeAsDisposable<BoosterFocusEvent>(OnBoosterFocus);
             _consumedSubscription = _eventBus.SubscribeAsDisposable<BoosterConsumedEvent>(OnBoosterConsumed);
             _purchasedSubscription = _eventBus.SubscribeAsDisposable<BoosterPurchasedEvent>(OnBoosterPurchased);
+
+            // Initialize() có thể chạy trước khi CommandManager.Awake() kịp set Instance.
+            if (_type == BoosterType.Undo)
+            {
+                SubscribeUndoAvailability();
+            }
         }
 
         private void OnDestroy()
@@ -80,6 +95,42 @@ namespace BallSort.Gameplay
             _focusSubscription?.Dispose();
             _consumedSubscription?.Dispose();
             _purchasedSubscription?.Dispose();
+
+            if (_commandManager != null)
+            {
+                _commandManager.UndoStackChanged -= OnUndoStackChanged;
+                _commandManager = null;
+            }
+        }
+
+        private void SubscribeUndoAvailability()
+        {
+            if (_commandManager != null) return;
+
+            _commandManager = CommandManager.Instance;
+            if (_commandManager == null) return;
+
+            _commandManager.UndoStackChanged += OnUndoStackChanged;
+            RefreshUndoAvailability();
+        }
+
+        private void OnUndoStackChanged(int undoCount)
+        {
+            RefreshUndoAvailability();
+        }
+
+        private void RefreshUndoAvailability()
+        {
+            _canUseUndo = _commandManager != null && _commandManager.CanUndo;
+
+            undoBackground?.Apply(_canUseUndo);
+            undoForeground?.Apply(_canUseUndo);
+
+            if (unlockedMainIcon != null)
+            {
+                var iconSprite = _canUseUndo ? _iconEnabledSprite : _iconDisabledSprite;
+                if (iconSprite != null) unlockedMainIcon.sprite = iconSprite;
+            }
         }
 
         private void OnBoosterFocus(BoosterFocusEvent evt)
@@ -94,12 +145,20 @@ namespace BallSort.Gameplay
             {
                 if (lockedMainIcon != null) lockedMainIcon.sprite = config.lockedIconSprite;
                 if (unlockedMainIcon != null) unlockedMainIcon.sprite = config.unlockedIconSprite;
+
+                _iconEnabledSprite = config.unlockedIconSprite;
+                _iconDisabledSprite = config.lockedIconSprite;
             }
             
             _levelUnlock = levelUnlock;
             _isFree = isFree;
 
             UpdateVisuals(initialQuantity, levelUnlock, isUnlocked, isFree);
+
+            if (_type == BoosterType.Undo)
+            {
+                SubscribeUndoAvailability();
+            }
             
             _quantityPerPurchase = GameConfigAdapter.BoosterPerPurchase;
             _totalCoinCost = _quantityPerPurchase * BoosterPriceConfig.GetCoinPrice(_type);
@@ -161,6 +220,16 @@ namespace BallSort.Gameplay
                 return;
             }
 
+            if (_type == BoosterType.Undo && !_canUseUndo)
+            {
+                _toast.Show("Can not undo now!");
+                return;
+            }
+
+            // Log SAU các cửa chặn (chưa mở khoá / đang khoá input) để ui_click chỉ đếm lần bấm
+            // thật sự có tác dụng.
+            BallSort.Analytics.GameScreenAnalytics.Click(BoosterElementId(_type));
+
             if (_isUnlocked && !_isFree && _quantity <= 0)
             {
                 if (_gameAdsService.CanShowReward(ToRewardPlacement(_type)))
@@ -183,6 +252,15 @@ namespace BallSort.Gameplay
             });
         }
 
+        private static string BoosterElementId(BoosterType type) => type switch
+        {
+            BoosterType.Undo => VCGames.LiveOps.Analytics.Game.ElementId.BtnUseBoosterUndo,
+            BoosterType.Shuffle => VCGames.LiveOps.Analytics.Game.ElementId.BtnUseBoosterShuffle,
+            BoosterType.AddSlot => VCGames.LiveOps.Analytics.Game.ElementId.BtnUseBoosterAddSlot,
+            BoosterType.RemoveColor => VCGames.LiveOps.Analytics.Game.ElementId.BtnUseBoosterRemoveColor,
+            _ => "unknown",
+        };
+
         private void OpenBuyPopup()
         {
             _gamePopup.Get<BuyBoosterPopup>()?.Setup(_type);
@@ -198,13 +276,18 @@ namespace BallSort.Gameplay
 
         private void BuyWithCoinAndUse()
         {
-            if (!_gameCoinData.SpendCoin(_totalCoinCost))
+            if (!_gameCoinData.SpendCoin(_totalCoinCost, VCGames.LiveOps.Analytics.Game.Sink.BuyBooster))
             {
                 PopupManager.Instance.Show<MiniShopPopup>();
                 return;
             }
 
-            _eventBus.Publish(new BoosterPurchasedEvent { type = _type, quantity = _quantityPerPurchase });
+            _eventBus.Publish(new BoosterPurchasedEvent
+            {
+                type = _type,
+                quantity = _quantityPerPurchase,
+                source = VCGames.LiveOps.Analytics.Game.Source.Coin
+            });
             // No fly animation on direct buy: release the display-cache so quantity shows immediately.
             _eventBus.Publish(new BoosterFlyCompletedEvent { type = _type });
             _eventBus.Publish(new RequestUseBoosterEvent

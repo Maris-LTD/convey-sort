@@ -41,6 +41,7 @@ namespace BallSort.Gameplay
         private Holder _continueHolder;
 
         public IReadOnlyList<Holder> Holders => _holders;
+        public int ContinueCount => _continueCount;
 
         public int MaxMoversOnSplines => _splineMoverTracker?.MaxMoversOnSplines ?? 0;
         public int TotalMoversCount => _splineMoverTracker?.TotalMoversCount ?? 0;
@@ -177,6 +178,11 @@ namespace BallSort.Gameplay
 
         private void ClearAndDisposeHolders()
         {
+            if (BallSort.Common.Command.CommandManager.Instance != null)
+            {
+                BallSort.Common.Command.CommandManager.Instance.Clear();
+            }
+
             _continueCount = 0;
             _continueHolder = null;
             _levelData = null;

@@ -20,11 +20,15 @@ namespace BallSort.Gameplay
         private IBoardService _boardService;
         private IGameplayRegistry _registry;
         private IGameStatusService _statusService;
+        private float _lastExitAbsoluteTime = 0f;
+        private float[] _slotVacantAbsoluteTime;
 
         public void Initialize(IBoardService boardService, IGameplayRegistry registry)
         {
             _boardService = boardService;
             _registry = registry;
+            _lastExitAbsoluteTime = 0f;
+            _slotVacantAbsoluteTime = null;
         }
 
         private class ReleaseRequest
@@ -73,6 +77,11 @@ namespace BallSort.Gameplay
             float outDuration = movementData != null ? movementData.outOfHolderDuration : 0.3f;
 
             int totalSlots = holderView.Holder != null ? holderView.Holder.Movers.Count : 8;
+            if (_slotVacantAbsoluteTime == null || _slotVacantAbsoluteTime.Length != totalSlots)
+            {
+                _slotVacantAbsoluteTime = new float[totalSlots];
+            }
+
             float[] slotVacantTime = new float[totalSlots];
             for (int p = 0; p < totalSlots; p++)
             {
@@ -96,11 +105,86 @@ namespace BallSort.Gameplay
                 }
                 else
                 {
-                    slotVacantTime[p] = 0f;
+                    slotVacantTime[p] = Mathf.Max(0f, _slotVacantAbsoluteTime[p] - Time.time);
                 }
             }
 
-            float nextExitAllowedTime = 0f;
+            // Calculate exact release cumulative distance and total path length
+            double targetCumDist = 0.0;
+            double releaseCumDist = 0.0;
+            float totalLength = 0f;
+
+            if (_boardService != null && holderView != null && holderView.TargetReleasePivot != null)
+            {
+                totalLength = _boardService.GetTotalPathLength();
+                targetCumDist = _boardService.GetCumulativeDistance(holderView.TargetReleasePivot.position);
+                releaseCumDist = targetCumDist - _boardService.Segment;
+                if (releaseCumDist < 0) releaseCumDist += totalLength;
+            }
+
+            float baseTimeOffset = 0f;
+            if (Time.time < _lastExitAbsoluteTime)
+            {
+                baseTimeOffset = _lastExitAbsoluteTime - Time.time;
+            }
+            else
+            {
+                // Align first mover of the batch with the oncoming slot
+                if (_boardService != null && totalLength > 0f)
+                {
+                    var slots = _boardService.GetSlotPointTransforms();
+                    float absV = Mathf.Abs(_boardService.V);
+
+                    if (slots != null && slots.Count > 0 && absV > 0.0001f)
+                    {
+                        double minDelayDist = double.MaxValue;
+                        Transform oncomingSlot = null;
+
+                        foreach (var slot in slots)
+                        {
+                            if (slot == null) continue;
+                            double slotCumDist;
+                            if (_boardService.TryGetSlotInfo(slot, out double cachedDist, out _))
+                            {
+                                slotCumDist = cachedDist;
+                            }
+                            else
+                            {
+                                slotCumDist = _boardService.GetCumulativeDistance(slot.position);
+                            }
+
+                            double distToRelease;
+                            if (_boardService.V >= 0f)
+                            {
+                                distToRelease = (releaseCumDist - slotCumDist) % totalLength;
+                            }
+                            else
+                            {
+                                distToRelease = (slotCumDist - releaseCumDist) % totalLength;
+                            }
+
+                            if (distToRelease < 0)
+                            {
+                                distToRelease += totalLength;
+                            }
+
+                            if (distToRelease < minDelayDist)
+                            {
+                                minDelayDist = distToRelease;
+                                oncomingSlot = slot;
+                            }
+                        }
+
+                        if (oncomingSlot != null)
+                        {
+                            float calculatedDelay = (float)(minDelayDist / absV);
+                            baseTimeOffset = calculatedDelay;
+                        }
+                    }
+                }
+            }
+
+            float nextExitAllowedTime = baseTimeOffset;
             Mover pendingFollower = null; // set when a pair's leader is scheduled; its follower trails it
             float pendingLeaderExit = 0f;
             float pendingLeaderStepDuration = 0f;
@@ -142,6 +226,7 @@ namespace BallSort.Gameplay
 
                     // Update vacant time for the slot we just left
                     slotVacantTime[curr] = shiftStartTime;
+                    _slotVacantAbsoluteTime[curr] = Time.time + shiftStartTime;
 
                     arriveTime = shiftStartTime + stepDuration;
                     curr = next;
@@ -161,7 +246,7 @@ namespace BallSort.Gameplay
                     var slots = board.GetSlotPointTransforms();
                     if (slots is not { Count: > 0 }) return;
 
-                    var reservedSlot = ResolveReservedSlot(moverView, slots);
+                    var reservedSlot = ResolveReservedSlot(moverView, slots, releaseCumDist, totalLength);
                     if (reservedSlot != null)
                     {
                         AssignSlotPointCascading(moverView.movement, reservedSlot, slots);
@@ -222,6 +307,7 @@ namespace BallSort.Gameplay
 
                 // Update vacant time for the exit slot
                 slotVacantTime[curr] = exitStartTime;
+                _slotVacantAbsoluteTime[curr] = Time.time + exitStartTime;
 
                 // A Long pair's leader defers the "next exit" gate to its follower, so the two halves exit
                 // back-to-back as one unit; everything else advances the gate normally.
@@ -241,6 +327,8 @@ namespace BallSort.Gameplay
                     pendingLeaderStepDuration = 0f;
                 }
             }
+
+            _lastExitAbsoluteTime = Time.time + nextExitAllowedTime;
         }
 
         // Places each Long pair's follower directly after its leader (pairs stay contiguous); everything else
@@ -281,7 +369,7 @@ namespace BallSort.Gameplay
         // The point a freshly-exited mover claims. Normally the one nearest the release pivot, but a Long
         // follower claims the point directly BEHIND its leader (the upstream neighbour of the leader's point),
         // so the capsule stays contiguous instead of the follower being cascaded to the back of the batch.
-        private Transform ResolveReservedSlot(MoverView moverView, List<Transform> slots)
+        private Transform ResolveReservedSlot(MoverView moverView, List<Transform> slots, double releaseCumDist, double totalLength)
         {
             var longMod = LongMoverReception.GetModifier(moverView != null ? moverView.Mover : null);
             if (longMod != null && !longMod.IsLeader && longMod.Group != null && longMod.Group.Leader != null)
@@ -302,20 +390,34 @@ namespace BallSort.Gameplay
                 }
             }
 
-            return NearestSlotToReleasePivot(slots);
+            return NearestSlotToReleaseCumDist(slots, releaseCumDist, totalLength);
         }
 
-        private Transform NearestSlotToReleasePivot(List<Transform> slots)
+        private Transform NearestSlotToReleaseCumDist(List<Transform> slots, double releaseCumDist, double totalLength)
         {
             Transform reservedSlot = null;
-            float minVal = float.MaxValue;
+            double minDist = double.MaxValue;
+
             foreach (var slot in slots)
             {
                 if (slot == null) continue;
-                float d = Vector3.Distance(holderView.ReleasePivot.position, slot.position);
-                if (d < minVal)
+
+                double slotCumDist;
+                if (_boardService != null && _boardService.TryGetSlotInfo(slot, out double cachedDist, out _))
                 {
-                    minVal = d;
+                    slotCumDist = cachedDist;
+                }
+                else
+                {
+                    slotCumDist = _boardService != null ? _boardService.GetCumulativeDistance(slot.position) : 0.0;
+                }
+
+                double diff = System.Math.Abs(slotCumDist - releaseCumDist);
+                double d = System.Math.Min(diff, totalLength - diff);
+
+                if (d < minDist)
+                {
+                    minDist = d;
                     reservedSlot = slot;
                 }
             }
@@ -403,11 +505,6 @@ namespace BallSort.Gameplay
                 if (layerId != -1)
                 {
                     moverView.SetLayerRecursively(layerId);
-                }
-
-                if (index == 0 && holderView.Holder.IsCompleted)
-                {
-                    holderView.HolderAnimator.PlayCompletedAnimation();
                 }
             });
         }

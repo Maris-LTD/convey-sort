@@ -14,40 +14,63 @@ namespace MNV
     [PopupPath("UI/Popups/QuitPopup")]
     public class QuitPopup : PopupBase
     {
-        [SerializeField] private Button homeButton;
-        [SerializeField] private Button retryButton;
-        [SerializeField] private AnimationHelper animationHelper;
+        [Serializable]
+        private class QuitFace
+        {
+            public GameObject root;
+            public AnimationHelper animationHelper;
+            public TMP_Text levelText;
+            public TMP_Text coinText;
+            public Button homeButton;
+            public Button retryButton;
+        }
+
+        [SerializeField] private QuitFace normalFace;
+        [SerializeField] private QuitFace hardFace;
+        [SerializeField] private QuitFace superHardFace;
         [SerializeField] private LoseGameShop loseGameShop;
 
-        [SerializeField] private TMP_Text levelText;
-        [SerializeField] private TMP_Text levelTypeText;
-        [SerializeField] private TMP_Text coinText;
-        [SerializeField] private TMP_Text tagText;
-        
         private Action _onHome;
         private Action _onRetry;
 
         private int _levelIndex;
-        
+        private int _coinMultiplier = 1;
+        private QuitFace _activeFace;
+
         private LoadingPopup _loadingPopup;
-        private ILevelTrackerManager  _levelTrackerManager;
+        private ILevelTrackerManager _levelTrackerManager;
 
         [Inject] private readonly IGameAdsService gameAdsService;
         [Inject] private readonly IGameAudio _gameAudio;
-        
+
         protected override void Awake()
         {
             base.Awake();
-            if (homeButton != null)
-                homeButton.onClick.AddListener(OnHomeButtonClicked);
-            if (retryButton != null)
-                retryButton.onClick.AddListener(OnRetryButtonClicked);
+
+            BindFace(normalFace);
+            BindFace(hardFace);
+            BindFace(superHardFace);
+        }
+
+        private void BindFace(QuitFace face)
+        {
+            if (face == null)
+                return;
+
+            if (face.homeButton != null)
+                face.homeButton.onClick.AddListener(OnHomeButtonClicked);
+
+            if (face.retryButton != null)
+                face.retryButton.onClick.AddListener(OnRetryButtonClicked);
         }
 
         public override void Refresh()
         {
             base.Refresh();
-            animationHelper?.StartAnimation();
+
+            ApplyActiveFace();
+
+            _activeFace?.animationHelper?.StartAnimation();
             _levelTrackerManager.OnLevelFailed(_levelIndex, LevelLoader.LoadLevelType(_levelIndex));
             _gameAudio.Play(SfxId.Lose);
             loseGameShop?.OnShown();
@@ -59,29 +82,46 @@ namespace MNV
             _onRetry = onRetry;
             _levelTrackerManager = levelTrackerManager;
             _levelIndex = levelIndex;
-            
-            levelText.text = $"Level {_levelIndex}";
-            levelTypeText.gameObject.SetActive(levelType != LevelType.Normal);
 
-            if (levelType == LevelType.Hard)
+            switch (levelType)
             {
-                levelTypeText.text = "Hard";
-                tagText.text = "x3";
-                coinText.text = $"+{GameConfigAdapter.WinCoin * 3}";
-            }
-            else if (levelType == LevelType.SuperHard)
-            {
-                levelTypeText.text = "Super Hard";
-                tagText.text = "x5";
-                coinText.text = $"+{GameConfigAdapter.WinCoin * 5}";
-            }
-            else
-            {
-                tagText.transform.parent.gameObject.SetActive(false);
-                coinText.text = $"+{GameConfigAdapter.WinCoin}";
+                case LevelType.Hard:
+                    _coinMultiplier = GameConfigAdapter.HardMultiplier;
+                    _activeFace = hardFace;
+                    break;
+                case LevelType.SuperHard:
+                    _coinMultiplier = GameConfigAdapter.SuperHardMultiplier;
+                    _activeFace = superHardFace;
+                    break;
+                default:
+                    _coinMultiplier = 1;
+                    _activeFace = normalFace;
+                    break;
             }
         }
-        
+
+        private void ApplyActiveFace()
+        {
+            if (_activeFace == null)
+                _activeFace = normalFace;
+
+            if (normalFace?.root != null)
+                normalFace.root.SetActive(_activeFace == normalFace);
+            if (hardFace?.root != null)
+                hardFace.root.SetActive(_activeFace == hardFace);
+            if (superHardFace?.root != null)
+                superHardFace.root.SetActive(_activeFace == superHardFace);
+
+            if (_activeFace == null)
+                return;
+
+            if (_activeFace.levelText != null)
+                _activeFace.levelText.text = $"Level {_levelIndex}";
+
+            if (_activeFace.coinText != null)
+                _activeFace.coinText.text = $"+{GameConfigAdapter.WinCoin * _coinMultiplier}";
+        }
+
         public void OnDestroy()
         {
             _onHome = null;
@@ -90,6 +130,8 @@ namespace MNV
 
         private void OnHomeButtonClicked()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnQuit);
             gameAdsService.TryShowInter(InterPlacement.QuitLevel, ShowHomeLoading, ShowHomeLoading);
         }
 
@@ -103,6 +145,8 @@ namespace MNV
 
         private void OnRetryButtonClicked()
         {
+            BallSort.Analytics.GameScreenAnalytics.Click(
+                VCGames.LiveOps.Analytics.Game.ElementId.BtnRetry);
             if (UserData.Data.life <= 0)
             {
                 PopupManager.Instance.Show<MoreLivesPopup>()

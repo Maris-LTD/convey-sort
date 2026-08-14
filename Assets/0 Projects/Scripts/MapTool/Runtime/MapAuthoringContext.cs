@@ -60,6 +60,15 @@ namespace BallSort.MapTool
         [SerializeField, HideInInspector]
         private LightView lightView; // the single spawned light instance (position = its transform)
 
+        [Title("Movement")]
+        [Tooltip("Tốc độ chạy trên băng chuyền (LevelData.speedMoving). Vào game sẽ ghi đè MoverMovementData.movingPointVelocity.")]
+        [SerializeField, MinValue(0f)]
+        private float speedMoving = 8f;
+
+        [Tooltip("Out of holder duration mục tiêu của level (LevelData.defaultOutOfDuration) — gốc để tính khoảng số ball hợp lệ.")]
+        [SerializeField, MinValue(0f)]
+        private float defaultOutOfDuration = 0.125f;
+
         [Title("Flow")]
         [Tooltip("Direction sheep flow along the ordered tracks. 1 = forward, -1 = backward. Drives gizmo arrows + export moveDir.")]
         [SerializeField, ValueDropdown(nameof(MoveDirOptions))]
@@ -107,6 +116,14 @@ namespace BallSort.MapTool
         public void SetLightView(LightView value) => lightView = value;
 
         public Transform Root => transform;
+
+        public float SpeedMoving => speedMoving;
+
+        public void SetSpeedMoving(float value) => speedMoving = Mathf.Max(0f, value);
+
+        public float DefaultOutOfDuration => defaultOutOfDuration;
+
+        public void SetDefaultOutOfDuration(float value) => defaultOutOfDuration = Mathf.Max(0f, value);
 
         public int MoveDir => moveDir;
 

@@ -102,10 +102,68 @@ namespace MNV
 
             currentType = targetType;
             currentPage = page;
+
+            TrackPageOpened(targetType);
         }
 
-        public void Open(PageType targetType)
+        // Vuốt và bấm tab là CÙNG một hành vi "mở page" với người chơi, nên phải sinh cùng bộ log —
+        // để hai đường tự log riêng là cách phễu lệch im lặng (vuốt sang Journey không tính join).
+        private static void TrackPageOpened(PageType targetType)
         {
+            BallSort.Analytics.GameScreenAnalytics.ScreenBase(targetType.ToString());
+
+            if (targetType == PageType.Journey)
+                BallSort.Analytics.GameFunnelAnalytics.EventJoin(
+                    VCGames.LiveOps.Analytics.Game.LiveopsEventId.Journey, oncePerSession: true);
+
+            // Leaderboard tuần CHÍNH LÀ event weekly_reward. Cùng lý do chặn trùng như journey:
+            // đây là màn mở đi mở lại trong một session, join chỉ có nghĩa "lượt tham gia đầu tiên".
+            if (targetType == PageType.Leaderboard)
+                BallSort.Analytics.GameFunnelAnalytics.EventJoin(
+                    VCGames.LiveOps.Analytics.Game.LiveopsEventId.WeeklyReward, oncePerSession: true);
+        }
+
+        // Quay lại out-game (từ in-game) phải về đúng Home, không giữ page cũ:
+        // reset tức thời, không tween, vì lúc này out-game vừa được bật lại.
+        public void ResetToHome()
+        {
+            if (pageDict == null || !pageDict.TryGetValue(PageType.Home, out SlidePage homePage))
+                return;
+
+            if (swipeDrag != null)
+                swipeDrag.ForceStop();
+
+            for (int i = 0; i < pages.Count; i++)
+            {
+                SlidePage page = pages[i].page;
+
+                if (page == null || page == homePage)
+                    continue;
+
+                page.HideImmediate();
+                page.ResetToCenter();
+
+                SetTabSelected(i, false, 0f);
+            }
+
+            homePage.ResetToCenter();
+            homePage.ShowImmediate();
+
+            currentPage = homePage;
+            currentType = PageType.Home;
+
+            SetTabSelected(pageIndexes[PageType.Home], true, 0f);
+        }
+
+        // force = điều hướng do hệ thống tự gọi (fly reward kéo về Home, sequence nội bộ),
+        // luôn đi qua gate. Mọi đường do user bấm phải để force = false.
+        public void Open(PageType targetType, bool force = false)
+        {
+            // Gate đang chặn (anim Play/entry sequence/coin fly): bấm tab mà vẫn đổi page sẽ tắt
+            // HomePage → Unity huỷ EntrySequence giữa chừng → mất reward + kẹt overlay tap guard.
+            if (!force && PageSwipeGate.IsBlocked)
+                return;
+
             // Bấm tab có thể xảy ra giữa lúc đang drag hoặc đang snap (ngón thứ 2, hoặc tap ngay sau khi thả).
             // Phải cắt drag trước, nếu không Commit() sẽ ghi đè kết quả Open và để 2 page cùng active.
             if (swipeDrag != null)
@@ -113,6 +171,8 @@ namespace MNV
 
             if (!pageDict.TryGetValue(targetType, out SlidePage nextPage) || currentPage == nextPage)
                 return;
+
+            TrackPageOpened(targetType);
 
             bool moveRight = true;
 

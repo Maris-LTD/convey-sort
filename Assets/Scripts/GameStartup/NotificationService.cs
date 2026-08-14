@@ -294,26 +294,19 @@ namespace MNV.Notification
 #if UNITY_IOS && !UNITY_EDITOR
         private static void RequestIOSPermission(Action<bool> callback)
         {
-            AuthorizationRequest request =
-                new AuthorizationRequest(
-                    AuthorizationOption.Alert |
-                    AuthorizationOption.Badge |
-                    AuthorizationOption.Sound,
-                    true);
-
-            request.Completed += status =>
-            {
-                bool granted =
-                    status == AuthorizationStatus.Authorized ||
-                    status == AuthorizationStatus.Provisional;
-
-                if (granted)
+            IOSNotificationPermissionRequester.Request(
+                AuthorizationOption.Alert |
+                AuthorizationOption.Badge |
+                AuthorizationOption.Sound,
+                granted =>
                 {
-                    RefreshSchedule();
-                }
+                    if (granted)
+                    {
+                        RefreshSchedule();
+                    }
 
-                callback?.Invoke(granted);
-            };
+                    callback?.Invoke(granted);
+                });
         }
 #endif
     }

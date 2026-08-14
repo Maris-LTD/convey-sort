@@ -7,7 +7,7 @@ namespace MNV
     public class WeeklyRewardClaimer : MonoBehaviour
     {
         [SerializeField] private LoopLeaderboard loopLeaderboard;
-        [SerializeField] private string fallbackTitle = "Season Reward!";
+        [SerializeField] private string fallbackTitle = "Season Rewards!";
 
         [Inject] private readonly ILeaderboardService leaderboard;
 
@@ -62,7 +62,7 @@ namespace MNV
 
         private async UniTask ShowFallbackAsync(RewardData[] rewards)
         {
-            PopupManager.Instance.Show<RewardPopup>().Setup(fallbackTitle, rewards);
+            PopupManager.Instance.Show<RewardPopup>().Setup(fallbackTitle, 100, rewards);
             await UniTask.WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
         }
     }

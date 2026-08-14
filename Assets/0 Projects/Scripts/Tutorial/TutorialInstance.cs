@@ -12,6 +12,7 @@ namespace BallSort.Tutorial
 
         private int _currentStep;
         private Action _onTutorialCompleted;
+        private Action<int> _onStep;
         private CanvasGroup _canvasGroup;
         private Coroutine _delayCoroutine;
         
@@ -25,6 +26,12 @@ namespace BallSort.Tutorial
         public void SetOnTutorialCompleteCallback(Action onTutorialCompleted)
         {
             _onTutorialCompleted = onTutorialCompleted;
+        }
+
+        /// <summary>Báo bước hiện tại (0-based) cho analytics — nơi churn onboarding lộ ra.</summary>
+        public void SetOnStepCallback(Action<int> onStep)
+        {
+            _onStep = onStep;
         }
 
         public void Initialize()
@@ -58,6 +65,7 @@ namespace BallSort.Tutorial
         public void StartTutorial()
         {
             _currentStep = 0;
+            _onStep?.Invoke(_currentStep);
             tutorialSteps[_currentStep].Run();
         }
 
@@ -92,6 +100,7 @@ namespace BallSort.Tutorial
             }
             tutorialSteps[_currentStep].End();
             _currentStep++;
+            _onStep?.Invoke(_currentStep);
             tutorialSteps[_currentStep].Run();
         }
 

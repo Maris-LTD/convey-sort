@@ -124,18 +124,6 @@ namespace MNV
             }
         }
 
-        private static string FormatRemain(TimeSpan t)
-        {
-            if (t < TimeSpan.Zero)
-                t = TimeSpan.Zero;
-
-            if (t.Days > 0)
-                return $"{t.Days}d{t.Hours:00}h";
-
-            if (t.Hours > 0)
-                return $"{t.Hours}h{t.Minutes:00}m";
-
-            return $"{t.Minutes:D2}:{t.Seconds:D2}";
-        }
+        private static string FormatRemain(TimeSpan t) => LifeTimeText.Format(t);
     }
 }

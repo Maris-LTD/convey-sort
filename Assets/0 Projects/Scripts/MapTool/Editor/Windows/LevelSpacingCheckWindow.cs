@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using BallSort.Gameplay;
 using BallSort.Gameplay.Board;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
@@ -14,7 +15,7 @@ namespace BallSort.MapTool.Editor
         private static void Open()
         {
             var window = GetWindow<LevelSpacingCheckWindow>("Check Levels");
-            window.minSize = new Vector2(720, 420);
+            window.minSize = new Vector2(1040, 420);
             window.Show();
         }
 
@@ -29,16 +30,45 @@ namespace BallSort.MapTool.Editor
         [Tooltip("Prefab dùng để dựng lại spline của từng level ngoài scene, để đo length đúng như runtime.")]
         private PathTrack pathTrackPrefab;
 
-        [ShowInInspector, ReadOnly, DisplayAsString, LabelText("Khoảng hợp lệ")]
+        [ShowInInspector, ReadOnly, DisplayAsString, LabelText("Fallback (level chưa khai báo)")]
+        [InfoBox("Level tự khai báo speedMoving / defaultOutOfDuration thì kiểm theo số của chính nó " +
+                 "(xem cột Velocity và Mục tiêu); level cũ chưa khai báo thì runtime dùng fallback cố định bên trên.")]
         private string BudgetLabel
         {
             get
             {
-                var budget = BallSpacingBudget.Create(MovementDataLocator.Find(), 0f, 0);
-                return budget.Valid
-                    ? $"velocity {budget.Velocity:0.###}, out of holder {budget.DurationMin:0.###}–{budget.DurationMax:0.###}s, " +
-                      $"segment {budget.SegmentMin:0.###}–{budget.SegmentMax:0.###}"
-                    : "Không tìm thấy asset MoverMovementData";
+                var budget = BallSpacingBudget.Create(LevelMovementValues.Fallback, 0f, 0);
+                return $"velocity {budget.Velocity:0.###}, out of holder " +
+                       $"{budget.DurationMin:0.###}–{budget.DurationMax:0.###}s, " +
+                       $"segment {budget.SegmentMin:0.###}–{budget.SegmentMax:0.###}";
+            }
+        }
+
+        [ShowInInspector, ReadOnly, DisplayAsString, LabelText("MovementData.asset")]
+        [InfoBox("Asset đang khác fallback — vào level runtime sẽ ghi đè lại nên gameplay không bị ảnh hưởng, " +
+                 "nhưng đây là dấu hiệu asset bị play mode ghi vào; nên chỉnh về đúng fallback.",
+            InfoMessageType.Warning, nameof(AssetDrifted))]
+        private string AssetLabel
+        {
+            get
+            {
+                var data = MovementDataLocator.Find();
+                return data == null
+                    ? "Không tìm thấy asset MoverMovementData"
+                    : $"velocity {data.movingPointVelocity:0.###}, " +
+                      $"default out of holder {data.defaultOutOfHolderDuration:0.###}s";
+            }
+        }
+
+        private bool AssetDrifted
+        {
+            get
+            {
+                var data = MovementDataLocator.Find();
+                if (data == null) return false;
+                return !Mathf.Approximately(data.movingPointVelocity, LevelMovementApplier.FallbackVelocity)
+                       || !Mathf.Approximately(data.defaultOutOfHolderDuration,
+                           LevelMovementApplier.FallbackOutOfDuration);
             }
         }
 
@@ -55,16 +85,33 @@ namespace BallSort.MapTool.Editor
         [OnValueChanged(nameof(RebuildFiltered))]
         private bool failuresOnly = true;
 
+        [Title("Filter (min = max ⇒ lọc đúng 1 giá trị)")]
+        [SerializeField, HideLabel]
+        [OnValueChanged(nameof(RebuildFiltered), IncludeChildren = true)]
+        private LevelSpacingFilter filter = new();
+
+        [Button("Bỏ hết filter"), EnableIf("@filter.Any")]
+        private void ClearFilter()
+        {
+            filter.Clear();
+            RebuildFiltered();
+        }
+
         [ShowInInspector, ReadOnly, DisplayAsString, HideLabel, PropertySpace(4)]
         private string Summary
         {
             get
             {
                 if (!_hasRun) return "Bấm Kiểm tra folder để quét.";
+
                 int failed = _results.Count(r => !r.passed);
-                return failed == 0
+                string head = failed == 0
                     ? $"Cả {_results.Count} level đều hợp lệ ✓"
                     : $"{failed}/{_results.Count} level chưa hợp lệ";
+
+                return _filtered.Count == _results.Count
+                    ? head
+                    : $"{head} — đang hiện {_filtered.Count} dòng";
             }
         }
 
@@ -74,24 +121,29 @@ namespace BallSort.MapTool.Editor
 
         private void RebuildFiltered()
         {
-            _filtered = failuresOnly ? _results.Where(r => !r.passed).ToList() : new List<LevelSpacingReport>(_results);
+            _filtered = _results
+                .Where(r => !failuresOnly || !r.passed)
+                .Where(r => filter.Matches(r))
+                .ToList();
         }
 
         [PropertySpace]
-        [Button("Log level sai ra Console", ButtonSizes.Medium), EnableIf(nameof(HasFailures))]
+        [Button("Log các dòng đang hiện ra Console", ButtonSizes.Medium), EnableIf(nameof(HasRows))]
         private void LogFailures()
         {
-            foreach (var report in _results.Where(r => !r.passed))
+            foreach (var report in _filtered)
             {
                 var asset = AssetDatabase.LoadAssetAtPath<TextAsset>(report.assetPath);
-                Debug.Log($"[BallSpacing] {report.level}: {report.note}", asset);
+                Debug.Log($"[BallSpacing] {report.level} ({report.status}, {report.balls} ball, " +
+                          $"{report.holders}+{report.continueHolders} holder, velocity {report.velocity}, " +
+                          $"mục tiêu {report.targetDuration}): {report.note}", asset);
             }
         }
 
         private List<LevelSpacingReport> _results = new();
         private bool _hasRun;
 
-        private bool HasFailures => _results.Any(r => !r.passed);
+        private bool HasRows => _filtered.Count > 0;
 
         protected override void OnEnable()
         {

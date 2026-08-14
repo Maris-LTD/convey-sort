@@ -10,15 +10,24 @@ namespace BallSort.Gameplay
     {
         [SerializeField] private TMP_Text numberText;
         [SerializeField] private bool isHandleGetPosition = true;
+        [SerializeField] private Color warningColor = Color.red;
+        [SerializeField] private float warningTintDuration = 0.4f;
+        [SerializeField] private int warningRemainingSlots = 2;
 
         // Read-only access for the map authoring tools to show a "0/number" preview at edit time.
         public TMP_Text NumberText => numberText;
 
         private IDisposable _subscription;
         private IDisposable _requestSubscription;
+        private LightWarningTinter _warningTinter;
 
         [Inject] private readonly IRequestBus _requestBus;
         [Inject] private readonly IEventBus _eventBus;
+
+        private void Awake()
+        {
+            _warningTinter = new LightWarningTinter(numberText, warningColor, warningTintDuration);
+        }
 
         private void OnEnable()
         {
@@ -33,6 +42,7 @@ namespace BallSort.Gameplay
 
         private void OnDisable()
         {
+            _warningTinter?.Stop();
             _subscription?.Dispose();
             _subscription = null;
             _requestSubscription?.Dispose();
@@ -50,6 +60,16 @@ namespace BallSort.Gameplay
             {
                 numberText.text = $"{evt.ActiveCount}/{evt.MaxCount}";
             }
+
+            UpdateWarningState(evt);
+        }
+
+        private void UpdateWarningState(MoversCountChangedEvent evt)
+        {
+            if (_warningTinter == null) return;
+
+            if (evt.MaxCount > 0 && evt.ActiveCount >= evt.MaxCount - warningRemainingSlots) _warningTinter.Start();
+            else _warningTinter.Stop();
         }
     }
 }

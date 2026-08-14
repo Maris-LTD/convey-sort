@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace BallSort.MapTool.Editor.Validation
 {
     // Số ball (light number) và tổng length spline phải cho ra segment mà out-of-holder suy ra từ nó vẫn nằm
-    // trong khoảng MoverMovementData cho phép. Xem BallSpacingBudget.
+    // trong khoảng quanh defaultOutOfDuration của level. Xem BallSpacingBudget.
     public class BallSpacingValidator : IMapValidator
     {
         public string Name => "Ball Spacing";
@@ -15,8 +15,8 @@ namespace BallSort.MapTool.Editor.Validation
             if (!budget.Valid)
             {
                 yield return ValidationIssue.Warning(
-                    "Không tính được khoảng ball hợp lệ (không tìm thấy asset MoverMovementData, " +
-                    "hoặc moving point velocity / out of holder duration không hợp lệ).");
+                    "Không tính được khoảng ball hợp lệ — Speed Moving / Default Out Of Duration của level " +
+                    "phải lớn hơn 0 (xem tab Map hoặc cửa sổ Length Budget).");
                 yield break;
             }
 

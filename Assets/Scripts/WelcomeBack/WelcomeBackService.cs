@@ -206,37 +206,9 @@ namespace MNV
 
         private void GiveReward(RewardData[] rewards)
         {
-            foreach (var reward in rewards)
-            {
-                switch (reward.itemType)
-                {
-                    case ItemType.Coin:
-                        UserData.AddCoin(reward.amount, isEventCallLater : true);
-
-                        break;
-
-                    case ItemType.Live:
-                        UserData.SetUnlimitedLife(reward.amount);
-                        break;
-
-                    case ItemType.Booster1:
-                        UserData.AddQuantity(BoosterType.Undo,reward.amount);
-                        break;
-
-                    case ItemType.Booster2:
-                        UserData.AddQuantity(BoosterType.Shuffle,reward.amount);
-                        break;
-
-                    case ItemType.Booster3:
-                        UserData.AddQuantity(BoosterType.AddSlot,reward.amount);
-                        break;
-
-                    case ItemType.Booster4:
-                        UserData.AddQuantity(BoosterType.RemoveColor,reward.amount);
-                        break;
-                }
-            }
-
+            // addToCache: HomePage.ClaimWelcomeBack mở RewardPopup ngay sau đó → quà chỉ hiện ra
+            // khi item bay tới đích.
+            RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.WelcomeBack, true);
             UserData.CallALlEvent();
         }
 

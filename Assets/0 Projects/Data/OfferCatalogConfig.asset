@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: OfferCatalogConfig
   m_EditorClassIdentifier: Assembly-CSharp::MNV.Monetization.OfferCatalogConfig
   offers:
-  - offerId: starter_2_99
+  - offerId: starter_0_99
     priority: 0
     popupKind: 0
     productIds:
-    - starter_2_99
+    - starter_0_99
     showRule:
       levelUnlock: 18
       sessionShowLimit: 0
@@ -34,8 +34,8 @@ MonoBehaviour:
     priority: 1
     popupKind: 1
     productIds:
-    - removeAds_7_99
-    - removeAds_11_99
+    - remove_ads_7_99
+    - remove_ads_11_99
     showRule:
       levelUnlock: 25
       sessionShowLimit: 0

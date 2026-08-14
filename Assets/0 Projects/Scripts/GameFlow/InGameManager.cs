@@ -35,22 +35,34 @@ namespace BallSort.GameFlow
             scope.Unregister<ILevelTrackerManager>();
         }
 
-        public void StartLevel(int levelIndex)
+        public void StartLevel(int levelIndex, string entry = null)
         {
             _currentLevelIndex = levelIndex;
+            // KHÔNG phải chỗ neo prefetch chính: Home, slide và nhảy level đều vào qua GotoInGame,
+            // mà cổng EnsureReady đã gọi SetPlayerPosition trước rồi — đừng đọc dòng này thành "bỏ
+            // cổng đi vẫn còn prefetch". Nó chỉ giữ cho StartLevel tự đủ ở hai chỗ không có cổng:
+            // retry, và ToggleInGame (public — đường vào màn mới có thể quên gate).
+            // Gọi lặp cùng position là vô hại: SetPlayerPosition chỉ set ambient + kick prefetch,
+            // không bắn analytics event, và BlobStore single-flight theo hash nên không tải đôi.
+            LevelLoader.NotifyPlayerAt(levelIndex);
             _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
-            _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.LoadLevelType(_currentLevelIndex));
+            _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.LoadLevelType(_currentLevelIndex), entry);
             _gameAudio.PlayLvMusic(LevelLoader.LoadLevelType(_currentLevelIndex));
         }
 
         public void QuitToHome()
         {
+            _eventBus.Publish(new TrackLevelQuitEvent
+            {
+                Level = _currentLevelIndex,
+                Type = LevelLoader.LoadLevelType(_currentLevelIndex)
+            });
             _playSceneController?.GotoHome();
         }
 
         public void RetryLevel()
         {
-            StartLevel(_currentLevelIndex);
+            StartLevel(_currentLevelIndex, VCGames.LiveOps.Analytics.Game.EntryPoint.Replay);
         }
 
         public void LoadNextLevel()
