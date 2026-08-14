@@ -554,23 +554,49 @@ MonoBehaviour:
     loseDay: 10
   fillerPool:
   - itemType: 1
-    amount: 100
-  - itemType: 1
-    amount: 200
-  - itemType: 1
-    amount: 300
+    amounts:
+    - amount: 100
+      weight: 3
+    - amount: 200
+      weight: 3
+    - amount: 300
+      weight: 2
+    - amount: 500
+      weight: 1
+    - amount: 1000
+      weight: 1
   - itemType: 2
-    amount: 15
-  - itemType: 2
-    amount: 30
+    amounts:
+    - amount: 15
+      weight: 3
+    - amount: 30
+      weight: 2
+    - amount: 60
+      weight: 1
   - itemType: 3
-    amount: 1
+    amounts:
+    - amount: 1
+      weight: 2
+    - amount: 2
+      weight: 1
   - itemType: 4
-    amount: 1
+    amounts:
+    - amount: 1
+      weight: 2
+    - amount: 2
+      weight: 1
   - itemType: 5
-    amount: 1
+    amounts:
+    - amount: 1
+      weight: 2
+    - amount: 2
+      weight: 1
   - itemType: 6
-    amount: 1
+    amounts:
+    - amount: 1
+      weight: 2
+    - amount: 2
+      weight: 1
   debugAlwaysShow: 0
   debugForceExceptionCase: 0
 --- !u!114 &4650332772283477194 stripped
