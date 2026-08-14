@@ -53,13 +53,7 @@ namespace MNV
 
             if (restorePurchase != null)
             {
-                // Google Play không có restore thủ công (purchases tự về qua FetchPurchases), gọi ở đó
-                // luôn trả "not a supported platform" -> chỉ Apple mới cần nút này.
-#if UNITY_IOS
                 restorePurchase.onClick.AddListener(OnRestorePurchased);
-#else
-                restorePurchase.gameObject.SetActive(false);
-#endif
             }
 
 
@@ -151,6 +145,12 @@ namespace MNV
 
         private void OnRestorePurchased()
         {
+#if !UNITY_IOS
+            // Google Play không có restore thủ công (purchases tự về qua FetchPurchases), gọi
+            // RestorePurchases luôn trả "not a supported platform" -> chỉ báo cho user.
+            _toast.Show("Platform not supported.");
+            return;
+#else
             if (_restoring)
                 return;
 
@@ -169,6 +169,7 @@ namespace MNV
                     ? "Restore completed!"
                     : "Nothing to restore. Please try again later.");
             });
+#endif
         }
 
 
