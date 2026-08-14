@@ -1,9 +1,9 @@
 using System;
-using System.Collections.Generic;
 using BallSort.OutGame;
 using BallSort.UserSegment;
 using MNV;
 using UnityEngine;
+using VCGames.LiveOps.Analytics.Game;
 
 namespace _0_Projects.Scripts.OutGame.DailyBonus
 {
@@ -63,7 +63,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
                 return null;
 
             var main = _resolver.Resolve(eligibility.IsException, _dailyBonusConfig.DebugForceExceptionCase);
-            var filler = _filler.Build(_dailyBonusConfig);
+            var filler = _filler.Build(_dailyBonusConfig, main);
 
             return new DailyBonusResult(main, filler);
         }
@@ -91,7 +91,8 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 
             try
             {
-                GrantGifts(result.mainGifts);
+                // RewardGranter cũng coi amount của ItemType.Live là PHÚT, không cần tách riêng.
+                RewardGranter.GrantAll(result.mainGifts, Source.DailyBonus, true);
                 UserData.CallALlEvent();
             }
             catch (Exception e)
@@ -102,33 +103,6 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             }
         }
 
-        /// <summary>
-        /// Unlimited life được xử lý RIÊNG ở đây vì Daily Bonus tính theo PHÚT
-        /// (spec: 15 hoặc 30 phút), còn <see cref="RewardGranter"/> coi amount là GIỜ
-        /// (nó nhân 60). WelcomeBack đang phụ thuộc convention đó nên không sửa hàm chung.
-        /// Các loại quà còn lại vẫn đi qua RewardGranter như cũ.
-        /// </summary>
-        private static void GrantGifts(List<RewardData> gifts)
-        {
-            List<RewardData> others = null;
-
-            foreach (RewardData gift in gifts)
-            {
-                if (gift.itemType == ItemType.Live)
-                {
-                    UserData.SetUnlimitedLife(gift.amount);
-                    continue;
-                }
-
-                others ??= new List<RewardData>(gifts.Count);
-                others.Add(gift);
-            }
-
-            if (others != null)
-                RewardGranter.GrantAll(others, VCGames.LiveOps.Analytics.Game.Source.DailyBonus);
-        }
-
-
         private int GetTodayRrDay()
         {
             var now = NowUtc;
@@ -136,7 +110,9 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
                 ? _segmentStore.Data.installDayTicks
                 : now.Date.Ticks;
 
-            return (now.Date - new DateTime(instalTicks)).Days;
+            // rrDay âm (đồng hồ kéo lùi) sẽ trùng lastClaimDayIndex mặc định (-1) -> khoá luôn user.
+            int rrDay = (now.Date - new DateTime(instalTicks)).Days;
+            return rrDay > 0 ? rrDay : 0;
         }
 
         private void Load()
@@ -147,6 +123,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
                 : JsonUtility.FromJson<DailyBonusSaveData>(json);
 
             _saveData ??= new DailyBonusSaveData();
+            _saveData.Migrate();
         }
 
         private void Save()

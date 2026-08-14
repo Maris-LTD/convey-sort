@@ -220,7 +220,7 @@ namespace BallSort.Gameplay
 
             return defaultResult;
         }
-        
+        public bool CanShuffleRows => _holderShuffle.CanExecute(_movers, Width);
         public void UpdateClickableMovers()
         {
             _clickabilityCalculator.UpdateClickableMovers(this);
@@ -270,7 +270,45 @@ namespace BallSort.Gameplay
                 _resolvingCompletion = false;
             }
         }
+        private void TryRaiseCompletion()
+        {
+            if (_resolvingCompletion) return;
 
+            // Còn ball đang bay vào: để lượt CompleteReceive cuối cùng chốt, tránh chốt lúc park mới đầy
+            // về mặt dữ liệu nhưng ball chưa đáp.
+            if (_holderState.IsReceiving) return;
+
+            if (!IsCompleted)
+            {
+                _completionRaised = false;
+                return;
+            }
+
+            if (_completionRaised) return;
+
+            _resolvingCompletion = true;
+            try
+            {
+                if (!IsCompleted) return;
+
+                _completionRaised = true;
+
+                int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
+                _eventBus.Publish(new HolderCompletedEvent()
+                {
+                    Holder = this,
+                    CompletedColor = completedColor
+                });
+
+                // Animation chạy đúng mốc này: mọi ball đang bay đã đáp xong VÀ park hoàn thành, không phụ
+                // thuộc ball nào đáp cuối.
+                OnCompleted?.Invoke();
+            }
+            finally
+            {
+                _resolvingCompletion = false;
+            }
+        }
         public void RegisterMover(Mover mover)
         {
             if (mover != null)

@@ -19,11 +19,9 @@ namespace BallSort.Gameplay
                     return false;
 
                 bool canShuffle = true;
-                foreach (var mod in holder.Modifiers)
-                {
-                    canShuffle = mod.ModifyCanShuffle(canShuffle);
-                }
-
+                if (!holder.CanShuffleRows)
+                    return false;
+                
                 return canShuffle;
             }
 

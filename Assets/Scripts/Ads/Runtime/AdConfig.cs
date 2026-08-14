@@ -8,6 +8,7 @@ namespace MNV.Advertising
 )]
     public class AdConfig : ScriptableObject
     {
+        [Header("Android")]
         [Header("Banner")]
         [Tooltip("Banner Ad Unit Id")]
         public string banner;
@@ -25,5 +26,21 @@ namespace MNV.Advertising
         public string rewardHigh;
         public string rewardMedium;
         public string rewardLow;
+        
+        [Space(10)]
+        [Header("IOS")]
+        [Header("Banner")]
+        public string bannerIos;
+        [Space(10)]
+        [Header("Interstitial")]
+        public string interHighIos;
+        public string interMediumIos;
+        public string interLowIos;
+        
+        [Space(10)]
+        [Header("Rewarded")]
+        public string rewardHighIos;
+        public string rewardMediumIos;
+        public string rewardLowIos;
     }
 }

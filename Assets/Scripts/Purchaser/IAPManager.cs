@@ -2,6 +2,7 @@ using AdjustSdk;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BallSort.GameFlow;
 using UnityEngine;
 using UnityEngine.Purchasing;
 using BallSort.OutGame;
@@ -17,7 +18,9 @@ namespace MNV
         private Dictionary<string, (BundleDetail bundle, PendingOrder order)> _pendingValidation = new();
 
         private readonly Dictionary<string, Action> _onPurchaseSuccess = new();
+        private IGameContextService _context;
 
+        
         // Nơi khởi luồng mua (PurchaseWhere.*) theo productId — để iap_purchase/failed ghi đúng 'where'
         // cho breakdown "by where" (Excel R28). Set ở BuyIAP, đọc lúc grant/fail.
         private readonly Dictionary<string, string> _pendingWhere = new();
@@ -27,6 +30,8 @@ namespace MNV
         void Start()
         {
             InitializePurchasing();
+            
+            _context = Eject.GetService<IGameContextService>();
         }
 
         async void InitializePurchasing()
@@ -80,6 +85,9 @@ namespace MNV
             if (!string.IsNullOrEmpty(where))
                 _pendingWhere[bundle.productId] = where;
 
+            Debug.Log($"[IAPManager] BuyIAP requested - Product: '{bundle.productId}', Price: {bundle.price}, " +
+                $"OneTime: {bundle.oneTime}, Where: {where ?? "(null)"}");
+
             m_StoreController.PurchaseProduct(bundle.productId);
         }
 
@@ -96,18 +104,26 @@ namespace MNV
         private void OnPurchasePending(PendingOrder order)
         {
             var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
-            if (product != null)
+            if (product == null)
             {
-                var productId = product.definition.id;
-                var bundle = Service.GetBundle(productId);
-
-                if (bundle != null)
-                {
-                    PopupManager.Instance.Show<PurchaseProcessingPopup>();
-                    _pendingValidation[productId] = (bundle, order);
-                    ValidatePurchase(productId, bundle, order);
-                }
+                Debug.LogWarning("[IAPManager] Purchase pending but order has no product");
+                return;
             }
+
+            var productId = product.definition.id;
+            var bundle = Service.GetBundle(productId);
+
+            if (bundle == null)
+            {
+                Debug.LogWarning($"[IAPManager] Purchase pending for unknown bundle '{productId}' - skip validation");
+                return;
+            }
+
+            Debug.Log($"[IAPManager] Purchase pending - Product: '{productId}', Txn: {order.Info?.TransactionID}, start validation");
+
+            PopupManager.Instance.Show<PurchaseProcessingPopup>();
+            _pendingValidation[productId] = (bundle, order);
+            ValidatePurchase(productId, bundle, order);
         }
 
         private void InvokePurchaseSuccess(string productId)
@@ -169,8 +185,13 @@ namespace MNV
             var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
             if (product != null)
             {
+                Debug.Log($"[IAPManager] Purchase confirmed - Product: '{product.definition.id}', Txn: {order.Info?.TransactionID}");
                 InvokePurchaseSuccess(product.definition.id);
                 _pendingValidation.Remove(product.definition.id);
+            }
+            else
+            {
+                Debug.LogWarning("[IAPManager] Purchase confirmed but order has no product");
             }
         }
 
@@ -220,31 +241,48 @@ namespace MNV
             Debug.LogWarning($"[IAPManager] Store disconnected: {description.message}");
         }
 
-        private void ValidatePurchase(string productId, BundleDetail bundle, PendingOrder order)
+        private void  ValidatePurchase(string productId, BundleDetail bundle, PendingOrder order)
         {
-#if UNITY_EDITOR
+            // Ngoài Android/iOS, Adjust không có API verify: callback không bao giờ được gọi ->
+            // purchase treo. Auto-grant như editor.
+#if UNITY_EDITOR || (!UNITY_ANDROID && !UNITY_IOS)
+            Debug.Log($"[IAPManager] Validate skipped in editor - Product: '{productId}', auto-grant");
             GrantPurchaseReward(bundle, productId, order);
             m_StoreController.ConfirmPurchase(order);
 #else
-            AdjustPlayStorePurchase purchase = new AdjustPlayStorePurchase(productId, order.Info.Receipt);
-            Adjust.VerifyPlayStorePurchase(purchase, (verificationResult) =>
-            {
-                Debug.Log("Verification status: " + verificationResult.VerificationStatus);
-                Debug.Log("Code: " + verificationResult.Code);
-                Debug.Log("Message: " + verificationResult.Message);
+            // Adjust cần purchaseToken của Google (Android) / transactionId StoreKit (iOS), KHÔNG
+            // phải receipt JSON của Unity. Unity IAP set Info.TransactionID đúng giá trị đó cho cả 2.
+            var purchaseToken = order.Info?.TransactionID;
+            var receipt = order.Info?.Receipt;
+            var priceMeta = order.CartOrdered.Items().FirstOrDefault()?.Product?.metadata;
+            Debug.Log($"[IAPManager] Validate start - Product: '{productId}'\nToken: {purchaseToken}\nReceipt: {receipt}");
 
+            AdjustManager.VerifyAndTrackPurchase(
+                productId,
+                purchaseToken,
+                priceMeta != null ? (double)priceMeta.localizedPrice : 0d,
+                priceMeta?.isoCurrencyCode,
+                (verificationResult) =>
+            {
                 var status = verificationResult?.VerificationStatus?.Trim().ToLowerInvariant() ?? "no_result";
+                Debug.Log($"[IAPManager] Validate result - Product: '{productId}', Status: {verificationResult?.VerificationStatus}, " +
+                    $"Code: {verificationResult?.Code}, Message: {verificationResult?.Message}");
+
                 if (status == "passed" || status == "success" || status == "verified")
                 {
+                    Debug.Log($"[IAPManager] Validate passed - Product: '{productId}', granting reward");
                     GrantPurchaseReward(bundle, productId, order);
                     m_StoreController.ConfirmPurchase(order);
                 }
                 else
                 {
+                    Debug.LogWarning($"[IAPManager] Validate FAILED - Product: '{productId}', Status: {status}, " +
+                        $"Code: {verificationResult?.Code}, Message: {verificationResult?.Message} - no reward granted" +
+                        $"\nToken: {purchaseToken}\nReceipt: {receipt}");
+
                     _onPurchaseSuccess.Remove(productId);
                     _pendingValidation.Remove(productId);
                     ShowPurchaseFailed();
-                    Debug.Log("Purchase verification failed.");
 
                     // Ca đáng lo nhất: store đã trừ tiền mà game không grant. Không log ở đây thì nó
                     // vô hình trong data. Registry chưa có hằng 'validation_failed' -> 'unknown',
@@ -262,9 +300,12 @@ namespace MNV
 
         private void GrantPurchaseReward(BundleDetail bundle, string productId, PendingOrder order)
         {
+            Debug.Log($"[IAPManager] Grant reward - Product: '{productId}', Rewards: {bundle.Rewards?.Count ?? 0}, " +
+                $"Price: {bundle.price}, EV: {bundle.GetEV()}");
+
             HidePurchaseProcessing();
-            PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!",bundle.Rewards.ToArray());
-            RewardGranter.GrantAll(bundle.Rewards, LoaGame.Source.Iap);
+            PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!",100, bundle.Rewards.ToArray());
+            RewardGranter.GrantAll(bundle.Rewards, LoaGame.Source.Iap, addToCache: !_context?.IsInGame ?? false);
             UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
 
             // Analytics IAP: dùng giá THẬT từ store (micros tiền tệ bản địa) + TransactionID store,

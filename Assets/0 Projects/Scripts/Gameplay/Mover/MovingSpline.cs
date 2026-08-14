@@ -21,6 +21,8 @@ namespace BallSort.Gameplay
         private readonly Dictionary<Holder, double> _currentTrackHolders = new();
         private readonly Dictionary<Holder, (double minDist, double maxDist)> _holderReceivingRanges = new();
         private readonly HashSet<int> _visitedTracks = new();
+        private readonly HolderReceiveScanner _receiveScanner = new();
+        private readonly SameColorHolderPreference _sameColorPreference = new();
         private System.IDisposable _holderSpawnedSubscription;
 
         private float _transitionProgress;
@@ -399,47 +401,37 @@ namespace BallSort.Gameplay
                         _lastMoverCumDist = moverCumDist;
                         _hasLastCumDist = true;
 
+                        bool isForward = board == null || board.IsForward;
+                        _receiveScanner.Begin(sweepLo, sweepHi, trackLen, closed, isForward);
+
                         foreach (var h in _currentTrackHolders.Keys)
                         {
                             if (_holderReceivingRanges.TryGetValue(h, out var range))
                             {
-                                if (SweepOverlapsWindow(sweepLo, sweepHi, range.minDist, range.maxDist,
-                                        trackLen, closed))
+                                _receiveScanner.Add(h, range.minDist, range.maxDist);
+                            }
+                        }
+
+                        var ordered = _receiveScanner.Ordered;
+                        for (int i = 0; i < ordered.Count; i++)
+                        {
+                            var h = ordered[i];
+                            if (h.CanReceiveMover(movementContext.mover, out int targetSlotIndex))
+                            {
+                                if (_sameColorPreference.ShouldDefer(h, movementContext.mover,
+                                        _holderService?.Holders))
                                 {
-                                    if (h.CanReceiveMover(movementContext.mover, out int targetSlotIndex))
-                                    {
-                                        h.ReceiveMover(movementContext.mover, targetSlotIndex);
-                                        movementContext.movement.StopMoving();
-                                        return;
-                                    }
+                                    continue;
                                 }
+
+                                h.ReceiveMover(movementContext.mover, targetSlotIndex);
+                                movementContext.movement.StopMoving();
+                                return;
                             }
                         }
                     }
                 }
             }
-        }
-
-        // Interval overlap on the track. When closed, the window is tested at -trackLen/0/+trackLen
-        // so a window straddling the seam (minDist < 0 or maxDist > trackLen) still matches a sweep
-        // measured on either side of the seam.
-        private static bool SweepOverlapsWindow(double sweepLo, double sweepHi,
-            double winMin, double winMax, double trackLen, bool closed)
-        {
-            if (!closed || trackLen <= 0f)
-            {
-                return sweepHi >= winMin && sweepLo <= winMax;
-            }
-
-            for (int k = -1; k <= 1; k++)
-            {
-                double off = k * trackLen;
-                if (sweepHi >= winMin + off && sweepLo <= winMax + off)
-                {
-                    return true;
-                }
-            }
-            return false;
         }
 
         // Once a mover leaves its holder and rides the spline it should belong to the track, not the holder,

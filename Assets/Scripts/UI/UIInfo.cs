@@ -14,6 +14,11 @@ namespace MNV
         private void OnEnable()
         {
             UserData.OnAvatarChange += OnAvatarChange;
+            imgAvatar.sprite = AvatarDatabase.GetAvatar(UserData.Data.avatarId);
+            if (txtName != null)
+                txtName.text = UserData.UserName;
+            if (tMP_Input != null)
+                tMP_Input.text = UserData.UserName;
         }
 
         private void Awake()
@@ -25,15 +30,6 @@ namespace MNV
                     PopupManager.Instance.Show<InfoPopup>();
                 });
             }
-        }
-
-        private void Start()
-        {
-            imgAvatar.sprite = AvatarDatabase.GetAvatar(UserData.Data.avatarId);
-            if (txtName != null)
-                txtName.text = UserData.UserName;
-            if (tMP_Input != null)
-                tMP_Input.text = UserData.UserName;
         }
 
         private void OnAvatarChange(Sprite spr)

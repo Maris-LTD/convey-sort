@@ -1,3 +1,4 @@
+using System.Collections;
 using Electron.Eject;
 using UnityEngine;
 using MNV;
@@ -8,6 +9,7 @@ namespace BallSort.GameFlow
     {
         [SerializeField] private string targetSceneName = "Play";
         [SerializeField] private ShaderVariantCollection shaderVariantCollection;
+        [SerializeField] private float privacyFlowTimeout = 35f;
 
         [Inject] readonly IGamePopup _gamePopup;
         [Inject] readonly IGameAdsService _gameAdsService;
@@ -22,7 +24,7 @@ namespace BallSort.GameFlow
             }
 
 #if !UNITY_EDITOR
-          Debug.unityLogger.logEnabled = false;
+          // Debug.unityLogger.logEnabled = false;
 #endif
         }
 
@@ -33,18 +35,42 @@ namespace BallSort.GameFlow
 
             // Show the loading popup and load the target scene
             var loadingPopup = _gamePopup.Show<LoadingPopup>();
-            if (loadingPopup != null)
-            {
-                loadingPopup.LoadScene(targetSceneName);
-            }
-            else
+            if (loadingPopup == null)
             {
                 Debug.LogError("Failed to show LoadingPopup!");
                 // Fallback to loading directly if popup is missing
                 UnityEngine.SceneManagement.SceneManager.LoadScene(targetSceneName);
+
+                return;
             }
 
+            StartCoroutine(CoLoadAfterPrivacyFlow(loadingPopup));
+
             _gameAdsService.CanShowReward(RewardPlacement.Victory);
+        }
+
+        // Không chuyển scene khi ATT/CMP của MAX còn trên màn: dialog là native, nó đè lên mọi thứ và
+        // transition sẽ chạy đúng lúc user đang đọc consent.
+        private IEnumerator CoLoadAfterPrivacyFlow(LoadingPopup loadingPopup)
+        {
+            if (FindAnyObjectByType<HomeInitializer>() != null)
+            {
+                float timer = 0f;
+
+                while (!HomeInitializer.PrivacyFlowCompleted && timer < privacyFlowTimeout)
+                {
+                    timer += Time.unscaledDeltaTime;
+
+                    yield return null;
+                }
+
+                if (!HomeInitializer.PrivacyFlowCompleted)
+                {
+                    Debug.LogWarning($"Privacy flow timeout after {privacyFlowTimeout}s. Loading {targetSceneName} anyway.");
+                }
+            }
+
+            loadingPopup.LoadScene(targetSceneName);
         }
     }
 }

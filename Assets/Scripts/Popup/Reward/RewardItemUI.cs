@@ -11,6 +11,8 @@ namespace MNV
         [SerializeField] private RectTransform rect;
         [SerializeField] private RewardItemSizeData sizeData;
 
+        public RectTransform IconRect => icon != null ? icon.rectTransform : (RectTransform)transform;
+
         public void Setup(ItemSize itemSize, Sprite spr, string amount)
         {
             icon.sprite = spr;

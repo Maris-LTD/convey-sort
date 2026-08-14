@@ -59,10 +59,25 @@ namespace BallSort.OutGame
 
         public void PrepareSceneEntry()
         {
+            ResetToHomePage();
+
             if (homePage != null)
             {
                 homePage.gameObject.SetActive(true);
                 homePage.ShowSceneEntry();
+            }
+        }
+
+        private void ResetToHomePage()
+        {
+            if (pageManager == null && !PageManager.IsNullUnchecked)
+            {
+                pageManager = PageManager.Instance;
+            }
+
+            if (pageManager != null)
+            {
+                pageManager.ResetToHome();
             }
         }
 

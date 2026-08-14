@@ -45,8 +45,6 @@ namespace BallSort.Gameplay.Services
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<ContinueGameEvent>(HandleContinueGameEvent));
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<HolderReleaseCompletedEvent>(HandleHolderReleaseCompletedEvent));
-            // Park có thể hoàn thành mà không có ball nào ra/vào (nắp Hidden mở đúng màu sau shuffle): những
-            // event ball ở trên sẽ không bao giờ bắn nữa nên win phải được xét lại ngay tại đây.
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<HolderCompletedEvent>(HandleHolderCompletedEvent));
         }
 
@@ -54,7 +52,10 @@ namespace BallSort.Gameplay.Services
         {
             Clear();
         }
-
+        private void HandleHolderCompletedEvent(HolderCompletedEvent evt)
+        {
+            CheckGameStatus();
+        }
         public void Clear()
         {
             foreach (var sub in _subscriptions) sub.Dispose();
@@ -71,8 +72,12 @@ namespace BallSort.Gameplay.Services
         {
             if (currentStatus != GameStatus.GameLose) return;
             currentStatus = GameStatus.InGame;
+            int currentContinue = _holderManager != null ? _holderManager.ContinueCount : 0;
             _holderManager?.ApplyContinue();
-            _eventBus.Publish(new AddSlotRuntimeEvent { number = 2 });
+            if (currentContinue >= 1)
+            {
+                _eventBus.Publish(new AddSlotRuntimeEvent { number = 2 });
+            }
             CheckGameStatus();
         }
 

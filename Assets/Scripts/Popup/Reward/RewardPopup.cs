@@ -3,6 +3,7 @@ using System.Linq;
 using BallSort;
 using DG.Tweening;
 using Electron.Eject;
+using MNV.RewardFly;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -46,9 +47,36 @@ namespace MNV
 
         [Inject] private readonly IGameAudio _gameAudio;
 
+        private RewardData[] _rewards;
+        private readonly List<RectTransform> _itemRects = new();
+        private readonly List<RewardFlySource> _flySources = new();
+        private bool _userDismissed;
+
         private void Start()
         {
             btnClaim.onClick.AddListener(() => { UserData.CallALlEvent(); });
+
+            // Chỉ diễn fly khi user tự đóng/nhận. Hide() còn bị gọi từ ngoài (LeaderboardPage.OnDisable)
+            // — lúc đó kéo về Home là cướp điều hướng của user.
+            foreach (var btn in closeButtons)
+            {
+                btn.onClick.AddListener(MarkUserDismissed);
+            }
+        }
+
+        private void MarkUserDismissed()
+        {
+            _userDismissed = true;
+
+            // Chốt vị trí icon NGAY LÚC BẤM: anim đóng scale các row về 0 nên đọc sau đó là mọi icon
+            // dồn hết về tâm row.
+            _flySources.Clear();
+            foreach (var rect in _itemRects)
+            {
+                _flySources.Add(RewardFlySource.Capture(rect));
+            }
+
+            RewardClaimFlyRunner.Reserve();
         }
 
         public override void Show()
@@ -101,14 +129,29 @@ namespace MNV
                 }
 
                 _onHideComplete = null;
+
+                PlayClaimFly();
             });
         }
 
-        public void Setup(string titleString, params RewardData[] rewards)
+        private void PlayClaimFly()
+        {
+            if (!_userDismissed)
+                return;
+
+            _userDismissed = false;
+            RewardClaimFlyRunner.Play(_rewards, _flySources, spriteConfig);
+        }
+
+        public void Setup(string titleString, float fontSize = 100, params RewardData[] rewards)
         {
             HideAllItems();
 
+            _rewards = rewards;
+            _itemRects.Clear();
+
             title.text = titleString;
+            title.fontSize = fontSize;
 
             ItemSize size = GetItemSize(rewards.Length);
             SetSpacing(size);
@@ -135,6 +178,7 @@ namespace MNV
                 SetupItem(item, rewards[i], IsBooster(rewards[i].itemType) ? boosterSize : defaultSize);
 
                 item.gameObject.SetActive(true);
+                _itemRects.Add(item.IconRect);
             }
 
             rowMid.gameObject.SetActive(isLessThan3);
@@ -149,6 +193,11 @@ namespace MNV
             KillElementTweens();
             CollectAnimTargets();
 
+            foreach (var btn in closeButtons)
+            {
+                btn.interactable = false;
+            }
+            
             Sequence seq = DOTween.Sequence();
             float t = elementStartDelay;
 
@@ -156,9 +205,17 @@ namespace MNV
             foreach (var target in animTargets)
             {
                 target.localScale = Vector3.zero;
-                seq.Insert(t, target.DOScale(1f, elementDuration).SetEase(showEase, showOvershoot));
+                seq.Insert(target == btnClaim.transform ? t + 2.5f : t, target.DOScale(1f, elementDuration).SetEase(showEase, showOvershoot));
                 t += elementStagger;
             }
+            
+            seq.OnComplete(() =>
+            {
+                foreach (var btn in closeButtons)
+                {
+                    btn.interactable = true;
+                }  
+            });
         }
 
         private void CollectAnimTargets()

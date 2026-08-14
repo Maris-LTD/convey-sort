@@ -6,7 +6,15 @@ public static class AppMetricaActivator
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Activate()
     {
-        AppMetrica.Activate(new AppMetricaConfig("99eabdfd-2fdd-4975-96b7-4a34db75d43f")
+#if UNITY_ANDROID
+        string apiKey = "99eabdfd-2fdd-4975-96b7-4a34db75d43f";
+#elif UNITY_IOS
+        string apiKey = "5934b9e7-3a54-4988-a19c-f299852425f5";
+#else
+        string apiKey = "99eabdfd-2fdd-4975-96b7-4a34db75d43f";
+#endif
+
+        AppMetrica.Activate(new AppMetricaConfig(apiKey)
         {
             FirstActivationAsUpdate = !IsFirstLaunch(),
         });

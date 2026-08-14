@@ -98,6 +98,36 @@ namespace BallSort.MapTool.Editor
             }
         }
 
+        [TabGroup("tabs", "Map"), Title("Movement")]
+        [ShowInInspector, LabelText("Speed Moving"), MinValue(0f), EnableIf(nameof(HasContext))]
+        [Tooltip("LevelData.speedMoving — tốc độ băng chuyền của level này (ghi đè movingPointVelocity khi vào game).")]
+        private float SpeedMoving
+        {
+            get => HasContext ? context.SpeedMoving : 0f;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Speed Moving");
+                context.SetSpeedMoving(value);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
+        [TabGroup("tabs", "Map")]
+        [ShowInInspector, LabelText("Default Out Of Duration"), MinValue(0f), EnableIf(nameof(HasContext))]
+        [Tooltip("LevelData.defaultOutOfDuration — out of holder mục tiêu; quyết định khoảng số ball hợp lệ.")]
+        private float DefaultOutOfDuration
+        {
+            get => HasContext ? context.DefaultOutOfDuration : 0f;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Default Out Of Duration");
+                context.SetDefaultOutOfDuration(value);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
         [TabGroup("tabs", "Map"), Title("Light")]
         [ShowInInspector, LabelText("Light Number"), MinValue(0), EnableIf(nameof(HasContext))]
         [Tooltip("Tổng số slot/light trên băng chuyền = số ball trên map.")]
@@ -144,7 +174,7 @@ namespace BallSort.MapTool.Editor
             get
             {
                 var budget = BallSpacingBudget.FromContext(context);
-                return $"Out of holder sẽ là {budget.CurrentDuration:0.###}s, cho phép " +
+                return $"Velocity {budget.Velocity:0.###} — out of holder sẽ là {budget.CurrentDuration:0.###}s, cho phép " +
                        $"{budget.DurationMin:0.###}–{budget.DurationMax:0.###}s. Hãy dùng {budget.RangeLabel} ball, " +
                        $"hoặc đưa tổng length spline về " +
                        $"{budget.LengthMinFor(budget.BallCount):0.##}–{budget.LengthMaxFor(budget.BallCount):0.##} " +

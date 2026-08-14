@@ -112,7 +112,8 @@ namespace BallSort.OutGame
             _moveTween?.Kill();
 
             _picked = false;
-            _layoutGroup.enabled = true;
+            if (_layoutGroup != null)
+                _layoutGroup.enabled = true;
             _isClaim = false;
             hiddenFadePanel.SetActive(false);
             _panelHiddenGroup.alpha = 0f;
@@ -244,7 +245,8 @@ namespace BallSort.OutGame
             foreach (var box in _boxes)
                 box.SetInteractable(false);
 
-            _layoutGroup.enabled = false;
+            if (_layoutGroup != null)
+                _layoutGroup.enabled = false;
             _sequence = StartCoroutine(RevealSequence(picked));
         }
 

@@ -41,24 +41,25 @@ namespace MNV.RewardFly
 
         public void Fly(
             RewardDefinition def,
-            RectTransform from,
+            Vector2 startPos,
+            Vector2 startSize,
             RectTransform to,
             RewardSpawnPlan plan,
             float presentHold,
+            float startDelay,
             Sprite iconOverride,
+            string amountText,
+            bool startAtSourceSize,
             Action<int> onItemArrived,
             Action onComplete)
         {
-            if (def == null || def.Prefab == null || from == null || to == null || plan.IconCount == 0)
+            if (def == null || def.Prefab == null || to == null || plan.IconCount == 0)
             {
                 onComplete?.Invoke();
                 return;
             }
 
-            Vector2 startPos = ToLocal(from);
             Vector2 targetPos = ToLocal(to);
-
-            Vector2 startSize = from.rect.size;
             Vector2 targetSize = to.rect.size;
 
             int count = plan.IconCount;
@@ -66,7 +67,7 @@ namespace MNV.RewardFly
             for (int i = 0; i < count; i++)
             {
                 int amount = plan.Amounts[i];
-                FlySingle(def, startPos, targetPos, startSize, targetSize,i * def.PerItemDelay, presentHold, amount, plan.ShowAmountText, iconOverride, () =>
+                FlySingle(def, startPos, targetPos, startSize, targetSize, startDelay + i * def.PerItemDelay, presentHold, amount, plan.ShowAmountText, iconOverride, amountText, startAtSourceSize, () =>
                 {
                     onItemArrived?.Invoke(amount);
                     completed++;
@@ -87,14 +88,21 @@ namespace MNV.RewardFly
             int amount,
             bool showAmountText,
             Sprite iconOverride,
+            string amountText,
+            bool startAtSourceSize,
             Action onComplete)
         {
             RectTransform item = Get(def.Prefab);
 
-            if (item.TryGetComponent(out RewardFlyItem flyItem))
+            if (startAtSourceSize && startSize != Vector2.zero)
+                item.sizeDelta = startSize;
+
+            item.TryGetComponent(out RewardFlyItem flyItem);
+            if (flyItem != null)
             {
-                flyItem.SetAmount(amount, showAmountText);
+                flyItem.SetAmount(amount, showAmountText, amountText);
                 flyItem.SetSprite(iconOverride);
+                flyItem.SetSize(item.sizeDelta);
             }
 
             item.anchoredPosition = startPos;
@@ -110,7 +118,10 @@ namespace MNV.RewardFly
             }
             else
             {
-                item.localScale = Vector3.one;
+                // Item đã active từ trước khi hết delay → giấu đi, không thì nó đứng chờ lộ ở điểm xuất phát.
+                item.localScale = delay > 0f ? Vector3.zero : Vector3.one;
+                if (delay > 0f)
+                    seq.AppendCallback(() => item.localScale = Vector3.one);
             }
 
             Vector2 scatterPos = startPos + UnityEngine.Random.insideUnitCircle * (def.ScatterRadius * (showAmountText ? 0 : 1));
@@ -122,7 +133,12 @@ namespace MNV.RewardFly
             }
 
             AppendFly(seq, def, item, scatterPos, targetPos);
-            seq.Join(item.DOSizeDelta(targetSize, def.FlyDuration));
+
+            Tweener sizeTween = item.DOSizeDelta(targetSize, def.FlyDuration);
+            if (flyItem != null)
+                sizeTween.OnUpdate(() => flyItem.SetSize(item.sizeDelta));
+
+            seq.Join(sizeTween);
 
             seq.OnComplete(() =>
             {
@@ -211,9 +227,15 @@ namespace MNV.RewardFly
             GetPool(prefab).Enqueue(item);
         }
 
-        private Vector2 ToLocal(RectTransform target)
+        public Vector2 ToLocal(RectTransform target)
         {
             return UIFlyPosition.ToLocalPoint(target, flyRoot, RootCamera);
+        }
+
+        public Vector2 ScreenToLocal(Vector2 screenPoint)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(flyRoot, screenPoint, RootCamera, out Vector2 local);
+            return local - flyRoot.rect.center;
         }
     }
 }

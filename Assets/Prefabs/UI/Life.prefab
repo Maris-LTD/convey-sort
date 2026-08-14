@@ -127,6 +127,9 @@ GameObject:
   - component: {fileID: 3720964133932583991}
   - component: {fileID: 7267916545534740575}
   - component: {fileID: 4372279261603716834}
+  - component: {fileID: 5770111915726600122}
+  - component: {fileID: 7000957459606194407}
+  - component: {fileID: 6710435892885421229}
   m_Layer: 5
   m_Name: Life
   m_TagString: Untagged
@@ -147,6 +150,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4623853180067272554}
+  - {fileID: 1322210452322125790}
   - {fileID: 7738080767625703365}
   - {fileID: 4084928166969954268}
   - {fileID: 1236655710578511608}
@@ -451,6 +455,86 @@ MonoBehaviour:
   m_DetailTexSpeed: {x: 0, y: 0}
   m_CustomRoot: {fileID: 0}
   m_Flip: 0
+--- !u!114 &5770111915726600122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1838659981445529419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88f4e48b776f9fd41b2bd4dfe766f0ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.RewardFly.RewardTargetAnchor
+  id: 4
+  anchor: {fileID: 7738080767625703365}
+  arrivalHandlers:
+  - {fileID: 7000957459606194407}
+  onEachArrived:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 5770111915726600122}
+        m_TargetAssemblyTypeName: MNV.RewardFly.RewardTargetAnchor, Assembly-CSharp
+        m_MethodName: PlayReceiveSfx
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 6710435892885421229}
+        m_TargetAssemblyTypeName: BallSort.Gameplay.FXSpawner, Assembly-CSharp
+        m_MethodName: SpawnVFX
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  rewardSfxId: 0
+  rewardHapticType: 1
+--- !u!114 &7000957459606194407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1838659981445529419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79909151b34aed14b8b2e40323b39fc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.RewardFly.PunchArrivalHandler
+  target: {fileID: 7738080767625703365}
+  punchScale: 0.13
+  punchDuration: 0.11
+  vibrato: 5
+  elasticity: 0.5
+--- !u!114 &6710435892885421229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1838659981445529419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84be1ae0c536458bb64237e7a7202edd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.FXSpawner
+  vfxPrefab: {fileID: 5646688555168850317, guid: 69f20da30966ad741845d6758e9e3a98, type: 3}
+  thisParent: {fileID: 1322210452322125790}
+  delay: 0.05
+  onSpawnFx:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1895916098427798689
 GameObject:
   m_ObjectHideFlags: 0
@@ -679,6 +763,41 @@ MonoBehaviour:
   m_DetailTexSpeed: {x: 0, y: 0}
   m_CustomRoot: {fileID: 0}
   m_Flip: 0
+--- !u!1 &2975593493832072090
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1322210452322125790}
+  m_Layer: 5
+  m_Name: Full (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1322210452322125790
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2975593493832072090}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7619706634255062732}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 33, y: 5}
+  m_SizeDelta: {x: 120, y: 120}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &3625560491961241442
 GameObject:
   m_ObjectHideFlags: 0
