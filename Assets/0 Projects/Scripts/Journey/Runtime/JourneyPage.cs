@@ -19,7 +19,7 @@ namespace BallSort.Journey
         [SerializeField] private ScrollRect _scrollView;
         [SerializeField] private Button _topButton;
         [SerializeField] private Button _bottomButton;
-        [SerializeField] private GameObject blockRayCast;
+        [SerializeField] private PageInputGate inputGate;
 
         [Inject] private readonly IJourneyController _journeyController;
 
@@ -612,7 +612,7 @@ namespace BallSort.Journey
                         if (!Mathf.Approximately(targetY, exactTargetY))
                         {
                             targetY = exactTargetY;
-                            _scrollTween.ChangeEndValue(targetY, false);
+                            _scrollTween.ChangeEndValue(new Vector2(0f, targetY), false);
                         }
                     }
                 })
@@ -783,36 +783,51 @@ namespace BallSort.Journey
 
         IEnumerator DoAnimation()
         {
-            blockRayCast.SetActive(true);
-            yield return null;
-            ScrollToCurrent();
-            yield return null;
-            CheckItemRecycling(UNLIMITED_SPAWN);
-
-            int userLevel = UserData.Level;
-
-            // Lần đầu mở popup (chưa có cache): fill đã = target trong SetUp, không cần animate.
-            if (_cachedLevel >= 0)
+            // finally: routine bị StopCoroutine (Show gọi lại) hoặc page tắt giữa chừng thì
+            // iterator vẫn được Dispose → gate không kẹt block vĩnh viễn.
+            SetInputBlocked(true);
+            try
             {
-                // Animate từng item trong viewport từ progress@_cachedLevel → progress@userLevel.
-                for (int index = _minIndex; index <= _maxIndex; index++)
+                yield return null;
+                ScrollToCurrent();
+                yield return null;
+                CheckItemRecycling(UNLIMITED_SPAWN);
+
+                int userLevel = UserData.Level;
+
+                // Lần đầu mở popup (chưa có cache): fill đã = target trong SetUp, không cần animate.
+                if (_cachedLevel >= 0)
                 {
-                    if (!_activeItems.ContainsKey(index)) continue;
-                    if (!_targetProgress.TryGetValue(index, out float target)) continue;
+                    // Animate từng item trong viewport từ progress@_cachedLevel → progress@userLevel.
+                    for (int index = _minIndex; index <= _maxIndex; index++)
+                    {
+                        if (!_activeItems.ContainsKey(index)) continue;
+                        if (!_targetProgress.TryGetValue(index, out float target)) continue;
 
-                    var animator = _activeItems[index].ActiveAnimation;
-                    if (animator == null) continue;
+                        var animator = _activeItems[index].ActiveAnimation;
+                        if (animator == null) continue;
 
-                    _sliderRoutine = StartCoroutine(animator.DoSliderAnimation(target));
-                    yield return _sliderRoutine;
-                    _sliderRoutine = null;
+                        _sliderRoutine = StartCoroutine(animator.DoSliderAnimation(target));
+                        yield return _sliderRoutine;
+                        _sliderRoutine = null;
+                    }
                 }
+
+                _cachedLevel = userLevel;
+            }
+            finally
+            {
+                SetInputBlocked(false);
             }
 
-            _cachedLevel = userLevel;
-            blockRayCast.SetActive(false);
             yield return AutoClaimLevelRewards();
             _animationRoutine = null;
+        }
+
+        private void SetInputBlocked(bool blocked)
+        {
+            if (inputGate != null)
+                inputGate.SetBlocked(blocked);
         }
 
         /// Khi vào popup: có ChapterReward pending → show ChapterPopup (nó tự claim cả chapter + level).

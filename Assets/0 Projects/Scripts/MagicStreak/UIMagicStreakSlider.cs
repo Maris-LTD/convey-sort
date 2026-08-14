@@ -32,6 +32,10 @@ namespace BallSort.MagicStreak
         private int _lastStreak = -1;
         private int _lastProgress = -1;
 
+        private readonly MagicStreakFillTween _fill = new();
+
+        public bool IsFillAnimating => _fill.IsAnimating;
+
         private void OnEnable()
         {
             _magicStreakController.OnRewardClaim += RefreshAll;
@@ -69,7 +73,28 @@ namespace BallSort.MagicStreak
         {
             RefreshAll(animate: true, updateSliderFill: true);
         }
-        
+
+        /// <summary>
+        /// Ghim bar ở giá trị TRƯỚC khi ăn <paramref name="amount"/> progress. Gọi ngay lúc bật
+        /// slider ở Home, trước khi crown bay tới.
+        /// </summary>
+        public void HoldProgress(int amount)
+        {
+            _fill.SetHold(amount);
+            RefreshAll(animate: false, updateSliderFill: true, fillDelay: 0f);
+        }
+
+        /// <summary>Crown đã đáp: nhả phần bị ghim và tween ngay (không dính <see cref="_delay"/>).</summary>
+        public void ReleaseProgress()
+        {
+            if (_fill.Hold == 0)
+                return;
+
+            _fill.SetHold(0);
+            RefreshAll(animate: true, updateSliderFill: true, fillDelay: 0f);
+        }
+
+
         /// <param name="animate">Tween slider/streak thay vì set tức thì.</param>
         /// <param name="updateSliderFill">
         /// Cho phép cập nhật thanh slider fill. Khi false (OnEnable lúc đang transition),
@@ -77,18 +102,25 @@ namespace BallSort.MagicStreak
         /// </param>
         public void RefreshAll(bool animate, bool updateSliderFill)
         {
+            RefreshAll(animate, updateSliderFill, _delay);
+        }
+
+        private void RefreshAll(bool animate, bool updateSliderFill, float fillDelay)
+        {
             var ctrl = MagicStreakEventController.Instance;
             if (ctrl == null)
                 return;
 
             var rewardCtrl = ctrl.RewardController;
-            int currentProgress = UserData.Data.magicStreakProgress;
+            int currentProgress = Mathf.Max(0, UserData.Data.magicStreakProgress - _fill.Hold);
             int currentStreak = ctrl.CurrentStreak;
             int nextIdx = rewardCtrl.GetNextClaimableMilestone();
 
-            RefreshSliderAndProgress(rewardCtrl, currentProgress, nextIdx, animate, updateSliderFill);
+            RefreshSliderAndProgress(rewardCtrl, currentProgress, nextIdx, animate, updateSliderFill, fillDelay);
             RefreshStreak(currentStreak, animate, updateSliderFill);
-            RefreshGift(rewardCtrl, currentProgress);
+
+            // Gift chỉ được pop ra khi bar đã chạy tới nơi, không hiện ngay lúc tween mới bắt đầu.
+            _fill.WhenFilled(() => RefreshGift(rewardCtrl, currentProgress));
 
             // Chỉ nhớ giá trị khi đã thực sự cập nhật fill/scale, để lần tween sau còn thấy delta.
             if (updateSliderFill)
@@ -99,14 +131,15 @@ namespace BallSort.MagicStreak
         }
 
         private void RefreshSliderAndProgress(
-            MagicStreakRewardController rewardCtrl, int currentProgress, int nextIdx, bool animate, bool updateSliderFill)
+            MagicStreakRewardController rewardCtrl, int currentProgress, int nextIdx, bool animate,
+            bool updateSliderFill, float fillDelay)
         {
             // Hết mốc reward: streak/crown vẫn chạy nên bar giữ full và text tiếp tục đếm crown,
             // không khoá thành "Completed".
             if (nextIdx < 0)
             {
                 if (updateSliderFill)
-                    SetSliderValue(1f, animate);
+                    SetSliderValue(1f, animate, fillDelay);
                 if (_progressText != null)
                     _progressText.text = currentProgress.ToString();
                 return;
@@ -116,30 +149,14 @@ namespace BallSort.MagicStreak
             float fill = required > 0 ? Mathf.Clamp01((float)currentProgress / required) : 1f;
 
             if (updateSliderFill)
-                SetSliderValue(fill, animate);
+                SetSliderValue(fill, animate, fillDelay);
 
             if (_progressText != null)
                 _progressText.text = $"{currentProgress}/{required}";
         }
 
-        private void SetSliderValue(float value, bool animate)
-        {
-            if (_slider == null)
-                return;
-
-            _slider.DOKill();
-
-            // Tween khi được yêu cầu animate và giá trị đích khác giá trị đang hiển thị.
-            bool hasDelta = !Mathf.Approximately(_slider.value, value);
-
-            if (animate && hasDelta)
-                _slider.DOValue(value, _fillDuration)
-                    .SetEase(_fillEase)
-                    .SetLink(_slider.gameObject)
-                    .SetTarget(_slider).SetDelay(_delay);
-            else
-                _slider.value = value;
-        }
+        private void SetSliderValue(float value, bool animate, float delay) =>
+            _fill.Apply(_slider, value, animate, _fillDuration, _fillEase, delay);
 
         private void RefreshStreak(int currentStreak, bool animate, bool updateItemScale)
         {
@@ -190,6 +207,8 @@ namespace BallSort.MagicStreak
 
         private void KillTweens()
         {
+            _fill.Kill();
+
             if (_slider != null)
                 _slider.DOKill();
 

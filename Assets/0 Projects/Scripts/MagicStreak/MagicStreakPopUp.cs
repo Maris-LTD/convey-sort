@@ -58,14 +58,14 @@ namespace BallSort.MagicStreak
                 return;
             }
 
+            // Grant ngay lúc claim với addToCache: coin/booster/life bị giữ lại khỏi UI cho tới khi
+            // item bay tới đích (RewardClaimFlyRunner nhả), thay vì nhảy số trước màn fly.
+            RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.MagicStreak, true);
+
             var rewardPopup = _gamePopup.Show<RewardPopup>();
             rewardPopup.Setup("Magic Streak!", 125, rewards.ToArray());
 
-            rewardPopup.SetOnHideComplete(() =>
-            {
-                MagicStreakRewardGranter.GrantAll(rewards);
-                _gamePopup.Hide(this);
-            });
+            rewardPopup.SetOnHideComplete(() => _gamePopup.Hide(this));
         }
     }
 }

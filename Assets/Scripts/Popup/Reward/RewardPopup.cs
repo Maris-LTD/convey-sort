@@ -64,6 +64,12 @@ namespace MNV
             }
         }
 
+        public override void SetOnHideComplete(System.Action callback)
+        {
+            _invokeCallbackOnHide = true;
+            base.SetOnHideComplete(callback);
+        }
+
         private void MarkUserDismissed()
         {
             _userDismissed = true;
@@ -147,22 +153,26 @@ namespace MNV
         {
             HideAllItems();
 
-            _rewards = rewards;
+            // Gộp cùng loại trước khi dựng UI: 200 coin + 300 coin ra một icon 500.
+            // _rewards phải là bản đã gộp để index còn khớp _itemRects/_flySources lúc bay.
+            RewardData[] merged = RewardMerger.Merge(rewards);
+
+            _rewards = merged;
             _itemRects.Clear();
 
             title.text = titleString;
             title.fontSize = fontSize;
 
-            ItemSize size = GetItemSize(rewards.Length);
+            ItemSize size = GetItemSize(merged.Length);
             SetSpacing(size);
 
-            var boosterCount = rewards.Count(r => IsBooster(r.itemType));
+            var boosterCount = merged.Count(r => IsBooster(r.itemType));
 
-            var defaultSize = GetItemSize(rewards.Length - boosterCount);
+            var defaultSize = GetItemSize(merged.Length - boosterCount);
             var boosterSize = ClampSize(GetItemSize(boosterCount), defaultSize);
 
-            bool isLessThan3 = rewards.Length < 3;
-            for (int i = 0; i < rewards.Length; i++)
+            bool isLessThan3 = merged.Length < 3;
+            for (int i = 0; i < merged.Length; i++)
             {
                 RewardItemUI item = GetItem(i);
 
@@ -172,10 +182,10 @@ namespace MNV
                 }
                 else
                 {
-                    item.transform.SetParent(IsBooster(rewards[i].itemType) ? row2.transform : row1.transform, false);
+                    item.transform.SetParent(IsBooster(merged[i].itemType) ? row2.transform : row1.transform, false);
                 }
 
-                SetupItem(item, rewards[i], IsBooster(rewards[i].itemType) ? boosterSize : defaultSize);
+                SetupItem(item, merged[i], IsBooster(merged[i].itemType) ? boosterSize : defaultSize);
 
                 item.gameObject.SetActive(true);
                 _itemRects.Add(item.IconRect);
@@ -183,7 +193,7 @@ namespace MNV
 
             rowMid.gameObject.SetActive(isLessThan3);
             row1.gameObject.SetActive(!isLessThan3);
-            row2.gameObject.SetActive(!isLessThan3 && HasBooster(rewards));
+            row2.gameObject.SetActive(!isLessThan3 && HasBooster(merged));
 
             PlayShowElements();
         }
