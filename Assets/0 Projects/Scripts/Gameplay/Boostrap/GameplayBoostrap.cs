@@ -269,16 +269,32 @@ namespace BallSort.Gameplay
             var holder = holders[request.HolderId];
             var holderView = holderManager.GetHolderView(holder);
 
-            if (holderView != null)
+            if (holderView == null)
             {
-                return new HolderPositionResponse
-                {
-                    Position = holderView.transform.position,
-                    Found = true
-                };
+                return new HolderPositionResponse { Found = false };
             }
 
-            return new HolderPositionResponse { Found = false };
+            if (request.MoverIndex >= 0 && request.MoverIndex < holderView.SlotCount)
+            {
+                var moverView = holderView.GetMoverView(request.MoverIndex);
+                if (moverView != null)
+                {
+                    return new HolderPositionResponse { Position = moverView.transform.position, Found = true };
+                }
+
+                // Slot rỗng: vẫn trả vị trí slot để tutorial có chỗ trỏ tay.
+                var slot = holderView.GetSlot(request.MoverIndex);
+                if (slot != null)
+                {
+                    return new HolderPositionResponse { Position = slot.position, Found = true };
+                }
+            }
+
+            return new HolderPositionResponse
+            {
+                Position = holderView.transform.position,
+                Found = true
+            };
         }
 
         public LevelData LevelData

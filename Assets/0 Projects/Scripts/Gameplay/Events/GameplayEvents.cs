@@ -234,6 +234,8 @@ namespace BallSort.Gameplay.Events
     public struct GetHolderPositionRequest
     {
         public int HolderId;
+        // MoverIndex < 0: vị trí holder. >= 0: vị trí mover/slot thứ x trong holder.
+        public int MoverIndex;
     }
 
     public struct HolderPositionResponse
