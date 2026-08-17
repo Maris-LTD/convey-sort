@@ -75,7 +75,7 @@ namespace MNV
             bool pressed = pointer.press.isPressed;
             Vector2 position = pointer.position.ReadValue();
 
-            if (PageSwipeGate.IsBlocked)
+            if (PageSwipeGate.IsBlocked && !dragging)
             {
                 AbortDrag();
                 wasPressed = pressed;
