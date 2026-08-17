@@ -167,7 +167,7 @@ namespace MNV
 
                 _toast.Show(success
                     ? "Restore completed!"
-                    : "Nothing to restore. Please try again later.");
+                    : "Nothing to restore!");
             });
 #endif
         }

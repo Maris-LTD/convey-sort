@@ -1573,7 +1573,7 @@ MonoBehaviour:
   slideDuration: 0.5
   slideDelay: 1.5
   continueShowDelay: 0
-  slidePadding: 150
+  slidePadding: 200
   hideDelay: 1.5
   showEase: 9
   hideEase: 8
@@ -2344,6 +2344,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.LightView
   numberText: {fileID: 521328698511552021}
   isHandleGetPosition: 0
+  warningColor: {r: 1, g: 0, b: 0, a: 1}
+  warningTintDuration: 0.4
+  warningRemainingSlots: 2
 --- !u!1 &4858984153526638006
 GameObject:
   m_ObjectHideFlags: 0
@@ -3870,6 +3873,7 @@ MonoBehaviour:
   flyToCenterDuration: 0.6
   shakeDuration: 0.6
   fadeOutDuration: 0.3
+  sfxLeadTime: 0
 --- !u!1 &9056302753251952523
 GameObject:
   m_ObjectHideFlags: 0
