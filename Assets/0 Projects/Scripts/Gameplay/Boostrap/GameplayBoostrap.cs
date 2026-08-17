@@ -207,8 +207,9 @@ namespace BallSort.Gameplay
             if (boardController != null && levelData.pathData != null)
             {
                 boardController.IsForward = levelData.moveDir != -1;
+                int extraSlots = levelData.lightData != null ? levelData.lightData.extraNumber : 0;
                 boardController.SetupPath(levelData.pathData, levelData.lightData.number, levelData.speedMoving,
-                    levelData.defaultOutOfDuration);
+                    levelData.defaultOutOfDuration, extraSlots);
             }
             else
             {

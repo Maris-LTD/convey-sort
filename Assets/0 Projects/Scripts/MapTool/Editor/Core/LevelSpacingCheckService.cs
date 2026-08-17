@@ -85,7 +85,7 @@ namespace BallSort.MapTool.Editor
                 return Fail(report, "LỖI", "Level không có path data.");
             }
 
-            int balls = data.lightData?.number ?? 0;
+            int balls = (data.lightData?.number ?? 0) + (data.lightData?.extraNumber ?? 0);
             float length = SplineLengthProbe.TotalLength(data.pathData, prefab);
             var movement = LevelMovementValues.FromLevel(data);
             var budget = BallSpacingBudget.Create(movement, length, balls);

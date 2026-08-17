@@ -77,6 +77,7 @@ namespace BallSort.MapTool.Editor
             if (lightData == null) return;
 
             context.SetLightNumber(lightData.number);
+            context.SetExtraNumber(lightData.extraNumber);
 
             var light = context.LightView;
             if (light == null) light = _lightService.SpawnOrSelect(context);
