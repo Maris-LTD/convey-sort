@@ -92,7 +92,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             try
             {
                 // RewardGranter cũng coi amount của ItemType.Live là PHÚT, không cần tách riêng.
-                RewardGranter.GrantAll(result.mainGifts, Source.DailyBonus, true);
+                RewardGranter.GrantAll(result.mainGifts, Source.DailyBonus, false);
                 UserData.CallALlEvent();
             }
             catch (Exception e)
