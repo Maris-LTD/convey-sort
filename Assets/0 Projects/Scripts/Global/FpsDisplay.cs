@@ -7,14 +7,20 @@ using UnityEngine.InputSystem.Controls;
 namespace BallSort.Global
 {
     /// <summary>
-    /// Overlay FPS ở góc trên phải màn hình, chạy trong mọi build (kể cả release).
+    /// Overlay FPS ở góc trên phải màn hình, mặc định bật trong Development build.
     /// Tự spawn sau khi scene load nên không cần gắn vào prefab/scene nào.
     /// Bật/tắt: đặt <see cref="Enabled"/> = false, bấm F1, hoặc chạm 3 ngón lên màn hình.
     /// </summary>
     public class FpsDisplay : MonoBehaviour
     {
+        private static bool? _enabled;
+
         /// <summary>Cho phép tắt overlay từ code (ví dụ theo remote config) trước hoặc sau khi spawn.</summary>
-        public static bool Enabled { get; set; } = false;
+        public static bool Enabled
+        {
+            get => _enabled ?? Debug.isDebugBuild;
+            set => _enabled = value;
+        }
 
         private const float SampleInterval = 0.5f;   // Chu kỳ cập nhật số liệu hiển thị.
         private const float LogInterval = 5f;        // Chu kỳ đẩy FPS ra Console, 0 = tắt.
