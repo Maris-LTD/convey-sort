@@ -6,13 +6,36 @@ using UnityEngine;
 
 namespace _0_Projects.Scripts.OutGame.DailyBonus
 {
+    /// <summary>Một mức quà trong pool. <see cref="weight"/> = số slot mà mức này chiếm trong bảng
+    /// config (Coin 100 xuất hiện 3 dòng -> weight 3), thay cho việc phải khai trùng 3 lần.</summary>
     [Serializable]
     public class DailyBonusRewardEntry
     {
-        public ItemType itemType;
         public int amount;
 
-        public RewardData ToReward() => new(itemType, amount);
+        [Min(1)] [Tooltip("Tỉ lệ được bốc vào 8 ô filler. Càng cao càng dễ ra.")]
+        public int weight = 1;
+    }
+
+    /// <summary>Một cột trong bảng config: chọn ItemType một lần rồi liệt kê các mức amount.</summary>
+    [Serializable]
+    public class DailyBonusRewardGroup
+    {
+        public ItemType itemType;
+        public List<DailyBonusRewardEntry> amounts = new();
+    }
+
+    /// <summary>Một mức quà đã phẳng hoá kèm trọng số, dùng cho bước bốc random.</summary>
+    public readonly struct DailyBonusPoolEntry
+    {
+        public readonly RewardData Reward;
+        public readonly int Weight;
+
+        public DailyBonusPoolEntry(RewardData reward, int weight)
+        {
+            Reward = reward;
+            Weight = weight;
+        }
     }
 
     public class DailyBonusConfig : MonoBehaviour
@@ -24,7 +47,8 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         [SerializeField] private DailyBonusThresholds d0Thresholds = DailyBonusThresholds.DefaultD0();
         [SerializeField] private DailyBonusThresholds d1PlusThresholds = DailyBonusThresholds.DefaultD1Plus();
 
-        [SerializeField] private List<DailyBonusRewardEntry> fillerPool = new();
+        [Tooltip("Pool quà cho 8 ô thua. Mỗi group = 1 cột trong bảng config.")]
+        [SerializeField] private List<DailyBonusRewardGroup> fillerPool = new();
 
         [Header("Debug")]
         [SerializeField] private bool debugAlwaysShow;
@@ -42,13 +66,23 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         
         public DailyBonusThresholds GetThresholds(bool isD0)=> isD0? d0Thresholds : d1PlusThresholds;
 
-        public List<RewardData> GetFillerPool()
+        /// <summary>Phẳng hoá bảng config thành danh sách (quà, trọng số) để bốc random.</summary>
+        public List<DailyBonusPoolEntry> GetFillerPool()
         {
-            List<RewardData> result = new(fillerPool.Count);
-            foreach (var entry in fillerPool)
+            List<DailyBonusPoolEntry> result = new(fillerPool.Count * 4);
+            foreach (DailyBonusRewardGroup group in fillerPool)
             {
-                result.Add(entry.ToReward());
+                if (group?.amounts == null)
+                    continue;
+
+                foreach (DailyBonusRewardEntry entry in group.amounts)
+                {
+                    // weight = 0 là dữ liệu cũ/chưa set chứ không phải designer muốn tắt dòng này.
+                    result.Add(new DailyBonusPoolEntry(new RewardData(group.itemType, entry.amount),
+                        Mathf.Max(1, entry.weight)));
+                }
             }
+
             return result;
         }
 
