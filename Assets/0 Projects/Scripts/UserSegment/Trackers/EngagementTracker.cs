@@ -45,17 +45,20 @@ namespace BallSort.UserSegment
             if (data.sessionStartTicks != 0)
             {
                 var seconds = (long)(now - new DateTime(data.sessionStartTicks)).TotalSeconds;
-                if (seconds > 0)
-                {
-                    if (data.playTimes.Count > 0)
-                        data.playTimes[^1] += seconds;
+                if (seconds > 0 && data.playTimes.Count > 0)
+                    data.playTimes[^1] += seconds; // analytics chạy trục rrDay/UTC: cộng full, không cắt
+                
+                SegmentDayRoll.Ensure(data, now);
 
+                long todaySeconds = SegmentDayRoll.SecondsSinceLocalMidnight(data.sessionStartTicks, now);
+                if (todaySeconds > 0)
+                {
                     // Play-time theo ngày local cho Daily Bonus (reset ở SegmentDayRoll).
-                    data.dayPlaySeconds += seconds;
+                    data.dayPlaySeconds += todaySeconds;
 
                     // sessionStartTicks bị stamp lại ở mỗi lần resume, không cộng dồn ở đây thì
                     // play-time/session bị cắt về 0 sau mỗi lần user rời app một lát.
-                    data.sessionPlaySeconds += seconds;
+                    data.sessionPlaySeconds += todaySeconds;
                 }
             }
 
