@@ -84,13 +84,13 @@ namespace BallSort.Gameplay
 
             context.view.Bind(BuildSegments(context));
 
-            // Level có thể vào lại giữa chừng (view rebind sau khi đã đứt dây): áp lại trạng thái đã đứt.
+            // Level có thể vào lại giữa chừng (view rebind sau khi đã đứt dây): áp lại trạng thái đã đứt (không phát animation lại).
             for (int order = 0; order < context.group.SegmentCount; order++)
             {
-                if (!context.group.IsSegmentChained(order)) context.view.SetSegmentBroken(order);
+                if (!context.group.IsSegmentChained(order)) context.view.SetSegmentBroken(order, animate: false);
                 if (order < context.group.SegmentCount - 1 && !context.group.IsLinkAlive(order))
                 {
-                    context.view.SetLinkBroken(order);
+                    context.view.SetLinkBroken(order, animate: false);
                 }
             }
 

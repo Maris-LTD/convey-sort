@@ -33,7 +33,10 @@ namespace BallSort.MapTool.Editor
 
             foreach (var pair in groups)
             {
-                if (pair.Value.segments.Count < 2) continue;
+                int totalMovers = 0;
+                foreach (var seg in pair.Value.segments.Values) totalMovers += seg.Count;
+                if (totalMovers < ChainedGroup.MinChainedBallCount) continue;
+
                 Spawn(context, pair.Key, pair.Value, prefab);
             }
         }
@@ -107,7 +110,7 @@ namespace BallSort.MapTool.Editor
             SetHideFlagsRecursively(root, HideFlags.DontSave);
         }
 
-        // Cùng hình dạng với runtime: lò xo nối từng cặp ball kề nhau, ngang trong hàng và dọc giữa hai hàng.
+        // Cùng hình dạng với runtime: lò xo ngang nối từng cặp ball kề nhau, và 1 lò xo dọc nối trung tâm giữa hai hàng.
         private static void BuildProceduralLinks(Transform parent, List<IReadOnlyList<MoverView>> segments,
             ColorConfigDb db, int colorId)
         {
@@ -124,27 +127,49 @@ namespace BallSort.MapTool.Editor
             {
                 var upper = segments[i];
                 var lower = segments[i + 1];
-                int columns = Mathf.Min(upper.Count, lower.Count);
 
-                for (int c = 0; c < columns; c++)
+                if (upper != null && lower != null && upper.Count > 0 && lower.Count > 0)
                 {
-                    SpawnConnector(parent, upper[c], lower[c], $"Link{i}_{c}", db, colorId);
+                    Vector3 posA = GetSegmentCenter(upper);
+                    Vector3 posB = GetSegmentCenter(lower);
+                    SpawnConnectorPos(parent, posA, posB, $"Link{i}_Center", db, colorId);
                 }
             }
+        }
+
+        private static Vector3 GetSegmentCenter(IReadOnlyList<MoverView> segment)
+        {
+            if (segment == null || segment.Count == 0) return Vector3.zero;
+            Vector3 sum = Vector3.zero;
+            int count = 0;
+            for (int i = 0; i < segment.Count; i++)
+            {
+                if (segment[i] != null)
+                {
+                    sum += segment[i].transform.position;
+                    count++;
+                }
+            }
+            return count > 0 ? sum / count : Vector3.zero;
         }
 
         private static void SpawnConnector(Transform parent, MoverView a, MoverView b, string name,
             ColorConfigDb db, int colorId)
         {
             if (a == null || b == null) return;
+            SpawnConnectorPos(parent, a.transform.position, b.transform.position, name, db, colorId);
+        }
 
+        private static void SpawnConnectorPos(Transform parent, Vector3 a, Vector3 b, string name,
+            ColorConfigDb db, int colorId)
+        {
             var link = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             var collider = link.GetComponent<Collider>();
             if (collider != null) Object.DestroyImmediate(collider);
 
             link.name = name;
             link.transform.SetParent(parent, false);
-            PositionConnector(link.transform, a.transform.position, b.transform.position);
+            PositionConnector(link.transform, a, b);
             Tint(link, db, colorId);
         }
 
