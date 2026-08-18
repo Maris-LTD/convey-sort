@@ -17,6 +17,14 @@ namespace BallSort.MagicStreak
         bool PendingIntroPopup { get; set; }
         bool PendingCompletePopup { get; set; }
 
+        /// <summary>
+        /// Progress vừa ăn được ở màn chơi nhưng player CHƯA thấy bar chạy. Chỉ giữ trong RAM
+        /// (controller là DontDestroy) — kill app giữa chừng thì mất animation, không mất progress.
+        /// </summary>
+        int PendingProgress { get; }
+
+        void ConsumePendingProgress();
+
         MagicStreakRewardController RewardController { get; }
 
         bool TryStartEvent();

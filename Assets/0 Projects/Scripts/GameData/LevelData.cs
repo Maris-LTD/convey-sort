@@ -80,6 +80,7 @@ namespace BallSort.GameData
     public class LightData
     {
         public int number;
+        public int extraNumber;
         public Vector3Data position;
     }
 

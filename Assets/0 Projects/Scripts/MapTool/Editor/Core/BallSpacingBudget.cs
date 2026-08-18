@@ -40,7 +40,7 @@ namespace BallSort.MapTool.Editor
         {
             if (context == null) return Create(LevelMovementValues.Fallback, 0f, 0);
             return Create(LevelMovementValues.FromContext(context), MapSplineLength.Total(context),
-                context.LightNumber);
+                context.TotalSlots);
         }
 
         public float DurationMin => BaseDuration - DurationMinus;

@@ -21,13 +21,13 @@ MonoBehaviour:
   inScale: 1
   onSplineOffset: 0.3
   toHolderDuration: 0.1
-  outOfHolderDuration: 0.18233603
+  outOfHolderDuration: 0.12690048
   defaultOutOfHolderDuration: 0.125
   forwardDuration: 0.1
   backwardDuration: 0.2
   bezierCurveHeight: 2
-  bezierOffsetDistance: 0.6
-  bezierOffsetDirection: {x: -1, y: 0, z: 0}
+  bezierOffsetDistance: 0
+  bezierOffsetDirection: {x: 0, y: 0, z: 0}
   receiveToCurve:
     serializedVersion: 2
     m_Curve:
@@ -86,8 +86,8 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   releaseBezierHeight: 2
-  releaseBezierOffsetDistance: 0.6
-  releaseBezierOffsetDirection: {x: 1, y: 0, z: 0}
+  releaseBezierOffsetDistance: 0
+  releaseBezierOffsetDirection: {x: 0, y: 0, z: 0}
   releaseExitCurve:
     serializedVersion: 2
     m_Curve:

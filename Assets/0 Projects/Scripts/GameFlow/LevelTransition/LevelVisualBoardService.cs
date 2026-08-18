@@ -53,7 +53,7 @@ namespace BallSort.GameFlow.LevelTransition
 
         public List<Transform> GetSlotPointTransforms() => new();
         public void SetupPath(List<TrackData> tracksData, int totalSlots, float movingSpeed,
-            float defaultOutOfDuration = 0f) { }
+            float defaultOutOfDuration = 0f, int extraSlots = 0) { }
         public void AddSlotRuntime(int slotToAdd = 1) { }
     }
 }

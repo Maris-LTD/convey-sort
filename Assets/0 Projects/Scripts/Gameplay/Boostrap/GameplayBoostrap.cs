@@ -213,8 +213,9 @@ namespace BallSort.Gameplay
             if (boardController != null && levelData.pathData != null)
             {
                 boardController.IsForward = levelData.moveDir != -1;
+                int extraSlots = levelData.lightData != null ? levelData.lightData.extraNumber : 0;
                 boardController.SetupPath(levelData.pathData, levelData.lightData.number, levelData.speedMoving,
-                    levelData.defaultOutOfDuration);
+                    levelData.defaultOutOfDuration, extraSlots);
             }
             else
             {
@@ -283,16 +284,32 @@ namespace BallSort.Gameplay
             var holder = holders[request.HolderId];
             var holderView = holderManager.GetHolderView(holder);
 
-            if (holderView != null)
+            if (holderView == null)
             {
-                return new HolderPositionResponse
-                {
-                    Position = holderView.transform.position,
-                    Found = true
-                };
+                return new HolderPositionResponse { Found = false };
             }
 
-            return new HolderPositionResponse { Found = false };
+            if (request.MoverIndex >= 0 && request.MoverIndex < holderView.SlotCount)
+            {
+                var moverView = holderView.GetMoverView(request.MoverIndex);
+                if (moverView != null)
+                {
+                    return new HolderPositionResponse { Position = moverView.transform.position, Found = true };
+                }
+
+                // Slot rỗng: vẫn trả vị trí slot để tutorial có chỗ trỏ tay.
+                var slot = holderView.GetSlot(request.MoverIndex);
+                if (slot != null)
+                {
+                    return new HolderPositionResponse { Position = slot.position, Found = true };
+                }
+            }
+
+            return new HolderPositionResponse
+            {
+                Position = holderView.transform.position,
+                Found = true
+            };
         }
 
         public LevelData LevelData

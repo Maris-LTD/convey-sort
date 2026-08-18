@@ -260,6 +260,7 @@ namespace BallSort.MapTool.Editor
             if (lightData == null) return;
 
             context.SetLightNumber(lightData.number);
+            context.SetExtraNumber(lightData.extraNumber);
 
             var go = (GameObject)PrefabUtility.InstantiatePrefab(context.LightViewPrefab.gameObject, context.Root);
             UnityEditor.Undo.RegisterCreatedObjectUndo(go, Undo);

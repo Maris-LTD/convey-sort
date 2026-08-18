@@ -222,6 +222,7 @@ namespace BallSort.MapTool.Editor
             return new LightData
             {
                 number = context.LightNumber,
+                extraNumber = context.ExtraNumber,
                 position = ToVec3(pos),
             };
         }

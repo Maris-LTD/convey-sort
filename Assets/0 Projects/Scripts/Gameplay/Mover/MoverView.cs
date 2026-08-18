@@ -141,6 +141,17 @@ namespace BallSort.Gameplay
             }
         }
 
+        public void OnPositionUpdated()
+        {
+            for (int i = 0; i < _viewModifiers.Count; i++)
+            {
+                if (_viewModifiers[i] is FrozenMoverViewModifier frozenMod)
+                {
+                    frozenMod.UpdateGroupView();
+                }
+            }
+        }
+
         public void SetLayerRecursively(int newLayer)
         {
             if (newLayer == -1) return;

@@ -24,7 +24,7 @@ namespace BallSort.GameFlow
             }
 
 #if !UNITY_EDITOR
-          // Debug.unityLogger.logEnabled = false;
+           Debug.unityLogger.logEnabled = false;
 #endif
         }
 
