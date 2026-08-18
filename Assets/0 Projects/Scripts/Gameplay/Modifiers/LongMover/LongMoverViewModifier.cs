@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using BallSort.Common.Pooling;
+using BallSort.Gameplay.Board;
 using Electron.Eject;
 using UnityEngine;
 
@@ -14,6 +15,7 @@ namespace BallSort.Gameplay
         private class GroupViewContext
         {
             public LongMoverView capsule;
+            public LongMoverView capsuleHalf;
             public readonly List<MoverView> moverViews = new();
             public LongMoverGroup group;
         }
@@ -23,6 +25,7 @@ namespace BallSort.Gameplay
         private const string CapsulePath = "Mechanics/LongMover";
 
         [Inject] private readonly ISpawner _spawner;
+        [Inject] private readonly IBoardService _boardService;
 
         private int _groupId = -1;
         private MoverView _view;
@@ -32,11 +35,7 @@ namespace BallSort.Gameplay
         {
             foreach (var ctx in ActiveContexts.Values)
             {
-                if (ctx.capsule != null)
-                {
-                    if (spawner != null) spawner.Return(ctx.capsule.gameObject);
-                    ctx.capsule = null;
-                }
+                ReturnCapsules(ctx, spawner);
                 ctx.moverViews.Clear();
             }
             ActiveContexts.Clear();
@@ -75,16 +74,39 @@ namespace BallSort.Gameplay
             if (prefab == null) return; // Null-safe: art not authored yet -> balls still travel, just no connector.
 
             var pos = ctx.moverViews[0].transform.position;
-            var go = _spawner != null
-                ? _spawner.Spawn(prefab, pos, Quaternion.identity, null)
-                : Instantiate(prefab, pos, Quaternion.identity);
 
-            ctx.capsule = go.GetComponent<LongMoverView>();
+            ctx.capsule = SpawnCapsule(prefab, pos);
+            if (ctx.capsule == null) return;
+
+            var front = ResolveFront(ctx);
+            var back = ctx.moverViews.FirstOrDefault(v => v != front) ?? ctx.moverViews[0];
+            ctx.capsule.Bind(front, back, new LongMoverSeamDetector(_boardService));
+
+            ctx.capsuleHalf = SpawnCapsule(prefab, pos);
+            ctx.capsule.AttachSeamHalf(ctx.capsuleHalf);
+        }
+
+        private LongMoverView SpawnCapsule(GameObject prefab, Vector3 position)
+        {
+            var go = _spawner != null
+                ? _spawner.Spawn(prefab, position, Quaternion.identity, null)
+                : Instantiate(prefab, position, Quaternion.identity);
+
+            return go != null ? go.GetComponent<LongMoverView>() : null;
+        }
+
+        private static void ReturnCapsules(GroupViewContext ctx, ISpawner spawner)
+        {
             if (ctx.capsule != null)
             {
-                var front = ResolveFront(ctx);
-                var back = ctx.moverViews.FirstOrDefault(v => v != front) ?? ctx.moverViews[0];
-                ctx.capsule.Bind(front, back);
+                if (spawner != null) spawner.Return(ctx.capsule.gameObject);
+                ctx.capsule = null;
+            }
+
+            if (ctx.capsuleHalf != null)
+            {
+                if (spawner != null) spawner.Return(ctx.capsuleHalf.gameObject);
+                ctx.capsuleHalf = null;
             }
         }
 
@@ -101,11 +123,7 @@ namespace BallSort.Gameplay
                 ctx.moverViews.Remove(_view);
                 if (ctx.moverViews.Count == 0)
                 {
-                    if (ctx.capsule != null)
-                    {
-                        if (_spawner != null) _spawner.Return(ctx.capsule.gameObject);
-                        ctx.capsule = null;
-                    }
+                    ReturnCapsules(ctx, _spawner);
                     ActiveContexts.Remove(_groupId);
                 }
             }

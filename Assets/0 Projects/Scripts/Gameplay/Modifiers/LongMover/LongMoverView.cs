@@ -11,16 +11,54 @@ namespace BallSort.Gameplay
 
         private Transform _front;
         private Transform _back;
+        private MoverView _frontView;
+        private MoverView _backView;
+        private LongMoverSeamDetector _seamDetector;
+
+        private LongMoverView _seamHalf;
+        private Transform _halfAnchor;
+        private bool _halfAnchorIsFront;
+        private Vector3 _halfEdge;
+        private bool _splitActive;
 
         // Capsule không phải con của ball nên không tự nhận layer của chúng. Booster Shuffle lúc chọn target
         // kéo riêng layer "InHolder" lên camera top-UI; không bám theo thì capsule chìm dưới lớp mờ và trông
         // như bị ẩn đi. Layer còn đổi khi ball ra Road/vào Park nên phải theo dõi liên tục, không set một lần.
         private int _layer = -1;
 
-        public void Bind(MoverView front, MoverView back)
+        public void Bind(MoverView front, MoverView back, LongMoverSeamDetector seamDetector = null)
         {
+            _frontView = front;
+            _backView = back;
+            _seamDetector = seamDetector;
             _front = front != null ? front.transform : null;
             _back = back != null ? back.transform : null;
+            _halfAnchor = null;
+            _splitActive = false;
+            _layer = -1;
+            _seamHalf = null;
+            UpdateTransform();
+            SyncLayer();
+        }
+
+        public void AttachSeamHalf(LongMoverView half)
+        {
+            _seamHalf = half;
+            if (_seamHalf != null) _seamHalf.gameObject.SetActive(false);
+        }
+
+        public void BindHalf(Transform anchor, bool anchorIsFront, Vector3 edgePoint)
+        {
+            _front = null;
+            _back = null;
+            _frontView = null;
+            _backView = null;
+            _seamDetector = null;
+            _seamHalf = null;
+            _halfAnchor = anchor;
+            _halfAnchorIsFront = anchorIsFront;
+            _halfEdge = edgePoint;
+            _splitActive = false;
             _layer = -1;
             UpdateTransform();
             SyncLayer();
@@ -28,13 +66,47 @@ namespace BallSort.Gameplay
 
         private void LateUpdate()
         {
+            UpdateSeamState();
             UpdateTransform();
             SyncLayer();
         }
 
+        private void UpdateSeamState()
+        {
+            if (_seamDetector == null || _front == null || _back == null || _seamHalf == null) return;
+
+            if (_seamDetector.IsStraddlingSeam(_frontView, _backView))
+            {
+                if (!_splitActive) EnterSplit();
+                return;
+            }
+
+            if (_splitActive) ExitSplit();
+        }
+
+        private void EnterSplit()
+        {
+            if (!_seamDetector.TryGetSeamBounds(out Vector3 wrapEntry, out Vector3 wrapExit)) return;
+
+            _splitActive = true;
+            _halfAnchor = _front;
+            _halfAnchorIsFront = true;
+            _halfEdge = wrapEntry;
+
+            _seamHalf.gameObject.SetActive(true);
+            _seamHalf.BindHalf(_back, false, wrapExit);
+        }
+
+        private void ExitSplit()
+        {
+            _splitActive = false;
+            _halfAnchor = null;
+            if (_seamHalf != null) _seamHalf.gameObject.SetActive(false);
+        }
+
         private void SyncLayer()
         {
-            var source = _front != null ? _front : _back;
+            var source = _halfAnchor != null ? _halfAnchor : (_front != null ? _front : _back);
             if (source == null) return;
 
             int layer = source.gameObject.layer;
@@ -52,10 +124,7 @@ namespace BallSort.Gameplay
 
         private void UpdateTransform()
         {
-            if (_front == null || _back == null) return;
-
-            Vector3 pFront = _front.position;
-            Vector3 pBack = _back.position;
+            if (!TryGetEnds(out Vector3 pFront, out Vector3 pBack)) return;
 
             Vector3 mid = (pFront + pBack) * 0.5f;
             mid.z += zOffset;
@@ -73,6 +142,38 @@ namespace BallSort.Gameplay
             var scale = transform.localScale;
             scale.z = dist + 0.2f;
             transform.localScale = scale;
+        }
+
+        private bool TryGetEnds(out Vector3 pFront, out Vector3 pBack)
+        {
+            pFront = default;
+            pBack = default;
+
+            if (_halfAnchor != null)
+            {
+                Vector3 anchorPos = _halfAnchor.position;
+                Vector3 edge = _halfEdge;
+                edge.z = anchorPos.z;
+
+                if (_halfAnchorIsFront)
+                {
+                    pFront = anchorPos;
+                    pBack = edge;
+                }
+                else
+                {
+                    pBack = anchorPos;
+                    pFront = edge;
+                }
+
+                return true;
+            }
+
+            if (_front == null || _back == null) return false;
+
+            pFront = _front.position;
+            pBack = _back.position;
+            return true;
         }
     }
 }
