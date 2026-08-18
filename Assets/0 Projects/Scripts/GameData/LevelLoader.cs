@@ -126,7 +126,7 @@ namespace BallSort.GameData
         // Mỗi vị trí chỉ kêu một lần: Home đọc lại levelType liên tục, không lọc thì log thành rác.
         [System.Diagnostics.Conditional("UNITY_EDITOR")]
         [System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
-        private static void WarnIfSilentlyBundled(int pos)
+        private static void    WarnIfSilentlyBundled(int pos)
         {
             if (pos <= 0 || !LiveOps.IsInitialized) return;
             if (LiveOps.Levels.GetInfo(pos) == null) return;   // gap thật — bundled là đúng
