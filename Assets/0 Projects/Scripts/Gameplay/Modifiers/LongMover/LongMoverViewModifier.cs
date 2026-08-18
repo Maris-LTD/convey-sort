@@ -49,6 +49,8 @@ namespace BallSort.Gameplay
             var mod = model.Modifiers.OfType<LongMoverModifier>().FirstOrDefault();
             if (mod?.Group == null) return;
 
+            _view.Display.enabled = false;
+
             _groupId = mod.GroupId;
 
             if (!ActiveContexts.TryGetValue(_groupId, out var ctx))
@@ -107,6 +109,7 @@ namespace BallSort.Gameplay
                     ActiveContexts.Remove(_groupId);
                 }
             }
+            _view.Display.enabled = true;
 
             _view = null;
             _groupId = -1;
