@@ -7,6 +7,11 @@ namespace BallSort.Gameplay
     {
         private readonly IBoardService _boardService;
 
+        private Transform _frontParent;
+        private Transform _backParent;
+        private int _frontTrackId = -1;
+        private int _backTrackId = -1;
+
         public LongMoverSeamDetector(IBoardService boardService)
         {
             _boardService = boardService;
@@ -29,31 +34,45 @@ namespace BallSort.Gameplay
             var mod = LongMoverReception.GetModifier(front.Mover);
             if (mod != null && LongMoverSeamCatchUp.IsActive(mod.GroupId)) return true;
 
-            var frontSlot = front.movement != null ? front.movement.TargetObject : null;
-            var backSlot = back.movement != null ? back.movement.TargetObject : null;
-            if (frontSlot == null || backSlot == null) return false;
-
-            // Lúc vừa release, TargetObject đã trỏ vào slot point ở bên kia seam nhưng ball vẫn còn ở miệng
-            // holder, nên chỉ được đọc arc của slot khi ball đã thực sự ngồi lên slot đó.
-            if (!IsSeatedOnSlot(front, frontSlot) || !IsSeatedOnSlot(back, backSlot)) return false;
-
-            if (!_boardService.TryGetSlotInfo(frontSlot, out double frontDist, out _)) return false;
-            if (!_boardService.TryGetSlotInfo(backSlot, out double backDist, out _)) return false;
+            if (front.movement == null || back.movement == null) return false;
+            if (front.movement.TargetObject == null || back.movement.TargetObject == null) return false;
 
             double total = _boardService.GetTotalPathLength();
             if (total <= 0.0) return false;
 
-            double gap = _boardService.V >= 0f ? frontDist - backDist : backDist - frontDist;
+            if (!TryGetArc(front.transform, ref _frontParent, ref _frontTrackId, out double frontDist)) return false;
+            if (!TryGetArc(back.transform, ref _backParent, ref _backTrackId, out double backDist)) return false;
+
+            double gap = _boardService.IsForward ? frontDist - backDist : backDist - frontDist;
             return gap < total * -0.5;
         }
 
-        private bool IsSeatedOnSlot(MoverView view, Transform slot)
+        private bool TryGetArc(Transform ball, ref Transform cachedParent, ref int cachedTrackId,
+            out double distance)
         {
-            float tolerance = _boardService.Segment > 0f ? _boardService.Segment * 0.5f : 0.5f;
+            var parent = ball.parent;
+            if (parent != cachedParent)
+            {
+                cachedParent = parent;
+                cachedTrackId = ResolveTrackId(parent);
+            }
 
-            Vector3 delta = view.transform.position - slot.position;
-            delta.z = 0f;
-            return delta.sqrMagnitude <= tolerance * tolerance;
+            if (cachedTrackId != -1 &&
+                _boardService.TryGetCumulativeDistanceOnTrack(cachedTrackId, ball.position, out distance))
+            {
+                return true;
+            }
+
+            distance = _boardService.GetCumulativeDistance(ball.position);
+            return true;
+        }
+
+        private int ResolveTrackId(Transform parent)
+        {
+            if (parent == null) return -1;
+
+            var track = parent.GetComponent<PathTrack>();
+            return track != null ? _boardService.GetPathId(track) : -1;
         }
 
         public bool TryGetSeamBounds(out Vector3 wrapEntry, out Vector3 wrapExit)
@@ -74,7 +93,7 @@ namespace BallSort.Gameplay
             Vector3 chainStart = first.SplineComputer.Evaluate(0.0).position;
             Vector3 chainEnd = last.SplineComputer.Evaluate(1.0).position;
 
-            bool forward = _boardService.V >= 0f;
+            bool forward = _boardService.IsForward;
             wrapEntry = forward ? chainStart : chainEnd;
             wrapExit = forward ? chainEnd : chainStart;
             return true;

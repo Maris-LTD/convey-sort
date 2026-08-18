@@ -27,7 +27,7 @@ namespace BallSort.Gameplay
             double total = sampler.TotalLength;
             double from = sampler.Project(target.position);
             double to = sampler.Project(destination);
-            bool forward = boardService.V >= 0f;
+            bool forward = boardService.IsForward;
 
             double span = (forward ? to - from : from - to) % total;
             if (span < 0.0) span += total;
