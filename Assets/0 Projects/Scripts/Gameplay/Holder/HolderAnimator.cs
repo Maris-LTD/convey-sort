@@ -69,6 +69,7 @@ namespace BallSort.Gameplay
             var seq = DOTween.Sequence();
             _activeTweens.Add(seq);
             seq.SetDelay(delay);
+            seq.OnUpdate(moverView.OnPositionUpdated);
             seq.Append(moverView.transform.DOMove(targetPos, 0.4f).SetEase(Ease.OutQuad));
             seq.Append(moverView.transform.DOScale(Vector3.zero, 0.4f).SetEase(Ease.InBack));
             seq.OnComplete(() =>
@@ -116,6 +117,7 @@ namespace BallSort.Gameplay
                 float durationDrop = 0.15f;
 
                 var seq = DOTween.Sequence();
+                seq.OnUpdate(moverView.OnPositionUpdated);
 
                 seq.Append(moverView.transform.DOLocalMoveZ(-liftHeight, durationLift).SetEase(Ease.OutQuad));
 

@@ -57,6 +57,10 @@ namespace BallSort.MapTool
         [SerializeField, MinValue(0)]
         private int lightNumber = 8;
 
+        [Tooltip("Extra slots spawned from the start without claiming initial capacity (LevelData.lightData.extraNumber).")]
+        [SerializeField, MinValue(0)]
+        private int extraNumber = 0;
+
         [SerializeField, HideInInspector]
         private LightView lightView; // the single spawned light instance (position = its transform)
 
@@ -112,6 +116,12 @@ namespace BallSort.MapTool
         public int LightNumber => lightNumber;
 
         public void SetLightNumber(int value) => lightNumber = Mathf.Max(0, value);
+
+        public int ExtraNumber => extraNumber;
+
+        public void SetExtraNumber(int value) => extraNumber = Mathf.Max(0, value);
+
+        public int TotalSlots => lightNumber + extraNumber;
 
         public void SetLightView(LightView value) => lightView = value;
 

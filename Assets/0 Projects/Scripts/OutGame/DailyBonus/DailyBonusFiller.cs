@@ -12,27 +12,34 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         /// <summary>
         /// 8 slot thua. Spec §4: các slot không trùng nhau và không trùng quà chính, nếu không
         /// thì ô thắng và một ô thua hiện đúng cùng một món.
+        /// Bốc theo weight nhưng KHÔNG hoàn lại: mức nào weight cao thì dễ lọt vào 8 ô hơn,
+        /// mà 8 ô vẫn đảm bảo khác nhau.
         /// </summary>
         public List<RewardData> Build(DailyBonusConfig config, IReadOnlyList<RewardData> mainGifts,
             int count = SlotCount)
         {
-            List<RewardData> pool = config.GetFillerPool();
-            List<RewardData> slots = new(pool.Count);
+            List<DailyBonusPoolEntry> pool = config.GetFillerPool();
 
-            foreach (RewardData entry in pool)
+            List<DailyBonusPoolEntry> candidates = new(pool.Count);
+            int totalWeight = 0;
+
+            foreach (DailyBonusPoolEntry entry in pool)
             {
-                if (MatchesAny(entry, mainGifts) || MatchesAny(entry, slots))
+                // Bỏ quà chính, và bỏ dòng config bị khai trùng (cùng itemType + amount).
+                if (MatchesAny(entry.Reward, mainGifts) || ContainsReward(candidates, entry.Reward))
                     continue;
 
-                slots.Add(entry);
+                candidates.Add(entry);
+                totalWeight += entry.Weight;
             }
 
-            Shuffle(slots);
-
-            if (slots.Count > count)
+            List<RewardData> slots = new(count);
+            while (slots.Count < count && candidates.Count > 0)
             {
-                slots.RemoveRange(count, slots.Count - count);
-                return slots;
+                int index = PickWeighted(candidates, totalWeight);
+                slots.Add(candidates[index].Reward);
+                totalWeight -= candidates[index].Weight;
+                candidates.RemoveAt(index);
             }
 
             if (slots.Count == count || slots.Count == 0)
@@ -48,6 +55,33 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             return slots;
         }
 
+        private static int PickWeighted(List<DailyBonusPoolEntry> candidates, int totalWeight)
+        {
+            if (totalWeight <= 0)
+                return Random.Range(0, candidates.Count);
+
+            int roll = Random.Range(0, totalWeight);
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                roll -= candidates[i].Weight;
+                if (roll < 0)
+                    return i;
+            }
+
+            return candidates.Count - 1;
+        }
+
+        private static bool ContainsReward(List<DailyBonusPoolEntry> entries, RewardData reward)
+        {
+            foreach (DailyBonusPoolEntry entry in entries)
+            {
+                if (entry.Reward.itemType == reward.itemType && entry.Reward.amount == reward.amount)
+                    return true;
+            }
+
+            return false;
+        }
+
         private static bool MatchesAny(RewardData entry, IReadOnlyList<RewardData> rewards)
         {
             if (rewards == null)
@@ -60,15 +94,6 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             }
 
             return false;
-        }
-
-        private static void Shuffle(List<RewardData> pool)
-        {
-            for (int i = pool.Count - 1; i > 0; i--)
-            {
-                int j = Random.Range(0, i + 1);
-                (pool[i], pool[j]) = (pool[j], pool[i]);
-            }
         }
     }
 }

@@ -167,6 +167,14 @@ namespace BallSort.Gameplay
             }
         }
 
+        public void UpdateGroupView()
+        {
+            if (ActiveContexts.TryGetValue(_groupId, out var context) && context.frozenViewInstance != null)
+            {
+                context.frozenViewInstance.UpdateView();
+            }
+        }
+
         public void Unbind()
         {
             ReturnIce();
