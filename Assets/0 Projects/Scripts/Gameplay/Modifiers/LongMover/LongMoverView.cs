@@ -21,6 +21,11 @@ namespace BallSort.Gameplay
         private Vector3 _halfEdge;
         private bool _splitActive;
 
+        private Transform _host;
+        private Transform _attachedHost;
+        private Transform _lastAnchorParent;
+        private Transform _lastOtherParent;
+
         // Capsule không phải con của ball nên không tự nhận layer của chúng. Booster Shuffle lúc chọn target
         // kéo riêng layer "InHolder" lên camera top-UI; không bám theo thì capsule chìm dưới lớp mờ và trông
         // như bị ẩn đi. Layer còn đổi khi ball ra Road/vào Park nên phải theo dõi liên tục, không set một lần.
@@ -37,6 +42,8 @@ namespace BallSort.Gameplay
             _splitActive = false;
             _layer = -1;
             _seamHalf = null;
+            ResetHost();
+            SyncParent();
             UpdateTransform();
             SyncLayer();
         }
@@ -60,6 +67,8 @@ namespace BallSort.Gameplay
             _halfEdge = edgePoint;
             _splitActive = false;
             _layer = -1;
+            ResetHost();
+            SyncParent();
             UpdateTransform();
             SyncLayer();
         }
@@ -67,8 +76,62 @@ namespace BallSort.Gameplay
         private void LateUpdate()
         {
             UpdateSeamState();
+            SyncParent();
             UpdateTransform();
             SyncLayer();
+        }
+
+        private void SyncParent()
+        {
+            Transform anchorParent = _halfAnchor != null
+                ? _halfAnchor.parent
+                : (_front != null ? _front.parent : null);
+            Transform otherParent = _halfAnchor != null ? null : (_back != null ? _back.parent : null);
+
+            if (anchorParent != _lastAnchorParent || otherParent != _lastOtherParent)
+            {
+                _lastAnchorParent = anchorParent;
+                _lastOtherParent = otherParent;
+                _host = ResolveHost(anchorParent, otherParent);
+            }
+
+            if (_host != null)
+            {
+                if (transform.parent != _host) transform.SetParent(_host, true);
+                _attachedHost = _host;
+                return;
+            }
+
+            if (_attachedHost != null)
+            {
+                if (transform.parent == _attachedHost) transform.SetParent(null, true);
+                _attachedHost = null;
+            }
+        }
+
+        private static Transform ResolveHost(Transform anchorParent, Transform otherParent)
+        {
+            var anchorHost = FindHolderAnimator(anchorParent);
+            if (anchorHost == null) return null;
+            if (otherParent == null) return anchorHost;
+
+            return anchorHost == FindHolderAnimator(otherParent) ? anchorHost : null;
+        }
+
+        private void ResetHost()
+        {
+            _host = null;
+            _attachedHost = null;
+            _lastAnchorParent = null;
+            _lastOtherParent = null;
+        }
+
+        private static Transform FindHolderAnimator(Transform node)
+        {
+            if (node == null) return null;
+
+            var holderAnimator = node.GetComponentInParent<HolderAnimator>();
+            return holderAnimator != null ? holderAnimator.AnimatorRoot : null;
         }
 
         private void UpdateSeamState()
@@ -139,8 +202,12 @@ namespace BallSort.Gameplay
             // so the capsule always spans exactly from the leader to the follower.
             transform.rotation = Quaternion.LookRotation(dir / dist, Vector3.forward);
 
+            var parent = transform.parent;
+            float parentScale = parent != null ? parent.lossyScale.x : 1f;
+            if (Mathf.Abs(parentScale) < 0.0001f) parentScale = 1f;
+
             var scale = transform.localScale;
-            scale.z = dist + 0.2f;
+            scale.z = (dist + 0.2f) / parentScale;
             transform.localScale = scale;
         }
 

@@ -12,6 +12,9 @@ namespace BallSort.Gameplay
     public class HolderAnimator : MonoBehaviour
     {
         [SerializeField] private Animator animator;
+
+        public Transform AnimatorRoot => animator != null ? animator.transform : transform;
+
         [SerializeField] private float popInDuration = 0.25f;
         [SerializeField] private float popInStagger = 0.05f;
         

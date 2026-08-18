@@ -39,6 +39,7 @@ namespace BallSort.Gameplay
                 ctx.moverViews.Clear();
             }
             ActiveContexts.Clear();
+            LongMoverSeamCatchUp.Clear();
         }
 
         public void Bind(MoverView view, Mover model)
