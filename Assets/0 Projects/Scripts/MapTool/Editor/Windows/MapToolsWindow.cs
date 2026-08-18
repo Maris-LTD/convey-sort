@@ -144,6 +144,21 @@ namespace BallSort.MapTool.Editor
             }
         }
 
+        [TabGroup("tabs", "Map")]
+        [ShowInInspector, LabelText("Extra Number"), MinValue(0), EnableIf(nameof(HasContext))]
+        [Tooltip("Số slot sinh sẵn từ đầu trên băng chuyền nhưng chưa tính vào capacity ban đầu.")]
+        private int ExtraNumber
+        {
+            get => HasContext ? context.ExtraNumber : 0;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Extra Number");
+                context.SetExtraNumber(value);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
         [TabGroup("tabs", "Map"), ShowInInspector, ReadOnly, DisplayAsString]
         [LabelText("Số ball cho phép"), EnableIf(nameof(HasContext))]
         [InfoBox("$SpacingMessage", InfoMessageType.Error, nameof(SpacingOutOfRange))]

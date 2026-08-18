@@ -10,6 +10,8 @@ namespace BallSort.Tutorial
     public class ClickFirstMoverStep : ABaseTutorialStep
     {
         [SerializeField] private int focusHolderId;
+        // -1: trỏ vào holder như cũ; >=0: trỏ vào mover thứ x trong holder đó.
+        [SerializeField] private int focusMoverIndex = -1;
         [SerializeField] private string focusObjType = "InHolder";
         [SerializeField] private RectTransform tutTextRect;
         [SerializeField] private Transform handTransform;
@@ -49,13 +51,13 @@ namespace BallSort.Tutorial
             var mapDimensionsResponse = _requestBus.Request<GetMapDimensionsRequest, MapDimensionsResponse>(
                 new GetMapDimensionsRequest());
 
-            var holderPositionResponse = _requestBus.Request<GetHolderPositionRequest, HolderPositionResponse>(
-                new GetHolderPositionRequest { HolderId = focusHolderId });
+            var focusPositionResponse = _requestBus.Request<GetHolderPositionRequest, HolderPositionResponse>(
+                new GetHolderPositionRequest { HolderId = focusHolderId, MoverIndex = focusMoverIndex });
 
-            if (!holderPositionResponse.Found)
+            if (!focusPositionResponse.Found)
                 return;
 
-            SetupHandPosition(holderPositionResponse.Position);
+            SetupHandPosition(focusPositionResponse.Position);
             SetupTutTextPosition(mapDimensionsResponse.Height);
             ShowUI();
 

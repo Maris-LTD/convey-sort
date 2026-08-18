@@ -197,6 +197,10 @@ namespace BallSort.Gameplay
                 var seq = DOTween.Sequence();
                 int index = req.index;
                 var moverView = req.moverView;
+                if (moverView != null)
+                {
+                    seq.OnUpdate(moverView.OnPositionUpdated);
+                }
 
                 int width = Width;
                 int stepCount = index / width;
@@ -490,6 +494,10 @@ namespace BallSort.Gameplay
             _gameAudio.Play(SfxId.BallToPark,0.5f);
             _haptic.Play(HapticType.Selection);
             var seq = DOTween.Sequence();
+            if (moverView != null)
+            {
+                seq.OnUpdate(moverView.OnPositionUpdated);
+            }
             seq.Append(TweenMoverToHolder(index, moverView));
             if (index >= Width)
             {

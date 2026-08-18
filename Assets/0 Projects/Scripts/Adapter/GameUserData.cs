@@ -67,6 +67,7 @@ namespace BallSort
         int GetBoosterAmount(BoosterType boosterType);
         void AddQuantity(BoosterType boosterType, int quantity, string source = null, bool addToCache = false);
         void SpendBooster(BoosterType boosterType, int quantity, string sink = null);
+        event Action OnBoosterChange;
     }
 
     public class GameUserData : MonoBehaviour, IEjectable, IGameUserData, IGameCoinData, IGameLiveData, IGameBoosterData, IGamePurchasedData, IGameRewardCache
@@ -94,6 +95,12 @@ namespace BallSort
         {
             add => UserData.OnLifeChange += value;
             remove => UserData.OnLifeChange -= value;
+        }
+
+        public event Action OnBoosterChange
+        {
+            add => UserData.OnBoosterChange += value;
+            remove => UserData.OnBoosterChange -= value;
         }
 
         public bool IsUnlimitedLive => UserData.IsUnlimitedLife;

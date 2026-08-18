@@ -23,6 +23,10 @@ namespace BallSort.MagicStreak
         public bool PendingIntroPopup { get; set; }
         public bool PendingCompletePopup { get; set; }
 
+        public int PendingProgress { get; private set; }
+
+        public void ConsumePendingProgress() => PendingProgress = 0;
+
         public int CurrentStreak => UserData.Data.magicStreakCount;
 
         public int TriggerLevel => TRIGGER_LEVEL;
@@ -253,6 +257,9 @@ namespace BallSort.MagicStreak
             UserData.Data.magicStreakIntroScrolled = false;
             UserData.Save();
 
+            // Event mới reset progress về 0 → pending của event cũ không còn nghĩa lý.
+            PendingProgress = 0;
+
             BallSort.Analytics.GameFunnelAnalytics.EventJoin(
                 VCGames.LiveOps.Analytics.Game.LiveopsEventId.MagicStreak);
 
@@ -302,6 +309,8 @@ namespace BallSort.MagicStreak
             UserData.Data.magicStreakCount = 0;
             UserData.Save();
 
+            PendingProgress = 0;
+
             BallSort.Analytics.GameFunnelAnalytics.EventComplete(
                 VCGames.LiveOps.Analytics.Game.LiveopsEventId.MagicStreak);
 
@@ -324,6 +333,7 @@ namespace BallSort.MagicStreak
             int multiplier = GetMultiplier(currentStreak);
 
             UserData.Data.magicStreakProgress += multiplier;
+            PendingProgress += multiplier;
 
             if (currentStreak < MAX_STREAK)
             {

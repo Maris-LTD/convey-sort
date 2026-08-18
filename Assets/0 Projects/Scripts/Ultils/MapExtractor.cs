@@ -14,6 +14,7 @@ namespace BallSort.Utils
         [SerializeField] private float height;
         [SerializeField] private int moveDir;
         [SerializeField] private int number;
+        [SerializeField] private int extraNumber;
         [SerializeField] private GameObject lightObject;
 
         [SerializeField] private GameplayBoostrap gameplayBoostrap;
@@ -24,6 +25,7 @@ namespace BallSort.Utils
             LightData lightData = new LightData()
             {
                 number = number,
+                extraNumber = extraNumber,
                 position =  new Vector3Data(),
             };
 

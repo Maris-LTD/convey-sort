@@ -10,28 +10,60 @@ namespace BallSort.GameData
 {
     public static class LevelLoader
     {
+        // Trần content: level từ MaxLevelIndex + 1 trở lên chưa được kiểm logic nên không phát ra.
+        // ĐẶT -1 (hay bất kỳ giá trị ≤ 0) = TẮT HẲN: không bốc lại màn, không kẹp bundled, trần
+        // position trả hoàn toàn về LevelProvider.Count. Đó là công tắc chính thức, không phải hack.
         public const int MaxLevelIndex = 189;
+        public const int RepeatMinLevelIndex = 20;
         public const float ReadyTimeoutSeconds = 3f;
+
+        // Property chứ không phải const: dùng const trực tiếp trong if thì mọi nhánh thành hằng số
+        // biên dịch và trình biên dịch kêu unreachable code khi cổng tắt.
+        private static bool ContentCapped => MaxLevelIndex > 0;
 
         // Đồng bộ có chủ đích: LevelSlideController cần board dựng xong ngay trong frame onArrived,
         // một await ở giữa làm camera đứng lại ở vị trí visual. Mọi chờ mạng gom vào EnsureReady.
         public static LevelData Load(int levelIndex)
         {
-            int pos = ToPosition(levelIndex);
+            int playable = ToPlayablePosition(levelIndex);
+            int pos = ToPosition(playable);
             if (pos > 0 && LiveOps.Levels.TryGetCached(pos, out LevelData cached) && cached != null)
             {
                 return cached;
             }
 
             WarnIfSilentlyBundled(pos);
-            return LoadBundled(levelIndex);
+            return LoadBundled(playable);
+        }
+
+        // CỔNG TẠM: content từ MaxLevelIndex + 1 trở lên chưa được kiểm tra logic nên không được phát,
+        // kể cả khi console đã publish tới đó. Clamp trong ToPosition KHÔNG chặn được: Count trả max
+        // order của lineup (không phải số lượng), lớn hơn trần nên nhánh LiveOps đi thẳng tới position
+        // thật. Vượt trần thì bốc lại một màn đã kiểm trong [RepeatMinLevelIndex, MaxLevelIndex].
+        // GỠ CỔNG: đặt MaxLevelIndex = -1 (tắt hẳn, trần về đúng LevelProvider.Count) hoặc nâng lên ≥
+        // position cao nhất trên console. Cả hai đều làm nhánh này thành no-op, không phải sửa gì thêm.
+        public static int ToPlayablePosition(int levelIndex)
+        {
+            if (!ContentCapped || levelIndex <= MaxLevelIndex) return levelIndex;
+
+            int span = MaxLevelIndex - RepeatMinLevelIndex + 1;
+            if (span <= 1) return MaxLevelIndex;
+
+            // Tất định theo levelIndex, KHÔNG dùng Random: cùng một màn bị Load lại nhiều lần (Home đọc
+            // levelType, InGameUI, analytics, slide preview) và cả khi thua chơi lại — random thật thì
+            // mỗi lần ra một board khác. Băm để dải 190, 191, 192... không ra thứ tự 20, 21, 22...
+            uint h = (uint)levelIndex * 2654435761u;
+            h ^= h >> 15;
+            h *= 2246822519u;
+            h ^= h >> 13;
+            return RepeatMinLevelIndex + (int)(h % (uint)span);
         }
 
         public static LevelType LoadLevelType(int levelIndex) => Load(levelIndex)?.levelType ?? LevelType.Normal;
 
         public static void NotifyPlayerAt(int levelIndex)
         {
-            int pos = ToPosition(levelIndex);
+            int pos = ToPosition(ToPlayablePosition(levelIndex));
             if (pos > 0)
             {
                 LiveOps.Levels.SetPlayerPosition(pos);
@@ -51,7 +83,7 @@ namespace BallSort.GameData
                 yield return null;
             }
 
-            int pos = ToPosition(levelIndex);
+            int pos = ToPosition(ToPlayablePosition(levelIndex));
             if (pos > 0)
             {
                 MarkGated(pos);
@@ -73,14 +105,16 @@ namespace BallSort.GameData
             onReady?.Invoke();
         }
 
-        // levelIndex LÀ position lineup, cả hai cùng 1-based. 0 = chưa có lineup.
+        // levelIndex LÀ position lineup, cả hai cùng 1-based. 0 = chưa có lineup. Đầu vào phải đã đi
+        // qua ToPlayablePosition — trần nội dung là việc của cổng đó, ở đây chỉ còn trần của lineup.
         // Trần lấy max để lineup ngắn hơn build không kéo tụt player đang ở level cao.
         private static int ToPosition(int levelIndex)
         {
             int count = LiveOps.Levels.Count;
             if (count <= 0) return 0;
 
-            return Mathf.Clamp(levelIndex, 1, Mathf.Max(count, MaxLevelIndex));
+            int ceiling = ContentCapped ? Mathf.Max(count, MaxLevelIndex) : count;
+            return Mathf.Clamp(levelIndex, 1, ceiling);
         }
 
         // Rơi về bundled là hành vi ĐÚNG khi lineup chưa có vị trí đó (gap, chưa publish, offline lần
@@ -92,7 +126,7 @@ namespace BallSort.GameData
         // Mỗi vị trí chỉ kêu một lần: Home đọc lại levelType liên tục, không lọc thì log thành rác.
         [System.Diagnostics.Conditional("UNITY_EDITOR")]
         [System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
-        private static void WarnIfSilentlyBundled(int pos)
+        private static void    WarnIfSilentlyBundled(int pos)
         {
             if (pos <= 0 || !LiveOps.IsInitialized) return;
             if (LiveOps.Levels.GetInfo(pos) == null) return;   // gap thật — bundled là đúng
@@ -126,7 +160,7 @@ namespace BallSort.GameData
 
         private static LevelData LoadBundled(int levelIndex)
         {
-            int loadIndex = Mathf.Min(levelIndex, MaxLevelIndex);
+            int loadIndex = ContentCapped ? Mathf.Min(levelIndex, MaxLevelIndex) : levelIndex;
 
             var levelAsset = Resources.Load<TextAsset>($"Levels/{loadIndex}");
             if (levelAsset == null) return null;

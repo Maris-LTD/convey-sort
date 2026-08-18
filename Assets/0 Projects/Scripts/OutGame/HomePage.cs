@@ -1,19 +1,11 @@
 using MNV;
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using BallSort.Adapter;
-using BallSort.Journey;
-using BallSort.MagicStreak;
-using BallSort.UserSegment;
-using _0_Projects.Scripts.OutGame.DailyBonus;
+using BallSort.OutGame.HomeEntry;
 using Electron.Eject;
 using MNV.Monetization;
-using MNV.Notification;
-using MNV.WelcomeBack;
 using Sirenix.OdinInspector;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace BallSort.OutGame
 {
@@ -21,37 +13,26 @@ namespace BallSort.OutGame
     {
         [SerializeField] private PlayButton playButton;
         [SerializeField] private LevelChainController levelChain;
-        [SerializeField] private CoinRewardFlyPresenter coinRewardPresenter;
         [SerializeField] private float sceneEntryDelay = 3f;
-        [SerializeField] private List<Button> blockedButtons = new();
         [SerializeField] private List<OfferButton> offerButtons = new();
-        [SerializeField] private UIMagicStreakSlider magicStreakSlider;
-        [SerializeField] private DailyBonusConfig dailyBonusConfig;
         [SerializeField] private OfferCatalogConfig offerCatalog;
         [SerializeField] private string removeAdsOfferId = "remove_ads";
-        [SerializeField] private string coinFlyWaitMessage = "Please wait";
+
+        [Header("Entry Sequence")]
+        [SerializeField] private HomeInputGate inputGate;
+        [SerializeField] private HomeMagicStreakSliderView streakSliderView;
+        [SerializeField] private List<HomeEntryStepComponent> entrySteps = new();
 
         public event Action OnPlayClicked;
 
-        [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IGameUserData _gameUserData;
-        [Inject] private readonly HomeOfferPresenter _offerPresenter;
         [Inject] private readonly IOfferService _offerService;
         [Inject] private readonly IOfferPopupRouter _offerRouter;
-        [Inject] private readonly IMagicStreakController _magicStreakController;
-        [Inject] private readonly IJourneyController _journeyController;
-        [Inject] private readonly ISegmentTrackingStore _segmentStore;
 
-        private DailyBonusPresenter _dailyBonus;
-        private bool _coinFlyGuardOn;
+        private HomeEntrySequence _entrySequence;
 
-        private DailyBonusPresenter DailyBonus =>
-            _dailyBonus ??= new DailyBonusPresenter(new DailyBonusService(dailyBonusConfig, _segmentStore));
-
-        private WelcomeBackService _welcomeBackService;
-
-        private WelcomeBackService WelcomeBackService =>
-            _welcomeBackService ??= new WelcomeBackService(new WelcomeBackConfigFactory().Create());
+        private HomeEntrySequence EntrySequence =>
+            _entrySequence ??= new HomeEntrySequenceBuilder().AddRange(entrySteps).Build();
 
         public void ShowSceneEntry()
         {
@@ -61,71 +42,28 @@ namespace BallSort.OutGame
             }
 
             RefreshOfferButtons();
-            RefreshMagicStreakSlider();
 
-            // Vào scene lần đầu (không qua slide transition) → animate ngay.
-            if (magicStreakSlider != null && magicStreakSlider.gameObject.activeSelf)
-                magicStreakSlider.PlayEnterAnimation();
-
-            SetInputBlocked(true);
-            StartCoroutine(EntrySequence());
-        }
-
-        private IEnumerator EntrySequence()
-        {
-            yield return new WaitForSeconds(sceneEntryDelay);
-            
-            if (playButton.StartSetUpAnimation())
+            if (streakSliderView != null)
             {
-                yield return new WaitForSeconds(1.8f);
-            }
-            else
-            {
-                yield return new WaitForSeconds(0.5f);
+                streakSliderView.Refresh();
+                // Vào scene lần đầu (không qua slide transition) → animate ngay.
+                streakSliderView.PlayEnterAnimation();
             }
 
+            if (inputGate != null)
+                inputGate.SetBlocked(true);
 
-            yield return CollectDefaultCoin();
-            yield return ClaimWelcomeBack();
-            yield return PresentOffers();
-            yield return ShowMagicStreak();
-            yield return PlayCoinFly();
-            yield return DailyBonus.CheckAndShow();
-            yield return CheckToRequestNotify();
-
-            SetInputBlocked(false);
-            yield return ShowJourneyReward();
+            StartCoroutine(EntrySequence.Run());
         }
 
-        private void SetInputBlocked(bool blocked)
-        {
-            if (playButton != null)
-                playButton.SetInteract(!blocked);
-
-            blockedButtons.ForEach(b =>
-            {
-                if (b != null)
-                    b.interactable = !blocked;
-            });
-
-            if (blocked)
-                PageSwipeGate.Block(this);
-            else
-                PageSwipeGate.Unblock(this);
-        }
-
-        // EntrySequence bị Unity huỷ khi page tắt (bấm tab khác giữa chừng) → SetInputBlocked(false)
-        // ở cuối coroutine không bao giờ chạy, gate + button kẹt vĩnh viễn. Phải tự nhả ở đây.
-        // Overlay tap guard cũng vậy: bỏ sót là toàn game hết ăn tap.
+        // Sequence bị Unity huỷ khi page tắt (bấm tab khác giữa chừng) → ReleaseInputStep
+        // không bao giờ chạy, gate + button kẹt vĩnh viễn. Phải tự nhả ở đây, kèm guard của step.
         private void OnDisable()
         {
-            SetInputBlocked(false);
+            if (inputGate != null)
+                inputGate.SetBlocked(false);
 
-            if (_coinFlyGuardOn)
-            {
-                _coinFlyGuardOn = false;
-                CoinFlyTapGuard.SetActive(false);
-            }
+            _entrySequence?.Abort();
         }
 
         private void RefreshOfferButtons()
@@ -145,7 +83,8 @@ namespace BallSort.OutGame
                 levelChain.Show(0f);
             }
 
-            RefreshMagicStreakSlider();
+            if (streakSliderView != null)
+                streakSliderView.Refresh();
         }
 
         /// <summary>
@@ -155,8 +94,8 @@ namespace BallSort.OutGame
         {
             base.OnShowComplete();
 
-            if (magicStreakSlider != null && magicStreakSlider.gameObject.activeSelf)
-                magicStreakSlider.PlayEnterAnimation();
+            if (streakSliderView != null)
+                streakSliderView.PlayEnterAnimation();
         }
 
         protected override void Awake()
@@ -174,9 +113,6 @@ namespace BallSort.OutGame
             {
                 playButton.OnButtonClick -= (HandlePlayButtonClicked);
             }
-
-            // Gate là static: nếu scene bị đổi giữa EntrySequence thì phải nhả, không thì swipe chết luôn.
-            PageSwipeGate.Unblock(this);
         }
 
 
@@ -247,156 +183,6 @@ namespace BallSort.OutGame
 
             return null;
         }
-
-        private IEnumerator CollectDefaultCoin()
-        {
-            if (_gameCoinData.IsCollectDefaultCoin)
-                yield break;
-
-            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay + 1)
-            {
-                yield break;
-            }
-
-            _gameCoinData.IsCollectDefaultCoin = true;
-
-            var rewardPopup = PopupManager.Instance.Get<RewardPopup>();
-
-            _gameCoinData.AddCoin(GameConfigAdapter.DefaultCoin, addToCache: true,
-                source: VCGames.LiveOps.Analytics.Game.Source.DailyBonus);
-            rewardPopup.Setup("Collect Reward!", 100, new RewardData(ItemType.Coin, GameConfigAdapter.DefaultCoin));
-            PopupManager.Instance.Show<RewardPopup>();
-
-            yield return null;
-            yield return WaitRewardPopupDone();
-        }
-
-        // Popup tắt xong mới tới màn fly reward; chờ cả hai để không chèn popup kế tiếp lên giữa màn fly.
-        private IEnumerator WaitRewardPopupDone()
-        {
-            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
-            yield return new WaitUntil(() => !MNV.RewardFly.RewardClaimFlyRunner.IsPlaying);
-        }
-
-        private IEnumerator ClaimWelcomeBack()
-        {
-            WelcomeBackConfig currentConfig = WelcomeBackService.GetAvailableReward();
-            if (currentConfig == null)
-            {
-                WelcomeBackService.MarkLoginNow();
-                yield break;
-            }
-
-            RewardData[] rewards = currentConfig.ToRewards();
-            WelcomeBackService.Claim(currentConfig);
-            PopupManager.Instance.Show<RewardPopup>().Setup("Welcome back!", 100, rewards);
-
-            yield return null;
-            yield return WaitRewardPopupDone();
-        }
-
-        private IEnumerator PresentOffers()
-        {
-            if (_offerPresenter == null)
-                yield break;
-
-            _offerPresenter.Present();
-            yield return null;
-            yield return new WaitUntil(() => !_offerPresenter.IsRunning);
-        }
-
-        private IEnumerator CheckToRequestNotify()
-        {
-            if (_gameUserData.Level != GameConfigAdapter.LevelForcePlay + 1)
-            {
-                yield break;
-            }
-
-            // Để tạm đây, sau này có thể check điều kiện để request permission
-            bool isDone = false;
-            NotificationService.RequestPermission(granted =>
-            {
-                isDone = true;
-            });
-
-            yield return new WaitUntil(() => isDone);
-        }
-
-        /// <summary>
-        /// Kiểm tra & show MagicStreakPopUp. Đợi user đóng rồi mới tiếp tục sequence.
-        /// </summary>
-        private IEnumerator ShowMagicStreak()
-        {
-            if (_magicStreakController == null)
-                yield break;
-
-            _magicStreakController.CheckExpiredNow();
-            _magicStreakController.TryStartEvent();
-
-            RefreshMagicStreakSlider();
-
-            if (!_magicStreakController.PendingIntroPopup && !_magicStreakController.PendingCompletePopup)
-                yield break;
-
-            _magicStreakController.PendingIntroPopup = false;
-            _magicStreakController.PendingCompletePopup = false;
-            PopupManager.Instance.Show<MagicStreakPopUp>();
-
-            yield return null;
-            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<MagicStreakPopUp>());
-            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<MagicStreakInfoPopup>());
-            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<MagicStreakEventPopup>());
-        }
-
-        /// <summary>
-        /// Journey reward khi về Home:
-        /// - Có pending chapter → mở trang Journey.
-        /// </summary>
-        private IEnumerator ShowJourneyReward()
-        {
-            if (_journeyController == null)
-                yield break;
-
-            _journeyController.RefreshPendingRewards();
-
-            if (_journeyController.PendingChapterReward || _journeyController.PendingLevelReward)
-                PageManager.Instance.Open(PageType.Journey, force: true);
-
-            yield break;
-        }
-
-        private IEnumerator PlayCoinFly()
-        {
-            if (coinRewardPresenter == null || !coinRewardPresenter.CanPlayAnim())
-                yield break;
-
-            bool done = false;
-            // Coin đang bay: button trên Home đã disable, overlay này bắt tap để bung
-            // toast "Please wait" làm phản hồi cho user.
-            _coinFlyGuardOn = true;
-            CoinFlyTapGuard.SetActive(true, coinFlyWaitMessage);
-            coinRewardPresenter.Play(() => done = true);
-            yield return new WaitUntil(() => done);
-            _coinFlyGuardOn = false;
-            CoinFlyTapGuard.SetActive(false);
-        }
-
-        /// <summary>
-        /// Slider chỉ hiện khi event đang active.
-        /// </summary>
-        private void RefreshMagicStreakSlider()
-        {
-            if (magicStreakSlider == null)
-                return;
-
-            bool shouldShow = _magicStreakController != null && _magicStreakController.IsEventActive;
-            magicStreakSlider.gameObject.SetActive(shouldShow);
-
-            // Giữ nguyên fill cũ; đợi transition xong (OnShowComplete) mới tween tăng dần.
-            if (shouldShow)
-                magicStreakSlider.ShowKeepFill();
-        }
-
 
         [Button]
         public void TestReward(RewardData[] rewards)

@@ -92,7 +92,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             try
             {
                 // RewardGranter cũng coi amount của ItemType.Live là PHÚT, không cần tách riêng.
-                RewardGranter.GrantAll(result.mainGifts, Source.DailyBonus, true);
+                RewardGranter.GrantAll(result.mainGifts, Source.DailyBonus, false);
                 UserData.CallALlEvent();
             }
             catch (Exception e)
@@ -103,17 +103,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             }
         }
 
-        private int GetTodayRrDay()
-        {
-            var now = NowUtc;
-            long instalTicks = _segmentStore.Data.installDayTicks > 0
-                ? _segmentStore.Data.installDayTicks
-                : now.Date.Ticks;
-
-            // rrDay âm (đồng hồ kéo lùi) sẽ trùng lastClaimDayIndex mặc định (-1) -> khoá luôn user.
-            int rrDay = (now.Date - new DateTime(instalTicks)).Days;
-            return rrDay > 0 ? rrDay : 0;
-        }
+        private int GetTodayRrDay() => DailyBonusDay.GetRrDay(_segmentStore.Data, NowUtc);
 
         private void Load()
         {

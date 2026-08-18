@@ -193,7 +193,7 @@ namespace BallSort.Gameplay
 
             var pos = transform.position;
             var moveDir = boardService.GetMovementDirection(pos, holder.Data.linkedTrack);
-            var targetReleasePos = pos + moveDir * 0.5f;
+            var targetReleasePos = pos;
             var releasePos = targetReleasePos - boardService.Segment * moveDir;
             var receivePos = pos - moveDir;
             
