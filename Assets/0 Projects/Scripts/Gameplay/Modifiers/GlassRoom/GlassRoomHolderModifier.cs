@@ -77,7 +77,7 @@ namespace BallSort.Gameplay
             if (IsUnlocked) return;
             IsUnlocked = true;
 
-            _holder.StartLevel();
+            _holder.NotifyUnlocked();
             _holder.RaiseLayerChanged();
 
             OnUnlocked?.Invoke(immediate);

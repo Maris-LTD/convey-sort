@@ -191,11 +191,8 @@ namespace BallSort.MagicStreak
                 return;
             }
 
-            // Thưởng được cấp DUY NHẤT ở ShowRewardPopup -> MagicStreakRewardGranter (lúc popup ẩn).
-            // Trước đây còn gọi RewardGranter.GrantAll ở đây => cộng thưởng 2 LẦN cho cùng `rewards`
-            // (và analytics resource_earn cũng đếm đôi). MagicStreakRewardGranter mới là granter đúng
-            // của module này: ItemType.Live tính theo PHÚT, còn RewardGranter tính theo GIỜ.
             // Claim xong: progress/claimed đã đổi → tween lại toàn bộ dải bar.
+            RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.MagicStreak, true);
             RefreshRewardCells(animate: true);
             ShowRewardPopup(rewards);
             _magicStreakController.RefreshSlider();
@@ -206,10 +203,12 @@ namespace BallSort.MagicStreak
             var rewardPopup = _gamePopup.Show<RewardPopup>();
             rewardPopup.Setup("Magic Streak!", 125, rewards.ToArray());
 
+            // Quà đã grant ở OnCellClaim (addToCache) và được RewardClaimFlyRunner nhả ra khi item
+            // bay tới đích. Grant lại ở đây là cộng lần 2.
+            // Đóng luôn cả dải event để không che màn fly; cell đã refresh ngay sau khi claim.
             rewardPopup.SetOnHideComplete(() =>
             {
-                MagicStreakRewardGranter.GrantAll(rewards);
-                RefreshRewardCells(animate: true);
+                _gamePopup.Hide(this);
             });
         }
 

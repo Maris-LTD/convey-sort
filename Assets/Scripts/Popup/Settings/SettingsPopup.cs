@@ -1,6 +1,7 @@
 using BallSort;
 using Electron.Eject;
 using MNV.Notification;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -25,8 +26,12 @@ namespace MNV
         [SerializeField] private Button SupportBtn;
 
         [SerializeField] private Button privacy;
+        [SerializeField] private TMP_Text version;
         
         [Inject] private readonly IGameToast _toast;
+
+        private bool _restoring;
+
         private void OnEnable()
         {
             musicToggle.Setup(
@@ -47,8 +52,11 @@ namespace MNV
                 SupportBtn.onClick.AddListener(OnSupportBtnClicked);
 
             if (restorePurchase != null)
+            {
                 restorePurchase.onClick.AddListener(OnRestorePurchased);
-            
+            }
+
+
             musicToggle.OnValueChanged =
                 OnMusicChanged;
 
@@ -66,6 +74,11 @@ namespace MNV
             if (privacy != null)
             {
                 privacy.onClick.AddListener(OnPrivacyClick);
+            }
+
+            if (version != null)
+            {
+                version.text = $"Ver : {Application.version}";
             }
         }
 
@@ -132,9 +145,34 @@ namespace MNV
 
         private void OnRestorePurchased()
         {
-            _toast.Show("Coming Soon!");
+#if UNITY_EDITOR || (!UNITY_IOS && !UNITY_ANDROID)
+            _toast.Show("Platform not supported.");
+            return;
+#else
+            if (_restoring)
+                return;
+
+            _restoring = true;
+            restorePurchase.interactable = false;
+            _toast.Show("Restoring purchases...");
+
+            if (!IapEntitlementRestorer.RestoreNow(OnRestoreFinished))
+                OnRestoreFinished(false);
+#endif
         }
-        
+
+        private void OnRestoreFinished(bool success)
+        {
+            _restoring = false;
+
+            if (restorePurchase != null)
+                restorePurchase.interactable = true;
+
+            _toast.Show(success
+                ? "Restore completed!"
+                : "Nothing to restore!");
+        }
+
 
         private void OnPrivacyClick()
         {

@@ -68,7 +68,10 @@ namespace BallSort.Gameplay
             EjectService<IColorReservationService>.Register(new ColorReservationService());
             EjectService<IFrozenManager>.Register(new FrozenManager(_eventBus));
             EjectService<ILongMoverManager>.Register(new LongMoverManager(_eventBus, registry));
+            EjectService<IChainedMoverManager>.Register(new ChainedMoverManager(_eventBus));
             EjectService<ILockManager>.Register(new LockManager());
+            EjectService<ICamouflageRevealService>.Register(new CamouflageRevealService());
+            EjectService<IGlassConveyorService>.Register(new GlassConveyorManager(_eventBus));
             EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory(_eventBus));
             EjectService<MNV.IReviveOfferService>.Register(new MNV.ReviveOfferService());
             LevelBalanceLog.Enabled = logLevelBalance;
@@ -83,7 +86,10 @@ namespace BallSort.Gameplay
             DisposeAndUnregister<IColorReservationService>();
             DisposeAndUnregister<IFrozenManager>();
             DisposeAndUnregister<ILongMoverManager>();
+            DisposeAndUnregister<IChainedMoverManager>();
             DisposeAndUnregister<ILockManager>();
+            DisposeAndUnregister<ICamouflageRevealService>();
+            DisposeAndUnregister<IGlassConveyorService>();
             DisposeAndUnregister<IBoosterInventory>();
             DisposeAndUnregister<MNV.IReviveOfferService>();
             DisposeAndUnregister<ILevelBalanceService>();
@@ -207,12 +213,18 @@ namespace BallSort.Gameplay
             if (boardController != null && levelData.pathData != null)
             {
                 boardController.IsForward = levelData.moveDir != -1;
-                boardController.SetupPath(levelData.pathData, levelData.lightData.number, levelData.speedMoving);
+                int extraSlots = levelData.lightData != null ? levelData.lightData.extraNumber : 0;
+                boardController.SetupPath(levelData.pathData, levelData.lightData.number, levelData.speedMoving,
+                    levelData.defaultOutOfDuration, extraSlots);
             }
             else
             {
                 Debug.LogWarning("boardController or levelData.pathData is null.", this);
             }
+
+            // Phải nạp TRƯỚC holderManager.SetUp: Holder.StartLevel() có thể lột ngay lúc dựng board
+            // (level author sẵn một holder đầy camo ball), lúc đó hàng đợi phải sẵn sàng.
+            Eject.GetService<ICamouflageRevealService>()?.LoadLevel(levelData.camouflageData);
 
             if (holderManager != null)
             {
@@ -222,6 +234,10 @@ namespace BallSort.Gameplay
             {
                 Debug.LogWarning("holderManager is null.", this);
             }
+
+            // Sau holderManager.SetUp: tunnel lấy hình dạng từ path và tự dò các holder bị nó chắn,
+            // nên cả path lẫn holder đều phải tồn tại trước.
+            Eject.GetService<IGlassConveyorService>()?.LoadLevel(levelData.glassConveyors);
 
             if (inGameUIManager != null)
             {
@@ -268,16 +284,32 @@ namespace BallSort.Gameplay
             var holder = holders[request.HolderId];
             var holderView = holderManager.GetHolderView(holder);
 
-            if (holderView != null)
+            if (holderView == null)
             {
-                return new HolderPositionResponse
-                {
-                    Position = holderView.transform.position,
-                    Found = true
-                };
+                return new HolderPositionResponse { Found = false };
             }
 
-            return new HolderPositionResponse { Found = false };
+            if (request.MoverIndex >= 0 && request.MoverIndex < holderView.SlotCount)
+            {
+                var moverView = holderView.GetMoverView(request.MoverIndex);
+                if (moverView != null)
+                {
+                    return new HolderPositionResponse { Position = moverView.transform.position, Found = true };
+                }
+
+                // Slot rỗng: vẫn trả vị trí slot để tutorial có chỗ trỏ tay.
+                var slot = holderView.GetSlot(request.MoverIndex);
+                if (slot != null)
+                {
+                    return new HolderPositionResponse { Position = slot.position, Found = true };
+                }
+            }
+
+            return new HolderPositionResponse
+            {
+                Position = holderView.transform.position,
+                Found = true
+            };
         }
 
         public LevelData LevelData

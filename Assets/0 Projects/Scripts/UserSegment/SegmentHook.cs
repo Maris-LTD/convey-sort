@@ -1,3 +1,5 @@
+using System;
+
 namespace BallSort.UserSegment
 {
     public class SegmentHook
@@ -33,6 +35,7 @@ namespace BallSort.UserSegment
 
         public void OnLevelStart()
         {
+            EnsureDay();
             _engagement.OnMatchStart();
             _skill.OnLevelStart();
             _monetization.OnLevelStart();
@@ -42,15 +45,19 @@ namespace BallSort.UserSegment
 
         public void OnLevelComplete()
         {
+            EnsureDay();
             _skill.OnLevelComplete();
             _store.MarkChanged();
         }
 
         public void OnLevelFail()
         {
+            EnsureDay();
             _skill.OnLevelFail();
             _store.MarkChanged();
         }
+        
+        private void EnsureDay() => SegmentDayRoll.Ensure(_store.Data, DateTime.UtcNow);
 
         public void OnLevelContinue(bool isReward)
         {

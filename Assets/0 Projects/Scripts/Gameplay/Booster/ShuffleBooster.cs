@@ -14,14 +14,17 @@ namespace BallSort.Gameplay
                 if (holder.IsCompleted || holder.IsEmpty)
                     return false;
 
-                bool canShuffle = true;
-                foreach (var mod in holder.Modifiers)
-                {
-                    canShuffle = mod.ModifyCanShuffle(canShuffle);
-                }
 
+                if (!holder.CanShuffleRows)
+                    return false;
+
+                bool canShuffle = true;
+                if (!holder.CanShuffleRows)
+                    return false;
+                
                 return canShuffle;
             }
+
             return false;
         }
 
@@ -30,9 +33,15 @@ namespace BallSort.Gameplay
             if (t.target is Holder holder)
             {
                 Debug.Log($"[Booster] Applied booster: {BoosterType} on Holder");
-                holder.ShuffleMoversByRow(onComplete);
+                if (!holder.ShuffleMoversByRow(onComplete))
+                {
+                    onComplete?.Invoke();
+                    return BoosterResult.Fail("Cannot shuffle this holder.");
+                }
+
                 return BoosterResult.Ok;
             }
+
             onComplete?.Invoke();
             return BoosterResult.Fail("Invalid target. Target must be a Holder.");
         }

@@ -616,6 +616,206 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -115}
   m_SizeDelta: {x: 0, y: 230}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &2257397710328352393
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1338870117206165751}
+  - component: {fileID: 1153693920511993862}
+  m_Layer: 5
+  m_Name: ReleaseInputStep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1338870117206165751
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2257397710328352393}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143439238691430649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1153693920511993862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2257397710328352393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9f146696177e914293f2ea34615b871, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.ReleaseInputStep
+  inputGate: {fileID: 6602205812058715560}
+--- !u!1 &2288832273097297426
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5129816068120748920}
+  - component: {fileID: 3323335983565028895}
+  m_Layer: 5
+  m_Name: CoinFlyStep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5129816068120748920
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2288832273097297426}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143439238691430649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &3323335983565028895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2288832273097297426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 390fc68f0dc3faa448dc1fd3f8325aaa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.CoinFlyStep
+  coinRewardPresenter: {fileID: 7051966410356460355}
+  waitMessage: Please wait
+--- !u!1 &3023246306736279514
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4118037839100061845}
+  - component: {fileID: 4697919405900134412}
+  m_Layer: 5
+  m_Name: DailyBonusStep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &4118037839100061845
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3023246306736279514}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143439238691430649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &4697919405900134412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3023246306736279514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8c8132370764534b87afe2bc2e4f392, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.DailyBonusStep
+  dailyBonusConfig: {fileID: 8102147106259364816}
+--- !u!1 &3172191018053360019
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3888637196107912404}
+  - component: {fileID: 7015667130397025985}
+  m_Layer: 5
+  m_Name: PlayButtonIntroStep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &3888637196107912404
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3172191018053360019}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143439238691430649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &7015667130397025985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3172191018053360019}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb69a48e1679a6e41b77a59ef21b4c13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.PlayButtonIntroStep
+  playButton: {fileID: 2824394595328388636}
+  entryDelay: 1
+  setUpAnimDelay: 1.8
+  idleDelay: 0.5
 --- !u!1 &3527438932846515774
 GameObject:
   m_ObjectHideFlags: 0
@@ -627,6 +827,9 @@ GameObject:
   - component: {fileID: 8901683226491611223}
   - component: {fileID: 5761282212155334444}
   - component: {fileID: 7051966410356460355}
+  - component: {fileID: 6602205812058715560}
+  - component: {fileID: 5601764287776486302}
+  - component: {fileID: 8102147106259364816}
   m_Layer: 5
   m_Name: HomePage
   m_TagString: Untagged
@@ -652,6 +855,7 @@ RectTransform:
   - {fileID: 3973647406709104796}
   - {fileID: 3156926198297711267}
   - {fileID: 4054250972148525329}
+  - {fileID: 2143439238691430649}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -674,20 +878,26 @@ MonoBehaviour:
   duration: 0.25
   playButton: {fileID: 2824394595328388636}
   levelChain: {fileID: 2532379264059706632}
-  coinRewardPresenter: {fileID: 7051966410356460355}
   sceneEntryDelay: 1
-  blockedButtons:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
   offerButtons:
   - {fileID: 6108864268441418438}
   - {fileID: 5375540017571032426}
-  magicStreakSlider: {fileID: 54573522262942466}
-  dailyBonusConfig: {fileID: 0}
   offerCatalog: {fileID: 11400000, guid: c2faae81d27363546801f1842dabb813, type: 2}
   removeAdsOfferId: remove_ads
-  coinFlyWaitMessage: Please wait
+  inputGate: {fileID: 6602205812058715560}
+  streakSliderView: {fileID: 5601764287776486302}
+  entrySteps:
+  - {fileID: 7015667130397025985}
+  - {fileID: 4849421945745765698}
+  - {fileID: 629114604738910787}
+  - {fileID: 1339733009351339948}
+  - {fileID: 8239146824478716704}
+  - {fileID: 3323335983565028895}
+  - {fileID: 1601521019663500035}
+  - {fileID: 4697919405900134412}
+  - {fileID: 3239849746555251789}
+  - {fileID: 1153693920511993862}
+  - {fileID: 2442749182577369357}
 --- !u!114 &7051966410356460355
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -701,6 +911,118 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.CoinRewardFlyPresenter
   source: {fileID: 2589608265424159696}
+--- !u!114 &6602205812058715560
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3527438932846515774}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13d96e2a3e42c9348865483fadbac529, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.HomeInputGate
+  blockRaycast: {fileID: 0}
+  blockedButtons:
+  - {fileID: 3648411582177849296}
+  - {fileID: 2527702029313799143}
+  - {fileID: 1693609482120595863}
+  - {fileID: 3267042293710954567}
+  - {fileID: 8975558966523802965}
+  - {fileID: 3509064937231392760}
+  blockPageSwipe: 1
+  playButton: {fileID: 2824394595328388636}
+--- !u!114 &5601764287776486302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3527438932846515774}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c83e5d2bdea5424e9e56012d6650208, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.HomeMagicStreakSliderView
+  slider: {fileID: 54573522262942466}
+--- !u!114 &8102147106259364816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3527438932846515774}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3a3ef312d764ec78ef463dbf362156c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_0_Projects.Scripts.OutGame.DailyBonus.DailyBonusConfig
+  startAtLevel: 15
+  maxClaimDays: 15
+  d0Thresholds:
+    playSessionMinutes: 10
+    winSession: 15
+    playDayMinutes: 25
+    winDay: 25
+    loseStreakSameLevel: 3
+    loseSession: 5
+    loseDay: 8
+  d1PlusThresholds:
+    playSessionMinutes: 20
+    winSession: 15
+    playDayMinutes: 45
+    winDay: 25
+    loseStreakSameLevel: 3
+    loseSession: 6
+    loseDay: 10
+  fillerPool:
+  - itemType: 1
+    amounts:
+    - amount: 100
+      weight: 3
+    - amount: 200
+      weight: 3
+    - amount: 300
+      weight: 2
+    - amount: 500
+      weight: 1
+    - amount: 1000
+      weight: 1
+  - itemType: 2
+    amounts:
+    - amount: 15
+      weight: 3
+    - amount: 30
+      weight: 2
+    - amount: 60
+      weight: 1
+  - itemType: 3
+    amounts:
+    - amount: 1
+      weight: 2
+    - amount: 2
+      weight: 1
+  - itemType: 4
+    amounts:
+    - amount: 1
+      weight: 2
+    - amount: 2
+      weight: 1
+  - itemType: 5
+    amounts:
+    - amount: 1
+      weight: 2
+    - amount: 2
+      weight: 1
+  - itemType: 6
+    amounts:
+    - amount: 1
+      weight: 2
+    - amount: 2
+      weight: 1
+  debugAlwaysShow: 0
+  debugForceExceptionCase: 0
 --- !u!1 &3659586636124815843
 GameObject:
   m_ObjectHideFlags: 0
@@ -765,6 +1087,248 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!1 &3823924244967214113
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2143439238691430649}
+  m_Layer: 5
+  m_Name: EntrySequence
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2143439238691430649
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3823924244967214113}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3888637196107912404}
+  - {fileID: 3008884880553436243}
+  - {fileID: 4531891224457245763}
+  - {fileID: 5496881717917688196}
+  - {fileID: 7814633546170379665}
+  - {fileID: 3914998643315813967}
+  - {fileID: 5129816068120748920}
+  - {fileID: 4118037839100061845}
+  - {fileID: 2244819207615873089}
+  - {fileID: 1338870117206165751}
+  - {fileID: 340433725946331267}
+  m_Father: {fileID: 8901683226491611223}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &4473426342569660446
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3008884880553436243}
+  - component: {fileID: 4849421945745765698}
+  m_Layer: 5
+  m_Name: DefaultCoinRewardStep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &3008884880553436243
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4473426342569660446}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143439238691430649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &4849421945745765698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4473426342569660446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45a877b22f2f9ec4e89e56a7c06db92b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.DefaultCoinRewardStep
+--- !u!1 &4732688253142803810
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4531891224457245763}
+  - component: {fileID: 629114604738910787}
+  m_Layer: 5
+  m_Name: WelcomeBackStep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &4531891224457245763
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4732688253142803810}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143439238691430649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &629114604738910787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4732688253142803810}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 524851d2c3f323049a42fbe97bae9e87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.WelcomeBackStep
+--- !u!1 &5158260104196940204
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7814633546170379665}
+  - component: {fileID: 1601521019663500035}
+  m_Layer: 5
+  m_Name: MagicStreakProgressFlyStep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &7814633546170379665
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5158260104196940204}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143439238691430649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1601521019663500035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5158260104196940204}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f7dbc00511b9304b9384b625561c24e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.MagicStreakProgressFlyStep
+  sliderView: {fileID: 5601764287776486302}
+  flySource: {fileID: 5742768936199249982}
+  presentFirst: 1
+  presentHold: 0.3
+--- !u!1 &5251274130777020376
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 340433725946331267}
+  - component: {fileID: 2442749182577369357}
+  m_Layer: 5
+  m_Name: JourneyRewardStep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &340433725946331267
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5251274130777020376}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143439238691430649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2442749182577369357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5251274130777020376}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2339bec27a40f094ba69987b86e1ec78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.JourneyRewardStep
 --- !u!1 &5351845045085114775
 GameObject:
   m_ObjectHideFlags: 0
@@ -869,6 +1433,54 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Journey.JourneyBackgroundController
   _backgroundImage: {fileID: 7093374226483033608}
+--- !u!1 &5897753944987346061
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2244819207615873089}
+  - component: {fileID: 3239849746555251789}
+  m_Layer: 5
+  m_Name: NotifyPermissionStep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2244819207615873089
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5897753944987346061}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143439238691430649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &3239849746555251789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5897753944987346061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de56aee55fefad34a8a3a0af9a91a57b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.NotifyPermissionStep
 --- !u!1 &5915703789696847274
 GameObject:
   m_ObjectHideFlags: 0
@@ -1099,6 +1711,55 @@ MonoBehaviour:
   _blendMode: 1
   _advancedBlendMode: 23
   _advancedBlendModeGammaSpace: 0
+--- !u!1 &7486613897805000721
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3914998643315813967}
+  - component: {fileID: 8239146824478716704}
+  m_Layer: 5
+  m_Name: MagicStreakStep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &3914998643315813967
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7486613897805000721}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143439238691430649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8239146824478716704
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7486613897805000721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6c9e5716a03bdc468ca188582b33586, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.MagicStreakStep
+  sliderView: {fileID: 5601764287776486302}
 --- !u!1 &7681531246667105503
 GameObject:
   m_ObjectHideFlags: 0
@@ -1315,6 +1976,54 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!1 &8562636275064735923
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5496881717917688196}
+  - component: {fileID: 1339733009351339948}
+  m_Layer: 5
+  m_Name: OfferPopupsStep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5496881717917688196
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8562636275064735923}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143439238691430649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1339733009351339948
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8562636275064735923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd7baa6c53965cf49a1777723d6ae334, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.OfferPopupsStep
 --- !u!1 &9214094170685171156
 GameObject:
   m_ObjectHideFlags: 0
@@ -1566,6 +2275,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
+--- !u!114 &2527702029313799143 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2750976068082644757, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
+  m_PrefabInstance: {fileID: 376435066854884594}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!224 &5504438056748544474 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5285797204555052328, guid: 3b322b35b33a3b14bb2981b4da393374, type: 3}
@@ -1579,6 +2299,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8901683226491611223}
     m_Modifications:
+    - target: {fileID: 962668204779627320, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 962668204779627320, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 962668204779627320, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2423761342587614159, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
       propertyPath: m_Name
       value: PlayButton
@@ -1677,6 +2409,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3973881994206062385, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
       propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4938264055695028053, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+      propertyPath: m_SortingLayer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5779772197276490448, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
+      propertyPath: m_SortingLayer
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6894501464435362383, guid: 5e32b05875a325c4d82e7ee0cb4e9b0f, type: 3}
@@ -1858,6 +2598,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.SfxPlay
   sfxId: 60
+--- !u!114 &3648411582177849296 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1244699826800119816, guid: 75d95037584d6cf4dbd0a2fd2f3dcf43, type: 3}
+  m_PrefabInstance: {fileID: 2587261795576643544}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1966344811001329911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!224 &9074410456728685868 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6775952466978517748, guid: 75d95037584d6cf4dbd0a2fd2f3dcf43, type: 3}
@@ -1960,6 +2711,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8ddcf33cf168dc44ea802be11b965070, type: 3}
+--- !u!114 &1693609482120595863 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4572305657816687408, guid: 8ddcf33cf168dc44ea802be11b965070, type: 3}
+  m_PrefabInstance: {fileID: 2951264154119580327}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!224 &4704675893708192875 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7619706634255062732, guid: 8ddcf33cf168dc44ea802be11b965070, type: 3}
@@ -2404,5 +3166,10 @@ MonoBehaviour:
 --- !u!224 &3956925137932612552 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5544256264987829207, guid: 77770b260e61a614cb0cf0152f7664ff, type: 3}
+  m_PrefabInstance: {fileID: 8798052077102960671}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &5742768936199249982 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3867074941875777569, guid: 77770b260e61a614cb0cf0152f7664ff, type: 3}
   m_PrefabInstance: {fileID: 8798052077102960671}
   m_PrefabAsset: {fileID: 0}

@@ -90,6 +90,9 @@ namespace BallSort.Gameplay.Board
 
         public SplineComputer SplineComputer => splineComputer;
 
+        /// <summary>The road ribbon generator. Its size is the road's full width, in world units.</summary>
+        public MeshGenerator PathGenerator => pathGenerator;
+
         public bool IsClosed => splineComputer != null && splineComputer.isClosed;
 
 

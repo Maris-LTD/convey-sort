@@ -22,8 +22,15 @@ namespace BallSort.LevelBalance
 
     public class SwapUnitBuilder
     {
+        // Camouflage nằm trong danh sách này vì số camo ball mỗi màu phải chia hết cho sức chứa holder
+        // (đủ để xếp kín ít nhất một holder mới lột được), balancer tráo layer sẽ phá bất biến đó.
+        // Chained nằm trong danh sách này vì một cụm chiếm nhiều hàng liên tiếp và phải giữ đúng thứ tự
+        // mắt xích; balancer tráo layer sẽ xé cụm ra.
         private static readonly MechanicType[] LockedMoverMechanics =
-            { MechanicType.Hidden, MechanicType.Screw, MechanicType.Frozen };
+        {
+            MechanicType.Hidden, MechanicType.Screw, MechanicType.Frozen, MechanicType.Camouflage,
+            MechanicType.Chained
+        };
 
         private readonly List<bool> _lockedLayers = new();
 

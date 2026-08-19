@@ -1,15 +1,15 @@
-using BallSort.Gameplay;
 using UnityEngine;
 
 namespace BallSort.MapTool.Editor
 {
-    // MovingPointVelocity and OutOfHolderDuration are fixed in MoverMovementData, so the map geometry is what
-    // has to fit them. The runtime derives Segment = totalSplineLength / ballCount and then
+    // Velocity and the target out-of-holder duration come from the level itself (LevelData.speedMoving /
+    // defaultOutOfDuration, falling back to the fixed values in LevelMovementApplier), so the map geometry has
+    // to fit whatever the level declares. The runtime derives Segment = totalSplineLength / ballCount and then
     // outOfHolderDuration = Segment / velocity, so the segment must stay inside the accepted duration window
     // around the authored duration — otherwise the release timing drifts away from the tuned animations.
     public readonly struct BallSpacingBudget
     {
-        public const float DurationPlus = 0.01f;
+        public const float DurationPlus = 0.005f;
         public const float DurationMinus = 0.005f;
 
         // Guards the integer bounds against float noise (a length that divides exactly would otherwise
@@ -31,17 +31,16 @@ namespace BallSort.MapTool.Editor
             Valid = velocity > 0f && baseDuration - DurationMinus > 0f;
         }
 
-        public static BallSpacingBudget Create(MoverMovementData data, float totalLength, int ballCount)
+        public static BallSpacingBudget Create(LevelMovementValues movement, float totalLength, int ballCount)
         {
-            float velocity = data != null ? data.movingPointVelocity : 0f;
-            float duration = data != null ? data.defaultOutOfHolderDuration : 0f;
-            return new BallSpacingBudget(velocity, duration, totalLength, ballCount);
+            return new BallSpacingBudget(movement.Velocity, movement.Duration, totalLength, ballCount);
         }
 
         public static BallSpacingBudget FromContext(MapAuthoringContext context)
         {
-            if (context == null) return Create(null, 0f, 0);
-            return Create(MovementDataLocator.Find(), MapSplineLength.Total(context), context.LightNumber);
+            if (context == null) return Create(LevelMovementValues.Fallback, 0f, 0);
+            return Create(LevelMovementValues.FromContext(context), MapSplineLength.Total(context),
+                context.TotalSlots);
         }
 
         public float DurationMin => BaseDuration - DurationMinus;

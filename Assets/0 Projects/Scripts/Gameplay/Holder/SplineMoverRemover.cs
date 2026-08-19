@@ -28,6 +28,8 @@ namespace BallSort.Gameplay
             foreach (var mover in tracker.GetMoversOnSplines())
             {
                 if (mover == null || mover.TrueColorId != colorId) continue;
+                // Camo ball không tương tác với Remove Color.
+                if (CamouflageMoverModifier.IsCamouflagedMover(mover)) continue;
 
                 var moverView = _registry != null ? _registry.GetMoverView(mover) : null;
 

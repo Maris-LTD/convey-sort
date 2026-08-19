@@ -193,7 +193,7 @@ namespace BallSort.Gameplay
 
             var pos = transform.position;
             var moveDir = boardService.GetMovementDirection(pos, holder.Data.linkedTrack);
-            var targetReleasePos = pos + moveDir * 0.5f;
+            var targetReleasePos = pos;
             var releasePos = targetReleasePos - boardService.Segment * moveDir;
             var receivePos = pos - moveDir;
             
@@ -238,6 +238,7 @@ namespace BallSort.Gameplay
             _holder.OnMoverRepositionedRequested += moverViewStack.OnReposition;
             _holder.OnMoverCompactRequested += moverViewStack.OnCompact;
             _holder.OnLayerChanged += UpdateHolderLayer;
+            _holder.OnCompleted += PlayCompletedAnimation;
         }
 
         private void UnsubscribeHolder()
@@ -248,6 +249,7 @@ namespace BallSort.Gameplay
             _holder.OnMoverRepositionedRequested -= moverViewStack.OnReposition;
             _holder.OnMoverCompactRequested -= moverViewStack.OnCompact;
             _holder.OnLayerChanged -= UpdateHolderLayer;
+            _holder.OnCompleted -= PlayCompletedAnimation;
         }
 
         private void OnDestroy()
@@ -257,7 +259,11 @@ namespace BallSort.Gameplay
                 UnsubscribeHolder();
             }
         }
-
+        
+        private void PlayCompletedAnimation()
+        {
+            if (holderAnimator != null) holderAnimator.PlayCompletedAnimation();
+        }
         private void UpdateHolderLayer()
         {
             if (_holder == null) return;

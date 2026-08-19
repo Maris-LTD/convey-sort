@@ -13,10 +13,12 @@ namespace BallSort.Gameplay
 
             if (movers.Any(m => m == null)) return false;
 
-            int firstColor = movers[0].ColorId;
+            if (ExclusiveKeys.HasMismatch(movers, modifiers)) return false;
+
+            int firstColor = movers[0].ColorMatchId;
             foreach (var mover in movers)
             {
-                if (mover.ColorId != firstColor)
+                if (mover.ColorMatchId != firstColor)
                     return false;
             }
 

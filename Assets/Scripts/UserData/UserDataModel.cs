@@ -71,7 +71,7 @@ namespace MNV
             magicStreakIntroScrolled = false;
 
             journeyRewardClaimed = -1;
-            journeyImageIndex = -1;
+            journeyImageIndex = 0;
 
             playerName = GenerateUsername();
             matchFail = 0;

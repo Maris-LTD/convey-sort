@@ -80,6 +80,7 @@ namespace MNV.RewardFly
                 target.Rect,
                 plan,
                 hold,
+                Mathf.Max(0f, request.StartDelay),
                 request.IconOverride,
                 request.AmountText,
                 request.StartAtSourceSize,

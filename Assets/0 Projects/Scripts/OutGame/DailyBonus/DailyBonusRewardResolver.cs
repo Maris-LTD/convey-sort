@@ -35,7 +35,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             // Exception: spec §3 bắt buộc luôn có unlimited life -> nhánh này KHÔNG random.
             if (forceException || (isLoseCase && coin < ExceptionCoin && totalBoosters < ExceptionTotalBooster))
             {
-                LogPick(coin, totalBoosters, 0, "exception -> Live + booster/coin");
+                LogPick(coin, totalBoosters, "exception -> Live + booster/coin");
 
                 var gifts = new List<RewardData> { UnlimitedLife() };
                 if (TryFindBooster(amount => amount == 0, out var empty))
@@ -49,42 +49,48 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 
                 return gifts;
             }
-
-            // Gom TẤT CẢ điều kiện đang thoả rồi random 1 cái. Duyệt theo thứ tự sẽ luôn
-            // trả về rule đứng đầu -> quà bị lặp, không tự nhiên.
-            var candidates = new List<RewardData>(4);
-
+            
+            // 1. Unlimit live: số live còn lại < 3.
             if (!UserData.IsUnlimitedLife && UserData.Data.life < LowLifeThreshold)
-                candidates.Add(UnlimitedLife());
-
-            if (coin < LowCoinThreshold)
-                candidates.Add(RewardData.Coin(CoinToFloor(coin)));
-
-            if (TryFindBooster(amount => amount == 0, out var emptyBooster))
-                candidates.Add(ToBoosterReward(emptyBooster));
-
-            if (TryFindBooster(amount => amount > BoosterOverThreshold, out var booster))
-                candidates.Add(ToBoosterReward(booster));
-
-            if (candidates.Count == 0)
             {
-                // Spec: "Còn lại : unlimit live 15 hoặc 30 phút"
-                LogPick(coin, totalBoosters, 0, "fallback -> Live");
+                LogPick(coin, totalBoosters, $"rule 1: life < {LowLifeThreshold} -> Live");
                 return One(UnlimitedLife());
             }
 
-            RewardData picked = candidates[Random.Range(0, candidates.Count)];
-            LogPick(coin, totalBoosters, candidates.Count, $"{picked.itemType} x{picked.amount}");
-            return One(picked);
+            // 2. Coin: coin < 900, lấy mức NHỎ NHẤT trong {100,200,300} sao cho coin sau khi nhận > 300.
+            if (coin < LowCoinThreshold)
+            {
+                int amount = CoinToFloor(coin);
+                LogPick(coin, totalBoosters, $"rule 2: coin < {LowCoinThreshold} -> Coin x{amount}");
+                return One(RewardData.Coin(amount));
+            }
+
+            // 3. Booster: có loại nào đang hết.
+            if (TryFindBooster(amount => amount == 0, out var emptyBooster))
+            {
+                LogPick(coin, totalBoosters, $"rule 3: {emptyBooster} = 0 -> booster");
+                return One(ToBoosterReward(emptyBooster));
+            }
+
+            // 4. Booster: có loại nào đang có > 5.
+            if (TryFindBooster(amount => amount > BoosterOverThreshold, out var overBooster))
+            {
+                LogPick(coin, totalBoosters, $"rule 4: {overBooster} > {BoosterOverThreshold} -> booster");
+                return One(ToBoosterReward(overBooster));
+            }
+
+            // 5. Còn lại: unlimit live 15 hoặc 30 phút.
+            LogPick(coin, totalBoosters, "rule 5: fallback -> Live");
+            return One(UnlimitedLife());
         }
 
-        /// <summary>Log để kiểm tra quà có random thật hay chỉ có đúng 1 điều kiện thoả.</summary>
+        /// <summary>Log để kiểm tra rule nào đã trúng khi QA.</summary>
         [System.Diagnostics.Conditional("UNITY_EDITOR")]
-        private static void LogPick(int coin, int totalBoosters, int candidateCount, string picked)
+        private static void LogPick(int coin, int totalBoosters, string picked)
         {
             UnityEngine.Debug.Log(
                 $"[DailyBonus] life={UserData.Data.life} unlimited={UserData.IsUnlimitedLife} " +
-                $"coin={coin} totalBoosters={totalBoosters} | candidates={candidateCount} => {picked}");
+                $"coin={coin} totalBoosters={totalBoosters} => {picked}");
         }
 
         private static RewardData UnlimitedLife()

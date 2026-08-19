@@ -45,13 +45,17 @@ namespace BallSort.Gameplay.Services
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<ContinueGameEvent>(HandleContinueGameEvent));
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<MoverRemovedFromGameEvent>(HandleMoverRemovedFromGameEvent));
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<HolderReleaseCompletedEvent>(HandleHolderReleaseCompletedEvent));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<HolderCompletedEvent>(HandleHolderCompletedEvent));
         }
 
         private void OnDestroy()
         {
             Clear();
         }
-
+        private void HandleHolderCompletedEvent(HolderCompletedEvent evt)
+        {
+            CheckGameStatus();
+        }
         public void Clear()
         {
             foreach (var sub in _subscriptions) sub.Dispose();
@@ -68,8 +72,12 @@ namespace BallSort.Gameplay.Services
         {
             if (currentStatus != GameStatus.GameLose) return;
             currentStatus = GameStatus.InGame;
+            int currentContinue = _holderManager != null ? _holderManager.ContinueCount : 0;
             _holderManager?.ApplyContinue();
-            _eventBus.Publish(new AddSlotRuntimeEvent { number = 2 });
+            if (currentContinue >= 1)
+            {
+                _eventBus.Publish(new AddSlotRuntimeEvent { number = 2 });
+            }
             CheckGameStatus();
         }
 
@@ -138,7 +146,6 @@ namespace BallSort.Gameplay.Services
         {
             CheckGameStatus();
         }
-
         private void CheckGameStatus()
         {
             if (currentStatus != GameStatus.InGame) return;

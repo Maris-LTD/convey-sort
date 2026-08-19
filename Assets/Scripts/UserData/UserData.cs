@@ -14,7 +14,7 @@ namespace MNV
 
         private static UserDataModel _data;
 
-        public static event Action OnCoinChange, OnLifeChange;
+        public static event Action OnCoinChange, OnLifeChange, OnBoosterChange;
         public static event Action<Sprite> OnAvatarChange;
         public static event Action<string> OnNameChange;
 
@@ -684,6 +684,8 @@ namespace MNV
                     BallSort.Analytics.GameEconomyAnalytics.Earn(
                         BallSort.Analytics.GameEconomyAnalytics.BoosterResource(boosterType), quantity, source);
                 }
+
+                OnBoosterChange?.Invoke();
             }
         }
 
@@ -717,6 +719,8 @@ namespace MNV
                     BallSort.Analytics.GameEconomyAnalytics.Spend(
                         BallSort.Analytics.GameEconomyAnalytics.BoosterResource(boosterType), quantity, sink);
                 }
+
+                OnBoosterChange?.Invoke();
             }
         }
 

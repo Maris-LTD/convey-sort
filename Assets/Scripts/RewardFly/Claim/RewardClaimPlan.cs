@@ -13,10 +13,14 @@ namespace MNV.RewardFly
         public RewardFlySource From;
         public string AmountText;
         public bool StartAtSourceSize;
+        public float Delay;
     }
 
     public class RewardClaimPlan
     {
+        // Nhiều booster bay cùng lúc vào nút Play sẽ chồng lên nhau → rải lệch nhau.
+        private const float BoosterStagger = 0.15f;
+
         public readonly List<RewardClaimStep> Coin = new();
 
         /// <summary>Booster và life bay cùng lúc.</summary>
@@ -36,6 +40,7 @@ namespace MNV.RewardFly
             RewardFlySource coinSource = default;
             RewardFlySource lifeSource = default;
             bool hasLife = false;
+            int boosterIndex = 0;
 
             for (int i = 0; i < rewards.Count; i++)
             {
@@ -70,8 +75,10 @@ namespace MNV.RewardFly
                             Icon = GetIcon(icons, reward.itemType),
                             Present = true,
                             From = source,
-                            StartAtSourceSize = true
+                            StartAtSourceSize = true,
+                            Delay = boosterIndex * BoosterStagger
                         });
+                        boosterIndex++;
                         break;
                 }
             }

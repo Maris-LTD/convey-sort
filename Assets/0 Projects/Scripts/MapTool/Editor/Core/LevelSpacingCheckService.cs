@@ -26,7 +26,6 @@ namespace BallSort.MapTool.Editor
                 return results;
             }
 
-            var movementData = MovementDataLocator.Find();
             var files = SortedFiles(folderPath);
 
             try
@@ -38,7 +37,7 @@ namespace BallSort.MapTool.Editor
                         "Đang kiểm tra level", Path.GetFileName(file), (i + 1) / (float)files.Count);
                     if (cancel) break;
 
-                    results.Add(Check(file, movementData, pathTrackPrefab));
+                    results.Add(Check(file, pathTrackPrefab));
                 }
             }
             finally
@@ -59,8 +58,7 @@ namespace BallSort.MapTool.Editor
                 .ToList();
         }
 
-        private static LevelSpacingReport Check(string file, Gameplay.MoverMovementData movementData,
-            PathTrack prefab)
+        private static LevelSpacingReport Check(string file, PathTrack prefab)
         {
             var report = new LevelSpacingReport
             {
@@ -79,21 +77,32 @@ namespace BallSort.MapTool.Editor
                 return Fail(report, "LỖI", $"Không đọc được level: {ex.Message}");
             }
 
+            report.holders = data?.holders?.Count ?? 0;
+            report.continueHolders = data?.continueHolders?.Count ?? 0;
+
             if (data?.pathData == null || data.pathData.Count == 0)
             {
                 return Fail(report, "LỖI", "Level không có path data.");
             }
 
-            int balls = data.lightData?.number ?? 0;
+            int balls = (data.lightData?.number ?? 0) + (data.lightData?.extraNumber ?? 0);
             float length = SplineLengthProbe.TotalLength(data.pathData, prefab);
-            var budget = BallSpacingBudget.Create(movementData, length, balls);
+            var movement = LevelMovementValues.FromLevel(data);
+            var budget = BallSpacingBudget.Create(movement, length, balls);
 
             report.balls = balls;
             report.length = $"{length:0.##}";
             report.allowed = budget.Valid ? budget.RangeLabel : "-";
+            // Level cũ không khai báo movement -> runtime dùng fallback cố định, đánh dấu để phân biệt.
+            string source = movement.Authored ? string.Empty : " (fallback)";
+            report.velocity = budget.Valid ? $"{budget.Velocity:0.###}{source}" : "-";
+            report.velocityValue = budget.Velocity;
             report.outDuration = budget.BallCount > 0 ? $"{budget.CurrentDuration:0.###}s" : "-";
+            report.outDurationValue = budget.CurrentDuration;
+            report.targetDuration = budget.Valid ? $"{budget.BaseDuration:0.###}s{source}" : "-";
 
-            if (!budget.Valid) return Fail(report, "LỖI", "Không tìm thấy asset MoverMovementData hoặc giá trị không hợp lệ.");
+            if (!budget.Valid) return Fail(report, "LỖI",
+                "speedMoving / defaultOutOfDuration của level không hợp lệ.");
             if (balls <= 0) return Fail(report, "SAI", "Light number (số ball) = 0.");
 
             if (!budget.HasFeasibleCount)

@@ -50,29 +50,23 @@ namespace BallSort.Journey
 
         private void OnClaimReward()
         {
-            // Build level reward TRƯỚC khi claim — OnClaimReward() sẽ advance
-            // journeyRewardClaimed vượt qua các item level, nên phải gộp trước.
             bool hasPendingLevel = _journeyController.PendingLevelReward;
             var levelRewards = hasPendingLevel ? _journeyController.BuildLevelReward() : null;
 
-            // Nhận chapter reward (đồng thời advance claimedIndex qua các level đã đạt).
             _journeyController.OnClaimReward();
 
             _journeyController.ChangeImage(_chapterRewardIndex);
 
-            // Xong một chương = xong một vòng của journey. Phần thưởng KHÔNG log ở đây — nó đi
-            // bằng resource_earn(source=journey) trong RewardGranter.
             BallSort.Analytics.GameFunnelAnalytics.EventComplete(
                 VCGames.LiveOps.Analytics.Game.LiveopsEventId.Journey);
 
             Hide();
 
-            // Sau đó nhận level reward (nếu có).
             if (hasPendingLevel && levelRewards != null && levelRewards.Count > 0)
             {
                 var rewardPopup = _gamePopup.Show<RewardPopup>();
                 rewardPopup.Setup("Journey Rewards!", 100, levelRewards.ToArray());
-                RewardGranter.GrantAll(levelRewards, VCGames.LiveOps.Analytics.Game.Source.Journey);
+                RewardGranter.GrantAll(levelRewards, VCGames.LiveOps.Analytics.Game.Source.Journey, addToCache:true);
             }
         }
     }

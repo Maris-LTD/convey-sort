@@ -24,7 +24,7 @@ namespace BallSort.Gameplay
 
         private const string IcePath = "Mechanics/Ice";
 
-        private int _groupId;
+        private int _groupId = -1;
         private MoverView _view;
         private FrozenGroup _frozenGroup;
         private GameObject _iceInstance;
@@ -132,6 +132,7 @@ namespace BallSort.Gameplay
             if (icePrefab == null) return;
 
             _iceInstance = _spawner.Spawn(icePrefab, _view.transform.position, _view.transform.rotation, _view.transform);
+            _iceInstance.transform.localScale = Vector3.one;
         }
 
         private void ReturnIce()
@@ -164,6 +165,14 @@ namespace BallSort.Gameplay
                     _spawner.Return(context.frozenViewInstance.gameObject);
                     context.frozenViewInstance = null;
                 }
+            }
+        }
+
+        public void UpdateGroupView()
+        {
+            if (ActiveContexts.TryGetValue(_groupId, out var context) && context.frozenViewInstance != null)
+            {
+                context.frozenViewInstance.UpdateView();
             }
         }
 
@@ -200,6 +209,7 @@ namespace BallSort.Gameplay
             }
 
             _view = null;
+            _groupId = -1;
         }
     }
 }

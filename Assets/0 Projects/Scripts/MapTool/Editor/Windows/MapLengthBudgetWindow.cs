@@ -21,11 +21,39 @@ namespace BallSort.MapTool.Editor
         [SerializeField, Required]
         private MapAuthoringContext context;
 
-        [Title("Movement Data (cố định — chỉ đọc)")]
-        [ShowInInspector, ReadOnly, DisplayAsString, LabelText("Moving Point Velocity")]
+        [Title("Movement của level (LevelData)")]
+        [InfoBox("2 giá trị này được export theo từng level (speedMoving / defaultOutOfDuration). " +
+                 "Để 0 thì runtime dùng fallback cố định 8 / 0.125s (LevelMovementApplier).")]
+        [ShowInInspector, LabelText("Speed Moving"), MinValue(0f), EnableIf(nameof(HasContext))]
+        private float SpeedMoving
+        {
+            get => HasContext ? context.SpeedMoving : 0f;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Speed Moving");
+                context.SetSpeedMoving(value);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
+        [ShowInInspector, LabelText("Default Out Of Duration"), MinValue(0f), EnableIf(nameof(HasContext))]
+        private float DefaultOutOfDuration
+        {
+            get => HasContext ? context.DefaultOutOfDuration : 0f;
+            set
+            {
+                if (!HasContext) return;
+                Undo.RecordObject(context, "Set Default Out Of Duration");
+                context.SetDefaultOutOfDuration(value);
+                EditorUtility.SetDirty(context);
+            }
+        }
+
+        [ShowInInspector, ReadOnly, DisplayAsString, LabelText("Đang áp dụng (velocity)")]
         private string VelocityLabel => Budget.Valid ? $"{Budget.Velocity:0.###}" : "-";
 
-        [ShowInInspector, ReadOnly, DisplayAsString, LabelText("Out Of Holder Duration")]
+        [ShowInInspector, ReadOnly, DisplayAsString, LabelText("Khoảng cho phép")]
         private string DurationLabel => Budget.Valid
             ? $"{Budget.BaseDuration:0.###}s  →  cho phép {Budget.DurationMin:0.###} – {Budget.DurationMax:0.###}s " +
               $"(-{BallSpacingBudget.DurationMinus:0.###} / +{BallSpacingBudget.DurationPlus:0.###})"
@@ -106,7 +134,7 @@ namespace BallSort.MapTool.Editor
             get
             {
                 var budget = Budget;
-                if (!budget.Valid) return "Không tìm thấy asset MoverMovementData.";
+                if (!budget.Valid) return "Speed Moving / Default Out Of Duration không hợp lệ (phải > 0).";
                 if (budget.InRange)
                 {
                     return $"Hợp lệ — {budget.BallCount} ball trên length {budget.TotalLength:0.##} " +

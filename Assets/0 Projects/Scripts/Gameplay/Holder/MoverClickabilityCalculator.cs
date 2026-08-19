@@ -4,6 +4,8 @@ namespace BallSort.Gameplay
 {
     public class MoverClickabilityCalculator
     {
+        private readonly List<Mover> _chainBuffer = new();
+
         public void UpdateClickableMovers(Holder holder)
         {
             var movers = holder.Movers;
@@ -22,14 +24,28 @@ namespace BallSort.Gameplay
             {
                 return;
             }
-            
+
             var colorId = -1;
             for (int i = 0; i < movers.Count; i++)
             {
                 var t = movers[i];
                 if (t == null) continue;
 
-                int cId = t.ColorId;
+                // Cụm Chained rời Park nguyên khối nên clickable theo cụm bất kể màu, và không có gì phía
+                // sau nó click được nữa. Có ball thường chắn phía trên (colorId != -1) thì cụm chưa tới lượt.
+                if (ChainedRelease.TryGetLiveBlock(t, _chainBuffer))
+                {
+                    if (colorId == -1)
+                    {
+                        foreach (var member in _chainBuffer)
+                        {
+                            member?.SetClickable(true);
+                        }
+                    }
+                    break;
+                }
+
+                int cId = t.ColorMatchId;
                 if (cId == -1)
                 {
                     break;

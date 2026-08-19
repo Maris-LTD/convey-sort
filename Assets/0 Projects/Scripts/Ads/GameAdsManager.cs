@@ -176,11 +176,11 @@ namespace BallSort
             return false;
         }
 
-        public bool CanShowReward(RewardPlacement placement) => _isAdsEnabled && _adsConfigService.CanShowReward(placement);
+        public bool CanShowReward(RewardPlacement placement) => _isAdsEnabled && _adsConfigService.CanShowReward(placement) && AdsManager.Instance.IsRewardedReady;
 
 
         public bool CanShowInter(InterPlacement placement) =>
-            _isAdsEnabled && !_purchasedData.IsRemoveAdsPurchased() && _adsConfigService.CanShowInter(placement);
+            _isAdsEnabled && !_purchasedData.IsRemoveAdsPurchased() && _adsConfigService.CanShowInter(placement) &&  AdsManager.Instance.IsInterstitialReady;
 
         // Placement là enum OPEN của registry -> chuẩn hoá tên game về snake_case, ghi nguyên văn.
         private static string Snake(string pascal)
