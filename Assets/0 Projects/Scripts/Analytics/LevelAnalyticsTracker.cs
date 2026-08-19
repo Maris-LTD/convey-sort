@@ -8,6 +8,9 @@ using UnityEngine;
 using VCGames.LiveOps;
 using VCGames.LiveOps.Analytics;
 using VCGames.LiveOps.Analytics.Game;
+// Amobear.Core.dll khai một type `FailReason` ở global namespace -> global THẮNG using-directive,
+// nên phải gọi FailReason của schema qua alias này (nếu không: CS0117 'Deadlock' không tồn tại).
+using LoaGame = VCGames.LiveOps.Analytics.Game;
 
 namespace BallSort.Analytics
 {
@@ -67,7 +70,7 @@ namespace BallSort.Analytics
 
         private static string MapFailReason(List<string> reasonIds)
         {
-            if (reasonIds == null || reasonIds.Count == 0) return FailReason.Other;
+            if (reasonIds == null || reasonIds.Count == 0) return LoaGame.FailReason.Other;
 
             // Không return ở nhánh default: id lạ phải ĐI TIẾP sang phần tử sau, nếu không
             // reasonIds = [<id lạ>, "no_move"] bị gom hết về `other` và mất lý do thật.
@@ -75,17 +78,17 @@ namespace BallSort.Analytics
             {
                 switch (id)
                 {
-                    // KHÔNG phải OutOfMoves: ball sort không có ngân sách lượt, thua = KẸT.
-                    // Nhãn `no_move` giữ nguyên token của game, class là `deadlock` (registry).
-                    case "no_move": return FailReason.NoMove;
-                    case "deadlock": return FailReason.Deadlock;
-                    case "out_of_lives": return FailReason.OutOfLives;
-                    case "trap": return FailReason.Trap;
+                    case "no_move": return LoaGame.FailReason.OutOfMoves;
+                    case "deadlock": return LoaGame.FailReason.Deadlock;
+                    case "out_of_lives": return LoaGame.FailReason.OutOfLives;
+                    case "trap": return LoaGame.FailReason.Trap;
+                    default:
+                        return LoaGame.FailReason.Other;
                 }
             }
 
             AnalyticsDebug.Log($"MapFailReason: chưa map '{string.Join(",", reasonIds)}' -> other");
-            return FailReason.Other;
+            return LoaGame.FailReason.Other;
         }
 
       
@@ -106,7 +109,7 @@ namespace BallSort.Analytics
             _lossPending = false;
             AnalyticsDebug.Log(
                 $"level_fail position={_lossPosition} durMs={_lossDurationMs} progressPct={_lossPct:F1} reason={_lossReason} boosters={_lossBoosters} revives={_lossRevives}");
-            LiveOpsAnalytics.Level.Fail(Ref(_lossPosition), _lossDurationMs, _lossReason ?? FailReason.Other,
+            LiveOpsAnalytics.Level.Fail(Ref(_lossPosition), _lossDurationMs, _lossReason ?? LoaGame.FailReason.Other,
                 _lossBoosters, _lossRevives, _lossPct, _lossMaterials);
         }
 

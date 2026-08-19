@@ -198,10 +198,10 @@ namespace MNV
             if (showPopup)
                 PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!", 100, bundle.Rewards.ToArray());
 
+            IapPurchaseAnalytics.Purchase(productId, TakeWhere(productId), order);
+
             RewardGranter.GrantAll(bundle.Rewards, LoaGame.Source.Iap, addToCache: !_context?.IsInGame ?? false);
             UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
-
-            IapPurchaseAnalytics.Purchase(productId, TakeWhere(productId), order);
         }
 
         private void OnPurchaseConfirmed(Order order)
@@ -258,5 +258,6 @@ namespace MNV
         {
             Debug.LogWarning($"[IAPManager] Store disconnected: {description.message}");
         }
+
     }
 }

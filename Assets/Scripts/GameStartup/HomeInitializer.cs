@@ -75,6 +75,9 @@ namespace MNV
 
             yield return WaitUntilOrTimeout(() => done, 10f);
 
+            if (FirebaseReady) AmoreCoreEvents.FirebaseAvailable();
+            else AmoreCoreEvents.FirebaseInitFail();
+
             Debug.Log($"Firebase Ready: {FirebaseReady}");
         }
 
@@ -166,6 +169,8 @@ namespace MNV
             });
 
             yield return WaitUntilOrTimeout(() => done, 20f);
+
+            if (RemoteConfigReady) AmoreCoreEvents.RemoteConfigComplete();
 
             Debug.Log($"RemoteConfig Ready: {RemoteConfigReady}");
         }
