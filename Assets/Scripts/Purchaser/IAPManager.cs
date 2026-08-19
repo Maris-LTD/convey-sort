@@ -132,6 +132,7 @@ namespace MNV
                 return;
 
             RewardGranter.GrantAll(entitlements, LoaGame.Source.Iap, addToCache: false);
+            UserData.AddProductBuyed(productId, bundle.price, 1, null, bundle.GetEV());
         }
 
         private string TakeWhere(string productId)
