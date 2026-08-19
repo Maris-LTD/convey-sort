@@ -14,6 +14,26 @@ public class Constant
         public const string APPMETRICA_KEY_ANDROID = "4d780ff1-b9bd-4e61-9742-d9d54616e260";
         public const string APPMETRICA_KEY_IOS = "6bc6f09f-e1b3-4c35-9fdc-f83fd930b83a";
 
+        public static string adjustAppToken => IsAndroid ? ADJUST_APP_TOKEN_ANDROID : ADJUST_APP_TOKEN_IOS;
+        public static string adjustIapToken => IsAndroid ? ADJUST_IAP_TOKEN_ANDROID : ADJUST_IAP_TOKEN_IOS;
+
+        public static string adsCustom1 => "";
+        public static string adsCustom2 => "";
+        public static string iapCustom1 => "";
+        public static string iapCustom2 => "";
+
+        private static bool IsAndroid => Application.platform == RuntimePlatform.Android;
+    }
+
+    public class AdmobKeys
+    {
+        public static string interstitialID_High => "";
+        public static string interstitialID_Medium => "";
+        public static string interstitialID => "";
+
+        public static string rewardedID_High => "";
+        public static string rewardedID_Medium => "";
+        public static string rewardedID => "";
     }
     public class MaxKeys
     {

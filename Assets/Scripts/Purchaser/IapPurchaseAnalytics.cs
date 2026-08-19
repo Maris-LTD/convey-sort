@@ -29,6 +29,10 @@ namespace MNV
                 Quantity = 1,
                 Where = where,
             });
+
+            BallSort.Analytics.Amore.AmoreIapAdapter.Purchased(where, productId,
+                meta != null ? (float)meta.localizedPrice : 0f,
+                meta?.isoCurrencyCode ?? "USD");
         }
 
         public static void Failed(string productId, string where, PurchaseFailureReason reason)

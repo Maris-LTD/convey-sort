@@ -1,5 +1,4 @@
 using System.Text;
-using Amobear.Core;
 using UnityEngine;
 
 namespace BallSort.Analytics.Amore
@@ -20,29 +19,23 @@ namespace BallSort.Analytics.Amore
         }
 
 
-        public static void Event(string eventName, AnalyticContext ctx, params (string key, object value)[] parameters)
+        public static void Event(string eventName, params (string key, object value)[] parameters)
         {
             if (!Enabled) return;
 
             var sb = new StringBuilder(256);
             sb.Append("[Amore] ").Append(eventName).Append(' ');
 
-            if (ctx != null)
-            {
-                Append(sb, "level_id", ctx.LevelId);
-                Append(sb, "level_display", ctx.LevelDisplay);
-                Append(sb, "time_since_install", (long)ctx.TimeSinceInstall);
-                Append(sb, "time_since_open_app", (long)ctx.TimeSinceOpenApp);
-                Append(sb, "days_played", ctx.DaysPlayed);
-                Append(sb, "is_online", ctx.IsOnline);
-                sb.Append("| ");
-            }
+            Append(sb, "level_display", MNV.UserData.Level);
+            Append(sb, "days_played", AmoreCoreLog.DayPlayed);
+            Append(sb, "play_index", AmoreCoreLog.PlayIndex);
+            sb.Append("| ");
 
             foreach (var p in parameters)
                 Append(sb, p.key, p.value);
 
-            if (AnalyticManager.Instance == null)
-                sb.Append("‼AnalyticManager.Instance=null (event BỊ RƠI) ");
+            if (!AmoreCoreLog.IsReady)
+                sb.Append("‼AnalyticManager/bridge chưa sẵn sàng (event BỊ RƠI) ");
 
             Debug.Log(sb.ToString());
         }

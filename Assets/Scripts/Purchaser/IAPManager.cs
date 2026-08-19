@@ -1,5 +1,3 @@
-using Amobear.Core;
-using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,8 +32,6 @@ namespace MNV
         private bool _restoring;
 
         public bool IsReady => _fetcher != null && _fetcher.Fetched;
-        // Chặn dispatch event verify của Amobear hai lần cho cùng một giao dịch.
-        private readonly HashSet<string> _adjustVerifyDispatched = new();
 
         private static IIapService Service => Eject.GetService<IIapService>();
 
@@ -202,10 +198,10 @@ namespace MNV
             if (showPopup)
                 PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!", 100, bundle.Rewards.ToArray());
 
+            IapPurchaseAnalytics.Purchase(productId, TakeWhere(productId), order);
+
             RewardGranter.GrantAll(bundle.Rewards, LoaGame.Source.Iap, addToCache: !_context?.IsInGame ?? false);
             UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
-
-            IapPurchaseAnalytics.Purchase(productId, TakeWhere(productId), order);
         }
 
         private void OnPurchaseConfirmed(Order order)
@@ -263,102 +259,5 @@ namespace MNV
             Debug.LogWarning($"[IAPManager] Store disconnected: {description.message}");
         }
 
-        // Amobear Core tự verify + track revenue qua AmbAdjust khi nhận event (chỉ để log).
-        private void DispatchAdjustVerify(string productId, string purchaseToken, PendingOrder order)
-        {
-            var transactionId = order.Info.TransactionID;
-            if (!string.IsNullOrEmpty(transactionId) && !_adjustVerifyDispatched.Add(transactionId))
-                return;
-
-            var currency = CurrencyOf(order);
-#if UNITY_IOS
-            BallSort.Analytics.Amore.AmoreDebug.Log(
-                $"dispatch OnAdjustVerifyIOS appleStoreId={productId} transactionId={transactionId} currency={currency}");
-            Server.Get<OnAdjustVerifyIOS>().Dispatch(productId, transactionId, currency);
-#else
-            BallSort.Analytics.Amore.AmoreDebug.Log(
-                $"dispatch OnAdjustVerifyAndroid googleStoreId={productId} purchaseToken={purchaseToken} currency={currency}");
-            Server.Get<OnAdjustVerifyAndroid>().Dispatch(productId, purchaseToken, currency);
-#endif
-        }
-
-        // Adjust cần purchaseToken THÔ của Google, còn order.Info.Receipt là JSON bọc của Unity IAP
-        // ({"Store":…,"Payload":"{\"json\":…}"}). Truyền thẳng Receipt vào là verify luôn fail =>
-        // user trả tiền mà không được grant. Parse lỗi thì trả null và caller grant bình thường.
-        private static string ExtractGooglePurchaseToken(string unifiedReceipt)
-        {
-            if (string.IsNullOrEmpty(unifiedReceipt)) return null;
-
-            try
-            {
-                var payload = JObject.Parse(unifiedReceipt)["Payload"]?.ToString();
-                if (string.IsNullOrEmpty(payload)) return null;
-
-                // Payload là JSON lồng (chuỗi) chứ không phải object.
-                return JObject.Parse(payload)["json"] is { } json
-                    ? JObject.Parse(json.ToString())["purchaseToken"]?.ToString()
-                    : null;
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning($"[IAPManager] Không bóc được purchaseToken: {e.Message}");
-                return null;
-            }
-        }
-
-        private static string CurrencyOf(PendingOrder order) =>
-            order.CartOrdered.Items().FirstOrDefault()?.Product?.metadata?.isoCurrencyCode ?? "USD";
-        
-        private void ValidatePurchase(string productId, BundleDetail bundle, PendingOrder order)
-        {
-#if UNITY_EDITOR
-            Debug.Log($"[IAPManager] Validate skipped in editor - Product: '{productId}', auto-grant");
-#elif UNITY_IOS
-            DispatchAdjustVerify(productId, null, order);
-#else
-            DispatchAdjustVerify(productId, ExtractGooglePurchaseToken(order.Info.Receipt), order);
-#endif
-            GrantPurchaseReward(bundle, productId, order);
-            m_StoreController.ConfirmPurchase(order);
-        }
-
-        private void GrantPurchaseReward(BundleDetail bundle, string productId, PendingOrder order)
-        {
-            Debug.Log($"[IAPManager] Grant reward - Product: '{productId}', Rewards: {bundle.Rewards?.Count ?? 0}, " +
-                $"Price: {bundle.price}, EV: {bundle.GetEV()}");
-
-            HidePurchaseProcessing();
-            PopupManager.Instance.Show<RewardPopup>().Setup("Purchase Success!",100f,bundle.Rewards.ToArray());
-
-          
-            var where = TakeWhere(productId);
-
-         
-            var amoreMeta = order.CartOrdered.Items().FirstOrDefault()?.Product?.metadata;
-            BallSort.Analytics.Amore.AmoreLogger.IapSuccess(where, productId,
-                amoreMeta != null ? (float)amoreMeta.localizedPrice : bundle.price,
-                amoreMeta?.isoCurrencyCode ?? "USD");
-
-           
-            RewardGranter.GrantAll(bundle.Rewards, LoaGame.Source.Iap);
-            UserData.AddProductBuyed(productId, bundle.price, 1, order.Info.Receipt, bundle.GetEV());
-
-            
-            var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
-            var meta = product?.metadata;
-            BallSort.Analytics.AnalyticsDebug.Log($"iap_purchase product={productId} price={meta?.localizedPrice} {meta?.isoCurrencyCode} txn={order.Info.TransactionID}");
-            LiveOpsSdk.LiveOpsAnalytics.Iap.Purchase(new LiveOpsSdk.IapTransaction
-            {
-                TransactionId = order.Info.TransactionID,
-                ProductId = productId,
-                ProductType = product != null && product.definition.type == ProductType.NonConsumable
-                    ? LiveOpsSdk.ProductType.NonConsumable
-                    : LiveOpsSdk.ProductType.Consumable,
-                PriceLocalMicros = meta != null ? LiveOpsSdk.IapAnalytics.Micros(meta.localizedPrice) : 0,
-                CurrencyLocal = meta?.isoCurrencyCode,
-                Quantity = 1,
-                Where = where, 
-            });
-        }
     }
 }

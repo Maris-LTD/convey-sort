@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Amobear.Core;
 using BallSort.Adapter;
 using BallSort.Gameplay.Events;
 using UnityEngine;
-using AmoreData = global::GameData;
 
 namespace BallSort.Analytics.Amore
 {
@@ -67,24 +65,18 @@ namespace BallSort.Analytics.Amore
 
         public static void LogRvOffer(RewardPlacement placement)
         {
-            var ctx = AmoreContext.Current;
             var adId = RewardAdId(placement);
             var pos = RewardPosition();
-            AmoreDebug.Event("AdsRvOffer", ctx,
-                ("position", pos), ("ad_id", adId), ("placement_game", placement));
-            AnalyticManager.Instance?.LogAdsRvOffer(ctx, pos, adId);
+            AmoreDebug.Event("AdsRvOffer", ("position", pos), ("ad_id", adId), ("placement_game", placement));
+            AmoreCoreLog.AdsRvOffer(pos, adId);
         }
 
         /// <summary>AdsIntOffer — gọi từ `GameAdsManager.TryShowInter` lúc game quyết định offer inter.</summary>
         public static void LogIntOffer()
         {
-            var ctx = AmoreContext.Current;
             var adId = InterAdId();
-            AmoreDebug.Event("AdsIntOffer", ctx, ("ad_id", adId));
-            AmoreData.totalInterOffer += 1;
-            AnalyticManager.Instance?.LogAdsIntOffer(ctx, adId);
-            // Offer -> Complete cách nhau vài giây, và show ads là app pause (đã flush ở đó).
-            AmoreCounters.Write();
+            AmoreDebug.Event("AdsIntOffer", ("ad_id", adId));
+            AmoreCoreLog.AdsIntOffer(adId);
         }
 
         private void OnAdsImpression(TrackAdsImpressionEvent e)
@@ -104,42 +96,36 @@ namespace BallSort.Analytics.Amore
             if (e.isInter)
             {
                 var adId = InterAdId();
-                var isFirst = AmoreData.firstIntView;
-                AmoreData.dailyIntView += 1;
-                AmoreData.totalInterComplete += 1;
-                AmoreData.totalInterRevenue += _revenue;
-                if (isFirst) AmoreData.firstIntView = false;
+                var isFirst = AmoreAdsCounters.FirstIntView;
+                AmoreAdsCounters.DailyIntView += 1;
+                if (isFirst) AmoreAdsCounters.FirstIntView = false;
 
-                var ctx = AmoreContext.Current;
-                AmoreDebug.Event("AdsIntComplete", ctx,
+                AmoreDebug.Event("AdsIntComplete",
                     ("ad_id", adId), ("is_first", isFirst), ("amount", _revenue),
-                    ("currency_code", "USD"), ("daily_int_views", AmoreData.dailyIntView),
+                    ("currency_code", "USD"), ("daily_int_views", AmoreAdsCounters.DailyIntView),
                     ("ad_duration", duration));
-                AnalyticManager.Instance?.LogAdsIntComplete(ctx, adId, isFirst, _revenue,
-                    AmoreData.dailyIntView, duration, 0);
-                AmoreCounters.Flush();
+                AmoreCoreLog.AdsIntComplete(adId, isFirst, _revenue,
+                    AmoreAdsCounters.DailyIntView, duration, 0);
+                AmoreAdsCounters.Flush();
             }
             else
             {
                 var adId = RewardAdId(e.rewardPlacement);
                 var pos = RewardPosition();
-                var isFirst = AmoreData.firstRvView;
-                AmoreData.dailyRvView += 1;
-                AmoreData.totalRewardComplete += 1;
-                AmoreData.totalRewardRevenue += _revenue;
-                if (isFirst) AmoreData.firstRvView = false;
+                var isFirst = AmoreAdsCounters.FirstRvView;
+                AmoreAdsCounters.DailyRvView += 1;
+                if (isFirst) AmoreAdsCounters.FirstRvView = false;
 
                 // Placement booster/continue/more_life không trả coin -> 0 (đúng doc).
                 var coinRw = _rewardCoinGranted;
 
-                var ctx = AmoreContext.Current;
-                AmoreDebug.Event("AdsRvComplete", ctx,
+                AmoreDebug.Event("AdsRvComplete",
                     ("position", pos), ("ad_id", adId), ("detail", 0), ("coin", coinRw),
                     ("is_first", isFirst), ("amount", _revenue), ("currency_code", "USD"),
-                    ("daily_rv_views", AmoreData.dailyRvView), ("ad_duration", duration));
-                AnalyticManager.Instance?.LogAdsRvComplete(ctx, pos, adId, isFirst, _revenue,
-                    AmoreData.dailyRvView, duration, coinRw, 0);
-                AmoreCounters.Flush();
+                    ("daily_rv_views", AmoreAdsCounters.DailyRvView), ("ad_duration", duration));
+                AmoreCoreLog.AdsRvComplete(pos, adId, isFirst, _revenue,
+                    AmoreAdsCounters.DailyRvView, duration, coinRw, 0);
+                AmoreAdsCounters.Flush();
             }
         }
 

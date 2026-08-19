@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 7625776242042509864}
   - component: {fileID: 7026507045578923703}
   - component: {fileID: 5117796522710699456}
-  - component: {fileID: 6665721393181408977}
   m_Layer: 0
   m_Name: AnalyticManager
   m_TagString: Untagged
@@ -44,7 +43,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 3169889253394628307}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: -558013670, guid: e6743e2300ca96546aaa2685b98f8e57, type: 3}
+  m_Script: {fileID: -558013670, guid: 84fcd1d2f21cc6547bf50d931d60963a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Amobear.Core.dll::Amobear.Core.AnalyticManager
   isDebug: 1
@@ -58,7 +57,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 3169889253394628307}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 2086186406, guid: e6743e2300ca96546aaa2685b98f8e57, type: 3}
+  m_Script: {fileID: 2086186406, guid: 84fcd1d2f21cc6547bf50d931d60963a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Amobear.Core.dll::Amobear.Core.AppMetricaAnalyticManager
   isDebug: 1
@@ -71,7 +70,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 3169889253394628307}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1495812666, guid: e6743e2300ca96546aaa2685b98f8e57, type: 3}
+  m_Script: {fileID: 1495812666, guid: 84fcd1d2f21cc6547bf50d931d60963a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Amobear.Core.dll::Amobear.Core.FirebaseAnalyticManager
   isDebug: 1
@@ -87,18 +86,5 @@ MonoBehaviour:
   detail: 0
   coinRw: 0
   coinBefore: 0
-  iapPos: 
-  source: 
---- !u!114 &6665721393181408977
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3169889253394628307}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 2105273701, guid: e6743e2300ca96546aaa2685b98f8e57, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Amobear.Core.dll::Amobear.Core.AmbAdjust
-  enableCustomEvents: 1
+  iapPos:
+  source:

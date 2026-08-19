@@ -1,9 +1,10 @@
-// ⚠️ PHẢI để ở GLOBAL NAMESPACE trong assembly `ColorAMBPuzzle.Constant`:
-// Amobear.Core.dll có typeref cứng tới global `BoosterType` / `LevelDifficult` của assembly này
-// (vd Amobear.Core.MaxAdsManager.OnUseBoosterHandle). Bọc namespace => DLL "broken assembly".
+// ⚠️ PHẢI để ở GLOBAL NAMESPACE trong assembly `Amobear.Core.Constant`:
+// Amobear.Core.dll có typeref cứng tới các enum global của assembly này
+// (BoosterType, LevelDifficult, FailReason, AdsPos, InterAdsID, RewardAdsID, IAPShowType,
+// TriggerType). Bọc namespace => DLL "broken assembly".
 //
-// Để 2 enum global này KHÔNG đè BallSort.Gameplay.BoosterType của game, assembly
-// ColorAMBPuzzle.Constant được đặt `autoReferenced: false` => Assembly-CSharp (code game +
+// Để các enum global này KHÔNG đè BallSort.Gameplay.BoosterType của game, assembly
+// Amobear.Core.Constant được đặt `autoReferenced: false` => Assembly-CSharp (code game +
 // LiveOps) không thấy chúng; chỉ Amobear.Core.dll và asmdef Amobear.Game reference tới.
 public enum LevelDifficult
 {
@@ -23,4 +24,47 @@ public enum BoosterType
     REVIVAL = 4,
     LIVES = 5,
     REVIVAL_KEY = 6,
+}
+
+public enum FailReason
+{
+    Replay,
+    BackToHome,
+    Normal,
+    ResetProcess
+}
+
+public enum IAPShowType
+{
+    shop,
+    pack
+}
+
+public enum TriggerType
+{
+    popup,
+    click
+}
+
+public enum InterAdsID
+{
+    lose,
+    next_level,
+}
+
+public enum RewardAdsID
+{
+    buy_booster,
+    free_coin,
+    more_life,
+    revival,
+    video_bar,
+    x2_win_level,
+}
+
+public enum AdsPos
+{
+    home = 0,
+    in_game = 1,
+    shop = 2,
 }

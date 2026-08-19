@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using BallSort.Gameplay;
 using Electron.Eject;
-using AmoreData = global::GameData;
 
 namespace BallSort.Analytics.Amore
 {
@@ -49,21 +48,9 @@ namespace BallSort.Analytics.Amore
             return result;
         }
 
-        // bu_1..bu_4 / but_1..but_4 — counter đã được AmoreAnalyticsAdapter ghi theo index unlock.
-        public static int[] UsedInLevel() => new[]
-        {
-            AmoreData.booster_1_UsedInLevel,
-            AmoreData.booster_2_UsedInLevel,
-            AmoreData.booster_3_UsedInLevel,
-            AmoreData.booster_4_UsedInLevel,
-        };
+        // bu_1..bu_4 / but_1..but_4 — Amobear Core tự giữ theo slot đăng ký ở bridge.
+        public static int[] UsedInLevel() => AmoreCoreLog.BoosterUsedInAttempt();
 
-        public static int[] UsedUntilEndLevel() => new[]
-        {
-            AmoreData.booster_1_UsedUntilEndLevel,
-            AmoreData.booster_2_UsedUntilEndLevel,
-            AmoreData.booster_3_UsedUntilEndLevel,
-            AmoreData.booster_4_UsedUntilEndLevel,
-        };
+        public static int[] UsedUntilEndLevel() => AmoreCoreLog.BoosterUsedUntilWin();
     }
 }

@@ -121,7 +121,6 @@ namespace MNV
             _offerShownLogged = true;
             var where = ResolveOfferWhere();
             BallSort.Analytics.GameIapAnalytics.OfferShown(bundleDetail.productId, where);
-            BallSort.Analytics.Amore.AmoreLogger.IapOpen(where, bundleDetail.productId);
         }
 
         private string ResolveOfferWhere()
