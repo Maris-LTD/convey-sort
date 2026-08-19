@@ -28,6 +28,7 @@ namespace BallSort.MapTool.Editor
 
         private readonly IPathAuthoringService _pathService = new PathAuthoringService();
         private readonly IHolderAuthoringService _holderService = new HolderAuthoringService();
+        private readonly IGlassConveyorAuthoringService _glassConveyorService = new GlassConveyorAuthoringService();
         private readonly IMoverAuthoringService _moverService = new MoverAuthoringService();
         private readonly IMapNormalizeService _normalizeService = new MapNormalizeService();
         private readonly ILightAuthoringService _lightService = new LightAuthoringService();
@@ -304,6 +305,50 @@ namespace BallSort.MapTool.Editor
             ? context.Holders.Where(e => e?.view != null).Select(e => e.view).ToArray()
             : Array.Empty<HolderView>();
 
+        // ===================== Conveyors =====================
+
+        [TabGroup("tabs", "Conveyors")]
+        [InfoBox("A Glass Conveyor sits on the road, not on a holder. Drag its Start/End handles in the " +
+                 "Scene view — the length and curvature follow the road, and the parks it seals are " +
+                 "detected automatically (shown by the gizmo).")]
+        [Button(ButtonSizes.Large), GUIColor(0.5f, 0.85f, 0.5f), EnableIf(nameof(HasContext))]
+        private void CreateGlassConveyor()
+        {
+            if (_glassConveyorService.Create(context) != null) Repaint();
+        }
+
+        [TabGroup("tabs", "Conveyors"), ShowInInspector, ReadOnly, DisplayAsString, LabelText("Selected")]
+        private string SelectedGlassConveyorLabel
+        {
+            get
+            {
+                var conveyor = GetSelectedGlassConveyor();
+                return conveyor == null
+                    ? "(none — select a conveyor or one of its handles)"
+                    : $"conveyor {context.IndexOf(conveyor)} — {conveyor.name}";
+            }
+        }
+
+        [TabGroup("tabs", "Conveyors")]
+        [Button(ButtonSizes.Medium), GUIColor(0.9f, 0.5f, 0.5f), EnableIf(nameof(CanDeleteGlassConveyor))]
+        private void DeleteSelectedGlassConveyor()
+        {
+            var conveyor = GetSelectedGlassConveyor();
+            if (conveyor == null) return;
+            _glassConveyorService.Delete(context, conveyor);
+            Repaint();
+        }
+
+        [TabGroup("tabs", "Conveyors"), PropertySpace]
+        [Button("Refit All To Road"), EnableIf(nameof(HasContext))]
+        private void RefitAllGlassConveyors() => _glassConveyorService.RefitAll(context);
+
+        [TabGroup("tabs", "Conveyors"), Title("All Conveyors")]
+        [ShowInInspector, ListDrawerSettings(IsReadOnly = true, ShowFoldout = false), HideLabel]
+        private GlassConveyorEntry[] GlassConveyors => HasContext
+            ? context.GlassConveyors.Where(e => e?.view != null).ToArray()
+            : Array.Empty<GlassConveyorEntry>();
+
         // ===================== Movers =====================
 
         [TabGroup("tabs", "Movers"), ShowInInspector, ReadOnly, DisplayAsString, LabelText("Holder")]
@@ -388,7 +433,10 @@ namespace BallSort.MapTool.Editor
                         activeColors.Add(mover.colorId);
                         foreach (var mod in mover.AllModifiers())
                         {
-                            if (mod is LockMoverConfig lockMover) activeColors.Add(lockMover.keyColorId);
+                            switch (mod)
+                            {
+                                case LockMoverConfig lockMover: activeColors.Add(lockMover.keyColorId); break;
+                            }
                         }
                     }
                 }
@@ -401,6 +449,20 @@ namespace BallSort.MapTool.Editor
                         case SameColorConfig sameColor: activeColors.Add(sameColor.requiredColorId); break;
                         case LockHolderConfig lockHolder: activeColors.Add(lockHolder.lockColorId); break;
                     }
+                }
+            }
+
+            // Bảng lộ diện của camouflage nằm ngoài holder nhưng vẫn tham chiếu màu: bỏ sót thì Swap
+            // Colors sẽ coi màu reveal là "chưa dùng" và ghi đè lên nó.
+            foreach (var group in context.CamouflageGroups)
+            {
+                if (group == null) continue;
+                activeColors.Add(group.camoColorId);
+
+                if (group.reveals == null) continue;
+                foreach (var reveal in group.reveals)
+                {
+                    if (reveal != null) activeColors.Add(reveal.colorId);
                 }
             }
             return activeColors.ToList();
@@ -469,10 +531,12 @@ namespace BallSort.MapTool.Editor
                         }
                         foreach (var mod in mover.AllModifiers())
                         {
-                            if (mod is LockMoverConfig lockMover && lockMover.keyColorId == sourceColorId)
+                            switch (mod)
                             {
-                                lockMover.keyColorId = targetColorId;
-                                count++;
+                                case LockMoverConfig lockMover when lockMover.keyColorId == sourceColorId:
+                                    lockMover.keyColorId = targetColorId;
+                                    count++;
+                                    break;
                             }
                         }
                     }
@@ -495,6 +559,27 @@ namespace BallSort.MapTool.Editor
                             count++;
                             break;
                     }
+                }
+            }
+
+            // Màu camo là KHOÁ tra cứu vào nhóm lộ diện, đổi màu ball mà không đổi khoá thì hàng đợi
+            // không còn tìm thấy nhóm nào.
+            foreach (var group in context.CamouflageGroups)
+            {
+                if (group == null) continue;
+
+                if (group.camoColorId == sourceColorId)
+                {
+                    group.camoColorId = targetColorId;
+                    count++;
+                }
+
+                if (group.reveals == null) continue;
+                foreach (var reveal in group.reveals)
+                {
+                    if (reveal == null || reveal.colorId != sourceColorId) continue;
+                    reveal.colorId = targetColorId;
+                    count++;
                 }
             }
 
@@ -539,6 +624,7 @@ namespace BallSort.MapTool.Editor
         private bool HasLight => HasContext && context.LightView != null;
         private bool CanReorderPath => HasContext && GetSelectedPath() != null;
         private bool CanDeleteHolder => HasContext && GetSelectedHolder() != null;
+        private bool CanDeleteGlassConveyor => HasContext && GetSelectedGlassConveyor() != null;
         private bool CanEditMovers => HasContext && GetActiveHolder() != null;
 
         protected override void OnEnable()
@@ -575,6 +661,14 @@ namespace BallSort.MapTool.Editor
             return holder != null && context.IndexOf(holder) >= 0 ? holder : null;
         }
 
+        // Also matches when a Start/End handle is selected, since that is what the designer usually drags.
+        private GlassConveyorView GetSelectedGlassConveyor()
+        {
+            if (!HasContext || Selection.activeGameObject == null) return null;
+            var conveyor = Selection.activeGameObject.GetComponentInParent<GlassConveyorView>();
+            return conveyor != null && context.IndexOf(conveyor) >= 0 ? conveyor : null;
+        }
+
         // Resolve context + clean lists BETWEEN frames only (never during a draw, or IMGUI's
         // Layout/Repaint passes can disagree on control count).
         private void RefreshContext()
@@ -591,6 +685,7 @@ namespace BallSort.MapTool.Editor
             {
                 context.PruneNullPaths();
                 context.PruneNullHolders();
+                context.PruneNullGlassConveyors();
 
                 var active = GetActiveColorIds();
                 if (active.Count > 0 && !active.Contains(sourceColorId))

@@ -31,17 +31,18 @@ namespace BallSort.Gameplay
 
             var holders = holderService.Holders;
 
+
             var completedColors = holders
                 .Where(h => h.IsCompleted)
                 .SelectMany(h => h.Movers)
-                .Where(m => m != null)
+                .Where(m => m != null && !CamouflageMoverModifier.IsCamouflagedMover(m))
                 .Select(m => m.TrueColorId)
                 .Distinct()
                 .ToHashSet();
 
             var frozenColors = holders
                 .SelectMany(h => h.Movers)
-                .Where(m => m != null && IsMoverFrozen(m))
+                .Where(m => m != null && IsMoverFrozen(m) && !CamouflageMoverModifier.IsCamouflagedMover(m))
                 .Select(m => m.TrueColorId)
                 .Distinct()
                 .ToHashSet();
@@ -57,7 +58,8 @@ namespace BallSort.Gameplay
                 .Concat(roadMovers)
                 .Where(m => m != null
                     && !completedColors.Contains(m.TrueColorId)
-                    && !frozenColors.Contains(m.TrueColorId))
+                    && !frozenColors.Contains(m.TrueColorId)
+                    && !CamouflageMoverModifier.IsCamouflagedMover(m))
                 .ToList();
 
             if (allMovers.Count == 0)

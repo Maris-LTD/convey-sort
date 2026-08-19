@@ -7,6 +7,7 @@ namespace BallSort.Gameplay
     public class MoverReceptionValidator
     {
         [Inject] private readonly IColorReservationService _colorReservation;
+        [Inject] private readonly ILongMoverManager _longMoverManager;
 
         public bool CanReceive(Mover mover,
             IReadOnlyList<Mover> holderMovers,
@@ -23,7 +24,7 @@ namespace BallSort.Gameplay
                 return false;
             }
 
-            if (GetMoverExclusiveKey(mover) != GetHolderExclusiveKey(modifiers))
+            if (ExclusiveKeys.Of(mover) != ExclusiveKeys.Of(modifiers))
             {
                 return false;
             }
@@ -44,9 +45,9 @@ namespace BallSort.Gameplay
             {
                 return false;
             }
-
+            
             bool canReceive = !(firstMover != null &&
-                                firstMover.ColorId != mover.ColorId);
+                                firstMover.ColorMatchId != mover.ColorMatchId);
 
             // Step 3: Apply modifier overrides
             foreach (var mod in modifiers)
@@ -59,7 +60,8 @@ namespace BallSort.Gameplay
                 return false;
             }
 
-            if (_colorReservation.IsColorReservedByOtherHolder(mover.ColorId, currentHolder))
+            
+            if (_colorReservation.IsColorReservedByOtherHolder(mover.ColorMatchId, currentHolder))
             {
                 return false;
             }
@@ -77,8 +79,16 @@ namespace BallSort.Gameplay
                 return true;
             }
 
-            int deepestEmpty = FindLastEmptySlot(holderMovers);
+            int deepestEmpty = FindDeepestEmptySlot(holderMovers, currentHolder.Width);
             if (deepestEmpty == -1) return false;
+            
+            int pendingPairs = _longMoverManager?.CountPendingPairs(mover.ColorMatchId, currentHolder) ?? 0;
+            if (pendingPairs > 0 &&
+                LongMoverReception.TryGetPairSafeSlot(holderMovers, currentHolder.Width, pendingPairs, out int safeSlot))
+            {
+                targetSlotIndex = safeSlot;
+                return true;
+            }
 
             targetSlotIndex = deepestEmpty;
             return true;
@@ -112,39 +122,21 @@ namespace BallSort.Gameplay
             return false;
         }
 
-        private string GetMoverExclusiveKey(Mover mover)
+        private int FindDeepestEmptySlot(IReadOnlyList<Mover> movers, int width)
         {
-            foreach (var mod in mover.Modifiers)
-            {
-                if (mod is IExclusiveMoverModifier exclusive)
-                {
-                    return exclusive.ExclusiveKey;
-                }
-            }
-            return null;
-        }
+            if (width <= 0) width = 1;
 
-        private string GetHolderExclusiveKey(IReadOnlyList<IHolderModifier> modifiers)
-        {
-            foreach (var mod in modifiers)
+            for (int i = movers.Count - 1; i >= 0; i--)
             {
-                if (mod is IExclusiveHolderModifier exclusive)
-                {
-                    return exclusive.ExclusiveKey;
-                }
-            }
-            return null;
-        }
+                if (movers[i] != null) continue;
 
-        private int FindLastEmptySlot(IReadOnlyList<Mover> movers)
-        {
-            int index = -1;
-            while (index + 1 <= movers.Count - 1 && movers[index + 1] == null)
-            {
-                index++;
+                int below = i + width;
+                if (below < movers.Count && movers[below] == null) continue;
+
+                return i;
             }
 
-            return index;
+            return -1;
         }
     }
 }

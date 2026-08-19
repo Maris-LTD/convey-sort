@@ -1,11 +1,16 @@
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
+using Electron.Eject;
 
 namespace BallSort.Gameplay
 {
     public class HolderCompactService
     {
+        [Inject] private readonly ILongMoverManager _longMoverManager;
+
+        private readonly List<Mover> _chainBuffer = new();
+
         public bool NeedsCompaction(Holder holder)
         {
             if (holder == null) return false;
@@ -38,23 +43,47 @@ namespace BallSort.Gameplay
             int width = holder.Width > 0 ? holder.Width : 1;
             var packed = new Mover[movers.Count];
 
-            for (int i = movers.Count - 1; i >= 0; i--)
+            // Cặp Long còn ở ngoài cần hai ô trống thẳng cột. Xếp xen kẽ theo thứ tự mặc định có thể để ball
+            // lẻ ăn mỗi cột một ô rồi bịt hết chỗ của cặp đó, nên khi có cặp đang chờ thì dồn khối cứng
+            // (chained/long) xuống trước, ball lẻ xếp sau và phải chừa cột lại.
+            int pendingPairs = CountPendingPairs(holder);
+            bool rigidFirst = pendingPairs > 0;
+
+            for (int pass = rigidFirst ? 0 : 1; pass <= 1; pass++)
             {
-                var mover = movers[i];
-                if (mover == null) continue;
-                if (Array.IndexOf(packed, mover) >= 0) continue;
-
-                var group = LongMoverReception.GetModifier(mover)?.Group;
-                var partner = group?.Other(mover);
-                bool placed = partner != null && movers.Contains(partner)
-                    ? TryPlacePair(packed, width, group.Leader, group.Follower)
-                    : TryPlaceSingle(packed, mover);
-
-                // Bail out without touching the live layout so a half-placed pair can never be committed.
-                if (!placed)
+                for (int i = movers.Count - 1; i >= 0; i--)
                 {
-                    onComplete?.Invoke();
-                    return false;
+                    var mover = movers[i];
+                    if (mover == null) continue;
+                    if (Array.IndexOf(packed, mover) >= 0) continue;
+
+                    // Cụm Chained còn dây phải rơi nguyên khối và đúng căn hàng, nếu không khung xích sẽ vắt
+                    // qua hai hàng lệch nhau.
+                    var chainBlock = ChainedCompact.GetLiveBlock(mover, movers, width, _chainBuffer);
+                    var group = chainBlock == null ? LongMoverReception.GetModifier(mover)?.Group : null;
+                    var partner = group?.Other(mover);
+                    bool isPair = partner != null && movers.Contains(partner);
+
+                    if (rigidFirst && (chainBlock != null || isPair) != (pass == 0)) continue;
+
+                    bool placed;
+                    if (chainBlock != null)
+                    {
+                        placed = ChainedCompact.TryPlaceBlock(packed, width, chainBlock);
+                    }
+                    else
+                    {
+                        placed = isPair
+                            ? TryPlacePair(packed, width, group.Leader, group.Follower)
+                            : TryPlaceSingle(packed, width, mover, pendingPairs);
+                    }
+
+                    // Bail out without touching the live layout so a half-placed pair/cụm can never be committed.
+                    if (!placed)
+                    {
+                        onComplete?.Invoke();
+                        return false;
+                    }
                 }
             }
 
@@ -110,8 +139,15 @@ namespace BallSort.Gameplay
             return true;
         }
 
-        private bool TryPlaceSingle(Mover[] packed, Mover mover)
+        private bool TryPlaceSingle(Mover[] packed, int width, Mover mover, int pendingPairs)
         {
+            if (pendingPairs > 0 &&
+                LongMoverReception.TryGetPairSafeSlot(packed, width, pendingPairs, out int safeSlot))
+            {
+                packed[safeSlot] = mover;
+                return true;
+            }
+
             for (int i = packed.Length - 1; i >= 0; i--)
             {
                 if (packed[i] != null) continue;
@@ -121,6 +157,21 @@ namespace BallSort.Gameplay
             }
 
             return false;
+        }
+
+        private int CountPendingPairs(Holder holder)
+        {
+            if (_longMoverManager == null) return 0;
+
+            var movers = holder.Movers;
+            for (int i = 0; i < movers.Count; i++)
+            {
+                if (movers[i] == null) continue;
+
+                return _longMoverManager.CountPendingPairs(movers[i].ColorMatchId, holder);
+            }
+
+            return 0;
         }
     }
 }

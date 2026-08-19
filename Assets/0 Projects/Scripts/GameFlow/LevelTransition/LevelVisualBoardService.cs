@@ -37,6 +37,7 @@ namespace BallSort.GameFlow.LevelTransition
         public PathTrack GetPrevPath(int pathId) => _pathManager.GetPrevPath(pathId);
         public int GetPathId(PathTrack pathTrack) => _pathManager.GetPathId(pathTrack);
         public float GetTotalPathLength() => _pathManager.GetTotalPathLength();
+        public IReadOnlyList<PathTrack> GetOrderedTracks() => _pathManager.GetOrderedTracks();
         public double GetCumulativeDistance(Vector3 pos) => _pathManager.GetCumulativeDistance(pos);
 
         public bool TryGetCumulativeDistanceOnTrack(int trackId, Vector3 position, out double cumulativeDistance) =>
