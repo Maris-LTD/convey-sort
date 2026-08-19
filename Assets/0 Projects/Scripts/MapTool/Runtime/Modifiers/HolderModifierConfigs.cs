@@ -183,11 +183,11 @@ namespace BallSort.MapTool.Modifiers
             var go = SpawnView("Mechanics/Tunnel", host);
             HideHolderRenderers(host);
 
-            var tunnelInstance = go.transform.GetChild(5);
+            var tunnelInstance = go.transform.GetChild(2);
             tunnelInstance.transform.position = new Vector3(tunnelInstance.transform.position.x,
                 tunnelInstance.transform.position.y, 2);
 
-            var tunnelText = go.transform.GetChild(6);
+            var tunnelText = go.transform.GetChild(3);
             tunnelText.gameObject.SetActive(false);
 
             return go;

@@ -94,14 +94,6 @@ namespace BallSort.MapTool.Editor
         private int ResolvedNodeCount => _nodeBuffer.Count;
 
         [Title("Mesh Check"), ShowIf(nameof(HasSelection))]
-        [ShowInInspector, ReadOnly, LabelText("Render Mode"), DisplayAsString]
-        [Tooltip("Set on the GlassConveyorView component. Tube is procedural and bends cleanly at any " +
-                 "radius; Extruded Mesh uses the SplineMesh channel art.")]
-        private string RenderModeLabel => _selected == null
-            ? "-"
-            : _selected.UsesTube ? "Tube (procedural)" : "Extruded Mesh (channel art)";
-
-        [ShowIf(nameof(IsExtrudedMode))]
         [ShowInInspector, ReadOnly, LabelText("Section"), DisplayAsString]
         private string SectionLabel
         {
@@ -138,8 +130,7 @@ namespace BallSort.MapTool.Editor
 
         [ShowIf(nameof(HasSelection))]
         [ShowInInspector, LabelText("Width Scale"), MinValue(0.01f)]
-        [Tooltip("In Tube mode this IS the tunnel width in world units. In Extruded Mesh mode it is a " +
-                 "multiplier on the width the art was modelled at.")]
+        [Tooltip("A multiplier on the width the channel art was modelled at.")]
         private float WidthScale
         {
             get => Entry?.widthScale ?? 1f;
@@ -216,7 +207,7 @@ namespace BallSort.MapTool.Editor
             }
         }
 
-        [ShowIf(nameof(IsExtrudedMode))]
+        [ShowIf(nameof(HasSelection))]
         [ShowInInspector, ReadOnly, LabelText("Mesh Pivot Offset"), SuffixLabel("units", true)]
         [Tooltip("How far the art's cross-section centre sits from its own origin. Fit cancels this " +
                  "automatically, so it is shown only to explain what the art needed correcting for.")]
@@ -330,11 +321,8 @@ namespace BallSort.MapTool.Editor
         private bool IsTooWideForBend =>
             HasSelection && TunnelWidth > GlassConveyorFitter.MaxSafeWidth(_bendRadius);
 
-        private bool IsExtrudedMode => HasSelection && !_selected.UsesTube;
-
-        // Only meaningful for extruded art; a procedural tube has no channel mesh to judge.
         private bool IsSectionUnsuitable =>
-            IsExtrudedMode && _section.RingCount > 0 && !_section.IsExtrudable;
+            HasSelection && _section.RingCount > 0 && !_section.IsExtrudable;
 
         private void Refit()
         {

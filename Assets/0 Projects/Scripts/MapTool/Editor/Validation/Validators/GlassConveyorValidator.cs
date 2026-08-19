@@ -85,10 +85,7 @@ namespace BallSort.MapTool.Editor.Validation
 
                 // SplineMesh places one vertex ring per distinct local-Z level. A long ringless stretch
                 // becomes a flat panel over the tunnel's length and cannot follow a bend at all.
-                // A procedural tube has no channel mesh, so there is nothing to judge.
-                var section = entry.view.UsesTube
-                    ? default
-                    : entry.view.InspectSection();
+                var section = entry.view.InspectSection();
                 if (section.RingCount > 0 && !section.IsExtrudable)
                 {
                     yield return ValidationIssue.Error(
