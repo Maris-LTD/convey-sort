@@ -2,8 +2,8 @@ namespace MNV
 {
     public static class HapticProfile
     {
-        private static readonly int[] Ms = { 45, 30, 150, 270, 100, 200, 250 };
-        private static readonly int[] Amplitude = { 80, 60, 160, 250, 110, 200, 250 };
+        private static readonly int[] Ms = { 80, 55, 200, 320, 160, 260, 320 };
+        private static readonly int[] Amplitude = { 170, 130, 255, 255, 230, 255, 255 };
 
         // Nhịp pattern dạng {delay, rung, nghỉ, rung, ...} — chỉ là TỈ LỆ.
         // GetPatternTimings scale lại cho tổng khớp đúng Ms, nên chỉ cần chỉnh Ms/Amplitude ở trên.
