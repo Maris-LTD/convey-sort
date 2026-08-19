@@ -101,6 +101,7 @@ namespace BallSort.Gameplay
 
             var go = _spawner.Spawn(prefab, _view.transform.position, _view.transform);
             go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one;
             _shellInstance = go.GetComponent<CamouflageView>();
             if (_shellInstance != null)
             {

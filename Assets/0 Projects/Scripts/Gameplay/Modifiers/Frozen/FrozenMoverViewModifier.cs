@@ -132,6 +132,7 @@ namespace BallSort.Gameplay
             if (icePrefab == null) return;
 
             _iceInstance = _spawner.Spawn(icePrefab, _view.transform.position, _view.transform.rotation, _view.transform);
+            _iceInstance.transform.localScale = Vector3.one;
         }
 
         private void ReturnIce()
