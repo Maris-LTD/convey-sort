@@ -24,7 +24,7 @@ namespace BallSort.Gameplay
 
         private const string IcePath = "Mechanics/Ice";
 
-        private int _groupId;
+        private int _groupId = -1;
         private MoverView _view;
         private FrozenGroup _frozenGroup;
         private GameObject _iceInstance;
@@ -209,6 +209,7 @@ namespace BallSort.Gameplay
             }
 
             _view = null;
+            _groupId = -1;
         }
     }
 }

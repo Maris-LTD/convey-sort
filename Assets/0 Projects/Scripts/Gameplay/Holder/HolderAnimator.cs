@@ -276,7 +276,7 @@ namespace BallSort.Gameplay
 
         public void OverrideAnimator(Animator newAnimator)
         {
-            _originalAnimator = animator;
+            if (_originalAnimator == null) _originalAnimator = animator;
             animator = newAnimator;
         }
 

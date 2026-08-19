@@ -22,7 +22,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IEventBus _eventBus;
 
         private readonly List<IMoverViewModifier> _viewModifiers = new();
-        private readonly List<Component> _dynamicComponents = new();
+        private readonly List<Component> _componentBuffer = new();
 
         public void Bind(Mover mover, IGameplayRegistry registry)
         {
@@ -71,12 +71,10 @@ namespace BallSort.Gameplay
             var viewModType = Modifiers.ViewModifierMapping.GetViewModifierType(modelMod.GetType());
             if (viewModType == null) return;
 
-            var viewMod = GetComponent(viewModType) as IMoverViewModifier;
+            var viewMod = FindExactComponent(viewModType);
             if (viewMod == null)
             {
-                var comp = gameObject.AddComponent(viewModType);
-                _dynamicComponents.Add(comp);
-                viewMod = comp as IMoverViewModifier;
+                viewMod = gameObject.AddComponent(viewModType) as IMoverViewModifier;
             }
             else if (_viewModifiers.Contains(viewMod))
             {
@@ -90,6 +88,20 @@ namespace BallSort.Gameplay
             _viewModifiers.Add(viewMod);
         }
 
+        private IMoverViewModifier FindExactComponent(System.Type viewModType)
+        {
+            GetComponents(_componentBuffer);
+            for (int i = 0; i < _componentBuffer.Count; i++)
+            {
+                if (_componentBuffer[i] != null && _componentBuffer[i].GetType() == viewModType)
+                {
+                    return _componentBuffer[i] as IMoverViewModifier;
+                }
+            }
+
+            return null;
+        }
+
         public void Unbind(IGameplayRegistry registry)
         {
             if (_mover != null) _mover.OnModifierAdded -= AttachViewModifier;
@@ -99,15 +111,6 @@ namespace BallSort.Gameplay
                 viewMod.Unbind();
             }
             _viewModifiers.Clear();
-
-            foreach (var comp in _dynamicComponents)
-            {
-                if (comp != null)
-                {
-                    Destroy(comp);
-                }
-            }
-            _dynamicComponents.Clear();
 
             if (_mover != null)
             {
