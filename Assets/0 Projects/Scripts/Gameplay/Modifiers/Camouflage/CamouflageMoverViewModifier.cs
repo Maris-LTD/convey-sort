@@ -123,6 +123,7 @@ namespace BallSort.Gameplay
                 if (_spawner != null) _spawner.Return(_shellInstance.gameObject);
                 _shellInstance = null;
             }
+            _view.Display.gameObject.SetActive(true);
 
             _cover?.Dispose();
             _cover = null;
