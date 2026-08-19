@@ -92,12 +92,14 @@ namespace BallSort.Gameplay
             if (backSlot < 0 || backSlot >= holder.Movers.Count) return;
             if (holder.Movers[backSlot] != null) return;
 
-            // Stop the follower's own spline travel first; otherwise MovingSpline keeps overriding its
-            // transform while the holder tweens it into the slot.
+            // StopMoving must land in the SAME synchronous dispatch, otherwise MovingSpline keeps overriding
+            // the transform while the holder tweens it into the slot. It runs after ReceiveMover so the
+            // receive tween is built while TargetObject is still set and the seam check can still read it.
             var followerView = _registry?.GetMoverView(follower);
-            if (followerView != null) followerView.movement.StopMoving();
 
             holder.ReceiveMover(follower, backSlot);
+
+            if (followerView != null) followerView.movement.StopMoving();
         }
 
         public void Dispose()

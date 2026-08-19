@@ -20,6 +20,7 @@ namespace BallSort.Gameplay
         private IBoardService _boardService;
         private IGameplayRegistry _registry;
         private IGameStatusService _statusService;
+        private LongMoverSeamDetector _seamDetector;
         private float _lastExitAbsoluteTime = 0f;
         private float[] _slotVacantAbsoluteTime;
 
@@ -27,6 +28,7 @@ namespace BallSort.Gameplay
         {
             _boardService = boardService;
             _registry = registry;
+            _seamDetector = new LongMoverSeamDetector(boardService);
             _lastExitAbsoluteTime = 0f;
             _slotVacantAbsoluteTime = null;
         }
@@ -546,9 +548,34 @@ namespace BallSort.Gameplay
             var tweenDuration = Vector3.Distance(startPos, moverView.transform.position) /
                                 movementData.movingPointVelocity;
 
+            var longMod = LongMoverReception.GetModifier(moverView.Mover);
+            bool straddling = _seamDetector != null && _seamDetector.IsStraddlingSeam(longMod, _registry);
+
+            Tween approach = null;
+            float bezierStart = tweenDuration;
+
+            if (straddling)
+            {
+                if (longMod.IsLeader)
+                {
+                    bezierStart = Mathf.Max(tweenDuration, LongMoverSeamCatchUp.Duration);
+                }
+                else
+                {
+                    approach = LongMoverSeamCatchUp.CreateArcMove(moverView.transform, _boardService, startPos,
+                        LongMoverSeamCatchUp.Duration, longMod.GroupId);
+                    if (approach != null)
+                    {
+                        bezierStart = LongMoverSeamCatchUp.Duration + LongMoverSeamCatchUp.FollowerEnterLag;
+                    }
+                }
+            }
+
+            approach ??= moverView.transform.DOMove(startPos, tweenDuration).SetEase(Ease.Linear);
+
             float t = 0f;
-            seq.Insert(0, moverView.transform.DOMove(startPos, tweenDuration).SetEase(Ease.Linear));
-            seq.Insert(tweenDuration, DOTween.To(() => t, x => t = x, 1f, duration)
+            seq.Insert(0, approach);
+            seq.Insert(bezierStart, DOTween.To(() => t, x => t = x, 1f, duration)
                 .OnUpdate(() =>
                 {
                     float curvedT = curve.Evaluate(t);

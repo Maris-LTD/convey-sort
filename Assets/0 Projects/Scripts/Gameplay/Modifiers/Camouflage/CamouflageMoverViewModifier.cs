@@ -27,12 +27,8 @@ namespace BallSort.Gameplay
             _modifier = model.Modifiers.OfType<CamouflageMoverModifier>().FirstOrDefault();
             if (_modifier == null) return;
 
-            // Subscribe sau MoverDisplay (nó được SetUp trong MoverView.Bind trước khi view modifier
-            // được AddComponent) nên material ngụy trang luôn ghi đè được RefreshVisual.
             _model.OnStateChanged += HandleStateChanged;
 
-            // Ball đã bị lột trước khi view bind (peel lúc StartLevel, hoặc view lấy lại từ pool):
-            // không dựng vỏ và không phát sfx lột, MoverDisplay đã sơn đúng màu thật.
             if (!_modifier.IsCamouflaged)
             {
                 _peelHandled = true;
@@ -47,6 +43,8 @@ namespace BallSort.Gameplay
             {
                 _cover.Register(_shellInstance.gameObject);
             }
+            
+            _view.Display.gameObject.SetActive(false);
 
             HandleStateChanged();
         }
@@ -71,14 +69,15 @@ namespace BallSort.Gameplay
             var instance = _shellInstance;
             _shellInstance = null;
             _cover?.Unregister(instance.gameObject);
-            instance.Open(() => _spawner.Return(instance.gameObject));
+            instance.Open(() =>
+            {
+                _view.Display.gameObject.SetActive(true);
+                _spawner.Return(instance.gameObject);
+            });
         }
 
-        // MoverDisplay đã sơn ball bằng main material của màu camo; ghi đè bằng material ngụy trang
-        // (cùng màu nhưng có hoạ tiết) để người chơi phân biệt được camo ball với ball thường cùng màu.
         private void ApplyCamouflageMaterial()
         {
-            // Lớp che khác (Hidden) đang phủ ngoài thì nó sở hữu hình ảnh, camo không được ghi đè.
             if (_model.OutermostActiveMask() != null) return;
 
             var display = _view.Display;

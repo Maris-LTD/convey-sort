@@ -220,7 +220,6 @@ namespace BallSort.Gameplay
 
             return defaultResult;
         }
-        
         public void UpdateClickableMovers()
         {
             _clickabilityCalculator.UpdateClickableMovers(this);
@@ -270,7 +269,6 @@ namespace BallSort.Gameplay
                 _resolvingCompletion = false;
             }
         }
-
         public void RegisterMover(Mover mover)
         {
             if (mover != null)

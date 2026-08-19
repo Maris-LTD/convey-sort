@@ -17,6 +17,7 @@ namespace BallSort.Gameplay
             public Action<int> onLinkBroken;
             public Action<int> onSegmentBroken;
             public readonly List<MoverView> moverViews = new();
+            public bool groupCovered;
         }
 
         private static readonly Dictionary<int, GroupViewContext> ActiveContexts = new();
@@ -27,6 +28,8 @@ namespace BallSort.Gameplay
 
         private int _groupId = -1;
         private MoverView _view;
+        private MoverCoverController _cover;
+        private bool _ownsGroupCover;
 
         // Static context sống qua ranh giới scene/level; owner reset lúc teardown level.
         public static void ResetAll(ISpawner spawner)
@@ -59,6 +62,35 @@ namespace BallSort.Gameplay
             }
 
             TrySpawnView(context);
+
+            _cover = new MoverCoverController();
+            _cover.Bind(model);
+            CheckGroupCover(context);
+        }
+
+        private void CheckGroupCover(GroupViewContext context)
+        {
+            if (_cover == null || !_cover.IsCovered || context == null || context.view == null) return;
+            if (context.groupCovered) return;
+
+            context.groupCovered = true;
+            _ownsGroupCover = true;
+            _cover.Register(context.view.gameObject);
+        }
+
+        private void ReleaseGroupCover()
+        {
+            if (!_ownsGroupCover) return;
+            _ownsGroupCover = false;
+
+            if (_groupId != -1 && ActiveContexts.TryGetValue(_groupId, out var context))
+            {
+                context.groupCovered = false;
+                if (context.view != null && _cover != null)
+                {
+                    _cover.Unregister(context.view.gameObject);
+                }
+            }
         }
 
         private void TrySpawnView(GroupViewContext context)
@@ -84,13 +116,13 @@ namespace BallSort.Gameplay
 
             context.view.Bind(BuildSegments(context));
 
-            // Level có thể vào lại giữa chừng (view rebind sau khi đã đứt dây): áp lại trạng thái đã đứt.
+            // Level có thể vào lại giữa chừng (view rebind sau khi đã đứt dây): áp lại trạng thái đã đứt (không phát animation lại).
             for (int order = 0; order < context.group.SegmentCount; order++)
             {
-                if (!context.group.IsSegmentChained(order)) context.view.SetSegmentBroken(order);
+                if (!context.group.IsSegmentChained(order)) context.view.SetSegmentBroken(order, animate: false);
                 if (order < context.group.SegmentCount - 1 && !context.group.IsLinkAlive(order))
                 {
-                    context.view.SetLinkBroken(order);
+                    context.view.SetLinkBroken(order, animate: false);
                 }
             }
 
@@ -98,6 +130,8 @@ namespace BallSort.Gameplay
             context.onSegmentBroken = context.view.SetSegmentBroken;
             context.group.OnLinkBroken += context.onLinkBroken;
             context.group.OnSegmentBroken += context.onSegmentBroken;
+
+            CheckGroupCover(context);
         }
 
         private static List<IReadOnlyList<MoverView>> BuildSegments(GroupViewContext context)
@@ -126,6 +160,10 @@ namespace BallSort.Gameplay
 
         public void Unbind()
         {
+            ReleaseGroupCover();
+            _cover?.Dispose();
+            _cover = null;
+
             if (_groupId != -1 && ActiveContexts.TryGetValue(_groupId, out var context))
             {
                 context.moverViews.Remove(_view);
@@ -142,6 +180,8 @@ namespace BallSort.Gameplay
 
         private static void Teardown(GroupViewContext context, ISpawner spawner)
         {
+            context.groupCovered = false;
+
             if (context.group != null)
             {
                 if (context.onLinkBroken != null) context.group.OnLinkBroken -= context.onLinkBroken;

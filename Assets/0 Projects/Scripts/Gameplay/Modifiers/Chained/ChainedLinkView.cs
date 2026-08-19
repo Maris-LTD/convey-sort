@@ -61,6 +61,12 @@ namespace BallSort.Gameplay
             gameObject.SetActive(false);
         }
 
+        public void BreakInstant()
+        {
+            _breakTimer = 0f;
+            gameObject.SetActive(false);
+        }
+
         private void LateUpdate()
         {
             if (_breakTimer <= 0f) return;
