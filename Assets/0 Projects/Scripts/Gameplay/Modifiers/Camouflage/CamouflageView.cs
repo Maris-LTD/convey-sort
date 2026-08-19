@@ -24,11 +24,13 @@ namespace BallSort.Gameplay
         [SerializeField] private float scaleUpFactor = 1.35f;
 
         private Vector3 _initialScale;
+        private Vector3 _initialPosition;
         private Sequence _peelSequence;
 
         private void Awake()
         {
             _initialScale = transform.localScale;
+            _initialPosition = transform.localPosition;
         }
 
         private void OnEnable()
@@ -45,6 +47,7 @@ namespace BallSort.Gameplay
         {
             _peelSequence?.Kill();
             transform.localScale = _initialScale;
+            transform.localPosition = _initialPosition;
             if (shellVisual != null) shellVisual.SetActive(true);
         }
 
@@ -72,6 +75,7 @@ namespace BallSort.Gameplay
             _peelSequence?.Kill();
             _peelSequence = DOTween.Sequence();
             _peelSequence.Join(transform.DOScale(_initialScale * scaleUpFactor, peelDuration).SetEase(Ease.OutQuad));
+            _peelSequence.Insert(0, transform.DOLocalMoveZ(_initialPosition.z - 0.5f, peelDuration).SetEase(Ease.OutQuad));
             _peelSequence.OnComplete(() =>
             {
                 if (shellVisual != null) shellVisual.SetActive(false);

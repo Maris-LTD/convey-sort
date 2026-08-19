@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BallSort.GameData;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
+using UnityEngine;
 
 namespace BallSort.Gameplay
 {
@@ -150,7 +151,7 @@ namespace BallSort.Gameplay
             if (!_camouflagePeel.TryPeel(_movers, out bool countsAsCompletion)) return false;
 
             UpdateClickableMovers();
-            return !countsAsCompletion;
+            return countsAsCompletion;
         }
 
         // Mở rộng số slot: chèn slot trống ở đầu list => mover hiện có dồn xuống các index lớn (đáy holder)
@@ -249,16 +250,23 @@ namespace BallSort.Gameplay
             _resolvingCompletion = true;
             try
             {
-                if (ResolveCamouflagePeel() && !IsCompleted) return;
+                bool resolveCamouflagePeel = ResolveCamouflagePeel();
+                if (!resolveCamouflagePeel && !IsCompleted) return;
 
                 _completionRaised = true;
 
                 int completedColor = _movers.Count > 0 && _movers[0] != null ? _movers[0].ColorId : -1;
+                Debug.Log("Publish Completed Event");
                 _eventBus.Publish(new HolderCompletedEvent()
                 {
                     Holder = this,
                     CompletedColor = completedColor
                 });
+
+                if (resolveCamouflagePeel)
+                {
+                    return;
+                }
 
                 // Animation chạy đúng mốc này: mọi ball đang bay đã đáp xong VÀ park hoàn thành, không phụ
                 // thuộc ball nào đáp cuối.
