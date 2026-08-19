@@ -101,6 +101,7 @@ namespace BallSort.LevelBalance
 
             HolderMechanicInspector.CollectMechanicColorIds(levelData.holders, _reservedColors);
             HolderMechanicInspector.CollectMechanicColorIds(levelData.continueHolders, _reservedColors);
+            HolderMechanicInspector.CollectCamouflageDataColorIds(levelData.camouflageData, _reservedColors);
 
             foreach (var colorId in _usedColors)
             {

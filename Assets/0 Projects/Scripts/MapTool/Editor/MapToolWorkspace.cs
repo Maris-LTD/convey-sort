@@ -13,7 +13,7 @@ namespace BallSort.MapTool.Editor
     [InitializeOnLoad]
     public static class MapToolWorkspace
     {
-        private const string LayoutPath = "Assets/0 Projects/Layout/mapmaking.wlt";
+        private const string LayoutPath = "Assets/0 Projects/Layout/MakeLevel.wlt";
         private const string AuthoringScenePath = "Assets/0 Projects/Scenes/MakeLevel.unity";
 
         static MapToolWorkspace()

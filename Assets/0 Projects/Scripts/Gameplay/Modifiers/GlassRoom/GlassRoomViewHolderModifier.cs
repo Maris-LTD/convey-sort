@@ -6,7 +6,7 @@ namespace BallSort.Gameplay
 {
     public class GlassRoomViewHolderModifier : MonoBehaviour, IHolderViewModifier
     {
-        private const string GlassRoomViewPath = "Mechanics/GlassRoomView";
+        protected virtual string ViewPath => "Mechanics/GlassRoomView";
 
         private GameObject _glassRoomPrefab;
         private GlassRoomView _glassRoomInstance;
@@ -22,7 +22,7 @@ namespace BallSort.Gameplay
             _modelModifier.OnUnlocked += HandleUnlocked;
             _modelModifier.OnCompletionsChanged += HandleCompletionsChanged;
 
-            _glassRoomPrefab = Resources.Load<GameObject>(GlassRoomViewPath);
+            _glassRoomPrefab = Resources.Load<GameObject>(ViewPath);
             if (_glassRoomPrefab != null)
             {
                 var go = _spawner.Spawn(_glassRoomPrefab, view.transform.position, view.transform);

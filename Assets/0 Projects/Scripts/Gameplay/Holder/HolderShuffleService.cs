@@ -16,10 +16,7 @@ namespace BallSort.Gameplay
 
             int rowSize = columns > 0 ? columns : 2;
 
-            List<List<Mover>> rows = PartitionIntoRows(movers, rowSize);
-
-            // Lock each Long pair's two rows into one indivisible block so shuffling never splits a pair.
-            rows = LongMoverShuffle.MergeAdjacentPairRows(rows, rowSize);
+            List<List<Mover>> rows = BuildBlocks(movers, rowSize);
 
             List<int> nonEmptyIndices = FindCanShuffleRowIndices(rows);
 
@@ -47,12 +44,14 @@ namespace BallSort.Gameplay
             int rowSize = columns > 0 ? columns : 2;
             return FindCanShuffleRowIndices(BuildBlocks(movers, rowSize)).Count > 1;
         }
-        
+
+        // Một "block" là đơn vị nhỏ nhất mà shuffle được phép hoán vị: mặc định là một hàng, nhưng cặp
+        // LongMover và cụm Chained khoá các hàng của chúng lại thành một khối bất khả phân.
         private List<List<Mover>> BuildBlocks(List<Mover> movers, int rowSize)
         {
             List<List<Mover>> rows = PartitionIntoRows(movers, rowSize);
             rows = LongMoverShuffle.MergeAdjacentPairRows(rows, rowSize);
-            // rows = ChainedShuffle.MergeChainedRows(rows);
+            rows = ChainedShuffle.MergeChainedRows(rows);
             return rows;
         }
 

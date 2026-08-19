@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Gameplay;
 
 namespace BallSort.GameData
 {
@@ -24,7 +25,12 @@ namespace BallSort.GameData
 
         public List<TrackData> pathData;
         public LightData lightData;
+        
+        public List<CamouflageData> camouflageData;
+
+        public List<GlassConveyorData> glassConveyors;
     }
+    
 
     [Serializable]
     public class MoverData
@@ -77,4 +83,5 @@ namespace BallSort.GameData
         public int extraNumber;
         public Vector3Data position;
     }
+
 }

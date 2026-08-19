@@ -14,12 +14,17 @@ namespace BallSort.Gameplay
                 if (holder.IsCompleted || holder.IsEmpty)
                     return false;
 
+
+                if (!holder.CanShuffleRows)
+                    return false;
+
                 bool canShuffle = true;
                 if (!holder.CanShuffleRows)
                     return false;
                 
                 return canShuffle;
             }
+
             return false;
         }
 
@@ -36,6 +41,7 @@ namespace BallSort.Gameplay
 
                 return BoosterResult.Ok;
             }
+
             onComplete?.Invoke();
             return BoosterResult.Fail("Invalid target. Target must be a Holder.");
         }

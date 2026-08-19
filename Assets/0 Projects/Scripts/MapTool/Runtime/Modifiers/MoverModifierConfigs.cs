@@ -12,6 +12,8 @@ namespace BallSort.MapTool.Modifiers
         public override string ToMechanicData() => string.Empty;
         public override void FromMechanicData(string data) { }
 
+        public override int PreviewMaskLayer => MaskLayers.Hidden;
+
         // Mirrors runtime HiddenMoverView: hide the mover's own display and cover it with the HiddenView.
         // The host is a freshly regenerated mover preview (destroyed on refresh), so disabling its renderer
         // needs no restore. The real color underneath is shown by a gizmo (see MapHiddenGizmoDrawer).
@@ -23,6 +25,10 @@ namespace BallSort.MapTool.Modifiers
 
             return SpawnView("Mechanics/HiddenView", host);
         }
+
+
+        public override GameObject CreateInnerPreview(Transform host, ColorConfigDb colors)
+            => SpawnView("Mechanics/HiddenView", host);
     }
 
     /// <summary>Mover is frozen as part of a group; melts after enough holder completions.</summary>
@@ -90,6 +96,57 @@ namespace BallSort.MapTool.Modifiers
 
         public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
             => SpawnView("Mechanics/ScrewView", host);
+    }
+
+    /// <summary>
+    /// Đánh dấu ball là camo ball. Không có tham số: ball chơi như một ball thường mang đúng colorId của
+    /// nó (đó chính là màu ngụy trang), còn màu thật và mechanic sau khi lột nằm ở bảng lộ diện cấp level
+    /// (<see cref="CamouflageGroupEntry"/> → <c>LevelData.camouflageData</c>), soạn bằng cửa sổ
+    /// Camouflage Data.
+    /// </summary>
+    public sealed class CamouflageConfig : MoverModifierConfig
+    {
+        public override MechanicType Type => MechanicType.Camouflage;
+
+        public override string ToMechanicData() => string.Empty;
+        public override void FromMechanicData(string data) { }
+
+        // Không còn là lớp che: trước khi lột, ball hiển thị đúng màu của chính nó.
+        public override int PreviewMaskLayer => -1;
+
+        // Sơn bằng material ngụy trang CÙNG MÀU (có hoạ tiết) thay vì main material, để designer phân
+        // biệt được camo ball với ball thường cùng màu — đúng như người chơi thấy lúc chạy.
+        public override GameObject CreatePreview(Transform host, ColorConfigDb colors)
+        {
+            if (colors == null) return null;
+
+            var mover = host.GetComponent<MoverView>();
+            var renderer = mover != null && mover.Display != null ? mover.Display.DisplayRenderer : null;
+            if (renderer == null) return null;
+
+            int colorId = ResolveColorId(colors, renderer);
+            if (colorId < 0) return null;
+
+            var material = colors.GetCamouflageMaterial(colorId);
+            if (material != null) renderer.sharedMaterial = material;
+
+            // Prefab vỏ ngụy trang là tuỳ chọn: chưa có art thì SpawnView trả null và preview chỉ đổi material.
+            var go = SpawnView("Mechanics/CamouflageView", host);
+            if (go != null)
+                SetUpPreservingScale(go, () => go.GetComponent<CamouflageView>()?.SetUp(colorId, colors));
+            return go;
+        }
+
+        // Config không giữ colorId (nó thuộc về MoverEntry), và host là preview vừa được sinh lại nên
+        // renderer đang mang main material của đúng màu đó — dò ngược ra colorId từ material.
+        private static int ResolveColorId(ColorConfigDb colors, Renderer renderer)
+        {
+            foreach (var config in colors.Configs)
+            {
+                if (config.mainMaterial == renderer.sharedMaterial) return config.colorId;
+            }
+            return -1;
+        }
     }
 
     public sealed class StarMoverConfig : MoverModifierConfig

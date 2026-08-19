@@ -13,7 +13,7 @@ namespace BallSort.GameData
         // Trần content: level từ MaxLevelIndex + 1 trở lên chưa được kiểm logic nên không phát ra.
         // ĐẶT -1 (hay bất kỳ giá trị ≤ 0) = TẮT HẲN: không bốc lại màn, không kẹp bundled, trần
         // position trả hoàn toàn về LevelProvider.Count. Đó là công tắc chính thức, không phải hack.
-        public const int MaxLevelIndex = 189;
+        public const int MaxLevelIndex = -1;
         public const int RepeatMinLevelIndex = 20;
         public const float ReadyTimeoutSeconds = 3f;
 

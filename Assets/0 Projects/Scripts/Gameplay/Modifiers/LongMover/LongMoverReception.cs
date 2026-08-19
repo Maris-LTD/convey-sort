@@ -47,5 +47,67 @@ namespace BallSort.Gameplay
 
             return frontSlot != -1;
         }
+        
+        public static int CountPairCapacity(IReadOnlyList<Mover> movers, int width, int extraOccupiedSlot = -1)
+        {
+            if (movers == null) return 0;
+            if (width <= 0) width = 1;
+
+            int pairs = 0;
+
+            for (int c = 0; c < width; c++)
+            {
+                int columnBottom = -1;
+                for (int idx = c; idx < movers.Count; idx += width)
+                {
+                    if (!IsFree(movers, idx, extraOccupiedSlot)) continue;
+
+                    int below = idx + width;
+                    if (below >= movers.Count || !IsFree(movers, below, extraOccupiedSlot))
+                    {
+                        columnBottom = idx;
+                        break;
+                    }
+                }
+
+                if (columnBottom < 0) continue;
+
+                int run = 0;
+                for (int idx = columnBottom; idx >= 0; idx -= width)
+                {
+                    if (!IsFree(movers, idx, extraOccupiedSlot)) break;
+                    run++;
+                }
+
+                pairs += run / 2;
+            }
+
+            return pairs;
+        }
+
+        public static bool TryGetPairSafeSlot(IReadOnlyList<Mover> movers, int width, int pairsNeeded, out int slot)
+        {
+            slot = -1;
+            if (movers == null || pairsNeeded <= 0) return false;
+            if (width <= 0) width = 1;
+
+            for (int i = movers.Count - 1; i >= 0; i--)
+            {
+                if (movers[i] != null) continue;
+
+                int below = i + width;
+                if (below < movers.Count && movers[below] == null) continue; // not a column bottom
+
+                if (CountPairCapacity(movers, width, i) < pairsNeeded) continue;
+
+                slot = i;
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool IsFree(IReadOnlyList<Mover> movers, int index, int extraOccupiedSlot)
+            => index != extraOccupiedSlot && movers[index] == null;
     }
 }

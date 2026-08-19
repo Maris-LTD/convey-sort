@@ -68,7 +68,10 @@ namespace BallSort.Gameplay
             EjectService<IColorReservationService>.Register(new ColorReservationService());
             EjectService<IFrozenManager>.Register(new FrozenManager(_eventBus));
             EjectService<ILongMoverManager>.Register(new LongMoverManager(_eventBus, registry));
+            EjectService<IChainedMoverManager>.Register(new ChainedMoverManager(_eventBus));
             EjectService<ILockManager>.Register(new LockManager());
+            EjectService<ICamouflageRevealService>.Register(new CamouflageRevealService());
+            EjectService<IGlassConveyorService>.Register(new GlassConveyorManager(_eventBus));
             EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory(_eventBus));
             EjectService<MNV.IReviveOfferService>.Register(new MNV.ReviveOfferService());
             LevelBalanceLog.Enabled = logLevelBalance;
@@ -83,7 +86,10 @@ namespace BallSort.Gameplay
             DisposeAndUnregister<IColorReservationService>();
             DisposeAndUnregister<IFrozenManager>();
             DisposeAndUnregister<ILongMoverManager>();
+            DisposeAndUnregister<IChainedMoverManager>();
             DisposeAndUnregister<ILockManager>();
+            DisposeAndUnregister<ICamouflageRevealService>();
+            DisposeAndUnregister<IGlassConveyorService>();
             DisposeAndUnregister<IBoosterInventory>();
             DisposeAndUnregister<MNV.IReviveOfferService>();
             DisposeAndUnregister<ILevelBalanceService>();
@@ -216,6 +222,10 @@ namespace BallSort.Gameplay
                 Debug.LogWarning("boardController or levelData.pathData is null.", this);
             }
 
+            // Phải nạp TRƯỚC holderManager.SetUp: Holder.StartLevel() có thể lột ngay lúc dựng board
+            // (level author sẵn một holder đầy camo ball), lúc đó hàng đợi phải sẵn sàng.
+            Eject.GetService<ICamouflageRevealService>()?.LoadLevel(levelData.camouflageData);
+
             if (holderManager != null)
             {
                 holderManager.SetUp(levelData, levelIndex);
@@ -224,6 +234,10 @@ namespace BallSort.Gameplay
             {
                 Debug.LogWarning("holderManager is null.", this);
             }
+
+            // Sau holderManager.SetUp: tunnel lấy hình dạng từ path và tự dò các holder bị nó chắn,
+            // nên cả path lẫn holder đều phải tồn tại trước.
+            Eject.GetService<IGlassConveyorService>()?.LoadLevel(levelData.glassConveyors);
 
             if (inGameUIManager != null)
             {
