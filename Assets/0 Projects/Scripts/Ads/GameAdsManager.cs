@@ -66,7 +66,7 @@ namespace BallSort
 
             var reqId = LiveOpsAnalytics.Ads.Offered(AdFormat.Interstitial, pl);
             LiveOpsAnalytics.Ads.Requested(reqId, AdFormat.Interstitial, pl);
-            Analytics.Amore.AmoreAdsTracker.LogIntOffer();
+            Analytics.Amore.AmoreAdsTracker.LogIntOffer(placement);
 
             var interReady = AdsManager.Instance.IsInterstitialReady;
 

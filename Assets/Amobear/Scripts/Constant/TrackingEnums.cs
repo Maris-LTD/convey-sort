@@ -50,6 +50,10 @@ public enum InterAdsID
 {
     lose,
     next_level,
+    try_again = 2,
+    resume_level = 3,
+    quit_level = 4,
+    reward_fallback = 5,
 }
 
 public enum RewardAdsID

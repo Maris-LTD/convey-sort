@@ -8,11 +8,19 @@ namespace BallSort.Analytics.Amore
 {
     public class AmoreAdsTracker : MonoBehaviour
     {
+        private enum ShownFormat
+        {
+            None,
+            Inter,
+            Rewarded,
+        }
+
         private readonly List<IDisposable> _subs = new();
 
-        private float _showRealtime;
-        private float _revenue;           // USD từ ILRD của lượt hiện tại
-        private bool _subscribedRevenue;
+        private ShownFormat _shownFormat;
+        private float _displayStart;
+        private float _interRevenue;
+        private float _rewardRevenue;
 
         private static int _rewardCoinGranted;
 
@@ -32,86 +40,98 @@ namespace BallSort.Analytics.Amore
         private void Start()
         {
             _subs.Add(EventBusAdapter.Instance.SubscribeAsDisposable<TrackAdsImpressionEvent>(OnAdsImpression));
-            StartCoroutine(SubscribeRevenue());
-        }
 
-        private System.Collections.IEnumerator SubscribeRevenue()
-        {
-            var waited = 0f;
-            while (MNV.Advertising.AdsManager.Instance == null && waited < 60f)
-            {
-                waited += Time.unscaledDeltaTime;
-                yield return null;
-            }
-            if (MNV.Advertising.AdsManager.Instance == null) yield break;
-
-            MNV.Advertising.AdsManager.Instance.OnAdRevenuePaid += OnRevenuePaid;
-            _subscribedRevenue = true;
+            MaxSdkCallbacks.Interstitial.OnAdDisplayedEvent += OnInterDisplayed;
+            MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent += OnInterRevenue;
+            MaxSdkCallbacks.Rewarded.OnAdDisplayedEvent += OnRewardDisplayed;
+            MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent += OnRewardRevenue;
         }
 
         private void OnDestroy()
         {
             foreach (var s in _subs) s.Dispose();
             _subs.Clear();
-            if (_subscribedRevenue && MNV.Advertising.AdsManager.Instance != null)
-                MNV.Advertising.AdsManager.Instance.OnAdRevenuePaid -= OnRevenuePaid;
+
+            MaxSdkCallbacks.Interstitial.OnAdDisplayedEvent -= OnInterDisplayed;
+            MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent -= OnInterRevenue;
+            MaxSdkCallbacks.Rewarded.OnAdDisplayedEvent -= OnRewardDisplayed;
+            MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent -= OnRewardRevenue;
         }
 
-        private void OnRevenuePaid(string adUnitId, MaxSdkBase.AdInfo info)
+        private void OnInterDisplayed(string adUnitId, MaxSdkBase.AdInfo info)
         {
-            if (info != null && info.Revenue > 0) _revenue = (float)info.Revenue;
+            _shownFormat = ShownFormat.Inter;
+            _displayStart = Time.realtimeSinceStartup;
+            _interRevenue = RevenueOf(info);
         }
 
+        private void OnRewardDisplayed(string adUnitId, MaxSdkBase.AdInfo info)
+        {
+            _shownFormat = ShownFormat.Rewarded;
+            _displayStart = Time.realtimeSinceStartup;
+            _rewardRevenue = RevenueOf(info);
+        }
+
+        private void OnInterRevenue(string adUnitId, MaxSdkBase.AdInfo info)
+        {
+            var revenue = RevenueOf(info);
+            if (revenue > 0f) _interRevenue = revenue;
+        }
+
+        private void OnRewardRevenue(string adUnitId, MaxSdkBase.AdInfo info)
+        {
+            var revenue = RevenueOf(info);
+            if (revenue > 0f) _rewardRevenue = revenue;
+        }
+
+        private static float RevenueOf(MaxSdkBase.AdInfo info) =>
+            info != null && info.Revenue > 0 ? (float)info.Revenue : 0f;
 
         public static void LogRvOffer(RewardPlacement placement)
         {
             var adId = RewardAdId(placement);
-            var pos = RewardPosition();
+            var pos = AmorePosition.Current;
             AmoreDebug.Event("AdsRvOffer", ("position", pos), ("ad_id", adId), ("placement_game", placement));
             AmoreCoreLog.AdsRvOffer(pos, adId);
         }
 
         /// <summary>AdsIntOffer — gọi từ `GameAdsManager.TryShowInter` lúc game quyết định offer inter.</summary>
-        public static void LogIntOffer()
+        public static void LogIntOffer(InterPlacement placement)
         {
-            var adId = InterAdId();
-            AmoreDebug.Event("AdsIntOffer", ("ad_id", adId));
+            var adId = InterAdId(placement);
+            AmoreDebug.Event("AdsIntOffer", ("ad_id", adId), ("placement_game", placement));
             AmoreCoreLog.AdsIntOffer(adId);
         }
 
         private void OnAdsImpression(TrackAdsImpressionEvent e)
         {
-            // isOpen=true chỉ dùng để mốc thời gian + reset doanh thu; *Offer đã log ở GameAdsManager.
             if (e.isOpen)
             {
-                _showRealtime = Time.realtimeSinceStartup;
-                _revenue = 0f;
                 _rewardCoinGranted = 0;
                 return;
             }
 
-            // ── Complete ───────────────────────────────────────────────────────
-            var duration = (int)Mathf.Max(0f, Time.realtimeSinceStartup - _showRealtime);
+            var servedAsInter = e.isInter || _shownFormat == ShownFormat.Inter;
+            var duration = DisplayDuration();
 
-            if (e.isInter)
+            if (servedAsInter)
             {
-                var adId = InterAdId();
+                var adId = e.isInter ? InterAdId(e.interPlacement) : "reward_fallback";
                 var isFirst = AmoreAdsCounters.FirstIntView;
                 AmoreAdsCounters.DailyIntView += 1;
                 if (isFirst) AmoreAdsCounters.FirstIntView = false;
 
                 AmoreDebug.Event("AdsIntComplete",
-                    ("ad_id", adId), ("is_first", isFirst), ("amount", _revenue),
+                    ("ad_id", adId), ("is_first", isFirst), ("amount", _interRevenue),
                     ("currency_code", "USD"), ("daily_int_views", AmoreAdsCounters.DailyIntView),
                     ("ad_duration", duration));
-                AmoreCoreLog.AdsIntComplete(adId, isFirst, _revenue,
+                AmoreCoreLog.AdsIntComplete(adId, isFirst, _interRevenue,
                     AmoreAdsCounters.DailyIntView, duration, 0);
-                AmoreAdsCounters.Flush();
             }
             else
             {
                 var adId = RewardAdId(e.rewardPlacement);
-                var pos = RewardPosition();
+                var pos = AmorePosition.Current;
                 var isFirst = AmoreAdsCounters.FirstRvView;
                 AmoreAdsCounters.DailyRvView += 1;
                 if (isFirst) AmoreAdsCounters.FirstRvView = false;
@@ -121,31 +141,53 @@ namespace BallSort.Analytics.Amore
 
                 AmoreDebug.Event("AdsRvComplete",
                     ("position", pos), ("ad_id", adId), ("detail", 0), ("coin", coinRw),
-                    ("is_first", isFirst), ("amount", _revenue), ("currency_code", "USD"),
+                    ("is_first", isFirst), ("amount", _rewardRevenue), ("currency_code", "USD"),
                     ("daily_rv_views", AmoreAdsCounters.DailyRvView), ("ad_duration", duration));
-                AmoreCoreLog.AdsRvComplete(pos, adId, isFirst, _revenue,
+                AmoreCoreLog.AdsRvComplete(pos, adId, isFirst, _rewardRevenue,
                     AmoreAdsCounters.DailyRvView, duration, coinRw, 0);
-                AmoreAdsCounters.Flush();
             }
+
+            AmoreAdsCounters.Flush();
+            ResetImpression();
         }
 
-        // ── Map placement của ballsort -> ad_id / position của Amore ───────────
+        private int DisplayDuration()
+        {
+            if (_displayStart <= 0f) return 0;
+            return (int)Mathf.Max(0f, Time.realtimeSinceStartup - _displayStart);
+        }
+
+        private void ResetImpression()
+        {
+            _shownFormat = ShownFormat.None;
+            _displayStart = 0f;
+            _interRevenue = 0f;
+            _rewardRevenue = 0f;
+            _rewardCoinGranted = 0;
+        }
+
+        // ── Map placement của ballsort -> ad_id của Amore ──────────────────────
 
         private static string RewardAdId(RewardPlacement p) => p switch
         {
             RewardPlacement.Victory => "x2_win_level",
             RewardPlacement.RefillLives => "more_life",
-            RewardPlacement.PlayOnContinue => "continue",
-            RewardPlacement.BoosterUndo => "booster_undo",
-            RewardPlacement.BoosterShuffle => "booster_shuffle",
-            RewardPlacement.BoosterAddSlot => "booster_add_slot",
-            RewardPlacement.BoosterRemoveColor => "booster_remove_color",
+            RewardPlacement.PlayOnContinue => "revival",
+            RewardPlacement.BoosterUndo => "buy_booster",
+            RewardPlacement.BoosterShuffle => "buy_booster",
+            RewardPlacement.BoosterAddSlot => "buy_booster",
+            RewardPlacement.BoosterRemoveColor => "buy_booster",
             _ => "unknown",
         };
 
-
-        private static string RewardPosition() => AmorePosition.Current;
-
-        private static string InterAdId() => "next_level";
+        private static string InterAdId(InterPlacement p) => p switch
+        {
+            InterPlacement.WinLevel => "next_level",
+            InterPlacement.LoseLevel => "lose",
+            InterPlacement.TryLevelAgain => "try_again",
+            InterPlacement.ResumeLevel => "resume_level",
+            InterPlacement.QuitLevel => "quit_level",
+            _ => "next_level",
+        };
     }
 }

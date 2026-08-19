@@ -11,8 +11,8 @@ public class Constant
         public const string ADJUST_IAP_TOKEN_ANDROID = "6n8d62";
         public const string ADJUST_IAP_TOKEN_IOS = "dwbo39";
 
-        public const string APPMETRICA_KEY_ANDROID = "4d780ff1-b9bd-4e61-9742-d9d54616e260";
-        public const string APPMETRICA_KEY_IOS = "6bc6f09f-e1b3-4c35-9fdc-f83fd930b83a";
+        public const string APPMETRICA_KEY_ANDROID = "99eabdfd-2fdd-4975-96b7-4a34db75d43f";
+        public const string APPMETRICA_KEY_IOS = "5934b9e7-3a54-4988-a19c-f299852425f5";
 
         public static string adjustAppToken => IsAndroid ? ADJUST_APP_TOKEN_ANDROID : ADJUST_APP_TOKEN_IOS;
         public static string adjustIapToken => IsAndroid ? ADJUST_IAP_TOKEN_ANDROID : ADJUST_IAP_TOKEN_IOS;
