@@ -173,5 +173,15 @@ namespace BallSort.Adapter
                 return string.IsNullOrEmpty(remoteValue) ? defaultString : remoteValue;
             }
         }
+
+        public static float MovingSpeedBalance
+        {
+            get
+            {
+                const float defaultValue = 0;
+                var remoteValue = RemoteConfigManager.GetFloat("MovingSpeedBalance", defaultValue);
+                return remoteValue;
+            }
+        }
     }
 }

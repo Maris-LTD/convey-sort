@@ -49,6 +49,7 @@ namespace MNV.WinPopup
         [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IOfferService _offerService;
         [Inject] private readonly IOfferPopupRouter _offerRouter;
+        [Inject] private readonly IGameHaptic _haptic;
 
         protected override void Awake()
         {
@@ -138,6 +139,8 @@ namespace MNV.WinPopup
             RectTransform faceRect = (RectTransform)_activeFace.root.transform;
             LayoutRebuilder.ForceRebuildLayoutImmediate(faceRect);
             LayoutRebuilder.ForceRebuildLayoutImmediate(faceRect);
+            
+            _haptic.Play(HapticType.Success);
         }
 
         public override void Hide()
