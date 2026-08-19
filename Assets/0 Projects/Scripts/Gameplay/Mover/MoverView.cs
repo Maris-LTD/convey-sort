@@ -29,6 +29,12 @@ namespace BallSort.Gameplay
             _mover = mover;
             transform.localScale = Vector3.one;
 
+            if (display != null)
+            {
+                display.enabled = true;
+                display.gameObject.SetActive(true);
+            }
+
             display.SetUp(mover);
 
             _mover.OnClickableChanged += SetInteract;

@@ -107,6 +107,11 @@ namespace BallSort.Gameplay
                 _spawner.Return(_hiddenPrefabInstance.gameObject);
                 _hiddenPrefabInstance = null;
             }
+
+            if (_view != null && _view.Display != null)
+            {
+                _view.Display.gameObject.SetActive(true);
+            }
             _view = null;
         }
     }
