@@ -46,8 +46,11 @@ namespace BallSort.Gameplay
             _starPrefab = null;
             _starInstance = null;
 
-            _view.HolderRenderers.ForEach(x => x.enabled = true);
-            _view = null;
+            if (_view != null)
+            {
+                _view.HolderRenderers.ForEach(x => x.enabled = true);
+                _view = null;
+            }
         }
     }
 }

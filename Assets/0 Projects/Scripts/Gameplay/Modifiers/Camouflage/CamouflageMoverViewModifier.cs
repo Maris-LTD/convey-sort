@@ -44,7 +44,10 @@ namespace BallSort.Gameplay
                 _cover.Register(_shellInstance.gameObject);
             }
             
-            _view.Display.gameObject.SetActive(false);
+            if (_shellInstance != null)
+            {
+                _view.Display.gameObject.SetActive(false);
+            }
 
             HandleStateChanged();
         }
@@ -64,15 +67,24 @@ namespace BallSort.Gameplay
 
             _audio?.Play(SfxId.HiddenUnlock, 0.5f);
 
-            if (_shellInstance == null) return;
+            if (_shellInstance == null)
+            {
+                _view.Display.gameObject.SetActive(true);
+                return;
+            }
 
             var instance = _shellInstance;
+            var view = _view;
+            var spawner = _spawner;
             _shellInstance = null;
             _cover?.Unregister(instance.gameObject);
             instance.Open(() =>
             {
-                _view.Display.gameObject.SetActive(true);
-                _spawner.Return(instance.gameObject);
+                if (view != null && view.Display != null)
+                {
+                    view.Display.gameObject.SetActive(true);
+                }
+                spawner?.Return(instance.gameObject);
             });
         }
 
@@ -101,6 +113,7 @@ namespace BallSort.Gameplay
 
             var go = _spawner.Spawn(prefab, _view.transform.position, _view.transform);
             go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one;
             _shellInstance = go.GetComponent<CamouflageView>();
             if (_shellInstance != null)
             {
@@ -121,6 +134,11 @@ namespace BallSort.Gameplay
                 _cover?.Unregister(_shellInstance.gameObject);
                 if (_spawner != null) _spawner.Return(_shellInstance.gameObject);
                 _shellInstance = null;
+            }
+
+            if (_view != null && _view.Display != null)
+            {
+                _view.Display.gameObject.SetActive(true);
             }
 
             _cover?.Dispose();

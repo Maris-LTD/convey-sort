@@ -16,51 +16,31 @@ namespace BallSort.Gameplay
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
-        /// <summary>How the tunnel surface is built along the fitted spline.</summary>
-        public enum RenderMode
-        {
-            /// <summary>Procedural half-tube. Bends perfectly at any radius; needs no art.</summary>
-            Tube = 0,
-
-            /// <summary>Extrude the SplineMesh channel art. Needs a proper tunnel-section mesh.</summary>
-            ExtrudedMesh = 1,
-        }
-
         [Header("Tunnel")]
-        [Tooltip("Tube = procedural arch, bends cleanly at any radius. Extruded Mesh = the SplineMesh " +
-                 "channel art, which needs a mesh with a constant cross-section along local +Z.")]
-        [SerializeField] private RenderMode renderMode = RenderMode.Tube;
-
         [Tooltip("Optional. Left empty, these resolve from the children on first use, so reshuffling the " +
                  "art hierarchy does not break the prefab.")]
         [SerializeField] private SplineComputer tunnelSpline;
         [SerializeField] private SplineMesh tunnelMesh;
         [SerializeField] private Renderer tunnelRenderer;
 
-        [Tooltip("Optional. Created automatically beside the spline when Render Mode is Tube.")]
-        [SerializeField] private TubeGenerator tunnelTube;
-
-        [Header("Tube Shape")]
-        [Tooltip("Arc of the cross-section, in degrees. 180 = a half dome over the road, 360 = a full pipe.")]
-        [SerializeField, Range(10f, 360f)] private float tubeRevolve = 180f;
-
-        [Tooltip("Segments around the arc. 16 keeps a 180-degree dome smooth.")]
-        [SerializeField, Range(3, 48)] private int tubeSides = 16;
-
-        [Tooltip("Close the tunnel's ends. None leaves it open, which is what a road tunnel wants.")]
-        [SerializeField] private TubeGenerator.CapMethod tubeCaps = TubeGenerator.CapMethod.None;
-
-        [Tooltip("On for glass: an open half-dome shows its inside face too, and it removes any chance of " +
-                 "the arc being culled away and looking invisible.")]
-        [SerializeField] private bool tubeDoubleSided = true;
-
-        [Tooltip("Flip the winding if the dome renders inside-out.")]
-        [SerializeField] private bool tubeFlipFaces;
-
         [Tooltip("The bow / count-text group (e.g. 'Main'). Fit re-centers it over the middle of the tunnel, " +
                  "keeping its authored depth and rotation. Left empty it resolves to whichever child holds " +
                  "the count text, so the number always ends up on the road.")]
         [SerializeField] private Transform decor;
+
+        [Header("Ends")]
+        [Tooltip("Art dropped on the tunnel's mouths. Fit snaps each one onto its end of the fitted spline " +
+                 "and turns it to face along the road, using the road's up as the roll reference.")]
+        [SerializeField] private Transform startCap;
+        [SerializeField] private Transform endCap;
+
+        [Tooltip("Off: both caps point the way the road runs. On: each cap points away from the tunnel, " +
+                 "so mouth art mirrors itself at the two ends.")]
+        [SerializeField] private bool capsFaceOutward;
+
+        [Tooltip("Slide each cap along the road, away from the tunnel when positive. Use it to sink the " +
+                 "mouth art into the glass or to pull it clear.")]
+        [SerializeField] private float capDistanceOffset;
 
         [Header("Open FX")]
         [SerializeField] private float openDuration = 0.35f;
@@ -78,44 +58,24 @@ namespace BallSort.Gameplay
         {
             EnsureRefs();
 
-            MeshGenerator generator;
-            float pointSize;
-            float meshCenterX;
-
-            if (renderMode == RenderMode.Tube)
-            {
-                ConfigureTube(widthScale);
-                generator = tunnelTube;
-
-                // The tube carries its width on its own size, and is centred by construction.
-                pointSize = 1f;
-                meshCenterX = 0f;
-            }
-            else
-            {
-                generator = tunnelMesh;
-                pointSize = widthScale;
-                meshCenterX = GlassConveyorFitter.AuthoredCenterX(tunnelMesh);
-            }
-
-            if (!GlassConveyorFitter.Fit(road, tunnelSpline, generator, startDistance, endDistance,
-                    nodeCount, pointSize, depthOffset, lateralOffset, meshCenterX))
+            if (!GlassConveyorFitter.Fit(road, tunnelSpline, tunnelMesh, startDistance, endDistance,
+                    nodeCount, widthScale, depthOffset, lateralOffset,
+                    GlassConveyorFitter.AuthoredCenterX(tunnelMesh)))
             {
                 return false;
             }
 
             AlignDecor(road, startDistance, endDistance, depthOffset);
+            AlignCaps();
             return true;
         }
-
-        public bool UsesTube => renderMode == RenderMode.Tube;
 
         public float AuthoredWidth
         {
             get
             {
                 EnsureRefs();
-                return renderMode == RenderMode.Tube ? 1f : GlassConveyorFitter.AuthoredWidth(tunnelMesh);
+                return GlassConveyorFitter.AuthoredWidth(tunnelMesh);
             }
         }
 
@@ -123,11 +83,7 @@ namespace BallSort.Gameplay
         public float WidthScaleFor(float targetWidth)
         {
             EnsureRefs();
-
-
-            return renderMode == RenderMode.Tube
-                ? targetWidth
-                : GlassConveyorFitter.WidthScaleFor(tunnelMesh, targetWidth);
+            return GlassConveyorFitter.WidthScaleFor(tunnelMesh, targetWidth);
         }
 
 
@@ -156,6 +112,30 @@ namespace BallSort.Gameplay
             if (!road.TryEvaluate(startDistance + span * 0.5, out Vector3 mid)) return;
 
             decor.position = mid + Vector3.forward * depthOffset;
+        }
+
+        private void AlignCaps()
+        {
+            if (tunnelSpline == null || (startCap == null && endCap == null)) return;
+
+            PlaceCap(startCap, tunnelSpline.Evaluate(0.0), -1f);
+            PlaceCap(endCap, tunnelSpline.Evaluate(1.0), 1f);
+        }
+
+        // outwardSign points away from the tunnel: back off the start node, on past the end node.
+        private void PlaceCap(Transform cap, SplineSample sample, float outwardSign)
+        {
+            if (cap == null) return;
+
+            Vector3 along = sample.forward;
+            if (along.sqrMagnitude < 0.0001f) return;
+
+            Vector3 up = sample.up.sqrMagnitude > 0.0001f ? sample.up : Vector3.back;
+            Vector3 facing = capsFaceOutward ? along * outwardSign : along;
+
+            cap.SetPositionAndRotation(
+                sample.position + along * (outwardSign * capDistanceOffset),
+                Quaternion.LookRotation(facing, up));
         }
 
         /// <summary>The tunnel's own spline, so the map tool can list/frame its nodes like a path's.</summary>
@@ -218,48 +198,15 @@ namespace BallSort.Gameplay
             if (tunnelSpline == null && tunnelMesh != null) tunnelSpline = tunnelMesh.spline;
             if (tunnelSpline == null) tunnelSpline = GetComponentInChildren<SplineComputer>(true);
 
-            if (tunnelRenderer == null && tunnelMesh != null)
+            if (tunnelMesh != null)
             {
-                tunnelRenderer = tunnelMesh.GetComponent<Renderer>();
-            }
+                if (tunnelMesh.spline == null) tunnelMesh.spline = tunnelSpline;
+                if (!tunnelMesh.enabled) tunnelMesh.enabled = true;
 
-            if (renderMode == RenderMode.Tube) EnsureTube();
+                if (tunnelRenderer == null) tunnelRenderer = tunnelMesh.GetComponent<Renderer>();
+            }
 
             if (decor == null) decor = ResolveDecor();
-        }
-
-        private void EnsureTube()
-        {
-            if (tunnelTube == null) tunnelTube = GetComponentInChildren<TubeGenerator>(true);
-
-            if (tunnelTube == null)
-            {
-                if (tunnelSpline == null) return;
-                tunnelTube = tunnelSpline.gameObject.AddComponent<TubeGenerator>();
-            }
-
-            if (tunnelTube.spline == null) tunnelTube.spline = tunnelSpline;
-
-
-            if (tunnelMesh != null && tunnelMesh.enabled) tunnelMesh.enabled = false;
-
-            if (tunnelRenderer == null) tunnelRenderer = tunnelTube.GetComponent<Renderer>();
-        }
-
-        private void ConfigureTube(float width)
-        {
-            if (tunnelTube == null) return;
-
-
-            tunnelTube.size = width > 0f ? width : 1f;
-            tunnelTube.sides = tubeSides;
-            tunnelTube.capMode = tubeCaps;
-            tunnelTube.revolve = tubeRevolve;
-            tunnelTube.doubleSided = tubeDoubleSided;
-            tunnelTube.flipFaces = tubeFlipFaces;
-
-
-            tunnelTube.rotation = 180f;
         }
 
 
@@ -300,7 +247,7 @@ namespace BallSort.Gameplay
             material.SetColor(propertyId, color);
         }
 
-    
+
         private Material ResolveTunnelMaterial()
         {
             if (_tunnelMaterial != null) return _tunnelMaterial;

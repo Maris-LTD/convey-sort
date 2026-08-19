@@ -57,18 +57,21 @@ namespace BallSort.Gameplay
                     if (_modifier == null || _modifier.IsRevealed)
                     {
                         if (ShouldPlayUnlockSfx()) _audio.Play(SfxId.HiddenUnlock, 0.5f);
-                        instance.Open(() => _spawner.Return(instance.gameObject));
+                        instance.Open(() =>
+                        {
+                            _spawner.Return(instance.gameObject);
+                        });
                     }
                     else
                     {
                         _spawner.Return(instance.gameObject);
                     }
                 }
-                _view.Display.DisplayRenderer.enabled = true;
+                _view.Display.gameObject.SetActive(true);
             }
             else
             {
-                _view.Display.DisplayRenderer.enabled = false;
+                _view.Display.gameObject.SetActive(false);
                 // If not revealed and we haven't spawned the hidden visual cover yet:
                 if (_hiddenPrefabInstance == null && _hiddenPrefab != null)
                 {
@@ -103,6 +106,11 @@ namespace BallSort.Gameplay
             {
                 _spawner.Return(_hiddenPrefabInstance.gameObject);
                 _hiddenPrefabInstance = null;
+            }
+
+            if (_view != null && _view.Display != null)
+            {
+                _view.Display.gameObject.SetActive(true);
             }
             _view = null;
         }

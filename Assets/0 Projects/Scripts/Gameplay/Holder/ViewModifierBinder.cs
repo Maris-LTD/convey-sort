@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using BallSort.Gameplay.Modifiers;
 using UnityEngine;
@@ -7,7 +8,7 @@ namespace BallSort.Gameplay
     public class ViewModifierBinder : MonoBehaviour
     {
         private readonly List<IHolderViewModifier> _viewModifiers = new();
-        private readonly List<Component> _dynamicComponents = new();
+        private readonly List<Component> _componentBuffer = new();
 
         public void Bind(HolderView holderView, IReadOnlyList<IHolderModifier> modifiers)
         {
@@ -16,11 +17,14 @@ namespace BallSort.Gameplay
                 var viewModType = ViewModifierMapping.GetViewModifierType(modelMod.GetType());
                 if (viewModType == null) continue;
 
-                if (GetComponent(viewModType) is not IHolderViewModifier viewMod)
+                var viewMod = FindExactComponent(viewModType);
+                if (viewMod == null)
                 {
-                    var comp = gameObject.AddComponent(viewModType);
-                    _dynamicComponents.Add(comp);
-                    viewMod = comp as IHolderViewModifier;
+                    viewMod = gameObject.AddComponent(viewModType) as IHolderViewModifier;
+                }
+                else if (_viewModifiers.Contains(viewMod))
+                {
+                    continue;
                 }
 
                 if (viewMod != null)
@@ -31,6 +35,20 @@ namespace BallSort.Gameplay
             }
         }
 
+        private IHolderViewModifier FindExactComponent(Type viewModType)
+        {
+            GetComponents(_componentBuffer);
+            for (int i = 0; i < _componentBuffer.Count; i++)
+            {
+                if (_componentBuffer[i] != null && _componentBuffer[i].GetType() == viewModType)
+                {
+                    return _componentBuffer[i] as IHolderViewModifier;
+                }
+            }
+
+            return null;
+        }
+
         public void Unbind()
         {
             foreach (var viewMod in _viewModifiers)
@@ -38,15 +56,6 @@ namespace BallSort.Gameplay
                 viewMod.Unbind();
             }
             _viewModifiers.Clear();
-
-            foreach (var comp in _dynamicComponents)
-            {
-                if (comp != null)
-                {
-                    Destroy(comp);
-                }
-            }
-            _dynamicComponents.Clear();
         }
     }
 }
