@@ -115,7 +115,7 @@ namespace BallSort.Gameplay
             }
 
             _audio.Play(SfxId.TapOutSuccess, 0.5f);
-            _haptic.Play(HapticType.Selection);
+            _haptic.Play(HapticType.LightImpact);
 
             _holder.UpdateClickableMovers();
         }

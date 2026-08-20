@@ -140,7 +140,7 @@ namespace MNV.WinPopup
             LayoutRebuilder.ForceRebuildLayoutImmediate(faceRect);
             LayoutRebuilder.ForceRebuildLayoutImmediate(faceRect);
             
-            _haptic.Play(HapticType.Success);
+            _haptic.Play(HapticType.LightImpact);
         }
 
         public override void Hide()
