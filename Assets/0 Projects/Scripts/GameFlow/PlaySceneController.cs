@@ -68,7 +68,7 @@ namespace BallSort.GameFlow
             // Kick prefetch cả khi rẽ ra Home, để thời gian ngồi Home cũng tải trước.
             LevelLoader.NotifyPlayerAt(currentLevel);
 
-            if (currentLevel < forcePlayLevel || TestSession.HasPendingLevel)
+            if (!AppBuildVariant.OutGameEnabled || currentLevel < forcePlayLevel || TestSession.HasPendingLevel)
             {
                 GotoInGame(currentLevel);
             }
@@ -114,6 +114,12 @@ namespace BallSort.GameFlow
 
         public void GotoHome()
         {
+            if (!AppBuildVariant.OutGameEnabled)
+            {
+                GotoInGame(_gameUserData.Level);
+                return;
+            }
+
             GotoOutGame();
         }
 

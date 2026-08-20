@@ -596,6 +596,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a72b60d7066ec945b2b71fde9a440e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.Monetization.InterstitialWatchRelay
+--- !u!1 &771907294 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4286433009467771512, guid: 1f8e7311f3d3b6a46a23b6a4609710e5, type: 3}
+  m_PrefabInstance: {fileID: 977070009}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &786087149
 GameObject:
   m_ObjectHideFlags: 0
@@ -1112,13 +1117,29 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4286433009467771512, guid: 1f8e7311f3d3b6a46a23b6a4609710e5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 977070014}
   m_SourcePrefab: {fileID: 100100000, guid: 1f8e7311f3d3b6a46a23b6a4609710e5, type: 3}
 --- !u!224 &977070010 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7333238099363240821, guid: 1f8e7311f3d3b6a46a23b6a4609710e5, type: 3}
   m_PrefabInstance: {fileID: 977070009}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &977070014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 771907294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4fb019bf2f05434d98ae8632086d303, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.BuildVariantObject
+  activeIn: 4
 --- !u!1001 &1170387174
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1141,7 +1162,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 22400762, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.0000038146973
+      value: -0.000015258789
       objectReference: {fileID: 0}
     - target: {fileID: 22426080, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_AnchorMax.x
@@ -1549,7 +1570,7 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 132536, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1738074630}
+      addedObject: {fileID: 1738074631}
   m_SourcePrefab: {fileID: 100100000, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
 --- !u!1 &1197855719
 GameObject:
@@ -2264,7 +2285,7 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 132536, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
   m_PrefabInstance: {fileID: 1170387174}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1738074630
+--- !u!114 &1738074631
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2273,9 +2294,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 1738074623}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 19de991f0f2c4782bdac617f81d57d1d, type: 3}
+  m_Script: {fileID: 11500000, guid: c4fb019bf2f05434d98ae8632086d303, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.TestModeObject
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.BuildVariantObject
+  activeIn: 2
 --- !u!1 &1755090820
 GameObject:
   m_ObjectHideFlags: 0

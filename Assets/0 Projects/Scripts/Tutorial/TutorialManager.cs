@@ -1,5 +1,6 @@
 using BallSort.Common.Pooling;
 using BallSort.Gameplay.Events;
+using BallSort.Global;
 using Electron.Eject;
 using UnityEngine;
 
@@ -8,6 +9,8 @@ namespace BallSort.Tutorial
     public class TutorialManager : MonoBehaviour
     {
         [SerializeField] private TutorialDatabase tutorialDatabase;
+
+        public static bool IsTutorialEnabled { get; set; } = AppBuildVariant.TutorialEnabledByDefault;
 
         private TutorialInstance _activeTutorial;
         private string _activeTutorialType;
@@ -27,6 +30,9 @@ namespace BallSort.Tutorial
 
         public bool CheckLevelTutorial(int level)
         {
+            if (!IsTutorialEnabled)
+                return false;
+
             return tutorialDatabase.GetInstance(level) != null;
         }
 

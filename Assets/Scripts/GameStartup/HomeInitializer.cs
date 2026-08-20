@@ -1,5 +1,6 @@
 using System;
 using BallSort.Adapter;
+using BallSort.Global;
 using Firebase;
 using Firebase.Extensions;
 using MNV.Advertising;
@@ -36,18 +37,36 @@ namespace MNV
         {
             Debug.Log("=== Initialize Services ===");
 
+            bool trackingEnabled = AppBuildVariant.TrackingEnabled;
+
+            if (!trackingEnabled)
+            {
+                Debug.Log($"Build variant {AppBuildVariant.Current}: skip Firebase/Adjust/RemoteConfig/Analytics/Notification, giữ LiveOps levels.");
+            }
+
             // Trước LiveOps: analytics phải chạy được cả khi LiveOps init hỏng — đó đúng là lúc
             // sdk_diagnostic cần log nhất. Không async, không chặn frame.
-            InitAnalytics();
+            if (trackingEnabled)
+            {
+                InitAnalytics();
+            }
 
             // Không chặn game
-            StartCoroutine(InitFirebase());
+            if (trackingEnabled)
+            {
+                StartCoroutine(InitFirebase());
 
-            StartCoroutine(InitRemoteConfig());
+                StartCoroutine(InitRemoteConfig());
+            }
 
+            // LiveOps là nguồn level của in-game (LevelLoader đọc LiveOps.Levels) nên chạy ở MỌI
+            // variant — tắt nó là marketing/QA soi bộ level bundled thay vì bộ đang live.
             StartCoroutine(InitLiveOps());
 
-            InitAdjust();
+            if (trackingEnabled)
+            {
+                InitAdjust();
+            }
 
             // Home render xong
             yield return null;
@@ -58,7 +77,10 @@ namespace MNV
 
             // Sau InitAds: xin quyền notification khi ATT/CMP dialog đã đóng, tránh 2 dialog hệ thống
             // chồng nhau trên iOS.
-            NotificationService.Init();
+            if (trackingEnabled)
+            {
+                NotificationService.Init();
+            }
         }
 
         #region Firebase
@@ -107,6 +129,15 @@ namespace MNV
         // cho cả 3 cờ — đừng tự gọi ATT/CMP riêng nữa, sẽ hỏi user 2 lần.
         private IEnumerator InitAds()
         {
+            if (!AppBuildVariant.AdsEnabledByDefault)
+            {
+                PrivacyFlowCompleted = true;
+
+                Debug.Log($"Build variant {AppBuildVariant.Current}: skip MAX/CMP/ATT.");
+
+                yield break;
+            }
+
             if (AdsManager.Instance == null)
             {
                 Debug.LogError("AdsManager.Instance is null. MAX/CMP/ATT skipped.");

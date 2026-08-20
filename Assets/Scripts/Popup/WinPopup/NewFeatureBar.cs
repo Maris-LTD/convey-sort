@@ -128,6 +128,12 @@ namespace MNV.WinPopup
         {
             if (_unlockingFeature == null) return;
 
+            if (!BallSort.Tutorial.TutorialManager.IsTutorialEnabled)
+            {
+                OnFeatureUnlockedContinue();
+                return;
+            }
+
             var popup = PopupManager.Instance.Get<MNV.NewFeaturePopup.NewFeaturePopup>();
             if (popup == null) return;
 

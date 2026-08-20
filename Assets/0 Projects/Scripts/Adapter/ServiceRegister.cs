@@ -44,7 +44,11 @@ namespace BallSort
 
         private void Start()
         {
-            
+            if (!Global.AppBuildVariant.TrackingEnabled)
+            {
+                return;
+            }
+
             BallSort.Analytics.AnalyticsDebug.Log("ServiceRegister.Start(): khởi tạo analytics trackers.");
             _levelAnalytics = new LevelAnalyticsTracker(EventBusAdapter.Instance);
             _levelAnalytics.Initialize();
