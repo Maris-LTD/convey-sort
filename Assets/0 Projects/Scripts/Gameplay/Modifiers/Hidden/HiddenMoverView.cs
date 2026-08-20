@@ -77,6 +77,7 @@ namespace BallSort.Gameplay
                 {
                     var go = _spawner.Spawn(_hiddenPrefab, _view.transform.position, _view.transform);
                     go.transform.localRotation = Quaternion.identity;
+                    go.transform.localScale = Vector3.one;
                     _hiddenPrefabInstance = go.GetComponent<HiddenView>();
                 }
             }

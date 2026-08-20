@@ -64,32 +64,32 @@ namespace BallSort.Global
 
         private void Update()
         {
-            if (WantsToggle()) Enabled = !Enabled;
-
-            // Vẫn đo liên tục để số liệu không bị lệch sau khi bật lại overlay.
-            float unscaled = Time.unscaledDeltaTime;
-            _frameCount++;
-            _elapsed += unscaled;
-            _worstFrameMs = Mathf.Max(_worstFrameMs, unscaled * 1000f);
-
-            if (_elapsed < SampleInterval) return;
-
-            _fps = _frameCount / _elapsed;
-            _frameMs = _elapsed / _frameCount * 1000f;
-
-            if (LogInterval > 0f)
-            {
-                _logElapsed += _elapsed;
-                if (_logElapsed >= LogInterval)
-                {
-                    _logElapsed = 0f;
-                    GameLogger.Log($"[FPS] {_fps:0.} fps | avg {_frameMs:0.0} ms | worst {_worstFrameMs:0.0} ms");
-                }
-            }
-
-            _frameCount = 0;
-            _elapsed = 0f;
-            _worstFrameMs = 0f;
+            // if (WantsToggle()) Enabled = !Enabled;
+            //
+            // // Vẫn đo liên tục để số liệu không bị lệch sau khi bật lại overlay.
+            // float unscaled = Time.unscaledDeltaTime;
+            // _frameCount++;
+            // _elapsed += unscaled;
+            // _worstFrameMs = Mathf.Max(_worstFrameMs, unscaled * 1000f);
+            //
+            // if (_elapsed < SampleInterval) return;
+            //
+            // _fps = _frameCount / _elapsed;
+            // _frameMs = _elapsed / _frameCount * 1000f;
+            //
+            // if (LogInterval > 0f)
+            // {
+            //     _logElapsed += _elapsed;
+            //     if (_logElapsed >= LogInterval)
+            //     {
+            //         _logElapsed = 0f;
+            //         GameLogger.Log($"[FPS] {_fps:0.} fps | avg {_frameMs:0.0} ms | worst {_worstFrameMs:0.0} ms");
+            //     }
+            // }
+            //
+            // _frameCount = 0;
+            // _elapsed = 0f;
+            // _worstFrameMs = 0f;
         }
 
         // Project đang để Active Input Handling = Input System (New), nên UnityEngine.Input
