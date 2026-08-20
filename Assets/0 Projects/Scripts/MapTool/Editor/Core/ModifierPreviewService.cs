@@ -19,6 +19,7 @@ namespace BallSort.MapTool.Editor
             // so switching or clearing modifiers reverts the holder to its prefab state. Must run after the
             // preview is cleared, since the overridden slots point into the destroyed preview.
             holder.RestoreOriginalSlots();
+            holder.ReverseHitBoxSize();
             holder.RestoreOriginalMaterials();
             if (holder.HolderRenderers != null)
             {

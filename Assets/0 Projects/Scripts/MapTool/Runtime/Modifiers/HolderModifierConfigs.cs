@@ -260,6 +260,10 @@ namespace BallSort.MapTool.Modifiers
                 return go;
 
             holder.OverrideSlots(starView.Slots);
+            if (starView.BoxCollider2D != null)
+            {
+                holder.OverrideHitBoxSize(starView.BoxCollider2D.size, starView.BoxCollider2D.offset);
+            }
             HideHolderRenderers(host);
             return go;
         }

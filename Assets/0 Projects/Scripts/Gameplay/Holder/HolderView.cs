@@ -55,8 +55,7 @@ namespace BallSort.Gameplay
         {
             _moverContainer = GetComponentInChildren<MoverContainer>();
             _originalSlots = new List<Transform>(slots);
-            _originalSize = boxCollider2D.size;
-            _originalOffset = boxCollider2D.offset;
+            CaptureOriginalHitBox();
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -107,16 +106,28 @@ namespace BallSort.Gameplay
 
         private Vector2 _originalSize;
         private Vector2 _originalOffset;
-        
-        
+        private bool _hasOriginalHitBox;
+
+
+        private void CaptureOriginalHitBox()
+        {
+            if (_hasOriginalHitBox || boxCollider2D == null) return;
+            _originalSize = boxCollider2D.size;
+            _originalOffset = boxCollider2D.offset;
+            _hasOriginalHitBox = true;
+        }
+
         public void OverrideHitBoxSize(Vector2 size, Vector2 offSet)
         {
+            if (boxCollider2D == null) return;
+            CaptureOriginalHitBox();
             boxCollider2D.size = size;
             boxCollider2D.offset = offSet;
         }
 
         public void ReverseHitBoxSize()
         {
+            if (boxCollider2D == null || !_hasOriginalHitBox) return;
             boxCollider2D.size = _originalSize;
             boxCollider2D.offset  = _originalOffset;
         }
