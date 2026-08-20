@@ -35,5 +35,7 @@ namespace BallSort.Global
         public static bool TrackingEnabled => Current != BuildVariant.Marketing;
 
         public static bool ConsoleLoggingEnabled => Current != BuildVariant.Product;
+
+        public static bool QuickSpamUiGateEnabled => Current != BuildVariant.Marketing;
     }
 }
