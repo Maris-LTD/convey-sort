@@ -192,6 +192,9 @@ namespace BallSort.Gameplay
         {
             if (_state != State.PreUse || _active == null) return;
 
+        
+            _state = State.Applying;
+
             var type = _active.BoosterType;
 
             _state = State.Applying;

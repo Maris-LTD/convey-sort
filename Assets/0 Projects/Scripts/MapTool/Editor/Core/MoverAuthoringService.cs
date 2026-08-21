@@ -17,6 +17,13 @@ namespace BallSort.MapTool.Editor
     {
         private const string UndoEdit = "Edit Movers";
 
+
+        private const float InnerPreviewScale = 0.5f;
+        private const float InnerPreviewShrink = 0.6f;
+        private const float InnerPreviewStartZ = -0.6f;
+        private const float InnerPreviewStepZ = -0.5f;
+        private const float StarCubeSize = 0.8f;
+
         public void AddMover(MapAuthoringContext context, HolderView holder, int colorId = -1)
         {
             var entry = context?.GetHolderEntry(holder);
@@ -102,15 +109,23 @@ namespace BallSort.MapTool.Editor
             {
                 SpawnMoverPreviews(context, holder);
             }
-            RebuildFrozenGroups(context);
-            LongMoverGroupPreviewBuilder.Rebuild(context);
+            RebuildGroupVisuals(context);
         }
 
         public void RefreshPreviews(MapAuthoringContext context, HolderView holder)
         {
             SpawnMoverPreviews(context, holder);
+            RebuildGroupVisuals(context);
+        }
+
+        // Chuẩn hoá cụm Chained TRƯỚC khi dựng lại visual: mọi thao tác thêm/xoá/di chuyển mover đều làm
+        // lệch lưới hàng, nên order/groupId phải được tính lại từ vị trí hiện tại rồi mới vẽ.
+        private static void RebuildGroupVisuals(MapAuthoringContext context)
+        {
+            ChainedGroupNormalizer.Normalize(context);
             RebuildFrozenGroups(context);
             LongMoverGroupPreviewBuilder.Rebuild(context);
+            ChainedGroupPreviewBuilder.Rebuild(context);
         }
 
         // Spawns the colored mover previews (and per-mover modifier visuals) for a single holder.
@@ -163,14 +178,90 @@ namespace BallSort.MapTool.Editor
 
             ApplyColor(go.GetComponent<MoverView>(), context.ColorConfigDb, mover.colorId);
 
+
+            var masks = new List<MoverModifierConfig>();
+            foreach (var modifier in mover.AllModifiers())
+            {
+                if (modifier.PreviewMaskLayer >= 0) masks.Add(modifier);
+            }
+            masks.Sort((a, b) => b.PreviewMaskLayer.CompareTo(a.PreviewMaskLayer));
+            var outerMask = masks.Count > 0 ? masks[0] : null;
+
             // Spawn each mover modifier's visual as a child (cleaned up with the mover preview).
             foreach (var modifier in mover.AllModifiers())
             {
+                if (modifier.PreviewMaskLayer >= 0 && !ReferenceEquals(modifier, outerMask)) continue;
                 modifier.CreatePreview(go.transform, context.ColorConfigDb);
+            }
+
+            if (outerMask != null && outerMask.PreviewMaskLayer == MaskLayers.Camouflage)
+            {
+                SpawnInnerPreviewChain(go, masks, mover, context.ColorConfigDb);
             }
 
             // Hide-flag the whole subtree last, so spawned modifier visuals are included.
             SetHideFlagsRecursively(go, HideFlags.DontSave);
+        }
+
+
+        private static void SpawnInnerPreviewChain(GameObject root, List<MoverModifierConfig> masks, MoverEntry mover,
+            ColorConfigDb db)
+        {
+            int depth = 1;
+            for (int i = 1; i < masks.Count; i++)
+            {
+                if (PlaceInnerPreview(masks[i].CreateInnerPreview(root.transform, db), depth)) depth++;
+            }
+            PlaceInnerPreview(SpawnRealColorBall(root, db, mover), depth);
+        }
+
+        private static bool PlaceInnerPreview(GameObject inner, int depth)
+        {
+            if (inner == null) return false;
+
+            inner.name = $"InnerPreview_{depth}";
+            inner.transform.localPosition = new Vector3(0f, 0f, InnerPreviewStartZ + InnerPreviewStepZ * (depth - 1));
+            inner.transform.localScale *= InnerPreviewScale * Mathf.Pow(InnerPreviewShrink, depth - 1);
+            return true;
+        }
+
+
+        private static GameObject SpawnRealColorBall(GameObject root, ColorConfigDb db, MoverEntry mover)
+        {
+            bool known = db != null && db.Configs.Any(c => c.colorId == mover.colorId);
+
+            if (mover.FirstModifier<StarMoverConfig>() != null)
+            {
+                return SpawnStarCube(root, known ? db.GetStarMaterial(mover.colorId) ?? db.GetMainMaterial(mover.colorId) : null);
+            }
+
+            var display = root.GetComponent<MoverView>()?.Display;
+            if (display == null || display.gameObject == root) return null;
+
+            var clone = Object.Instantiate(display.gameObject, root.transform);
+            var renderer = clone.GetComponent<MoverDisplay>()?.DisplayRenderer;
+            if (renderer != null)
+            {
+                renderer.enabled = true;
+                if (known) renderer.sharedMaterial = db.GetMainMaterial(mover.colorId);
+            }
+            return clone;
+        }
+
+        private static GameObject SpawnStarCube(GameObject root, Material material)
+        {
+            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cube.transform.SetParent(root.transform, false);
+            cube.transform.localRotation = Quaternion.identity;
+            // Khối 1x1x1 trông to hơn quả cầu cùng đường kính, thu lại cho cân với ball tròn.
+            cube.transform.localScale = Vector3.one * StarCubeSize;
+
+            // Preview không cần va chạm; collider còn làm nhiễu pick trong Scene view.
+            var collider = cube.GetComponent<Collider>();
+            if (collider != null) Object.DestroyImmediate(collider);
+
+            if (material != null) cube.GetComponent<MeshRenderer>().sharedMaterial = material;
+            return cube;
         }
 
         public void RefreshAll(MapAuthoringContext context)
@@ -180,8 +271,7 @@ namespace BallSort.MapTool.Editor
             {
                 if (entry?.view != null) SpawnMoverPreviews(context, entry.view);
             }
-            RebuildFrozenGroups(context);
-            LongMoverGroupPreviewBuilder.Rebuild(context);
+            RebuildGroupVisuals(context);
         }
 
         public void SyncFrozenRemaining(MapAuthoringContext context, int groupId, int remaining)

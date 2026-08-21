@@ -145,9 +145,7 @@ namespace MNV
 
         private void OnRestorePurchased()
         {
-#if !UNITY_IOS
-            // Google Play không có restore thủ công (purchases tự về qua FetchPurchases), gọi
-            // RestorePurchases luôn trả "not a supported platform" -> chỉ báo cho user.
+#if UNITY_EDITOR || (!UNITY_IOS && !UNITY_ANDROID)
             _toast.Show("Platform not supported.");
             return;
 #else
@@ -158,18 +156,21 @@ namespace MNV
             restorePurchase.interactable = false;
             _toast.Show("Restoring purchases...");
 
-            IAPManager.Instance.RestorePurchases(success =>
-            {
-                _restoring = false;
-
-                if (restorePurchase != null)
-                    restorePurchase.interactable = true;
-
-                _toast.Show(success
-                    ? "Restore completed!"
-                    : "Nothing to restore. Please try again later.");
-            });
+            if (!IapEntitlementRestorer.RestoreNow(OnRestoreFinished))
+                OnRestoreFinished(false);
 #endif
+        }
+
+        private void OnRestoreFinished(bool success)
+        {
+            _restoring = false;
+
+            if (restorePurchase != null)
+                restorePurchase.interactable = true;
+
+            _toast.Show(success
+                ? "Restore completed!"
+                : "Nothing to restore!");
         }
 
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BallSort.Gameplay;
 using BallSort.MapTool.Modifiers;
 
 namespace BallSort.MapTool
@@ -62,6 +63,34 @@ namespace BallSort.MapTool
 
             if (modifier == null) modifier = config;
             else extraModifiers.Add(config);
+        }
+
+        // Gỡ đúng một mechanic, giữ nguyên phần còn lại (khác ClearModifiers là xoá sạch). Nếu primary bị
+        // gỡ thì extra đầu tiên lên thay, để "primary null nhưng extra còn" không bao giờ xảy ra.
+        public bool RemoveModifier(MechanicType type)
+        {
+            bool removed = false;
+
+            if (modifier != null && modifier.Type == type)
+            {
+                modifier = null;
+                removed = true;
+            }
+
+            if (extraModifiers != null)
+            {
+                int before = extraModifiers.Count;
+                extraModifiers.RemoveAll(m => m != null && m.Type == type);
+                removed |= extraModifiers.Count != before;
+            }
+
+            if (modifier == null && extraModifiers is { Count: > 0 })
+            {
+                modifier = extraModifiers[0];
+                extraModifiers.RemoveAt(0);
+            }
+
+            return removed;
         }
 
         public void ClearModifiers()

@@ -30,7 +30,9 @@ namespace BallSort.GameFlow.LevelTransition
 
             var boardService = new LevelVisualBoardService();
             int lightNumber = data.lightData?.number ?? 0;
-            boardService.BuildRail(data.pathData, pathTrackPrefab, container, lightNumber, data.moveDir != -1);
+            int extraNumber = data.lightData?.extraNumber ?? 0;
+            int totalPhysicalSlots = lightNumber + extraNumber;
+            boardService.BuildRail(data.pathData, pathTrackPrefab, container, totalPhysicalSlots, data.moveDir != -1);
 
             var registry = new GameplayRegistry();
             var factory = new HolderFactory(statusService);

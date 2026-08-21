@@ -42,6 +42,7 @@ namespace MNV
 
         [Inject] private readonly IGameAdsService gameAdsService;
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _haptic;
 
         protected override void Awake()
         {
@@ -73,6 +74,7 @@ namespace MNV
             _activeFace?.animationHelper?.StartAnimation();
             _levelTrackerManager.OnLevelFailed(_levelIndex, LevelLoader.LoadLevelType(_levelIndex));
             _gameAudio.Play(SfxId.Lose);
+            _haptic.Play(HapticType.LightImpact);
             loseGameShop?.OnShown();
         }
 

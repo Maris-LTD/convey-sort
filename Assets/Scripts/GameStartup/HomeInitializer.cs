@@ -75,6 +75,9 @@ namespace MNV
 
             yield return WaitUntilOrTimeout(() => done, 10f);
 
+            if (FirebaseReady) AmoreCoreEvents.FirebaseAvailable();
+            else AmoreCoreEvents.FirebaseInitFail();
+
             Debug.Log($"Firebase Ready: {FirebaseReady}");
         }
 
@@ -167,6 +170,8 @@ namespace MNV
 
             yield return WaitUntilOrTimeout(() => done, 20f);
 
+            if (RemoteConfigReady) AmoreCoreEvents.RemoteConfigComplete();
+
             Debug.Log($"RemoteConfig Ready: {RemoteConfigReady}");
         }
 
@@ -236,8 +241,8 @@ namespace MNV
             Debug.Log($"LiveOps Ready: {LiveOpsReady} (levels: {LiveOps.Levels.Count})");
             // ID để admin add vào Test Devices trên Console. Tester bản store lấy bằng overlay:
             // chạm 7 lần góc trên-trái.
-            Debug.Log($"LiveOps channel: {LiveOps.Channel} · InstallId: {LiveOps.InstallId}");
-            LiveOpsTesterIdOverlay.Install();
+            // Debug.Log($"LiveOps channel: {LiveOps.Channel} · InstallId: {LiveOps.InstallId}");
+            // LiveOpsTesterIdOverlay.Install();
         }
 
         #endregion

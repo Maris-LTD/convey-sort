@@ -88,6 +88,7 @@ namespace BallSort
             if (AdsConfigLog.Enabled)
                 AdsConfigLog.Log($"Reward[{placement}] ĐƯỢC PHÉP (level {level})");
             reason = AdsBlockReason.None;
+            
             return true;
         }
 

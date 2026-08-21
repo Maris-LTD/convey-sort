@@ -119,7 +119,8 @@ namespace MNV
                 yield break;
 
             _offerShownLogged = true;
-            BallSort.Analytics.GameIapAnalytics.OfferShown(bundleDetail.productId, ResolveOfferWhere());
+            var where = ResolveOfferWhere();
+            BallSort.Analytics.GameIapAnalytics.OfferShown(bundleDetail.productId, where);
         }
 
         private string ResolveOfferWhere()

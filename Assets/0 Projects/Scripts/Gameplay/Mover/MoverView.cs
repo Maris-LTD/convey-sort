@@ -22,12 +22,18 @@ namespace BallSort.Gameplay
         [Inject] private readonly IEventBus _eventBus;
 
         private readonly List<IMoverViewModifier> _viewModifiers = new();
-        private readonly List<Component> _dynamicComponents = new();
+        private readonly List<Component> _componentBuffer = new();
 
         public void Bind(Mover mover, IGameplayRegistry registry)
         {
             _mover = mover;
             transform.localScale = Vector3.one;
+
+            if (display != null)
+            {
+                display.enabled = true;
+                display.gameObject.SetActive(true);
+            }
 
             display.SetUp(mover);
 
@@ -44,23 +50,12 @@ namespace BallSort.Gameplay
             // Bind view modifiers using the Hybrid pattern
             foreach (var modelMod in mover.Modifiers)
             {
-                var viewModType = Modifiers.ViewModifierMapping.GetViewModifierType(modelMod.GetType());
-                if (viewModType == null) continue;
-
-                var viewMod = GetComponent(viewModType) as IMoverViewModifier;
-                if (viewMod == null)
-                {
-                    var comp = gameObject.AddComponent(viewModType);
-                    _dynamicComponents.Add(comp);
-                    viewMod = comp as IMoverViewModifier;
-                }
-
-                if (viewMod != null)
-                {
-                    viewMod.Bind(this, mover);
-                    _viewModifiers.Add(viewMod);
-                }
+                AttachViewModifier(modelMod);
             }
+
+            // Mechanic có thể được gắn thêm giữa màn (camo lột ra Hidden/Star), lúc đó vòng lặp trên
+            // đã chạy xong từ lâu nên phải bắt qua event.
+            _mover.OnModifierAdded += AttachViewModifier;
 
             int inHolderLayer = LayerMask.NameToLayer("InHolder");
             if (inHolderLayer != -1)
@@ -69,22 +64,53 @@ namespace BallSort.Gameplay
             }
         }
 
+        private void AttachViewModifier(IMoverModifier modelMod)
+        {
+            if (modelMod == null || _mover == null) return;
+
+            var viewModType = Modifiers.ViewModifierMapping.GetViewModifierType(modelMod.GetType());
+            if (viewModType == null) return;
+
+            var viewMod = FindExactComponent(viewModType);
+            if (viewMod == null)
+            {
+                viewMod = gameObject.AddComponent(viewModType) as IMoverViewModifier;
+            }
+            else if (_viewModifiers.Contains(viewMod))
+            {
+                // Prefab đã mang sẵn component này và nó đã bind rồi — bind lại sẽ nhân đôi subscription.
+                return;
+            }
+
+            if (viewMod == null) return;
+
+            viewMod.Bind(this, _mover);
+            _viewModifiers.Add(viewMod);
+        }
+
+        private IMoverViewModifier FindExactComponent(System.Type viewModType)
+        {
+            GetComponents(_componentBuffer);
+            for (int i = 0; i < _componentBuffer.Count; i++)
+            {
+                if (_componentBuffer[i] != null && _componentBuffer[i].GetType() == viewModType)
+                {
+                    return _componentBuffer[i] as IMoverViewModifier;
+                }
+            }
+
+            return null;
+        }
+
         public void Unbind(IGameplayRegistry registry)
         {
+            if (_mover != null) _mover.OnModifierAdded -= AttachViewModifier;
+
             foreach (var viewMod in _viewModifiers)
             {
                 viewMod.Unbind();
             }
             _viewModifiers.Clear();
-
-            foreach (var comp in _dynamicComponents)
-            {
-                if (comp != null)
-                {
-                    Destroy(comp);
-                }
-            }
-            _dynamicComponents.Clear();
 
             if (_mover != null)
             {
@@ -120,6 +146,18 @@ namespace BallSort.Gameplay
             if (_mover != null)
             {
                 _mover.OnClickableChanged -= SetInteract;
+                _mover.OnModifierAdded -= AttachViewModifier;
+            }
+        }
+
+        public void OnPositionUpdated()
+        {
+            for (int i = 0; i < _viewModifiers.Count; i++)
+            {
+                if (_viewModifiers[i] is FrozenMoverViewModifier frozenMod)
+                {
+                    frozenMod.UpdateGroupView();
+                }
             }
         }
 

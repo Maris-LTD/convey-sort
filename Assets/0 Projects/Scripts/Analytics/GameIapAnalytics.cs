@@ -12,6 +12,7 @@ namespace BallSort.Analytics
             var productType = ResolveProductType(productId);
             AnalyticsDebug.Log($"iap_offer_shown product={productId} type={productType} where={where}");
             LiveOpsAnalytics.Iap.OfferShown(productId, productType, where);
+            Amore.AmoreIapAdapter.OfferShown(where, productId);
         }
 
 

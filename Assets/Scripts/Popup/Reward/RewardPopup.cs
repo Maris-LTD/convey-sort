@@ -208,7 +208,7 @@ namespace MNV
             foreach (var target in animTargets)
             {
                 target.localScale = Vector3.zero;
-                seq.Insert(target == btnClaim.transform ? t + 2.5f : t, target.DOScale(1f, elementDuration).SetEase(showEase, showOvershoot));
+                seq.Insert(target == btnClaim.transform ? t + 1.5f : t, target.DOScale(1f, elementDuration).SetEase(showEase, showOvershoot));
                 t += elementStagger;
             }
             

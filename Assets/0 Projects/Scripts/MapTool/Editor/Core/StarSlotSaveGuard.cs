@@ -42,6 +42,7 @@ namespace BallSort.MapTool.Editor
                 if (holder == null) continue;
 
                 holder.RestoreOriginalSlots();
+                holder.ReverseHitBoxSize();
                 if (holder.HolderRenderers == null) continue;
                 foreach (var r in holder.HolderRenderers)
                 {

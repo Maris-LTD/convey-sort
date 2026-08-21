@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using BallSort;
 using MNV.Monetization;
@@ -50,6 +49,7 @@ namespace MNV.WinPopup
         [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IOfferService _offerService;
         [Inject] private readonly IOfferPopupRouter _offerRouter;
+        [Inject] private readonly IGameHaptic _haptic;
 
         protected override void Awake()
         {
@@ -102,10 +102,6 @@ namespace MNV.WinPopup
 
             gameObject.SetActive(true);
 
-            normalFace.root.SetActive(true);
-            hardFace.root.SetActive(true);
-            superHardFace.root.SetActive(true);
-            
             if (_activeFace == null)
                 _activeFace = normalFace;
 
@@ -140,17 +136,11 @@ namespace MNV.WinPopup
             _activeFace.animationHelper?.StartAnimation();
             _activeFace.perfectAnimator?.Play("perfect");
             
-            StartCoroutine(COForceUpdateCanvas());
-        }
-
-        private IEnumerator COForceUpdateCanvas()
-        {
-            yield return null;
-            _activeFace.layoutGroup.enabled = false;
-            yield return null;
-            _activeFace.layoutGroup.enabled = true;
-            LayoutRebuilder.ForceRebuildLayoutImmediate(this.transform as RectTransform);
+            RectTransform faceRect = (RectTransform)_activeFace.root.transform;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(faceRect);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(faceRect);
             
+            _haptic.Play(HapticType.LightImpact);
         }
 
         public override void Hide()

@@ -1,3 +1,4 @@
+using Electron.Vibration;
 using Solo.MOST_IN_ONE;
 using UnityEngine;
 
@@ -6,9 +7,6 @@ namespace MNV
     public class HapticManager : SingletonDontDestroy<HapticManager>
     {
         [SerializeField] private float minInterval = 0.05f;
-
-        private IHapticBackend _backend;
-        private float _lastPlayTime = -1f;
 
         public HapticSettings Settings { get; private set; }
 
@@ -20,7 +18,6 @@ namespace MNV
                 return;
 
             Settings = new HapticSettings();
-            _backend = new MostHapticBackend();
 
             // Pack có toggle PlayerPrefs riêng ("MOST Haptic Toggle") chặn mọi Generate().
             // HapticSettings mới là cổng duy nhất của game, nên ép toggle của pack luôn mở.
@@ -33,15 +30,19 @@ namespace MNV
             if (Settings == null || !Settings.IsEnabled)
                 return;
 
-            if (!_backend.IsSupported)
-                return;
-
-            float now = Time.unscaledTime;
-            if (now - _lastPlayTime < minInterval)
-                return;
-
-            _lastPlayTime = now;
-            _backend.Play(type);
+            VibrationCurves.PlayWithCooldown(ToLevel(type), minInterval);
         }
+
+        private static VibrationLevel ToLevel(HapticType type) => type switch
+        {
+            HapticType.Selection => VibrationLevel.Selection,
+            HapticType.LightImpact => VibrationLevel.Light,
+            HapticType.MediumImpact => VibrationLevel.Medium,
+            HapticType.HeavyImpact => VibrationLevel.Heavy,
+            HapticType.Success => VibrationLevel.Success,
+            HapticType.Warning => VibrationLevel.Warning,
+            HapticType.Failure => VibrationLevel.Failure,
+            _ => VibrationLevel.Light,
+        };
     }
 }

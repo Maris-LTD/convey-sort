@@ -22,6 +22,9 @@ namespace BallSort.MapTool.Editor
         private readonly IModifierPreviewService _modifierPreviewService = new ModifierPreviewService();
         private readonly ILightAuthoringService _lightService = new LightAuthoringService();
 
+        private readonly IGlassConveyorAuthoringService _glassConveyorService =
+            new GlassConveyorAuthoringService();
+
         public bool LoadIntoScene(MapAuthoringContext context, string compressedText)
         {
             if (context == null)
@@ -60,6 +63,9 @@ namespace BallSort.MapTool.Editor
             BuildHolders(context, data.holders, isContinue: false);
             BuildHolders(context, data.continueHolders, isContinue: true);
             BuildLight(context, data.lightData);
+            BuildCamouflage(context, data.camouflageData);
+            // After the paths exist: the tunnels are placed by arc distance along them.
+            BuildGlassConveyors(context, data.glassConveyors);
 
             EditorUtility.SetDirty(context);
 
@@ -87,6 +93,78 @@ namespace BallSort.MapTool.Editor
                 UnityEditor.Undo.DestroyObjectImmediate(context.LightView.gameObject);
                 context.SetLightView(null);
             }
+
+            // RegisterCamouflageGroup bỏ qua colorId đã có, nên không xoá thì nhóm của level trước sẽ
+            // ở lại và đè lên nhóm cùng màu của level đang nạp.
+            context.ClearCamouflageGroups();
+
+            foreach (var entry in context.GlassConveyors.ToList())
+            {
+                if (entry?.view != null) UnityEditor.Undo.DestroyObjectImmediate(entry.view.gameObject);
+            }
+            context.PruneNullGlassConveyors();
+        }
+
+        // Rebuilds the tunnels by placing their two handles back at the exported arc distances; the mesh and
+        // the sealed-holder set are then re-derived from the road, exactly as at runtime.
+        private void BuildGlassConveyors(MapAuthoringContext context, List<GlassConveyorData> conveyors)
+        {
+            if (conveyors == null || conveyors.Count == 0) return;
+
+            if (context.GlassConveyorPrefab == null)
+            {
+                Debug.LogWarning("[LevelImportService] Level has glass conveyors but the context has no " +
+                                 "Glass Conveyor prefab assigned; skipped.");
+                return;
+            }
+
+            var road = new RoadSampler(context.Paths);
+            if (!road.IsValid) return;
+
+            foreach (var data in conveyors)
+            {
+                if (data == null) continue;
+
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(
+                    context.GlassConveyorPrefab.gameObject, context.Root);
+                UnityEditor.Undo.RegisterCreatedObjectUndo(go, Undo);
+
+                var view = go.GetComponent<GlassConveyorView>();
+
+                // Place the root once, before the handles are parented to it (Refit never moves it).
+                double span = GlassConveyorFitter.SpanOf(road, data.startDistance, data.endDistance);
+                if (road.TryEvaluate(data.startDistance + span * 0.5, out Vector3 anchor))
+                {
+                    go.transform.position = anchor;
+                }
+
+                var startHandle = BuildHandle(go.transform, "Start", road, data.startDistance);
+                var endHandle = BuildHandle(go.transform, "End", road, data.endDistance);
+
+                var entry = new GlassConveyorEntry(view, startHandle, endHandle)
+                {
+                    requiredCompletions = data.requiredCompletions,
+                    nodeCount = data.nodeCount,
+                    widthScale = data.widthScale > 0f ? data.widthScale : 1f,
+                    depthOffset = data.depthOffset,
+                    lateralOffset = data.lateralOffset,
+                };
+
+                context.RegisterGlassConveyor(entry);
+                go.name = $"GlassConveyor_{context.IndexOf(view)}";
+
+                _glassConveyorService.Refit(context, entry);
+            }
+        }
+
+        private static Transform BuildHandle(Transform parent, string name, RoadSampler road, double distance)
+        {
+            var go = new GameObject(name);
+            UnityEditor.Undo.RegisterCreatedObjectUndo(go, Undo);
+            go.transform.SetParent(parent, false);
+
+            if (road.TryEvaluate(distance, out Vector3 position)) go.transform.position = position;
+            return go.transform;
         }
 
         private static void BuildHolders(MapAuthoringContext context, List<HolderData> holders, bool isContinue)
@@ -151,11 +229,38 @@ namespace BallSort.MapTool.Editor
             return list;
         }
 
+        private static void BuildCamouflage(MapAuthoringContext context, List<CamouflageData> camouflageData)
+        {
+            if (camouflageData == null) return;
+
+            foreach (var group in camouflageData)
+            {
+                if (group == null) continue;
+
+                var entry = new CamouflageGroupEntry(group.colorId)
+                {
+                    countsAsCompletion = group.countsAsCompletion,
+                };
+
+                if (group.ballRevealData != null)
+                {
+                    foreach (var reveal in group.ballRevealData)
+                    {
+                        if (reveal == null) continue;
+                        entry.reveals.Add(new BallRevealEntry(reveal.colorId, reveal.mechanicType));
+                    }
+                }
+
+                context.RegisterCamouflageGroup(entry);
+            }
+        }
+
         private void BuildLight(MapAuthoringContext context, LightData lightData)
         {
             if (lightData == null) return;
 
             context.SetLightNumber(lightData.number);
+            context.SetExtraNumber(lightData.extraNumber);
 
             var go = (GameObject)PrefabUtility.InstantiatePrefab(context.LightViewPrefab.gameObject, context.Root);
             UnityEditor.Undo.RegisterCreatedObjectUndo(go, Undo);

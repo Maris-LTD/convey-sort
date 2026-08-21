@@ -45,6 +45,12 @@ namespace BallSort.MapTool.Editor
                 Undo.RecordObject(entry.view.transform, UndoLabel);
                 entry.view.transform.position -= offset;
             }
+            foreach (var entry in context.GlassConveyors)
+            {
+                if (entry?.view == null) continue;
+                Undo.RecordObject(entry.view.transform, UndoLabel);
+                entry.view.transform.position -= offset;
+            }
 
             EditorUtility.SetDirty(context);
             return true;

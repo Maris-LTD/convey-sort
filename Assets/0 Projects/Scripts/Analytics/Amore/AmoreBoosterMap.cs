@@ -1,0 +1,56 @@
+using System;
+using System.Linq;
+using BallSort.Gameplay;
+using Electron.Eject;
+
+namespace BallSort.Analytics.Amore
+{
+
+    public static class AmoreBoosterMap
+    {
+        private static readonly BoosterType[] Fallback =
+        {
+            BoosterType.Undo, BoosterType.Shuffle, BoosterType.AddSlot, BoosterType.RemoveColor
+        };
+
+        // Cache thứ tự để index không nhảy giữa các event trong cùng session.
+        private static BoosterType[] _order;
+
+        public static BoosterType[] Order
+        {
+            get
+            {
+                if (_order != null) return _order;
+
+                var inv = Eject.GetService<IBoosterInventory>();
+                if (inv == null) return Fallback; // chưa vào gameplay -> chưa cache, dùng tạm
+
+                _order = Fallback.OrderBy(t => inv.GetUnlockLevel(t)).ThenBy(t => (int)t).ToArray();
+                return _order;
+            }
+        }
+
+        /// <summary>Index 0..3 của booster theo thứ tự unlock; -1 nếu không xác định.</summary>
+        public static int IndexOf(BoosterType type) => Array.IndexOf(Order, type);
+
+        /// <summary>bc_1..bc_4: số booster đang có lúc gửi event; CHƯA UNLOCK = 0.</summary>
+        public static int[] Counts()
+        {
+            var result = new int[4];
+            var inv = Eject.GetService<IBoosterInventory>();
+            if (inv == null) return result;
+
+            var order = Order;
+            for (var i = 0; i < order.Length && i < result.Length; i++)
+            {
+                result[i] = inv.IsUnlocked(order[i]) ? Math.Max(0, inv.GetQuantity(order[i])) : 0;
+            }
+            return result;
+        }
+
+        // bu_1..bu_4 / but_1..but_4 — Amobear Core tự giữ theo slot đăng ký ở bridge.
+        public static int[] UsedInLevel() => AmoreCoreLog.BoosterUsedInAttempt();
+
+        public static int[] UsedUntilEndLevel() => AmoreCoreLog.BoosterUsedUntilWin();
+    }
+}

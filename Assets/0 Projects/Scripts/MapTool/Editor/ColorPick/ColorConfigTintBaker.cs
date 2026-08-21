@@ -20,6 +20,7 @@ namespace BallSort.MapTool.Editor
                 }
                 Write(config.starMaterial, config.starColor, TintRId);
                 Write(config.keyMaterial, config.keyColor, TintRId);
+                Write(config.camouflageMaterial, config.camouflageColor, TintRId);
                 Write(config.sameColorInMaterial, config.sameColorInColor, TintRId);
                 Write(config.sameColorOutMaterial, config.sameColorOutColor, TintBId);
             }
@@ -35,6 +36,7 @@ namespace BallSort.MapTool.Editor
                 Read(config.mainMaterial, ref config.mainColor, TintRId);
                 Read(config.starMaterial, ref config.starColor, TintRId);
                 Read(config.keyMaterial, ref config.keyColor, TintRId);
+                Read(config.camouflageMaterial, ref config.camouflageColor, TintRId);
                 Read(config.sameColorInMaterial, ref config.sameColorInColor, TintRId);
                 Read(config.sameColorOutMaterial, ref config.sameColorOutColor, TintBId);
             }

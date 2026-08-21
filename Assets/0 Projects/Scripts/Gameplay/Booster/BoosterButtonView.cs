@@ -59,6 +59,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IGameToast _toast;
         [Inject] private readonly IGameAdsService _gameAdsService;
         [Inject] private readonly IGameCoinData _gameCoinData;
+        [Inject] private readonly IGameBoosterData _gameBoosterData;
         
         private int _quantityPerPurchase;
         private int _totalCoinCost;
@@ -78,6 +79,11 @@ namespace BallSort.Gameplay
             _consumedSubscription = _eventBus.SubscribeAsDisposable<BoosterConsumedEvent>(OnBoosterConsumed);
             _purchasedSubscription = _eventBus.SubscribeAsDisposable<BoosterPurchasedEvent>(OnBoosterPurchased);
 
+            if (_gameBoosterData != null)
+            {
+                _gameBoosterData.OnBoosterChange += OnBoosterChange;
+            }
+
             // Initialize() có thể chạy trước khi CommandManager.Awake() kịp set Instance.
             if (_type == BoosterType.Undo)
             {
@@ -96,11 +102,27 @@ namespace BallSort.Gameplay
             _consumedSubscription?.Dispose();
             _purchasedSubscription?.Dispose();
 
+            if (_gameBoosterData != null)
+            {
+                _gameBoosterData.OnBoosterChange -= OnBoosterChange;
+            }
+
             if (_commandManager != null)
             {
                 _commandManager.UndoStackChanged -= OnUndoStackChanged;
                 _commandManager = null;
             }
+        }
+
+        private void OnBoosterChange()
+        {
+            if (_gameBoosterData == null) return;
+            int quantity = _gameBoosterData.GetBoosterAmount(_type);
+            if (quantity > 0)
+            {
+                _isFree = false;
+            }
+            UpdateVisuals(quantity, _levelUnlock, _isUnlocked, _isFree);
         }
 
         private void SubscribeUndoAvailability()

@@ -36,6 +36,7 @@ namespace BallSort
             var reqId = LiveOpsAnalytics.Ads.Offered(AdFormat.Rewarded, pl);
             _pendingRewardOffers[placement] = reqId;
             Analytics.AnalyticsDebug.Log($"ad_offered rewarded placement={pl} reqId={reqId}");
+            Analytics.Amore.AmoreAdsTracker.LogRvOffer(placement);
         }
 
         public bool TryShowInter(InterPlacement placement, Action onComplete, Action onFail)
@@ -65,6 +66,7 @@ namespace BallSort
 
             var reqId = LiveOpsAnalytics.Ads.Offered(AdFormat.Interstitial, pl);
             LiveOpsAnalytics.Ads.Requested(reqId, AdFormat.Interstitial, pl);
+            Analytics.Amore.AmoreAdsTracker.LogIntOffer(placement);
 
             var interReady = AdsManager.Instance.IsInterstitialReady;
 
@@ -123,9 +125,15 @@ namespace BallSort
             }
 
             if (_pendingRewardOffers.TryGetValue(placement, out var reqId))
+            {
                 _pendingRewardOffers.Remove(placement);
+            }
             else
+            {
+                // Show mà không qua NotifyRewardOffered -> vẫn tính là 1 offer (khớp LiveOps).
                 reqId = LiveOpsAnalytics.Ads.Offered(AdFormat.Rewarded, pl);
+                Analytics.Amore.AmoreAdsTracker.LogRvOffer(placement);
+            }
 
             LiveOpsAnalytics.Ads.Requested(reqId, AdFormat.Rewarded, pl);
             Analytics.AnalyticsDebug.Log($"ad_requested rewarded placement={pl} reqId={reqId}");
@@ -168,11 +176,11 @@ namespace BallSort
             return false;
         }
 
-        public bool CanShowReward(RewardPlacement placement) => _isAdsEnabled && _adsConfigService.CanShowReward(placement);
+        public bool CanShowReward(RewardPlacement placement) => _isAdsEnabled && _adsConfigService.CanShowReward(placement) && AdsManager.Instance.IsRewardedReady;
 
 
         public bool CanShowInter(InterPlacement placement) =>
-            _isAdsEnabled && !_purchasedData.IsRemoveAdsPurchased() && _adsConfigService.CanShowInter(placement);
+            _isAdsEnabled && !_purchasedData.IsRemoveAdsPurchased() && _adsConfigService.CanShowInter(placement) &&  AdsManager.Instance.IsInterstitialReady;
 
         // Placement là enum OPEN của registry -> chuẩn hoá tên game về snake_case, ghi nguyên văn.
         private static string Snake(string pascal)

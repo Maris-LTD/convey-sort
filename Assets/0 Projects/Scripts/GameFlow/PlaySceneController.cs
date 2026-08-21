@@ -58,6 +58,7 @@ namespace BallSort.GameFlow
         private void HandlePlayClicked()
         {
             int currentLevel = _gameUserData.Level;
+            AmoreCoreEvents.GameLoadingFromHome();
             GotoInGame(currentLevel);
         }
 

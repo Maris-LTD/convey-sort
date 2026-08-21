@@ -1,3 +1,5 @@
+using BallSort.Adapter;
+
 namespace BallSort.Gameplay
 {
     public static class LevelMovementApplier
@@ -10,7 +12,8 @@ namespace BallSort.Gameplay
             if (data == null) return;
 
             bool authored = defaultOutOfDuration > 0f;
-            data.movingPointVelocity = authored && speedMoving > 0f ? speedMoving : FallbackVelocity;
+            var baseValue = authored && speedMoving > 0f ? speedMoving : FallbackVelocity;
+            data.movingPointVelocity = baseValue + GameConfigAdapter.MovingSpeedBalance; 
             data.defaultOutOfHolderDuration = authored ? defaultOutOfDuration : FallbackOutOfDuration;
         }
     }

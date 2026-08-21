@@ -20,6 +20,12 @@ namespace BallSort.Gameplay
             if (prefab == null || _spawner == null) return;
 
             _screwInstance = _spawner.Spawn(prefab, _view.transform.position, _view.transform.rotation, _view.transform);
+            if (_screwInstance == null) return;
+
+            var screwTransform = _screwInstance.transform;
+            screwTransform.localPosition = Vector3.zero;
+            screwTransform.localRotation = Quaternion.identity;
+            screwTransform.localScale = Vector3.one;
         }
 
         public void Unbind()

@@ -146,7 +146,6 @@ namespace BallSort.Gameplay.Services
         {
             CheckGameStatus();
         }
-
         private void CheckGameStatus()
         {
             if (currentStatus != GameStatus.InGame) return;

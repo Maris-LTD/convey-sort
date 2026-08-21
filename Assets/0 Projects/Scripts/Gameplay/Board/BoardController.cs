@@ -86,28 +86,33 @@ namespace BallSort.Gameplay.Board
             else StopWarning();
         }
 
+        private int _currentCapacity;
+
         public void SetupPath(List<TrackData> tracksData, int totalSlots, float movingSpeed,
-            float defaultOutOfDuration = 0f)
+            float defaultOutOfDuration = 0f, int extraSlots = 0)
         {
             LevelMovementApplier.Apply(movementData, movingSpeed, defaultOutOfDuration);
 
             // Clear and setup path tracks
             _pathManager.SetupTracks(tracksData, pathTrackPrefab, transform);
 
+            _currentCapacity = totalSlots;
+            int totalPhysicalSlots = totalSlots + extraSlots;
+
             var totalLength = _pathManager.GetTotalPathLength();
-            Segment = totalSlots > 0 ? totalLength / totalSlots : 0f;
+            Segment = totalPhysicalSlots > 0 ? totalLength / totalPhysicalSlots : 0f;
 
             if (movementData != null && movementData.movingPointVelocity > 0f)
             {
                 movementData.outOfHolderDuration = Segment / movementData.movingPointVelocity;
             }
 
-            // Setup slot points
-            _slotManager.SetupSlots(totalSlots, Segment, slotPointPrefab, transform);
+            // Setup slot points for total physical slots
+            _slotManager.SetupSlots(totalPhysicalSlots, Segment, slotPointPrefab, transform);
 
             if (_pathManager.PathTracks.Count > 0 && totalLength > 0f)
             {
-                if (totalSlots > 0)
+                if (totalPhysicalSlots > 0)
                 {
                     _slotManager.UpdateSlotPositions(_pathManager, isForward);
                 }
@@ -139,30 +144,34 @@ namespace BallSort.Gameplay.Board
 
         public void AddSlotRuntime(int slotToAdd = 1)
         {
+            _currentCapacity += slotToAdd;
             float totalLength = _pathManager.GetTotalPathLength();
 
-            for (int i = 0; i < slotToAdd; i++)
+            if (_currentCapacity > _slotManager.SlotPoints.Count)
             {
-                _slotManager.AddSlotRuntime(slotPointPrefab, transform, totalLength);
-            }
+                int slotsToSpawn = _currentCapacity - _slotManager.SlotPoints.Count;
+                for (int i = 0; i < slotsToSpawn; i++)
+                {
+                    _slotManager.AddSlotRuntime(slotPointPrefab, transform, totalLength);
+                }
 
-            // Recalculate Segment and update outOfHolderDuration
-            int totalSlots = _slotManager.SlotPoints.Count;
-            Segment = totalSlots > 0 ? totalLength / totalSlots : 0f;
+                int totalPhysicalSlots = _slotManager.SlotPoints.Count;
+                Segment = totalPhysicalSlots > 0 ? totalLength / totalPhysicalSlots : 0f;
 
-            if (movementData != null && movementData.movingPointVelocity > 0f)
-            {
-                movementData.outOfHolderDuration = Segment / movementData.movingPointVelocity;
-            }
+                if (movementData != null && movementData.movingPointVelocity > 0f)
+                {
+                    movementData.outOfHolderDuration = Segment / movementData.movingPointVelocity;
+                }
 
-            if (_pathManager.PathTracks.Count > 0 && totalSlots > 0 && totalLength > 0f)
-            {
-                _slotManager.UpdateSlotPositions(_pathManager, isForward);
+                if (_pathManager.PathTracks.Count > 0 && totalPhysicalSlots > 0 && totalLength > 0f)
+                {
+                    _slotManager.UpdateSlotPositions(_pathManager, isForward);
+                }
             }
 
             _gameAudio.Play(SfxId.Add2);
             _gameHaptic.Play(HapticType.Success);
-            _eventBus.Publish(new MaxSlotChangedEvent(){NewMaxCount = totalSlots});
+            _eventBus.Publish(new MaxSlotChangedEvent(){NewMaxCount = _currentCapacity});
         }
 
         public PathTrack GetPath(int pathId) => _pathManager.GetPath(pathId);
@@ -174,6 +183,8 @@ namespace BallSort.Gameplay.Board
         public int GetPathId(PathTrack pathTrack) => _pathManager.GetPathId(pathTrack);
 
         public float GetTotalPathLength() => _pathManager.GetTotalPathLength();
+
+        public IReadOnlyList<PathTrack> GetOrderedTracks() => _pathManager.GetOrderedTracks();
 
         public double GetCumulativeDistance(Vector3 pos) => _pathManager.GetCumulativeDistance(pos);
 

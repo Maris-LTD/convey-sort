@@ -7,7 +7,7 @@ namespace BallSort.Gameplay.Modifiers
     {
         private static readonly Dictionary<Type, Type> Mapping = new();
         private static bool _initialized;
-        private const string Prefix = "BallSort.Gameplay."; 
+        private const string Prefix = "BallSort.Gameplay.";
 
         private static void Initialize()
         {
@@ -15,7 +15,7 @@ namespace BallSort.Gameplay.Modifiers
 
             // Register mappings. If class names do not exist in the assembly yet,
             // they will be ignored gracefully without compile errors.
-            RegisterMapping(Prefix + nameof(HiddenMoverModifier), Prefix +  nameof(HiddenMoverView));
+            RegisterMapping(Prefix + nameof(HiddenMoverModifier), Prefix + nameof(HiddenMoverView));
             RegisterMapping(Prefix + nameof(ContainerHolderModifier), Prefix + nameof(ContainerViewHolderModifier));
             RegisterMapping(Prefix + nameof(GlassRoomHolderModifier), Prefix + nameof(GlassRoomViewHolderModifier));
             RegisterMapping(Prefix + nameof(SameColorHolderModifier), Prefix + nameof(SameColorViewHolderModifier));
@@ -27,7 +27,9 @@ namespace BallSort.Gameplay.Modifiers
             RegisterMapping(Prefix + nameof(StarMoverModifier), Prefix + nameof(StarMoverViewModifier));
             RegisterMapping(Prefix + nameof(StarHolderModifier), Prefix + nameof(StarViewHolderModifier));
             RegisterMapping(Prefix + nameof(LongMoverModifier), Prefix + nameof(LongMoverViewModifier));
-
+            RegisterMapping(Prefix + nameof(GarageHolderModifier), Prefix + nameof(GarageViewHolderModifier));
+            RegisterMapping(Prefix + nameof(CamouflageMoverModifier), Prefix + nameof(CamouflageMoverViewModifier));
+            RegisterMapping(Prefix + nameof(ChainedMoverModifier), Prefix + nameof(ChainedMoverViewModifier));
             _initialized = true;
         }
 

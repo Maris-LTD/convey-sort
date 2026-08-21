@@ -13,7 +13,7 @@ namespace BallSort.GameData
         // Trần content: level từ MaxLevelIndex + 1 trở lên chưa được kiểm logic nên không phát ra.
         // ĐẶT -1 (hay bất kỳ giá trị ≤ 0) = TẮT HẲN: không bốc lại màn, không kẹp bundled, trần
         // position trả hoàn toàn về LevelProvider.Count. Đó là công tắc chính thức, không phải hack.
-        public const int MaxLevelIndex = 189;
+        public const int MaxLevelIndex = -1;
         public const int RepeatMinLevelIndex = 20;
         public const float ReadyTimeoutSeconds = 3f;
 
@@ -126,7 +126,7 @@ namespace BallSort.GameData
         // Mỗi vị trí chỉ kêu một lần: Home đọc lại levelType liên tục, không lọc thì log thành rác.
         [System.Diagnostics.Conditional("UNITY_EDITOR")]
         [System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
-        private static void WarnIfSilentlyBundled(int pos)
+        private static void    WarnIfSilentlyBundled(int pos)
         {
             if (pos <= 0 || !LiveOps.IsInitialized) return;
             if (LiveOps.Levels.GetInfo(pos) == null) return;   // gap thật — bundled là đúng

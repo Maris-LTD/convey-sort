@@ -56,7 +56,11 @@ namespace BallSort.Gameplay
         public void Dispose()
         {
             _holder = null;
-            _backlog.Clear();
+
+            while (_backlog.Count > 0)
+            {
+                _backlog.Dequeue()?.Dispose();
+            }
         }
 
         public bool OverrideInitialMovers(System.Collections.Generic.List<GameData.MoverData> rawMovers, System.Collections.Generic.List<Mover> targetMovers, System.Func<GameData.MoverData, Mover> instantiator)

@@ -114,6 +114,11 @@ namespace MNV
                 btnReFill.gameObject.SetActive(true);
                 btnOk.gameObject.SetActive(false);
             }
+
+            if (!_gameAdsService.CanShowReward(RewardPlacement.RefillLives))
+            {
+                btnGetMore.gameObject.SetActive(false);
+            }
         }
     }
 }
