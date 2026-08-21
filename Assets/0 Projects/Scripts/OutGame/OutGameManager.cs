@@ -11,6 +11,8 @@ namespace BallSort.OutGame
         [SerializeField] private HomePage homePage;
         
         private LoadingPopup _loadingPopup;
+        private bool _tweenDone;
+        private bool _levelReady;
         
         [Inject] readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameLiveData _gameLiveData;
@@ -84,8 +86,27 @@ namespace BallSort.OutGame
 
         private void HandleOnPlayClicked()
         {
+            _tweenDone = false;
+            _levelReady = false;
             OnPlayClicked?.Invoke();
-            _loadingPopup.TweenProgress(1, 0.5f, () => _gamePopup.Hide<LoadingPopup>());
+            _loadingPopup.TweenProgress(1, 0.5f, () =>
+            {
+                _tweenDone = true;
+                TryHideLoading();
+            });
+        }
+
+        public void FinishPlayLoading()
+        {
+            _levelReady = true;
+            TryHideLoading();
+        }
+
+        private void TryHideLoading()
+        {
+            if (!_tweenDone || !_levelReady) return;
+
+            _gamePopup.Hide<LoadingPopup>();
         }
     }
 }

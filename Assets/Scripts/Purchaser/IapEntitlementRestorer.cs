@@ -27,6 +27,9 @@ namespace MNV
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
         {
+            if (!BallSort.Global.AppBuildVariant.IapEnabled)
+                return;
+
             if (_instance != null)
                 return;
 

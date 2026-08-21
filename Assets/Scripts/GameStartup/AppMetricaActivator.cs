@@ -6,6 +6,9 @@ public static class AppMetricaActivator
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Activate()
     {
+        if (!BallSort.Global.AppBuildVariant.TrackingEnabled)
+            return;
+
 #if UNITY_ANDROID
         string apiKey = "99eabdfd-2fdd-4975-96b7-4a34db75d43f";
 #elif UNITY_IOS

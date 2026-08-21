@@ -37,6 +37,11 @@ namespace MNV
 
         void Start()
         {
+            if (!BallSort.Global.AppBuildVariant.IapEnabled)
+            {
+                return;
+            }
+
             _gate = new IapProcessingGate(this);
             _context = Eject.GetService<IGameContextService>();
 

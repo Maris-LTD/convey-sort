@@ -1,3 +1,4 @@
+using BallSort.Global;
 using UnityEngine;
 
 namespace BallSort.Utils
@@ -8,7 +9,7 @@ namespace BallSort.Utils
 
         public static bool isTestMode
         {
-            get => _isTestMode ?? Debug.isDebugBuild;
+            get => _isTestMode ?? AppBuildVariant.TestToolsEnabled;
             set => _isTestMode = value;
         }
 
