@@ -18,7 +18,10 @@ namespace BallSort.GameFlow
             Application.targetFrameRate = 60;
 
 #if !UNITY_EDITOR
-           Debug.unityLogger.logEnabled = false;
+            if (!Global.AppBuildVariant.ConsoleLoggingEnabled)
+            {
+                Debug.unityLogger.logEnabled = false;
+            }
 #endif
         }
 

@@ -53,6 +53,7 @@ namespace BallSort.Analytics.Amore
 
         public static void CoinEarn(int amount, string liveOpsSource)
         {
+            if (!AmoreCoreBridge.IsInitialized) return;
 
             if (liveOpsSource == LoaGame.Source.RewardedAd)
                 AmoreAdsTracker.ReportRewardCoin(amount);
@@ -72,6 +73,7 @@ namespace BallSort.Analytics.Amore
         /// <param name="amount">DƯƠNG nếu nhận coin, ÂM nếu tiêu coin (theo sheet Event).</param>
         public static void Coin(int amount, string source)
         {
+            if (!AmoreCoreBridge.IsInitialized) return;
             if (amount == 0 || string.IsNullOrEmpty(source)) return;
             var balance = UserData.Data.coin;   // gọi SAU khi số dư đã đổi
             AmoreDebug.Event("CoinTransaction",
@@ -83,6 +85,7 @@ namespace BallSort.Analytics.Amore
         /// <param name="amount">Số life thay đổi (dương khi được tăng).</param>
         public static void Life(int amount, string source)
         {
+            if (!AmoreCoreBridge.IsInitialized) return;
             if (amount == 0 || string.IsNullOrEmpty(source)) return;
             var infinity = UserData.IsUnlimitedLife;
             var balance = infinity ? -1 : UserData.Data.life;   // infinity -> gửi -1 (theo sheet)

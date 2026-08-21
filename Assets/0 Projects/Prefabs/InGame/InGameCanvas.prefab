@@ -1239,6 +1239,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1179185052560103421}
+  - component: {fileID: 8666186413876255304}
   m_Layer: 0
   m_Name: Top
   m_TagString: Untagged
@@ -1266,6 +1267,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -110}
   m_SizeDelta: {x: 0, y: 220}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &8666186413876255304
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2601464157424986030}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2650426099418362784
 GameObject:
   m_ObjectHideFlags: 0
@@ -1534,6 +1547,7 @@ GameObject:
   - component: {fileID: 5855579619163194019}
   - component: {fileID: 1948529180183589415}
   - component: {fileID: 7668070303804424915}
+  - component: {fileID: 5646349590852755293}
   m_Layer: 0
   m_Name: InGameCanvas
   m_TagString: Untagged
@@ -1656,6 +1670,46 @@ MonoBehaviour:
   hideDelay: 1.5
   showEase: 9
   hideEase: 8
+--- !u!114 &5646349590852755293
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3524426447355377781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af8716886590e6c4eaa23db10502edf6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Utils.BuildVariantEvent
+  runIn: 4
+  onAwake:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 6430655480788999685}
+        m_TargetAssemblyTypeName: UnityEngine.CanvasGroup, UnityEngine
+        m_MethodName: set_alpha
+        m_Mode: 4
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 8666186413876255304}
+        m_TargetAssemblyTypeName: UnityEngine.CanvasGroup, UnityEngine
+        m_MethodName: set_alpha
+        m_Mode: 4
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &3790157076908855566
 GameObject:
   m_ObjectHideFlags: 0
@@ -2713,6 +2767,7 @@ GameObject:
   - component: {fileID: 5077587259317517746}
   - component: {fileID: 1568714276581255468}
   - component: {fileID: 6318303596284716600}
+  - component: {fileID: 6430655480788999685}
   m_Layer: 0
   m_Name: Bottom
   m_TagString: Untagged
@@ -2791,6 +2846,18 @@ MonoBehaviour:
     buttonView: {fileID: 8144730248968435648}
   - type: 3
     buttonView: {fileID: 4350733264138384989}
+--- !u!225 &6430655480788999685
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5887285188830099457}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &5895792003831461135
 GameObject:
   m_ObjectHideFlags: 0

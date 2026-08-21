@@ -5,6 +5,7 @@ using BallSort.GameData;
 using BallSort.GameFlow;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
+using BallSort.Global;
 using DG.Tweening;
 using Electron.Eject;
 using MNV;
@@ -132,7 +133,7 @@ namespace BallSort.Gameplay
                 _gamePopup.Show<MNV.WarningPopup.WarningPopup>();
             }
             
-            settingButton.gameObject.SetActive(level > _quickSpamLevel);
+            settingButton.gameObject.SetActive(!AppBuildVariant.QuickSpamUiGateEnabled || level > _quickSpamLevel);
         }
 
         public void ShowUI(bool withAnim)

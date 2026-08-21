@@ -22,7 +22,7 @@ namespace BallSort
         }
 
 
-        private bool _isAdsEnabled = true;
+        private bool _isAdsEnabled = Global.AppBuildVariant.AdsEnabledByDefault;
 
 
         private readonly Dictionary<RewardPlacement, string> _pendingRewardOffers = new();

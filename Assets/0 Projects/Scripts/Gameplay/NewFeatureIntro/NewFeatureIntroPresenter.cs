@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using BallSort.Gameplay.Services;
+using BallSort.Tutorial;
 using MNV;
 using MNV.WinPopup;
 using UnityEngine;
@@ -15,6 +16,9 @@ namespace BallSort.Gameplay
 
         public bool TryShow(int levelIndex, IGamePause gamePause, Action onClosed)
         {
+            if (!TutorialManager.IsTutorialEnabled)
+                return false;
+
             FeatureEntry feature = GetFeatureForLevel(levelIndex);
             if (feature == null)
                 return false;

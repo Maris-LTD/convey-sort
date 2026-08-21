@@ -32,6 +32,9 @@ namespace BallSort.Analytics.Amore
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
         {
+            if (!AmoreCoreBridge.IsInitialized)
+                return;
+
             var go = new GameObject("AmoreAdsTracker");
             DontDestroyOnLoad(go);
             go.AddComponent<AmoreAdsTracker>();

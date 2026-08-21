@@ -10,9 +10,10 @@ namespace BallSort.Utils
 {
     /// <summary>
     /// Bung hiệu ứng tại điểm chạm, bất cứ lúc nào chạm vào màn hình.
-    /// Tự dựng 1 Canvas Overlay riêng nằm trên toàn bộ UI và KHÔNG có GraphicRaycaster,
-    /// nên hiệu ứng không bao giờ ăn tranh touch của nút bên dưới.
-    /// Đặt component này ở scene persistent (Loading) như HapticManager.
+    /// Dùng Canvas đặt sẵn trên scene (gán vào effectCanvas), nên tắt GraphicRaycaster
+    /// của canvas đó để hiệu ứng không bao giờ ăn tranh touch của nút bên dưới.
+    /// Đặt component này ở scene persistent (Loading) như HapticManager,
+    /// và để canvas làm con của nó để sống qua các lần load scene.
     /// </summary>
     public class TouchEffectManager : SingletonDontDestroy<TouchEffectManager>
     {
@@ -20,9 +21,9 @@ namespace BallSort.Utils
         [SerializeField] private TouchEffectView effectPrefab;
         [SerializeField] private int preloadCount = 3;
 
-        [Header("Canvas tự dựng")]
-        [SerializeField] private int sortingOrder = 5000;
-        [SerializeField] private Vector2 referenceResolution = new Vector2(1080f, 2160f);
+        [Header("Canvas trên scene")]
+        [SerializeField] private Canvas effectCanvas;
+        [SerializeField] private RectTransform effectRoot;
 
         [Header("Input")]
         [SerializeField] private bool playOnMouse = true;
@@ -31,6 +32,7 @@ namespace BallSort.Utils
         private readonly Queue<TouchEffectView> _free = new();
         private Action<TouchEffectView> _release;
         private RectTransform _root;
+        private Camera _uiCamera;
         private bool _ready;
         
         public bool IsEnabled { get; set; } = true;
@@ -48,8 +50,10 @@ namespace BallSort.Utils
                 return;
             }
 
+            if (!ResolveCanvas())
+                return;
+
             _release = Release;
-            BuildCanvas();
 
             for (int i = 0; i < preloadCount; i++)
                 _free.Enqueue(CreateInstance());
@@ -57,21 +61,30 @@ namespace BallSort.Utils
             _ready = true;
         }
 
-        private void BuildCanvas()
+        private bool ResolveCanvas()
         {
-            var go = new GameObject("TouchEffectCanvas", typeof(Canvas), typeof(CanvasScaler));
-            go.transform.SetParent(transform, false);
+            if (effectCanvas == null && effectRoot != null)
+                effectCanvas = effectRoot.GetComponentInParent<Canvas>();
 
-            var canvas = go.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = sortingOrder;
+            if (effectCanvas == null)
+            {
+                Debug.LogWarning("[TouchEffectManager] Chưa gán effectCanvas -> không bung gì cả.", this);
+                return false;
+            }
 
-            var scaler = go.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = referenceResolution;
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-            
-            _root = (RectTransform)go.transform;
+            _root = effectRoot != null ? effectRoot : effectCanvas.transform as RectTransform;
+
+            if (_root == null)
+            {
+                Debug.LogWarning("[TouchEffectManager] effectCanvas không có RectTransform hợp lệ.", this);
+                return false;
+            }
+
+            _uiCamera = effectCanvas.renderMode == RenderMode.ScreenSpaceOverlay
+                ? null
+                : effectCanvas.worldCamera;
+
+            return true;
         }
 
         private TouchEffectView CreateInstance()
@@ -126,7 +139,7 @@ namespace BallSort.Utils
             TouchEffectView view = _free.Count > 0 ? _free.Dequeue() : CreateInstance();
 
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                    _root, screenPosition, null, out Vector2 local))
+                    _root, screenPosition, _uiCamera, out Vector2 local))
             {
                 _free.Enqueue(view);
                 return;
