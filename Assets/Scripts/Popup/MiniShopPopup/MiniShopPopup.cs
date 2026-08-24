@@ -29,6 +29,7 @@ namespace MNV
         private bool _isFullShown;
 
         private List<ShopItem> _allItems;
+        private readonly List<ShopItem> _validItems = new();
         private readonly List<ShopItem> _showedItems = new();
 
         protected override void Awake()
@@ -64,9 +65,12 @@ namespace MNV
 
             _allItems.ForEach(x => x.gameObject.SetActive(false));
 
-            var initialPackIds = miniShopPackProvider.GetInitialPackIds(_allItems);
+            _validItems.Clear();
+            _validItems.AddRange(_allItems.Where(x => x.ValidateShow()));
 
-            foreach (var item in _allItems)
+            var initialPackIds = miniShopPackProvider.GetInitialPackIds(_validItems);
+
+            foreach (var item in _validItems)
             {
                 if (!initialPackIds.Contains(item.Id))
                     continue;
@@ -89,7 +93,7 @@ namespace MNV
 
             bgCanvasGroup.alpha = 0f;
             _contentCanvasGroup.alpha = 0f;
-            moreOfferButton.gameObject.SetActive(_showedItems.Count < _allItems.Count);
+            moreOfferButton.gameObject.SetActive(_showedItems.Count < _validItems.Count);
 
             // Đặt offset và chạy sweep trước khi fade để tránh nháy 1 frame ở vị trí cuối.
             PlaySweepAnimation(_showedItems);
@@ -135,7 +139,7 @@ namespace MNV
             scrollRect.enabled = true;
             moreOfferButton.gameObject.SetActive(false);
 
-            foreach (var item in _allItems)
+            foreach (var item in _validItems)
             {
                 if (item.gameObject.activeSelf)
                     continue;
@@ -156,9 +160,11 @@ namespace MNV
                 item.Refresh();
             }
 
-            var activeItems = _allItems.Where(i => i.gameObject.activeSelf).ToList();
+            _showedItems.RemoveAll(i => !i.gameObject.activeSelf);
+            _validItems.RemoveAll(i => !i.ValidateShow());
+
             UpdateSpacingGroups();
-            PlaySweepAnimation(activeItems);
+            PlaySweepAnimation(_showedItems);
         }
 
         private void PlaySweepAnimation(List<ShopItem> items)
