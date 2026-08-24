@@ -3471,6 +3471,7 @@ GameObject:
   - component: {fileID: 501246139869998410}
   - component: {fileID: 4990130765407185233}
   - component: {fileID: 4759515976626048250}
+  - component: {fileID: 8484479637551422199}
   m_Layer: 5
   m_Name: Leaderboard
   m_TagString: Untagged
@@ -3513,7 +3514,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MNV.LeaderboardPage
   duration: 0.25
   loop: {fileID: 5523101376295626980}
-  weeklyRewardClaimer: {fileID: 0}
+  weeklyRewardClaimer: {fileID: 8484479637551422199}
   infoButton: {fileID: 3690657131485644608}
   lockObject: {fileID: 1593436640118764975}
   leaderboardContent: {fileID: 5005558592902789927}
@@ -3554,6 +3555,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7b80ed310cee2549ba2b96b1783103f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.LeaderboardTestHelper
+--- !u!114 &8484479637551422199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6117175842178660909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2fae2e940d23384fbe89e033f57da9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MNV.WeeklyRewardClaimer
+  loopLeaderboard: {fileID: 5523101376295626980}
+  fallbackTitle: Season Rewards!
 --- !u!1 &7026176309814182947
 GameObject:
   m_ObjectHideFlags: 0
