@@ -69,19 +69,23 @@ namespace BallSort.Gameplay
 
         private void TrySpawnCapsule(GroupViewContext ctx)
         {
-            if (ctx.capsule != null || ctx.moverViews.Count < 2) return;
+            if (ctx.moverViews.Count < 2) return;
+            if (ctx.capsule != null && ctx.capsuleHalf != null) return;
 
             var prefab = Resources.Load<GameObject>(CapsulePath);
             if (prefab == null) return; // Null-safe: art not authored yet -> balls still travel, just no connector.
 
             var pos = ctx.moverViews[0].transform.position;
 
-            ctx.capsule = SpawnCapsule(prefab, pos);
-            if (ctx.capsule == null) return;
+            if (ctx.capsule == null)
+            {
+                ctx.capsule = SpawnCapsule(prefab, pos);
+                if (ctx.capsule == null) return;
 
-            var front = ResolveFront(ctx);
-            var back = ctx.moverViews.FirstOrDefault(v => v != front) ?? ctx.moverViews[0];
-            ctx.capsule.Bind(front, back, new LongMoverSeamDetector(_boardService));
+                var front = ResolveFront(ctx);
+                var back = ctx.moverViews.FirstOrDefault(v => v != front) ?? ctx.moverViews[0];
+                ctx.capsule.Bind(front, back, new LongMoverSeamDetector(_boardService));
+            }
 
             ctx.capsuleHalf = SpawnCapsule(prefab, pos);
             ctx.capsule.AttachSeamHalf(ctx.capsuleHalf);

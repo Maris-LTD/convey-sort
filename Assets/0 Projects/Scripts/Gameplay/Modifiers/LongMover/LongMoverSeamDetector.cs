@@ -6,15 +6,21 @@ namespace BallSort.Gameplay
     public class LongMoverSeamDetector
     {
         private readonly IBoardService _boardService;
+        private readonly LongMoverTrackJunctions _junctions;
 
         private Transform _frontParent;
         private Transform _backParent;
         private int _frontTrackId = -1;
         private int _backTrackId = -1;
 
+        private bool _hasSplit;
+        private Vector3 _frontEdge;
+        private Vector3 _backEdge;
+
         public LongMoverSeamDetector(IBoardService boardService)
         {
             _boardService = boardService;
+            _junctions = new LongMoverTrackJunctions(boardService);
         }
 
         public bool IsStraddlingSeam(LongMoverModifier modifier, IGameplayRegistry registry)
@@ -31,20 +37,48 @@ namespace BallSort.Gameplay
         {
             if (_boardService == null || front == null || back == null) return false;
 
-            var mod = LongMoverReception.GetModifier(front.Mover);
-            if (mod != null && LongMoverSeamCatchUp.IsActive(mod.GroupId)) return true;
+            float endsSqr = SqrXY(front.transform.position, back.transform.position);
+            if (!_junctions.CanSplit(endsSqr)) return DropSplit();
 
-            if (front.movement == null || back.movement == null) return false;
-            if (front.movement.TargetObject == null || back.movement.TargetObject == null) return false;
+            if (!TryGetArc(front.transform, ref _frontParent, ref _frontTrackId, out double frontDist))
+            {
+                return DropSplit();
+            }
 
-            double total = _boardService.GetTotalPathLength();
-            if (total <= 0.0) return false;
+            if (!TryGetArc(back.transform, ref _backParent, ref _backTrackId, out double backDist))
+            {
+                return DropSplit();
+            }
 
-            if (!TryGetArc(front.transform, ref _frontParent, ref _frontTrackId, out double frontDist)) return false;
-            if (!TryGetArc(back.transform, ref _backParent, ref _backTrackId, out double backDist)) return false;
+            if (_junctions.TryFindCrossing(backDist, frontDist, endsSqr, out var junction,
+                    out bool frontIsDownstream))
+            {
+                _frontEdge = frontIsDownstream ? junction.entry : junction.exit;
+                _backEdge = frontIsDownstream ? junction.exit : junction.entry;
+                _hasSplit = true;
+                return true;
+            }
 
-            double gap = _boardService.IsForward ? frontDist - backDist : backDist - frontDist;
-            return gap < total * -0.5;
+            if (_hasSplit)
+            {
+                var mod = LongMoverReception.GetModifier(front.Mover);
+                if (mod != null && LongMoverSeamCatchUp.IsActive(mod.GroupId)) return true;
+            }
+
+            return DropSplit();
+        }
+
+        public bool TryGetSplitEdges(out Vector3 frontEdge, out Vector3 backEdge)
+        {
+            frontEdge = _frontEdge;
+            backEdge = _backEdge;
+            return _hasSplit;
+        }
+
+        private bool DropSplit()
+        {
+            _hasSplit = false;
+            return false;
         }
 
         private bool TryGetArc(Transform ball, ref Transform cachedParent, ref int cachedTrackId,
@@ -75,28 +109,11 @@ namespace BallSort.Gameplay
             return track != null ? _boardService.GetPathId(track) : -1;
         }
 
-        public bool TryGetSeamBounds(out Vector3 wrapEntry, out Vector3 wrapExit)
+        private static float SqrXY(Vector3 a, Vector3 b)
         {
-            wrapEntry = default;
-            wrapExit = default;
-
-            if (_boardService == null) return false;
-
-            var tracks = _boardService.GetOrderedTracks();
-            if (tracks == null || tracks.Count == 0) return false;
-
-            var first = tracks[0];
-            var last = tracks[tracks.Count - 1];
-            if (first == null || last == null) return false;
-            if (first.SplineComputer == null || last.SplineComputer == null) return false;
-
-            Vector3 chainStart = first.SplineComputer.Evaluate(0.0).position;
-            Vector3 chainEnd = last.SplineComputer.Evaluate(1.0).position;
-
-            bool forward = _boardService.IsForward;
-            wrapEntry = forward ? chainStart : chainEnd;
-            wrapExit = forward ? chainEnd : chainStart;
-            return true;
+            float dx = a.x - b.x;
+            float dy = a.y - b.y;
+            return dx * dx + dy * dy;
         }
     }
 }

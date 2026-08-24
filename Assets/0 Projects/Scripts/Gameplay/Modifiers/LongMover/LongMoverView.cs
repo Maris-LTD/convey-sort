@@ -136,7 +136,7 @@ namespace BallSort.Gameplay
 
         private void UpdateSeamState()
         {
-            if (_seamDetector == null || _front == null || _back == null || _seamHalf == null) return;
+            if (_seamDetector == null || _front == null || _back == null) return;
 
             if (_seamDetector.IsStraddlingSeam(_frontView, _backView))
             {
@@ -149,15 +149,17 @@ namespace BallSort.Gameplay
 
         private void EnterSplit()
         {
-            if (!_seamDetector.TryGetSeamBounds(out Vector3 wrapEntry, out Vector3 wrapExit)) return;
+            if (!_seamDetector.TryGetSplitEdges(out Vector3 frontEdge, out Vector3 backEdge)) return;
 
             _splitActive = true;
             _halfAnchor = _front;
             _halfAnchorIsFront = true;
-            _halfEdge = wrapEntry;
+            _halfEdge = frontEdge;
+
+            if (_seamHalf == null) return;
 
             _seamHalf.gameObject.SetActive(true);
-            _seamHalf.BindHalf(_back, false, wrapExit);
+            _seamHalf.BindHalf(_back, false, backEdge);
         }
 
         private void ExitSplit()

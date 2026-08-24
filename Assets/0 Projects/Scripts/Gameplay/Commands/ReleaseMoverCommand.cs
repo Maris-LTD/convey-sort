@@ -69,11 +69,15 @@ namespace BallSort.Gameplay
 
             int count = 0;
             var seq = DOTween.Sequence();
-            
-            foreach (var info in ReleasedMovers)
+
+            int restored = 0;
+            bool aborted = false;
+
+            for (; restored < ReleasedMovers.Count; restored++)
             {
+                var info = ReleasedMovers[restored];
                 if (info.Mover == null) continue;
-                
+
                 // 1. Find if the mover is currently in any holder (destination holder)
                 Holder destHolder = null;
 
@@ -93,12 +97,14 @@ namespace BallSort.Gameplay
                 // 2. If it's in a destination holder, remove it model-wise and view-wise
                 if (destHolder != null)
                 {
-                    return false;
+                    aborted = true;
+                    break;
                 }
 
                 if (SourceHolder.Movers[info.SlotIndex] != null)
                 {
-                    return false;
+                    aborted = true;
+                    break;
                 }
 
                 // If it is still on the spline (not in any holder), stop spline movement
@@ -143,7 +149,13 @@ namespace BallSort.Gameplay
                     float inScale = mView.movement.MovementData != null ? mView.movement.MovementData.inScale : 1f;
                     seq.Insert(0,mView.transform.DOScale(inScale, duration).SetDelay((count++) * 0.1f));
                 }
-                
+            }
+
+            for (int i = 0; i < restored; i++)
+            {
+                var info = ReleasedMovers[i];
+                if (info.Mover == null) continue;
+
                 _eventBus.Publish(new MoverArrivedInHolderEvent()
                 {
                     Holder =  SourceHolder,
@@ -151,9 +163,11 @@ namespace BallSort.Gameplay
                     SlotIndex = info.SlotIndex,
                 });
             }
-            
+
             SourceHolder.UpdateClickableMovers();
-            
+
+            if (aborted) return false;
+
             seq.OnComplete(() =>
             {
                 foreach (var info in ReleasedMovers)
