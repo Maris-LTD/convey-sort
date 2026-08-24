@@ -774,12 +774,15 @@ MonoBehaviour:
   content: {fileID: 711221929715517046}
   closeButtons:
   - {fileID: 1133785867140198524}
-  alphaPanel: 250
+  alphaPanel: 255
   _infoButton: {fileID: 4945840623141267324}
   _slider: {fileID: 3363035896832562691}
   _scrollRect: {fileID: 4440718653720785439}
   _rewardGridContainer: {fileID: 1660484722466413683}
   _rewardCellPrefab: {fileID: 4678107067172919791, guid: 5fe72a06e335fbd469c88746c502e33b, type: 3}
+  _introScrollDelay: 0.35
+  _introScrollDuration: 1.2
+  _introScrollEase: 10
 --- !u!1 &4325095611434804758
 GameObject:
   m_ObjectHideFlags: 0

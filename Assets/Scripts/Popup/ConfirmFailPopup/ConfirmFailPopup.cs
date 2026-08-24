@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,6 +9,7 @@ namespace MNV
     [PopupPath("UI/Popups/ConfirmFailPopup")]
     public class ConfirmFailPopup : PopupBase
     {
+        [SerializeField] private TMP_Text title;
         [SerializeField] private Button confirmButton;
         [SerializeField] private HoldOnController holdOnController;
         [SerializeField] private RectTransform resourceContainer;
@@ -26,8 +28,9 @@ namespace MNV
             
         }
 
-        public void Init(bool withHoldOn, Action onConfirm = null)
+        public void Init(string titleString, bool withHoldOn, Action onConfirm = null)
         {
+            title.text = titleString;
             _sweepTween?.Kill();
             resourceContainer.anchoredPosition = Vector2.zero;
 

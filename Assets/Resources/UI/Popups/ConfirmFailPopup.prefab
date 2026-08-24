@@ -761,10 +761,22 @@ MonoBehaviour:
   closeButtons:
   - {fileID: 927010690210104881}
   alphaPanel: 253
+  title: {fileID: 2666920638528044226}
   confirmButton: {fileID: 6062995351009708419}
   holdOnController: {fileID: 7809916055054202006}
   resourceContainer: {fileID: 4354405097905267427}
   icon: {fileID: 5695547621124677995}
+--- !u!114 &2666920638528044226 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5463992127819978378, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+  m_PrefabInstance: {fileID: 7985218404625853000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!224 &4894493416426292820 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3259913439437483036, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
