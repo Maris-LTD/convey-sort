@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
+using MNV.RewardFly;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -46,6 +47,10 @@ namespace MNV.Weekly
         private Sequence seq;
         private bool sequenceFinished;
 
+        private readonly List<RectTransform> itemRects = new();
+        private readonly List<RewardFlySource> flySources = new();
+        private bool userDismissed;
+
         public override void Init()
         {
             if (closeButtons != null)
@@ -53,7 +58,10 @@ namespace MNV.Weekly
                 foreach (var button in closeButtons)
                 {
                     if (button != null)
+                    {
                         button.onClick.RemoveListener(Hide);
+                        button.onClick.AddListener(MarkUserDismissed);
+                    }
                 }
             }
 
@@ -158,7 +166,37 @@ namespace MNV.Weekly
             onClaim?.Invoke();
             onClaim = null;
 
+            MarkUserDismissed();
+
             Hide();
+        }
+
+        private void MarkUserDismissed()
+        {
+            UserData.CallALlEvent();
+            userDismissed = true;
+
+            flySources.Clear();
+            foreach (var rect in itemRects)
+            {
+                flySources.Add(RewardFlySource.Capture(rect));
+            }
+
+            RewardClaimFlyRunner.Reserve();
+        }
+
+        private void OnDisable()
+        {
+            PlayClaimFly();
+        }
+
+        private void PlayClaimFly()
+        {
+            if (!userDismissed)
+                return;
+
+            userDismissed = false;
+            RewardClaimFlyRunner.Play(rewards, flySources, spriteConfig);
         }
 
         private void KillSequence()
@@ -173,6 +211,7 @@ namespace MNV.Weekly
         private void PrepareItems(Vector3 originLocal)
         {
             ItemSize size = GetItemSize(rewards.Length);
+            itemRects.Clear();
 
             for (int i = 0; i < rewards.Length; i++)
             {
@@ -184,6 +223,7 @@ namespace MNV.Weekly
                 rect.localScale = Vector3.zero;
 
                 item.gameObject.SetActive(true);
+                itemRects.Add(item.IconRect);
             }
         }
 

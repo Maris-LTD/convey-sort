@@ -23,6 +23,7 @@ namespace MNV
         public event Action OnRevivePurchased;
 
         private List<ShopItem> _allItems;
+        private readonly List<ShopItem> _validItems = new();
         private readonly List<ShopItem> _shownItems = new();
 
         private void Awake()
@@ -64,7 +65,10 @@ namespace MNV
                 item.SetUp(_iapService.GetBundle(item.Id), () => OnPackPurchased(item));
             }
 
-            var packIds = shopPackProvider.GetInitialPackIds(_allItems).Take(MaxPacks).ToList();
+            _validItems.Clear();
+            _validItems.AddRange(_allItems.Where(i => i.ValidateShow()));
+
+            var packIds = shopPackProvider.GetInitialPackIds(_validItems).Take(MaxPacks).ToList();
 
             // Chỉ tắt gói KHÔNG được chọn, và tắt SAU khi SetUp (Refresh() bên trong SetUp tự gọi
             // SetActive() bật item lên). Không được tắt/bật gói đang hiện: Setup() còn chạy lại sau
@@ -78,7 +82,7 @@ namespace MNV
 
             foreach (var id in packIds)
             {
-                var item = _allItems.FirstOrDefault(i => i.Id == id);
+                var item = _validItems.FirstOrDefault(i => i.Id == id);
                 if (item == null)
                     continue;
 
