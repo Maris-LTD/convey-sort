@@ -9,13 +9,9 @@ namespace MNV
         [SerializeField] private Transform toastRoot;
 
         [SerializeField] private int preloadCount = 5;
-        [SerializeField] private int maxVisibleToast = 5;
 
         private readonly Queue<ToastItem> _pool = new();
         private readonly List<ToastItem> _active = new();
-
-        // chống spam cùng message
-        private readonly Dictionary<string, ToastItem> _showingMessages = new();
 
         protected override void Awake()
         {
@@ -28,11 +24,16 @@ namespace MNV
 
         private void CreatePoolItem()
         {
+            _pool.Enqueue(NewToast());
+        }
+
+        private ToastItem NewToast()
+        {
             ToastItem item = Instantiate(toastPrefab, toastRoot);
 
             item.gameObject.SetActive(false);
 
-            _pool.Enqueue(item);
+            return item;
         }
 
         public void Show(string message, float duration = 2f)
@@ -40,18 +41,7 @@ namespace MNV
             if (string.IsNullOrWhiteSpace(message))
                 return;
 
-            // Toast đang hiện -> cộng stack
-            if (_showingMessages.TryGetValue(message, out ToastItem existing))
-            {
-                existing.IncreaseStack(duration, ReleaseToast);
-                return;
-            }
-
-            // Giới hạn số toast trên màn hình
-            if (_active.Count >= maxVisibleToast)
-            {
-                ReleaseToast(_active[0]);
-            }
+            DismissActiveToasts();
 
             ToastItem toast = GetToast();
 
@@ -61,19 +51,33 @@ namespace MNV
 
             _active.Add(toast);
 
-            _showingMessages.Add(message, toast);
-
             toast.Show(message, duration, ReleaseToast);
         }
 
         private ToastItem GetToast()
         {
-            if (_pool.Count > 0)
-                return _pool.Dequeue();
+            while (_pool.Count > 0)
+            {
+                ToastItem item = _pool.Dequeue();
 
-            CreatePoolItem();
+                if (item != null && !item.IsBusy)
+                    return item;
+            }
 
-            return _pool.Dequeue();
+            return NewToast();
+        }
+
+        private void DismissActiveToasts()
+        {
+            for (int i = _active.Count - 1; i >= 0; i--)
+            {
+                ToastItem toast = _active[i];
+
+                _active.RemoveAt(i);
+
+                if (toast != null)
+                    toast.DismissImmediately();
+            }
         }
 
         private void ReleaseToast(ToastItem toast)
@@ -82,11 +86,6 @@ namespace MNV
                 return;
 
             _active.Remove(toast);
-
-            if (!string.IsNullOrEmpty(toast.Message))
-            {
-                _showingMessages.Remove(toast.Message);
-            }
 
             toast.ResetItem();
 

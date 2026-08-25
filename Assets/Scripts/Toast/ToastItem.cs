@@ -11,17 +11,21 @@ namespace MNV
 
         [SerializeField] private Vector2 idlePos;
         [SerializeField] private Vector2 endPos;
-        
+        [SerializeField] private float dismissDuration = 0.2f;
+
         private Sequence _sequence;
 
         public string Message { get; private set; }
 
-        private int _stackCount;
+        private System.Action<ToastItem> _onFinished;
+
+        public bool IsDismissing { get; private set; }
+
+        public bool IsBusy => gameObject.activeSelf;
 
         public void Show(string message, float duration, System.Action<ToastItem> onFinished)
         {
             Message = message;
-            _stackCount = 1;
 
             txtMessage.text = message;
 
@@ -30,6 +34,10 @@ namespace MNV
 
         private void RestartAnimation(float duration, System.Action<ToastItem> onFinished)
         {
+            _onFinished = onFinished;
+
+            IsDismissing = false;
+
             _sequence?.Kill();
 
             RectTransform rect = (RectTransform)transform;
@@ -73,22 +81,39 @@ namespace MNV
             });
         }
 
-        public void IncreaseStack(float duration, System.Action<ToastItem> onFinished)
+        public void DismissImmediately()
         {
-            _stackCount++;
+            if (IsDismissing)
+                return;
 
-            txtMessage.text = $"{Message} x{_stackCount}";
+            IsDismissing = true;
 
-            RestartAnimation(duration, onFinished);
+            _sequence?.Kill();
+
+            RectTransform rect = (RectTransform)transform;
+
+            _sequence = DOTween.Sequence();
+
+            _sequence.Append(
+                rect.DOAnchorPos(endPos, dismissDuration)
+                    .SetEase(Ease.InCubic));
+
+            _sequence.Join(
+                canvasGroup.DOFade(0f, dismissDuration));
+
+            _sequence.OnComplete(() =>
+            {
+                _onFinished?.Invoke(this);
+            });
         }
-
 
         public void ResetItem()
         {
             _sequence?.Kill();
 
             Message = null;
-            _stackCount = 0;
+            IsDismissing = false;
+            _onFinished = null;
 
             gameObject.SetActive(false);
         }
