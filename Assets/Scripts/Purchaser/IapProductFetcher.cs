@@ -18,6 +18,7 @@ namespace MNV
         private readonly MonoBehaviour _runner;
         private readonly StoreController _store;
         private int _retries;
+        private HashSet<string> _lastFailedIds;
 
         public bool Fetched { get; private set; }
 
@@ -69,13 +70,36 @@ namespace MNV
 
         public void OnFailed(ProductFetchFailed failure)
         {
-            Debug.LogWarning($"[IAPManager] Products fetch failed: {failure.FailureReason} " +
-                $"(retry {_retries}/{MaxRetries})");
+            var missing = failure.FailedFetchProducts;
 
-            if (_retries++ >= MaxRetries)
+            Debug.LogWarning($"[IAPManager] Products fetch failed: {failure.FailureReason} " +
+                $"(retry {_retries}/{MaxRetries}) missing: [{FormatMissing(missing)}]");
+
+            if (IsRepeatedFailure(missing) || _retries++ >= MaxRetries)
                 return;
 
             _runner.StartCoroutine(RetryAfter(2f * _retries));
+        }
+
+        private static string FormatMissing(List<ProductDefinition> missing)
+        {
+            return missing == null || missing.Count == 0
+                ? "none"
+                : string.Join(", ", missing.Select(definition => definition.id));
+        }
+
+        private bool IsRepeatedFailure(List<ProductDefinition> missing)
+        {
+            var ids = new HashSet<string>();
+            if (missing != null)
+            {
+                foreach (var definition in missing)
+                    ids.Add(definition.id);
+            }
+
+            var repeated = _lastFailedIds != null && _lastFailedIds.SetEquals(ids);
+            _lastFailedIds = ids;
+            return repeated;
         }
 
         private IEnumerator RetryAfter(float delay)

@@ -15,7 +15,8 @@ namespace MNV
 
         private const float Ratio = 1.14236111111111f;
         private Vector2 sizeDelta = new Vector2(0, 0);
-
+        private static bool _isSetFirstTime;
+        
         private void Awake()
         {
             StartCoroutine(SetSizeCoroutine(0.2f));
@@ -32,7 +33,8 @@ namespace MNV
                 fakeImg.SetParent(rect, true);
                 fakeImg.SetSiblingIndex(1);
                 fakeImg.DOLocalMove(new Vector3(0, fakeImg.transform.localPosition.y, 0), tweenTime).SetEase(Ease.OutCubic);
-                fakeImg.DOSizeDelta(new Vector2(sizeDelta.x +42, fakeImg.sizeDelta.y), tweenTime).SetEase(Ease.OutCubic);
+                fakeImg.DOSizeDelta(new Vector2( 42 , fakeImg.sizeDelta.y), tweenTime).SetEase(Ease.OutCubic);
+                _isSetFirstTime = true;
             }
             
             content.SetSelected(selected, tweenTime);

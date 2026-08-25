@@ -88,6 +88,14 @@ namespace MNV
                 return;
             }
 
+            if (m_StoreController.GetProductById(bundle.productId) == null)
+            {
+                Debug.LogError($"[IAPManager] Product '{bundle.productId}' missing from store catalog - " +
+                    "check Google Play Console / App Store Connect product id and state");
+                ShowPurchaseFailed();
+                return;
+            }
+
             if (onSuccess != null)
                 _onPurchaseSuccess[bundle.productId] = onSuccess;
 
