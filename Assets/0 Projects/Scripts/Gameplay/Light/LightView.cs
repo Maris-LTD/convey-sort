@@ -23,6 +23,7 @@ namespace BallSort.Gameplay
 
         [Inject] private readonly IRequestBus _requestBus;
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IHolderService _holderService;
 
         private void Awake()
         {
@@ -37,6 +38,15 @@ namespace BallSort.Gameplay
                 _requestSubscription =
                     _requestBus.RegisterHandlerAsDisposable<GetLightViewPositionRequest, Vector3>(
                         HandleGetPositionRequest);
+            }
+
+            if (_holderService != null && numberText != null)
+            {
+                UpdateMoversCount(new MoversCountChangedEvent
+                {
+                    ActiveCount = _holderService.GetActiveMoversOnSplinesCount(),
+                    MaxCount = _holderService.MaxMoversOnSplines
+                });
             }
         }
 

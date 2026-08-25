@@ -13,6 +13,7 @@ namespace BallSort.Gameplay
         [SerializeField] private TMP_Text text;
 
         [Inject] private readonly IRequestBus _requestBus;
+        [Inject] private readonly IHolderService _holderService;
 
         private Canvas _canvas;
 
@@ -56,8 +57,16 @@ namespace BallSort.Gameplay
 
         private void SetSlotText()
         {
-            var lightView = FindAnyObjectByType<LightView>();
-            if (lightView != null)
+            if (text == null) return;
+
+            if (_holderService != null)
+            {
+                text.text = $"{_holderService.GetActiveMoversOnSplinesCount()}/{_holderService.MaxMoversOnSplines}";
+                return;
+            }
+
+            var lightView = FindAnyObjectByType<LightView>(findObjectsInactive: FindObjectsInactive.Exclude);
+            if (lightView != null && lightView.NumberText != null)
             {
                 text.text = lightView.NumberText.text;
             }
