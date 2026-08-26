@@ -4,6 +4,7 @@ using BallSort;
 using BallSort.Adapter;
 using Cysharp.Threading.Tasks;
 using Electron.Eject;
+using MNV.RewardFly;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,6 +25,7 @@ namespace MNV
 
         private bool loaded;
         private bool seasonFlowRunning;
+        private bool pendingOpponentSearch;
         private CanvasGroup contentBlocker;
         private System.Threading.CancellationTokenSource loopCts;
 
@@ -66,7 +68,7 @@ namespace MNV
 
             if (isUnlocked)
             {
-                RunSeasonFlow(loopCts.Token).Forget();
+                RunSeasonFlow(loopCts.Token, true).Forget();
                 StartSeasonCheckLoop(loopCts.Token).Forget();
             }
         }
@@ -106,21 +108,32 @@ namespace MNV
                     long activeSeasonId = leaderboard.CurrentSeason.Id;
                     if (UserData.Data.leaderboardSeasonId != activeSeasonId)
                     {
-                        await RunSeasonFlow(cancellationToken);
+                        await RunSeasonFlow(cancellationToken, false);
                     }
                 }
             }
         }
 
-        private async UniTask RunSeasonFlow(System.Threading.CancellationToken ct)
+        private async UniTask RunSeasonFlow(System.Threading.CancellationToken ct, bool fromPageEnter)
         {
-           
+
             if (seasonFlowRunning)
                 return;
 
             seasonFlowRunning = true;
             try
             {
+                if (pendingOpponentSearch)
+                {
+                    if (!fromPageEnter)
+                        return;
+
+                    pendingOpponentSearch = false;
+                    await WaitClaimFlyAsync(ct);
+                    await LoadCurrentBoardAsync(ct);
+                    return;
+                }
+
                 SeasonIntro intro = await leaderboard.PrepareSeasonAsync().AttachExternalCancellation(ct);
 
                 if (intro.IsNewSeason && intro.HasReward)
@@ -129,25 +142,42 @@ namespace MNV
                     return;
                 }
 
-
-                bool opponentSearched = intro.IsNewSeason || !loaded;
-
-                List<LeaderboardEntry> board = opponentSearched
-                    ? await LoadWithPopupAsync(intro.IsNewSeason, ct)
-                    : await leaderboard.LoadBoardAsync().AttachExternalCancellation(ct);
-
-                loaded = true;
-
-                if (loop != null)
-                    loop.SetData(board);
-
-                if (opponentSearched)
-                    EnsureValidUsername();
+                await LoadCurrentBoardAsync(ct);
             }
             finally
             {
                 seasonFlowRunning = false;
             }
+        }
+
+        private async UniTask LoadCurrentBoardAsync(System.Threading.CancellationToken ct)
+        {
+            long seasonId = leaderboard.CurrentSeason.Id;
+            bool matchmaking = !SeasonMatchmakingMemory.IsDone(seasonId);
+            bool showPopup = matchmaking || !loaded;
+
+            List<LeaderboardEntry> board = showPopup
+                ? await LoadWithPopupAsync(matchmaking, ct)
+                : await leaderboard.LoadBoardAsync().AttachExternalCancellation(ct);
+
+            loaded = true;
+
+            if (matchmaking)
+                SeasonMatchmakingMemory.MarkDone(seasonId);
+
+            if (loop != null)
+                loop.SetData(board);
+
+            if (showPopup)
+                EnsureValidUsername();
+        }
+
+        private static async UniTask WaitClaimFlyAsync(System.Threading.CancellationToken ct)
+        {
+            if (!RewardClaimFlyRunner.IsPlaying)
+                return;
+
+            await UniTask.WaitUntil(() => !RewardClaimFlyRunner.IsPlaying, cancellationToken: ct);
         }
 
     
@@ -162,18 +192,12 @@ namespace MNV
                 
                 await PlayRewardAsync(intro, ct);
 
-                List<LeaderboardEntry> newBoard = await LoadWithPopupAsync(true, ct);
-                if (loop != null)
-                    loop.SetData(newBoard);
-
-                loaded = true;
+                pendingOpponentSearch = true;
             }
             finally
             {
                 SetInputBlocked(false);
             }
-
-            EnsureValidUsername();
         }
 
         private void EnsureValidUsername()

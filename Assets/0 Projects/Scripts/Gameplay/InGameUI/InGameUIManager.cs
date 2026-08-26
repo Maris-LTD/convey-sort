@@ -269,7 +269,7 @@ namespace BallSort.Gameplay
             var confirmFailPopup = _gamePopup.Get<ConfirmFailPopup>();
             if (confirmFailPopup != null)
             {
-                confirmFailPopup.Init("Quit Level?",true, () => ShowLoadingWithCallback(HandleQuitToHome));
+                confirmFailPopup.Init("Quit Level?","Quit",true, () => ShowLoadingWithCallback(HandleQuitToHome));
             }
 
             _gamePopup.Show<ConfirmFailPopup>();

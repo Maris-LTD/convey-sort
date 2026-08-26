@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -14,6 +15,8 @@ namespace MNV
         [SerializeField] private HoldOnController holdOnController;
         [SerializeField] private RectTransform resourceContainer;
         [SerializeField] private GameObject icon;
+        [SerializeField] private TMP_Text quitText;
+        [SerializeField] private List<GameObject> holdOnObjects;
 
         private Tween _sweepTween;
         private float _resourceWidth;
@@ -28,9 +31,10 @@ namespace MNV
             
         }
 
-        public void Init(string titleString, bool withHoldOn, Action onConfirm = null)
+        public void Init(string titleString, string quitTextString, bool withHoldOn, Action onConfirm = null)
         {
             title.text = titleString;
+            quitText.text = quitTextString;
             _sweepTween?.Kill();
             resourceContainer.anchoredPosition = Vector2.zero;
 
@@ -41,6 +45,11 @@ namespace MNV
             {
                 holdOnController.Init();
                 _resourceWidth = resourceContainer.GetChild(0).GetComponent<RectTransform>().rect.width;
+                holdOnObjects.ForEach(x => x.gameObject.SetActive(true));
+            }
+            else
+            {
+                holdOnObjects.ForEach(x => x.gameObject.SetActive(false));
             }
 
             _onConfirm = onConfirm;

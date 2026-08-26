@@ -56,7 +56,7 @@ namespace MNV
             var confirmFailPopup = PopupManager.Instance.Get<ConfirmFailPopup>();
             if (confirmFailPopup != null)
             {
-                confirmFailPopup.Init("Retry Level?",true, () =>
+                confirmFailPopup.Init("Retry Level?","Retry",true, () =>
                 {
                     ShowLoadingWithCallback(HandleRetry);
                 });
