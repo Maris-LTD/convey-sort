@@ -63,6 +63,7 @@ namespace BallSort.Journey
         private int _maxIndex = -1;
 
         private float _viewportHeight;
+        private float _contentAnchoredX;
 
         private int _cachedLevel = -1;                              // userLevel lần Refresh trước (-1 = chưa cache)
         private int _currentLevelIndex = -1;                        // cache FindCurrentLevelDataIndex (-1 = chưa cache)
@@ -92,9 +93,16 @@ namespace BallSort.Journey
 
             // Content: anchor/pivot ở đáy
             var content = _scrollView.content;
-            content.anchorMin = new Vector2(0, 0);
-            content.anchorMax = new Vector2(1, 0);
-            content.pivot = new Vector2(0.5f, 0);
+            var contentAnchorMin = content.anchorMin;
+            var contentAnchorMax = content.anchorMax;
+            var contentPivot = content.pivot;
+            contentAnchorMin.y = 0f;
+            contentAnchorMax.y = 0f;
+            contentPivot.y = 0f;
+            content.anchorMin = contentAnchorMin;
+            content.anchorMax = contentAnchorMax;
+            content.pivot = contentPivot;
+            _contentAnchoredX = content.anchoredPosition.x;
 
             // Chỉ là prewarm. Window thật được tính lại ở InitialLayout/JumpToIndex bằng
             // CalculateWindowSize(), vì lúc Start() layout Canvas có thể chưa dựng xong
@@ -612,7 +620,7 @@ namespace BallSort.Journey
                         if (!Mathf.Approximately(targetY, exactTargetY))
                         {
                             targetY = exactTargetY;
-                            _scrollTween.ChangeEndValue(new Vector2(0f, targetY), false);
+                            _scrollTween.ChangeEndValue(new Vector2(_contentAnchoredX, targetY), false);
                         }
                     }
                 })

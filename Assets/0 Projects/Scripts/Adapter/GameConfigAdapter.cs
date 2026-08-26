@@ -1,9 +1,39 @@
 using MNV;
+using UnityEngine;
 
 namespace BallSort.Adapter
 {
     public static class GameConfigAdapter
     {
+        private const string BlockNoInternetKey = "BlockNoInternet";
+        private const string BlockNoInternetCacheKey = "cfg_BlockNoInternet";
+
+        private static int _blockNoInternetCache = -1;
+
+        public static bool BlockNoInternet
+        {
+            get
+            {
+                const bool defaultValue = true;
+
+                if (!RemoteConfigManager.IsReady)
+                {
+                    return PlayerPrefs.GetInt(BlockNoInternetCacheKey, defaultValue ? 1 : 0) == 1;
+                }
+
+                bool remoteValue = RemoteConfigManager.GetBool(BlockNoInternetKey, defaultValue);
+                int flag = remoteValue ? 1 : 0;
+
+                if (_blockNoInternetCache != flag)
+                {
+                    _blockNoInternetCache = flag;
+                    PlayerPrefs.SetInt(BlockNoInternetCacheKey, flag);
+                }
+
+                return remoteValue;
+            }
+        }
+
         public static int LevelForcePlay
         {
             get
