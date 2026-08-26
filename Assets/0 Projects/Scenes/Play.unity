@@ -987,8 +987,8 @@ MonoBehaviour:
   topUiRect: {fileID: 7298382304001408819}
   bottomUiRect: {fileID: 7298382304001408818}
   focusPanel: {fileID: 7298382304001408820}
-  uiTopOffset: 1009.69666
-  uiBottomOffset: 1038.3033
+  uiTopOffset: 946.59064
+  uiBottomOffset: 973.40936
 --- !u!114 &1534175025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1148,7 +1148,6 @@ MonoBehaviour:
   toastPrefab: {fileID: 5504705706021843638, guid: feddba6e6efb1a8479f4a1f29a4a688d, type: 3}
   toastRoot: {fileID: 1936163393}
   preloadCount: 5
-  maxVisibleToast: 5
 --- !u!114 &1936163395
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2735,7 +2734,7 @@ PrefabInstance:
     - target: {fileID: 2199822808889991107, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
       propertyPath: m_Camera
       value: 
-      objectReference: {fileID: 1534175022}
+      objectReference: {fileID: 164604560}
     - target: {fileID: 2543814129271363124, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -2832,6 +2831,10 @@ PrefabInstance:
       propertyPath: m_Camera
       value: 
       objectReference: {fileID: 1534175022}
+    - target: {fileID: 7067681962107817541, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
+      propertyPath: m_Layer
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 7291927280036972383, guid: 85a35e149096e6f4ea27bec3b9620213, type: 3}
       propertyPath: m_LocalScale.x
       value: 0

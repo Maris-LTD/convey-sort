@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 808004280725989439}
   - component: {fileID: 7529429623479053716}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: ClickFirstMoverStep
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -53,18 +53,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Tutorial.ClickFirstMoverStep
   delayAfterStep: 0
   focusHolderId: 0
+  focusMoverIndex: 4
   focusObjType: InHolder
   tutTextRect: {fileID: 2378448916846597019}
   handTransform: {fileID: 8289061798848896851}
   handSprite: {fileID: 9128006220182505296}
   handRotate: {fileID: 8289061798848896851}
   textSpacing: 0
-  multiplier: 90
+  multiplier: 80
   onClick:
     m_PersistentCalls:
       m_Calls: []
   sizeOffset: {x: 200, y: 300}
-  handOffset: {x: 4.5, y: 0, z: -2}
+  handOffset: {x: 0, y: -0.2, z: -2}
 --- !u!1 &1161399328991402892
 GameObject:
   m_ObjectHideFlags: 0
@@ -94,7 +95,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8544332621482197283}
+  - {fileID: 6785295513348438747}
   m_Father: {fileID: 808004280725989439}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 20}
 --- !u!1 &1688910392635918909
@@ -108,7 +109,7 @@ GameObject:
   - component: {fileID: 5645000623558735801}
   - component: {fileID: 4405896918206361915}
   - component: {fileID: 6903923017327501333}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Level1Tut
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -173,7 +174,7 @@ GameObject:
   - component: {fileID: 6226787583663670196}
   - component: {fileID: 5238291888240661051}
   - component: {fileID: 7343084627962909755}
-  m_Layer: 6
+  m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -227,7 +228,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Only send balls to the box with same color
+  m_text: Tap to launch balls!
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0935bafc8b5f7404188ce9d0871e7512, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 1544a878df0e9d84daf9f1f115936e2c, type: 2}
@@ -389,6 +390,38 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &8120236208347899415
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6785295513348438747}
+  m_Layer: 6
+  m_Name: Hand
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6785295513348438747
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8120236208347899415}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.25, y: 0.4, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8544332621482197283}
+  m_Father: {fileID: 8289061798848896851}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8144313555514357214
 GameObject:
   m_ObjectHideFlags: 0
@@ -475,7 +508,7 @@ GameObject:
   - component: {fileID: 2378448916846597019}
   - component: {fileID: 1621756360886760498}
   - component: {fileID: 8419578101575638439}
-  m_Layer: 6
+  m_Layer: 5
   m_Name: TextFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -500,7 +533,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -354}
-  m_SizeDelta: {x: 700, y: 200}
+  m_SizeDelta: {x: 700, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1621756360886760498
 CanvasRenderer:
@@ -546,11 +579,19 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 8289061798848896851}
+    m_TransformParent: {fileID: 6785295513348438747}
     m_Modifications:
     - target: {fileID: 3433944309630868441, guid: 54985c1594fe69f4ea034503c1f4232f, type: 3}
       propertyPath: m_Name
       value: HandPointingUI
+      objectReference: {fileID: 0}
+    - target: {fileID: 3433944309630868441, guid: 54985c1594fe69f4ea034503c1f4232f, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8417732257971981555, guid: 54985c1594fe69f4ea034503c1f4232f, type: 3}
+      propertyPath: m_SortingLayer
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9002531380759235200, guid: 54985c1594fe69f4ea034503c1f4232f, type: 3}
       propertyPath: m_LocalPosition.x
