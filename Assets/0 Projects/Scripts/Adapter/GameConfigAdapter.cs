@@ -183,5 +183,15 @@ namespace BallSort.Adapter
                 return remoteValue;
             }
         }
+
+        public static int BackgroundImage
+        {
+            get
+            {
+                const int defaultValue = 0;
+                var remoteValue = RemoteConfigManager.GetInt("BackgroundConfig", defaultValue);
+                return remoteValue;
+            }
+        }
     }
 }
