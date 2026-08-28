@@ -76,30 +76,47 @@ namespace BallSort.GameData
         {
             float deadline = Time.realtimeSinceStartup + ReadyTimeoutSeconds;
 
-            // Init chưa xong thì Count == 0 và cổng tự vô hiệu — player nhận bundled dù lineup đang
-            // trên đường về. Chỉ xảy ra ở lần mở app đầu tiên, khi Play scene load nhanh hơn Init.
+            // Chờ Init ở ĐÂY chỉ còn một lý do: ToPosition cần trần lineup (LiveOps.Levels.Count) để
+            // clamp. Phần chờ thật — Init, activation đang bay, tải blob — nay nằm trong cổng của
+            // SDK bên dưới và dùng chung đúng ngân sách này.
             while (!LiveOps.IsInitialized && Time.realtimeSinceStartup < deadline)
             {
                 yield return null;
             }
 
-            int pos = ToPosition(ToPlayablePosition(levelIndex));
+            int playable = ToPlayablePosition(levelIndex);
+            int pos = ToPosition(playable);
+            if (pos <= 0 && playable > 0)
+            {
+                // ⭐ Count == 0 (lần mở app đầu, mạng chậm: Init trả về bằng default trong code còn
+                // lineup thì đang trên đường về). ToPosition trả 0, và TRƯỚC ĐÂY cổng bị bỏ hẳn ở
+                // đúng ca cần nó nhất: board dựng từ Resources, rồi vài giây sau activation về và
+                // GetInfo bắt đầu khai (level_id, rev) cho một bản player KHÔNG hề chơi — chơi một
+                // đằng ghi một nẻo, đúng cái cả cơ chế cam kết sinh ra để đóng.
+                // Chốt ở `playable` vì đó chính là vị trí LevelAnalyticsTracker.Ref sẽ hỏi; nếu
+                // lineup kịp về trong ngân sách thì ToPosition ở LevelLoader.Load cũng ra đúng số đó
+                // (clamp không cắt khi playable ≤ Count).
+                pos = playable;
+            }
             if (pos > 0)
             {
-                MarkGated(pos);
-
                 // Báo vị trí ở cổng chứ không lúc đọc: prefetch pos+1..pos+N chạy nền suốt màn này
                 // nên tới màn kế blob đã sẵn. Gọi lúc đọc thì prefetch luôn trễ hơn level đang cần.
                 LiveOps.Levels.SetPlayerPosition(pos);
 
-                if (!LiveOps.Levels.TryGetCached(pos, out LevelData _))
+                // ⭐ Một lời gọi thay cho IsInitialized + TryGetCached + GetAsync ghép tay. Cách ghép
+                // tay ăn đúng một cuộc đua: activation của SDK rơi vào khe giữa cổng này và
+                // LevelLoader.Load ở GameplayBoostrap thì board dựng từ một lineup, còn level_rev
+                // trong analytics stamp theo lineup kia. Cổng của SDK chờ nốt activation đang bay rồi
+                // CHỐT vị trí này lại, nên hai bên không thể nói khác nhau nữa.
+                float left = deadline - Time.realtimeSinceStartup;
+                Task<LevelReadyResult> gate = LiveOps.Levels.EnsureReadyAsync(
+                    pos, TimeSpan.FromSeconds(Mathf.Max(left, 0f)));
+                while (!gate.IsCompleted)
                 {
-                    Task<LevelData> fetch = LiveOps.Levels.GetAsync<LevelData>(pos);
-                    while (!fetch.IsCompleted && Time.realtimeSinceStartup < deadline)
-                    {
-                        yield return null;
-                    }
+                    yield return null;
                 }
+                NoteGate(pos, gate);
             }
 
             onReady?.Invoke();
@@ -118,36 +135,65 @@ namespace BallSort.GameData
         }
 
         // Rơi về bundled là hành vi ĐÚNG khi lineup chưa có vị trí đó (gap, chưa publish, offline lần
-        // mở app đầu). Nhưng khi lineup CÓ vị trí đó mà blob chưa nằm trên đĩa thì player đang chơi
-        // một bản khác bản trên console — triệu chứng không thể suy ra từ màn hình, nên phải nói ra
-        // ở dev build: TryGetCached trả false hoàn toàn im lặng.
-        // Tách đúng HAI nguyên nhân vì cách xử lý ngược nhau: chưa từng qua cổng = lỗi code ở đường
-        // vào màn, phải sửa; đã qua cổng = hết ReadyTimeoutSeconds, lỗi mạng/CDN, code không sai.
+        // mở app đầu). Nhưng khi lineup CÓ vị trí đó mà content chưa về thì player đang chơi một bản
+        // khác bản trên console — triệu chứng không thể suy ra từ màn hình.
+        //
+        // ⚠️ Log này KHÔNG còn là tín hiệu duy nhất: SDK nay tự bắn
+        // sdk_diagnostic(level_dropped, "<id>@<rev>:blob_unavailable") cho đúng ca đó, nên ngoài kia
+        // cũng đếm được — cái ở đây chỉ để người đang ngồi trước máy dev thấy ngay.
+        // ⚠️ Và KHÔNG còn hỏi GetInfo để phân biệt gap nữa: cổng hụt thì SDK cố ý trả null ở đó (nó
+        // không khai rev của một bản player không hề chơi), nên hỏi GetInfo là tự bịt miệng mình đúng
+        // ca cần nói. Nguồn sự thật nay là status mà cổng đã trả về.
         // Mỗi vị trí chỉ kêu một lần: Home đọc lại levelType liên tục, không lọc thì log thành rác.
         [System.Diagnostics.Conditional("UNITY_EDITOR")]
         [System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
-        private static void    WarnIfSilentlyBundled(int pos)
+        private static void WarnIfSilentlyBundled(int pos)
         {
             if (pos <= 0 || !LiveOps.IsInitialized) return;
-            if (LiveOps.Levels.GetInfo(pos) == null) return;   // gap thật — bundled là đúng
+
+            bool gated = _gateStatus.TryGetValue(pos, out LevelReadyStatus status);
+            if (gated && status == LevelReadyStatus.NoContent) return;      // gap thật — bundled là đúng
+            if (!gated && LiveOps.Levels.GetInfo(pos) == null) return;      // chưa qua cổng: gap thật
             if (!_warnedBundled.Add(pos)) return;
 
-            string cause = _gatedPositions.Contains(pos)
-                ? $"cổng đã chạy nhưng hết {ReadyTimeoutSeconds}s vẫn chưa tải xong — nghi mạng/CDN."
-                : "đường vào màn này đã bỏ qua cổng LevelLoader.EnsureReady.";
+            string cause;
+            if (!gated)
+            {
+                cause = "đường vào màn này đã bỏ qua cổng LevelLoader.EnsureReady.";
+            }
+            else if (status == LevelReadyStatus.NotInitialized)
+            {
+                cause = $"LiveOps.Init chưa xong trong {ReadyTimeoutSeconds}s.";
+            }
+            else
+            {
+                cause = $"cổng đã chạy nhưng hết {ReadyTimeoutSeconds}s vẫn chưa lấy được content — " +
+                        "nghi mạng/CDN (soi sdk_diagnostic level_dropped:blob_unavailable trên Analytics).";
+            }
 
-            Debug.LogWarning($"[LevelLoader] position {pos} CÓ trong lineup nhưng blob chưa cache → " +
+            Debug.LogWarning($"[LevelLoader] position {pos} CÓ trong lineup nhưng content chưa về → " +
                              $"đang chơi level bundled trong project, không phải bản trên console. Vì {cause}");
         }
 
-        // Vị trí đã đi qua cổng ít nhất một lần. Không cần xoá khỏi set: BlobStore không evict trong
-        // phiên, nên "đã gate" luôn đồng nghĩa "đã có cơ hội tải" và không bị cũ đi giữa chừng.
-        private static readonly HashSet<int> _gatedPositions = new HashSet<int>();
+        // Kết quả cổng của từng vị trí. Không cần xoá: cam kết của SDK cũng chỉ đổi khi cổng chạy lại
+        // cho chính vị trí đó, mà lúc đó dòng này được ghi đè.
+        private static readonly Dictionary<int, LevelReadyStatus> _gateStatus =
+            new Dictionary<int, LevelReadyStatus>();
         private static readonly HashSet<int> _warnedBundled = new HashSet<int>();
 
         [System.Diagnostics.Conditional("UNITY_EDITOR")]
         [System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
-        private static void MarkGated(int pos) => _gatedPositions.Add(pos);
+        private static void NoteGate(int pos, Task<LevelReadyResult> gate)
+        {
+            // Cổng không bao giờ throw (contract SDK) — nhưng nếu có, đọc Exception để nó không thành
+            // UnobservedTaskException, và coi như "không lấy được".
+            LevelReadyStatus status = LevelReadyStatus.Unavailable;
+            if (gate.Status == TaskStatus.RanToCompletion) status = gate.Result.Status;
+            else if (gate.Exception != null) Debug.LogError($"[LevelLoader] cổng lỗi: {gate.Exception}");
+
+            _gateStatus[pos] = status;
+            _warnedBundled.Remove(pos); // cổng chạy lại = tình huống mới, cho phép kêu lại một lần
+        }
 
         // Domain reload tắt trong Editor thì static sống xuyên các lần bấm Play → reset tường minh,
         // nếu không lần Play thứ hai sẽ im lặng đúng cái nó sinh ra để nói.
@@ -155,7 +201,7 @@ namespace BallSort.GameData
         private static void ResetStatics()
         {
             _warnedBundled.Clear();
-            _gatedPositions.Clear();
+            _gateStatus.Clear();
         }
 
         private static LevelData LoadBundled(int levelIndex)

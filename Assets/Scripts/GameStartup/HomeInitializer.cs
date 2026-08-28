@@ -254,9 +254,20 @@ namespace MNV
             {
                 GameId = "ballsort",
                 LevelAdapter = new BallSortLevelAdapter(),
-                // 1s thay vì mặc định 3s: chưa dùng remote config/AB nên không cần chờ config đầu
-                // session. Bật lại ~3s khi dùng. Levels không phụ thuộc mốc này.
-                ColdStartNetworkTimeout = TimeSpan.FromSeconds(1),
+                // 3s = mặc định của SDK, khai tường minh vì con số này có lịch sử: ballsort từng hạ
+                // xuống 1s, và chính 1s đó mở rộng cửa sổ đua làm player chơi phải bản level cũ
+                // (27–28/08). Mốc này KHÔNG phải deadline sống-còn của content, chỉ là "chờ mạng bao
+                // lâu trước khi buông màn loading" — hết ngân sách thì Init vẫn trả về bằng cache.
+                //
+                // ⭐ Cửa sổ đua thật sự đã được đóng ở chỗ khác: cổng LiveOps.Levels.EnsureReadyAsync
+                // (xem LevelLoader.EnsureReady) chốt content cho vị trí sắp chơi, nên activation
+                // không còn chen được vào giữa cổng và lúc dựng board. 3s ở đây là tầng phòng vệ thứ
+                // hai, và nó dồn phần chờ về màn loading — chỗ người chơi vốn đã chấp nhận đợi —
+                // thay vì để cổng phải đợi ngay lúc vào màn.
+                //
+                // Remote config của game nằm ở Firebase (RemoteConfigManager), không phải LiveOps,
+                // nên mốc này không quyết định độ tươi của config nào cả.
+                ColdStartNetworkTimeout = TimeSpan.FromSeconds(3),
             });
 
             yield return WaitUntilOrTimeout(() => initTask.IsCompleted, 20f);
