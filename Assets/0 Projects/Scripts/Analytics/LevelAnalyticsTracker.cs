@@ -26,11 +26,9 @@ namespace BallSort.Analytics
 
 
         private bool _lossPending;
-        // ⭐ CHỤP CẢ LevelRef, không chỉ position. `Ref()` hỏi LiveOps.Levels.GetInfo, mà cam kết của
-        // SDK đổi ở mỗi lần qua cổng — và level_fail hay được flush TRỄ (ở level_start của lượt
-        // retry, tức SAU khi cổng đã chốt lại vị trí đó). Publish chen vào giữa hai lượt thì stamp
-        // lúc flush ra rev MỚI cho một lượt chơi bản CŨ: phép đo độ khó học nhầm bản, im lặng. Mọi
-        // field _loss* khác đã là snapshot lúc thua rồi; đây là cái duy nhất bị bỏ sót.
+        // Chụp cả LevelRef chứ không chỉ position: level_fail flush TRỄ (ở level_start của lượt
+        // retry), lúc đó Ref() có thể trả rev mới cho một lượt chơi bản cũ. Các field _loss* khác
+        // đã là snapshot lúc thua rồi.
         private LevelRef _lossRef;
         private long _lossDurationMs;
         private int _lossBoosters;
