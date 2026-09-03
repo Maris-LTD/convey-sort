@@ -17,17 +17,17 @@ public class RatePopup : PopupBase
     [SerializeField] private Button btnFiveStars;
 
     [Header("Thank You Popup")]
-    [SerializeField] private string thankYouTitle = "Thank You!";
-
     [SerializeField, TextArea(2, 4)]
     private string lowRateMessage =
-        "Thank you for your feedback!\r\n\nWe'll use it to make the game even better in future updates.";
+        "We'll make better in future updates.";
 
     [SerializeField, TextArea(2, 4)]
     private string fiveStarsMessage =
-        "Thank you for your support!\r\n\nIt means a lot to us and helps the game keep growing.";
+        "Thank you for your support!";
 #if UNITY_IOS
-    [SerializeField] private string appStoreId = "YOUR_APP_ID";
+
+    [Header("iOS")]
+    [SerializeField] private string appStoreId = "6798567668";
 #endif
 
     public override void Init()
@@ -71,7 +71,8 @@ public class RatePopup : PopupBase
 
     private void ShowThankYou(string message)
     {
-        PopupManager.Instance.Show<NotifyPopup>().Setup(thankYouTitle, message);
+        PopupManager.Instance.Get<RateThanksPopup>().Setup(message);
+        PopupManager.Instance.Show<RateThanksPopup>();
     }
 
     private void RequestReview()
@@ -79,7 +80,8 @@ public class RatePopup : PopupBase
 #if UNITY_ANDROID && !UNITY_EDITOR
         RequestReviewAndroid();
 #elif UNITY_IOS && !UNITY_EDITOR
-        Device.RequestStoreReview();
+        if (!Device.RequestStoreReview())
+            OpenStorePage();
 #else
         OpenStorePage();
 #endif
@@ -122,7 +124,8 @@ public class RatePopup : PopupBase
 #if UNITY_ANDROID
         Application.OpenURL("https://play.google.com/store/apps/details?id=" + Application.identifier);
 #elif UNITY_IOS
-        Application.OpenURL("itms-apps://itunes.apple.com/app/id" + appStoreId);
+        if (!string.IsNullOrEmpty(appStoreId))
+            Application.OpenURL("itms-apps://itunes.apple.com/app/id" + appStoreId);
 #else
         Debug.Log("Unsupported platform for opening the app store.");
 #endif

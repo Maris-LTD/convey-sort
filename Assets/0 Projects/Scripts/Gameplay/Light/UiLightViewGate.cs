@@ -30,9 +30,16 @@ namespace BallSort.Gameplay
             {
                 uiLightView.SetActive(shouldShow);
             }
-            
-            onLevelPanel.SetActive(shouldShow);
-            offLevelPanel.SetActive(!shouldShow);
+
+            if (onLevelPanel != null)
+            {
+                onLevelPanel.SetActive(shouldShow);
+            }
+
+            if (offLevelPanel != null)
+            {
+                offLevelPanel?.SetActive(!shouldShow);
+            }
         }
     }
 }

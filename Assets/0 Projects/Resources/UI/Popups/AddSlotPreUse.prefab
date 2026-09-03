@@ -250,6 +250,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.LightView
   numberText: {fileID: 5548475905274874482}
   isHandleGetPosition: 0
+  warningColor: {r: 1, g: 0, b: 0, a: 1}
+  warningTintDuration: 0.4
+  warningRemainingSlots: 2
 --- !u!1 &865883770159834391
 GameObject:
   m_ObjectHideFlags: 0
@@ -653,6 +656,7 @@ GameObject:
   - component: {fileID: 6995877797982526574}
   - component: {fileID: 4634167350745541872}
   - component: {fileID: 5095222122869144842}
+  - component: {fileID: 6222872323066536559}
   m_Layer: 5
   m_Name: MainContent
   m_TagString: Untagged
@@ -716,6 +720,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 008f1be183f72cf498fd9e1ac7a3a9a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.SafeArea
+--- !u!114 &6222872323066536559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2618516146643577476}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16ffbe01faf6f204fa81942ee8193cdc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Gameplay.UiLightViewGate
+  uiLightView: {fileID: 625963878932376718}
+  onLevelPanel: {fileID: 0}
+  offLevelPanel: {fileID: 0}
 --- !u!1 &3242650811231786449
 GameObject:
   m_ObjectHideFlags: 0

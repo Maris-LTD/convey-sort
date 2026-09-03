@@ -19,7 +19,7 @@ namespace BallSort.Gameplay
     public class InGameUIManager : MonoBehaviour
     {
         [SerializeField] private BoosterButtonContainer boosterButtonContainer;
-        [SerializeField] private TMP_Text levelText;
+        [SerializeField] private List<TMP_Text> levelText;
         [SerializeField] private Button settingButton;
         [SerializeField] private Button retryButton;
         [SerializeField] private UICoin uiCoin;
@@ -27,9 +27,9 @@ namespace BallSort.Gameplay
         [SerializeField] private RemoveColorBoosterAnimation removeColorBoosterAnimation;
         [SerializeField] private List<Transform> uiElements;
 
-        [SerializeField] private GameObject normalFrame;
-        [SerializeField] private GameObject hardFrame;
-        [SerializeField] private GameObject superHardFrame;
+        [SerializeField] private List<GameObject> normalFrame;
+        [SerializeField] private List<GameObject> hardFrame;
+        [SerializeField] private List<GameObject> superHardFrame;
 
         [SerializeField] private RectTransform bottom;
         [SerializeField] private RectTransform top;
@@ -104,7 +104,7 @@ namespace BallSort.Gameplay
 
         public void SetUp(int level, bool notOpenUI = false)
         {
-            levelText.text = $"Lv. {level}";
+            levelText.ForEach(x => x.text = $"Lv. {level}");
             uiCoin?.Refresh();
             _hiddenByGameOver = false;
             if (!notOpenUI && !_isTutorialActive)
@@ -123,9 +123,9 @@ namespace BallSort.Gameplay
             }
 
             var levelType = LevelLoader.LoadLevelType(_gameUserData.Level);
-            normalFrame.gameObject.SetActive(levelType == LevelType.Normal);
-            hardFrame.gameObject.SetActive(levelType == LevelType.Hard);
-            superHardFrame.gameObject.SetActive(levelType == LevelType.SuperHard);
+            normalFrame.ForEach(x => x.gameObject.SetActive(levelType == LevelType.Normal));
+            hardFrame.ForEach(x => x.gameObject.SetActive(levelType == LevelType.Hard));
+            superHardFrame.ForEach(x => x.gameObject.SetActive(levelType == LevelType.SuperHard));
 
             if (levelType == LevelType.Hard || levelType == LevelType.SuperHard)
             {

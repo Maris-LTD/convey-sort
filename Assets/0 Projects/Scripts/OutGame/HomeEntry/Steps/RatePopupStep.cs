@@ -17,7 +17,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
             PopupManager.Instance.Show<RatePopup>();
 
             yield return PopupWaits.Closed<RatePopup>();
-            yield return PopupWaits.Closed<NotifyPopup>();
+            yield return PopupWaits.Closed<RateThanksPopup>();
         }
     }
 }
