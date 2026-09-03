@@ -1,6 +1,7 @@
 using BallSort.Adapter;
 using BallSort.Common.Pooling;
 using BallSort.GameData;
+using BallSort.Global;
 using Electron.Eject;
 using UnityEngine;
 
@@ -44,7 +45,7 @@ namespace BallSort.Gameplay
         {
             ReturnLight();
 
-            if (!GameConfigAdapter.IsWorldLightViewEnabled) return;
+            if (!TestSession.IsPlayTest && !GameConfigAdapter.IsWorldLightViewEnabled) return;
             if (lightViewPrefab == null || levelData.lightData == null) return;
 
             var pos = new Vector3(levelData.lightData.position.x, levelData.lightData.position.y,

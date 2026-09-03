@@ -9,9 +9,12 @@ namespace BallSort.Global
 
         public static bool HasPendingLevel => PendingLevel != null;
 
+        public static bool IsPlayTest { get; private set; }
+
         public static void Prepare(LevelData level)
         {
             PendingLevel = level;
+            IsPlayTest = true;
             GlobalService.IsTestingMode = true;
         }
 
@@ -25,6 +28,7 @@ namespace BallSort.Global
         public static void Clear()
         {
             PendingLevel = null;
+            IsPlayTest = false;
         }
     }
 }
