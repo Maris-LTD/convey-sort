@@ -1,6 +1,5 @@
 using MNV;
 using UnityEngine;
-using UnityEngine.Purchasing;
 using UnityEngine.UI;
 #if UNITY_ANDROID && !UNITY_EDITOR
 using Google.Play.Review;
@@ -14,58 +13,65 @@ using UnityEngine.iOS;
 [PopupPath("UI/Popups/RatePopup")]
 public class RatePopup : PopupBase
 {
-    [SerializeField] private StarObj[] stars;
-    [SerializeField] private Button btnRate;
+    [SerializeField] private Button btnLowRate;
+    [SerializeField] private Button btnFiveStars;
+
+    [Header("Thank You Popup")]
+    [SerializeField] private string thankYouTitle = "Thank You!";
+
+    [SerializeField, TextArea(2, 4)]
+    private string lowRateMessage =
+        "Thank you for your feedback!\r\n\nWe'll use it to make the game even better in future updates.";
+
+    [SerializeField, TextArea(2, 4)]
+    private string fiveStarsMessage =
+        "Thank you for your support!\r\n\nIt means a lot to us and helps the game keep growing.";
 #if UNITY_IOS
     [SerializeField] private string appStoreId = "YOUR_APP_ID";
 #endif
-    int numStar;
 
-    private void Start()
+    public override void Init()
     {
-        for (int i = 0; i < stars.Length; i++)
-        {
-            stars[i].popup = this;
-            stars[i].Init();
-        }
+        if (btnLowRate != null)
+            btnLowRate.onClick.AddListener(BtnLowRateOnClick);
 
-        btnRate.onClick.AddListener(BtnRateOnClick);
-        OnStarClick(4);
+        if (btnFiveStars != null)
+            btnFiveStars.onClick.AddListener(BtnFiveStarsOnClick);
     }
 
-    public void OnStarClick(int starId)
+    private void OnDestroy()
     {
-        numStar = starId;
-        for (int i = 0; i < stars.Length; i++)
-        {
-            if (i < starId)
-            {
-                stars[i].StarAnim = StarObj.StarState.None;
-            }
-            else if (i == starId)
-            {
-                stars[i].StarAnim = StarObj.StarState.Blinking;
-            }
-            else
-            {
-                stars[i].StarAnim = StarObj.StarState.Hide;
-            }
-        }
+        if (btnLowRate != null)
+            btnLowRate.onClick.RemoveListener(BtnLowRateOnClick);
+
+        if (btnFiveStars != null)
+            btnFiveStars.onClick.RemoveListener(BtnFiveStarsOnClick);
     }
 
-    private void BtnRateOnClick()
+    private void BtnLowRateOnClick()
+    {
+        TrackClick();
+        ShowThankYou(lowRateMessage);
+        Hide();
+    }
+
+    private void BtnFiveStarsOnClick()
+    {
+        TrackClick();
+        RequestReview();
+        ShowThankYou(fiveStarsMessage);
+        Hide();
+    }
+
+    private static void TrackClick()
     {
         BallSort.Analytics.GameScreenAnalytics.Click(
             VCGames.LiveOps.Analytics.Game.ElementId.BtnRateUs);
-        if (numStar >= 4)
-        {
-            RequestReview();
-        }
-        else
-        {
-            PopupManager.Instance.Show<NotifyPopup>().Setup("Thank You!", "Thank you for your feedback!\r\n\nWe'll use it to make the game even better in future updates.");
-        }
-        Hide();
+    }
+
+    private void ShowThankYou(string message)
+    {
+        PopupManager.Instance.Show<NotifyPopup>().Setup(thankYouTitle, message);
     }
 
     private void RequestReview()

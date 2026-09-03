@@ -893,6 +893,7 @@ MonoBehaviour:
   - {fileID: 629114604738910787}
   - {fileID: 1339733009351339948}
   - {fileID: 3323335983565028895}
+  - {fileID: 2058190631530947684}
   - {fileID: 8239146824478716704}
   - {fileID: 1601521019663500035}
   - {fileID: 4697919405900134412}
@@ -1024,6 +1025,19 @@ MonoBehaviour:
       weight: 1
   debugAlwaysShow: 0
   debugForceExceptionCase: 0
+--- !u!114 &4400000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3527438932846515774}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ffd05bbd5536f5d37b93614cb55c873, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.NoInternetGate
+  checkInterval: 1
 --- !u!1 &3659586636124815843
 GameObject:
   m_ObjectHideFlags: 0
@@ -1127,6 +1141,7 @@ RectTransform:
   - {fileID: 2244819207615873089}
   - {fileID: 1338870117206165751}
   - {fileID: 340433725946331267}
+  - {fileID: 7116526758350238127}
   m_Father: {fileID: 8901683226491611223}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -1712,6 +1727,54 @@ MonoBehaviour:
   _blendMode: 1
   _advancedBlendMode: 23
   _advancedBlendModeGammaSpace: 0
+--- !u!1 &7106219317501053141
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7116526758350238127}
+  - component: {fileID: 2058190631530947684}
+  m_Layer: 5
+  m_Name: RatePopupStep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &7116526758350238127
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7106219317501053141}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143439238691430649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2058190631530947684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7106219317501053141}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2114586308b041859c2ee58e19f8b266, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &7486613897805000721
 GameObject:
   m_ObjectHideFlags: 0
@@ -3174,16 +3237,3 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3867074941875777569, guid: 77770b260e61a614cb0cf0152f7664ff, type: 3}
   m_PrefabInstance: {fileID: 8798052077102960671}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &4400000000000000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3527438932846515774}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4ffd05bbd5536f5d37b93614cb55c873, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.NoInternetGate
-  checkInterval: 1
