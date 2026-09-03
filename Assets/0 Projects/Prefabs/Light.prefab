@@ -49,6 +49,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.Gameplay.LightView
   numberText: {fileID: 4623535339251150898}
   isHandleGetPosition: 1
+  warningColor: {r: 1, g: 0, b: 0, a: 1}
+  warningTintDuration: 0.4
+  warningRemainingSlots: 2
 --- !u!1 &7054339219570961849
 GameObject:
   m_ObjectHideFlags: 0
@@ -66,7 +69,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2048442518123098976
 RectTransform:
   m_ObjectHideFlags: 0
@@ -111,7 +114,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -4097411417045266233, guid: 0935bafc8b5f7404188ce9d0871e7512, type: 2}
+  - {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -157,8 +160,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 0/20
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0935bafc8b5f7404188ce9d0871e7512, type: 2}
-  m_sharedMaterial: {fileID: -4097411417045266233, guid: 0935bafc8b5f7404188ce9d0871e7512, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -246,7 +249,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &5551126046972418781
 Transform:
   m_ObjectHideFlags: 0
@@ -319,7 +322,7 @@ SpriteRenderer:
   m_Size: {x: 1.8, y: 1.88}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
 --- !u!1001 &2664730739753947629
 PrefabInstance:
