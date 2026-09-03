@@ -81,6 +81,7 @@ namespace BallSort.GameData
     {
         public int number;
         public int extraNumber;
+        public float scale;
         public Vector3Data position;
     }
 

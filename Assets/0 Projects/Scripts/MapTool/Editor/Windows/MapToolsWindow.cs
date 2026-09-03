@@ -225,6 +225,21 @@ namespace BallSort.MapTool.Editor
             }
         }
 
+        [TabGroup("tabs", "Map"), ShowIf(nameof(HasLight))]
+        [ShowInInspector, LabelText("Light Scale"), MinValue(0.01f)]
+        private float LightScale
+        {
+            get => HasLight
+                ? context.LightView.transform.localScale.x
+                : GameData.LightDataExtensions.DefaultScale;
+            set
+            {
+                if (!HasLight) return;
+                Undo.RecordObject(context.LightView.transform, "Scale Light");
+                context.LightView.transform.localScale = Vector3.one * Mathf.Max(0.01f, value);
+            }
+        }
+
         // ===================== Paths =====================
 
         [TabGroup("tabs", "Paths")]

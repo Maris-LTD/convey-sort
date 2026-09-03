@@ -219,10 +219,14 @@ namespace BallSort.MapTool.Editor
         private static LightData BuildLight(MapAuthoringContext context)
         {
             var pos = context.LightView != null ? context.LightView.transform.position : Vector3.zero;
+            var scale = context.LightView != null
+                ? context.LightView.transform.localScale.x
+                : LightDataExtensions.DefaultScale;
             return new LightData
             {
                 number = context.LightNumber,
                 extraNumber = context.ExtraNumber,
+                scale = scale,
                 position = ToVec3(pos),
             };
         }

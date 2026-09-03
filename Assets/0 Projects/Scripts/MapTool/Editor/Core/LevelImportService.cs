@@ -267,6 +267,7 @@ namespace BallSort.MapTool.Editor
 
             var light = go.GetComponent<LightView>();
             light.transform.position = new Vector3(lightData.position.x, lightData.position.y, lightData.position.z);
+            light.transform.localScale = Vector3.one * lightData.GetScale();
             light.name = "Light";
 
             context.SetLightView(light);

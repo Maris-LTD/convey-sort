@@ -5,6 +5,10 @@ namespace BallSort.Adapter
 {
     public static class GameConfigAdapter
     {
+        private const int LightViewModeWorld = 0;
+        private const int LightViewModeUi = 1;
+        private const int LightViewModeBoth = 2;
+
         private const string BlockNoInternetKey = "BlockNoInternet";
         private const string BlockNoInternetCacheKey = "cfg_BlockNoInternet";
 
@@ -213,6 +217,20 @@ namespace BallSort.Adapter
                 return remoteValue;
             }
         }
+
+        public static int LightViewMode
+        {
+            get
+            {
+                const int defaultValue = LightViewModeUi;
+                var remoteValue = RemoteConfigManager.GetInt("LightViewMode", defaultValue);
+                return remoteValue;
+            }
+        }
+
+        public static bool IsWorldLightViewEnabled => LightViewMode != LightViewModeUi;
+
+        public static bool IsUiLightViewEnabled => LightViewMode != LightViewModeWorld;
 
         public static int BackgroundImage
         {

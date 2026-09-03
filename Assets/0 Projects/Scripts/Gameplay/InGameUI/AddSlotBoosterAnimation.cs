@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using Electron.Eject;
 using UnityEngine;
 
 namespace BallSort.Gameplay
@@ -19,16 +20,27 @@ namespace BallSort.Gameplay
         [SerializeField] private float shakeDuration = 0.6f;
         [SerializeField] private float flyToTargetDuration = 0.6f;
 
+        [Inject] private readonly IRequestBus _requestBus;
+
         private Sequence _activeSequence;
+        private Canvas _canvas;
+        private AddSlotFlyTargetResolver _targetResolver;
 
         private void Awake()
         {
+            _canvas = GetComponentInParent<Canvas>();
             gameObject.SetActive(false);
         }
 
         public void Play(RectTransform fromRect, Action onComplete)
         {
-            if (icon == null || fromRect == null || toRect == null)
+            if (icon == null || fromRect == null)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+
+            if (!TryResolveTarget(out var targetPos))
             {
                 onComplete?.Invoke();
                 return;
@@ -48,15 +60,12 @@ namespace BallSort.Gameplay
                 childObject.sizeDelta = fromRect.rect.size;
             }
 
+            MoveVfxToTarget(targetPos);
+
             Vector3 centerPos = transform.position;
-            Canvas canvas = GetComponentInParent<Canvas>();
-            if (canvas != null)
+            if (_canvas != null && _canvas.transform is RectTransform canvasRect)
             {
-                RectTransform canvasRect = canvas.transform as RectTransform;
-                if (canvasRect != null)
-                {
-                    centerPos = canvasRect.position;
-                }
+                centerPos = canvasRect.position;
             }
 
             _activeSequence?.Kill();
@@ -74,7 +83,7 @@ namespace BallSort.Gameplay
                 _activeSequence.AppendInterval(shakeDuration);
             }
 
-            _activeSequence.Append(CreateBezierTween(icon, centerPos, toRect.position, flyToTargetDuration));
+            _activeSequence.Append(CreateBezierTween(icon, centerPos, targetPos, flyToTargetDuration));
             _activeSequence.Join(icon.DOScale(targetScale, flyToTargetDuration).SetEase(Ease.InOutQuad));
 
             _activeSequence.OnComplete(() =>
@@ -91,6 +100,24 @@ namespace BallSort.Gameplay
                     gameObject.SetActive(false);
                 });
             });
+        }
+
+        private bool TryResolveTarget(out Vector3 position)
+        {
+            if (_canvas == null) _canvas = GetComponentInParent<Canvas>();
+            _targetResolver ??= new AddSlotFlyTargetResolver(_requestBus);
+
+            return _targetResolver.TryResolve(_canvas, toRect, out position);
+        }
+
+        private void MoveVfxToTarget(Vector3 targetPos)
+        {
+            if (vfxGameObject == null || _targetResolver == null) return;
+            if (_targetResolver.UseUiTarget && toRect != null) return;
+
+            var vfxTransform = vfxGameObject.transform;
+            if (vfxTransform.parent != transform) vfxTransform.SetParent(transform, true);
+            vfxTransform.position = targetPos;
         }
 
         private Tween CreateBezierTween(Transform target, Vector3 start, Vector3 end, float duration)

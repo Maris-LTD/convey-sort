@@ -1,3 +1,4 @@
+using BallSort.Adapter;
 using BallSort.Common.Pooling;
 using BallSort.GameData;
 using Electron.Eject;
@@ -43,6 +44,7 @@ namespace BallSort.Gameplay
         {
             ReturnLight();
 
+            if (!GameConfigAdapter.IsWorldLightViewEnabled) return;
             if (lightViewPrefab == null || levelData.lightData == null) return;
 
             var pos = new Vector3(levelData.lightData.position.x, levelData.lightData.position.y,
@@ -56,6 +58,11 @@ namespace BallSort.Gameplay
             else
             {
                 _lightViewInstance = Instantiate(lightViewPrefab, pos, Quaternion.identity, transform);
+            }
+
+            if (_lightViewInstance != null)
+            {
+                _lightViewInstance.transform.localScale = Vector3.one * levelData.lightData.GetScale();
             }
         }
 

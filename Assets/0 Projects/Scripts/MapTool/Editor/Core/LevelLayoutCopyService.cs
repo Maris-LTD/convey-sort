@@ -85,6 +85,7 @@ namespace BallSort.MapTool.Editor
 
             Undo.RecordObject(light.transform, UndoName);
             light.transform.position = new Vector3(lightData.position.x, lightData.position.y, lightData.position.z);
+            light.transform.localScale = Vector3.one * lightData.GetScale();
             _lightService.RefreshLabel(context);
         }
 
