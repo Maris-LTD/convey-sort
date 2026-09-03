@@ -26,7 +26,10 @@ namespace BallSort.Analytics
 
 
         private bool _lossPending;
-        private int _lossPosition;
+        // Chụp cả LevelRef chứ không chỉ position: level_fail flush TRỄ (ở level_start của lượt
+        // retry), lúc đó Ref() có thể trả rev mới cho một lượt chơi bản cũ. Các field _loss* khác
+        // đã là snapshot lúc thua rồi.
+        private LevelRef _lossRef;
         private long _lossDurationMs;
         private int _lossBoosters;
         private int _lossRevives;
@@ -57,7 +60,7 @@ namespace BallSort.Analytics
         {
             var (pct, materials) = Progress();
             _lossPending = true;
-            _lossPosition = _currentPosition;
+            _lossRef = Ref(_currentPosition);
             _lossDurationMs = DurationMs();
             _lossBoosters = _boostersUsed;
             _lossRevives = _revivesUsed;
@@ -65,7 +68,7 @@ namespace BallSort.Analytics
             _lossReason = MapFailReason(e.ReasonIds);
             _lossMaterials = materials;
             AnalyticsDebug.Log(
-                $"GameLostEvent snapshot: pos={_lossPosition} durMs={_lossDurationMs} progressPct={pct:F1} reason={_lossReason}");
+                $"GameLostEvent snapshot: pos={_lossRef.Position} levelId={_lossRef.LevelId} rev={_lossRef.Rev} durMs={_lossDurationMs} progressPct={pct:F1} reason={_lossReason}");
         }
 
         private static string MapFailReason(List<string> reasonIds)
@@ -108,8 +111,8 @@ namespace BallSort.Analytics
             if (!_lossPending) return;
             _lossPending = false;
             AnalyticsDebug.Log(
-                $"level_fail position={_lossPosition} durMs={_lossDurationMs} progressPct={_lossPct:F1} reason={_lossReason} boosters={_lossBoosters} revives={_lossRevives}");
-            LiveOpsAnalytics.Level.Fail(Ref(_lossPosition), _lossDurationMs, _lossReason ?? LoaGame.FailReason.Other,
+                $"level_fail position={_lossRef.Position} rev={_lossRef.Rev} durMs={_lossDurationMs} progressPct={_lossPct:F1} reason={_lossReason} boosters={_lossBoosters} revives={_lossRevives}");
+            LiveOpsAnalytics.Level.Fail(_lossRef, _lossDurationMs, _lossReason ?? LoaGame.FailReason.Other,
                 _lossBoosters, _lossRevives, _lossPct, _lossMaterials);
         }
 
