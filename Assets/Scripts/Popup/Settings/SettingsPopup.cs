@@ -11,28 +11,33 @@ namespace MNV
     public class PopupSettings : PopupBase
     {
         [SerializeField]
-        private SettingToggle musicToggle;
+        protected SettingToggle musicToggle;
 
         [SerializeField]
-        private SettingToggle sfxToggle;
+        protected SettingToggle sfxToggle;
 
         [SerializeField]
-        private SettingToggle vibrationToggle;
+        protected SettingToggle vibrationToggle;
 
         [SerializeField]
-        private SettingToggle notificationToggle;
+        protected SettingToggle notificationToggle;
 
         [SerializeField] private Button restorePurchase;
         [SerializeField] private Button SupportBtn;
 
-        [SerializeField] private Button privacy;
-        [SerializeField] private TMP_Text version;
+        [SerializeField] protected Button privacy;
+        [SerializeField] protected TMP_Text version;
         
         [Inject] private readonly IGameToast _toast;
 
         private bool _restoring;
 
         private void OnEnable()
+        {
+            BindControls();
+        }
+
+        protected void BindControls()
         {
             musicToggle.Setup(
                  AudioManager.Instance.audioSettings.IsMusicEnabled);
@@ -83,6 +88,11 @@ namespace MNV
         }
 
         private void OnDisable()
+        {
+            UnbindControls();
+        }
+
+        protected void UnbindControls()
         {
             if (SupportBtn != null)
                 SupportBtn.onClick.RemoveListener(OnSupportBtnClicked);

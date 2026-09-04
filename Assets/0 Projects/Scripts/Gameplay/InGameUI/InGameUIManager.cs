@@ -133,7 +133,7 @@ namespace BallSort.Gameplay
                 _gamePopup.Show<MNV.WarningPopup.WarningPopup>();
             }
             
-            settingButton.gameObject.SetActive(!AppBuildVariant.QuickSpamUiGateEnabled || level > _quickSpamLevel);
+            settingButton.gameObject.SetActive(true);
         }
 
         public void ShowUI(bool withAnim)
@@ -352,6 +352,8 @@ namespace BallSort.Gameplay
             {
                 inGameSettings.OnClickRetry = HandleRetryButtonClick;
                 inGameSettings.OnClickHome = HandleHomeButtonClick;
+                inGameSettings.SetQuickSpamLayout(AppBuildVariant.QuickSpamUiGateEnabled &&
+                                                  _gameUserData.Level <= _quickSpamLevel);
             }
 
             PopupManager.Instance.Show<InGameSettingsPopup>();

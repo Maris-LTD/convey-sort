@@ -5,6 +5,7 @@ using BallSort.Gameplay.Events;
 using DG.Tweening;
 using Electron.Eject;
 using Sirenix.OdinInspector;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,6 +17,12 @@ namespace MNV
         [SerializeField] private RectTransform title;
         [SerializeField] private Button continueButton;
         [SerializeField] private Button giveUpButton;
+        [SerializeField] private TMP_Text addSlotText;
+
+        [Header("Add Slot Value")]
+        [SerializeField] private int firstAddSlotAmount = 4;
+        [SerializeField] private int laterAddSlotAmount = 2;
+        [SerializeField] private int firstAddSlotShowCount = 3;
         
         [SerializeField] private CanvasGroup contentCanvasGroup;
 
@@ -45,6 +52,7 @@ namespace MNV
 
         private int _continueCoinCost;
         private List<string> _reasons;
+        private int _showCount;
 
         private Vector2 _titleEndPosition;
         private Sequence _showSequence;
@@ -55,6 +63,21 @@ namespace MNV
             _titleEndPosition = title.anchoredPosition;
             continueButton.onClick.AddListener(OnContinueClicked);
             giveUpButton.onClick.AddListener(OnGiveUpClicked);
+            GameplayEventBus.Subscribe<LevelSetUpEvent>(HandleLevelSetUp);
+        }
+
+        private void HandleLevelSetUp(LevelSetUpEvent evt)
+        {
+            _showCount = 0;
+        }
+
+        private void RefreshAddSlotText()
+        {
+            if (addSlotText == null)
+                return;
+
+            int amount = _showCount <= firstAddSlotShowCount ? firstAddSlotAmount : laterAddSlotAmount;
+            addSlotText.text = $"+{amount}";
         }
 
         public void Init(List<string> reasons)
@@ -69,7 +92,9 @@ namespace MNV
                 return;
 
             IsShowing = true;
+            _showCount++;
             gameObject.SetActive(true);
+            RefreshAddSlotText();
             Refresh();
             PlayShowAnimation();
         }
@@ -167,6 +192,7 @@ namespace MNV
 
         private void OnDestroy()
         {
+            GameplayEventBus.Unsubscribe<LevelSetUpEvent>(HandleLevelSetUp);
             _showSequence?.Kill();
         }
     }

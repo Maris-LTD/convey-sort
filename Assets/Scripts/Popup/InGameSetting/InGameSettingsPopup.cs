@@ -11,6 +11,9 @@ namespace MNV.InGameSetting
     {
         [SerializeField] private Button retryButton;
         [SerializeField] private Button homeButton;
+        [SerializeField] private GameObject defaultBackground;
+        [SerializeField] private GameObject quickSpamBackground;
+        [SerializeField] private SettingsControlSet quickSpamControls;
 
         public Action OnClickRetry;
         public Action OnClickHome;
@@ -18,12 +21,56 @@ namespace MNV.InGameSetting
         [Inject] private readonly IGameAdsService _gameAdsService;
 
         private bool _skipResumeAds;
+        private SettingsControlSet _defaultControls;
 
         protected override void Awake()
         {
+            CacheDefaultControls();
+
             base.Awake();
             retryButton.onClick.AddListener(OnRetryButtonClick);
             homeButton.onClick.AddListener(OnHomeButtonClick);
+        }
+
+        private void CacheDefaultControls()
+        {
+            _defaultControls ??= new SettingsControlSet(musicToggle, sfxToggle, vibrationToggle,
+                notificationToggle, privacy, version);
+        }
+
+        public void SetQuickSpamLayout(bool useQuickSpamLayout)
+        {
+            CacheDefaultControls();
+
+            if (defaultBackground != null)
+                defaultBackground.SetActive(!useQuickSpamLayout);
+
+            if (quickSpamBackground != null)
+                quickSpamBackground.SetActive(useQuickSpamLayout);
+
+            ApplyControls(useQuickSpamLayout && quickSpamControls != null && quickSpamControls.IsValid
+                ? quickSpamControls
+                : _defaultControls);
+        }
+
+        private void ApplyControls(SettingsControlSet controls)
+        {
+            if (controls == null || controls.MusicToggle == musicToggle)
+                return;
+
+            bool bound = isActiveAndEnabled;
+            if (bound)
+                UnbindControls();
+
+            musicToggle = controls.MusicToggle;
+            sfxToggle = controls.SfxToggle;
+            vibrationToggle = controls.VibrationToggle;
+            notificationToggle = controls.NotificationToggle;
+            privacy = controls.PrivacyButton;
+            version = controls.VersionText;
+
+            if (bound)
+                BindControls();
         }
 
         public override void Hide()
