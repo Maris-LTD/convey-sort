@@ -11,6 +11,8 @@ namespace BallSort.OutGame
 
         private const string IapKey = "SHOP";
         
+        public int Version => RemoteConfigManager.Generation;
+
         public List<BundleDetail> GetBundleDetails()
         {
             var config = RemoteConfigManager.GetString(IapKey, Config);

@@ -54,9 +54,7 @@ namespace MNV
             // Không chặn game
             if (trackingEnabled)
             {
-                StartCoroutine(InitFirebase());
-
-                StartCoroutine(InitRemoteConfig());
+                StartCoroutine(InitFirebaseThenRemoteConfig());
             }
 
             // LiveOps là nguồn level của in-game (LevelLoader đọc LiveOps.Levels) nên chạy ở MỌI
@@ -84,6 +82,18 @@ namespace MNV
         }
 
         #region Firebase
+
+        private IEnumerator InitFirebaseThenRemoteConfig()
+        {
+            yield return InitFirebase();
+
+            if (!FirebaseReady)
+                yield break;
+
+            FirebaseInstallationId.Resolve();
+
+            yield return InitRemoteConfig();
+        }
 
         private IEnumerator InitFirebase()
         {

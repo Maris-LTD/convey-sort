@@ -16,9 +16,12 @@ namespace MNV
 
         private BotTimeConfig _botTimeConfig;
         private List<DifficultyConfigData> _difficultyConfig;
+        private int _loadedVersion = -1;
 
         public BotTimeConfig GetBotTimeConfig()
         {
+            DropCacheOnNewConfig();
+
             if (_botTimeConfig == null)
             {
                 var timeSlotStr = RemoteConfigManager.GetString("TimeSlotConfig", DefaultTimeSlotConfig);
@@ -33,6 +36,8 @@ namespace MNV
 
         public List<DifficultyConfigData> GetDifficultyConfig()
         {
+            DropCacheOnNewConfig();
+
             if (_difficultyConfig == null)
             {
                 var botConfigStr = RemoteConfigManager.GetString("LeaderboardBotConfig", DefaultBotConfig);
@@ -50,6 +55,18 @@ namespace MNV
                 _difficultyConfig = BotConfigParser.ParseDifficultyConfigs(botConfigStr, botCompositionStr);
             }
             return _difficultyConfig;
+        }
+
+        private void DropCacheOnNewConfig()
+        {
+            int version = RemoteConfigManager.Generation;
+
+            if (_loadedVersion == version)
+                return;
+
+            _loadedVersion = version;
+            _botTimeConfig = null;
+            _difficultyConfig = null;
         }
     }
 }

@@ -9,7 +9,7 @@ namespace BallSort.Global
 
     public static class AppBuildVariant
     {
-        public static BuildVariant Current { get; } =
+        public static BuildVariant Compiled { get; } =
 #if BUILD_MARKETING
             BuildVariant.Marketing;
 #elif BUILD_PRODUCT
@@ -19,6 +19,20 @@ namespace BallSort.Global
 #else
             BuildVariant.Product;
 #endif
+
+        private static BuildVariant? _runtimeOverride;
+
+        public static BuildVariant Current => _runtimeOverride ?? Compiled;
+
+        public static bool IsQaForcedByRemote => _runtimeOverride == BuildVariant.QA;
+
+        public static void ForceQa(bool enabled)
+        {
+            if (Compiled != BuildVariant.Product)
+                return;
+
+            _runtimeOverride = enabled ? BuildVariant.QA : (BuildVariant?)null;
+        }
 
         public static bool TestToolsEnabled => Current != BuildVariant.Product;
 

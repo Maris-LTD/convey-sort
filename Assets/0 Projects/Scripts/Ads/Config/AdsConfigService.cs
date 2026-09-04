@@ -14,6 +14,7 @@ namespace BallSort
         private readonly IRewardLimitTracker _rewardLimit;
 
         private Dictionary<string, List<AdsConfig>> _configs;
+        private int _configsVersion = -1;
 
         public AdsConfigService(
             IAdsConfigSource source,
@@ -142,9 +143,12 @@ namespace BallSort
 
         private void EnsureLoaded()
         {
-            if (_configs != null)
+            int version = _source.Version;
+
+            if (_configs != null && _configsVersion == version)
                 return;
 
+            _configsVersion = version;
             _configs = _parser.Parse(_source.GetRawConfig());
             if (AdsConfigLog.Enabled)
                 AdsConfigLog.Log($"Đã load {_configs.Count} segment: {string.Join(", ", _configs.Keys)}");

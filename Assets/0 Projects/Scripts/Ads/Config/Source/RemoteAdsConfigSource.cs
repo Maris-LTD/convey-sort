@@ -9,6 +9,8 @@ namespace BallSort
         private const string DefaultConfig =
             "H4sIAAAAAAAA/43OwQnAMAwDwIVckFxCQ5fJIhq+TvVo84vBEgd++D4o6IKYtR3KhkHMYWy23rKCpJNOOkcpEk7N4zgXJf+qTwKf2qK0Hpe6MKG7AAAA";
 
+        public int Version => RemoteConfigManager.Generation;
+
         public string GetRawConfig()
         {
             var config = RemoteConfigManager.GetString(AdsConfigKey);

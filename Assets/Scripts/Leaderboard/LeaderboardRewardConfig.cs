@@ -6,14 +6,18 @@ namespace MNV
     {
         private static Dictionary<int, LeaderboardRewardData> rewardMap;
         private static bool initialized;
+        private static int loadedVersion = -1;
 
         private static void EnsureInitialized()
         {
-            if (initialized)
+            int version = RemoteConfigManager.Generation;
+
+            if (initialized && loadedVersion == version)
                 return;
 
             ParseConfig();
             initialized = true;
+            loadedVersion = version;
         }
 
         private static void ParseConfig()

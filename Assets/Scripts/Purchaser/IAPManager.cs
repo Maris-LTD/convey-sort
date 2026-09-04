@@ -30,6 +30,7 @@ namespace MNV
         private IapProcessingGate _gate;
         private IapProductFetcher _fetcher;
         private bool _restoring;
+        private int _fetchedShopVersion = -1;
 
         public bool IsReady => _fetcher != null && _fetcher.Fetched;
 
@@ -45,8 +46,33 @@ namespace MNV
             _gate = new IapProcessingGate(this);
             _context = Eject.GetService<IGameContextService>();
 
+            RemoteConfigManager.OnFetchSuccess += OnRemoteConfigFetched;
+
             InitializePurchasing();
         }
+
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+
+            RemoteConfigManager.OnFetchSuccess -= OnRemoteConfigFetched;
+        }
+
+        private void OnRemoteConfigFetched()
+        {
+            if (_fetcher == null || _fetchedShopVersion < 0)
+                return;
+
+            int version = ShopVersion;
+
+            if (version == _fetchedShopVersion)
+                return;
+
+            _fetchedShopVersion = version;
+            _fetcher.Fetch();
+        }
+
+        private static int ShopVersion => Eject.GetService<IShopData>()?.Version ?? 0;
 
         async void InitializePurchasing()
         {
@@ -72,7 +98,11 @@ namespace MNV
             }
         }
 
-        private void OnStoreConnected() => _fetcher.Fetch();
+        private void OnStoreConnected()
+        {
+            _fetchedShopVersion = ShopVersion;
+            _fetcher.Fetch();
+        }
 
         public void BuyIAP(BundleDetail bundle, Action onSuccess = null, string where = null)
         {

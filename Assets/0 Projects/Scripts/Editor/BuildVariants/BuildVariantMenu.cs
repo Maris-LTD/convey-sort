@@ -52,7 +52,7 @@ namespace BallSort.EditorTools.BuildVariants
         private static void LogStatus()
         {
             var builder = new StringBuilder();
-            builder.AppendLine($"[BuildVariant] Variant dang compile: {AppBuildVariant.Current}");
+            builder.AppendLine($"[BuildVariant] Variant dang compile: {AppBuildVariant.Compiled}");
 
             for (int i = 0; i < BuildVariantDefines.TargetsToSync.Length; i++)
             {
@@ -78,7 +78,7 @@ namespace BallSort.EditorTools.BuildVariants
 
         private static bool Check(string item, BuildVariant variant)
         {
-            Menu.SetChecked(item, AppBuildVariant.Current == variant);
+            Menu.SetChecked(item, AppBuildVariant.Compiled == variant);
             return true;
         }
     }

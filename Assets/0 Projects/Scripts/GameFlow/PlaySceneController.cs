@@ -23,7 +23,6 @@ namespace BallSort.GameFlow
 
         private void Awake()
         {
-            forcePlayLevel = GameConfigAdapter.LevelForcePlay;
             if (outGameManager != null)
             {
                 outGameManager.OnPlayClicked += HandlePlayClicked;
@@ -64,6 +63,8 @@ namespace BallSort.GameFlow
 
         public void CheckNextLevel()
         {
+            forcePlayLevel = GameConfigAdapter.LevelForcePlay;
+
             int currentLevel = _gameUserData.Level;
             // Kick prefetch cả khi rẽ ra Home, để thời gian ngồi Home cũng tải trước.
             LevelLoader.NotifyPlayerAt(currentLevel);

@@ -19,7 +19,7 @@ namespace BallSort.LevelBalance
         private readonly ILevelBalanceStore _store;
 
         private LevelBalanceConfig _config;
-        private bool _loaded;
+        private int _loadedVersion = -1;
 
         public LevelBalanceService(ILevelBalanceConfigSource source, ILevelBalanceConfigParser parser,
             ILevelBalanceStrategyFactory factory, ILevelBalanceContext context, ILevelBalanceStore store)
@@ -89,9 +89,10 @@ namespace BallSort.LevelBalance
 
         private void EnsureLoaded()
         {
-            if (_loaded) return;
+            int version = _source.Version;
+            if (_loadedVersion == version) return;
 
-            _loaded = true;
+            _loadedVersion = version;
 
             var raw = _source.GetRawConfig();
             if (LevelBalanceLog.Enabled)

@@ -12,7 +12,37 @@ namespace BallSort.Adapter
         private const string BlockNoInternetKey = "BlockNoInternet";
         private const string BlockNoInternetCacheKey = "cfg_BlockNoInternet";
 
+        private const string ForceQaVariantKey = "ForceQAVariant";
+        private const string ForceQaVariantCacheKey = "cfg_ForceQAVariant";
+
         private static int _blockNoInternetCache = -1;
+        private static int _forceQaVariantCache = -1;
+
+        public static int Version => RemoteConfigManager.Generation;
+
+        public static bool ForceQaVariant
+        {
+            get
+            {
+                const bool defaultValue = false;
+
+                if (!RemoteConfigManager.IsReady)
+                {
+                    return PlayerPrefs.GetInt(ForceQaVariantCacheKey, defaultValue ? 1 : 0) == 1;
+                }
+
+                bool remoteValue = RemoteConfigManager.GetBool(ForceQaVariantKey, defaultValue);
+                int flag = remoteValue ? 1 : 0;
+
+                if (_forceQaVariantCache != flag)
+                {
+                    _forceQaVariantCache = flag;
+                    PlayerPrefs.SetInt(ForceQaVariantCacheKey, flag);
+                }
+
+                return remoteValue;
+            }
+        }
 
         public static bool BlockNoInternet
         {

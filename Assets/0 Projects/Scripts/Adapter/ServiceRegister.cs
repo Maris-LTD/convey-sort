@@ -32,8 +32,9 @@ namespace BallSort
 
             var segmentStore = new SegmentTrackingStore();
             segmentStore.Load();
-            var segmentConfig = new SegmentConfig(new RemoteSegmentConfigSource().GetRawConfig());
-            var segmentService = new SegmentService(segmentStore, new SegmentKeyBuilder(CreateSegmentDimensions(segmentConfig)));
+            var segmentConfig = new ReloadableSegmentConfig(new RemoteSegmentConfigSource());
+            var segmentService = new SegmentService(segmentStore,
+                new SegmentKeyBuilder(CreateSegmentDimensions(segmentConfig)), segmentConfig);
             EjectService<ISegmentTrackingStore>.Register(segmentStore);
             EjectService<ISegmentService>.Register(segmentService);
             EjectService<SegmentHook>.Register(new SegmentHook(segmentStore));

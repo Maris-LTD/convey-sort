@@ -1,4 +1,5 @@
 using System;
+using Firebase;
 using Firebase.Extensions;
 using Firebase.RemoteConfig;
 using UnityEngine;
@@ -9,6 +10,7 @@ namespace MNV
     {
         public static bool IsReady { get; private set; }
         public static bool IsFetching { get; private set; }
+        public static int Generation { get; private set; }
 
         public static event Action OnFetchSuccess;
         public static event Action<string> OnFetchFailed;
@@ -66,10 +68,12 @@ namespace MNV
 
                                 IsReady = true;
                                 IsFetching = false;
-
-                                Debug.Log("[RemoteConfig] Fetch and activate success.");
+                                Generation++;
 
                                 SafeInvoke(OnFetchSuccess);
+
+                                LogFetchedTemplate();
+
                                 SafeInvoke(callback, true);
                             });
                     });
@@ -77,6 +81,23 @@ namespace MNV
             catch (Exception e)
             {
                 Fail($"Fetch exception: {e}", callback);
+            }
+        }
+
+        private static void LogFetchedTemplate()
+        {
+            try
+            {
+                var config = FirebaseRemoteConfig.DefaultInstance;
+
+                Debug.Log($"[RemoteConfig] Fetch and activate success. " +
+                    $"project={FirebaseApp.DefaultInstance.Options.ProjectId} · " +
+                    $"status={config.Info.LastFetchStatus} @ {config.Info.FetchTime:HH:mm:ss} · " +
+                    $"{config.AllValues.Count} keys: {string.Join(", ", config.AllValues.Keys)}");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[RemoteConfig] Fetch and activate success. Log template failed: {e.Message}");
             }
         }
 

@@ -11,6 +11,8 @@ namespace BallSort.Gameplay
         private readonly Dictionary<BoosterType, int> _unlockLevels = new();
         private readonly Dictionary<BoosterType, int> _displayCache = new();
 
+        private int _unlockLevelsVersion = -1;
+
         [Inject] private readonly IGameBoosterData _boosterData;
         [Inject] private readonly IGameUserData _userData;
         private readonly IEventBus _eventBus;
@@ -28,6 +30,7 @@ namespace BallSort.Gameplay
 
         private void ParseUnlockLevels()
         {
+            _unlockLevelsVersion = GameConfigAdapter.Version;
             _unlockLevels.Clear();
             var configs = GameConfigAdapter.BoosterUnlock.Split('|');
 
@@ -77,6 +80,9 @@ namespace BallSort.Gameplay
 
         public int GetUnlockLevel(BoosterType type)
         {
+            if (_unlockLevelsVersion != GameConfigAdapter.Version)
+                ParseUnlockLevels();
+
             return _unlockLevels.GetValueOrDefault(type, 0);
         }
 
