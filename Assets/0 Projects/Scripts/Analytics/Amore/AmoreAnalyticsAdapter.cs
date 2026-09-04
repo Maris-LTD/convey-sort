@@ -61,7 +61,7 @@ namespace BallSort.Analytics.Amore
                 $"\n  Bridge          : {AmoreCoreBridge.IsInitialized}" +
                 $"\n  Amobear license : {AmoreCoreLog.IsLicensed} (bundle={Application.identifier})" +
                 $" — false = MỌI event AppMetrica bị nuốt, gửi bundle id cho Amobear" +
-                $"\n  AppMetrica key  : xem AppMetricaActivator (log Amore đi vào app của key đó)" +
+                $"\n  AppMetrica key  : bake trong Amobear.Core.dll (Constant.SDK.APPMETRICA_KEY_*)" +
                 $"\n  days_played={AmoreCoreLog.DayPlayed} firstOpenUtc={AmoreSession.FirstOpenUtc:u}");
         }
 
@@ -136,7 +136,7 @@ namespace BallSort.Analytics.Amore
                 ("revive_coin_total", AmoreCoreLog.ReviveCoinUsedUntilWin),
                 ("revive_ads", AmoreCoreLog.ReviveAdsUsedInAttempt),
                 ("revive_coin", AmoreCoreLog.ReviveCoinUsedInAttempt),
-                ("time_play", timePlay), ("total_time_play", AmoreCoreLog.TotalTimePlayInLevel),
+                ("time_play", timePlay), ("total_time_play", AmoreCoreLog.TotalTimePlayInLevel(timePlay)),
                 ("level_attempt", AmoreCoreLog.LevelFailed + 1), ("coin_reward", coinReward));
             AmoreCoreLog.LevelComplete(coinReward, (int)timePlay);
         }

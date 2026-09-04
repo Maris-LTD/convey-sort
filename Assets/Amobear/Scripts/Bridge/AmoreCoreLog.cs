@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Amobear.Core;
 
 public enum AmoreFailReason
@@ -12,8 +11,6 @@ public enum AmoreFailReason
 
 public static class AmoreCoreLog
 {
-    private static readonly int[] EmptyCounts = new int[4];
-
     public static bool IsLicensed => AmobearLicense.IsLicensed;
 
     public static bool IsReady => AmobearBridge.IsInitialized && AnalyticManager.Instance != null;
@@ -30,14 +27,15 @@ public static class AmoreCoreLog
     public static int LevelFailed => AmobearCoreData.LevelFailed;
     public static int WinStreak => AmobearCoreData.WinStreak;
     public static int LoseStreak => AmobearCoreData.LoseStreak;
-    public static long TotalTimePlayInLevel => AmobearCoreData.TotalTimePlayInLevel;
-    public static int ReviveAdsUsedInAttempt => AmobearCoreData.ReviveAdsUsedInAttempt;
-    public static int ReviveCoinUsedInAttempt => AmobearCoreData.ReviveCoinUsedInAttempt;
-    public static int ReviveAdsUsedUntilWin => AmobearCoreData.ReviveAdsUsedUntilWin;
-    public static int ReviveCoinUsedUntilWin => AmobearCoreData.ReviveCoinUsedUntilWin;
+    public static long TotalTimePlayInLevel(long currentAttemptSeconds) =>
+        AmoreLevelCounters.TotalTimePlayInLevel(currentAttemptSeconds);
+    public static int ReviveAdsUsedInAttempt => AmoreLevelCounters.ReviveAdsUsedInAttempt;
+    public static int ReviveCoinUsedInAttempt => AmoreLevelCounters.ReviveCoinUsedInAttempt;
+    public static int ReviveAdsUsedUntilWin => AmoreLevelCounters.ReviveAdsUsedUntilWin;
+    public static int ReviveCoinUsedUntilWin => AmoreLevelCounters.ReviveCoinUsedUntilWin;
 
-    public static int[] BoosterUsedInAttempt() => ToArray(AmobearCoreData.BoosterUsedInAttempt);
-    public static int[] BoosterUsedUntilWin() => ToArray(AmobearCoreData.BoosterUsedUntilWin);
+    public static int[] BoosterUsedInAttempt() => AmoreLevelCounters.BoosterUsedInAttempt();
+    public static int[] BoosterUsedUntilWin() => AmoreLevelCounters.BoosterUsedUntilWin();
 
     public static void BoosterUsed(int slotIndex)
     {
@@ -48,14 +46,23 @@ public static class AmoreCoreLog
             case 2: AmobearCoreData.OnBoosterUsed(BoosterType.BOOSTER_3); break;
             case 3: AmobearCoreData.OnBoosterUsed(BoosterType.BOOSTER_4); break;
         }
+
+        AmoreLevelCounters.OnBoosterUsed(slotIndex);
     }
 
-    public static void ReviveUsed(bool byAds) => AmobearCoreData.OnReviveUsed(byAds);
+    public static void ReviveUsed(bool byAds)
+    {
+        AmobearCoreData.OnReviveUsed(byAds);
+        AmoreLevelCounters.OnReviveUsed(byAds);
+    }
 
     public static void GoldEarned(int value) => AmobearCoreData.OnGoldEarned(value);
 
-    public static void GameplayPause(long timePlay, int totalBlock, int totalBlockUnsolve) =>
+    public static void GameplayPause(long timePlay, int totalBlock, int totalBlockUnsolve)
+    {
         AmobearCoreData.OnGameplayPause(timePlay, totalBlock, totalBlockUnsolve);
+        AmoreLevelCounters.OnGameplayPause(timePlay);
+    }
 
     public static void ProfileStartGame() => AppMetricaProfile.LogProfileStartGame();
 
@@ -66,13 +73,23 @@ public static class AmoreCoreLog
     public static void ProfileLevel(int levelMax, int levelDisplay) =>
         AppMetricaProfile.LogProfile(levelMax, levelDisplay);
 
-    public static void LevelStart() => AnalyticManager.Instance?.LogLevelStart();
+    public static void LevelStart()
+    {
+        AnalyticManager.Instance?.LogLevelStart();
+        AmoreLevelCounters.OnLevelStart(AmoreCoreBridge.Game?.CurrentLevelId ?? 0);
+    }
 
-    public static void LevelComplete(int coinReward, int timePlay) =>
+    public static void LevelComplete(int coinReward, int timePlay)
+    {
         AnalyticManager.Instance?.LogLevelComplete(coinReward, timePlay);
+        AmoreLevelCounters.OnLevelComplete();
+    }
 
-    public static void LevelFail(AmoreFailReason reason, long timePlay, int totalBlock, int totalBlockUnsolve) =>
+    public static void LevelFail(AmoreFailReason reason, long timePlay, int totalBlock, int totalBlockUnsolve)
+    {
         AnalyticManager.Instance?.LogLevelFail(timePlay, ToCoreReason(reason), totalBlock, totalBlockUnsolve);
+        AmoreLevelCounters.OnLevelFail(timePlay);
+    }
 
     public static void AdsRvOffer(string pos, string adsId) =>
         AnalyticManager.Instance?.LogAdsRvOffer(pos, adsId);
@@ -115,12 +132,4 @@ public static class AmoreCoreLog
         _ => AdsPos.home,
     };
 
-    private static int[] ToArray(IReadOnlyList<int> source)
-    {
-        if (source == null) return EmptyCounts;
-
-        var result = new int[source.Count];
-        for (var i = 0; i < source.Count; i++) result[i] = source[i];
-        return result;
-    }
 }

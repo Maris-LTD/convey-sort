@@ -4,12 +4,15 @@ using Amobear.Core;
 
 public static class AmoreCoreBridge
 {
+    internal static IAmoreGameData Game { get; private set; }
+
     public static bool IsInitialized => AmobearBridge.IsInitialized;
 
     public static void Init(IAmoreGameData gameData)
     {
         if (gameData == null || AmobearBridge.IsInitialized) return;
 
+        Game = gameData;
         AmobearBridge.Init(new AmoreDataBridge(gameData), new AmoreTimeBridge());
     }
 }

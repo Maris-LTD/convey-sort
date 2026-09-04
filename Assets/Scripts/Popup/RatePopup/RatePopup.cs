@@ -125,7 +125,7 @@ public class RatePopup : PopupBase
         Application.OpenURL("https://play.google.com/store/apps/details?id=" + Application.identifier);
 #elif UNITY_IOS
         if (!string.IsNullOrEmpty(appStoreId))
-            Application.OpenURL("itms-apps://itunes.apple.com/app/id" + appStoreId);
+            Application.OpenURL("itms-apps://apps.apple.com/app/id" + appStoreId + "?action=write-review");
 #else
         Debug.Log("Unsupported platform for opening the app store.");
 #endif
