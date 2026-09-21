@@ -41,13 +41,17 @@ function Get-IosAppId {
 }
 
 function Find-NewestSymbols {
-    $buildsDir = Join-Path $projectRoot 'Builds'
+    param([string]$SearchRoot)
 
-    if (-not (Test-Path $buildsDir)) {
+    if ([string]::IsNullOrWhiteSpace($SearchRoot)) {
+        $SearchRoot = Join-Path $projectRoot 'Builds'
+    }
+
+    if (-not (Test-Path $SearchRoot)) {
         return $null
     }
 
-    $found = Get-ChildItem -Path $buildsDir -Recurse -Filter '*.symbols.zip' -ErrorAction SilentlyContinue |
+    $found = Get-ChildItem -Path $SearchRoot -Recurse -Filter '*.symbols.zip' -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending |
         Select-Object -First 1
 
@@ -108,22 +112,31 @@ if ([string]::IsNullOrWhiteSpace($AppId)) {
     }
 }
 
+$searchRoot = ''
+
+if (-not [string]::IsNullOrWhiteSpace($Path)) {
+    if (-not (Test-Path $Path)) {
+        throw "Khong ton tai: $Path"
+    }
+
+    if ((Get-Item $Path).PSIsContainer -and $Platform -eq 'android') {
+        $searchRoot = $Path
+        $Path = ''
+    }
+}
+
 if ([string]::IsNullOrWhiteSpace($Path)) {
     if ($Platform -eq 'ios') {
         throw "iOS phai truyen -Path tro toi thu muc dSYM (lay tu Xcode Archive)."
     }
 
-    $Path = Find-NewestSymbols
+    $Path = Find-NewestSymbols -SearchRoot $searchRoot
 
     if ([string]::IsNullOrWhiteSpace($Path)) {
-        throw "Khong tim thay *.symbols.zip trong Builds\. Bat 'Create symbols.zip' trong Build Profiles roi build lai."
+        throw "Khong tim thay *.symbols.zip. Bat 'Create symbols.zip' trong Build Profiles, hoac truyen -Path tro toi thu muc build."
     }
 
     Write-Host "Tu dong chon file moi nhat: $Path" -ForegroundColor Cyan
-}
-
-if (-not (Test-Path $Path)) {
-    throw "Khong ton tai: $Path"
 }
 
 if ($Platform -eq 'android') {
