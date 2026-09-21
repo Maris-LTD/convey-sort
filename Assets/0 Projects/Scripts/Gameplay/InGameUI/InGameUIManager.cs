@@ -47,6 +47,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IGameNavigationService _gameNavigation;
         [Inject] private readonly ILevelTrackerManager _levelTrackerManager;
         [Inject] private readonly IGameStatusService _gameStatusService;
+        [Inject] private readonly IGameAdsService _gameAdsService;
 
         private LoadingPopup _loadingPopup;
         private bool _isTutorialActive;
@@ -269,10 +270,20 @@ namespace BallSort.Gameplay
             var confirmFailPopup = _gamePopup.Get<ConfirmFailPopup>();
             if (confirmFailPopup != null)
             {
-                confirmFailPopup.Init("Quit Level?","Quit",true, () => ShowLoadingWithCallback(HandleQuitToHome));
+                confirmFailPopup.Init("Quit Level?","Quit",true, ShowQuitInterThenLoading);
             }
 
             _gamePopup.Show<ConfirmFailPopup>();
+        }
+
+        private void ShowQuitInterThenLoading()
+        {
+            _gameAdsService.TryShowInter(InterPlacement.QuitLevel, ShowQuitLoading, ShowQuitLoading);
+        }
+
+        private void ShowQuitLoading()
+        {
+            ShowLoadingWithCallback(HandleQuitToHome);
         }
 
         private void HandleQuitToHome()

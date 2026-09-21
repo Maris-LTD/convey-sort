@@ -18,6 +18,7 @@ namespace BallSort.Gameplay.Services
         {
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<GuaranteedWinEvent>(OnGuaranteedWin));
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<GameWonEvent>(_ => Restore()));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<GuaranteedWinCancelledEvent>(_ => Restore()));
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<LevelSetUpEvent>(_ => Restore()));
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<GameRetryEvent>(_ => Restore()));
         }

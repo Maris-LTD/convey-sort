@@ -119,6 +119,14 @@ namespace BallSort.Gameplay.Events
     }
 
     /// <summary>
+    /// Fired when a forced win did not resolve into a real win within the watchdog window:
+    /// the input lock and the sped-up time scale are released so the level stays playable.
+    /// </summary>
+    public struct GuaranteedWinCancelledEvent
+    {
+    }
+
+    /// <summary>
     /// Event fired when the game is lost.
     /// </summary>
     public struct GameLostEvent

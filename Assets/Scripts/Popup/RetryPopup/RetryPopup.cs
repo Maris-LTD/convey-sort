@@ -13,6 +13,7 @@ namespace MNV
         [SerializeField] private Button retryButton;
 
         [Inject] private readonly IGameLiveData _gameLiveData;
+        [Inject] private readonly IGameAdsService _gameAdsService;
         
         private Action _onRetry;
         private LoadingPopup _loadingPopup;
@@ -49,20 +50,27 @@ namespace MNV
         {
             if (_gameLiveData.IsUnlimitedLive)
             {
-                ShowLoadingWithCallback(HandleRetry);
+                ShowRetryInterThenLoading();
                 return;
             }
             
             var confirmFailPopup = PopupManager.Instance.Get<ConfirmFailPopup>();
             if (confirmFailPopup != null)
             {
-                confirmFailPopup.Init("Retry Level?","Retry",true, () =>
-                {
-                    ShowLoadingWithCallback(HandleRetry);
-                });
+                confirmFailPopup.Init("Retry Level?","Retry",true, ShowRetryInterThenLoading);
             }
 
             PopupManager.Instance.Show<ConfirmFailPopup>();
+        }
+
+        private void ShowRetryInterThenLoading()
+        {
+            _gameAdsService.TryShowInter(InterPlacement.TryLevelAgain, ShowRetryLoading, ShowRetryLoading);
+        }
+
+        private void ShowRetryLoading()
+        {
+            ShowLoadingWithCallback(HandleRetry);
         }
 
         private void HandleRetry()

@@ -23,7 +23,12 @@ namespace BallSort.Gameplay.Services
         public event Action OnGameLost;
 
         [SerializeField] private GameStatus currentStatus = GameStatus.InGame;
+        [SerializeField] private float guaranteedWinTimeout = 8f;
         public GameStatus CurrentStatus => currentStatus;
+
+        private readonly GuaranteedWinEvaluator _guaranteedWinEvaluator = new();
+        private readonly GuaranteedWinLock _guaranteedWinLock = new();
+        private readonly LoseConditionEvaluator _loseConditionEvaluator = new();
 
         public bool IsInputLocked { get; set; }
 
@@ -66,6 +71,16 @@ namespace BallSort.Gameplay.Services
         {
             currentStatus = GameStatus.InGame;
             IsInputLocked = false;
+            _guaranteedWinLock.Reset();
+        }
+
+        private void Update()
+        {
+            if (!_guaranteedWinLock.Tick(Time.deltaTime)) return;
+
+            IsInputLocked = false;
+            _eventBus.Publish(new GuaranteedWinCancelledEvent());
+            CheckGameStatus();
         }
 
         public void ContinueGame()
@@ -159,9 +174,11 @@ namespace BallSort.Gameplay.Services
             int currentOnSplines = _holderManager.GetActiveMoversOnSplinesCount();
             int activeMoversInHolders = totalMoversCount - currentOnSplines;
 
-            if (!IsInputLocked && currentOnSplines > 0 && IsGuaranteedWin(holders))
+            if (!IsInputLocked && !_guaranteedWinLock.IsCancelled && currentOnSplines > 0 &&
+                _guaranteedWinEvaluator.IsGuaranteedWin(_holderManager))
             {
                 IsInputLocked = true;
+                _guaranteedWinLock.Arm(guaranteedWinTimeout);
                 _eventBus.Publish(new GuaranteedWinEvent());
             }
 
@@ -185,6 +202,7 @@ namespace BallSort.Gameplay.Services
 
                 if (allFinished)
                 {
+                    _guaranteedWinLock.Disarm();
                     currentStatus = GameStatus.GameWin;
                     Debug.Log("LEVEL WON! All holders are either completed or empty.");
                     OnGameWon?.Invoke();
@@ -194,53 +212,11 @@ namespace BallSort.Gameplay.Services
             }
 
             // 2. Check Loss Condition
-            if (!IsInputLocked && currentOnSplines >= maxMoversOnSplines)
+            if (!IsInputLocked && currentOnSplines >= maxMoversOnSplines &&
+                !_loseConditionEvaluator.CanAnyMoverEnter(_holderManager))
             {
-                bool canEnter = false;
-                var moversOnSplines = _holderManager.GetMoversOnSplines();
-                foreach (var mover in moversOnSplines)
-                {
-                    foreach (var holder in holders)
-                    {
-                        if (holder.CanReceiveMoverByLogic(mover, out _))
-                        {
-                            canEnter = true;
-                            break;
-                        }
-
-                        if (holder.IsReleasing)
-                        {
-                            canEnter = true;
-                            break;
-                        }
-                    }
-                    if (canEnter) break;
-                }
-
-                if (!canEnter)
-                {
-                    SetGameLose();
-                }
+                SetGameLose();
             }
-        }
-
-        // Forced-win: every holder is completed/empty except at most one still-filling
-        // holder that already holds a single color. Remaining movers are in flight and
-        // can only settle correctly, so no more player input is needed.
-        private bool IsGuaranteedWin(IReadOnlyList<Holder> holders)
-        {
-            int unfinished = 0;
-            foreach (var holder in holders)
-            {
-                if (holder.IsReceiving) return false;
-                if (holder.IsCompleted || holder.IsEmpty) continue;
-
-                unfinished++;
-                if (unfinished > 1) return false;
-                if (!holder.IsSingleColor) return false;
-            }
-
-            return true;
         }
 
         public void SetGameLose()

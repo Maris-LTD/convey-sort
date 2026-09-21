@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
@@ -38,6 +38,8 @@ namespace BallSort.Journey
 
         // Sai số cho phép giữa scroll hiện tại và vị trí căn giữa item current level.
         private const float NAV_SNAP_THRESHOLD = 20f;
+
+        private const float MAX_TWEEN_DISTANCE_VIEWPORTS = 1.5f;
 
         private readonly JourneyItemHeightCache _heightCache = new();
 
@@ -461,7 +463,43 @@ namespace BallSort.Journey
             int approxIndex = Mathf.Clamp(
                 Mathf.FloorToInt(viewportBottomY / EstimatedItemHeight), 0, total - 1);
 
+            if (_scrollTween != null && _scrollTween.IsActive())
+            {
+                RespawnWindowAt(approxIndex);
+                return;
+            }
+
             InitialLayout(approxIndex);
+        }
+
+        private void RespawnWindowAt(int focusDataIndex)
+        {
+            _layoutDepth++;
+            try
+            {
+                int total = GetTotalRewardCount();
+                focusDataIndex = Mathf.Clamp(focusDataIndex, 0, total - 1);
+
+                foreach (var kvp in _activeItems)
+                    ReturnItemToPool(kvp.Value);
+                _activeItems.Clear();
+                _itemHeights.Clear();
+                _itemPositions.Clear();
+                _targetProgress.Clear();
+                _minIndex = 0;
+                _maxIndex = -1;
+
+                int windowSize = CalculateWindowSize();
+                int winStart = Mathf.Max(0, focusDataIndex - windowSize / 2);
+                int winEnd = Mathf.Min(total - 1, winStart + windowSize - 1);
+                winStart = Mathf.Max(0, winEnd - windowSize + 1);
+
+                SpawnRange(winStart, winEnd, winStart * EstimatedItemHeight);
+            }
+            finally
+            {
+                _layoutDepth--;
+            }
         }
 
         /// Dịch toàn bộ item đang active (và content scroll) theo delta để bù sai lệch tích lũy từ ước tính height.
@@ -591,28 +629,40 @@ namespace BallSort.Journey
             int total = GetTotalRewardCount();
             dataIndex = Mathf.Clamp(dataIndex, 0, total - 1);
 
+            if (_scrollTween != null && _scrollTween.IsActive())
+            {
+                _scrollTween.Kill();
+            }
+            _scrollTween = null;
+
+            var originalMovementType = _scrollView.movementType;
+            _scrollView.movementType = ScrollRect.MovementType.Clamped;
+
+            float viewportHeight = _viewportHeight > 0f ? _viewportHeight : ViewportHeightNow();
             float targetY = GetTargetAnchoredPositionY(dataIndex);
+
+            if (Mathf.Abs(_scrollView.content.anchoredPosition.y - targetY) > viewportHeight * MAX_TWEEN_DISTANCE_VIEWPORTS)
+            {
+                targetY = PrepareFarJump(dataIndex);
+            }
 
             if (Mathf.Approximately(_scrollView.content.anchoredPosition.y, targetY))
             {
+                _scrollView.movementType = originalMovementType;
+                UpdateNavButtonsVisibility();
                 return;
             }
 
             _scrollView.StopMovement();
 
-            if (_scrollTween != null && _scrollTween.IsActive())
-            {
-                _scrollTween.Kill();
-            }
-
-            var originalMovementType = _scrollView.movementType;
-            _scrollView.movementType = ScrollRect.MovementType.Clamped;
-
-            _scrollTween = _scrollView.content.DOAnchorPosY(targetY, _tweenDuration)
+            Tweener tween = null;
+            tween = _scrollView.content.DOAnchorPosY(targetY, _tweenDuration)
                 .SetEase(Ease.OutCubic)
                 .OnUpdate(() =>
                 {
                     CheckItemRecycling();
+
+                    if (tween == null || !tween.IsActive()) return;
 
                     if (_activeItems.ContainsKey(dataIndex))
                     {
@@ -620,7 +670,7 @@ namespace BallSort.Journey
                         if (!Mathf.Approximately(targetY, exactTargetY))
                         {
                             targetY = exactTargetY;
-                            _scrollTween.ChangeEndValue(new Vector2(_contentAnchoredX, targetY), false);
+                            tween.ChangeEndValue(new Vector2(_contentAnchoredX, targetY), false);
                         }
                     }
                 })
@@ -636,7 +686,31 @@ namespace BallSort.Journey
                 .OnKill(() =>
                 {
                     _scrollView.movementType = originalMovementType;
+                    UpdateNavButtonsVisibility();
                 });
+
+            _scrollTween = tween;
+        }
+
+        private float PrepareFarJump(int dataIndex)
+        {
+            float fromY = _scrollView.content.anchoredPosition.y;
+
+            JumpToIndex(dataIndex);
+
+            float landingY = GetTargetAnchoredPositionY(dataIndex);
+            float contentHeight = _scrollView.content.rect.height;
+            float minY = -Mathf.Max(0f, contentHeight - _viewportHeight);
+            float approachY = Mathf.Clamp(landingY + Mathf.Sign(fromY - landingY) * _viewportHeight, minY, 0f);
+
+            _scrollView.StopMovement();
+            var pos = _scrollView.content.anchoredPosition;
+            pos.y = approachY;
+            _scrollView.content.anchoredPosition = pos;
+
+            CheckItemRecycling(UNLIMITED_SPAWN);
+
+            return GetTargetAnchoredPositionY(dataIndex);
         }
 
         /// Đang đứng ở item current level → ẩn cả 2 nút (không còn đích nào để nhảy tới).
