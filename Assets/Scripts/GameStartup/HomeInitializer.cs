@@ -107,7 +107,12 @@ namespace MNV
 
             yield return WaitUntilOrTimeout(() => done, 10f);
 
-            if (FirebaseReady) AmoreCoreEvents.FirebaseAvailable();
+            if (FirebaseReady)
+            {
+                CrashReportingService.Initialize();
+
+                AmoreCoreEvents.FirebaseAvailable();
+            }
             else AmoreCoreEvents.FirebaseInitFail();
 
             Debug.Log($"Firebase Ready: {FirebaseReady}");

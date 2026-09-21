@@ -16,13 +16,6 @@ namespace BallSort.GameFlow
         private void Awake()
         {
             Application.targetFrameRate = 60;
-
-#if !UNITY_EDITOR
-            if (!Global.AppBuildVariant.ConsoleLoggingEnabled)
-            {
-                Debug.unityLogger.logEnabled = false;
-            }
-#endif
         }
 
         private void Start()

@@ -60,6 +60,11 @@ sysinfo.txt
 # Crashlytics generated file
 crashlytics-build.properties
 
+# Firebase CLI (symbol upload)
+/.crashlytics/
+firebase-debug.log
+*.symbols.zip
+
 # Packed Addressables
 /[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
 /[Ss]erver[Dd]ata/
