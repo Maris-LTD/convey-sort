@@ -1,14 +1,10 @@
 using Electron.Eject;
+using Games.Core.Services;
 using MNV;
 using UnityEngine;
 
 namespace BallSort
 {
-    public interface IGameToast
-    {
-        public void Show(string message, float duration = 2f);
-    }
-    
     public class GameToast : MonoBehaviour, IGameToast, IEjectable
     {
         private ToastManager _toastManager;

@@ -2,6 +2,7 @@ using Electron.Vibration;
 using Games.Core.Singletons;
 using Solo.MOST_IN_ONE;
 using UnityEngine;
+using Games.Core.Services;
 
 namespace MNV
 {

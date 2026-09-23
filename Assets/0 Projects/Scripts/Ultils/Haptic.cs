@@ -2,6 +2,7 @@ using BallSort;
 using Electron.Eject;
 using MNV;
 using UnityEngine;
+using Games.Core.Services;
 
 public class Haptic : MonoBehaviour
 {

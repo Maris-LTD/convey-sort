@@ -1,14 +1,10 @@
 using Electron.Eject;
+using Games.Core.Services;
 using MNV;
 using UnityEngine;
 
 namespace BallSort
 {
-    public interface IGameHaptic
-    {
-        void Play(HapticType type);
-    }
-
     public class GameHaptic : MonoBehaviour, IGameHaptic, IEjectable
     {
         private HapticManager _hapticManager;

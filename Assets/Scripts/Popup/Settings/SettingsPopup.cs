@@ -5,6 +5,7 @@ using MNV.Notification;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Games.Core.Services;
 
 namespace MNV
 {
