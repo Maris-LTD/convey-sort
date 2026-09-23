@@ -13,6 +13,7 @@ namespace BallSort
             new Games.Modules.DailyBonus.DailyBonusModule(),
             new MNV.LeaderboardModule(),
             new Games.Modules.Chest.ChestModule(),
+            new Games.Modules.Monetization.MonetizationModule(),
         };
 
         public IReadOnlyList<ILiveOpsModule> Modules => _modules;

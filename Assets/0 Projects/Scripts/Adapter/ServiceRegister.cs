@@ -8,14 +8,12 @@ using Games.Core.Events;
 using Games.Core.Singletons;
 using Games.Core.Ui;
 using MNV;
-using MNV.Monetization;
 using UnityEngine;
 
 namespace BallSort
 {
     public class ServiceRegister : PersistentMonoBehaviourSingleton<ServiceRegister>, IEjectable
     {
-        [SerializeField] private OffersComposition offers = new();
         [SerializeField] private RewardItemFactory rewardItems = new();
         [SerializeField] private UiThemeConfig uiTheme;
 
@@ -42,8 +40,6 @@ namespace BallSort
             var shopData = new IAPDataConfig();
             EjectService<IShopData>.Register(shopData);
             EjectService<IIapService>.Register(new IapService(shopData));
-
-            offers.Install();
 
             var segmentStore = new SegmentTrackingStore();
             segmentStore.Load();
@@ -174,7 +170,6 @@ namespace BallSort
 
         public void Unregister(IScope scope)
         {
-            offers.Uninstall();
             _leaderboard.Uninstall();
             _modules.Uninstall();
             _eventRelay.Uninstall();

@@ -549,7 +549,6 @@ GameObject:
   m_Component:
   - component: {fileID: 746518756}
   - component: {fileID: 746518755}
-  - component: {fileID: 746518757}
   m_Layer: 0
   m_Name: SegmentTracking
   m_TagString: Untagged
@@ -584,18 +583,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &746518757
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 746518754}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6a72b60d7066ec945b2b71fde9a440e2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MNV.Monetization.InterstitialWatchRelay
 --- !u!1 &771907294 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4286433009467771512, guid: 1f8e7311f3d3b6a46a23b6a4609710e5, type: 3}
@@ -2389,8 +2376,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd013c6495f3456c8c1d662a4079a6fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.ServiceRegister
-  offers:
-    offerCatalog: {fileID: 11400000, guid: c2faae81d27363546801f1842dabb813, type: 2}
   rewardItems:
     defaultPrefab: {fileID: -8200199125021493731, guid: 4bd8d8f037491de48951f591ce8a23fb, type: 3}
     compactPrefab: {fileID: -8200199125021493731, guid: 3432c2bc0f8b0c248a9c713f0404e3f8, type: 3}
