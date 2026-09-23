@@ -11,7 +11,7 @@ namespace Games.Modules.Chest
 
         private void Awake()
         {
-            manager = ChestRewardBubbleManager.Instance;
+            manager = GetComponent<ChestRewardBubbleManager>();
         }
 
         public void Register(IScope scope)

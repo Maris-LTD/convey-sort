@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using Electron.Eject;
 using Games.Core.Economy;
 using Games.Core.Ui;
 using Spine;
@@ -47,13 +48,11 @@ namespace Games.Modules.Chest
             }
         }
 
-        private IChestRewardBubble bubbleService;
+        [Inject] private readonly IChestRewardBubble bubbleService;
         private ChestClaimPresenter claimPresenter;
 
         private void Awake()
         {
-            bubbleService = ChestRewardBubbleManager.Instance;
-
             if (chestSpine != null)
                 chestSpine.Initialize(false);
 
@@ -144,7 +143,6 @@ namespace Games.Modules.Chest
 
         private void ShowRewardBubble()
         {
-            bubbleService ??= ChestRewardBubbleManager.Instance;
             bubbleService?.Show(listReward, (RectTransform)transform);
         }
 
