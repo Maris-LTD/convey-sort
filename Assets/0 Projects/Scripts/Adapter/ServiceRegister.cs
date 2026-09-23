@@ -17,6 +17,7 @@ namespace BallSort
     {
         [SerializeField] private OffersComposition offers = new();
         [SerializeField] private RewardItemFactory rewardItems = new();
+        [SerializeField] private UiThemeConfig uiTheme;
 
         // Backstop cho ca không có callback nào về (crash/ANR trong lúc ad đang mở): quá ngưỡng này
         // thì coi như không còn ad, thà flush level_fail hơi sớm còn hơn mất hẳn phần còn lại session.
@@ -31,6 +32,7 @@ namespace BallSort
 
         public void Register(IScope scope)
         {
+            EjectService<IUiTheme>.Register(uiTheme);
             var moduleSaveStore = new PrefsModuleSaveStore();
             EjectService<IModuleSaveStore>.Register(moduleSaveStore);
             EjectService<IModulePrefs>.Register(new PrefsModulePrefs(ModuleSaveMigration.LegacyPrefsRules));
@@ -195,6 +197,7 @@ namespace BallSort
             EjectService<IModuleUiRegistry>.Unregister();
             EjectService<IModulePrefs>.Unregister();
             EjectService<IModuleSaveStore>.Unregister();
+            EjectService<IUiTheme>.Unregister();
 
             _adsImpressionSub?.Dispose();
             _adsImpressionSub = null;

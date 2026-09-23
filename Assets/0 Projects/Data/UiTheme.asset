@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b280a7ab8f8459d94d0eb5d324b905d, type: 3}
+  m_Name: UiTheme
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.UiThemeConfig
+  font: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  styles:
+  - style: blue_outline
+    material: {fileID: 2100000, guid: bf045ba43f6f1fa4aad598effb62ab1d, type: 2}
+  - style: blue_outline_1
+    material: {fileID: 2100000, guid: 5eb9dfdcb03c47646b778cd92bf0295b, type: 2}
+  - style: blue_outline_underline
+    material: {fileID: 2100000, guid: e6c40f686159c254c94860af26ff3476, type: 2}
+  - style: brown_outline
+    material: {fileID: 2100000, guid: b8a1532d18b69c84cb00e1759632a96e, type: 2}
+  - style: brown_outline_underlay
+    material: {fileID: 2100000, guid: 262b1952bfb334444a0f321127efa56d, type: 2}
+  - style: gray_outline_underline
+    material: {fileID: 2100000, guid: 94d6b223e5b522042a84e5e90e609ae1, type: 2}
+  - style: green_outline
+    material: {fileID: 2100000, guid: b9fe3c25cbfcedd48bd42d6d349129d9, type: 2}
+  - style: green_outline_underlay
+    material: {fileID: 2100000, guid: 4bba5111184fe19459f9b3c09a36a332, type: 2}
+  - style: no_outline
+    material: {fileID: 2100000, guid: dbd90a18004bf4340bc6f1035fe03336, type: 2}
+  - style: no_outline_blue
+    material: {fileID: 2100000, guid: 9e84827e2170d0a498f2f3813e26d430, type: 2}
+  - style: no_outline_brown
+    material: {fileID: 2100000, guid: 08f90484b7f8aea409da8c86e90888d3, type: 2}
+  - style: no_outline_brown_1
+    material: {fileID: 2100000, guid: e2e8b776f4e81ca4182a431040f4734c, type: 2}
+  - style: no_outline_brown_popup
+    material: {fileID: 2100000, guid: a4f4ee4ddf48249488c5dfb3ff29a188, type: 2}
+  - style: no_outline_green
+    material: {fileID: 2100000, guid: dac419f4a5f3fa846b06e6a6d65ca054, type: 2}
+  - style: no_outline_white
+    material: {fileID: 2100000, guid: 6fe3b989ebb57b2439cd926895db15bf, type: 2}
+  - style: orange_outline_underlay
+    material: {fileID: 2100000, guid: 45d0775dee013624bbbd677139811a79, type: 2}
+  - style: outline_brown_1
+    material: {fileID: 2100000, guid: 0369783bf4a970c4fa39dd5aef64c16d, type: 2}
+  - style: pink_outline
+    material: {fileID: 2100000, guid: db10079c0e4a6b849b3708d5f9f6d1c7, type: 2}
+  - style: purple_outline
+    material: {fileID: 2100000, guid: 65e35c856db046d469528b792b0584d9, type: 2}
+  - style: purple_outline_1
+    material: {fileID: 2100000, guid: 771c1c18b4492b04786d898bcf233a77, type: 2}
+  - style: purple_outline_2
+    material: {fileID: 2100000, guid: d93c4f71c1d4c834eb351961d87da232, type: 2}
+  - style: purple_outline_home
+    material: {fileID: 2100000, guid: 8ccb85d3ddd219e45b9eb580e304589d, type: 2}
+  - style: red_outline
+    material: {fileID: 2100000, guid: df4896d9d627980428dea24b0141ce2e, type: 2}
+  - style: red_outline_underlay_shop_num
+    material: {fileID: 2100000, guid: df46672136cb006479bf874d9db7c708, type: 2}
+  - style: red_outline_underline
+    material: {fileID: 2100000, guid: 3cfc4291ba356cb49bcd653ffb9bc0e9, type: 2}

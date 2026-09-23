@@ -87,6 +87,7 @@ GameObject:
   - component: {fileID: 5807031015352204927}
   - component: {fileID: 2534812051943437784}
   - component: {fileID: 9060028694843651158}
+  - component: {fileID: 1968878011607101448}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -145,8 +146,8 @@ MonoBehaviour:
 
     OFF'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 3cfc4291ba356cb49bcd653ffb9bc0e9, type: 2}
+  m_fontAsset: {fileID: 0}
+  m_sharedMaterial: {fileID: 0}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -927,3 +928,16 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3637068426525780463, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
   m_PrefabInstance: {fileID: 5574448883170263533}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1968878011607101448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6800186209442526906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: red_outline_underline

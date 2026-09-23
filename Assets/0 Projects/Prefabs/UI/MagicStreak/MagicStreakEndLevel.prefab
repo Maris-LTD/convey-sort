@@ -191,6 +191,7 @@ GameObject:
   - component: {fileID: 3060124189871254178}
   - component: {fileID: 3274797741768282869}
   - component: {fileID: 3976906119855612966}
+  - component: {fileID: 5148172832417871769}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -247,8 +248,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Magic Streak
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 65e35c856db046d469528b792b0584d9, type: 2}
+  m_fontAsset: {fileID: 0}
+  m_sharedMaterial: {fileID: 0}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -405,6 +406,7 @@ GameObject:
   - component: {fileID: 258068352102606603}
   - component: {fileID: 9110097657286487805}
   - component: {fileID: 7936040680386820291}
+  - component: {fileID: 801043917271197772}
   m_Layer: 5
   m_Name: TimerText
   m_TagString: Untagged
@@ -461,8 +463,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Completed
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: b9fe3c25cbfcedd48bd42d6d349129d9, type: 2}
+  m_fontAsset: {fileID: 0}
+  m_sharedMaterial: {fileID: 0}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -819,3 +821,29 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 9141410530226660531, guid: bf6fa073a75990549960484392393d45, type: 3}
   m_PrefabInstance: {fileID: 7755953488385360672}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5148172832417871769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1817770726221080124}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: purple_outline
+--- !u!114 &801043917271197772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3674035814695819532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: green_outline
