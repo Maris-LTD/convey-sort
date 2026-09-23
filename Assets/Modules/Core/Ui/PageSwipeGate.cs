@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MNV
+namespace Games.Core.Ui
 {
     public static class PageSwipeGate
     {

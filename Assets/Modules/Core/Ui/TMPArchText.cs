@@ -1,7 +1,7 @@
 using UnityEngine;
 using TMPro;
 
-namespace MNV
+namespace Games.Core.Ui
 {
     [ExecuteAlways]
     [RequireComponent(typeof(TMP_Text))]

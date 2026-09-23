@@ -1,13 +1,19 @@
-using MNV;
+using Electron.Eject;
+using Games.Core.Services;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class RandomAvatar : MonoBehaviour
+namespace Games.Modules.Leaderboard
 {
-    [SerializeField] private Image avatar;
-    
-    private void OnEnable()
+    public class RandomAvatar : MonoBehaviour
     {
-        avatar.sprite = AvatarDatabase.RandomAvatar();
+        [SerializeField] private Image avatar;
+
+        [Inject] private readonly IAvatarProvider _avatarProvider;
+
+        private void OnEnable()
+        {
+            avatar.sprite = _avatarProvider.GetRandomAvatar();
+        }
     }
 }

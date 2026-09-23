@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MNV
+namespace Games.Core.Ui
 {
     public class SafeArea : MonoBehaviour
     {

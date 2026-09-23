@@ -57,6 +57,7 @@ namespace BallSort
             EjectService<IRewardGranter>.Register(new RewardGranterAdapter());
             EjectService<IGameRemoteConfig>.Register(new GameRemoteConfigAdapter());
             EjectService<IAvatarProvider>.Register(new AvatarProviderAdapter());
+            EjectService<IUiFeedback>.Register(new UiFeedbackAdapter());
             EjectService<IRewardDisplayState>.Register(new RewardDisplayStateAdapter());
             EjectService<IPageNavigator>.Register(new PageNavigatorAdapter());
             EjectService<IRewardPresenter>.Register(new RewardPresenterAdapter());
@@ -185,6 +186,7 @@ namespace BallSort
             EjectService<IRewardGranter>.Unregister();
             EjectService<IGameRemoteConfig>.Unregister();
             EjectService<IAvatarProvider>.Unregister();
+            EjectService<IUiFeedback>.Unregister();
             EjectService<IRewardDisplayState>.Unregister();
             EjectService<IPageNavigator>.Unregister();
             EjectService<IRewardPresenter>.Unregister();

@@ -1,7 +1,6 @@
-using Games.Core.Ui;
 using UnityEngine;
 
-namespace MNV
+namespace Games.Core.Ui
 {
     public class HoldOnResourceItem : MonoBehaviour
     {

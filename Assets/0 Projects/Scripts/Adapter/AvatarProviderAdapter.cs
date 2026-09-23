@@ -10,5 +10,10 @@ namespace BallSort
         {
             return AvatarDatabase.GetAvatar(id);
         }
+
+        public Sprite GetRandomAvatar()
+        {
+            return AvatarDatabase.RandomAvatar();
+        }
     }
 }

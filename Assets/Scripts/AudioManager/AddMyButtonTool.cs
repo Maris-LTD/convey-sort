@@ -1,5 +1,6 @@
 
 #if UNITY_EDITOR
+using Games.Core.Ui;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;

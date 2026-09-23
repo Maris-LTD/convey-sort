@@ -1,9 +1,8 @@
 using System.Collections.Generic;
-using Games.Core.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MNV
+namespace Games.Core.Ui
 {
     public class PageInputGate : MonoBehaviour, IPageInputGate
     {

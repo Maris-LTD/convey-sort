@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace BallSort.Global
+namespace Games.Core.Services
 {
     public interface IVfxSpawnService
     {

@@ -1,18 +1,17 @@
 using Electron.Eject;
 using Games.Core.Services;
-using MNV;
 using UnityEngine;
 
-namespace BallSort.Utils
+namespace Games.Core.Ui
 {
     public class SfxPlay :MonoBehaviour
     {
         [Inject] private readonly IGameAudio _gameAudio;
-        [SerializeField] private SfxId sfxId;
+        [SerializeField, SfxId] private int sfxId;
 
         public void PlaySfx()
         {
-            _gameAudio.Play(sfxId);
+            _gameAudio.PlaySfx(sfxId);
         }
     }
 }

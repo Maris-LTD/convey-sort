@@ -1,9 +1,9 @@
-using BallSort.Global;
+using Games.Core.Services;
 using Electron.Eject;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace BallSort.Gameplay
+namespace Games.Core.Ui
 {
     public class FXSpawner : MonoBehaviour
     {

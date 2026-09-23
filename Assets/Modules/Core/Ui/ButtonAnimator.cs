@@ -1,12 +1,12 @@
 using System;
 using DG.Tweening;
 using Electron.Eject;
-using MNV;
+using Games.Core.Services;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace BallSort.Utils
+namespace Games.Core.Ui
 {
     public enum ButtonAnimTrigger
     {
@@ -75,7 +75,7 @@ namespace BallSort.Utils
         [Header("Haptic")]
         [SerializeField] private bool haptic = true;
 
-        [Inject] private readonly IGameHaptic _gameHaptic;
+        [Inject] private readonly IUiFeedback _uiFeedback;
 
         private Transform _t;
         private Button _button;
@@ -134,7 +134,7 @@ namespace BallSort.Utils
 
         private void TryHaptic()
         {
-            if (haptic && _gameHaptic != null) _gameHaptic.Play(HapticType.LightImpact);
+            if (haptic && _uiFeedback != null) _uiFeedback.PlayTapHaptic();
         }
 
         private Sequence BuildHalf(bool pressed)
