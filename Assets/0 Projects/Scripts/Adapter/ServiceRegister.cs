@@ -28,6 +28,9 @@ namespace BallSort
 
         public void Register(IScope scope)
         {
+            EjectService<IModuleSaveStore>.Register(new PrefsModuleSaveStore());
+            EjectService<IModulePrefs>.Register(new PrefsModulePrefs());
+
             var shopData = new IAPDataConfig();
             EjectService<IShopData>.Register(shopData);
             EjectService<IIapService>.Register(new IapService(shopData));
@@ -171,6 +174,8 @@ namespace BallSort
             EjectService<IAvatarProvider>.Unregister();
             EjectService<IRewardDisplayState>.Unregister();
             EjectService<IPageNavigator>.Unregister();
+            EjectService<IModulePrefs>.Unregister();
+            EjectService<IModuleSaveStore>.Unregister();
 
             _adsImpressionSub?.Dispose();
             _adsImpressionSub = null;
