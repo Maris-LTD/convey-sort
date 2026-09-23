@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Games.Modules.MagicStreak
 {
-    [PopupPath("UI/Popups/MagicStreakInfoPopup")]
+    [PopupPath("MagicStreak/Popups/MagicStreakInfoPopup")]
     public class MagicStreakInfoPopup : PopupBase
     {
         [SerializeField] private List<GameObject> scaleObjects;

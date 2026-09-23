@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace Games.Modules.DailyBonus
 {
-    [PopupPath("UI/Popups/DailyBonusPopup")]
+    [PopupPath("DailyBonus/Popups/DailyBonusPopup")]
     public class DailyBonusPopup : PopupBase
     {
         [Header("Boxes (spawn từ prefab)")] [SerializeField]

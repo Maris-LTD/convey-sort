@@ -3,7 +3,7 @@ using Games.Core.Ui;
 
 namespace Games.Modules.Monetization
 {
-    [PopupPath("UI/Popups/StarterPackOffer")]
+    [PopupPath("Monetization/Popups/StarterPackOffer")]
     public class StarterPackOfferPopup : OfferPopupBase
     {
         protected override PurchaseWhere OfferWhere => PurchaseWhere.StarterPack;

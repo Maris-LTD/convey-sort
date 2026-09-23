@@ -27,7 +27,7 @@ namespace Games.Modules.Journey
         public int start, end;
 
 #if UNITY_EDITOR
-        [SerializeField, SpriteResourceDropdown("Assets/Modules/Journey/Resources/UI/Journey/ChapterImage")]
+        [SerializeField, SpriteResourceDropdown("Assets/Modules/Journey/Resources/Journey/ChapterImage")]
 #else
         [SerializeField]
 #endif
@@ -47,7 +47,7 @@ namespace Games.Modules.Journey
                 {
                     if (!SpriteCache.TryGetValue(imageIndex, out _sprite) || _sprite == null)
                     {
-                        _sprite = Resources.Load<Sprite>("UI/Journey/ChapterImage/" + imageIndex);
+                        _sprite = Resources.Load<Sprite>("Journey/ChapterImage/" + imageIndex);
                         SpriteCache[imageIndex] = _sprite;
                     }
                 }
@@ -63,7 +63,7 @@ namespace Games.Modules.Journey
                 {
                     if (!BackgroundSpriteCache.TryGetValue(imageIndex, out _rewardBackgroundSprite) || _rewardBackgroundSprite == null)
                     {
-                        _rewardBackgroundSprite = Resources.Load<Sprite>("UI/Journey/Background/" + imageIndex);
+                        _rewardBackgroundSprite = Resources.Load<Sprite>("Journey/Background/" + imageIndex);
                         BackgroundSpriteCache[imageIndex] = _rewardBackgroundSprite;
                     }
                 }

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Games.Modules.Journey
 {
-    [PopupPath("UI/Popups/JourneyRewardChapterPopup")]
+    [PopupPath("Journey/Popups/JourneyRewardChapterPopup")]
     public class JourneyRewardChapterPopup : PopupBase
     {
         [SerializeField] private Image _rewardImage;

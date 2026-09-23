@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Games.Modules.MagicStreak
 {
-    [PopupPath("UI/Popups/MagicStreakPopup")]
+    [PopupPath("MagicStreak/Popups/MagicStreakPopup")]
     public class MagicStreakPopUp : PopupBase
     {
         [Header("Event Start")]

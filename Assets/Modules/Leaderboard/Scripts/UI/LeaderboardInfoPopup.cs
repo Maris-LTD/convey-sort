@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Games.Modules.Leaderboard
 {
-    [PopupPath("UI/Popups/LeaderboardInfoPopup")]
+    [PopupPath("Leaderboard/Popups/LeaderboardInfoPopup")]
     public class LeaderboardInfoPopup : PopupBase
     {
         [SerializeField] private List<GameObject> scaleObjects;

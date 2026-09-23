@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Games.Modules.Leaderboard
 {
-    [PopupPath("UI/Popups/FindOpponentPopup")]
+    [PopupPath("Leaderboard/Popups/FindOpponentPopup")]
     public class FindOpponentPopup : PopupBase
     {
         [Header("Find Opponent")]

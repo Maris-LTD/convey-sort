@@ -3,7 +3,7 @@ using Games.Core.Ui;
 
 namespace Games.Modules.Monetization
 {
-    [PopupPath("UI/Popups/RemoveAdsOffer")]
+    [PopupPath("Monetization/Popups/RemoveAdsOffer")]
     public class RemoveAdsOfferPopup : OfferPopupBase
     {
         protected override PurchaseWhere OfferWhere => PurchaseWhere.RemoveAdsOffer;
