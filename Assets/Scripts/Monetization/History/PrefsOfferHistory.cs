@@ -1,14 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using UnityEngine;
+using Electron.Eject;
+using Games.Core.Services;
 
 namespace MNV.Monetization
 {
     public class PrefsOfferHistory : IOfferHistory
     {
         public const string ModuleId = "offerhistory";
-        private const string SaveKey = "iap_offer_history";
+
+        [Inject] private readonly IModuleSaveStore _store;
 
         private readonly OfferHistorySaveData _data;
         private readonly Dictionary<string, OfferRecord> _byId = new();
@@ -66,19 +68,14 @@ namespace MNV.Monetization
 
         private void Save()
         {
-            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(_data));
-            PlayerPrefs.Save();
+            _store.Save(ModuleId, _data);
         }
 
-        private static OfferHistorySaveData Load()
+        private OfferHistorySaveData Load()
         {
-            var json = PlayerPrefs.GetString(SaveKey, string.Empty);
-            if (string.IsNullOrEmpty(json))
-                return new OfferHistorySaveData();
-
             try
             {
-                return JsonUtility.FromJson<OfferHistorySaveData>(json) ?? new OfferHistorySaveData();
+                return _store.Load<OfferHistorySaveData>(ModuleId);
             }
             catch
             {

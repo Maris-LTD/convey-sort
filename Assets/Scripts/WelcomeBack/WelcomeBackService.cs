@@ -79,12 +79,12 @@ namespace MNV
     public class WelcomeBackService
     {
         public const string ModuleId = "welcomeback";
-        private const string SaveKey = "welcome_back_save";
 
         private readonly List<WelcomeBackConfig> configs;
         private WelcomeBackSaveData save;
 
         [Inject] private readonly IRewardGranter rewardGranter;
+        [Inject] private readonly IModuleSaveStore saveStore;
 
         private DateTime NowUtc
         {
@@ -220,14 +220,7 @@ namespace MNV
 
         private void Load()
         {
-            string json = PlayerPrefs.GetString(SaveKey, string.Empty);
-
-            save = string.IsNullOrEmpty(json)
-                ? new WelcomeBackSaveData()
-                : JsonUtility.FromJson<WelcomeBackSaveData>(json);
-
-            if (save == null)
-                save = new WelcomeBackSaveData();
+            save = saveStore.Load<WelcomeBackSaveData>(ModuleId);
 
             if (save.claims == null)
                 save.claims = new List<WelcomeBackClaimData>();
@@ -235,8 +228,7 @@ namespace MNV
 
         private void Save()
         {
-            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(save));
-            PlayerPrefs.Save();
+            saveStore.Save(ModuleId, save);
         }
     }
 }

@@ -11,7 +11,6 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
     public class DailyBonusService
     {
         public const string ModuleId = "dailybonus";
-        private const string SaveKey = "DailyBonus";
 
         private readonly DailyBonusConfig _dailyBonusConfig;
         private readonly ISegmentTrackingStore _segmentStore;
@@ -23,6 +22,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         private DailyBonusSaveData _saveData;
 
         [Inject] private readonly IRewardGranter _rewardGranter;
+        [Inject] private readonly IModuleSaveStore _store;
 
         private DateTime NowUtc => DateTime.UtcNow;
 
@@ -111,19 +111,13 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 
         private void Load()
         {
-            string json = PlayerPrefs.GetString(SaveKey, string.Empty);
-            _saveData = string.IsNullOrEmpty(json)
-                ? new DailyBonusSaveData()
-                : JsonUtility.FromJson<DailyBonusSaveData>(json);
-
-            _saveData ??= new DailyBonusSaveData();
+            _saveData = _store.Load<DailyBonusSaveData>(ModuleId);
             _saveData.Migrate();
         }
 
         private void Save()
         {
-            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(_saveData));
-            PlayerPrefs.Save();
+            _store.Save(ModuleId, _saveData);
         }
     }
 }
