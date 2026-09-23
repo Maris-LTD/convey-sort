@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Games.Core.Economy;
 
-namespace MNV
+namespace Games.Modules.Chest
 {
     public interface IChestRewardBubble
     {

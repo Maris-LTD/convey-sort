@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MNV
+namespace Games.Modules.Chest
 {
     public class RewardBubblePositioner
     {

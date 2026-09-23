@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Games.Core.Economy;
 using UnityEngine;
 
-namespace MNV
+namespace Games.Modules.Chest
 {
     public class ChestRewardBubbleAdapter : MonoBehaviour, IChestRewardBubble, IEjectable
     {

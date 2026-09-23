@@ -1,4 +1,4 @@
-namespace MNV
+namespace Games.Modules.Chest
 {
     public static class ChestSfx
     {

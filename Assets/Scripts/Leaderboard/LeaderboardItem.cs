@@ -1,5 +1,6 @@
 using Electron.Eject;
 using Games.Core.Services;
+using Games.Core.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,18 +32,18 @@ namespace MNV
         public RectTransform ChestRect =>
             chestReward != null ? (RectTransform)chestReward.transform : null;
 
-        public ChestUI Chest
+        public IChestVisual Chest
         {
             get
             {
                 if (chestUI == null && chestReward != null)
-                    chestUI = chestReward.GetComponent<ChestUI>();
+                    chestUI = chestReward.GetComponent<IChestVisual>();
 
                 return chestUI;
             }
         }
 
-        private ChestUI chestUI;
+        private IChestVisual chestUI;
 
         [Inject] private readonly IGameRemoteConfig remoteConfig;
         [Inject] private readonly IGameUserData userData;

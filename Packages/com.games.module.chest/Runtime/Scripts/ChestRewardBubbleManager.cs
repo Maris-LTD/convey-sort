@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-namespace MNV
+namespace Games.Modules.Chest
 {
     public class ChestRewardBubbleManager : MonoSingleton<ChestRewardBubbleManager>, IChestRewardBubble
     {

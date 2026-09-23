@@ -1,11 +1,9 @@
-using BallSort;
 using DG.Tweening;
 using Electron.Eject;
 using Games.Core.Services;
-using Sirenix.OdinInspector;
 using UnityEngine;
 
-namespace MNV
+namespace Games.Modules.Chest
 {
     public class BubbleAnimator : MonoBehaviour, IBubbleAnimator
     {
@@ -51,7 +49,7 @@ namespace MNV
             KillSequences();
         }
 
-        [Button]
+        [ContextMenu("Show")]
         public void Show()
         {
             KillSequences();

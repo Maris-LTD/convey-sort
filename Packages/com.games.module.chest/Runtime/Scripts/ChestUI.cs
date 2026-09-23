@@ -3,13 +3,12 @@ using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Games.Core.Economy;
 using Games.Core.Ui;
-using Sirenix.OdinInspector;
 using Spine;
 using Spine.Unity;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MNV
+namespace Games.Modules.Chest
 {
     public class ChestUI : MonoBehaviour, IChestVisual
     {
@@ -150,18 +149,18 @@ namespace MNV
         }
 
 #if UNITY_EDITOR
-        [Button]
+        [ContextMenu("Test Show Bubble")]
         private void TestShowBubble()
         {
             EnsureTestRewards();
             ShowRewardBubble();
         }
 
-        [Button]
-        private void TestShowReward(int rank = 1)
+        [ContextMenu("Test Show Reward")]
+        private void TestShowReward()
         {
             EnsureTestRewards();
-            ClaimAsync(listReward.ToArray(), rank).Forget();
+            ClaimAsync(listReward.ToArray(), 1).Forget();
         }
 
         private void EnsureTestRewards()

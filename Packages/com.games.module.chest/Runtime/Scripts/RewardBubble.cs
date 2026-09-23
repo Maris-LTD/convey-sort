@@ -6,7 +6,7 @@ using Games.Core.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MNV
+namespace Games.Modules.Chest
 {
     [Serializable]
     public class BubbleGroups

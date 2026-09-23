@@ -58,6 +58,14 @@
       "source": "embedded",
       "dependencies": {}
     },
+    "com.games.module.chest": {
+      "version": "file:com.games.module.chest",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.games.core": "0.1.0"
+      }
+    },
     "com.games.module.dailybonus": {
       "version": "file:com.games.module.dailybonus",
       "depth": 0,

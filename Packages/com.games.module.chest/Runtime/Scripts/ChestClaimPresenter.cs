@@ -5,7 +5,7 @@ using Games.Core.Economy;
 using Games.Core.Services;
 using UnityEngine;
 
-namespace MNV
+namespace Games.Modules.Chest
 {
     public class ChestClaimPresenter
     {

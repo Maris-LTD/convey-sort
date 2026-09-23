@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Electron.Eject;
 using Games.Core.Services;
+using Games.Core.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -215,7 +216,7 @@ namespace MNV
             return item != null ? item.ChestRect : null;
         }
 
-        public ChestUI GetMyChest()
+        public IChestVisual GetMyChest()
         {
             LeaderboardItem item = GetMyChestItem();
             return item != null ? item.Chest : null;
@@ -258,7 +259,7 @@ namespace MNV
             return item != null ? item.ChestRect : null;
         }
 
-        public ChestUI GetChestForRank(int rank)
+        public IChestVisual GetChestForRank(int rank)
         {
             LeaderboardItem item = GetItemForRank(rank);
             return item != null ? item.Chest : null;
