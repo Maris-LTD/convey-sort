@@ -1,4 +1,5 @@
-using MNV;
+using Electron.Eject;
+using Games.Core.Services;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -22,6 +23,8 @@ namespace BallSort.OutGame
         private const float ToastDuration = 1f;
 
         private static CoinFlyTapGuard _instance;
+
+        [Inject] private readonly IGameToast _toast;
 
         private string _message = "Please wait";
         private float _nextAllowedShowTime;
@@ -75,14 +78,14 @@ namespace BallSort.OutGame
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (ToastManager.Instance == null)
+            if (_toast == null)
                 return;
 
             // Toast trước còn đang hiện → bỏ qua tap này (chỉ hiện 1 lần, không dồn stack).
             if (Time.unscaledTime < _nextAllowedShowTime)
                 return;
 
-            ToastManager.Instance.Show(_message, ToastDuration);
+            _toast.Show(_message, ToastDuration);
             _nextAllowedShowTime = Time.unscaledTime + ToastDuration;
         }
     }

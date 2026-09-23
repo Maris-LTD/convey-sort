@@ -1,6 +1,7 @@
 using BallSort.GameData;
 using Electron.Eject;
 using Games.Core.Services;
+using Games.Modules.Feedback;
 using MNV;
 
 namespace BallSort
@@ -20,54 +21,26 @@ namespace BallSort
         }
     }
 
-    public class GameAudio : MonoBehaviour, IGameAudio, ILevelMusic, IEjectable
+    public class GameAudio : AudioService, ILevelMusic
     {
-        private AudioManager _audioManager;
-
-        [SerializeField] private AudioClip homeMusicClip;
         [SerializeField] private AudioClip lvMusicClip;
         [SerializeField] private AudioClip lvHardMusicClip;
 
-        private void Awake()
+        public override void Register(IScope scope)
         {
-            _audioManager = AudioManager.Instance;
-        }
-
-        public void Register(IScope scope)
-        {
-            scope.Register<IGameAudio>(this);
+            base.Register(scope);
             scope.Register<ILevelMusic>(this);
         }
 
-        public void Unregister(IScope scope)
+        public override void Unregister(IScope scope)
         {
-            scope.Unregister<IGameAudio>();
+            base.Unregister(scope);
             scope.Unregister<ILevelMusic>();
-        }
-
-        public void Play(AudioClip clip)
-        {
-            _audioManager.PlayMusic(clip);
-        }
-
-        public void PlaySfx(int sfxId, float volume = 1f)
-        {
-            _audioManager.PlaySfx((SfxId)sfxId, volume);
-        }
-
-        public void PlayHomeMusic()
-        {
-            _audioManager.PlayMusic(homeMusicClip);
         }
 
         public void PlayLvMusic(LevelType levelType)
         {
-            _audioManager.PlayMusic(levelType == LevelType.Normal ? lvMusicClip : lvHardMusicClip);
-        }
-
-        public void StopMusic()
-        {
-            _audioManager.StopMusic();
+            Play(levelType == LevelType.Normal ? lvMusicClip : lvHardMusicClip);
         }
     }
 }

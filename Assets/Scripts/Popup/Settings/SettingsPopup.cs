@@ -31,6 +31,9 @@ namespace MNV
         [SerializeField] protected TMP_Text version;
         
         [Inject] private readonly IGameToast _toast;
+        [Inject] private readonly IFeedbackSettings _feedbackSettings;
+        [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameHaptic _haptic;
 
         private bool _restoring;
 
@@ -42,14 +45,14 @@ namespace MNV
         protected void BindControls()
         {
             musicToggle.Setup(
-                 AudioManager.Instance.audioSettings.IsMusicEnabled);
+                 _feedbackSettings.IsMusicEnabled);
 
             sfxToggle.Setup(
-                 AudioManager.Instance.audioSettings.IsSfxEnabled);
+                 _feedbackSettings.IsSfxEnabled);
 
             if (vibrationToggle != null)
                 vibrationToggle.Setup(
-                    HapticManager.Instance.Settings.IsEnabled);
+                    _feedbackSettings.IsHapticEnabled);
 
             if (notificationToggle != null)
                 notificationToggle.Setup(
@@ -121,28 +124,28 @@ namespace MNV
 
         private void OnMusicChanged(bool value)
         {
-            AudioManager.Instance.audioSettings.SetMusicEnabled(
+            _feedbackSettings.SetMusicEnabled(
                 value);
         }
 
         private void OnSfxChanged(bool value)
         {
-            AudioManager.Instance.audioSettings.SetSfxEnabled(
+            _feedbackSettings.SetSfxEnabled(
                 value);
 
             if (value)
             {
-                AudioManager.Instance.PlaySfx(
+                _gameAudio.Play(
                     SfxId.ButtonClick);
             }
         }
 
         private void OnVibrationChanged(bool value)
         {
-            HapticManager.Instance.Settings.SetEnabled(value);
+            _feedbackSettings.SetHapticEnabled(value);
 
             if (value)
-                HapticManager.Instance.Play(HapticType.Selection);
+                _haptic.Play(HapticType.Selection);
         }
 
         private void OnNotificationChanged(bool value)

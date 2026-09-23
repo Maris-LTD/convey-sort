@@ -8,6 +8,7 @@ using Games.Core.Services;
 using Games.Core.Events;
 using Games.Core.Singletons;
 using Games.Core.Ui;
+using Games.Modules.Feedback;
 using MNV;
 using UnityEngine;
 
@@ -58,6 +59,7 @@ namespace BallSort
             EjectService<IGameRemoteConfig>.Register(new GameRemoteConfigAdapter());
             EjectService<IAvatarProvider>.Register(new AvatarProviderAdapter());
             EjectService<IUiFeedback>.Register(new UiFeedbackAdapter());
+            EjectService<IFeedbackSettings>.Register(new FeedbackSettingsService());
             EjectService<IIapStore>.Register(new IapStoreAdapter());
             EjectService<IRewardDisplayState>.Register(new RewardDisplayStateAdapter());
             EjectService<IPageNavigator>.Register(new PageNavigatorAdapter());
@@ -188,6 +190,7 @@ namespace BallSort
             EjectService<IGameRemoteConfig>.Unregister();
             EjectService<IAvatarProvider>.Unregister();
             EjectService<IUiFeedback>.Unregister();
+            EjectService<IFeedbackSettings>.Unregister();
             EjectService<IIapStore>.Unregister();
             EjectService<IRewardDisplayState>.Unregister();
             EjectService<IPageNavigator>.Unregister();

@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using Games.Modules.Feedback;
 
 namespace MNV
 {
@@ -16,7 +17,7 @@ namespace MNV
         [ContextMenu("Play Button")]
         private void TestButton()
         {
-            AudioManager.Instance.PlaySfx(SfxId.ButtonClick);
+            AudioManager.Instance.PlaySfx((int)SfxId.ButtonClick);
         }
 
         [ContextMenu("Spam Coin")]
@@ -29,7 +30,7 @@ namespace MNV
         {
             for (int i = 0; i < 20; i++)
             {
-                AudioManager.Instance.PlaySfx(SfxId.CoinCollect);
+                AudioManager.Instance.PlaySfx((int)SfxId.CoinCollect);
 
                 yield return new WaitForSeconds(0.02f);
             }
