@@ -13861,9 +13861,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1572558273}
-  - component: {fileID: 1572558276}
-  - component: {fileID: 1572558275}
-  - component: {fileID: 1572558274}
+  - component: {fileID: 8096675866480818791}
   m_Layer: 5
   m_Name: BubbleManager
   m_TagString: Untagged
@@ -13890,46 +13888,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1572558274
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1572558272}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5bfa9197a5bec454884c23e9c48a554b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MNV.ChestRewardBubbleAdapter
---- !u!114 &1572558275
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1572558272}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 073440214b0e47eda9742e291dd96225, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Electron.Eject::Electron.Eject.EjectScope
---- !u!114 &1572558276
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1572558272}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2fc6b18e5a435684fa0a2a68824a5751, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MNV.ChestRewardBubbleManager
-  bubblePrefab: {fileID: 4163562592647440013, guid: 931c353b61c7a3c41b926a9d9ef51e33, type: 3}
-  bubbleRoot: {fileID: 1572558273}
-  preloadCount: 1
-  maxVisibleBubbles: 1
 --- !u!1001 &1583264689
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -40129,3 +40087,16 @@ SceneRoots:
   - {fileID: 1561876473}
   - {fileID: 1335699705}
   - {fileID: 1504117252}
+--- !u!114 &8096675866480818791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1572558272}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f9d5844d8f50694b9aee2e80e1ce308, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.UiSlot
+  slotId: gameplay.chest_bubble
