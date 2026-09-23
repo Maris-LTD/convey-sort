@@ -9,5 +9,20 @@ namespace BallSort
         {
             GameScreenAnalytics.Click(elementId);
         }
+
+        public void Screen(string screenName)
+        {
+            GameScreenAnalytics.Screen(screenName);
+        }
+
+        public void ScreenBase(string screenName)
+        {
+            GameScreenAnalytics.ScreenBase(screenName);
+        }
+
+        public void ScreenBack(string screenName)
+        {
+            GameScreenAnalytics.ScreenBack(screenName);
+        }
     }
 }

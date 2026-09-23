@@ -1,4 +1,4 @@
-namespace BallSort.GameFlow
+namespace Games.Core.Services
 {
     public interface IGameContextService
     {

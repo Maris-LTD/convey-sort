@@ -21,6 +21,12 @@ namespace BallSort
             return false;
         }
 
+        public bool HasPurchasedMatching(string productIdPart)
+        {
+            var bought = UserData.Data.productBuyeds;
+            return bought != null && bought.Any(x => x.productId.Contains(productIdPart));
+        }
+
         public bool IsRemoveAdsPurchased()
         {
             var boughtProduct = UserData.Data.productBuyeds;

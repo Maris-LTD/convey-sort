@@ -14,6 +14,8 @@ namespace Games.Core.Services
         int HighestWinStreak { get; }
         int WinStreakCount { get; }
         void LevelResult(bool isWin, bool firstTryWin);
+        bool IsAvatarUnlocked(int avatarId);
+        void ChangeProfile(int avatarId, Sprite avatar, string userName);
         event Action<Sprite> OnAvatarChange;
         event Action<string> OnNameChange;
     }
@@ -28,6 +30,7 @@ namespace Games.Core.Services
         int DisplayCoin { get; }
         int CachedCoin { get; }
         void ReleaseCache(int amount);
+        void NotifyResourcesChanged();
         event Action OnCoinChange;
         bool IsCollectDefaultCoin { get; set; }
     }
@@ -36,11 +39,13 @@ namespace Games.Core.Services
     {
         bool UseLife();
         bool HasLife();
-        void AddLife(int amount, bool isEventCallLater = false);
+        void AddLife(int amount, bool isEventCallLater = false, string source = null);
         void SetUnlimitedLife(int minutes, bool addToCache = false);
         TimeSpan GetLifeCountdown();
+        TimeSpan GetUnlimitedLifeRemaining();
         event Action OnLifeChange;
         int Life { get; }
+        int MaxLife { get; }
         bool IsUnlimitedLive { get; }
         bool IsMaxLive { get; }
     }

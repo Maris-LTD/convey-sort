@@ -53,6 +53,10 @@ namespace BallSort
 
             EjectService<IAdsConfigService>.Register(CreateAdsConfigService(segmentService));
             EjectService<IGameAdsService>.Register(new GameAdsManager());
+            EjectService<IGameAds>.Register(new GameAdsAdapter());
+            EjectService<INotificationPermission>.Register(new NotificationPermissionAdapter());
+            EjectService<IShopEntry>.Register(new ShopEntryAdapter());
+            EjectService<IPurchaseRestorer>.Register(new PurchaseRestorerAdapter());
             EjectService<IUiAnalytics>.Register(new UiAnalyticsAdapter());
             EjectService<IGameAnalytics>.Register(new GameAnalyticsAdapter());
             EjectService<IRewardGranter>.Register(new RewardGranterAdapter());
@@ -184,6 +188,10 @@ namespace BallSort
             EjectService<ISegmentTrackingStore>.Unregister();
             EjectService<IAdsConfigService>.Unregister();
             EjectService<IGameAdsService>.Unregister();
+            EjectService<IGameAds>.Unregister();
+            EjectService<INotificationPermission>.Unregister();
+            EjectService<IShopEntry>.Unregister();
+            EjectService<IPurchaseRestorer>.Unregister();
             EjectService<IUiAnalytics>.Unregister();
             EjectService<IGameAnalytics>.Unregister();
             EjectService<IRewardGranter>.Unregister();

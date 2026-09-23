@@ -105,9 +105,9 @@ namespace BallSort
             return IsUnlimitedLive || UserData.Data.life > 0;
         }
 
-        public void AddLife(int amount, bool isEventCallLater = false)
+        public void AddLife(int amount, bool isEventCallLater = false, string source = null)
         {
-            UserData.AddLife(amount, isEventCallLater);
+            UserData.AddLife(amount, isEventCallLater, source);
         }
 
         public void SetUnlimitedLife(int minutes, bool addToCache = false)
