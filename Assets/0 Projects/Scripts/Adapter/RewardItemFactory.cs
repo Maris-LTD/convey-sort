@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 namespace BallSort
 {
     [Serializable]
-    public class RewardItemFactory : IRewardItemFactory
+    public class RewardItemFactory : IRewardItemFactory, IRewardIconProvider
     {
         [SerializeField] private RewardItemUI defaultPrefab;
         [SerializeField] private RewardItemUI compactPrefab;
@@ -21,5 +21,7 @@ namespace BallSort
             item.UseSprites(sprites);
             return item;
         }
+
+        public Sprite GetIcon(ItemType itemType) => sprites != null ? sprites.GetSprite(itemType) : null;
     }
 }

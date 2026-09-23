@@ -27,7 +27,7 @@ namespace Games.Modules.Journey
         public int start, end;
 
 #if UNITY_EDITOR
-        [SerializeField, SpriteResourceDropdown("Assets/Resources/UI/Journey/ChapterImage")]
+        [SerializeField, SpriteResourceDropdown("Packages/com.games.module.journey/Runtime/Resources/UI/Journey/ChapterImage")]
 #else
         [SerializeField]
 #endif

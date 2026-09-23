@@ -301,6 +301,7 @@ GameObject:
   - component: {fileID: 2936687869281286743}
   - component: {fileID: 4222266990764846368}
   - component: {fileID: 3156949461383965801}
+  - component: {fileID: 6479586960752767843}
   m_Layer: 5
   m_Name: Item (1)
   m_TagString: Untagged
@@ -356,7 +357,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 96d36bab6d80b434eafb065fac098cb1, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -453,6 +454,7 @@ GameObject:
   - component: {fileID: 5895669698348739804}
   - component: {fileID: 4964611511817557408}
   - component: {fileID: 4379202495529868341}
+  - component: {fileID: 2256015797025056844}
   m_Layer: 5
   m_Name: Item (5)
   m_TagString: Untagged
@@ -508,7 +510,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 3cb7d6e8142132842b9eadf3b903d021, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -1968,6 +1970,7 @@ GameObject:
   - component: {fileID: 2489302480937068287}
   - component: {fileID: 6265342049164978428}
   - component: {fileID: 5871899325597920855}
+  - component: {fileID: 3444190540832516730}
   m_Layer: 5
   m_Name: Item (4)
   m_TagString: Untagged
@@ -2023,7 +2026,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 3c85d1d7f3c6d504593950c202b2fd2c, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -2834,7 +2837,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 70025e473338e5a4b813b27b535a52a2, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4bb84952bc124a32ad3a50162e03c57e, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2855,6 +2858,7 @@ GameObject:
   - component: {fileID: 8580306140812099239}
   - component: {fileID: 3820844114367395787}
   - component: {fileID: 3995019490347243978}
+  - component: {fileID: 5861878854692643449}
   m_Layer: 5
   m_Name: Item (3)
   m_TagString: Untagged
@@ -2910,7 +2914,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 0697cb4534019384c8b6f7ded5b3279a, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -3681,6 +3685,7 @@ GameObject:
   - component: {fileID: 8109989313353631609}
   - component: {fileID: 5522487404870835183}
   - component: {fileID: 3753292958651751604}
+  - component: {fileID: 1076154578780248781}
   m_Layer: 5
   m_Name: Item
   m_TagString: Untagged
@@ -3736,7 +3741,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 6ffaeffefb4a1cb4eb92f8e1f5abdf49, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -4621,7 +4626,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 70025e473338e5a4b813b27b535a52a2, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4bb84952bc124a32ad3a50162e03c57e, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -5448,6 +5453,7 @@ GameObject:
   - component: {fileID: 1614671347171573101}
   - component: {fileID: 1111963844908242838}
   - component: {fileID: 5055938405663990470}
+  - component: {fileID: 1244767688210967191}
   m_Layer: 5
   m_Name: Item (2)
   m_TagString: Untagged
@@ -5503,7 +5509,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 64ad9a321f48984468415073f36cbb54, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -5783,3 +5789,81 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
   style: default
+--- !u!114 &6479586960752767843
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 804200019016691989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 798100086d094c90891fd620b485de39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.RewardIconImage
+  itemType: 2
+--- !u!114 &2256015797025056844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867022822400108460}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 798100086d094c90891fd620b485de39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.RewardIconImage
+  itemType: 6
+--- !u!114 &3444190540832516730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3028383160294234150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 798100086d094c90891fd620b485de39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.RewardIconImage
+  itemType: 5
+--- !u!114 &5861878854692643449
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4948189042420559923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 798100086d094c90891fd620b485de39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.RewardIconImage
+  itemType: 4
+--- !u!114 &1076154578780248781
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6097858253105172519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 798100086d094c90891fd620b485de39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.RewardIconImage
+  itemType: 1
+--- !u!114 &1244767688210967191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9077794016403618795}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 798100086d094c90891fd620b485de39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.RewardIconImage
+  itemType: 3

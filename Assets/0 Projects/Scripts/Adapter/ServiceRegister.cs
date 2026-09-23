@@ -3,6 +3,7 @@ using BallSort.Analytics;
 using BallSort.OutGame;
 using BallSort.UserSegment;
 using Electron.Eject;
+using Games.Core.Economy;
 using Games.Core.Services;
 using Games.Core.Events;
 using Games.Core.Singletons;
@@ -61,6 +62,7 @@ namespace BallSort
             EjectService<IRewardPresenter>.Register(new RewardPresenterAdapter());
             EjectService<IProfileEditor>.Register(new ProfileEditorAdapter());
             EjectService<IRewardItemFactory>.Register(rewardItems);
+            EjectService<IRewardIconProvider>.Register(rewardItems);
             EjectService<IPlayerActivityLog>.Register(new PlayerActivityLogAdapter(segmentStore));
             EjectService<IRewardFly>.Register(new RewardFlyAdapter());
             EjectService<IModuleUiRegistry>.Register(new ModuleUiRegistry());
@@ -188,6 +190,7 @@ namespace BallSort
             EjectService<IRewardPresenter>.Unregister();
             EjectService<IProfileEditor>.Unregister();
             EjectService<IRewardItemFactory>.Unregister();
+            EjectService<IRewardIconProvider>.Unregister();
             EjectService<IPlayerActivityLog>.Unregister();
             EjectService<IRewardFly>.Unregister();
             EjectService<IModuleUiRegistry>.Unregister();
