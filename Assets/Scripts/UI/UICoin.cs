@@ -39,7 +39,7 @@ namespace MNV
                 {
                     if (PageManager.Instance.gameObject.activeInHierarchy)
                     {
-                        PageManager.Instance.Open(PageType.Shop);
+                        PageManager.Instance.Open(PageIds.Shop);
                     }
                     else
                     {

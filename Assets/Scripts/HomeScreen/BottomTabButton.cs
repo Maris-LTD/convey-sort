@@ -6,7 +6,7 @@ namespace MNV
     public class BottomTabButton : MonoBehaviour
     {
         [SerializeField]
-        private PageType pageType;
+        private string pageId;
 
         Button btn;
 
@@ -19,16 +19,16 @@ namespace MNV
 
         void OnClick()
         {
-            var elementId = pageType switch
+            var elementId = pageId switch
             {
-                PageType.Shop => VCGames.LiveOps.Analytics.Game.ElementId.BtnShop,
-                PageType.Leaderboard => VCGames.LiveOps.Analytics.Game.ElementId.BtnLeaderboard,
+                PageIds.Shop => VCGames.LiveOps.Analytics.Game.ElementId.BtnShop,
+                PageIds.Leaderboard => VCGames.LiveOps.Analytics.Game.ElementId.BtnLeaderboard,
                 _ => null,
             };
             if (elementId != null)
                 BallSort.Analytics.GameScreenAnalytics.Click(elementId);
 
-            PageManager.Instance.Open(pageType);
+            PageManager.Instance.Open(pageId);
         }
     }
 }

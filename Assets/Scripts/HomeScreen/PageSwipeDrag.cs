@@ -18,7 +18,7 @@ namespace MNV
 
         private SlidePage current;
         private SlidePage neighbor;
-        private PageType neighborType;
+        private string neighborId;
         private int direction;
         private float width;
         private float snapEndTime;
@@ -140,13 +140,13 @@ namespace MNV
             direction = value;
 
             SlidePage next = null;
-            PageType nextType = neighborType;
+            string nextId = neighborId;
 
             if (direction != 0 &&
-                pageManager.TryGetNeighbor(direction, out SlidePage page, out PageType type))
+                pageManager.TryGetNeighbor(direction, out SlidePage page, out string pageId))
             {
                 next = page;
-                nextType = type;
+                nextId = pageId;
             }
 
             // Đổi hướng nhưng vẫn ra cùng một page (hoặc cùng ở mép) → không teardown/Show lại,
@@ -158,7 +158,7 @@ namespace MNV
                 neighbor.HideImmediate();
 
             neighbor = next;
-            neighborType = nextType;
+            neighborId = nextId;
 
             if (neighbor == null)
                 return;
@@ -190,7 +190,7 @@ namespace MNV
             incoming.MoveX(0f, duration)
                 .OnComplete(incoming.CompleteShow);
 
-            pageManager.ApplySwipeResult(neighborType);
+            pageManager.ApplySwipeResult(neighborId);
         }
 
         private void Rollback()

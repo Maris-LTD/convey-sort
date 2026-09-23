@@ -1,8 +1,9 @@
+using System;
 using System.Collections.Generic;
+using Electron.Eject;
 using Games.Core.Singletons;
 using Games.Core.Ui;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace MNV
 {
@@ -11,7 +12,7 @@ namespace MNV
         [System.Serializable]
         public class PageData
         {
-            public PageType pageType;
+            public string pageId;
             public SlidePage page;
         }
 
@@ -21,10 +22,12 @@ namespace MNV
         [SerializeField]
         private BottomTabVisual[] tabVisuals;
 
-        private Dictionary<PageType, SlidePage> pageDict;
-        private Dictionary<PageType, int> pageIndexes;
+        [Inject] private readonly IModuleUiRegistry _moduleUi;
 
-        private PageType currentType;
+        private Dictionary<string, SlidePage> pageDict;
+        private Dictionary<string, int> pageIndexes;
+
+        private string currentId;
         private SlidePage currentPage;
         private PageSwipeDrag swipeDrag;
 
@@ -36,26 +39,55 @@ namespace MNV
         protected override void Awake()
         {
             base.Awake();
-            pageDict = new Dictionary<PageType, SlidePage>();
-            pageIndexes = new Dictionary<PageType, int>();
+            pageDict = new Dictionary<string, SlidePage>(StringComparer.OrdinalIgnoreCase);
+            pageIndexes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
             for (int i = 0; i < pages.Count; i++)
             {
-                pageDict.Add(pages[i].pageType, pages[i].page);
-                pageIndexes.Add(pages[i].pageType, i);
+                pageIndexes.Add(pages[i].pageId, i);
 
-                pages[i].page.gameObject.SetActive(false);
+                if (pages[i].page != null)
+                    Adopt(pages[i].pageId, pages[i].page);
             }
+
+            if (_moduleUi == null)
+                return;
+
+            _moduleUi.PageRegistered += Adopt;
+            for (int i = 0; i < pages.Count; i++)
+            {
+                SlidePage modulePage = _moduleUi.FindPage(pages[i].pageId);
+                if (modulePage != null)
+                    Adopt(pages[i].pageId, modulePage);
+            }
+        }
+
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+            if (_moduleUi != null)
+                _moduleUi.PageRegistered -= Adopt;
+        }
+
+        private void Adopt(string pageId, SlidePage page)
+        {
+            if (page == null || !pageIndexes.ContainsKey(pageId))
+                return;
+
+            pageDict[pageId] = page;
+
+            if (page != currentPage)
+                page.gameObject.SetActive(false);
         }
 
         private void Start()
         {
-            currentPage = pageDict[PageType.Home];
-            currentType = PageType.Home;
+            currentPage = pageDict[PageIds.Home];
+            currentId = PageIds.Home;
 
             currentPage.ShowImmediate();
 
-            SetTabSelected(pageIndexes[PageType.Home], true, 0f);
+            SetTabSelected(pageIndexes[PageIds.Home], true, 0f);
         }
 
         public SlidePage CurrentPage => currentPage;
@@ -74,53 +106,57 @@ namespace MNV
                 tabVisuals[index].SetSelected(selected, tweenTime);
         }
 
-        public bool TryGetNeighbor(int direction, out SlidePage page, out PageType type)
+        public bool TryGetNeighbor(int direction, out SlidePage page, out string pageId)
         {
             page = null;
-            type = currentType;
+            pageId = currentId;
 
-            if (!pageIndexes.TryGetValue(currentType, out int currentIndex))
+            if (!pageIndexes.TryGetValue(currentId, out int currentIndex))
                 return false;
 
-            int targetIndex = currentIndex + direction;
+            for (int targetIndex = currentIndex + direction;
+                 targetIndex >= 0 && targetIndex < pages.Count;
+                 targetIndex += direction)
+            {
+                if (!pageDict.TryGetValue(pages[targetIndex].pageId, out page) || page == null)
+                    continue;
 
-            if (targetIndex < 0 || targetIndex >= pages.Count)
-                return false;
+                pageId = pages[targetIndex].pageId;
+                return true;
+            }
 
-            page = pages[targetIndex].page;
-            type = pages[targetIndex].pageType;
-
-            return page != null;
+            page = null;
+            return false;
         }
 
-        public void ApplySwipeResult(PageType targetType)
+        public void ApplySwipeResult(string targetId)
         {
-            if (targetType == currentType ||
-                !pageDict.TryGetValue(targetType, out SlidePage page))
+            if (string.Equals(targetId, currentId, StringComparison.OrdinalIgnoreCase) ||
+                !pageDict.TryGetValue(targetId, out SlidePage page))
                 return;
 
-            SetTabSelected(pageIndexes[currentType], false);
-            SetTabSelected(pageIndexes[targetType], true);
+            SetTabSelected(pageIndexes[currentId], false);
+            SetTabSelected(pageIndexes[targetId], true);
 
-            currentType = targetType;
+            currentId = pages[pageIndexes[targetId]].pageId;
             currentPage = page;
 
-            TrackPageOpened(targetType);
+            TrackPageOpened(currentId);
         }
 
         // Vuốt và bấm tab là CÙNG một hành vi "mở page" với người chơi, nên phải sinh cùng bộ log —
         // để hai đường tự log riêng là cách phễu lệch im lặng (vuốt sang Journey không tính join).
-        private static void TrackPageOpened(PageType targetType)
+        private static void TrackPageOpened(string pageId)
         {
-            BallSort.Analytics.GameScreenAnalytics.ScreenBase(targetType.ToString());
+            BallSort.Analytics.GameScreenAnalytics.ScreenBase(pageId);
 
-            if (targetType == PageType.Journey)
+            if (pageId == PageIds.Journey)
                 BallSort.Analytics.GameFunnelAnalytics.EventJoin(
                     VCGames.LiveOps.Analytics.Game.LiveopsEventId.Journey, oncePerSession: true);
 
             // Leaderboard tuần CHÍNH LÀ event weekly_reward. Cùng lý do chặn trùng như journey:
             // đây là màn mở đi mở lại trong một session, join chỉ có nghĩa "lượt tham gia đầu tiên".
-            if (targetType == PageType.Leaderboard)
+            if (pageId == PageIds.Leaderboard)
                 BallSort.Analytics.GameFunnelAnalytics.EventJoin(
                     VCGames.LiveOps.Analytics.Game.LiveopsEventId.WeeklyReward, oncePerSession: true);
         }
@@ -129,7 +165,7 @@ namespace MNV
         // reset tức thời, không tween, vì lúc này out-game vừa được bật lại.
         public void ResetToHome()
         {
-            if (pageDict == null || !pageDict.TryGetValue(PageType.Home, out SlidePage homePage))
+            if (pageDict == null || !pageDict.TryGetValue(PageIds.Home, out SlidePage homePage))
                 return;
 
             if (swipeDrag != null)
@@ -137,9 +173,7 @@ namespace MNV
 
             for (int i = 0; i < pages.Count; i++)
             {
-                SlidePage page = pages[i].page;
-
-                if (page == null || page == homePage)
+                if (!pageDict.TryGetValue(pages[i].pageId, out SlidePage page) || page == null || page == homePage)
                     continue;
 
                 page.HideImmediate();
@@ -152,36 +186,40 @@ namespace MNV
             homePage.ShowImmediate();
 
             currentPage = homePage;
-            currentType = PageType.Home;
+            currentId = PageIds.Home;
 
-            SetTabSelected(pageIndexes[PageType.Home], true, 0f);
+            SetTabSelected(pageIndexes[PageIds.Home], true, 0f);
         }
 
         // force = điều hướng do hệ thống tự gọi (fly reward kéo về Home, sequence nội bộ),
         // luôn đi qua gate. Mọi đường do user bấm phải để force = false.
-        public void Open(PageType targetType, bool force = false)
+        public bool Open(string targetId, bool force = false)
         {
+            if (string.IsNullOrEmpty(targetId) || !pageDict.TryGetValue(targetId, out SlidePage nextPage) || nextPage == null)
+                return false;
+
             // Gate đang chặn (anim Play/entry sequence/coin fly): bấm tab mà vẫn đổi page sẽ tắt
             // HomePage → Unity huỷ EntrySequence giữa chừng → mất reward + kẹt overlay tap guard.
             if (!force && PageSwipeGate.IsBlocked)
-                return;
+                return true;
 
             // Bấm tab có thể xảy ra giữa lúc đang drag hoặc đang snap (ngón thứ 2, hoặc tap ngay sau khi thả).
             // Phải cắt drag trước, nếu không Commit() sẽ ghi đè kết quả Open và để 2 page cùng active.
             if (swipeDrag != null)
                 swipeDrag.ForceStop();
 
-            if (!pageDict.TryGetValue(targetType, out SlidePage nextPage) || currentPage == nextPage)
-                return;
+            if (currentPage == nextPage)
+                return true;
 
-            TrackPageOpened(targetType);
+            string canonicalId = pages[pageIndexes[targetId]].pageId;
+            TrackPageOpened(canonicalId);
 
             bool moveRight = true;
 
             if (currentPage != null)
             {
-                int currentIndex = pageIndexes[currentType];
-                int targetIndex = pageIndexes[targetType];
+                int currentIndex = pageIndexes[currentId];
+                int targetIndex = pageIndexes[canonicalId];
 
                 moveRight = targetIndex > currentIndex;
 
@@ -192,19 +230,11 @@ namespace MNV
 
             nextPage.Show(moveRight);
 
-            SetTabSelected(pageIndexes[targetType], true);
+            SetTabSelected(pageIndexes[canonicalId], true);
 
             currentPage = nextPage;
-            currentType = targetType;
+            currentId = canonicalId;
+            return true;
         }
-    }
-
-    public enum PageType
-    {
-        Home,
-        Shop,
-        Leaderboard,
-        Journey,
-        SomethingIdkReplaceLater
     }
 }

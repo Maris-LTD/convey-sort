@@ -1,4 +1,3 @@
-using System;
 using Games.Core.Services;
 using MNV;
 
@@ -8,11 +7,7 @@ namespace BallSort
     {
         public bool Open(string pageId, bool force = false)
         {
-            if (!Enum.TryParse(pageId, true, out PageType pageType))
-                return false;
-
-            PageManager.Instance.Open(pageType, force);
-            return true;
+            return PageManager.Instance.Open(pageId, force);
         }
     }
 }

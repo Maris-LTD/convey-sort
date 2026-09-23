@@ -29,6 +29,7 @@ namespace BallSort.Journey
         [Inject] private readonly IRewardGranter _rewardGranter;
         [Inject] private readonly IRewardPresenter _rewardPresenter;
         [Inject] private readonly IGameUserData _userData;
+        [Inject] private readonly IModuleUiRegistry _moduleUi;
         private readonly JourneySave _save = new();
 
         private int _poolSize;
@@ -93,6 +94,17 @@ namespace BallSort.Journey
         private Coroutine _animationRoutine;
         private Coroutine _sliderRoutine;
         private Tweener _scrollTween;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            _moduleUi?.RegisterPage(JourneyIds.Page, this);
+        }
+
+        private void OnDestroy()
+        {
+            _moduleUi?.UnregisterPage(JourneyIds.Page, this);
+        }
 
         private void Start()
         {

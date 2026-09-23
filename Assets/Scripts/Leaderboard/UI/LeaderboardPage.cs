@@ -27,6 +27,7 @@ namespace MNV
         [Inject] private readonly IRewardDisplayState _rewardDisplay;
         [Inject] private readonly IRewardPresenter _rewardPresenter;
         [Inject] private readonly IProfileEditor _profileEditor;
+        [Inject] private readonly IModuleUiRegistry _moduleUi;
         private readonly LeaderboardSave save = new();
 
         private bool loaded;
@@ -38,6 +39,7 @@ namespace MNV
         protected override void Awake()
         {
             base.Awake();
+            _moduleUi?.RegisterPage(LeaderboardIds.Page, this);
 
             if (infoButton != null)
                 infoButton.onClick.AddListener(ShowInfoPopup);
@@ -94,6 +96,7 @@ namespace MNV
 
         private void OnDestroy()
         {
+            _moduleUi?.UnregisterPage(LeaderboardIds.Page, this);
             loopCts?.Cancel();
             loopCts?.Dispose();
 

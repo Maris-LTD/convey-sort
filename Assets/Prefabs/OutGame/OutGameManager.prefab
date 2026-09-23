@@ -392,15 +392,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PageManager
   pages:
-  - pageType: 1
+  - pageId: Shop
     page: {fileID: 7214744259281363214}
-  - pageType: 2
+  - pageId: Leaderboard
     page: {fileID: 550685064659421748}
-  - pageType: 0
+  - pageId: Home
     page: {fileID: 5873060268279231002}
-  - pageType: 3
+  - pageId: Journey
     page: {fileID: 3978685337659027351}
-  - pageType: 4
+  - pageId: SomethingIdkReplaceLater
     page: {fileID: 5226538434022856668}
   tabVisuals:
   - {fileID: 5043988487902495351}

@@ -78,7 +78,7 @@ namespace MNV
             else
             {
                 Hide();
-                PageManager.Instance.Open(PageType.Shop);
+                PageManager.Instance.Open(PageIds.Shop);
             }
         }
 

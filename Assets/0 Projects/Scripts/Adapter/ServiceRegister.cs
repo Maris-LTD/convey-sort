@@ -65,6 +65,7 @@ namespace BallSort
             EjectService<IRewardItemFactory>.Register(rewardItems);
             EjectService<IPlayerActivityLog>.Register(new PlayerActivityLogAdapter(segmentStore));
             EjectService<IRewardFly>.Register(new RewardFlyAdapter());
+            EjectService<IModuleUiRegistry>.Register(new ModuleUiRegistry());
         }
 
         private void Start()
@@ -191,6 +192,7 @@ namespace BallSort
             EjectService<IRewardItemFactory>.Unregister();
             EjectService<IPlayerActivityLog>.Unregister();
             EjectService<IRewardFly>.Unregister();
+            EjectService<IModuleUiRegistry>.Unregister();
             EjectService<IModulePrefs>.Unregister();
             EjectService<IModuleSaveStore>.Unregister();
 

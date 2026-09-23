@@ -160,7 +160,7 @@ namespace MNV.RewardFly
             if (PageManager.IsNullUnchecked)
                 yield break;
 
-            PageManager.Instance.Open(PageType.Home, force: true);
+            PageManager.Instance.Open(PageIds.Home, force: true);
             yield return new WaitForSeconds(HomeSlideDelay);
         }
 

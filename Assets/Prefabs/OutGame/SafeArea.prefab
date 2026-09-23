@@ -597,15 +597,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PageManager
   pages:
-  - pageType: 1
+  - pageId: Shop
     page: {fileID: 6904263342778091013}
-  - pageType: 2
+  - pageId: Leaderboard
     page: {fileID: 4353670658549902655}
-  - pageType: 0
+  - pageId: Home
     page: {fileID: 7660192446603941137}
-  - pageType: 3
+  - pageId: Journey
     page: {fileID: 934519461358307484}
-  - pageType: 4
+  - pageId: SomethingIdkReplaceLater
     page: {fileID: 8306696273735512279}
   tabVisuals:
   - {fileID: 9093028840080254332}
