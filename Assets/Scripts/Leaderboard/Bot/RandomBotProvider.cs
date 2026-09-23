@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Electron.Eject;
 using UnityEngine;
 using Cysharp.Threading.Tasks;
+using Games.Core.Services;
 
 namespace MNV
 {
@@ -13,6 +14,8 @@ namespace MNV
 
         [Inject] private readonly IBotConfig botConfigField;
         [Inject] private readonly IBotStorage botStorageField;
+        [Inject] private readonly IModulePrefs modulePrefs;
+        private static readonly LeaderboardSave save = new();
 
         public static bool SessionOpened;
 
@@ -26,9 +29,9 @@ namespace MNV
 
             int seasonIndex = await DetermineSeasonIndexAsync(season);
 
-            int playerScore = UserData.Data != null ? UserData.Data.leaderboardScore : 0;
-            PlayerPrefs.SetInt("LeaderboardPlayerScore_" + season.Id, playerScore);
-            PlayerPrefs.Save();
+            int playerScore = save.Score;
+            modulePrefs.SetInt(LeaderboardSave.ModuleId, PlayerScoreKeyPrefix + season.Id, playerScore);
+            modulePrefs.Flush();
 
             int difficultyIndex = await EvaluateDifficultyIndexAsync(season, seasonIndex, difficultyConfigs, botStorage);
             DifficultyConfigData difficulty = difficultyConfigs is { Count: > 0 }
@@ -102,17 +105,15 @@ namespace MNV
 
         private async UniTask<int> DetermineSeasonIndexAsync(SeasonInfo season)
         {
-            long lastCheckedSeasonId = PlayerPrefs.GetString("LastCheckedSeasonId", "0") != "0"
-                ? long.Parse(PlayerPrefs.GetString("LastCheckedSeasonId", "0"))
-                : 0;
+            long lastCheckedSeasonId = save.LastCheckedSeasonId;
 
-            int seasonIndex = PlayerPrefs.GetInt("LeaderboardSeasonIndex", 1);
+            int seasonIndex = save.SeasonIndex;
 
             if (lastCheckedSeasonId == 0)
             {
-                PlayerPrefs.SetString("LastCheckedSeasonId", season.Id.ToString());
-                PlayerPrefs.SetInt("LeaderboardSeasonIndex", 1);
-                PlayerPrefs.Save();
+                save.LastCheckedSeasonId = season.Id;
+                save.SeasonIndex = 1;
+                save.Save();
                 return 1;
             }
 
@@ -124,9 +125,9 @@ namespace MNV
                 if (weeksPassed < 1) weeksPassed = 1;
 
                 seasonIndex += weeksPassed;
-                PlayerPrefs.SetString("LastCheckedSeasonId", season.Id.ToString());
-                PlayerPrefs.SetInt("LeaderboardSeasonIndex", seasonIndex);
-                PlayerPrefs.Save();
+                save.LastCheckedSeasonId = season.Id;
+                save.SeasonIndex = seasonIndex;
+                save.Save();
             }
 
             return seasonIndex;
@@ -146,7 +147,7 @@ namespace MNV
             bool top3InPrev2 = false;
 
             long prevSeasonId1 = GetPreviousSeasonId(season.Id, 1);
-            int prevScore1 = PlayerPrefs.GetInt("LeaderboardPlayerScore_" + prevSeasonId1, -1);
+            int prevScore1 = modulePrefs.GetInt(LeaderboardSave.ModuleId, PlayerScoreKeyPrefix + prevSeasonId1, -1);
             if (prevScore1 != -1)
             {
                 var prevBots1 = await botStorage.LoadBotDataAsync(prevSeasonId1);
@@ -162,7 +163,7 @@ namespace MNV
             }
 
             long prevSeasonId2 = GetPreviousSeasonId(season.Id, 2);
-            int prevScore2 = PlayerPrefs.GetInt("LeaderboardPlayerScore_" + prevSeasonId2, -1);
+            int prevScore2 = modulePrefs.GetInt(LeaderboardSave.ModuleId, PlayerScoreKeyPrefix + prevSeasonId2, -1);
             if (prevScore2 != -1)
             {
                 var prevBots2 = await botStorage.LoadBotDataAsync(prevSeasonId2);

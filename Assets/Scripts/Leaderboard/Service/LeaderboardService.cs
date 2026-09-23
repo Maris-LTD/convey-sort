@@ -17,6 +17,7 @@ namespace MNV
         [Inject] private readonly IRewardGranter rewardGranter;
         [Inject] private readonly IGameAnalytics analytics;
         [Inject] private readonly IGameRemoteConfig remoteConfig;
+        private static readonly LeaderboardSave save = new();
 
         public SeasonInfo CurrentSeason => provider.GetCurrentSeason();
 
@@ -27,15 +28,15 @@ namespace MNV
             LeaderboardScore.EnsureSeason();
 
             var intro = new SeasonIntro();
-            var data = UserData.Data;
+            var data = save;
 
-            if (data.lastEndedSeasonId == 0)
+            if (data.LastEndedSeasonId == 0)
                 return intro;
 
             intro.IsNewSeason = true;
 
-            SeasonInfo ended = provider.GetSeasonById(data.lastEndedSeasonId);
-            int rank = await repository.GetMyRankAsync(ended, data.lastEndedScore);
+            SeasonInfo ended = provider.GetSeasonById(data.LastEndedSeasonId);
+            int rank = await repository.GetMyRankAsync(ended, data.LastEndedScore);
             intro.RewardRank = rank;
 
             if (LeaderboardRewardConfig.HasReward(remoteConfig, rank))
@@ -54,8 +55,8 @@ namespace MNV
         public void ClaimSeasonReward(RewardData[] rewards)
         {
 
-            var data = UserData.Data;
-            bool hadPendingSeason = data != null && data.lastEndedSeasonId != 0;
+            var data = save;
+            bool hadPendingSeason = data != null && data.LastEndedSeasonId != 0;
 
             if (rewards != null)
                 rewardGranter?.GrantAll(rewards, LeaderboardIds.Source, true);
@@ -80,20 +81,20 @@ namespace MNV
 
         public UniTask<List<LeaderboardEntry>> LoadEndedBoardAsync()
         {
-            var data = UserData.Data;
-            if (data == null || data.lastEndedSeasonId == 0)
+            var data = save;
+            if (data == null || data.LastEndedSeasonId == 0)
                 return LoadBoardAsync();
 
-            SeasonInfo ended = provider.GetSeasonById(data.lastEndedSeasonId);
-            return repository.LoadAsync(ended, data.lastEndedScore);
+            SeasonInfo ended = provider.GetSeasonById(data.LastEndedSeasonId);
+            return repository.LoadAsync(ended, data.LastEndedScore);
         }
 
         private static void ClearPending()
         {
-            var data = UserData.Data;
-            data.lastEndedSeasonId = 0;
-            data.lastEndedScore = 0;
-            UserData.Save();
+            var data = save;
+            data.LastEndedSeasonId = 0;
+            data.LastEndedScore = 0;
+            data.Save();
         }
 
         public void Register(IScope scope)

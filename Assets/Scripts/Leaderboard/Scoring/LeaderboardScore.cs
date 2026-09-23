@@ -8,6 +8,7 @@ namespace MNV
         // available (Home scene), fall back to a stateless instance for the gameplay scene.
         private static readonly ISeasonProvider fallbackProvider = new WeeklySeasonProvider();
         private static readonly IScoreCalculator calculator = new DefaultScoreCalculator();
+        private static readonly LeaderboardSave save = new();
 
         private static ISeasonProvider provider => Eject.GetService<ISeasonProvider>() ?? fallbackProvider;
 
@@ -16,36 +17,36 @@ namespace MNV
             get
             {
                 EnsureSeason();
-                return UserData.Data.leaderboardScore;
+                return save.Score;
             }
         }
 
         public static void AddWin(bool firstTryWin)
         {
             EnsureSeason();
-            UserData.Data.leaderboardScore += calculator.GetPoints(firstTryWin, System.DateTime.UtcNow);
-            UserData.Save();
+            save.Score += calculator.GetPoints(firstTryWin, System.DateTime.UtcNow);
+            save.Save();
         }
 
         public static void EnsureSeason()
         {
-            var data = UserData.Data;
+            var data = save;
             long current = provider.GetCurrentSeason().Id;
 
-            if (data.leaderboardSeasonId == 0)
+            if (data.SeasonId == 0)
             {
-                data.leaderboardSeasonId = current;
-                UserData.Save();
+                data.SeasonId = current;
+                data.Save();
                 return;
             }
 
-            if (data.leaderboardSeasonId != current)
+            if (data.SeasonId != current)
             {
-                data.lastEndedSeasonId = data.leaderboardSeasonId;
-                data.lastEndedScore = data.leaderboardScore;
-                data.leaderboardScore = 0;
-                data.leaderboardSeasonId = current;
-                UserData.Save();
+                data.LastEndedSeasonId = data.SeasonId;
+                data.LastEndedScore = data.Score;
+                data.Score = 0;
+                data.SeasonId = current;
+                data.Save();
             }
         }
     }

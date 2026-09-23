@@ -4,11 +4,16 @@ using UnityEngine;
 using Sirenix.OdinInspector;
 using Electron.Eject;
 using Cysharp.Threading.Tasks;
+using Games.Core.Services;
 
 namespace MNV
 {
     public class LeaderboardTestHelper : MonoBehaviour
     {
+        [Inject] private readonly IModuleSaveStore saveStore;
+        [Inject] private readonly IModulePrefs modulePrefs;
+        private readonly LeaderboardSave save = new();
+
         [Title("System Information")]
         [ShowInInspector]
         public string UtcTime => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
@@ -17,10 +22,10 @@ namespace MNV
         public bool IsWeekend => DateTime.UtcNow.DayOfWeek == DayOfWeek.Saturday || DateTime.UtcNow.DayOfWeek == DayOfWeek.Sunday;
 
         [ShowInInspector]
-        public int PlayerScore => UserData.Data != null ? UserData.Data.leaderboardScore : 0;
+        public int PlayerScore => saveStore != null ? save.Score : 0;
 
         [ShowInInspector]
-        public string SeasonId => UserData.Data != null ? UserData.Data.leaderboardSeasonId.ToString() : "0";
+        public string SeasonId => saveStore != null ? save.SeasonId.ToString() : "0";
 
         [ShowInInspector]
         public string SeasonStartUtc
@@ -49,13 +54,13 @@ namespace MNV
         [Button(ButtonSizes.Medium), GUIColor(0.3f, 0.7f, 0.9f)]
         private void RefreshBotList()
         {
-            if (UserData.Data == null)
+            if (saveStore == null)
             {
                 activeBots = null;
                 return;
             }
 
-            long seasonId = UserData.Data.leaderboardSeasonId;
+            long seasonId = save.SeasonId;
             if (seasonId == 0)
             {
                 activeBots = null;
@@ -108,10 +113,10 @@ namespace MNV
 
         private void SubtractPoints(int points)
         {
-            if (UserData.Data != null)
+            if (saveStore != null)
             {
-                UserData.Data.leaderboardScore = Mathf.Max(0, UserData.Data.leaderboardScore - points);
-                UserData.Save();
+                save.Score = Mathf.Max(0, save.Score - points);
+                save.Save();
                 Debug.Log($"[TEST] Subtracted {points} pts | Total Score: {PlayerScore}");
             }
         }
@@ -120,11 +125,14 @@ namespace MNV
         [Button(ButtonSizes.Large), GUIColor(1f, 0.5f, 0f)]
         private void ResetAllLeaderboardData()
         {
-            PlayerPrefs.DeleteAll();
+            long seasonId = save.SeasonId;
+            modulePrefs.Delete(LeaderboardSave.ModuleId, LocalBotStorage.BotsKeyPrefix + seasonId);
+            modulePrefs.Delete(LeaderboardSave.ModuleId, RandomBotProvider.PlayerScoreKeyPrefix + seasonId);
+            modulePrefs.Flush();
+            save.Clear();
             RandomBotProvider.SessionOpened = false;
-            PlayerPrefs.Save();
             activeBots = null;
-            Debug.Log("[TEST] --- ALL DATA CLEARED. LEADERBOARD RESET TO SEASON 1 ---");
+            Debug.Log("[TEST] --- LEADERBOARD DATA CLEARED. LEADERBOARD RESET TO SEASON 1 ---");
         }
     }
 }

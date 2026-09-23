@@ -1,13 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Cysharp.Threading.Tasks;
+using Electron.Eject;
+using Games.Core.Services;
 
 namespace MNV
 {
     public class LocalBotStorage : IBotStorage
     {
         public const string BotsKeyPrefix = "bots_";
-        private const string BotPrefsKeyPrefix = "LeaderboardBots_";
+
+        [Inject] private readonly IModulePrefs modulePrefs;
 
         public async UniTask SaveBotDataAsync(long seasonId, List<BotData> bots, Dictionary<BotType, BotActivity> previousSeasonActivities)
         {
@@ -28,18 +31,18 @@ namespace MNV
             }
 
             string json = JsonUtility.ToJson(wrapper);
-            PlayerPrefs.SetString(BotPrefsKeyPrefix + seasonId, json);
-            PlayerPrefs.Save();
+            modulePrefs.SetString(LeaderboardSave.ModuleId, BotsKeyPrefix + seasonId, json);
+            modulePrefs.Flush();
         }
 
         public async UniTask<List<BotData>> LoadBotDataAsync(long seasonId)
         {
             await UniTask.CompletedTask;
 
-            string key = BotPrefsKeyPrefix + seasonId;
-            if (PlayerPrefs.HasKey(key))
+            string key = BotsKeyPrefix + seasonId;
+            if (modulePrefs.Has(LeaderboardSave.ModuleId, key))
             {
-                string json = PlayerPrefs.GetString(key);
+                string json = modulePrefs.GetString(LeaderboardSave.ModuleId, key);
                 try
                 {
                     var wrapper = JsonUtility.FromJson<BotStorageDataWrapper>(json);
@@ -62,10 +65,10 @@ namespace MNV
             await UniTask.CompletedTask;
 
             var dict = new Dictionary<BotType, BotActivity>();
-            string key = BotPrefsKeyPrefix + seasonId;
-            if (PlayerPrefs.HasKey(key))
+            string key = BotsKeyPrefix + seasonId;
+            if (modulePrefs.Has(LeaderboardSave.ModuleId, key))
             {
-                string json = PlayerPrefs.GetString(key);
+                string json = modulePrefs.GetString(LeaderboardSave.ModuleId, key);
                 try
                 {
                     var wrapper = JsonUtility.FromJson<BotStorageDataWrapper>(json);

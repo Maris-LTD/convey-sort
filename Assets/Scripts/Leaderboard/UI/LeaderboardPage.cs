@@ -25,7 +25,8 @@ namespace MNV
 
         [Inject] private readonly ILeaderboardService leaderboard;
         [Inject] private readonly IGamePopup _gamePopup;
-        [Inject] private readonly IGameUserData _gameUserData;
+        [Inject] private readonly IGameUserData _userProfile;
+        private readonly LeaderboardSave save = new();
 
         private bool loaded;
         private bool seasonFlowRunning;
@@ -107,10 +108,10 @@ namespace MNV
             {
                 await UniTask.Delay(1000, cancellationToken: cancellationToken);
 
-                if (UserData.Data != null && UserData.Data.leaderboardSeasonId != 0)
+                if (save.SeasonId != 0)
                 {
                     long activeSeasonId = leaderboard.CurrentSeason.Id;
-                    if (UserData.Data.leaderboardSeasonId != activeSeasonId)
+                    if (save.SeasonId != activeSeasonId)
                     {
                         await RunSeasonFlow(cancellationToken, false);
                     }
@@ -157,7 +158,7 @@ namespace MNV
         private async UniTask LoadCurrentBoardAsync(System.Threading.CancellationToken ct)
         {
             long seasonId = leaderboard.CurrentSeason.Id;
-            bool matchmaking = !SeasonMatchmakingMemory.IsDone(seasonId);
+            bool matchmaking = seasonId == 0 || save.MatchmakingSeasonId != seasonId;
             bool showPopup = matchmaking || !loaded;
 
             List<LeaderboardEntry> board = showPopup
@@ -166,8 +167,11 @@ namespace MNV
 
             loaded = true;
 
-            if (matchmaking)
-                SeasonMatchmakingMemory.MarkDone(seasonId);
+            if (matchmaking && seasonId != 0)
+            {
+                save.MatchmakingSeasonId = seasonId;
+                save.Save();
+            }
 
             if (loop != null)
                 loop.SetData(board);
@@ -206,7 +210,7 @@ namespace MNV
 
         private void EnsureValidUsername()
         {
-            if (_gameUserData == null || !UsernameValidator.IsDefaultName(_gameUserData.UserName))
+            if (_userProfile == null || !UsernameValidator.IsDefaultName(_userProfile.UserName))
                 return;
 
             if (_gamePopup.IsShowing<EditInfoPopup>())
