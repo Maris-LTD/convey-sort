@@ -27,6 +27,7 @@ namespace BallSort.Journey
         [SerializeField] private Slider _sliderDoneImage;
         [SerializeField] private GameObject[] _rewardItems;
         [SerializeField] private TextMeshProUGUI[] _rewardText;
+        private readonly JourneySave _save = new();
 
         private int _displayLevel;
 
@@ -69,8 +70,8 @@ namespace BallSort.Journey
         {
             int progressLevel = Mathf.Max(0, UserData.Level - 1);
             _lockObject.SetActive(progressLevel < _displayLevel);
-            _tickObject.SetActive(_index < UserData.Data.journeyRewardClaimed);
-            _bgDone.SetActive(_index < UserData.Data.journeyRewardClaimed);
+            _tickObject.SetActive(_index < _save.RewardClaimed);
+            _bgDone.SetActive(_index < _save.RewardClaimed);
         }
 
         protected override IEnumerator OnAnimationComplete(float value)

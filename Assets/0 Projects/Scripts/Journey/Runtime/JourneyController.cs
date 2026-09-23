@@ -19,6 +19,7 @@ namespace BallSort.Journey
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameUserData _userData;
         [Inject] private readonly IUiAnalytics _uiAnalytics;
+        private readonly JourneySave _save = new();
         private List<IDisposable> _subscriptions = new();
         
         public JourneyRewardData RewardData => _data;
@@ -32,7 +33,7 @@ namespace BallSort.Journey
             {
                 if (_image == null)
                 {
-                    var index = UserData.Data.journeyImageIndex;
+                    var index = _save.ImageIndex;
                     if (GetRewardJourney(index) is ChapterRewardJourney chapterReward) 
                         _image = chapterReward.Sprite;
                 }
@@ -75,7 +76,7 @@ namespace BallSort.Journey
         private IEnumerable<(int index, RewardJourney reward)> GetReachedUnclaimedRewards()
         {
             int progressLevel = ProgressLevel;
-            int claimedIndex = UserData.Data.journeyRewardClaimed;
+            int claimedIndex = _save.RewardClaimed;
 
             for (int index = claimedIndex >= 0 ? claimedIndex : 0;; index++)
             {
@@ -227,8 +228,8 @@ namespace BallSort.Journey
 
             if (lastReachedIndex >= 0)
             {
-                UserData.Data.journeyRewardClaimed = lastReachedIndex + 1;
-                UserData.Save();
+                _save.RewardClaimed = lastReachedIndex + 1;
+                _save.Save();
             }
 
             RefreshPendingRewards();
@@ -240,8 +241,8 @@ namespace BallSort.Journey
             if (GetRewardJourney(index) is ChapterRewardJourney chapterReward)
             {
                 _image = chapterReward.Sprite;
-                UserData.Data.journeyImageIndex = index;
-                UserData.Save();
+                _save.ImageIndex = index;
+                _save.Save();
                 OnImageChange?.Invoke();
                 // User Activity: đổi background journey. element_id OPEN nên ghi nguyên văn.
                 _uiAnalytics?.Click("btn_change_background");

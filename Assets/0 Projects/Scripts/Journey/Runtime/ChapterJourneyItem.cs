@@ -20,6 +20,7 @@ namespace BallSort.Journey
         private int _chapterEnd;
 
         [Inject] private readonly IJourneyController _journeyController;
+        private readonly JourneySave _save = new();
 
         // Xem chú thích ở JourneyItemBase.RefreshItemHandler.
         private Action _imageChangeHandler;
@@ -50,7 +51,7 @@ namespace BallSort.Journey
         /// Cập nhật trạng thái tick (ảnh đang dùng) khi user đổi ảnh journey.
         private void OnImageChange()
         {
-            _tickObject.SetActive(UserData.Data.journeyImageIndex == _index);
+            _tickObject.SetActive(_save.ImageIndex == _index);
         }
 
         /// Cập nhật lock + nút dùng ảnh + tick sau khi user claim reward.
@@ -58,8 +59,8 @@ namespace BallSort.Journey
         {
             int progressLevel = Mathf.Max(0, UserData.Level - 1);
             _lockObject.SetActive(progressLevel < _chapterEnd);
-            _buttonUseChapterReward.gameObject.SetActive(_index < UserData.Data.journeyRewardClaimed);
-            _tickObject.SetActive(UserData.Data.journeyImageIndex == _index);
+            _buttonUseChapterReward.gameObject.SetActive(_index < _save.RewardClaimed);
+            _tickObject.SetActive(_save.ImageIndex == _index);
         }
 
         public void SetUp(ChapterRewardJourney data, int prevDisplayLevel, float progress, bool isUnlocked, bool isClaim, int index, int startLevel)
@@ -81,7 +82,7 @@ namespace BallSort.Journey
 
             SetupBase(prevDisplayLevel, progress, isUnlocked, isClaim, index, startLevel);
 
-            _tickObject.SetActive(UserData.Data.journeyImageIndex == index);
+            _tickObject.SetActive(_save.ImageIndex == index);
 
             JourneyController.OnImageChange -= ImageChangeHandler;
             JourneyController.OnImageChange += ImageChangeHandler;

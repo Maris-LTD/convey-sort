@@ -12,6 +12,7 @@ namespace BallSort.Journey
         [SerializeField] private Image _backgroundImage;
 
         [Inject] private readonly IJourneyController _journeyController;
+        private readonly JourneySave _save = new();
 
         private void OnEnable()
         {
@@ -27,7 +28,7 @@ namespace BallSort.Journey
         private void UpdateBackground()
         {
             // Image index = -1 là default, bỏ qua
-            int imageIndex = UserData.Data.journeyImageIndex;
+            int imageIndex = _save.ImageIndex;
             if (imageIndex < 0)
                 return;
 

@@ -27,6 +27,7 @@ namespace BallSort.Journey
         [Inject] private readonly IJourneyController _journeyController;
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IRewardGranter _rewardGranter;
+        private readonly JourneySave _save = new();
 
         private int _poolSize;
         private const int DEFAULT_POOL_SIZE = 20;                 // Số item được pool
@@ -306,7 +307,7 @@ namespace BallSort.Journey
         /// Spawn các item [startIndex, endIndex] lên content, bắt đầu từ startY
         private void SpawnRange(int startIndex, int endIndex, float startY)
         {
-            int claimedIndex = UserData.Data.journeyRewardClaimed;
+            int claimedIndex = _save.RewardClaimed;
             float currentY = startY;
 
             for (int dataIndex = startIndex; dataIndex <= endIndex; dataIndex++)
@@ -533,7 +534,7 @@ namespace BallSort.Journey
             if (_activeItems.ContainsKey(dataIndex))
                 return _itemHeights.TryGetValue(dataIndex, out float known) ? known : 0f;
 
-            int claimedIndex = UserData.Data.journeyRewardClaimed;
+            int claimedIndex = _save.RewardClaimed;
             var item = GetItemFromPool();
             var rt = item.RectTransform;
             rt.anchorMin = new Vector2(0, 0);
