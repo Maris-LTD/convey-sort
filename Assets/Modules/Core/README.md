@@ -10,7 +10,7 @@ Cài: import `Module.Core.unitypackage`, nội dung nằm ở `Assets/Modules/Co
 - TextMeshPro (trong `com.unity.ugui`)
 
 ## Game phải đăng ký (Eject) trước khi module chạy
-Các interface trong `Services/`, `Ui/` và `Economy/` mà module dùng: `IUiTheme`, `IModuleSaveStore`, `IModulePrefs`, `IModuleUiRegistry`, `IGamePopup`, `IGameAudio`, `IUiFeedback`, `IVfxSpawnService`, `IAvatarProvider`, `IIapStore`, `IRewardItemFactory`, `IRewardIconProvider`, `IRewardPresenter`, `IRewardFly`… (xem `ServiceRegister` của BallSort làm mẫu). Thiếu interface nào thì chỗ dùng nó báo NullReference khi chạy.
+Các interface trong `Services/`, `Ui/` và `Economy/` mà module dùng: `IUiTheme`, `IModuleSaveStore`, `IModulePrefs`, `IModuleUiRegistry`, `IGamePopup`, `IGameAudio`, `IUiFeedback`, `IVfxSpawnService`, `IAvatarProvider`, `IIapStore`, `IRewardItemFactory`, `IRewardIconProvider`, `IRewardPresenter`, `IRewardFly`, `IGameHaptic`, `IGameToast`, `IFeedbackSettings`, `IGameAds`, `IShopEntry`, `INotificationPermission`, `IPurchaseRestorer`, `IGameContextService`, `IGameRewardCache`… (xem `ServiceRegister` của BallSort làm mẫu). Thiếu interface nào thì chỗ dùng nó báo NullReference khi chạy.
 
 ## Có sẵn trong Core
 - Nút: `MyButton` (âm click qua `IUiFeedback`), `ButtonAnimator` (rung qua `IUiFeedback`), prefab `GreenButton`, `BlueButton`.

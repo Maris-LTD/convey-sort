@@ -1,0 +1,45 @@
+# Module GameFlow
+
+Khung app ngoài gameplay: hệ popup (`PopupManager`), Home (trang, tab, vuốt, chuỗi level, nút Play, chuỗi bước khi vào Home, chặn mất mạng), HUD (coin, mạng, avatar), popup kết quả màn chơi (Win/NewWin/NoMoves/Lose/ConfirmFail/Quit/Retry/MoreLives/InGameSettings/AdsConfirm), popup chung (Settings/Info/EditInfo/Rate/Notify/Warning/Loading/NewFeature/Reward/WeeklyReward/NoInternet) và hiệu ứng bay thưởng (RewardFly). Cài: import `Module.GameFlow.unitypackage`, nội dung nằm ở `Assets/Modules/GameFlow/`.
+
+## Cần có trước khi import
+- `com.electron.eject` (git electron-game-kit, `?path=com.electron.eject`)
+- module **Core** (`Module.Core.unitypackage`)
+- `com.unity.ugui`, TextMeshPro, Input System
+- DOTween + DOTween Pro (asmdef `DOTween.Modules`, `DOTweenPro.Scripts`)
+- Spine (`spine-csharp`, `spine-unity`)
+- Google Play Review (`Google.Play.Common`, `Google.Play.Review`) — chỉ dùng trên Android
+- Không phụ thuộc module nào khác. Âm thanh/rung/toast đi qua contract Core; module **Feedback** là một bản cài sẵn nhưng không bắt buộc.
+
+## Game phải đăng ký (Eject)
+Contract Core (`Games.Core.Services`): `IGameUserData`, `IGameCoinData`, `IGameLiveData`, `IGameAds`, `IGameAudio`, `IGameHaptic`, `IGameToast`, `IFeedbackSettings`, `IUiAnalytics`, `IGameRemoteConfig`, `IAvatarProvider`, `IPlayerActivityLog`, `IGamePurchaseHistory`, `IRemoveAdsGate`, `IRewardDisplayState`, `IRewardIconProvider`, `IGameRewardCache`, `IGameContextService`, `IShopEntry`, `INotificationPermission`, `IPurchaseRestorer`, `IModuleUiRegistry`.
+
+Port riêng của module (`Games.Modules.GameFlow`), game cài:
+- `ILevelSession`: level kế/chơi lại/về Home/hồi sinh, độ khó của level (`LevelDifficulty`), cờ tutorial, báo thua. BallSort: `LevelSessionAdapter`.
+- `ILoseOfferContent` (tuỳ chọn): component nằm trong slot `losepopup.offer`/`quitpopup.offer`, popup thua gọi `OnShown()` và nghe `OnRevivePurchased`. BallSort: `LoseGameShop`.
+
+Module tự cung cấp: `IGamePopup` (component `GamePopup` + `PopupManager` đặt cạnh `EjectScope` ở scene khởi động), `IRewardFly` (`EjectService<IRewardFly>.Register(new RewardFlyAdapter())` trong composition root). Scene có Home cần `RewardFlyBootstrap` + `RewardFlyAnimator`.
+
+## Hằng số module tự giữ
+- `GameFlowConfig`: đọc remote config qua `IGameRemoteConfig` với các key `WinCoin`, `HardMultiplier`, `SuperHardMultiplier`, `LevelTox2WinReward`, `CoinContinue`, `CoinRefillLives`, `LevelForcePlay`, `DefaultCoin`, `BlockNoInternet`.
+- `GameFlowAds`: tên placement quảng cáo gửi cho `IGameAds` (`Victory`, `PlayOnContinue`, `RefillLives`, `WinLevel`, `LoseLevel`, `TryLevelAgain`, `ResumeLevel`, `QuitLevel`).
+- `GameFlowSfx`: id âm thanh (int) gửi cho `IGameAudio.PlaySfx`.
+- `GameFlowAnalytics`: element id/source/sink gửi cho `IUiAnalytics` và `IGameCoinData`.
+- Sự kiện Core: nghe `LevelStartedEvent`, phát `PageOpenedEvent` mỗi lần mở trang Home.
+
+## Slot
+Slot nằm trong popup của module, game hoặc module khác lấp bằng `IModuleUiRegistry.Provide`; thiếu thì phần đó không hiện, không lỗi:
+- `losepopup.offer`, `quitpopup.offer` — gói bán trong màn thua (BallSort: `Resources/UI/Slots/LoseGameShop_*`)
+- `ingamesettings.tools` — nút mở bảng test (BallSort: `Resources/UI/Slots/InGameSettingsTestButton`)
+- `losepopup.streak`, `holdon.crown`, `winpopup.extra`, `winpopup.legacy_extra` — dành cho module live-ops
+
+## Bố cục Home
+Script Home/HUD nằm trong module, còn prefab bố cục Home là của game (BallSort: `Prefabs/OutGame/OutGameManager.prefab`, `HomePage.prefab`, `TabButton.prefab`, `LevelChain.prefab`, `Prefabs/UI/Coin.prefab`, `Life.prefab`, `Avatar.prefab`). Id trang dùng `PageIds` (`Home`, `Shop`, `Leaderboard`, `Journey`).
+
+## Resources
+Mọi `[PopupPath]` của module bắt đầu bằng `GameFlow/Popups/`. Không đổi tên hay dời file trong `Resources/GameFlow/`.
+
+## Đổi art theo game
+Art mặc định (bản BallSort) nằm trong `Art/`, prefab trong `Prefabs/` và `Resources/`; sửa thẳng tại chỗ. `Art/Common` và `Prefabs/Common` là phần mang từ game sang. `Data/FeatureDatabase.asset` là danh sách tính năng mở theo level của BallSort.
+Font chữ không đi kèm: text gắn `ThemedText` lấy font và style từ `UiThemeConfig` của game lúc chạy; text còn lại trỏ tới font của BallSort, ở game mới sẽ rơi về font mặc định của TextMeshPro cho tới khi gán font của game.
+Khi cần nhận bản sửa lỗi: import lại gói nhưng chỉ tích các file `.cs`, để không đè art đã sửa.
