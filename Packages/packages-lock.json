@@ -82,6 +82,14 @@
         "com.games.core": "0.1.0"
       }
     },
+    "com.games.module.leaderboard": {
+      "version": "file:com.games.module.leaderboard",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.games.core": "0.1.0"
+      }
+    },
     "com.games.module.monetization": {
       "version": "file:com.games.module.monetization",
       "depth": 0,

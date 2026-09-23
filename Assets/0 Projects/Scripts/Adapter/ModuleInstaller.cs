@@ -11,7 +11,7 @@ namespace BallSort
             new BallSort.MagicStreak.MagicStreakModule(),
             new Games.Modules.Journey.JourneyModule(),
             new Games.Modules.DailyBonus.DailyBonusModule(),
-            new MNV.LeaderboardModule(),
+            new Games.Modules.Leaderboard.LeaderboardModule(),
             new Games.Modules.Chest.ChestModule(),
             new Games.Modules.Monetization.MonetizationModule(),
         };

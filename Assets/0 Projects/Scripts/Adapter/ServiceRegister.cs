@@ -21,7 +21,6 @@ namespace BallSort
         // thì coi như không còn ad, thà flush level_fail hơi sớm còn hơn mất hẳn phần còn lại session.
         private const float AdShowingTimeoutSeconds = 180f;
 
-        private readonly LeaderboardComposition _leaderboard = new();
         private readonly GameEventRelay _eventRelay = new();
         private readonly ModuleInstaller _modules = new();
         private LevelAnalyticsTracker _levelAnalytics;
@@ -72,7 +71,6 @@ namespace BallSort
         {
             _eventRelay.Install();
             _modules.Install();
-            _leaderboard.Install();
 
             if (!Global.AppBuildVariant.TrackingEnabled)
             {
@@ -170,7 +168,6 @@ namespace BallSort
 
         public void Unregister(IScope scope)
         {
-            _leaderboard.Uninstall();
             _modules.Uninstall();
             _eventRelay.Uninstall();
 
