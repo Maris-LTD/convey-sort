@@ -25,6 +25,7 @@ namespace BallSort
 
         private readonly LeaderboardComposition _leaderboard = new();
         private readonly GameEventRelay _eventRelay = new();
+        private readonly ModuleInstaller _modules = new();
         private LevelAnalyticsTracker _levelAnalytics;
         private System.IDisposable _adsImpressionSub;
         private bool _adShowing;
@@ -68,11 +69,13 @@ namespace BallSort
             EjectService<IPlayerActivityLog>.Register(new PlayerActivityLogAdapter(segmentStore));
             EjectService<IRewardFly>.Register(new RewardFlyAdapter());
             EjectService<IModuleUiRegistry>.Register(new ModuleUiRegistry());
+            EjectService<ModuleInstaller>.Register(_modules);
         }
 
         private void Start()
         {
             _eventRelay.Install();
+            _modules.Install();
             _leaderboard.Install();
 
             if (!Global.AppBuildVariant.TrackingEnabled)
@@ -173,6 +176,7 @@ namespace BallSort
         {
             offers.Uninstall();
             _leaderboard.Uninstall();
+            _modules.Uninstall();
             _eventRelay.Uninstall();
 
             EjectService<IIapService>.Unregister();
@@ -195,6 +199,7 @@ namespace BallSort
             EjectService<IPlayerActivityLog>.Unregister();
             EjectService<IRewardFly>.Unregister();
             EjectService<IModuleUiRegistry>.Unregister();
+            EjectService<ModuleInstaller>.Unregister();
             EjectService<IModulePrefs>.Unregister();
             EjectService<IModuleSaveStore>.Unregister();
             EjectService<IUiTheme>.Unregister();

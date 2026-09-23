@@ -2,13 +2,11 @@ using System.Collections;
 using Electron.Eject;
 using Games.Core.Economy;
 using Games.Core.Services;
-using MNV;
-using MNV.WelcomeBack;
 using Games.Core.Ui;
 
-namespace BallSort.OutGame.HomeEntry.Steps
+namespace Games.Modules.WelcomeBack
 {
-    public class WelcomeBackStep : HomeEntryStepComponent
+    public class WelcomeBackStep : IHomeEntryStep
     {
         [Inject] private readonly IRewardPresenter _rewardPresenter;
         [Inject] private readonly IRewardDisplayState _rewardDisplay;
@@ -18,7 +16,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
         private WelcomeBackService Service =>
             _service ??= new WelcomeBackService(new WelcomeBackConfigFactory().Create());
 
-        public override IEnumerator Run()
+        public IEnumerator Run()
         {
             WelcomeBackConfig currentConfig = Service.GetAvailableReward();
             if (currentConfig == null)
@@ -34,5 +32,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
             yield return null;
             yield return PopupWaits.RewardPopupDone(_rewardDisplay);
         }
+
+        public void Abort() { }
     }
 }

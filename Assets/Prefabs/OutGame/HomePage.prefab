@@ -1265,9 +1265,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 4732688253142803810}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 524851d2c3f323049a42fbe97bae9e87, type: 3}
+  m_Script: {fileID: 11500000, guid: e44ea20f7c3742cab9d5100193ae8dc7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.WelcomeBackStep
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.HomeEntryStepSlot
+  slotId: home.entry.welcomeback
 --- !u!1 &5158260104196940204
 GameObject:
   m_ObjectHideFlags: 0

@@ -58,6 +58,14 @@
       "source": "embedded",
       "dependencies": {}
     },
+    "com.games.module.welcomeback": {
+      "version": "file:com.games.module.welcomeback",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.games.core": "0.1.0"
+      }
+    },
     "com.google.external-dependency-manager": {
       "version": "1.2.187",
       "depth": 0,

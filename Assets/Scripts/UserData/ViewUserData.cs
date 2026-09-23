@@ -1,9 +1,8 @@
-using _0_Projects.Scripts.OutGame.DailyBonus;
-using BallSort.Journey;
-using BallSort.MagicStreak;
+using System.Collections.Generic;
+using BallSort;
 using BallSort.OutGame;
 using Electron.Eject;
-using Games.Core.Services;
+using Games.Core.Modules;
 using Games.Core.Singletons;
 using Sirenix.OdinInspector;
 
@@ -11,14 +10,10 @@ namespace MNV
 {
     public class ViewUserData : SingletonDontDestroy<ViewUserData>
     {
-        [Inject] private readonly IModuleSaveStore _store;
+        [Inject] private readonly ModuleInstaller _modules;
 
         [ShowInInspector] private UserDataModel userData;
-        [ShowInInspector, FoldoutGroup("Modules")] private MagicStreakSaveData magicStreak;
-        [ShowInInspector, FoldoutGroup("Modules")] private JourneySaveData journey;
-        [ShowInInspector, FoldoutGroup("Modules")] private LeaderboardSaveData leaderboard;
-        [ShowInInspector, FoldoutGroup("Modules")] private DailyBonusSaveData dailyBonus;
-        [ShowInInspector, FoldoutGroup("Modules")] private WelcomeBackSaveData welcomeBack;
+        [ShowInInspector, FoldoutGroup("Modules")] private Dictionary<string, object> moduleSaves = new();
 
         private void Start()
         {
@@ -29,22 +24,32 @@ namespace MNV
         public void Refresh()
         {
             userData = UserData.Data;
-            magicStreak = _store.Load<MagicStreakSaveData>(MagicStreakSave.ModuleId);
-            journey = _store.Load<JourneySaveData>(JourneySave.ModuleId);
-            leaderboard = _store.Load<LeaderboardSaveData>(LeaderboardSave.ModuleId);
-            dailyBonus = _store.Load<DailyBonusSaveData>(DailyBonusService.ModuleId);
-            welcomeBack = _store.Load<WelcomeBackSaveData>(WelcomeBackService.ModuleId);
+            moduleSaves.Clear();
+            foreach (IModuleSaveOwner owner in SaveOwners())
+                moduleSaves[owner.ModuleId] = owner.LoadSave();
         }
 
         [Button]
         public void SaveUserData()
         {
             UserData.Save();
-            _store.Save(MagicStreakSave.ModuleId, magicStreak);
-            _store.Save(JourneySave.ModuleId, journey);
-            _store.Save(LeaderboardSave.ModuleId, leaderboard);
-            _store.Save(DailyBonusService.ModuleId, dailyBonus);
-            _store.Save(WelcomeBackService.ModuleId, welcomeBack);
+            foreach (IModuleSaveOwner owner in SaveOwners())
+            {
+                if (moduleSaves.TryGetValue(owner.ModuleId, out object data) && data != null)
+                    owner.WriteSave(data);
+            }
+        }
+
+        private IEnumerable<IModuleSaveOwner> SaveOwners()
+        {
+            if (_modules == null)
+                yield break;
+
+            foreach (ILiveOpsModule module in _modules.Modules)
+            {
+                if (module is IModuleSaveOwner owner)
+                    yield return owner;
+            }
         }
     }
 }

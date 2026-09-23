@@ -1,0 +1,31 @@
+using System.Collections.Generic;
+using Games.Core.Modules;
+
+namespace BallSort
+{
+    public class ModuleInstaller
+    {
+        private readonly List<ILiveOpsModule> _modules = new()
+        {
+            new Games.Modules.WelcomeBack.WelcomeBackModule(),
+            new BallSort.MagicStreak.MagicStreakModule(),
+            new BallSort.Journey.JourneyModule(),
+            new BallSort.OutGame.DailyBonusModule(),
+            new MNV.LeaderboardModule(),
+        };
+
+        public IReadOnlyList<ILiveOpsModule> Modules => _modules;
+
+        public void Install()
+        {
+            for (int i = 0; i < _modules.Count; i++)
+                _modules[i].Install();
+        }
+
+        public void Uninstall()
+        {
+            for (int i = _modules.Count - 1; i >= 0; i--)
+                _modules[i].Uninstall();
+        }
+    }
+}

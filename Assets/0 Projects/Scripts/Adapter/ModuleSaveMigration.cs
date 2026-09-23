@@ -1,17 +1,21 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using _0_Projects.Scripts.OutGame.DailyBonus;
-using BallSort.Journey;
-using BallSort.MagicStreak;
 using Games.Core.Services;
 using MNV;
-using MNV.Monetization;
 using UnityEngine;
 
 namespace BallSort
 {
     public static class ModuleSaveMigration
     {
+        private const string MagicStreakId = "magicstreak";
+        private const string JourneyId = "journey";
+        private const string LeaderboardId = "leaderboard";
+        private const string DailyBonusId = "dailybonus";
+        private const string WelcomeBackId = "welcomeback";
+        private const string OfferHistoryId = "offerhistory";
+
         private const string LegacyShownStreakKey = "MagicStreak_ShownStreak";
         private const string LegacyLastCheckedSeasonKey = "LastCheckedSeasonId";
         private const string LegacySeasonIndexKey = "LeaderboardSeasonIndex";
@@ -19,9 +23,41 @@ namespace BallSort
 
         public static IReadOnlyList<LegacyPrefsKeyRule> LegacyPrefsRules { get; } = new[]
         {
-            new LegacyPrefsKeyRule(LeaderboardSave.ModuleId, LocalBotStorage.BotsKeyPrefix, "LeaderboardBots_"),
-            new LegacyPrefsKeyRule(LeaderboardSave.ModuleId, RandomBotProvider.PlayerScoreKeyPrefix, "LeaderboardPlayerScore_"),
+            new LegacyPrefsKeyRule(LeaderboardId, "bots_", "LeaderboardBots_"),
+            new LegacyPrefsKeyRule(LeaderboardId, "score_", "LeaderboardPlayerScore_"),
         };
+
+        [Serializable]
+        private class MagicStreakBlob
+        {
+            public int count;
+            public int progress;
+            public int claimedMilestones;
+            public long eventStartTimeTicks;
+            public bool eventCompleted;
+            public int activationWeek;
+            public bool introScrolled;
+            public int shownStreak;
+        }
+
+        [Serializable]
+        private class JourneyBlob
+        {
+            public int rewardClaimed;
+            public int imageIndex;
+        }
+
+        [Serializable]
+        private class LeaderboardBlob
+        {
+            public int score;
+            public long seasonId;
+            public long lastEndedSeasonId;
+            public int lastEndedScore;
+            public long lastCheckedSeasonId;
+            public int seasonIndex;
+            public long matchmakingSeasonId;
+        }
 
         public static void Run(IModuleSaveStore store)
         {
@@ -29,18 +65,18 @@ namespace BallSort
             MigrateJourney(store);
             MigrateLeaderboard(store);
 
-            CopyRawBlob(store, DailyBonusService.ModuleId, "DailyBonus");
-            CopyRawBlob(store, WelcomeBackService.ModuleId, "welcome_back_save");
-            CopyRawBlob(store, PrefsOfferHistory.ModuleId, "iap_offer_history");
+            CopyRawBlob(store, DailyBonusId, "DailyBonus");
+            CopyRawBlob(store, WelcomeBackId, "welcome_back_save");
+            CopyRawBlob(store, OfferHistoryId, "iap_offer_history");
         }
 
         private static void MigrateMagicStreak(IModuleSaveStore store)
         {
-            if (store.Has(MagicStreakSave.ModuleId))
+            if (store.Has(MagicStreakId))
                 return;
 
             var old = UserData.Data;
-            store.Save(MagicStreakSave.ModuleId, new MagicStreakSaveData
+            WriteBlob(MagicStreakId, new MagicStreakBlob
             {
                 count = old.magicStreakCount,
                 progress = old.magicStreakProgress,
@@ -55,11 +91,11 @@ namespace BallSort
 
         private static void MigrateJourney(IModuleSaveStore store)
         {
-            if (store.Has(JourneySave.ModuleId))
+            if (store.Has(JourneyId))
                 return;
 
             var old = UserData.Data;
-            store.Save(JourneySave.ModuleId, new JourneySaveData
+            WriteBlob(JourneyId, new JourneyBlob
             {
                 rewardClaimed = old.journeyRewardClaimed,
                 imageIndex = old.journeyImageIndex,
@@ -68,11 +104,11 @@ namespace BallSort
 
         private static void MigrateLeaderboard(IModuleSaveStore store)
         {
-            if (store.Has(LeaderboardSave.ModuleId))
+            if (store.Has(LeaderboardId))
                 return;
 
             var old = UserData.Data;
-            store.Save(LeaderboardSave.ModuleId, new LeaderboardSaveData
+            WriteBlob(LeaderboardId, new LeaderboardBlob
             {
                 score = old.leaderboardScore,
                 seasonId = old.leaderboardSeasonId,
@@ -82,6 +118,12 @@ namespace BallSort
                 seasonIndex = PlayerPrefs.GetInt(LegacySeasonIndexKey, 1),
                 matchmakingSeasonId = ReadLong(LegacyMatchmakingSeasonKey),
             });
+        }
+
+        private static void WriteBlob(string moduleId, object blob)
+        {
+            PlayerPrefs.SetString(PrefsModuleSaveStore.KeyOf(moduleId), JsonUtility.ToJson(blob));
+            PlayerPrefs.Save();
         }
 
         private static void CopyRawBlob(IModuleSaveStore store, string moduleId, string legacyKey)

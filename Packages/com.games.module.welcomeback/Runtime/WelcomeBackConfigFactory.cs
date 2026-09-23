@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MNV.WelcomeBack
+namespace Games.Modules.WelcomeBack
 {
     public class WelcomeBackConfigFactory
     {
