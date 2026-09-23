@@ -9,6 +9,7 @@ using Games.Core.Events;
 using Games.Core.Singletons;
 using Games.Core.Ui;
 using Games.Modules.Feedback;
+using Games.Modules.GameFlow;
 using MNV;
 using UnityEngine;
 
@@ -57,6 +58,7 @@ namespace BallSort
             EjectService<INotificationPermission>.Register(new NotificationPermissionAdapter());
             EjectService<IShopEntry>.Register(new ShopEntryAdapter());
             EjectService<IPurchaseRestorer>.Register(new PurchaseRestorerAdapter());
+            EjectService<ILevelSession>.Register(new LevelSessionAdapter());
             EjectService<IUiAnalytics>.Register(new UiAnalyticsAdapter());
             EjectService<IGameAnalytics>.Register(new GameAnalyticsAdapter());
             EjectService<IRewardGranter>.Register(new RewardGranterAdapter());
@@ -192,6 +194,7 @@ namespace BallSort
             EjectService<INotificationPermission>.Unregister();
             EjectService<IShopEntry>.Unregister();
             EjectService<IPurchaseRestorer>.Unregister();
+            EjectService<ILevelSession>.Unregister();
             EjectService<IUiAnalytics>.Unregister();
             EjectService<IGameAnalytics>.Unregister();
             EjectService<IRewardGranter>.Unregister();

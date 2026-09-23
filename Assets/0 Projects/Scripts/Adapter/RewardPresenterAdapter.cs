@@ -3,8 +3,8 @@ using Electron.Eject;
 using Games.Core.Economy;
 using Games.Core.Services;
 using MNV;
-using MNV.Weekly;
 using UnityEngine;
+using Games.Modules.GameFlow;
 
 namespace BallSort
 {

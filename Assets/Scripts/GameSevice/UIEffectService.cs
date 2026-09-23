@@ -18,7 +18,7 @@ namespace MNV
 
         private void Awake()
         {
-            GameServices.UIEffect = this;
+            UIEffects.Current = this;
         }
 
         public void FlyCoin(

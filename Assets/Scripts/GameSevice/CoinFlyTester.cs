@@ -10,7 +10,7 @@ namespace MNV
         {
             if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.gKey.wasPressedThisFrame)
             {
-                GameServices.UIEffect.FlyCoin(
+                UIEffects.Current.FlyCoin(
                     spawnPoint,
                     15,
                     () =>
@@ -23,7 +23,7 @@ namespace MNV
 
             if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.hKey.wasPressedThisFrame)
             {
-                GameServices.UIEffect.FlyBooster(
+                UIEffects.Current.FlyBooster(
                     spawnPoint,
                     1,
                     () =>

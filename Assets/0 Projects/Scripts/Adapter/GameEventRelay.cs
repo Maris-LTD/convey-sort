@@ -1,6 +1,7 @@
 using System;
 using BallSort.Gameplay.Events;
 using Games.Core.Events;
+using Games.Modules.GameFlow;
 
 namespace BallSort
 {
@@ -8,11 +9,13 @@ namespace BallSort
     {
         private IDisposable _adsImpressionSub;
         private IDisposable _levelSetUpSub;
+        private IDisposable _pageOpenedSub;
 
         public void Install()
         {
             _adsImpressionSub ??= GameEventBus.SubscribeAsDisposable<TrackAdsImpressionEvent>(OnAdsImpression);
             _levelSetUpSub ??= GameEventBus.SubscribeAsDisposable<LevelSetUpEvent>(OnLevelSetUp);
+            _pageOpenedSub ??= GameEventBus.SubscribeAsDisposable<PageOpenedEvent>(OnPageOpened);
         }
 
         public void Uninstall()
@@ -21,6 +24,8 @@ namespace BallSort
             _adsImpressionSub = null;
             _levelSetUpSub?.Dispose();
             _levelSetUpSub = null;
+            _pageOpenedSub?.Dispose();
+            _pageOpenedSub = null;
         }
 
         private static void OnAdsImpression(TrackAdsImpressionEvent evt)
@@ -31,6 +36,19 @@ namespace BallSort
         private static void OnLevelSetUp(LevelSetUpEvent evt)
         {
             GameEventBus.Publish(new LevelStartedEvent());
+        }
+
+        private static void OnPageOpened(PageOpenedEvent evt)
+        {
+            if (evt.PageId == PageIds.Journey)
+                Analytics.GameFunnelAnalytics.EventJoin(
+                    VCGames.LiveOps.Analytics.Game.LiveopsEventId.Journey, oncePerSession: true);
+
+            // Leaderboard tuần CHÍNH LÀ event weekly_reward. Cùng lý do chặn trùng như journey:
+            // đây là màn mở đi mở lại trong một session, join chỉ có nghĩa "lượt tham gia đầu tiên".
+            if (evt.PageId == PageIds.Leaderboard)
+                Analytics.GameFunnelAnalytics.EventJoin(
+                    VCGames.LiveOps.Analytics.Game.LiveopsEventId.WeeklyReward, oncePerSession: true);
         }
     }
 }

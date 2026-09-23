@@ -8,6 +8,7 @@ using Games.Core.Events;
 using Games.Core.Services;
 using MNV;
 using UnityEngine;
+using Games.Modules.GameFlow;
 
 namespace BallSort.GameFlow
 {
@@ -19,7 +20,7 @@ namespace BallSort.GameFlow
         [Inject] private readonly ILevelMusic _levelMusic;
         
         private int _currentLevelIndex;
-        private MNV.LosePopup _losePopupInstance;
+        private LosePopup _losePopupInstance;
         private PlaySceneController _playSceneController;
         private readonly ILevelTrackerManager _levelTrackerManager = new LevelManagerAdapter();
         [SerializeField] private WinSequenceController winSequenceController;
@@ -140,8 +141,8 @@ namespace BallSort.GameFlow
                 return;
             }
             _gameAudio.Play(SfxId.Win);
-            _gamePopup.Get<MNV.WinPopup.NewWinPopup>()?.Setup(_currentLevelIndex, LevelLoader.LoadLevelType(_currentLevelIndex));
-            _gamePopup.Show<MNV.WinPopup.NewWinPopup>();
+            _gamePopup.Get<NewWinPopup>()?.Setup(_currentLevelIndex, LevelLoader.LoadLevelType(_currentLevelIndex).ToDifficulty());
+            _gamePopup.Show<NewWinPopup>();
         }
         
         private void HandleGameLostEvent(GameLostEvent evt)
@@ -152,9 +153,9 @@ namespace BallSort.GameFlow
         private IEnumerator CoShowLoseGamePopup(GameLostEvent evt)
         {
             yield return new WaitForSeconds(1f);
-            _gamePopup.Get<MNV.NoMovesPopup>()?.Init(evt.ReasonIds);
+            _gamePopup.Get<NoMovesPopup>()?.Init(evt.ReasonIds);
 
-            _gamePopup.Show<MNV.NoMovesPopup>();
+            _gamePopup.Show<NoMovesPopup>();
         }
     }
 }

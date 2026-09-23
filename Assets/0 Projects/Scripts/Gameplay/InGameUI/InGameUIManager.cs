@@ -11,10 +11,10 @@ using Electron.Eject;
 using Games.Core.Events;
 using Games.Core.Services;
 using MNV;
-using MNV.InGameSetting;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Games.Modules.GameFlow;
 
 namespace BallSort.Gameplay
 {
@@ -132,8 +132,8 @@ namespace BallSort.Gameplay
 
             if (levelType == LevelType.Hard || levelType == LevelType.SuperHard)
             {
-                _gamePopup.Get<MNV.WarningPopup.WarningPopup>()?.Setup(levelType);
-                _gamePopup.Show<MNV.WarningPopup.WarningPopup>();
+                _gamePopup.Get<WarningPopup>()?.Setup(levelType.ToDifficulty());
+                _gamePopup.Show<WarningPopup>();
             }
             
             settingButton.gameObject.SetActive(true);

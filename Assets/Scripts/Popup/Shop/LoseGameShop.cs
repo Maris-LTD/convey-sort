@@ -3,12 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using BallSort.OutGame;
 using Electron.Eject;
+using Games.Modules.GameFlow;
 using UnityEngine;
 using PurchaseWhere = Games.Core.Economy.PurchaseWhere;
 
 namespace MNV
 {
-    public class LoseGameShop : MonoBehaviour
+    public class LoseGameShop : MonoBehaviour, ILoseOfferContent
     {
         private const int MaxPacks = 3;
 

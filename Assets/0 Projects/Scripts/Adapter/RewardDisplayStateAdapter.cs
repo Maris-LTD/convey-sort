@@ -1,6 +1,6 @@
 using Games.Core.Services;
 using MNV;
-using MNV.RewardFly;
+using Games.Modules.GameFlow;
 
 namespace BallSort
 {

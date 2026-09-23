@@ -3,9 +3,9 @@ using System.Collections;
 using BallSort.Gameplay.Services;
 using BallSort.Tutorial;
 using MNV;
-using MNV.WinPopup;
 using UnityEngine;
-using NewFeaturePopupView = MNV.NewFeaturePopup.NewFeaturePopup;
+using Games.Modules.GameFlow;
+using NewFeaturePopupView = Games.Modules.GameFlow.NewFeaturePopup;
 
 namespace BallSort.Gameplay
 {
