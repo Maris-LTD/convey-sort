@@ -4,12 +4,13 @@ Cài: import `Module.Leaderboard.unitypackage`, nội dung nằm ở `Assets/Mod
 
 ## Cần có trước khi import
 - `com.electron.eject` (git electron-game-kit, `?path=com.electron.eject`)
-- `com.games.core` (Games.Core)
+- module **Core** (`Module.Core.unitypackage`)
 - `com.unity.ugui`
 - TextMeshPro (trong `com.unity.ugui`)
 - DOTween (đã chạy DOTween Setup để sinh asmdef `DOTween.Modules`)
 - `com.cysharp.unitask`
-- ChocDino UIFX + UIFX-TMP
+- ChocDino UIFX (+ UIFX-TMP)
+- module **Chest** (`Module.Chest.unitypackage`)
 
 ## Bật module
 Thêm vào danh sách trong `ModuleInstaller.cs` của game:
@@ -28,11 +29,5 @@ Tháo: xoá thư mục `Assets/Modules/Leaderboard/`, compiler báo lỗi đúng
 Mọi đường dẫn `Resources.Load` / `[PopupPath]` của module bắt đầu bằng `Leaderboard/`. Không đổi tên hay dời file trong `Resources/Leaderboard/`.
 
 ## Đổi art theo game
-Sửa thẳng sprite trong `Art/` hoặc prefab trong `Prefabs/`, `Resources/`. Font và style chữ lấy từ `UiThemeConfig` của game, icon tiền tệ/booster lấy từ `IRewardIconProvider` của game.
-Vài Image còn trỏ sprite nằm ngoài module (thư mục art của BallSort); ở game mới các ô đó sẽ trống, gán art của game vào.
-Khi cần nhận bản sửa lỗi của module: import lại gói nhưng chỉ tích chọn các file `.cs`, để không đè art đã sửa.
-
-## Còn phụ thuộc code/prefab của BallSort
-Prefab của module vẫn gắn các thứ sau từ project BallSort. Game mới phải có chúng (cùng GUID) hoặc thay thế, nếu không sẽ thành Missing Script / Missing Prefab:
-- script `ButtonAnimator`
-- script `RandomAvatar`
+Art mặc định (bản BallSort) nằm trong `Art/`, prefab trong `Prefabs/` và `Resources/`; sửa thẳng tại chỗ. `Art/Common` và `Prefabs/Common` là phần mang từ game sang.
+Khi cần nhận bản sửa lỗi: import lại gói nhưng chỉ tích các file `.cs`, để không đè art đã sửa.

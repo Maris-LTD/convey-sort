@@ -4,7 +4,7 @@ Cài: import `Module.WelcomeBack.unitypackage`, nội dung nằm ở `Assets/Mod
 
 ## Cần có trước khi import
 - `com.electron.eject` (git electron-game-kit, `?path=com.electron.eject`)
-- `com.games.core` (Games.Core)
+- module **Core** (`Module.Core.unitypackage`)
 
 ## Bật module
 Thêm vào danh sách trong `ModuleInstaller.cs` của game:
@@ -20,5 +20,5 @@ Tháo: xoá thư mục `Assets/Modules/WelcomeBack/`, compiler báo lỗi đúng
 - `home.entry.welcomeback`
 
 ## Đổi art theo game
-Sửa thẳng sprite trong `Art/` hoặc prefab trong `Prefabs/`, `Resources/`. Font và style chữ lấy từ `UiThemeConfig` của game, icon tiền tệ/booster lấy từ `IRewardIconProvider` của game.
-Khi cần nhận bản sửa lỗi của module: import lại gói nhưng chỉ tích chọn các file `.cs`, để không đè art đã sửa.
+Art mặc định (bản BallSort) nằm trong `Art/`, prefab trong `Prefabs/` và `Resources/`; sửa thẳng tại chỗ. `Art/Common` và `Prefabs/Common` là phần mang từ game sang.
+Khi cần nhận bản sửa lỗi: import lại gói nhưng chỉ tích các file `.cs`, để không đè art đã sửa.
