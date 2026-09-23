@@ -13,7 +13,7 @@ namespace MNV
         [SerializeField] private string fallbackTitle = "Season Rewards!";
 
         [Inject] private readonly ILeaderboardService leaderboard;
-        [Inject] private readonly IGamePopup _gamePopup;
+        [Inject] private readonly IRewardPresenter _rewardPresenter;
 
         private ILeaderboardService Leaderboard =>
             leaderboard ?? Eject.GetService<ILeaderboardService>();
@@ -69,8 +69,8 @@ namespace MNV
 
         private async UniTask ShowFallbackAsync(RewardData[] rewards)
         {
-            _gamePopup.Show<RewardPopup>().Setup(fallbackTitle, 100, rewards);
-            await UniTask.WaitUntil(() => !_gamePopup.IsShowing<RewardPopup>());
+            _rewardPresenter.ShowRewards(fallbackTitle, 100, rewards);
+            await UniTask.WaitUntil(() => !_rewardPresenter.IsShowingRewards);
         }
     }
 }

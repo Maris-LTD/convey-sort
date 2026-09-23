@@ -22,11 +22,12 @@ namespace BallSort.Journey
         [SerializeField] private ScrollRect _scrollView;
         [SerializeField] private Button _topButton;
         [SerializeField] private Button _bottomButton;
-        [SerializeField] private PageInputGate inputGate;
+        [SerializeField] private MonoBehaviour inputGate;
 
         [Inject] private readonly IJourneyController _journeyController;
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IRewardGranter _rewardGranter;
+        [Inject] private readonly IRewardPresenter _rewardPresenter;
         [Inject] private readonly IGameUserData _userData;
         private readonly JourneySave _save = new();
 
@@ -915,8 +916,8 @@ namespace BallSort.Journey
 
         private void SetInputBlocked(bool blocked)
         {
-            if (inputGate != null)
-                inputGate.SetBlocked(blocked);
+            if (inputGate != null && inputGate is IPageInputGate gate)
+                gate.SetBlocked(blocked);
         }
 
         /// Khi vào popup: có ChapterReward pending → show ChapterPopup (nó tự claim cả chapter + level).
@@ -944,7 +945,7 @@ namespace BallSort.Journey
 
             if (rewards != null && rewards.Count > 0)
             {
-                _gamePopup?.Show<RewardPopup>().Setup("Journey Rewards!", 100, rewards.ToArray());
+                _rewardPresenter.ShowRewards("Journey Rewards!", 100, rewards.ToArray());
                 _rewardGranter?.GrantAll(rewards, JourneyIds.Source, true);
             }
         }

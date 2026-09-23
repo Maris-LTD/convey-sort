@@ -39,6 +39,7 @@ namespace BallSort.MagicStreak
 
         [Inject] private readonly IMagicStreakController _magicStreakController;
         [Inject] private readonly IRewardGranter _rewardGranter;
+        [Inject] private readonly IRewardPresenter _rewardPresenter;
         private readonly MagicStreakSave _save = new();
         
         public override void Init()
@@ -205,13 +206,10 @@ namespace BallSort.MagicStreak
 
         private void ShowRewardPopup(List<RewardData> rewards)
         {
-            var rewardPopup = _gamePopup.Show<RewardPopup>();
-            rewardPopup.Setup("Magic Streak!", 125, rewards.ToArray());
-
             // Quà đã grant ở OnCellClaim (addToCache) và được RewardClaimFlyRunner nhả ra khi item
             // bay tới đích. Grant lại ở đây là cộng lần 2.
             // Đóng luôn cả dải event để không che màn fly; cell đã refresh ngay sau khi claim.
-            rewardPopup.SetOnHideComplete(() =>
+            _rewardPresenter.ShowRewards("Magic Streak!", 125, rewards.ToArray(), () =>
             {
                 _gamePopup.Hide(this);
             });

@@ -1,6 +1,4 @@
 using System;
-using BallSort;
-using BallSort.Gameplay.Events;
 using Electron.Eject;
 using Games.Core.Events;
 using Games.Core.Singletons;
@@ -16,7 +14,7 @@ namespace MNV.Monetization
 
         private void Start()
         {
-            _subscription = _eventBus.SubscribeAsDisposable<TrackAdsImpressionEvent>(OnAdsImpression);
+            _subscription = _eventBus.SubscribeAsDisposable<AdsImpressionEvent>(OnAdsImpression);
         }
 
         protected override void OnDestroy()
@@ -25,9 +23,9 @@ namespace MNV.Monetization
             _subscription?.Dispose();
         }
 
-        private void OnAdsImpression(TrackAdsImpressionEvent evt)
+        private void OnAdsImpression(AdsImpressionEvent evt)
         {
-            if (evt.isInter && !evt.isOpen)
+            if (evt.IsInterstitial && !evt.IsOpen)
                 _tracker.MarkWatched();
         }
     }

@@ -7,7 +7,6 @@ namespace MNV.RewardFly
         EventButton = 2,
         PlayButton = 3,
         LifeBar = 4,
-        MagicStreakCrown = 5,
         BoosterUndo = 10,
         BoosterShuffle = 11,
         BoosterAddSlot = 12,

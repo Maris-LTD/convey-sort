@@ -2,8 +2,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
+using Electron.Eject;
 using Games.Core.Economy;
-using MNV;
+using Games.Core.Ui;
 using Spine.Unity;
 using UnityEngine;
 using UnityEngine.UI;
@@ -45,8 +46,10 @@ namespace BallSort.OutGame
 
         public event Action<DailyBonusBoxUI> OnPicked;
 
-        private readonly List<RewardItemUI> _spawned = new();
-        public IReadOnlyList<RewardItemUI> SpawnedItems => _spawned;
+        [Inject] private readonly IRewardItemFactory _itemFactory;
+
+        private readonly List<IRewardItemView> _spawned = new();
+        public IReadOnlyList<IRewardItemView> SpawnedItems => _spawned;
 
         public BoxState State { get; private set; } = BoxState.Closed;
 
@@ -161,8 +164,7 @@ namespace BallSort.OutGame
         public void SetInteractable(bool value) => pickButton.interactable = value;
 
 
-        public void Fill(IReadOnlyList<RewardData> rewards, RewardItemUI prefab,
-                         RewardSpriteConfig sprites, ItemSize size)
+        public void Fill(IReadOnlyList<RewardData> rewards, RewardItemSize size)
         {
             ClearContent();
             SetContentActive(false);
@@ -171,9 +173,9 @@ namespace BallSort.OutGame
 
             foreach (var reward in rewards)
             {
-                RewardItemUI item = Instantiate(prefab, openContent);
-                SetupItem(item, reward, sprites, size);
-                item.gameObject.SetActive(true);
+                IRewardItemView item = _itemFactory.Create(openContent);
+                item.Bind(reward, size);
+                item.Rect.gameObject.SetActive(true);
                 _spawned.Add(item);
             }
 
@@ -187,8 +189,7 @@ namespace BallSort.OutGame
 
             for (int i = 0; i < count; i++)
             {
-                if (_spawned[i].transform is not RectTransform rect) continue;
-
+                RectTransform rect = _spawned[i].Rect;
                 float x = (i - (count - 1) * 0.5f) * contentItemSpacing;
                 rect.anchoredPosition = new Vector2(x, 0f);
             }
@@ -288,23 +289,6 @@ namespace BallSort.OutGame
             openContent.gameObject.SetActive(value);
         }
 
-        private static void SetupItem(RewardItemUI item, RewardData reward,
-                                      RewardSpriteConfig sprites, ItemSize size)
-        {
-            Sprite sprite = sprites != null ? sprites.GetSprite(reward.itemType) : null;
-
-            if (reward.itemType == ItemType.Live)
-            {
-                int min = reward.amount;
-                string label = min < 60 ? min + "m" : min / 60 + "h";
-                item.Setup(size, sprite, label);
-            }
-            else
-            {
-                item.Setup(size, sprite, reward.amount.ToString());
-            }
-        }
-
         private void EnsureInitialized()
         {
             if (skeleton != null && !skeleton.IsValid)
@@ -321,7 +305,7 @@ namespace BallSort.OutGame
         private void ClearContent()
         {
             foreach (var item in _spawned)
-                if (item != null) Destroy(item.gameObject);
+                if (item is Component component && component != null) Destroy(component.gameObject);
 
             _spawned.Clear();
         }

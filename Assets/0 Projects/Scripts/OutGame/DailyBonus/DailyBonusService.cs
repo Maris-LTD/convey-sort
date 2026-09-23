@@ -1,6 +1,5 @@
 using System;
 using BallSort.OutGame;
-using BallSort.UserSegment;
 using Electron.Eject;
 using Games.Core.Services;
 using MNV;
@@ -13,7 +12,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         public const string ModuleId = "dailybonus";
 
         private readonly DailyBonusConfig _dailyBonusConfig;
-        private readonly ISegmentTrackingStore _segmentStore;
+        private readonly IPlayerActivityLog _activity;
 
         private readonly DailyBonusEligibility _eligibility;
         private readonly DailyBonusRewardResolver _resolver;
@@ -27,12 +26,12 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 
         private DateTime NowUtc => DateTime.UtcNow;
 
-        public DailyBonusService(DailyBonusConfig dailyBonusConfig, ISegmentTrackingStore segmentStore)
+        public DailyBonusService(DailyBonusConfig dailyBonusConfig, IPlayerActivityLog activity)
         {
             _dailyBonusConfig = dailyBonusConfig;
-            _segmentStore = segmentStore;
+            _activity = activity;
 
-            _eligibility = new DailyBonusEligibility(segmentStore);
+            _eligibility = new DailyBonusEligibility(activity);
             _resolver = new DailyBonusRewardResolver();
             _filler = new DailyBonusFiller();
 
@@ -107,7 +106,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             }
         }
 
-        private int GetTodayRrDay() => DailyBonusDay.GetRrDay(_segmentStore.Data, NowUtc);
+        private int GetTodayRrDay() => _activity.DaysSinceInstall;
 
         private void Load()
         {

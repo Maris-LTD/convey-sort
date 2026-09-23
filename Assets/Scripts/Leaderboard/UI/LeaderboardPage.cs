@@ -25,6 +25,8 @@ namespace MNV
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameUserData _userProfile;
         [Inject] private readonly IRewardDisplayState _rewardDisplay;
+        [Inject] private readonly IRewardPresenter _rewardPresenter;
+        [Inject] private readonly IProfileEditor _profileEditor;
         private readonly LeaderboardSave save = new();
 
         private bool loaded;
@@ -85,10 +87,8 @@ namespace MNV
             {
                 if(_gamePopup.IsShowing<FindOpponentPopup>())
                     _gamePopup.Hide<FindOpponentPopup>();
-                if(_gamePopup.IsShowing<RewardPopup>())
-                    _gamePopup.Hide<RewardPopup>();
-                if(_gamePopup.IsShowing<Weekly.WeeklyRewardPopup>())
-                    _gamePopup.Hide<Weekly.WeeklyRewardPopup>();
+                _rewardPresenter?.HideRewards();
+                _rewardPresenter?.HideChestRewards();
             }
         }
 
@@ -212,10 +212,7 @@ namespace MNV
             if (_userProfile == null || !UsernameValidator.IsDefaultName(_userProfile.UserName))
                 return;
 
-            if (_gamePopup.IsShowing<EditInfoPopup>())
-                return;
-
-            _gamePopup.Show<EditInfoPopup>();
+            _profileEditor.Open();
         }
 
         private void SetInputBlocked(bool blocked)

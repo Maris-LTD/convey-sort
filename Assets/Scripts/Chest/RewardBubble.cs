@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Electron.Eject;
 using Games.Core.Economy;
+using Games.Core.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,11 +22,11 @@ namespace MNV
         [SerializeField] private BubbleGroups bottomLeftGroup;
         [SerializeField] private BubbleGroups bottomRightGroup;
 
-        [SerializeField] private RewardItemUI rewardItemPrefab;
         [SerializeField] private LayoutGroup layoutGroup;
-        [SerializeField] private RewardSpriteConfig spriteConfig;
 
-        private readonly List<RewardItemUI> itemPool = new();
+        [Inject] private readonly IRewardItemFactory _itemFactory;
+
+        private readonly List<IRewardItemView> itemPool = new();
         private Canvas canvas;
         private BubbleGroups currentGroup;
 
@@ -43,9 +45,9 @@ namespace MNV
 
             for (int i = 0; i < rewards.Length; i++)
             {
-                RewardItemUI item = GetItem(i, selectedGroup.content);
-                item.Setup(ItemSize.medium, GetSprite(rewards[i].itemType), rewards[i].amount.ToString());
-                item.gameObject.SetActive(true);
+                IRewardItemView item = GetItem(i, selectedGroup.content);
+                item.Bind(rewards[i], RewardItemSize.Medium);
+                item.Rect.gameObject.SetActive(true);
             }
 
             Canvas.ForceUpdateCanvases();
@@ -104,13 +106,13 @@ namespace MNV
             return bottomLeftGroup;
         }
 
-        private RewardItemUI GetItem(int index, Transform parentContent)
+        private IRewardItemView GetItem(int index, Transform parentContent)
         {
             if (index < itemPool.Count)
                 return itemPool[index];
 
-            RewardItemUI item = Instantiate(rewardItemPrefab, parentContent);
-            item.gameObject.SetActive(false);
+            IRewardItemView item = _itemFactory.Create(parentContent, RewardItemStyle.Compact);
+            item.Rect.gameObject.SetActive(false);
             itemPool.Add(item);
 
             return item;
@@ -120,7 +122,7 @@ namespace MNV
         {
             foreach (var item in itemPool)
             {
-                item.gameObject.SetActive(false);
+                item.Rect.gameObject.SetActive(false);
             }
         }
 
@@ -128,16 +130,9 @@ namespace MNV
         {
             foreach (var item in itemPool)
             {
-                Destroy(item.gameObject);
+                Destroy(item.Rect.gameObject);
             }
             itemPool.Clear();
-        }
-
-        private Sprite GetSprite(ItemType itemType)
-        {
-            if (spriteConfig != null)
-                return spriteConfig.GetSprite(itemType);
-            return null;
         }
     }
 }

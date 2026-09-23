@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using Games.Core.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace MNV
 {
-    public class PageInputGate : MonoBehaviour
+    public class PageInputGate : MonoBehaviour, IPageInputGate
     {
         [SerializeField] private GameObject blockRaycast;
         [SerializeField] private List<Button> blockedButtons = new();

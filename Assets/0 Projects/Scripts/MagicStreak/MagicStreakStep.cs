@@ -16,6 +16,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IRewardGranter _rewardGranter;
         [Inject] private readonly IRewardDisplayState _rewardDisplay;
+        [Inject] private readonly IRewardPresenter _rewardPresenter;
         private readonly MagicStreakSave _save = new();
 
         public override IEnumerator Run()
@@ -59,7 +60,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
 
             _rewardGranter.GrantAll(rewards, MagicStreakIds.Source, true);
 
-            _gamePopup.Show<RewardPopup>().Setup("Magic Streak!", 125, rewards.ToArray());
+            _rewardPresenter.ShowRewards("Magic Streak!", 125, rewards.ToArray());
 
             yield return null;
             yield return PopupWaits.RewardPopupDone(_rewardDisplay);

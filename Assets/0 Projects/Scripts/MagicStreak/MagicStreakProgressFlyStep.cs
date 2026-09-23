@@ -1,7 +1,7 @@
 using System.Collections;
 using BallSort.MagicStreak;
-using MNV;
-using MNV.RewardFly;
+using Electron.Eject;
+using Games.Core.Services;
 using UnityEngine;
 using Games.Core.Ui;
 
@@ -14,6 +14,8 @@ namespace BallSort.OutGame.HomeEntry.Steps
         [SerializeField] private bool presentFirst = true;
         [SerializeField] private float presentHold = 0.3f;
 
+        [Inject] private readonly IRewardFly _rewardFly;
+
         public override IEnumerator Run()
         {
             if (sliderView == null)
@@ -21,7 +23,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
 
             int pending = sliderView.PendingProgress;
 
-            if (pending <= 0 || GameServices.RewardFly == null)
+            if (pending <= 0)
             {
                 sliderView.ReleasePendingProgress();
                 yield break;
@@ -29,10 +31,10 @@ namespace BallSort.OutGame.HomeEntry.Steps
 
             bool arrived = false;
 
-            GameServices.RewardFly.Fly(new RewardFlyRequest
+            _rewardFly.Fly(new RewardFlyOrder
             {
                 RewardId = MagicStreakIds.CrownReward,
-                TargetId = RewardTargetId.MagicStreakCrown,
+                TargetId = MagicStreakIds.CrownTarget,
                 From = flySource,
                 Amount = pending,
                 PresentFirst = presentFirst,

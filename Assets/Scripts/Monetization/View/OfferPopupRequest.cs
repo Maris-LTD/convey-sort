@@ -13,7 +13,7 @@ namespace MNV.Monetization
         private readonly IOfferPopupRouter _router;
         private readonly Action _onPurchased;
 
-        [Inject] private readonly IGamePopup _gamePopup;
+        [Inject] private readonly IRewardPresenter _rewardPresenter;
 
         public OfferPopupRequest(
             IapOfferConfig offer,
@@ -69,7 +69,7 @@ namespace MNV.Monetization
         private async UniTaskVoid WaitRewardClosedThen(Action onClosed)
         {
             await UniTask.Yield();
-            await UniTask.WaitUntil(() => _gamePopup == null || !_gamePopup.IsShowing<RewardPopup>());
+            await UniTask.WaitUntil(() => !_rewardPresenter.IsShowingRewards);
             onClosed?.Invoke();
         }
     }

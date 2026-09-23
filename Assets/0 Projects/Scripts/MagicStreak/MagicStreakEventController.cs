@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using BallSort.Gameplay.Events;
 using Electron.Eject;
 using Games.Core.Events;
 using Games.Core.Services;
@@ -59,8 +58,8 @@ namespace BallSort.MagicStreak
 
         private void Bind()
         {
-            _subscriptions.Add(_eventBus.SubscribeAsDisposable<TrackLevelCompletedEvent>(OnLevelCompleted));
-            _subscriptions.Add(_eventBus.SubscribeAsDisposable<TrackLevelFailedEvent>(OnLevelFailed));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<LevelCompletedEvent>(OnLevelCompleted));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<LevelFailedEvent>(OnLevelFailed));
         }
 
         private void UnBind()
@@ -330,7 +329,7 @@ namespace BallSort.MagicStreak
 
         #region Level Result Handlers
 
-        private void OnLevelCompleted(TrackLevelCompletedEvent evt)
+        private void OnLevelCompleted(LevelCompletedEvent evt)
         {
             if (!IsEventActive)
                 return;
@@ -349,7 +348,7 @@ namespace BallSort.MagicStreak
             _save.Save();
         }
 
-        private void OnLevelFailed(TrackLevelFailedEvent evt)
+        private void OnLevelFailed(LevelFailedEvent evt)
         {
             if (!IsEventActive)
                 return;

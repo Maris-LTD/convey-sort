@@ -16,9 +16,12 @@ namespace BallSort
 
         public bool IsShowingChestRewards => _gamePopup.IsShowing<WeeklyRewardPopup>();
 
-        public void ShowRewards(string title, float titleSize, RewardData[] rewards)
+        public void ShowRewards(string title, float titleSize, RewardData[] rewards, Action onHidden = null)
         {
-            _gamePopup.Show<RewardPopup>().Setup(title, titleSize, rewards);
+            RewardPopup popup = _gamePopup.Show<RewardPopup>();
+            popup.Setup(title, titleSize, rewards);
+            if (onHidden != null)
+                popup.SetOnHideComplete(onHidden);
         }
 
         public void HideRewards()

@@ -27,10 +27,7 @@ namespace BallSort.OutGame
         [SerializeField] private GameObject hiddenFadePanel;
 
         [Header("Rewards Items")] [SerializeField]
-        private RewardItemUI rewardItemPrefab;
-
-        [SerializeField] private RewardSpriteConfig spriteConfig;
-        [SerializeField] private ItemSize itemSize = ItemSize.medium;
+        private RewardItemSize itemSize = RewardItemSize.Medium;
 
         [Header("Claim")] [SerializeField] private Button claimButton;
         [SerializeField] private Button panelClaimButton;
@@ -258,7 +255,7 @@ namespace BallSort.OutGame
 
         private IEnumerator RevealSequence(DailyBonusBoxUI picked)
         {
-            picked.Fill(_result.mainGifts, rewardItemPrefab, spriteConfig, itemSize);
+            picked.Fill(_result.mainGifts, itemSize);
             picked.MarkWinner();
 
             hiddenFadePanel.SetActive(true);
@@ -285,7 +282,7 @@ namespace BallSort.OutGame
                 if (fillers != null && fillers.Count > 0)
                     single.Add(fillers[i % fillers.Count]);
 
-                losers[i].Fill(single, rewardItemPrefab, spriteConfig, itemSize);
+                losers[i].Fill(single, itemSize);
             }
 
 
@@ -365,14 +362,14 @@ namespace BallSort.OutGame
             if (claimGroup != null) claimGroup.alpha = 1f;
             HideClaimAndCongrats();
 
-            IReadOnlyList<RewardItemUI> items = picked.SpawnedItems;
+            IReadOnlyList<IRewardItemView> items = picked.SpawnedItems;
             int count = items.Count;
             if (count == 0 || rewardTarget == null) yield break;
 
             Sequence seq = DOTween.Sequence();
             for (int i = 0; i < count; i++)
             {
-                Transform tr = items[i].transform;
+                Transform tr = items[i].Rect;
                 tr.SetParent(rewardTarget, true);
 
 
@@ -398,9 +395,9 @@ namespace BallSort.OutGame
             boxesPanel.SetActive(false);
         }
 
-        private static float ItemWidth(RewardItemUI item)
+        private static float ItemWidth(IRewardItemView item)
         {
-            return item.transform is RectTransform rect ? rect.rect.width : 0f;
+            return item.Rect.rect.width;
         }
 
         private void OnClaimClicked()

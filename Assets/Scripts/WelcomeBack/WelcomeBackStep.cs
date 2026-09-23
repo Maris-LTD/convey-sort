@@ -10,7 +10,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
 {
     public class WelcomeBackStep : HomeEntryStepComponent
     {
-        [Inject] private readonly IGamePopup _gamePopup;
+        [Inject] private readonly IRewardPresenter _rewardPresenter;
         [Inject] private readonly IRewardDisplayState _rewardDisplay;
 
         private WelcomeBackService _service;
@@ -29,7 +29,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
 
             RewardData[] rewards = currentConfig.ToRewards();
             Service.Claim(currentConfig);
-            _gamePopup.Show<RewardPopup>().Setup("Welcome back!", 100, rewards);
+            _rewardPresenter.ShowRewards("Welcome back!", 100, rewards);
 
             yield return null;
             yield return PopupWaits.RewardPopupDone(_rewardDisplay);

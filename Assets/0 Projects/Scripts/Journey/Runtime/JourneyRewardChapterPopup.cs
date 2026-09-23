@@ -19,6 +19,7 @@ namespace BallSort.Journey
         [Inject] private readonly IJourneyController _journeyController;
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IRewardGranter _rewardGranter;
+        [Inject] private readonly IRewardPresenter _rewardPresenter;
         [Inject] private readonly IGameAnalytics _analytics;
 
         private int _chapterRewardIndex;
@@ -67,8 +68,7 @@ namespace BallSort.Journey
 
             if (hasPendingLevel && levelRewards != null && levelRewards.Count > 0)
             {
-                var rewardPopup = _gamePopup.Show<RewardPopup>();
-                rewardPopup.Setup("Journey Rewards!", 100, levelRewards.ToArray());
+                _rewardPresenter.ShowRewards("Journey Rewards!", 100, levelRewards.ToArray());
                 _rewardGranter?.GrantAll(levelRewards, JourneyIds.Source, addToCache:true);
             }
         }

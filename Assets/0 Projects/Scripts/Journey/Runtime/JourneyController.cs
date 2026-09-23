@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using BallSort.Gameplay.Events;
 using Electron.Eject;
 using Games.Core.Economy;
 using Games.Core.Events;
@@ -142,7 +141,7 @@ namespace BallSort.Journey
 
         private void Bind()
         {
-            _subscriptions.Add(_eventBus.SubscribeAsDisposable<TrackLevelCompletedEvent>(OnLevelCompleted));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<LevelCompletedEvent>(OnLevelCompleted));
         }
 
         private void UnBind()
@@ -158,7 +157,7 @@ namespace BallSort.Journey
             _subscriptions = null;
         }
 
-        private void OnLevelCompleted(TrackLevelCompletedEvent e)
+        private void OnLevelCompleted(LevelCompletedEvent e)
         {
             RefreshPendingRewards();
         }

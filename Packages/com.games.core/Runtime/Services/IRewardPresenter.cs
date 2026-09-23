@@ -8,7 +8,7 @@ namespace Games.Core.Services
     {
         bool IsShowingRewards { get; }
         bool IsShowingChestRewards { get; }
-        void ShowRewards(string title, float titleSize, RewardData[] rewards);
+        void ShowRewards(string title, float titleSize, RewardData[] rewards, Action onHidden = null);
         void HideRewards();
         bool TryShowChestRewards(RectTransform source, RewardData[] rewards, int rank, Action onClaim);
         void HideChestRewards();
