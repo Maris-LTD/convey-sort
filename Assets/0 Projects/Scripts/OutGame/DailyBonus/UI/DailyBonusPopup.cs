@@ -2,7 +2,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
+using Electron.Eject;
 using Games.Core.Economy;
+using Games.Core.Services;
 using Games.Core.Ui;
 using MNV;
 using UnityEngine;
@@ -56,6 +58,8 @@ namespace BallSort.OutGame
         [SerializeField] private Ease boxesFadeEase = Ease.InQuad;
         [SerializeField] private float claimItemScale = 1.6f;
         [SerializeField] private float itemGap = 40f;
+
+        [Inject] private readonly IGameAudio _gameAudio;
 
         private readonly List<DailyBonusBoxUI> _boxes = new();
         private LayoutGroup _layoutGroup;
@@ -389,7 +393,7 @@ namespace BallSort.OutGame
             yield return seq.WaitForCompletion();
             _moveTween = null;
 
-            AudioManager.Instance.PlaySfx(moveDoneSfx);
+            _gameAudio?.PlaySfx((int)moveDoneSfx);
 
             boxesPanel.SetActive(false);
         }

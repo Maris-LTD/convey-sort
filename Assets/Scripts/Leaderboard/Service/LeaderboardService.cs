@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Electron.Eject;
 using Games.Core.Economy;
+using Games.Core.Services;
 using UnityEngine;
 
 namespace MNV
@@ -12,6 +13,10 @@ namespace MNV
         private ILeaderboardRepository repository;
 
         private IBotConfig config;
+
+        [Inject] private readonly IRewardGranter rewardGranter;
+        [Inject] private readonly IGameAnalytics analytics;
+        [Inject] private readonly IGameRemoteConfig remoteConfig;
 
         public SeasonInfo CurrentSeason => provider.GetCurrentSeason();
 
@@ -33,10 +38,10 @@ namespace MNV
             int rank = await repository.GetMyRankAsync(ended, data.lastEndedScore);
             intro.RewardRank = rank;
 
-            if (LeaderboardRewardConfig.HasReward(rank))
+            if (LeaderboardRewardConfig.HasReward(remoteConfig, rank))
             {
                 intro.HasReward = true;
-                intro.Rewards = LeaderboardRewardConfig.GetReward(rank).ToRewardDataArray();
+                intro.Rewards = LeaderboardRewardConfig.GetReward(remoteConfig, rank).ToRewardDataArray();
             }
             else
             {
@@ -53,14 +58,13 @@ namespace MNV
             bool hadPendingSeason = data != null && data.lastEndedSeasonId != 0;
 
             if (rewards != null)
-                RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.Leaderboard, true);
+                rewardGranter?.GrantAll(rewards, LeaderboardIds.Source, true);
 
             ClearPending();
 
 
             if (hadPendingSeason && rewards != null && rewards.Length > 0)
-                BallSort.Analytics.GameFunnelAnalytics.EventComplete(
-                    VCGames.LiveOps.Analytics.Game.LiveopsEventId.WeeklyReward);
+                analytics?.EventComplete(LeaderboardIds.WeeklyRewardEvent);
         }
 
         public UniTask<List<LeaderboardEntry>> LoadBoardAsync()

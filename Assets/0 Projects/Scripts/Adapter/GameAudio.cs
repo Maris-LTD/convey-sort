@@ -1,21 +1,26 @@
 using BallSort.GameData;
 using Electron.Eject;
+using Games.Core.Services;
 using MNV;
 
 namespace BallSort
 {
     using UnityEngine;
 
-    public interface IGameAudio
+    public interface ILevelMusic
     {
-        void Play(AudioClip clip);
-        void Play(SfxId sfxId, float volume = 1);
-        void PlayHomeMusic();
         void PlayLvMusic(LevelType levelType);
-        void StopMusic();
     }
 
-    public class GameAudio : MonoBehaviour, IGameAudio, IEjectable
+    public static class GameAudioExtensions
+    {
+        public static void Play(this IGameAudio audio, SfxId sfxId, float volume = 1f)
+        {
+            audio.PlaySfx((int)sfxId, volume);
+        }
+    }
+
+    public class GameAudio : MonoBehaviour, IGameAudio, ILevelMusic, IEjectable
     {
         private AudioManager _audioManager;
 
@@ -31,11 +36,13 @@ namespace BallSort
         public void Register(IScope scope)
         {
             scope.Register<IGameAudio>(this);
+            scope.Register<ILevelMusic>(this);
         }
 
         public void Unregister(IScope scope)
         {
             scope.Unregister<IGameAudio>();
+            scope.Unregister<ILevelMusic>();
         }
 
         public void Play(AudioClip clip)
@@ -43,9 +50,9 @@ namespace BallSort
             _audioManager.PlayMusic(clip);
         }
 
-        public void Play(SfxId sfxId, float volume = 1f)
+        public void PlaySfx(int sfxId, float volume = 1f)
         {
-            _audioManager.PlaySfx(sfxId, volume);
+            _audioManager.PlaySfx((SfxId)sfxId, volume);
         }
 
         public void PlayHomeMusic()

@@ -2,12 +2,14 @@ using System.Collections.Generic;
 using BallSort.Adapter;
 using Cysharp.Threading.Tasks;
 using Electron.Eject;
+using Games.Core.Services;
 
 namespace MNV
 {
     public class LocalLeaderboardRepository : ILeaderboardRepository
     {
         [Inject] private readonly IBotProvider botProvider;
+        [Inject] private readonly IGameUserData userData;
         
         public async UniTask<List<LeaderboardEntry>> LoadAsync(SeasonInfo season, int myScore)
         {
@@ -42,9 +44,9 @@ namespace MNV
 
             list.Add(new LeaderboardEntry
             {
-                UserName = UserData.UserName,
+                UserName = userData?.UserName,
                 Score = myScore,
-                AvatarId = UserData.Data.avatarId,
+                AvatarId = userData?.AvatarId ?? 0,
                 IsMe = true
             });
 

@@ -1,4 +1,5 @@
 using Electron.Eject;
+using Games.Core.Services;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,7 +19,7 @@ namespace BallSort.Gameplay
         [SerializeField] private TMP_InputField inputField;
         [SerializeField] private Button setButton;
 
-        [Inject] private readonly IGameBoosterData _boosterData;
+        [Inject] private readonly IBallSortBoosterData _boosterData;
 
         private void Awake()
         {

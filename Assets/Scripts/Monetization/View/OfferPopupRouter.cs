@@ -1,10 +1,14 @@
 using System;
+using Electron.Eject;
+using Games.Core.Services;
 using Games.Core.Ui;
 
 namespace MNV.Monetization
 {
     public class OfferPopupRouter : IOfferPopupRouter
     {
+        [Inject] private readonly IGamePopup _gamePopup;
+
         public IOfferPopup Present(OfferPopupKind kind, Action<IOfferPopup> configure)
         {
             switch (kind)
@@ -18,15 +22,15 @@ namespace MNV.Monetization
             }
         }
 
-        private static IOfferPopup PresentTyped<T>(Action<IOfferPopup> configure)
+        private IOfferPopup PresentTyped<T>(Action<IOfferPopup> configure)
             where T : PopupBase, IOfferPopup
         {
-            T popup = PopupManager.Instance.Get<T>();
+            T popup = _gamePopup?.Get<T>();
             if (popup == null)
                 return null;
 
             configure?.Invoke(popup);
-            PopupManager.Instance.Show<T>();
+            _gamePopup.Show<T>();
             return popup;
         }
     }

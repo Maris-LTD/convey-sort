@@ -1,3 +1,5 @@
+using Electron.Eject;
+using Games.Core.Services;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -42,6 +44,9 @@ namespace MNV
 
         private ChestUI chestUI;
 
+        [Inject] private readonly IGameRemoteConfig remoteConfig;
+        [Inject] private readonly IGameUserData userData;
+
         private void Awake()
         {
             RectTransform = GetComponent<RectTransform>();
@@ -71,15 +76,18 @@ namespace MNV
             
             UpdateChestReward(data.Rank);
 
+            if (userData == null)
+                return;
+
             if (data.IsMe)
             {
-                UserData.OnAvatarChange += OnAvatarChange;
-                UserData.OnNameChange += OnNameChange;
+                userData.OnAvatarChange += OnAvatarChange;
+                userData.OnNameChange += OnNameChange;
             }
             else
             {
-                UserData.OnAvatarChange -= OnAvatarChange;
-                UserData.OnNameChange -= OnNameChange;
+                userData.OnAvatarChange -= OnAvatarChange;
+                userData.OnNameChange -= OnNameChange;
             }
         }
 
@@ -88,12 +96,12 @@ namespace MNV
             if (chestReward == null)
                 return;
 
-            bool hasReward = LeaderboardRewardConfig.HasReward(rank);
+            bool hasReward = LeaderboardRewardConfig.HasReward(remoteConfig, rank);
             chestReward.SetActive(hasReward);
 
             if (hasReward)
             {
-                LeaderboardRewardData rewardData = LeaderboardRewardConfig.GetReward(rank);
+                LeaderboardRewardData rewardData = LeaderboardRewardConfig.GetReward(remoteConfig, rank);
                 if (rewardData != null)
                 {
                     if (Chest != null)

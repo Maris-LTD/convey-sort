@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using BallSort.Gameplay;
+using Electron.Eject;
 using Games.Core.Economy;
-using MNV;
+using Games.Core.Services;
 using Random = UnityEngine.Random;
 
 namespace _0_Projects.Scripts.OutGame.DailyBonus
@@ -18,19 +18,25 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         private const int ExceptionCoin = 300;
         private const int ExceptionTotalBooster = 2;
 
-        private static readonly BoosterType[] BoosterTypes =
+        private static readonly ItemType[] BoosterItems =
         {
-            BoosterType.Undo,
-            BoosterType.Shuffle,
-            BoosterType.AddSlot,
-            BoosterType.RemoveColor
+            ItemType.Booster1,
+            ItemType.Booster2,
+            ItemType.Booster3,
+            ItemType.Booster4
         };
 
+        [Inject] private readonly IGameCoinData _coinData;
+        [Inject] private readonly IGameLiveData _liveData;
+        [Inject] private readonly IGameBoosterData _boosterData;
+
+        private int Life => _liveData?.Life ?? 0;
+        private bool IsUnlimitedLife => _liveData?.IsUnlimitedLive ?? false;
 
         /// <param name="forceException">Debug: ép vào nhánh exception để test, không cần thoả điều kiện.</param>
         public List<RewardData> Resolve(bool isLoseCase, bool forceException = false)
         {
-            int coin = UserData.Data.coin;
+            int coin = _coinData?.Coin ?? 0;
             int totalBoosters = GetTotalBoosters();
 
             // Exception: spec §3 bắt buộc luôn có unlimited life -> nhánh này KHÔNG random.
@@ -41,7 +47,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
                 var gifts = new List<RewardData> { UnlimitedLife() };
                 if (TryFindBooster(amount => amount == 0, out var empty))
                 {
-                    gifts.Add(ToBoosterReward(empty));
+                    gifts.Add(BoosterReward(empty));
                 }
                 else
                 {
@@ -52,7 +58,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             }
             
             // 1. Unlimit live: số live còn lại < 3.
-            if (!UserData.IsUnlimitedLife && UserData.Data.life < LowLifeThreshold)
+            if (!IsUnlimitedLife && Life < LowLifeThreshold)
             {
                 LogPick(coin, totalBoosters, $"rule 1: life < {LowLifeThreshold} -> Live");
                 return One(UnlimitedLife());
@@ -70,14 +76,14 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             if (TryFindBooster(amount => amount == 0, out var emptyBooster))
             {
                 LogPick(coin, totalBoosters, $"rule 3: {emptyBooster} = 0 -> booster");
-                return One(ToBoosterReward(emptyBooster));
+                return One(BoosterReward(emptyBooster));
             }
 
             // 4. Booster: có loại nào đang có > 5.
             if (TryFindBooster(amount => amount > BoosterOverThreshold, out var overBooster))
             {
                 LogPick(coin, totalBoosters, $"rule 4: {overBooster} > {BoosterOverThreshold} -> booster");
-                return One(ToBoosterReward(overBooster));
+                return One(BoosterReward(overBooster));
             }
 
             // 5. Còn lại: unlimit live 15 hoặc 30 phút.
@@ -87,10 +93,10 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 
         /// <summary>Log để kiểm tra rule nào đã trúng khi QA.</summary>
         [System.Diagnostics.Conditional("UNITY_EDITOR")]
-        private static void LogPick(int coin, int totalBoosters, string picked)
+        private void LogPick(int coin, int totalBoosters, string picked)
         {
             UnityEngine.Debug.Log(
-                $"[DailyBonus] life={UserData.Data.life} unlimited={UserData.IsUnlimitedLife} " +
+                $"[DailyBonus] life={Life} unlimited={IsUnlimitedLife} " +
                 $"coin={coin} totalBoosters={totalBoosters} => {picked}");
         }
 
@@ -113,24 +119,29 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             return 300;
         }
 
-        private static int GetTotalBoosters()
+        private int GetTotalBoosters()
         {
             int total = 0;
-            foreach (BoosterType booster in BoosterTypes)
-                total += UserData.GetBoosterAmount(booster);
+            foreach (ItemType booster in BoosterItems)
+                total += GetBoosterAmount(booster);
             return total;
         }
 
-        // Random trong các booster thoả điều kiện, không lấy cái đầu danh sách.
-        private static bool TryFindBooster(Func<int, bool> predicate, out BoosterType booster)
+        private int GetBoosterAmount(ItemType booster)
         {
-            List<BoosterType> matches = null;
-            foreach (var type in BoosterTypes)
+            return _boosterData?.GetAmount(booster) ?? 0;
+        }
+
+        // Random trong các booster thoả điều kiện, không lấy cái đầu danh sách.
+        private bool TryFindBooster(Func<int, bool> predicate, out ItemType booster)
+        {
+            List<ItemType> matches = null;
+            foreach (var type in BoosterItems)
             {
-                if (!predicate(UserData.GetBoosterAmount(type)))
+                if (!predicate(GetBoosterAmount(type)))
                     continue;
 
-                matches ??= new List<BoosterType>(BoosterTypes.Length);
+                matches ??= new List<ItemType>(BoosterItems.Length);
                 matches.Add(type);
             }
 
@@ -144,16 +155,9 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             return true;
         }
 
-        private static RewardData ToBoosterReward(BoosterType booster)
+        private static RewardData BoosterReward(ItemType booster)
         {
-            return booster switch
-            {
-                BoosterType.Undo => RewardData.Booster1(BoosterGiftAmount),
-                BoosterType.Shuffle => RewardData.Booster2(BoosterGiftAmount),
-                BoosterType.AddSlot => RewardData.Booster3(BoosterGiftAmount),
-                BoosterType.RemoveColor => RewardData.Booster4(BoosterGiftAmount),
-                _ => RewardData.Booster1(BoosterGiftAmount)
-            };
+            return new RewardData(booster, BoosterGiftAmount);
         }
 
         private static List<RewardData> One(RewardData reward) => new() { reward };

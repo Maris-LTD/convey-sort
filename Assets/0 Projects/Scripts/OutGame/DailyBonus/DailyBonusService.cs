@@ -1,9 +1,10 @@
 using System;
 using BallSort.OutGame;
 using BallSort.UserSegment;
+using Electron.Eject;
+using Games.Core.Services;
 using MNV;
 using UnityEngine;
-using VCGames.LiveOps.Analytics.Game;
 
 namespace _0_Projects.Scripts.OutGame.DailyBonus
 {
@@ -19,6 +20,8 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         private DailyBonusFiller _filler;
 
         private DailyBonusSaveData _saveData;
+
+        [Inject] private readonly IRewardGranter _rewardGranter;
 
         private DateTime NowUtc => DateTime.UtcNow;
 
@@ -92,7 +95,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             try
             {
                 // RewardGranter cũng coi amount của ItemType.Live là PHÚT, không cần tách riêng.
-                RewardGranter.GrantAll(result.mainGifts, Source.DailyBonus, false);
+                _rewardGranter?.GrantAll(result.mainGifts, DailyBonusIds.Source, false);
                 UserData.CallALlEvent();
             }
             catch (Exception e)

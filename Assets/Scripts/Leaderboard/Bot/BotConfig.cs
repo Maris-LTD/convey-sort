@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using BallSort;
+using Electron.Eject;
+using Games.Core.Services;
 
 namespace MNV
 {
@@ -18,13 +20,15 @@ namespace MNV
         private List<DifficultyConfigData> _difficultyConfig;
         private int _loadedVersion = -1;
 
+        [Inject] private readonly IGameRemoteConfig _remoteConfig;
+
         public BotTimeConfig GetBotTimeConfig()
         {
             DropCacheOnNewConfig();
 
             if (_botTimeConfig == null)
             {
-                var timeSlotStr = RemoteConfigManager.GetString("TimeSlotConfig", DefaultTimeSlotConfig);
+                var timeSlotStr = _remoteConfig?.GetString("TimeSlotConfig", DefaultTimeSlotConfig);
                 if (string.IsNullOrEmpty(timeSlotStr))
                 {
                     timeSlotStr = DefaultTimeSlotConfig;
@@ -40,13 +44,13 @@ namespace MNV
 
             if (_difficultyConfig == null)
             {
-                var botConfigStr = RemoteConfigManager.GetString("LeaderboardBotConfig", DefaultBotConfig);
+                var botConfigStr = _remoteConfig?.GetString("LeaderboardBotConfig", DefaultBotConfig);
                 if (string.IsNullOrEmpty(botConfigStr))
                 {
                     botConfigStr = DefaultBotConfig;
                 }
 
-                var botCompositionStr = RemoteConfigManager.GetString("LeaderboardBotComposition", DefaultBotCompositionConfig);
+                var botCompositionStr = _remoteConfig?.GetString("LeaderboardBotComposition", DefaultBotCompositionConfig);
                 if (string.IsNullOrEmpty(botCompositionStr))
                 {
                     botCompositionStr = DefaultBotCompositionConfig;
@@ -59,7 +63,7 @@ namespace MNV
 
         private void DropCacheOnNewConfig()
         {
-            int version = RemoteConfigManager.Generation;
+            int version = _remoteConfig?.Generation ?? 0;
 
             if (_loadedVersion == version)
                 return;

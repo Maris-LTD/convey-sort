@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using BallSort.Gameplay;
+using Electron.Eject;
 using Games.Core.Economy;
+using Games.Core.Services;
 using UnityEngine;
 
 namespace MNV
@@ -80,6 +82,8 @@ namespace MNV
 
         private readonly List<WelcomeBackConfig> configs;
         private WelcomeBackSaveData save;
+
+        [Inject] private readonly IRewardGranter rewardGranter;
 
         private DateTime NowUtc
         {
@@ -209,7 +213,7 @@ namespace MNV
         {
             // addToCache: HomePage.ClaimWelcomeBack mở RewardPopup ngay sau đó → quà chỉ hiện ra
             // khi item bay tới đích.
-            RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.WelcomeBack, true);
+            rewardGranter?.GrantAll(rewards, WelcomeBackIds.Source, true);
             UserData.CallALlEvent();
         }
 

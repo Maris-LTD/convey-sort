@@ -5,6 +5,7 @@ using BallSort.GameFlow.LevelTransition;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using Games.Core.Events;
+using Games.Core.Services;
 using MNV;
 using UnityEngine;
 
@@ -15,6 +16,7 @@ namespace BallSort.GameFlow
         [Inject] readonly IGamePopup _gamePopup;
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly ILevelMusic _levelMusic;
         
         private int _currentLevelIndex;
         private MNV.LosePopup _losePopupInstance;
@@ -48,7 +50,7 @@ namespace BallSort.GameFlow
             LevelLoader.NotifyPlayerAt(levelIndex);
             _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
             _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.LoadLevelType(_currentLevelIndex), entry);
-            _gameAudio.PlayLvMusic(LevelLoader.LoadLevelType(_currentLevelIndex));
+            _levelMusic.PlayLvMusic(LevelLoader.LoadLevelType(_currentLevelIndex));
         }
 
         public void QuitToHome()

@@ -1,5 +1,5 @@
 using BallSort.Analytics;
-using Games.Core;
+using Games.Core.Services;
 
 namespace BallSort
 {

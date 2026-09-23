@@ -7,6 +7,7 @@ using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
 using Electron.Eject;
 using Games.Core.Events;
+using Games.Core.Services;
 using MNV;
 using TMPro;
 using UnityEngine;
@@ -60,7 +61,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IGameToast _toast;
         [Inject] private readonly IGameAdsService _gameAdsService;
         [Inject] private readonly IGameCoinData _gameCoinData;
-        [Inject] private readonly IGameBoosterData _gameBoosterData;
+        [Inject] private readonly IBallSortBoosterData _gameBoosterData;
         
         private int _quantityPerPurchase;
         private int _totalCoinCost;

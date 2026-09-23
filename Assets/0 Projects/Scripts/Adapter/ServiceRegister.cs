@@ -3,7 +3,7 @@ using BallSort.Analytics;
 using BallSort.OutGame;
 using BallSort.UserSegment;
 using Electron.Eject;
-using Games.Core;
+using Games.Core.Services;
 using Games.Core.Events;
 using Games.Core.Singletons;
 using MNV.Monetization;
@@ -44,6 +44,10 @@ namespace BallSort
             EjectService<IAdsConfigService>.Register(CreateAdsConfigService(segmentService));
             EjectService<IGameAdsService>.Register(new GameAdsManager());
             EjectService<IUiAnalytics>.Register(new UiAnalyticsAdapter());
+            EjectService<IGameAnalytics>.Register(new GameAnalyticsAdapter());
+            EjectService<IRewardGranter>.Register(new RewardGranterAdapter());
+            EjectService<IGameRemoteConfig>.Register(new GameRemoteConfigAdapter());
+            EjectService<IAvatarProvider>.Register(new AvatarProviderAdapter());
         }
 
         private void Start()
@@ -185,6 +189,10 @@ namespace BallSort
             EjectService<IAdsConfigService>.Unregister();
             EjectService<IGameAdsService>.Unregister();
             EjectService<IUiAnalytics>.Unregister();
+            EjectService<IGameAnalytics>.Unregister();
+            EjectService<IRewardGranter>.Unregister();
+            EjectService<IGameRemoteConfig>.Unregister();
+            EjectService<IAvatarProvider>.Unregister();
 
             _adsImpressionSub?.Dispose();
             _adsImpressionSub = null;

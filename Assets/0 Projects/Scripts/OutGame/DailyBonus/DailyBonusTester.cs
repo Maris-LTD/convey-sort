@@ -1,6 +1,8 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
+using Electron.Eject;
 using Games.Core.Economy;
+using Games.Core.Services;
 using MNV;
 using UnityEngine;
 
@@ -16,6 +18,8 @@ namespace BallSort.OutGame
         [SerializeField] private bool showOnStart = false;
         [SerializeField] private KeyCode hotKey = KeyCode.D;
         [SerializeField] private bool exceptionCase = false; // true = 2 quà chính (ngoại lệ)
+
+        [Inject] private readonly IGamePopup _gamePopup;
 
         private void Start()
         {
@@ -38,7 +42,7 @@ namespace BallSort.OutGame
 
         private void ShowPopup()
         {
-            if (PopupManager.Instance == null)
+            if (_gamePopup == null)
             {
                 Debug.LogError("[DailyBonusTester] Không có PopupManager trong scene.");
                 return;
@@ -46,9 +50,9 @@ namespace BallSort.OutGame
 
             DailyBonusResult result = BuildFakeResult();
 
-            DailyBonusPopup popup = PopupManager.Instance.Get<DailyBonusPopup>();
+            DailyBonusPopup popup = _gamePopup.Get<DailyBonusPopup>();
             popup.Setup(result, () => Debug.Log("[DailyBonusTester] Claimed! (grant thật sẽ do Service làm)"));
-            PopupManager.Instance.Show<DailyBonusPopup>();
+            _gamePopup.Show<DailyBonusPopup>();
         }
 
         private DailyBonusResult BuildFakeResult()

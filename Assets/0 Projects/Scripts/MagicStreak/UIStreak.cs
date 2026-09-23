@@ -1,6 +1,7 @@
 using System;
 using DG.Tweening;
 using Electron.Eject;
+using Games.Core.Services;
 using MNV;
 using TMPro;
 using UnityEngine;
@@ -41,6 +42,7 @@ namespace BallSort.MagicStreak
         private const string ShownStreakKey = "MagicStreak_ShownStreak";
 
         [Inject] private readonly IMagicStreakController _magicStreakController;
+        [Inject] private readonly IGameAudio _gameAudio;
 
         private Tween _moveTween;
         private Tween _sizeTween;
@@ -218,7 +220,7 @@ namespace BallSort.MagicStreak
             if (_tooltipPanel == null || _tooltipText == null) return;
             if (index < 0 || index >= _streakItems.Length) return;
 
-            AudioManager.Instance.PlaySfx(SfxId.ButtonClick);
+            _gameAudio?.PlaySfx((int)SfxId.ButtonClick);
 
 
             _tooltipSeq?.Kill();

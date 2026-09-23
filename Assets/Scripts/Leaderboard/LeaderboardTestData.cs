@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using Games.Core.Services;
 using UnityEngine;
 
 namespace MNV
 {
     public static class LeaderboardTestData
     {
-        public static List<LeaderboardData> GenerateFakeData()
+        public static List<LeaderboardData> GenerateFakeData(IAvatarProvider avatars)
         {
             List<LeaderboardData> list = new();
             for (int i = 0; i < 1000; i++)
@@ -14,7 +15,7 @@ namespace MNV
                 {
                     UserName = $"Player {i + 1}",
                     Score = Random.Range(0, 100000),
-                    Avatar = AvatarDatabase.GetAvatar(Random.Range(1, 11))
+                    Avatar = avatars?.GetAvatar(Random.Range(1, 11))
                 });
             }
             list.Sort((a, b) => b.Score.CompareTo(a.Score));

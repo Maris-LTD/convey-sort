@@ -1,6 +1,8 @@
 using System;
 using Cysharp.Threading.Tasks;
+using Electron.Eject;
 using Games.Core.Economy;
+using Games.Core.Services;
 using MNV.Weekly;
 using UnityEngine;
 
@@ -8,6 +10,8 @@ namespace MNV
 {
     public class ChestClaimPresenter
     {
+        [Inject] private readonly IGamePopup _gamePopup;
+
         public UniTask ClaimAsync(bool useSpinePopup, RectTransform sourceVisual, RewardData[] rewards,
             int rank, string defaultTitle, Action onGranted)
         {
@@ -35,20 +39,32 @@ namespace MNV
                 onGranted?.Invoke();
             }
 
-            WeeklyRewardPopup popup = PopupManager.Instance.Get<WeeklyRewardPopup>();
-            popup.Setup(sourceVisual, rewards, rank, GrantOnce);
-            PopupManager.Instance.Show<WeeklyRewardPopup>();
+            WeeklyRewardPopup popup = _gamePopup?.Get<WeeklyRewardPopup>();
+            if (popup == null)
+            {
+                GrantOnce();
+                return;
+            }
 
-            await UniTask.WaitUntil(() => !PopupManager.Instance.IsShowing<WeeklyRewardPopup>());
+            popup.Setup(sourceVisual, rewards, rank, GrantOnce);
+            _gamePopup.Show<WeeklyRewardPopup>();
+
+            await UniTask.WaitUntil(() => !_gamePopup.IsShowing<WeeklyRewardPopup>());
 
             GrantOnce();
         }
 
         private async UniTask ShowDefaultPopupAsync(RewardData[] rewards, string title, Action onGranted)
         {
-            PopupManager.Instance.Show<RewardPopup>().Setup(title, 100, rewards);
+            if (_gamePopup == null)
+            {
+                onGranted?.Invoke();
+                return;
+            }
 
-            await UniTask.WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
+            _gamePopup.Show<RewardPopup>().Setup(title, 100, rewards);
+
+            await UniTask.WaitUntil(() => !_gamePopup.IsShowing<RewardPopup>());
 
             onGranted?.Invoke();
         }

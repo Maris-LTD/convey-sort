@@ -1,0 +1,14 @@
+using Games.Core.Services;
+using MNV;
+using UnityEngine;
+
+namespace BallSort
+{
+    public class AvatarProviderAdapter : IAvatarProvider
+    {
+        public Sprite GetAvatar(int id)
+        {
+            return AvatarDatabase.GetAvatar(id);
+        }
+    }
+}

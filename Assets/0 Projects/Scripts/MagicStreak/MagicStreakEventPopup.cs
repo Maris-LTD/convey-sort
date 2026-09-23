@@ -3,6 +3,7 @@ using BallSort.Gameplay;
 using DG.Tweening;
 using Electron.Eject;
 using Games.Core.Economy;
+using Games.Core.Services;
 using Games.Core.Ui;
 using MNV;
 using TMPro;
@@ -37,6 +38,7 @@ namespace BallSort.MagicStreak
         private Tween _introScrollTween;
 
         [Inject] private readonly IMagicStreakController _magicStreakController;
+        [Inject] private readonly IRewardGranter _rewardGranter;
         
         public override void Init()
         {
@@ -194,7 +196,7 @@ namespace BallSort.MagicStreak
             }
 
             // Claim xong: progress/claimed đã đổi → tween lại toàn bộ dải bar.
-            RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.MagicStreak, true);
+            _rewardGranter?.GrantAll(rewards, MagicStreakIds.Source, true);
             RefreshRewardCells(animate: true);
             ShowRewardPopup(rewards);
             _magicStreakController.RefreshSlider();

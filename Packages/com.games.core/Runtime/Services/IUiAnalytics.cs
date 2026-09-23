@@ -1,4 +1,4 @@
-namespace Games.Core
+namespace Games.Core.Services
 {
     public interface IUiAnalytics
     {

@@ -1,4 +1,5 @@
 using Electron.Eject;
+using Games.Core.Services;
 using Games.Core.Ui;
 using MNV;
 using TMPro;
@@ -17,6 +18,8 @@ namespace BallSort.Journey
 
         [Inject] private readonly IJourneyController _journeyController;
         [Inject] private readonly IGamePopup _gamePopup;
+        [Inject] private readonly IRewardGranter _rewardGranter;
+        [Inject] private readonly IGameAnalytics _analytics;
 
         private int _chapterRewardIndex;
 
@@ -58,8 +61,7 @@ namespace BallSort.Journey
 
             _journeyController.ChangeImage(_chapterRewardIndex);
 
-            BallSort.Analytics.GameFunnelAnalytics.EventComplete(
-                VCGames.LiveOps.Analytics.Game.LiveopsEventId.Journey);
+            _analytics?.EventComplete(JourneyIds.Event);
 
             Hide();
 
@@ -67,7 +69,7 @@ namespace BallSort.Journey
             {
                 var rewardPopup = _gamePopup.Show<RewardPopup>();
                 rewardPopup.Setup("Journey Rewards!", 100, levelRewards.ToArray());
-                RewardGranter.GrantAll(levelRewards, VCGames.LiveOps.Analytics.Game.Source.Journey, addToCache:true);
+                _rewardGranter?.GrantAll(levelRewards, JourneyIds.Source, addToCache:true);
             }
         }
     }

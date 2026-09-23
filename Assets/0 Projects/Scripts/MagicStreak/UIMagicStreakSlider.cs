@@ -1,6 +1,7 @@
 using System;
 using DG.Tweening;
 using Electron.Eject;
+using Games.Core.Services;
 using MNV;
 using TMPro;
 using UnityEngine;
@@ -28,6 +29,7 @@ namespace BallSort.MagicStreak
         [SerializeField] private float _delay = 2f;
         
         [Inject] private readonly IMagicStreakController _magicStreakController;
+        [Inject] private readonly IGamePopup _gamePopup;
 
         private int _lastStreak = -1;
         private int _lastProgress = -1;
@@ -224,11 +226,11 @@ namespace BallSort.MagicStreak
         {
             if (MagicStreakEventController.Instance.IsEventActive)
             {
-                PopupManager.Instance.Show<MagicStreakEventPopup>();
+                _gamePopup?.Show<MagicStreakEventPopup>();
             }
             else
             {
-                PopupManager.Instance.Show<MagicStreakPopUp>();
+                _gamePopup?.Show<MagicStreakPopUp>();
             }
         }
     }

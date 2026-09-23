@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using DG.Tweening;
+using Electron.Eject;
+using Games.Core.Services;
 using MNV;
 using TMPro;
 using UnityEngine;
@@ -25,6 +27,8 @@ namespace BallSort.Journey
         protected int _prevDisplayLevel;
         protected bool _canShowPreview;
         protected int _cachedLevel;
+
+        [Inject] private readonly IGameAudio _gameAudio;
 
         // Method group → Action tạo delegate mới mỗi lần convert, mà SetupBase chạy mỗi lần
         // spawn item. Cache lại để -=/+= không alloc. Delegate so sánh theo target+method nên
@@ -144,7 +148,7 @@ namespace BallSort.Journey
         public virtual void OnPointerClick(PointerEventData eventData)
         {
             if (string.IsNullOrEmpty(_previewText.text)) return;
-            AudioManager.Instance.PlaySfx(SfxId.ButtonClick);
+            _gameAudio?.PlaySfx((int)SfxId.ButtonClick);
             if (!_canShowPreview) return;
             _canShowPreview = false;
             DOTween.Sequence().Append(_previewLabel.DOScale(1f, 0.3f).SetEase(Ease.OutBack).SetLink(_previewLabel.gameObject).SetTarget(_previewLabel)).AppendInterval(1f).Append(_previewLabel.DOScale(0f, 0.3f).SetEase(Ease.InBack).SetLink(_previewLabel.gameObject).SetTarget(_previewLabel)).AppendCallback(() => _canShowPreview = true);

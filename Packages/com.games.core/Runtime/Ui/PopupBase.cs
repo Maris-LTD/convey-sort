@@ -1,5 +1,6 @@
 using DG.Tweening;
 using Electron.Eject;
+using Games.Core.Services;
 using UnityEngine;
 using UnityEngine.UI;
 

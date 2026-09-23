@@ -1,6 +1,7 @@
 using System;
-using System.Collections;
-using UnityEngine;
+using Cysharp.Threading.Tasks;
+using Electron.Eject;
+using Games.Core.Services;
 
 namespace MNV.Monetization
 {
@@ -11,6 +12,8 @@ namespace MNV.Monetization
         private readonly IOfferSessionTracker _session;
         private readonly IOfferPopupRouter _router;
         private readonly Action _onPurchased;
+
+        [Inject] private readonly IGamePopup _gamePopup;
 
         public OfferPopupRequest(
             IapOfferConfig offer,
@@ -56,17 +59,17 @@ namespace MNV.Monetization
             {
                 popup.OnClosed -= OnClosedHandler;
                 popup.ProductPurchased -= OnBought;
-                PopupManager.Instance.StartCoroutine(WaitRewardClosedThen(onClosed));
+                WaitRewardClosedThen(onClosed).Forget();
             }
 
             popup.ProductPurchased += OnBought;
             popup.OnClosed += OnClosedHandler;
         }
 
-        private static IEnumerator WaitRewardClosedThen(Action onClosed)
+        private async UniTaskVoid WaitRewardClosedThen(Action onClosed)
         {
-            yield return null;
-            yield return new WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
+            await UniTask.Yield();
+            await UniTask.WaitUntil(() => _gamePopup == null || !_gamePopup.IsShowing<RewardPopup>());
             onClosed?.Invoke();
         }
     }

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using DG.Tweening;
 using Electron.Eject;
 using Games.Core.Economy;
+using Games.Core.Services;
 using Games.Core.Ui;
 using MNV;
 using UnityEngine;
@@ -24,6 +25,8 @@ namespace BallSort.Journey
         [SerializeField] private PageInputGate inputGate;
 
         [Inject] private readonly IJourneyController _journeyController;
+        [Inject] private readonly IGamePopup _gamePopup;
+        [Inject] private readonly IRewardGranter _rewardGranter;
 
         private int _poolSize;
         private const int DEFAULT_POOL_SIZE = 20;                 // Số item được pool
@@ -926,7 +929,7 @@ namespace BallSort.Journey
                 int chapterIndex = _journeyController.GetPendingChapterIndex();
                 if (chapterIndex >= 0)
                 {
-                    PopupManager.Instance.Show<JourneyRewardChapterPopup>().SetUpReward(chapterIndex);
+                    _gamePopup?.Show<JourneyRewardChapterPopup>().SetUpReward(chapterIndex);
                 }
 
                 yield break;
@@ -939,8 +942,8 @@ namespace BallSort.Journey
 
             if (rewards != null && rewards.Count > 0)
             {
-                PopupManager.Instance.Show<RewardPopup>().Setup("Journey Rewards!", 100, rewards.ToArray());
-                RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.Journey, true);
+                _gamePopup?.Show<RewardPopup>().Setup("Journey Rewards!", 100, rewards.ToArray());
+                _rewardGranter?.GrantAll(rewards, JourneyIds.Source, true);
             }
         }
     }

@@ -4,6 +4,7 @@ using BallSort.Analytics;
 using BallSort.Gameplay;
 using Electron.Eject;
 using Games.Core.Economy;
+using Games.Core.Services;
 using VCGames.LiveOps.Analytics.Game;
 
 namespace MNV
@@ -68,7 +69,7 @@ namespace MNV
 
         private static void AddBooster(BoosterType boosterType, int amount, string source, bool addToCache)
         {
-            IGameBoosterData boosterData = Eject.GetService<IGameBoosterData>();
+            IBallSortBoosterData boosterData = Eject.GetService<IBallSortBoosterData>();
             if (boosterData == null)
             {
                 UserData.AddQuantity(boosterType, amount, source);

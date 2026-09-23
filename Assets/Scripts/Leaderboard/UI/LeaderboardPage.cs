@@ -4,6 +4,7 @@ using BallSort;
 using BallSort.Adapter;
 using Cysharp.Threading.Tasks;
 using Electron.Eject;
+using Games.Core.Services;
 using Games.Core.Ui;
 using Games.Core.Utils;
 using MNV.RewardFly;
@@ -24,6 +25,7 @@ namespace MNV
 
         [Inject] private readonly ILeaderboardService leaderboard;
         [Inject] private readonly IGamePopup _gamePopup;
+        [Inject] private readonly IGameUserData _gameUserData;
 
         private bool loaded;
         private bool seasonFlowRunning;
@@ -79,14 +81,14 @@ namespace MNV
         {
             loopCts?.Cancel();
 
-            if (PopupManager.Instance != null)
+            if (_gamePopup != null)
             {
-                if(PopupManager.Instance.IsShowing<FindOpponentPopup>())
-                    PopupManager.Instance.Hide<FindOpponentPopup>();
-                if(PopupManager.Instance.IsShowing<RewardPopup>())
-                    PopupManager.Instance.Hide<RewardPopup>();
-                if(PopupManager.Instance.IsShowing<Weekly.WeeklyRewardPopup>())
-                    PopupManager.Instance.Hide<Weekly.WeeklyRewardPopup>();
+                if(_gamePopup.IsShowing<FindOpponentPopup>())
+                    _gamePopup.Hide<FindOpponentPopup>();
+                if(_gamePopup.IsShowing<RewardPopup>())
+                    _gamePopup.Hide<RewardPopup>();
+                if(_gamePopup.IsShowing<Weekly.WeeklyRewardPopup>())
+                    _gamePopup.Hide<Weekly.WeeklyRewardPopup>();
             }
         }
 
@@ -204,7 +206,7 @@ namespace MNV
 
         private void EnsureValidUsername()
         {
-            if (UserData.Data == null || !UsernameValidator.IsDefaultName(UserData.Data.playerName))
+            if (_gameUserData == null || !UsernameValidator.IsDefaultName(_gameUserData.UserName))
                 return;
 
             if (_gamePopup.IsShowing<EditInfoPopup>())
@@ -255,7 +257,7 @@ namespace MNV
 
         private async UniTask<List<LeaderboardEntry>> LoadWithPopupAsync(bool matchmaking,System.Threading.CancellationToken ct)
         {
-            PopupManager.Instance.Show<FindOpponentPopup>().Setup(GameConfigAdapter.LeaderboardBotCount + 1, matchmaking);
+            _gamePopup?.Show<FindOpponentPopup>().Setup(GameConfigAdapter.LeaderboardBotCount + 1, matchmaking);
             try
             {
                 List<LeaderboardEntry> board = matchmaking
@@ -266,13 +268,13 @@ namespace MNV
                     await UniTask.Delay(TimeSpan.FromSeconds(2.5f));
                 }
 
-                PopupManager.Instance.Hide<FindOpponentPopup>();
+                _gamePopup?.Hide<FindOpponentPopup>();
                 return board;
             }
             finally
             {
-                if (PopupManager.Instance != null && PopupManager.Instance.IsShowing<FindOpponentPopup>())
-                    PopupManager.Instance.Hide<FindOpponentPopup>();
+                if (_gamePopup != null && _gamePopup.IsShowing<FindOpponentPopup>())
+                    _gamePopup.Hide<FindOpponentPopup>();
             }
         }
     }

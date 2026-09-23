@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using Games.Core.Events;
+using Games.Core.Services;
 using Games.Core.Singletons;
 using MNV;
 using UnityEngine;
@@ -12,6 +13,8 @@ namespace BallSort.MagicStreak
     public class MagicStreakEventController : SingletonDontDestroy<MagicStreakEventController>, IMagicStreakController, IEjectable
     {
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IGameUserData _userData;
+        [Inject] private readonly IGameAnalytics _analytics;
 
         public event Action OnRewardClaim;
 
@@ -32,6 +35,8 @@ namespace BallSort.MagicStreak
         public int CurrentStreak => UserData.Data.magicStreakCount;
 
         public int TriggerLevel => TRIGGER_LEVEL;
+
+        private int UserLevel => _userData?.Level ?? 0;
 
         public MagicStreakRewardController RewardController => _rewardController ??= new MagicStreakRewardController(new MagicStreakRewardConfigFactory().Create());
 
@@ -76,7 +81,7 @@ namespace BallSort.MagicStreak
         {
             get
             {
-                if (UserData.Data.level < TRIGGER_LEVEL) return false;
+                if (UserLevel < TRIGGER_LEVEL) return false;
                 if (UserData.Data.magicStreakEventCompleted)
                     return false;
 
@@ -113,7 +118,7 @@ namespace BallSort.MagicStreak
 
         private void CheckEventExpired()
         {
-            if (UserData.Data.level < TRIGGER_LEVEL)
+            if (UserLevel < TRIGGER_LEVEL)
                 return;
 
             if (UserData.Data.magicStreakEventStartTimeTicks == 0)
@@ -154,7 +159,7 @@ namespace BallSort.MagicStreak
             if (UserData.Data.magicStreakEventStartTimeTicks != 0)
                 return false;
 
-            if (UserData.Data.level < TRIGGER_LEVEL)
+            if (UserLevel < TRIGGER_LEVEL)
                 return false;
 
             // Chỉ activate khi: đang trong window Fri-Sun, HOẶC là lần đầu tiên user chạm level 30.
@@ -211,7 +216,7 @@ namespace BallSort.MagicStreak
         /// </summary>
         private bool IsFirstTriggerAtLevel()
         {
-            return UserData.Data.level == TRIGGER_LEVEL && UserData.Data.magicStreakActivationWeek == 0;
+            return UserLevel == TRIGGER_LEVEL && UserData.Data.magicStreakActivationWeek == 0;
         }
 
         /// <summary>
@@ -262,8 +267,7 @@ namespace BallSort.MagicStreak
             // Event mới reset progress về 0 → pending của event cũ không còn nghĩa lý.
             PendingProgress = 0;
 
-            BallSort.Analytics.GameFunnelAnalytics.EventJoin(
-                VCGames.LiveOps.Analytics.Game.LiveopsEventId.MagicStreak);
+            _analytics?.EventJoin(MagicStreakIds.Event);
 
             _remainingTime = GetTimeRemaining();
 
@@ -313,8 +317,7 @@ namespace BallSort.MagicStreak
 
             PendingProgress = 0;
 
-            BallSort.Analytics.GameFunnelAnalytics.EventComplete(
-                VCGames.LiveOps.Analytics.Game.LiveopsEventId.MagicStreak);
+            _analytics?.EventComplete(MagicStreakIds.Event);
 
             // Chỉ show complete popup khi còn reward chưa nhận (còn mốc claimable).
             bool hasUnclaimedReward =

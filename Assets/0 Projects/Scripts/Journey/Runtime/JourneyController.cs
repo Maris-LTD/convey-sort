@@ -4,6 +4,7 @@ using BallSort.Gameplay.Events;
 using Electron.Eject;
 using Games.Core.Economy;
 using Games.Core.Events;
+using Games.Core.Services;
 using Games.Core.Singletons;
 using MNV;
 using UnityEngine;
@@ -16,6 +17,8 @@ namespace BallSort.Journey
         [SerializeField] private JourneyRewardData _dataLoop;
         
         [Inject] private readonly IEventBus _eventBus;
+        [Inject] private readonly IGameUserData _userData;
+        [Inject] private readonly IUiAnalytics _uiAnalytics;
         private List<IDisposable> _subscriptions = new();
         
         public JourneyRewardData RewardData => _data;
@@ -43,7 +46,7 @@ namespace BallSort.Journey
         public bool PendingLevelReward { get; private set; }
 
         // Progress của journey luôn tính tại level-1 (mốc = level hiện tại chưa được coi là đạt).
-        private static int ProgressLevel => Mathf.Max(0, UserData.Data.level - 1);
+        private int ProgressLevel => Mathf.Max(0, (_userData?.Level ?? 0) - 1);
 
         public RewardJourney GetRewardJourney(int index)
         {
@@ -241,7 +244,7 @@ namespace BallSort.Journey
                 UserData.Save();
                 OnImageChange?.Invoke();
                 // User Activity: đổi background journey. element_id OPEN nên ghi nguyên văn.
-                BallSort.Analytics.GameScreenAnalytics.Click("btn_change_background");
+                _uiAnalytics?.Click("btn_change_background");
             }
         }
 

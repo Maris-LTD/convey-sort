@@ -1,5 +1,7 @@
 using System.Collections;
 using BallSort.OutGame;
+using Electron.Eject;
+using Games.Core.Services;
 using MNV;
 using UnityEngine;
 
@@ -15,6 +17,8 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
         private const float PopupLayerTimeout = 30f;
 
         private readonly DailyBonusService _service;
+
+        [Inject] private readonly IGamePopup _gamePopup;
 
         private bool _isShowing;
 
@@ -41,7 +45,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
                 // và còn đang chạy tween đóng. Show ngay lúc đó là đè lên nó (PopupManager.Show
                 // luôn SetAsLastSibling). Đợi layer popup sạch rồi mới show.
                 float deadline = Time.unscaledTime + PopupLayerTimeout;
-                while (PopupManager.Instance.IsAnyVisible())
+                while (_gamePopup != null && _gamePopup.IsAnyVisible())
                 {
                     if (Time.unscaledTime >= deadline)
                     {
@@ -52,15 +56,18 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
                     yield return null;
                 }
 
-                var popup = PopupManager.Instance.Get<DailyBonusPopup>();
+                var popup = _gamePopup?.Get<DailyBonusPopup>();
+                if (popup == null)
+                    yield break;
+
                 popup.Setup(result, () => _service.Claim((result)));
 
-                PopupManager.Instance.Show<DailyBonusPopup>();
+                _gamePopup.Show<DailyBonusPopup>();
 
                 yield return null;
 
                 // Chờ cả tween đóng, tránh step tiếp theo của entry sequence show đè lên.
-                yield return new WaitUntil(() => !PopupManager.Instance.IsVisible<DailyBonusPopup>());
+                yield return new WaitUntil(() => _gamePopup == null || !_gamePopup.IsVisible<DailyBonusPopup>());
             }
             finally
             {

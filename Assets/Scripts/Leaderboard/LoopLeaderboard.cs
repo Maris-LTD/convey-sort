@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Electron.Eject;
+using Games.Core.Services;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,6 +25,8 @@ namespace MNV
         [Header("Settings")]
         [SerializeField] private float bottomOffset = 0f;
 
+        [Inject] private readonly IAvatarProvider avatars;
+
         private readonly List<LeaderboardItem> visibleItems = new();
         private List<LeaderboardData> datas;
         private float spacing = 0;
@@ -35,12 +39,12 @@ namespace MNV
         private void Start()
         {
             if (useFakeDataOnStart)
-                DataProcess(LeaderboardTestData.GenerateFakeData());
+                DataProcess(LeaderboardTestData.GenerateFakeData(avatars));
         }
 
         public void SetData(List<LeaderboardEntry> entries)
         {
-            DataProcess(LeaderboardEntryMapper.ToDataList(entries));
+            DataProcess(LeaderboardEntryMapper.ToDataList(entries, avatars));
         }
 
         private void OnDestroy()

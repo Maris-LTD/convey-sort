@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Games.Core.Services;
 
 namespace MNV
 {
@@ -8,23 +9,23 @@ namespace MNV
         private static bool initialized;
         private static int loadedVersion = -1;
 
-        private static void EnsureInitialized()
+        private static void EnsureInitialized(IGameRemoteConfig remoteConfig)
         {
-            int version = RemoteConfigManager.Generation;
+            int version = remoteConfig?.Generation ?? 0;
 
             if (initialized && loadedVersion == version)
                 return;
 
-            ParseConfig();
+            ParseConfig(remoteConfig);
             initialized = true;
             loadedVersion = version;
         }
 
-        private static void ParseConfig()
+        private static void ParseConfig(IGameRemoteConfig remoteConfig)
         {
             rewardMap = new Dictionary<int, LeaderboardRewardData>();
 
-            string configString = GetConfigString();
+            string configString = GetConfigString(remoteConfig);
 
             if (string.IsNullOrEmpty(configString))
                 return;
@@ -65,16 +66,16 @@ namespace MNV
             }
         }
 
-        private static string GetConfigString()
+        private static string GetConfigString(IGameRemoteConfig remoteConfig)
         {
             const string defaultValue = "1,500,0,1,1,1,1|2,300,0,1,1|3,200,0,1|4,100,1|5,100,1";
-            string remoteValue = RemoteConfigManager.GetString("LeaderboardRewardConfig", defaultValue);
+            string remoteValue = remoteConfig?.GetString("LeaderboardRewardConfig", defaultValue);
             return string.IsNullOrEmpty(remoteValue) ? defaultValue : remoteValue;
         }
 
-        public static LeaderboardRewardData GetReward(int rank)
+        public static LeaderboardRewardData GetReward(IGameRemoteConfig remoteConfig, int rank)
         {
-            EnsureInitialized();
+            EnsureInitialized(remoteConfig);
 
             if (rewardMap.TryGetValue(rank, out var data))
                 return data;
@@ -82,15 +83,15 @@ namespace MNV
             return null;
         }
 
-        public static bool HasReward(int rank)
+        public static bool HasReward(IGameRemoteConfig remoteConfig, int rank)
         {
-            EnsureInitialized();
+            EnsureInitialized(remoteConfig);
             return rewardMap.ContainsKey(rank);
         }
 
-        public static int GetMaxRewardRank()
+        public static int GetMaxRewardRank(IGameRemoteConfig remoteConfig)
         {
-            EnsureInitialized();
+            EnsureInitialized(remoteConfig);
 
             if (rewardMap.Count == 0)
                 return 0;
