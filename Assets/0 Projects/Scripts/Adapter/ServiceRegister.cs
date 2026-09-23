@@ -6,6 +6,7 @@ using Electron.Eject;
 using Games.Core.Services;
 using Games.Core.Events;
 using Games.Core.Singletons;
+using Games.Core.Ui;
 using MNV;
 using MNV.Monetization;
 using UnityEngine;
@@ -15,12 +16,14 @@ namespace BallSort
     public class ServiceRegister : PersistentMonoBehaviourSingleton<ServiceRegister>, IEjectable
     {
         [SerializeField] private OffersComposition offers = new();
+        [SerializeField] private RewardItemFactory rewardItems = new();
 
         // Backstop cho ca không có callback nào về (crash/ANR trong lúc ad đang mở): quá ngưỡng này
         // thì coi như không còn ad, thà flush level_fail hơi sớm còn hơn mất hẳn phần còn lại session.
         private const float AdShowingTimeoutSeconds = 180f;
 
         private readonly LeaderboardComposition _leaderboard = new();
+        private readonly GameEventRelay _eventRelay = new();
         private LevelAnalyticsTracker _levelAnalytics;
         private System.IDisposable _adsImpressionSub;
         private bool _adShowing;
@@ -57,10 +60,16 @@ namespace BallSort
             EjectService<IAvatarProvider>.Register(new AvatarProviderAdapter());
             EjectService<IRewardDisplayState>.Register(new RewardDisplayStateAdapter());
             EjectService<IPageNavigator>.Register(new PageNavigatorAdapter());
+            EjectService<IRewardPresenter>.Register(new RewardPresenterAdapter());
+            EjectService<IProfileEditor>.Register(new ProfileEditorAdapter());
+            EjectService<IRewardItemFactory>.Register(rewardItems);
+            EjectService<IPlayerActivityLog>.Register(new PlayerActivityLogAdapter(segmentStore));
+            EjectService<IRewardFly>.Register(new RewardFlyAdapter());
         }
 
         private void Start()
         {
+            _eventRelay.Install();
             _leaderboard.Install();
 
             if (!Global.AppBuildVariant.TrackingEnabled)
@@ -161,6 +170,7 @@ namespace BallSort
         {
             offers.Uninstall();
             _leaderboard.Uninstall();
+            _eventRelay.Uninstall();
 
             EjectService<IIapService>.Unregister();
             EjectService<IShopData>.Unregister();
@@ -176,6 +186,11 @@ namespace BallSort
             EjectService<IAvatarProvider>.Unregister();
             EjectService<IRewardDisplayState>.Unregister();
             EjectService<IPageNavigator>.Unregister();
+            EjectService<IRewardPresenter>.Unregister();
+            EjectService<IProfileEditor>.Unregister();
+            EjectService<IRewardItemFactory>.Unregister();
+            EjectService<IPlayerActivityLog>.Unregister();
+            EjectService<IRewardFly>.Unregister();
             EjectService<IModulePrefs>.Unregister();
             EjectService<IModuleSaveStore>.Unregister();
 

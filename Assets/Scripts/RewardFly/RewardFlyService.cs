@@ -33,10 +33,17 @@ namespace MNV.RewardFly
                 return;
             }
 
-            if (!_targets.TryGet(request.TargetId, out var target))
+            RewardTargetAnchor target = null;
+            RectTransform targetRect = request.TargetRect;
+            if (targetRect == null)
             {
-                request.OnComplete?.Invoke();
-                return;
+                if (!_targets.TryGet(request.TargetId, out target))
+                {
+                    request.OnComplete?.Invoke();
+                    return;
+                }
+
+                targetRect = target.Rect;
             }
 
             RewardSpawnPlan plan = RewardSpawnPlanner.Build(request.Amount, def.SpawnMode, def.MaxSpawnCount);
@@ -77,7 +84,7 @@ namespace MNV.RewardFly
                 def,
                 startPos,
                 startSize,
-                target.Rect,
+                targetRect,
                 plan,
                 hold,
                 Mathf.Max(0f, request.StartDelay),
@@ -87,11 +94,15 @@ namespace MNV.RewardFly
                 amount =>
                 {
                     request.OnItemArrived?.Invoke(amount);
-                    target.NotifyArrived(rewardId);
+                    if (target != null)
+                        target.NotifyArrived(rewardId);
+                    else
+                        request.TargetArrived?.Invoke();
                 },
                 () =>
                 {
-                    target.NotifyAllArrived(rewardId);
+                    if (target != null)
+                        target.NotifyAllArrived(rewardId);
                     request.OnComplete?.Invoke();
                 });
         }

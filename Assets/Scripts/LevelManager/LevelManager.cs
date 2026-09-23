@@ -37,6 +37,7 @@ namespace MNV
         public void OnLevelFailed(int level)
         {
             UserData.LevelResult(false, _levelDataTracker.isFirstTry);
+            GameEventBus.Publish(new LevelFailedEvent { Level = level });
         }
     }
 }

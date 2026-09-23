@@ -7,6 +7,8 @@ namespace MNV.RewardFly
     {
         public string RewardId;
         public RewardTargetId TargetId;
+        public RectTransform TargetRect;
+        public Action TargetArrived;
         public RectTransform From;
 
         /// <summary>Ưu tiên hơn <see cref="From"/> khi HasValue.</summary>
