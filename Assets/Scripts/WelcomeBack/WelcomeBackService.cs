@@ -215,7 +215,6 @@ namespace MNV
             // addToCache: HomePage.ClaimWelcomeBack mở RewardPopup ngay sau đó → quà chỉ hiện ra
             // khi item bay tới đích.
             rewardGranter?.GrantAll(rewards, WelcomeBackIds.Source, true);
-            UserData.CallALlEvent();
         }
 
         private void Load()

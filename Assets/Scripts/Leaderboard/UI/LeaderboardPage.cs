@@ -60,7 +60,7 @@ namespace MNV
 
             var leaderboardUnlock = GameConfigAdapter.LeaderboardUnlockLevel;
 
-            bool isUnlocked = UserData.Level >= leaderboardUnlock;
+            bool isUnlocked = _userProfile.Level >= leaderboardUnlock;
 
             if (openRankText != null)
                 openRankText.text = $"Reach <color=yellow>Level {leaderboardUnlock}</color> to \njoin weekly contest";

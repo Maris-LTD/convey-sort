@@ -27,6 +27,7 @@ namespace BallSort.Journey
         [Inject] private readonly IJourneyController _journeyController;
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IRewardGranter _rewardGranter;
+        [Inject] private readonly IGameUserData _userData;
         private readonly JourneySave _save = new();
 
         private int _poolSize;
@@ -159,7 +160,7 @@ namespace BallSort.Journey
         /// Trả về item đầu tiên có displayLevel >= userLevel.
         private int FindCurrentLevelDataIndex()
         {
-            int userLevel = UserData.Level;
+            int userLevel = _userData.Level;
             var controller = _journeyController;
             var rewards = controller.RewardData.rewards;
             int nonLoopCount = rewards.Length;
@@ -881,7 +882,7 @@ namespace BallSort.Journey
                 yield return null;
                 CheckItemRecycling(UNLIMITED_SPAWN);
 
-                int userLevel = UserData.Level;
+                int userLevel = _userData.Level;
 
                 // Lần đầu mở popup (chưa có cache): fill đã = target trong SetUp, không cần animate.
                 if (_cachedLevel >= 0)

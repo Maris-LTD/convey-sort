@@ -1,4 +1,6 @@
 using System;
+using Electron.Eject;
+using Games.Core.Services;
 using UnityEngine;
 
 namespace MNV.Monetization
@@ -6,6 +8,9 @@ namespace MNV.Monetization
     public class OfferContext : IOfferContext
     {
         private readonly IInterstitialWatchTracker _interstitial;
+
+        [Inject] private readonly IGameUserData _userData;
+        [Inject] private readonly IGamePurchaseHistory _purchases;
 
         public OfferContext(
             IOfferHistory history,
@@ -17,7 +22,7 @@ namespace MNV.Monetization
             _interstitial = interstitial;
         }
 
-        public int Level => UserData.Level;
+        public int Level => _userData.Level;
 
         public int DaysSinceInstall
         {
@@ -34,17 +39,7 @@ namespace MNV.Monetization
 
         public bool IsProductPurchased(string productId)
         {
-            var purchases = UserData.Data?.productBuyeds;
-            if (purchases == null)
-                return false;
-
-            for (int i = 0; i < purchases.Count; i++)
-            {
-                if (purchases[i].productId == productId)
-                    return true;
-            }
-
-            return false;
+            return _purchases.HasPurchased(productId);
         }
 
         public DateTime NowUtc => DateTime.UtcNow;

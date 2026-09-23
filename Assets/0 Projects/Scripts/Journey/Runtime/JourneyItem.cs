@@ -1,3 +1,5 @@
+using Electron.Eject;
+using Games.Core.Services;
 using MNV;
 using UnityEngine;
 
@@ -7,6 +9,7 @@ namespace BallSort.Journey
     {
         [SerializeField] private LevelJourneyItem _levelRewardItem;
         [SerializeField] private ChapterJourneyItem _chapterRewardItem;
+        [Inject] private readonly IGameUserData _userData;
 
         [SerializeField, HideInInspector] private RectTransform _rectTransform;
         
@@ -44,7 +47,7 @@ namespace BallSort.Journey
         /// Trả về target progress tại level hiện tại của user (dùng để animate tới).
         public float SetUp(RewardJourney data, int index, bool isClaim, int startLevel)
         {
-            int progressLevel = Mathf.Max(0, UserData.Level - 1); // progress tính tại level-1
+            int progressLevel = Mathf.Max(0, _userData.Level - 1); // progress tính tại level-1
             int startProgressLevel = Mathf.Max(0, startLevel - 1);
             float targetProgress = 0f;
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using DG.Tweening;
 using Electron.Eject;
+using Games.Core.Services;
 using MNV;
 using TMPro;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace BallSort.Journey
         private int _chapterEnd;
 
         [Inject] private readonly IJourneyController _journeyController;
+        [Inject] private readonly IGameUserData _userData;
         private readonly JourneySave _save = new();
 
         // Xem chú thích ở JourneyItemBase.RefreshItemHandler.
@@ -57,7 +59,7 @@ namespace BallSort.Journey
         /// Cập nhật lock + nút dùng ảnh + tick sau khi user claim reward.
         protected override void OnRefreshItem()
         {
-            int progressLevel = Mathf.Max(0, UserData.Level - 1);
+            int progressLevel = Mathf.Max(0, _userData.Level - 1);
             _lockObject.SetActive(progressLevel < _chapterEnd);
             _buttonUseChapterReward.gameObject.SetActive(_index < _save.RewardClaimed);
             _tickObject.SetActive(_save.ImageIndex == _index);

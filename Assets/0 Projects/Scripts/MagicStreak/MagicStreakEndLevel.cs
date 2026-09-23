@@ -1,4 +1,5 @@
 using Electron.Eject;
+using Games.Core.Services;
 using Games.Core.Ui;
 using MNV;
 using UnityEngine;
@@ -10,10 +11,11 @@ namespace BallSort.MagicStreak
         [SerializeField] private CanvasGroup _canvasGroup;
 
         [Inject] private readonly IMagicStreakController _magicStreakController;
+        [Inject] private readonly IGameUserData _userData;
 
         // Level VỪA CHƠI mà end-level popup này đại diện. -1 = chưa được set (vd màn thua
-        // không gọi Setup) -> fallback UserData.Level. Thua không ++ level nên fallback vẫn
-        // đúng; thắng thì UserData.level đã bị ++ TRƯỚC khi win popup hiện nên phải nhận
+        // không gọi Setup) -> fallback _userData.Level. Thua không ++ level nên fallback vẫn
+        // đúng; thắng thì _userData.Level đã bị ++ TRƯỚC khi win popup hiện nên phải nhận
         // level thật qua Setup, tránh rò slider sang màn win của level ngay dưới mốc trigger.
         private int _completedLevel = -1;
 
@@ -41,7 +43,7 @@ namespace BallSort.MagicStreak
             if (!gameObject.activeSelf)
                 gameObject.SetActive(true);
 
-            int levelForGate = _completedLevel >= 0 ? _completedLevel : UserData.Level;
+            int levelForGate = _completedLevel >= 0 ? _completedLevel : _userData.Level;
 
             bool show = _magicStreakController.IsEventActive
                         && levelForGate >= _magicStreakController.TriggerLevel;

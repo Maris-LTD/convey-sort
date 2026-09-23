@@ -219,6 +219,7 @@ namespace BallSort
             scope.Register<IBallSortBoosterData>(this);
             scope.Register<IGamePurchasedData>(this);
             scope.Register<IGameRewardCache>(this);
+            scope.Register<IGamePurchaseHistory>(this);
         }
 
         public void Unregister(IScope scope)
@@ -230,6 +231,7 @@ namespace BallSort
             scope.Unregister<IBallSortBoosterData>();
             scope.Unregister<IGamePurchasedData>();
             scope.Unregister<IGameRewardCache>();
+            scope.Unregister<IGamePurchaseHistory>();
         }
     }
 }

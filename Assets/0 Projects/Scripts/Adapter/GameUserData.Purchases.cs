@@ -1,10 +1,26 @@
 using System.Linq;
+using Games.Core.Services;
 using MNV;
 
 namespace BallSort
 {
-    public partial class GameUserData
+    public partial class GameUserData : IGamePurchaseHistory
     {
+        public bool HasPurchased(string productId)
+        {
+            var bought = UserData.Data.productBuyeds;
+            if (bought == null)
+                return false;
+
+            for (int i = 0; i < bought.Count; i++)
+            {
+                if (bought[i].productId == productId)
+                    return true;
+            }
+
+            return false;
+        }
+
         public bool IsRemoveAdsPurchased()
         {
             var boughtProduct = UserData.Data.productBuyeds;

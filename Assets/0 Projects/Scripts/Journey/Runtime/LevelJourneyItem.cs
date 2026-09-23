@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
+using Electron.Eject;
+using Games.Core.Services;
 using Games.Core.Economy;
 using MNV;
 using TMPro;
@@ -27,6 +29,7 @@ namespace BallSort.Journey
         [SerializeField] private Slider _sliderDoneImage;
         [SerializeField] private GameObject[] _rewardItems;
         [SerializeField] private TextMeshProUGUI[] _rewardText;
+        [Inject] private readonly IGameUserData _userData;
         private readonly JourneySave _save = new();
 
         private int _displayLevel;
@@ -68,7 +71,7 @@ namespace BallSort.Journey
 
         protected override void OnRefreshItem()
         {
-            int progressLevel = Mathf.Max(0, UserData.Level - 1);
+            int progressLevel = Mathf.Max(0, _userData.Level - 1);
             _lockObject.SetActive(progressLevel < _displayLevel);
             _tickObject.SetActive(_index < _save.RewardClaimed);
             _bgDone.SetActive(_index < _save.RewardClaimed);

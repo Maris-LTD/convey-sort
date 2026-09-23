@@ -23,6 +23,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 
         [Inject] private readonly IRewardGranter _rewardGranter;
         [Inject] private readonly IModuleSaveStore _store;
+        [Inject] private readonly IGameUserData _userData;
 
         private DateTime NowUtc => DateTime.UtcNow;
 
@@ -50,7 +51,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             if (_dailyBonusConfig.DebugAlwaysShow)
                 return true;
 
-            if (UserData.Level <= _dailyBonusConfig.StartAtLevel)
+            if (_userData.Level <= _dailyBonusConfig.StartAtLevel)
                 return false;
             return !HasClaimedToday();
         }
@@ -97,7 +98,6 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
             {
                 // RewardGranter cũng coi amount của ItemType.Live là PHÚT, không cần tách riêng.
                 _rewardGranter?.GrantAll(result.mainGifts, DailyBonusIds.Source, false);
-                UserData.CallALlEvent();
             }
             catch (Exception e)
             {

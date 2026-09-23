@@ -29,6 +29,7 @@ namespace BallSort.Journey
         protected int _cachedLevel;
 
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameUserData _userData;
 
         // Method group → Action tạo delegate mới mỗi lần convert, mà SetupBase chạy mỗi lần
         // spawn item. Cache lại để -=/+= không alloc. Delegate so sánh theo target+method nên
@@ -59,7 +60,7 @@ namespace BallSort.Journey
 
             _index = index;
             _prevDisplayLevel = prevDisplayLevel;
-            _cachedLevel = startLevel >= 0 ? startLevel : UserData.Level;
+            _cachedLevel = startLevel >= 0 ? startLevel : _userData.Level;
             _lockObject.SetActive(!isUnlocked);
             _tickObject.SetActive(isClaim);
             slider.value = progress;
@@ -69,7 +70,7 @@ namespace BallSort.Journey
 
             // Ẩn label khi CÓ animation sẽ chạy (startLevel >= 0 VÀ nhỏ hơn userLevel).
             // Nếu startLevel == userLevel (recycle, không tăng) → hiện label ngay.
-            bool willAnimate = startLevel >= 0 && startLevel < UserData.Level;
+            bool willAnimate = startLevel >= 0 && startLevel < _userData.Level;
             if (willAnimate)
                 _levelValueText.transform.parent.gameObject.SetActive(false);
             else
@@ -83,7 +84,7 @@ namespace BallSort.Journey
 
         protected void UpdateLevelValueTextVisibility()
         {
-            int currentLevel = UserData.Level;
+            int currentLevel = _userData.Level;
             int endLevel = GetDisplayLevelEnd();
             bool shouldShowText = currentLevel > _prevDisplayLevel && currentLevel <= endLevel;
 
@@ -103,7 +104,7 @@ namespace BallSort.Journey
                 yield break;
             }
 
-            int endLevel = UserData.Level;
+            int endLevel = _userData.Level;
             _cachedLevel = endLevel;
 
             int displayLevelEnd = GetDisplayLevelEnd();
