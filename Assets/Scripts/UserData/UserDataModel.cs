@@ -30,23 +30,23 @@ namespace MNV
         public List<int> unlockedAvatarIds;
         public List<ProductBuyed> productBuyeds;
         
-        public int leaderboardScore;
-        public long leaderboardSeasonId;
-        public long lastEndedSeasonId;
-        public int lastEndedScore;
+        [UnityEngine.HideInInspector] public int leaderboardScore;
+        [UnityEngine.HideInInspector] public long leaderboardSeasonId;
+        [UnityEngine.HideInInspector] public long lastEndedSeasonId;
+        [UnityEngine.HideInInspector] public int lastEndedScore;
 
         // MagicStreak
-        public int magicStreakCount;
-        public int magicStreakProgress;
-        public int magicStreakClaimedMilestones;
-        public long magicStreakEventStartTimeTicks;
-        public bool magicStreakEventCompleted;
-        public int magicStreakActivationWeek; // Track week (ISO 8601) event was activated to prevent re-activation
-        public bool magicStreakIntroScrolled;
+        [UnityEngine.HideInInspector] public int magicStreakCount;
+        [UnityEngine.HideInInspector] public int magicStreakProgress;
+        [UnityEngine.HideInInspector] public int magicStreakClaimedMilestones;
+        [UnityEngine.HideInInspector] public long magicStreakEventStartTimeTicks;
+        [UnityEngine.HideInInspector] public bool magicStreakEventCompleted;
+        [UnityEngine.HideInInspector] public int magicStreakActivationWeek; // Track week (ISO 8601) event was activated to prevent re-activation
+        [UnityEngine.HideInInspector] public bool magicStreakIntroScrolled;
 
         // Journey
-        public int journeyRewardClaimed;
-        public int journeyImageIndex;
+        [UnityEngine.HideInInspector] public int journeyRewardClaimed;
+        [UnityEngine.HideInInspector] public int journeyImageIndex;
 
         public bool isCollectDefaultCoin;
         private static readonly Random _rng = new Random();
