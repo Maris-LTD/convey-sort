@@ -1,10 +1,9 @@
 using Games.Core.Economy;
-using Games.Core.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MNV
+namespace Games.Core.Ui
 {
     public class RewardItemUI : MonoBehaviour, IRewardItemView
     {

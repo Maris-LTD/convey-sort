@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace MNV
+namespace Games.Core.Ui
 {
     [Serializable]
     public class RewardItemSizeConfig
