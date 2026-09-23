@@ -6,6 +6,7 @@ using Electron.Eject;
 using Games.Core.Services;
 using Games.Core.Events;
 using Games.Core.Singletons;
+using MNV;
 using MNV.Monetization;
 using UnityEngine;
 
@@ -13,12 +14,13 @@ namespace BallSort
 {
     public class ServiceRegister : PersistentMonoBehaviourSingleton<ServiceRegister>, IEjectable
     {
-        [SerializeField] private OfferCatalogConfig offerCatalog;
+        [SerializeField] private OffersComposition offers = new();
 
         // Backstop cho ca không có callback nào về (crash/ANR trong lúc ad đang mở): quá ngưỡng này
         // thì coi như không còn ad, thà flush level_fail hơi sớm còn hơn mất hẳn phần còn lại session.
         private const float AdShowingTimeoutSeconds = 180f;
 
+        private readonly LeaderboardComposition _leaderboard = new();
         private LevelAnalyticsTracker _levelAnalytics;
         private System.IDisposable _adsImpressionSub;
         private bool _adShowing;
@@ -30,7 +32,7 @@ namespace BallSort
             EjectService<IShopData>.Register(shopData);
             EjectService<IIapService>.Register(new IapService(shopData));
 
-            RegisterOfferServices();
+            offers.Install();
 
             var segmentStore = new SegmentTrackingStore();
             segmentStore.Load();
@@ -48,10 +50,14 @@ namespace BallSort
             EjectService<IRewardGranter>.Register(new RewardGranterAdapter());
             EjectService<IGameRemoteConfig>.Register(new GameRemoteConfigAdapter());
             EjectService<IAvatarProvider>.Register(new AvatarProviderAdapter());
+            EjectService<IRewardDisplayState>.Register(new RewardDisplayStateAdapter());
+            EjectService<IPageNavigator>.Register(new PageNavigatorAdapter());
         }
 
         private void Start()
         {
+            _leaderboard.Install();
+
             if (!Global.AppBuildVariant.TrackingEnabled)
             {
                 return;
@@ -118,29 +124,6 @@ namespace BallSort
             _levelAnalytics?.FlushPendingFail();
         }
 
-        private void RegisterOfferServices()
-        {
-            var history = new PrefsOfferHistory();
-            var session = new OfferSessionTracker();
-            var interstitial = new InterstitialWatchTracker();
-            var context = new OfferContext(history, session, interstitial);
-            var provider = new OfferEligibilityService(offerCatalog);
-            var queue = new PopupQueueService();
-            var router = new OfferPopupRouter();
-            var offerService = new OfferService(offerCatalog, context, history, session, router, queue);
-            var presenter = new HomeOfferPresenter(provider, queue, context, history, session, router, offerService);
-
-            EjectService<IOfferHistory>.Register(history);
-            EjectService<IOfferSessionTracker>.Register(session);
-            EjectService<IInterstitialWatchTracker>.Register(interstitial);
-            EjectService<IOfferContext>.Register(context);
-            EjectService<IOfferProvider>.Register(provider);
-            EjectService<IPopupQueue>.Register(queue);
-            EjectService<IOfferPopupRouter>.Register(router);
-            EjectService<IOfferService>.Register(offerService);
-            EjectService<HomeOfferPresenter>.Register(presenter);
-        }
-
         private static IReadOnlyList<ISegmentDimension> CreateSegmentDimensions(ISegmentConfig config)
         {
             var device = new UnityDeviceInfoProvider();
@@ -171,15 +154,8 @@ namespace BallSort
 
         public void Unregister(IScope scope)
         {
-            EjectService<HomeOfferPresenter>.Unregister();
-            EjectService<IOfferService>.Unregister();
-            EjectService<IOfferPopupRouter>.Unregister();
-            EjectService<IPopupQueue>.Unregister();
-            EjectService<IOfferProvider>.Unregister();
-            EjectService<IOfferContext>.Unregister();
-            EjectService<IInterstitialWatchTracker>.Unregister();
-            EjectService<IOfferSessionTracker>.Unregister();
-            EjectService<IOfferHistory>.Unregister();
+            offers.Uninstall();
+            _leaderboard.Uninstall();
 
             EjectService<IIapService>.Unregister();
             EjectService<IShopData>.Unregister();
@@ -193,6 +169,8 @@ namespace BallSort
             EjectService<IRewardGranter>.Unregister();
             EjectService<IGameRemoteConfig>.Unregister();
             EjectService<IAvatarProvider>.Unregister();
+            EjectService<IRewardDisplayState>.Unregister();
+            EjectService<IPageNavigator>.Unregister();
 
             _adsImpressionSub?.Dispose();
             _adsImpressionSub = null;

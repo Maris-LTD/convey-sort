@@ -1,10 +1,11 @@
 using BallSort.MagicStreak;
 using Electron.Eject;
+using Games.Core.Ui;
 using UnityEngine;
 
 namespace BallSort.OutGame.HomeEntry
 {
-    public class HomeMagicStreakSliderView : MonoBehaviour
+    public class HomeMagicStreakSliderView : MonoBehaviour, IUiSlotContent
     {
         [SerializeField] private UIMagicStreakSlider slider;
 
@@ -43,6 +44,8 @@ namespace BallSort.OutGame.HomeEntry
             if (slider != null)
                 slider.ReleaseProgress();
         }
+
+        void IUiSlotContent.PlayEnter() => PlayEnterAnimation();
 
         public void PlayEnterAnimation()
         {

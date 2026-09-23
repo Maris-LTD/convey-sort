@@ -1944,7 +1944,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5924856972806744353, guid: 610b1b26e94c97640829a25f5df27d2c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7810806754180542345}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6169277949758822485, guid: 610b1b26e94c97640829a25f5df27d2c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4201554444812497073}
   m_SourcePrefab: {fileID: 100100000, guid: 610b1b26e94c97640829a25f5df27d2c, type: 3}
 --- !u!114 &626011312165796300 stripped
 MonoBehaviour:
@@ -2017,6 +2020,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45c3f42fa4e3095428c5a305fb98a1eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BottomTabVisual
+--- !u!1 &7502009429241992772 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6169277949758822485, guid: 610b1b26e94c97640829a25f5df27d2c, type: 3}
+  m_PrefabInstance: {fileID: 4432052550184717841}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4201554444812497073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7502009429241992772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f9d5844d8f50694b9aee2e80e1ce308, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.UiSlot
+  slotId: outgame.notifications
 --- !u!114 &7872583609161553131 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5818889703549360890, guid: 610b1b26e94c97640829a25f5df27d2c, type: 3}

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Games.Core.Economy;
+using Games.Core.Ui;
 using Sirenix.OdinInspector;
 using Spine;
 using Spine.Unity;
@@ -10,7 +11,7 @@ using UnityEngine.UI;
 
 namespace MNV
 {
-    public class ChestUI : MonoBehaviour
+    public class ChestUI : MonoBehaviour, IChestVisual
     {
         [SerializeField] private Button chestButton;
         [SerializeField] private SkeletonGraphic chestSpine;

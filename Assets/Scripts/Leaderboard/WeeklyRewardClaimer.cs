@@ -1,6 +1,8 @@
 using Cysharp.Threading.Tasks;
 using Electron.Eject;
 using Games.Core.Economy;
+using Games.Core.Services;
+using Games.Core.Ui;
 using UnityEngine;
 
 namespace MNV
@@ -11,6 +13,7 @@ namespace MNV
         [SerializeField] private string fallbackTitle = "Season Rewards!";
 
         [Inject] private readonly ILeaderboardService leaderboard;
+        [Inject] private readonly IGamePopup _gamePopup;
 
         private ILeaderboardService Leaderboard =>
             leaderboard ?? Eject.GetService<ILeaderboardService>();
@@ -37,7 +40,7 @@ namespace MNV
                 Leaderboard?.ClaimSeasonReward(rewards);
             }
 
-            ChestUI chest = FindChest(rank);
+            IChestVisual chest = FindChest(rank);
 
             try
             {
@@ -52,19 +55,22 @@ namespace MNV
             }
         }
 
-        private ChestUI FindChest(int rank)
+        private IChestVisual FindChest(int rank)
         {
             if (loopLeaderboard == null)
                 return null;
 
-            ChestUI chest = loopLeaderboard.GetMyChest();
-            return chest != null ? chest : loopLeaderboard.GetChestForRank(rank);
+            var chest = loopLeaderboard.GetMyChest();
+            if (chest == null)
+                chest = loopLeaderboard.GetChestForRank(rank);
+
+            return chest != null ? chest : null;
         }
 
         private async UniTask ShowFallbackAsync(RewardData[] rewards)
         {
-            PopupManager.Instance.Show<RewardPopup>().Setup(fallbackTitle, 100, rewards);
-            await UniTask.WaitUntil(() => !PopupManager.Instance.IsShowing<RewardPopup>());
+            _gamePopup.Show<RewardPopup>().Setup(fallbackTitle, 100, rewards);
+            await UniTask.WaitUntil(() => !_gamePopup.IsShowing<RewardPopup>());
         }
     }
 }

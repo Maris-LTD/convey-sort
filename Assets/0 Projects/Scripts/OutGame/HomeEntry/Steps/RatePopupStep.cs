@@ -2,12 +2,14 @@ using System.Collections;
 using Electron.Eject;
 using Games.Core.Services;
 using MNV;
+using Games.Core.Ui;
 
 namespace BallSort.OutGame.HomeEntry.Steps
 {
     public class RatePopupStep : HomeEntryStepComponent
     {
         [Inject] private readonly IGameUserData _gameUserData;
+        [Inject] private readonly IGamePopup _gamePopup;
 
         public override IEnumerator Run()
         {
@@ -17,8 +19,8 @@ namespace BallSort.OutGame.HomeEntry.Steps
             RatePopupGate.MarkShown();
             PopupManager.Instance.Show<RatePopup>();
 
-            yield return PopupWaits.Closed<RatePopup>();
-            yield return PopupWaits.Closed<RateThanksPopup>();
+            yield return PopupWaits.Closed<RatePopup>(_gamePopup);
+            yield return PopupWaits.Closed<RateThanksPopup>(_gamePopup);
         }
     }
 }

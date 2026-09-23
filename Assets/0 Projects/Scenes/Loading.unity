@@ -2429,7 +2429,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd013c6495f3456c8c1d662a4079a6fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.ServiceRegister
-  offerCatalog: {fileID: 11400000, guid: c2faae81d27363546801f1842dabb813, type: 2}
+  offers:
+    offerCatalog: {fileID: 11400000, guid: c2faae81d27363546801f1842dabb813, type: 2}
 --- !u!114 &1860573727
 MonoBehaviour:
   m_ObjectHideFlags: 0

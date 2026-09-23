@@ -1,8 +1,7 @@
 using System.Collections.Generic;
-using Games.Core.Economy;
 using UnityEngine;
 
-namespace MNV
+namespace Games.Core.Economy
 {
     [CreateAssetMenu(fileName = "RewardSpriteConfig", menuName = "Config/RewardSpriteConfig")]
     public class RewardSpriteConfig : ScriptableObject

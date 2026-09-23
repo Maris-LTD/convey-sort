@@ -1,10 +1,11 @@
 using Electron.Eject;
+using Games.Core.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace MNV.Monetization
 {
-    public class OfferButton : MonoBehaviour
+    public class OfferButton : MonoBehaviour, IUiSlotContent
     {
         [SerializeField] private string offerId;
         [SerializeField] private Button button;
@@ -34,6 +35,8 @@ namespace MNV.Monetization
         {
             gameObject.SetActive(_offerService.IsAvailable(offerId));
         }
+
+        void IUiSlotContent.PlayEnter() { }
 
         private void OnClick()
         {

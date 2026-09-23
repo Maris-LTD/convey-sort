@@ -1,7 +1,9 @@
 using System.Collections;
+using BallSort.MagicStreak;
 using MNV;
 using MNV.RewardFly;
 using UnityEngine;
+using Games.Core.Ui;
 
 namespace BallSort.OutGame.HomeEntry.Steps
 {
@@ -29,7 +31,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
 
             GameServices.RewardFly.Fly(new RewardFlyRequest
             {
-                RewardId = RewardIds.MagicStreakCrown,
+                RewardId = MagicStreakIds.CrownReward,
                 TargetId = RewardTargetId.MagicStreakCrown,
                 From = flySource,
                 Amount = pending,

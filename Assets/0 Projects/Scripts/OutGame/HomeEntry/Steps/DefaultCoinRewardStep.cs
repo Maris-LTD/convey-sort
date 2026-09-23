@@ -4,6 +4,7 @@ using Electron.Eject;
 using Games.Core.Economy;
 using Games.Core.Services;
 using MNV;
+using Games.Core.Ui;
 
 namespace BallSort.OutGame.HomeEntry.Steps
 {
@@ -11,6 +12,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
     {
         [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IGameUserData _gameUserData;
+        [Inject] private readonly IRewardDisplayState _rewardDisplay;
 
         public override IEnumerator Run()
         {
@@ -30,7 +32,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
             PopupManager.Instance.Show<RewardPopup>();
 
             yield return null;
-            yield return PopupWaits.RewardPopupDone();
+            yield return PopupWaits.RewardPopupDone(_rewardDisplay);
         }
     }
 }

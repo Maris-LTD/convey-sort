@@ -1,5 +1,6 @@
 using BallSort;
 using Electron.Eject;
+using Games.Core.Events;
 using Games.Core.Services;
 using Games.Core.Singletons;
 
@@ -30,7 +31,7 @@ namespace MNV
             // Save level result and progress to the next level
             UserData.LevelResult(true, _levelDataTracker.isFirstTry);
             UserData.AddLife(1, source: VCGames.LiveOps.Analytics.Game.Source.LevelWin);
-            LeaderboardScore.AddWin(_levelDataTracker.isFirstTry);
+            GameEventBus.Publish(new LevelCompletedEvent { Level = level, FirstTry = _levelDataTracker.isFirstTry });
         }
 
         public void OnLevelFailed(int level)

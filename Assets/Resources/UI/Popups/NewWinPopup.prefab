@@ -3267,6 +3267,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8996260001858111449}
   - component: {fileID: 7010671467645459346}
+  - component: {fileID: 4036697550814373633}
   m_Layer: 5
   m_Name: Content
   m_TagString: Untagged
@@ -3309,6 +3310,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 008f1be183f72cf498fd9e1ac7a3a9a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.SafeArea
+--- !u!114 &4036697550814373633
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3896012209183267330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f9d5844d8f50694b9aee2e80e1ce308, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.UiSlot
+  slotId: winpopup.extra
 --- !u!1 &4052402904602521727
 GameObject:
   m_ObjectHideFlags: 0
@@ -4076,7 +4090,6 @@ MonoBehaviour:
     adsNextButton: {fileID: 1027142990930680549}
     layoutGroup: {fileID: 573685411081994783}
     perfectAnimator: {fileID: 2025349427651652672}
-  offerCatalog: {fileID: 11400000, guid: c2faae81d27363546801f1842dabb813, type: 2}
   removeAdsOfferId: remove_ads
 --- !u!1 &4593440599303664587
 GameObject:

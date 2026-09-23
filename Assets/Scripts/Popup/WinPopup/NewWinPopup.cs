@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using BallSort;
 using Games.Core.Services;
 using Games.Core.Ui;
-using MNV.Monetization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -37,7 +36,6 @@ namespace MNV.WinPopup
         [SerializeField] private WinFace normalFace;
         [SerializeField] private WinFace hardFace;
         [SerializeField] private WinFace superHardFace;
-        [SerializeField] private OfferCatalogConfig offerCatalog;
         [SerializeField] private string removeAdsOfferId = "remove_ads";
 
         private readonly float _coin = GameConfigAdapter.WinCoin;
@@ -45,12 +43,12 @@ namespace MNV.WinPopup
         private int _levelIndex;
         private WinFace _activeFace;
         private LoadingPopup _loadingPopup;
+        private readonly List<ILevelResultContent> _levelResultContents = new();
 
         [Inject] private readonly IGameAdsService gameAdsService;
         [Inject] private readonly ILevelFlowService levelFlowService;
         [Inject] private readonly IGameCoinData _gameCoinData;
-        [Inject] private readonly IOfferService _offerService;
-        [Inject] private readonly IOfferPopupRouter _offerRouter;
+        [Inject] private readonly IRemoveAdsGate _removeAdsGate;
         [Inject] private readonly IGameHaptic _haptic;
 
         protected override void Awake()
@@ -130,7 +128,9 @@ namespace MNV.WinPopup
             // Slider magic streak phải xét theo level VỪA CHƠI (_levelIndex), không theo
             // UserData.level (đã ++ trước khi win popup hiện) -> tránh rò slider sang màn
             // win của level ngay dưới mốc trigger (vd hiện ở "Level 19").
-            GetComponentInChildren<BallSort.MagicStreak.MagicStreakEndLevel>(true)?.Setup(_levelIndex);
+            GetComponentsInChildren(true, _levelResultContents);
+            for (int i = 0; i < _levelResultContents.Count; i++)
+                _levelResultContents[i].Setup(_levelIndex);
 
             _activeFace.defaultCoin.text = $"+{_coin * _coinMultiplier}";
             _activeFace.adsCoin.text = $"<sprite=0>{_coin * _coinMultiplier * AdsMultiplier}";
@@ -196,55 +196,16 @@ namespace MNV.WinPopup
 
         /// <summary>
         /// "Check offer" của AdsConfirmPopup → mở RemoveAdsOffer popup, đóng xong mới
-        /// load level tiếp. Present thẳng qua router, không qua OfferService.Show() vì
-        /// cái đó chặn ở ShowRule.levelUnlock (25) trong khi AdsConfirmGate mở từ 15.
+        /// load level tiếp.
         /// </summary>
         private void ShowRemoveAdsOfferThenNextLevel()
         {
-            IapOfferConfig offer = FindOffer(removeAdsOfferId);
-            IOfferPopup popup = null;
-
-            if (offer != null && _offerRouter != null)
-            {
-                popup = _offerRouter.Present(offer.PopupKind, p =>
-                {
-                    p.Setup(offer);
-
-                    void OnPurchased(string productId) => _offerService?.NotifyChanged();
-
-                    void OnClosed()
-                    {
-                        p.OnClosed -= OnClosed;
-                        p.ProductPurchased -= OnPurchased;
-                        ShowLoadingAndLoadNextLevel();
-                    }
-
-                    p.ProductPurchased += OnPurchased;
-                    p.OnClosed += OnClosed;
-                });
-            }
-            
-            if (popup == null)
+            if (_removeAdsGate == null || !_removeAdsGate.TryPresent(removeAdsOfferId, ShowLoadingAndLoadNextLevel))
             {
                 Debug.LogWarning($"[NewWinPopup] Không present được offer '{removeAdsOfferId}' " +
                                  "(offerCatalog chưa wire hoặc offerId sai) → load level tiếp.");
                 ShowLoadingAndLoadNextLevel();
             }
-        }
-
-        private IapOfferConfig FindOffer(string offerId)
-        {
-            if (offerCatalog == null || string.IsNullOrEmpty(offerId))
-                return null;
-
-            IReadOnlyList<IapOfferConfig> offers = offerCatalog.Offers;
-            for (int i = 0; i < offers.Count; i++)
-            {
-                if (offers[i] != null && offers[i].OfferId == offerId)
-                    return offers[i];
-            }
-
-            return null;
         }
 
         private void ShowLoadingAndLoadNextLevel()

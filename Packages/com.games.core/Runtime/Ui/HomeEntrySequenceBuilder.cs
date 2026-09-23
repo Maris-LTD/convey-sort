@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace BallSort.OutGame.HomeEntry
+namespace Games.Core.Ui
 {
     public class HomeEntrySequenceBuilder
     {

@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace BallSort.OutGame.HomeEntry
+namespace Games.Core.Ui
 {
     public class HomeEntrySequence
     {

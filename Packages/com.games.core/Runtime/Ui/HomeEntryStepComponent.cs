@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-namespace BallSort.OutGame.HomeEntry
+namespace Games.Core.Ui
 {
     // Base cho step cần [SerializeField] của riêng nó: gắn component lên GameObject
     // rồi kéo vào list "Extra Entry Steps" của HomePage.

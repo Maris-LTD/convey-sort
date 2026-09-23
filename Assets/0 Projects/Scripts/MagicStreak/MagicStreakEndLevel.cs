@@ -1,10 +1,11 @@
 using Electron.Eject;
+using Games.Core.Ui;
 using MNV;
 using UnityEngine;
 
 namespace BallSort.MagicStreak
 {
-    public class MagicStreakEndLevel : MonoBehaviour
+    public class MagicStreakEndLevel : MonoBehaviour, ILevelResultContent
     {
         [SerializeField] private CanvasGroup _canvasGroup;
 

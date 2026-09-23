@@ -4,5 +4,6 @@ namespace BallSort.Journey
     {
         public const string Event = "journey";
         public const string Source = "journey";
+        public const string Page = "journey";
     }
 }

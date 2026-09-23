@@ -1,8 +1,10 @@
 using System.Collections;
 using BallSort.MagicStreak;
 using Electron.Eject;
+using Games.Core.Services;
 using MNV;
 using UnityEngine;
+using Games.Core.Ui;
 
 namespace BallSort.OutGame.HomeEntry.Steps
 {
@@ -11,6 +13,9 @@ namespace BallSort.OutGame.HomeEntry.Steps
         [SerializeField] private HomeMagicStreakSliderView sliderView;
 
         [Inject] private readonly IMagicStreakController _controller;
+        [Inject] private readonly IGamePopup _gamePopup;
+        [Inject] private readonly IRewardGranter _rewardGranter;
+        [Inject] private readonly IRewardDisplayState _rewardDisplay;
 
         public override IEnumerator Run()
         {
@@ -37,12 +42,12 @@ namespace BallSort.OutGame.HomeEntry.Steps
                 yield break;
 
             _controller.PendingIntroPopup = false;
-            PopupManager.Instance.Show<MagicStreakPopUp>();
+            _gamePopup.Show<MagicStreakPopUp>();
 
             yield return null;
-            yield return PopupWaits.Closed<MagicStreakPopUp>();
-            yield return PopupWaits.Closed<MagicStreakInfoPopup>();
-            yield return PopupWaits.Closed<MagicStreakEventPopup>();
+            yield return PopupWaits.Closed<MagicStreakPopUp>(_gamePopup);
+            yield return PopupWaits.Closed<MagicStreakInfoPopup>(_gamePopup);
+            yield return PopupWaits.Closed<MagicStreakEventPopup>(_gamePopup);
         }
 
         private IEnumerator GrantLeftoverRewards()
@@ -51,12 +56,12 @@ namespace BallSort.OutGame.HomeEntry.Steps
             if (rewards.Count == 0)
                 yield break;
 
-            RewardGranter.GrantAll(rewards, VCGames.LiveOps.Analytics.Game.Source.MagicStreak, true);
+            _rewardGranter.GrantAll(rewards, MagicStreakIds.Source, true);
 
-            PopupManager.Instance.Show<RewardPopup>().Setup("Magic Streak!", 125, rewards.ToArray());
+            _gamePopup.Show<RewardPopup>().Setup("Magic Streak!", 125, rewards.ToArray());
 
             yield return null;
-            yield return PopupWaits.RewardPopupDone();
+            yield return PopupWaits.RewardPopupDone(_rewardDisplay);
         }
     }
 }

@@ -1,6 +1,6 @@
 using System.Collections;
 
-namespace BallSort.OutGame.HomeEntry
+namespace Games.Core.Ui
 {
     public interface IHomeEntryStep
     {

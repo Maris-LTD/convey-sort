@@ -1,13 +1,15 @@
 using System.Collections;
 using BallSort.Journey;
 using Electron.Eject;
-using MNV;
+using Games.Core.Services;
+using Games.Core.Ui;
 
 namespace BallSort.OutGame.HomeEntry.Steps
 {
     public class JourneyRewardStep : HomeEntryStepComponent
     {
         [Inject] private readonly IJourneyController _journeyController;
+        [Inject] private readonly IPageNavigator _pageNavigator;
 
         public override IEnumerator Run()
         {
@@ -17,7 +19,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
             _journeyController.RefreshPendingRewards();
 
             if (_journeyController.PendingChapterReward || _journeyController.PendingLevelReward)
-                PageManager.Instance.Open(PageType.Journey, force: true);
+                _pageNavigator?.Open(JourneyIds.Page, force: true);
 
             yield break;
         }
