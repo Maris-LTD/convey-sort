@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
+using Games.Core.Economy;
+using Games.Core.Ui;
 using MNV.RewardFly;
 using TMPro;
 using UnityEngine;

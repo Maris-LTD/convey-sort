@@ -1,6 +1,6 @@
 using System;
 
-namespace BallSort
+namespace Games.Core.Events
 {
     public interface IRequestBus
     {

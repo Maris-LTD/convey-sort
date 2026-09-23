@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace MNV
+namespace Games.Core.Singletons
 {
     public class SingletonDontDestroy<T> : MonoBehaviour where T : MonoBehaviour
     {

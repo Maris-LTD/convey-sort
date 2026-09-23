@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MNV
+namespace Games.Core.Singletons
 {
     public class MonoSingleton<T> : MonoBehaviour where T : MonoBehaviour
     {

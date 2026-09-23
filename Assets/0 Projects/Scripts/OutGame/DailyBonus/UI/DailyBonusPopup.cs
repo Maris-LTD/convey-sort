@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
+using Games.Core.Economy;
+using Games.Core.Ui;
 using MNV;
 using UnityEngine;
 using UnityEngine.UI;

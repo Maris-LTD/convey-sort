@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Games.Core.Economy;
 using UnityEngine;
 
 namespace MNV

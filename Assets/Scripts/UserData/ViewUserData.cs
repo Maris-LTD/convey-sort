@@ -1,3 +1,4 @@
+using Games.Core.Singletons;
 using Sirenix.OdinInspector;
 
 namespace MNV

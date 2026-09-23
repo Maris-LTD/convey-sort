@@ -1,4 +1,4 @@
-namespace MNV
+namespace Games.Core.Economy
 {
     public struct RewardData
     {

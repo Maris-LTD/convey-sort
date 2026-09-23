@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Games.Core.Economy;
 using MNV;
 using UnityEngine;
 

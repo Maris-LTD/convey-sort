@@ -1,6 +1,8 @@
 using BallSort;
 using DG.Tweening;
 using Electron.Eject;
+using Games.Core.Events;
+using Games.Core.Ui;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -191,7 +193,7 @@ namespace MNV
 
         private void ContinueAndHide(bool reward)
         {
-            _onHideComplete = () => GameplayEventBus.Publish<ContinueGameEvent>(new()
+            _onHideComplete = () => GameEventBus.Publish<ContinueGameEvent>(new()
             {
                 isReward = reward
             });

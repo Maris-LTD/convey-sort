@@ -1,9 +1,8 @@
 using System;
-using BallSort.Common.Singleton;
-using BallSort.Gameplay.Events;
 using Electron.Eject;
+using Games.Core.Singletons;
 
-namespace BallSort
+namespace Games.Core.Events
 {
     public class EventBusAdapter : PersistentMonoBehaviourSingleton<EventBusAdapter>, IEventBus, IEjectable
     {
@@ -15,27 +14,27 @@ namespace BallSort
 
         public void Publish<T>(T evt) where T : struct
         {
-            GameplayEventBus.Publish(evt);
+            GameEventBus.Publish(evt);
         }
 
         public void Subscribe<T>(Action<T> handler) where T : struct
         {
-            GameplayEventBus.Subscribe(handler);
+            GameEventBus.Subscribe(handler);
         }
 
         public void Unsubscribe<T>(Action<T> handler) where T : struct
         {
-            GameplayEventBus.Unsubscribe(handler);
+            GameEventBus.Unsubscribe(handler);
         }
 
         public IDisposable SubscribeAsDisposable<T>(Action<T> listener) where T : struct
         {
-            return GameplayEventBus.SubscribeAsDisposable(listener);
+            return GameEventBus.SubscribeAsDisposable(listener);
         }
 
         public void Clear()
         {
-            GameplayEventBus.Clear();
+            GameEventBus.Clear();
         }
 
         public void Register(IScope scope)

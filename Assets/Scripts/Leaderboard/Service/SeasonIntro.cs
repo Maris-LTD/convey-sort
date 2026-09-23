@@ -1,3 +1,5 @@
+using Games.Core.Economy;
+
 namespace MNV
 {
     public class SeasonIntro

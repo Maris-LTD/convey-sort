@@ -1,6 +1,7 @@
 using System;
 using DG.Tweening;
 using Electron.Eject;
+using Games.Core.Economy;
 using MNV;
 using TMPro;
 using UnityEngine;

@@ -1,4 +1,5 @@
 using System;
+using Games.Core.Economy;
 
 namespace MNV
 {

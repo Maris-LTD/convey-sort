@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Games.Core.Singletons;
+using Games.Core.Ui;
 using UnityEngine;
 using UnityEngine.Rendering;
 

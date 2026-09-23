@@ -1,4 +1,4 @@
-namespace BallSort
+namespace Games.Core.Utils
 {
     using System;
     using System.IO;

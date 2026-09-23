@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using DG.Tweening;
+using Games.Core.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;

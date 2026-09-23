@@ -1,11 +1,11 @@
 using System;
 
-namespace BallSort.Gameplay.Events
+namespace Games.Core.Events
 {
     /// <summary>
     /// A static wrapper around a default RequestBus instance for convenient global access.
     /// </summary>
-    public static class GameplayRequestBus
+    public static class GameRequestBus
     {
         private static readonly RequestBus _default = new();
 

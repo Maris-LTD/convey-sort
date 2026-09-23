@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Games.Core.Ui;
 using UnityEngine;
 
 namespace MNV

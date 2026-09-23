@@ -1,8 +1,9 @@
 using System;
 using BallSort;
-using BallSort.Common.Singleton;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
+using Games.Core.Events;
+using Games.Core.Singletons;
 
 namespace MNV.Monetization
 {

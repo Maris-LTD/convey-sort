@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
+using Games.Core.Economy;
 using MNV;
 using UnityEngine;
 

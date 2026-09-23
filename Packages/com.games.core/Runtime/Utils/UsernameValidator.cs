@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace MNV
+namespace Games.Core.Utils
 {
     public static class UsernameValidator
     {

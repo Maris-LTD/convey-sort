@@ -1,6 +1,6 @@
 using System;
 
-namespace BallSort.Gameplay.Events
+namespace Games.Core.Events
 {
     /// <summary>
     /// A disposable subscription handle that automatically unsubscribes a listener when disposed.

@@ -1,10 +1,9 @@
 using DG.Tweening;
 using Electron.Eject;
-using Games.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MNV
+namespace Games.Core.Ui
 {
     public abstract class PopupBase : MonoBehaviour
     {

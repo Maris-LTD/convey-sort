@@ -1,6 +1,6 @@
 using System;
 
-namespace MNV
+namespace Games.Core.Ui
 {
     [AttributeUsage(AttributeTargets.Class)]
     public class PopupPathAttribute : Attribute

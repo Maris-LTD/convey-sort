@@ -1,9 +1,8 @@
 using System;
-using BallSort.Common.Singleton;
-using BallSort.Gameplay.Events;
 using Electron.Eject;
+using Games.Core.Singletons;
 
-namespace BallSort
+namespace Games.Core.Events
 {
     public class RequestBusAdapter : PersistentMonoBehaviourSingleton<RequestBusAdapter>, IRequestBus, IEjectable
     {
@@ -15,32 +14,32 @@ namespace BallSort
 
         public void RegisterHandler<TRequest, TResponse>(Func<TRequest, TResponse> handler)
         {
-            GameplayRequestBus.RegisterHandler(handler);
+            GameRequestBus.RegisterHandler(handler);
         }
 
         public void UnregisterHandler<TRequest, TResponse>(Func<TRequest, TResponse> handler)
         {
-            GameplayRequestBus.UnregisterHandler(handler);
+            GameRequestBus.UnregisterHandler(handler);
         }
 
         public IDisposable RegisterHandlerAsDisposable<TRequest, TResponse>(Func<TRequest, TResponse> handler)
         {
-            return GameplayRequestBus.RegisterHandlerAsDisposable(handler);
+            return GameRequestBus.RegisterHandlerAsDisposable(handler);
         }
 
         public TResponse Request<TRequest, TResponse>(TRequest request)
         {
-            return GameplayRequestBus.Request<TRequest, TResponse>(request);
+            return GameRequestBus.Request<TRequest, TResponse>(request);
         }
 
         public bool TryRequest<TRequest, TResponse>(TRequest request, out TResponse response)
         {
-            return GameplayRequestBus.TryRequest(request, out response);
+            return GameRequestBus.TryRequest(request, out response);
         }
 
         public void Clear()
         {
-            GameplayRequestBus.Clear();
+            GameRequestBus.Clear();
         }
 
         public void Register(IScope scope)

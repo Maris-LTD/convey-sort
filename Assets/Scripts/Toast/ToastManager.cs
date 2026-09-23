@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Games.Core.Singletons;
 using UnityEngine;
 
 namespace MNV

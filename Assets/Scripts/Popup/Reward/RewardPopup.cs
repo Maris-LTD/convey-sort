@@ -3,6 +3,8 @@ using System.Linq;
 using BallSort;
 using DG.Tweening;
 using Electron.Eject;
+using Games.Core.Economy;
+using Games.Core.Ui;
 using MNV.RewardFly;
 using TMPro;
 using UnityEngine;

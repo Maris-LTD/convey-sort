@@ -1,5 +1,6 @@
 using System;
 using Cysharp.Threading.Tasks;
+using Games.Core.Economy;
 using MNV.Weekly;
 using UnityEngine;
 

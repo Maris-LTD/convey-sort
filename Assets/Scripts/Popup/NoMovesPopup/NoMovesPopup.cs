@@ -4,6 +4,8 @@ using BallSort.Adapter;
 using BallSort.Gameplay.Events;
 using DG.Tweening;
 using Electron.Eject;
+using Games.Core.Events;
+using Games.Core.Ui;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
@@ -63,7 +65,7 @@ namespace MNV
             _titleEndPosition = title.anchoredPosition;
             continueButton.onClick.AddListener(OnContinueClicked);
             giveUpButton.onClick.AddListener(OnGiveUpClicked);
-            GameplayEventBus.Subscribe<LevelSetUpEvent>(HandleLevelSetUp);
+            GameEventBus.Subscribe<LevelSetUpEvent>(HandleLevelSetUp);
         }
 
         private void HandleLevelSetUp(LevelSetUpEvent evt)
@@ -176,7 +178,7 @@ namespace MNV
                 return;
             }
 
-            _onHideComplete = () => GameplayEventBus.Publish<ContinueGameEvent>(new()
+            _onHideComplete = () => GameEventBus.Publish<ContinueGameEvent>(new()
             {
                 isReward = false
             });
@@ -192,7 +194,7 @@ namespace MNV
 
         private void OnDestroy()
         {
-            GameplayEventBus.Unsubscribe<LevelSetUpEvent>(HandleLevelSetUp);
+            GameEventBus.Unsubscribe<LevelSetUpEvent>(HandleLevelSetUp);
             _showSequence?.Kill();
         }
     }

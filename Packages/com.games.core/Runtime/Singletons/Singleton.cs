@@ -1,6 +1,6 @@
 using System;
 
-namespace BallSort.Common.Singleton
+namespace Games.Core.Singletons
 {
     /// <summary>
     /// Generic Singleton dạng POCO (Plain Old C# Object).

@@ -1,7 +1,7 @@
 using DG.Tweening;
 using UnityEngine;
 
-namespace MNV
+namespace Games.Core.Ui
 {
     public class SlidePage : PageBase
     {

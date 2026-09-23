@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace BallSort.Gameplay.Events
+namespace Games.Core.Events
 {
     /// <summary>
     /// A lightweight, type-safe, generic event bus for internal gameplay use.

@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using Electron.Eject;
+using Games.Core.Economy;
 using UnityEngine;
 
 namespace MNV

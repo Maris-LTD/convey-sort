@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using Games.Core.Economy;
 
 namespace MNV
 {

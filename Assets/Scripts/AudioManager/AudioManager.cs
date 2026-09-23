@@ -1,3 +1,4 @@
+using Games.Core.Singletons;
 using MNV;
 using UnityEngine;
 

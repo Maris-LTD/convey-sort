@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Games.Core.Economy;
+using Games.Core.Singletons;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;

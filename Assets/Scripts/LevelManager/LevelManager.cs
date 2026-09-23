@@ -1,5 +1,6 @@
 using BallSort;
 using Electron.Eject;
+using Games.Core.Singletons;
 
 namespace MNV
 {

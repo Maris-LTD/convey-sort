@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using BallSort.Analytics;
-using BallSort.Common.Singleton;
 using BallSort.OutGame;
 using BallSort.UserSegment;
 using Electron.Eject;
 using Games.Core;
+using Games.Core.Events;
+using Games.Core.Singletons;
 using MNV.Monetization;
 using UnityEngine;
 
