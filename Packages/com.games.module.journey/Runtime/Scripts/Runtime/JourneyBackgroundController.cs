@@ -36,7 +36,10 @@ namespace Games.Modules.Journey
             {
                 var bgSprite = chapterReward.RewardBackgroundSprite;
                 if (bgSprite != null)
+                {
                     _backgroundImage.sprite = bgSprite;
+                    _backgroundImage.enabled = true;
+                }
             }
         }
     }

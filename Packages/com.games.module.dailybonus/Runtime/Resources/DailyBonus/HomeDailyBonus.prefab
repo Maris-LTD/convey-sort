@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1001}
+  - component: {fileID: 8102147106259364816}
+  - component: {fileID: 1002}
+  - component: {fileID: 1003}
+  m_Layer: 5
+  m_Name: HomeDailyBonus
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1001
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8102147106259364816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3a3ef312d764ec78ef463dbf362156c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_0_Projects.Scripts.OutGame.DailyBonus.DailyBonusConfig
+  startAtLevel: 15
+  maxClaimDays: 15
+  d0Thresholds:
+    playSessionMinutes: 10
+    winSession: 15
+    playDayMinutes: 25
+    winDay: 25
+    loseStreakSameLevel: 3
+    loseSession: 5
+    loseDay: 8
+  d1PlusThresholds:
+    playSessionMinutes: 20
+    winSession: 15
+    playDayMinutes: 45
+    winDay: 25
+    loseStreakSameLevel: 3
+    loseSession: 6
+    loseDay: 10
+  fillerPool:
+  - itemType: 1
+    amounts:
+    - amount: 100
+      weight: 3
+    - amount: 200
+      weight: 3
+    - amount: 300
+      weight: 2
+    - amount: 500
+      weight: 1
+    - amount: 1000
+      weight: 1
+  - itemType: 2
+    amounts:
+    - amount: 15
+      weight: 3
+    - amount: 30
+      weight: 2
+    - amount: 60
+      weight: 1
+  - itemType: 3
+    amounts:
+    - amount: 1
+      weight: 2
+    - amount: 2
+      weight: 1
+  - itemType: 4
+    amounts:
+    - amount: 1
+      weight: 2
+    - amount: 2
+      weight: 1
+  - itemType: 5
+    amounts:
+    - amount: 1
+      weight: 2
+    - amount: 2
+      weight: 1
+  - itemType: 6
+    amounts:
+    - amount: 1
+      weight: 2
+    - amount: 2
+      weight: 1
+  debugAlwaysShow: 0
+  debugForceExceptionCase: 0
+--- !u!114 &1002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8c8132370764534b87afe2bc2e4f392, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallSort.OutGame.HomeEntry.Steps.DailyBonusStep
+  dailyBonusConfig: {fileID: 8102147106259364816}
+--- !u!114 &1003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b420e0a439a94547a5e3c19941c7d97e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.HomeEntryStepExport
+  slotId: home.entry.dailybonus
+  step: {fileID: 1002}

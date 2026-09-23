@@ -5,11 +5,11 @@ using Games.Core.Ui;
 
 namespace Games.Modules.Monetization
 {
-    public class OfferPopupsStep : HomeEntryStepComponent
+    public class OfferPopupsStep : IHomeEntryStep
     {
         [Inject] private readonly HomeOfferPresenter _offerPresenter;
 
-        public override IEnumerator Run()
+        public IEnumerator Run()
         {
             if (_offerPresenter == null)
                 yield break;
@@ -18,5 +18,7 @@ namespace Games.Modules.Monetization
             yield return null;
             yield return new WaitUntil(() => !_offerPresenter.IsRunning);
         }
+
+        public void Abort() { }
     }
 }

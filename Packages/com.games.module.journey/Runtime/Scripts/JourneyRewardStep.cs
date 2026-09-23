@@ -5,12 +5,12 @@ using Games.Core.Ui;
 
 namespace Games.Modules.Journey
 {
-    public class JourneyRewardStep : HomeEntryStepComponent
+    public class JourneyRewardStep : IHomeEntryStep
     {
         [Inject] private readonly IJourneyController _journeyController;
         [Inject] private readonly IPageNavigator _pageNavigator;
 
-        public override IEnumerator Run()
+        public IEnumerator Run()
         {
             if (_journeyController == null)
                 yield break;
@@ -22,5 +22,7 @@ namespace Games.Modules.Journey
 
             yield break;
         }
+
+        public void Abort() { }
     }
 }

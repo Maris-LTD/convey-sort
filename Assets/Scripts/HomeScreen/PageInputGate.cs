@@ -9,6 +9,7 @@ namespace MNV
     {
         [SerializeField] private GameObject blockRaycast;
         [SerializeField] private List<Button> blockedButtons = new();
+        [SerializeField] private List<Transform> blockedButtonRoots = new();
         [SerializeField] private bool blockPageSwipe = true;
 
         public virtual void SetBlocked(bool blocked)
@@ -20,6 +21,15 @@ namespace MNV
             {
                 if (blockedButtons[i] != null)
                     blockedButtons[i].interactable = !blocked;
+            }
+
+            for (int i = 0; i < blockedButtonRoots.Count; i++)
+            {
+                if (blockedButtonRoots[i] == null)
+                    continue;
+
+                foreach (Button button in blockedButtonRoots[i].GetComponentsInChildren<Button>(true))
+                    button.interactable = !blocked;
             }
 
             // blockRaycast nằm trong canvas của chính page nên PageSwipeInput không coi là
