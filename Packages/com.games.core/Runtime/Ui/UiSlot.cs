@@ -7,6 +7,7 @@ namespace Games.Core.Ui
     public class UiSlot : MonoBehaviour
     {
         [SerializeField] private string slotId;
+        [SerializeField] private int siblingIndex = -1;
 
         [Inject] private readonly IModuleUiRegistry _registry;
 
@@ -31,6 +32,8 @@ namespace Games.Core.Ui
 
             GameObject instance = Instantiate(prefab, transform, false);
             instance.name = prefab.name;
+            if (siblingIndex >= 0)
+                instance.transform.SetSiblingIndex(siblingIndex);
             _mounted[prefab] = instance;
             return instance;
         }

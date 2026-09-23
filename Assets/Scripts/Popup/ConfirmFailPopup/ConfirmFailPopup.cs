@@ -17,7 +17,7 @@ namespace MNV
         [SerializeField] private RectTransform resourceContainer;
         [SerializeField] private GameObject icon;
         [SerializeField] private TMP_Text quitText;
-        [SerializeField] private List<GameObject> holdOnObjects;
+        private readonly List<IHoldOnSlotContent> _holdOnContents = new();
 
         private Tween _sweepTween;
         private float _resourceWidth;
@@ -46,12 +46,11 @@ namespace MNV
             {
                 holdOnController.Init();
                 _resourceWidth = resourceContainer.GetChild(0).GetComponent<RectTransform>().rect.width;
-                holdOnObjects.ForEach(x => x.gameObject.SetActive(true));
             }
-            else
-            {
-                holdOnObjects.ForEach(x => x.gameObject.SetActive(false));
-            }
+
+            GetComponentsInChildren(true, _holdOnContents);
+            for (int i = 0; i < _holdOnContents.Count; i++)
+                _holdOnContents[i].SetHoldOnVisible(withHoldOn);
 
             _onConfirm = onConfirm;
         }

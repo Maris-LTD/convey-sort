@@ -10,20 +10,23 @@ namespace Games.Modules.MagicStreak
     [MovedFrom(true, sourceNamespace: "MNV", sourceAssembly: "Assembly-CSharp")]
     public class CrownHoldOnResourceBehaviour : IHoldOnResourceBehaviour
     {
-        [SerializeField] private UIStreak _uiStreak;
-        [SerializeField] private UIHideItemStreakEvent _hideItemStreakEvent;
+        [SerializeField] private Transform _owner;
 
         [Inject] private readonly IMagicStreakController _magicStreakController;
 
+        [NonSerialized] private UIStreak _uiStreak;
+        [NonSerialized] private UIHideItemStreakEvent _hideItemStreakEvent;
+
         public void OnShow()
         {
-            _uiStreak?.PlayLoseLoop(0, 0.3f);
+            FindInPopup(ref _uiStreak)?.PlayLoseLoop(0, 0.3f);
         }
 
         public void OnSetup(bool willShow)
         {
-            if (_hideItemStreakEvent != null)
-                _hideItemStreakEvent.Apply(willShow);
+            UIHideItemStreakEvent hideItemStreakEvent = FindInPopup(ref _hideItemStreakEvent);
+            if (hideItemStreakEvent != null)
+                hideItemStreakEvent.Apply(willShow);
         }
 
         public bool ShouldShow()
@@ -35,6 +38,16 @@ namespace Games.Modules.MagicStreak
         {
             var currentStreak = _magicStreakController.CurrentStreak;
             return $"x{MagicStreakEventController.GetMultiplier(currentStreak)}";
+        }
+
+        private T FindInPopup<T>(ref T cached) where T : Component
+        {
+            if (cached != null || _owner == null)
+                return cached;
+
+            PopupBase popup = _owner.GetComponentInParent<PopupBase>(true);
+            cached = popup != null ? popup.GetComponentInChildren<T>(true) : null;
+            return cached;
         }
     }
 }

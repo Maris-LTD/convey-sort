@@ -5,8 +5,7 @@ namespace MNV
 {
     public class HoldOnController : MonoBehaviour
     {
-        [SerializeField] private List<HoldOnResourceItem> resources = new();
-
+        private readonly List<HoldOnResourceItem> resources = new();
         private readonly List<HoldOnResourceItem> _activeResources = new();
         private int _currentResourceIndex;
 
@@ -14,6 +13,7 @@ namespace MNV
         {
             _activeResources.Clear();
             _currentResourceIndex = 0;
+            GetComponentsInChildren(true, resources);
 
             foreach (var r in resources)
             {

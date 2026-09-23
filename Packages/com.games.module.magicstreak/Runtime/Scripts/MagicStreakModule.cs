@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Electron.Eject;
 using Games.Core.Modules;
 using Games.Core.Services;
@@ -9,28 +10,39 @@ namespace Games.Modules.MagicStreak
     public class MagicStreakModule : ILiveOpsModule, IModuleSaveOwner
     {
         private const string ControllerPrefabPath = "MagicStreak/MagicStreakController";
-        private const string HomeTopBarSlot = "home.top_bar";
-        private const string HomePrefabPath = "MagicStreak/HomeMagicStreak";
+        private static readonly (string slot, string path)[] Mounts =
+        {
+            ("home.top_bar", "MagicStreak/HomeMagicStreak"),
+            ("losepopup.streak", "MagicStreak/LoseStreak"),
+            ("winpopup.extra", "MagicStreak/WinStreak"),
+            ("winpopup.legacy_extra", "MagicStreak/LegacyWinStreak"),
+            ("holdon.crown", "MagicStreak/HoldOnCrown"),
+        };
 
         [Inject] private readonly IModuleSaveStore _store;
         [Inject] private readonly IModuleUiRegistry _ui;
 
+        private readonly List<(string slot, GameObject prefab)> _mounted = new();
         private GameObject _controller;
-        private GameObject _homePrefab;
 
         public string ModuleId => MagicStreakSave.ModuleId;
 
         public void Install()
         {
             _controller = Object.Instantiate(Resources.Load<GameObject>(ControllerPrefabPath));
-            _homePrefab = Resources.Load<GameObject>(HomePrefabPath);
-            _ui.Provide(HomeTopBarSlot, _homePrefab);
+            foreach (var (slot, path) in Mounts)
+            {
+                GameObject prefab = Resources.Load<GameObject>(path);
+                _mounted.Add((slot, prefab));
+                _ui.Provide(slot, prefab);
+            }
         }
 
         public void Uninstall()
         {
-            _ui?.Withdraw(HomeTopBarSlot, _homePrefab);
-            _homePrefab = null;
+            foreach (var (slot, prefab) in _mounted)
+                _ui?.Withdraw(slot, prefab);
+            _mounted.Clear();
 
             if (_controller != null)
                 Object.Destroy(_controller);
