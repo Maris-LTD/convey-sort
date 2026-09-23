@@ -42,6 +42,7 @@ namespace BallSort.MagicStreak
         [SerializeField] private TextMeshProUGUI _previewText;
         
         [Inject] private readonly IMagicStreakController _magicStreakController;
+        private readonly MagicStreakSave _save = new();
 
         private int _milestoneIndex;
         private Action<UIRewardMagicStreak, int> _onClaim;
@@ -149,9 +150,9 @@ namespace BallSort.MagicStreak
             if (_magicStreakController == null) return;
 
             var rewardCtrl = _magicStreakController.RewardController;
-            int currentProgress = UserData.Data.magicStreakProgress;
+            int currentProgress = _save.Progress;
 
-            int claimedCount = UserData.Data.magicStreakClaimedMilestones;
+            int claimedCount = _save.ClaimedMilestones;
 
             bool isClaimed = rewardCtrl.IsClaimed(_milestoneIndex);
             bool isClaimable = !isClaimed && rewardCtrl.IsClaimable(_milestoneIndex, currentProgress);
@@ -192,7 +193,7 @@ namespace BallSort.MagicStreak
         private void UpdateVisualState(bool isClaimed, bool isClaimable, int claimedCount)
         {
             var rewardCtrl = _magicStreakController.RewardController;
-            int currentProgress = UserData.Data.magicStreakProgress;
+            int currentProgress = _save.Progress;
 
             // _bgItem: normal nếu đã nhận, active nếu chưa
             if (_bgItem != null)

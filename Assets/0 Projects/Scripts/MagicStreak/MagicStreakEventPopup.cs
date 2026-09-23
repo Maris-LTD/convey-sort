@@ -39,6 +39,7 @@ namespace BallSort.MagicStreak
 
         [Inject] private readonly IMagicStreakController _magicStreakController;
         [Inject] private readonly IRewardGranter _rewardGranter;
+        private readonly MagicStreakSave _save = new();
         
         public override void Init()
         {
@@ -89,7 +90,7 @@ namespace BallSort.MagicStreak
 
             KillIntroScroll();
 
-            if (UserData.Data.magicStreakIntroScrolled)
+            if (_save.IntroScrolled)
                 ScrollToCurrentProgress();
             else
                 PlayIntroScroll();
@@ -105,8 +106,8 @@ namespace BallSort.MagicStreak
         // user thấy toàn bộ dải reward trước khi bắt đầu nhận.
         private void PlayIntroScroll()
         {
-            UserData.Data.magicStreakIntroScrolled = true;
-            UserData.Save();
+            _save.IntroScrolled = true;
+            _save.Save();
 
             if (!TryGetNormalizedPosition(GetFocusMilestoneIndex(), out float target))
                 return;
@@ -169,9 +170,9 @@ namespace BallSort.MagicStreak
         private int GetFocusMilestoneIndex()
         {
             var rewardCtrl = _magicStreakController.RewardController;
-            var claimable = rewardCtrl.GetClaimableMilestones(UserData.Data.magicStreakProgress);
+            var claimable = rewardCtrl.GetClaimableMilestones(_save.Progress);
 
-            int index = claimable.Count > 0 ? claimable[^1] : UserData.Data.magicStreakClaimedMilestones;
+            int index = claimable.Count > 0 ? claimable[^1] : _save.ClaimedMilestones;
             return Mathf.Clamp(index, 0, rewardCtrl.GetTotalMilestones() - 1);
         }
         
@@ -188,7 +189,7 @@ namespace BallSort.MagicStreak
         {
             if (_magicStreakController == null) return;
 
-            var rewards = _magicStreakController.RewardController.ClaimUpTo(milestoneIndex, UserData.Data.magicStreakProgress);
+            var rewards = _magicStreakController.RewardController.ClaimUpTo(milestoneIndex, _save.Progress);
             if (rewards.Count == 0)
             {
                 Debug.LogWarning($"Cannot claim milestone {milestoneIndex}");

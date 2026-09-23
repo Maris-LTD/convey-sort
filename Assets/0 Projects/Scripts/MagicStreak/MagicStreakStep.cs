@@ -16,6 +16,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IRewardGranter _rewardGranter;
         [Inject] private readonly IRewardDisplayState _rewardDisplay;
+        private readonly MagicStreakSave _save = new();
 
         public override IEnumerator Run()
         {
@@ -52,7 +53,7 @@ namespace BallSort.OutGame.HomeEntry.Steps
 
         private IEnumerator GrantLeftoverRewards()
         {
-            var rewards = _controller.RewardController.ClaimAllAvailable(UserData.Data.magicStreakProgress);
+            var rewards = _controller.RewardController.ClaimAllAvailable(_save.Progress);
             if (rewards.Count == 0)
                 yield break;
 

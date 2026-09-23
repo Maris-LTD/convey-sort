@@ -39,10 +39,10 @@ namespace BallSort.MagicStreak
         [SerializeField] private float _losePunchScale = 1.12f;
 
         private const float StepDelay = 0.15f;
-        private const string ShownStreakKey = "MagicStreak_ShownStreak";
 
         [Inject] private readonly IMagicStreakController _magicStreakController;
         [Inject] private readonly IGameAudio _gameAudio;
+        private readonly MagicStreakSave _save = new();
 
         private Tween _moveTween;
         private Tween _sizeTween;
@@ -77,13 +77,14 @@ namespace BallSort.MagicStreak
         // Ở max streak, count không tăng nữa nên mỗi lần mở UI sẽ diễn lại anim 4->5 vô nghĩa.
         private bool IsMaxStreakAlreadyShown(int streak)
         {
-            return streak >= _streakItems.Length && PlayerPrefs.GetInt(ShownStreakKey, 0) >= streak;
+            return streak >= _streakItems.Length && _save.ShownStreak >= streak;
         }
 
         private void MarkShown(int streak)
         {
-            if (PlayerPrefs.GetInt(ShownStreakKey, 0) == streak) return;
-            PlayerPrefs.SetInt(ShownStreakKey, streak);
+            if (_save.ShownStreak == streak) return;
+            _save.ShownStreak = streak;
+            _save.Save();
         }
 
         public void SetStreak(int streak)

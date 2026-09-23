@@ -15,6 +15,7 @@ namespace BallSort.MagicStreak
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameUserData _userData;
         [Inject] private readonly IGameAnalytics _analytics;
+        private readonly MagicStreakSave _save = new();
 
         public event Action OnRewardClaim;
 
@@ -32,7 +33,7 @@ namespace BallSort.MagicStreak
 
         public void ConsumePendingProgress() => PendingProgress = 0;
 
-        public int CurrentStreak => UserData.Data.magicStreakCount;
+        public int CurrentStreak => _save.Count;
 
         public int TriggerLevel => TRIGGER_LEVEL;
 
@@ -82,17 +83,17 @@ namespace BallSort.MagicStreak
             get
             {
                 if (UserLevel < TRIGGER_LEVEL) return false;
-                if (UserData.Data.magicStreakEventCompleted)
+                if (_save.EventCompleted)
                     return false;
 
-                if (UserData.Data.magicStreakEventStartTimeTicks == 0)
+                if (_save.EventStartTimeTicks == 0)
                     return false;
 
                 return GetTimeRemaining() > TimeSpan.Zero;
             }
         }
 
-        public bool IsEventCompleted => UserData.Data.magicStreakEventCompleted;
+        public bool IsEventCompleted => _save.EventCompleted;
 
         /// <summary>
         /// Thời gian còn lại của event, tính trực tiếp từ data (nguồn chân lý).
@@ -100,11 +101,11 @@ namespace BallSort.MagicStreak
         /// </summary>
         private TimeSpan GetTimeRemaining()
         {
-            if (UserData.Data.magicStreakEventStartTimeTicks == 0)
+            if (_save.EventStartTimeTicks == 0)
                 return TimeSpan.Zero;
 
             // End time = end of Sunday of the week event was activated
-            DateTime startTime = new DateTime(UserData.Data.magicStreakEventStartTimeTicks);
+            DateTime startTime = new DateTime(_save.EventStartTimeTicks);
             DateTime endTime = CalculateEventEndTime(startTime);
 
             TimeSpan remaining = endTime - DateTime.UtcNow;
@@ -121,7 +122,7 @@ namespace BallSort.MagicStreak
             if (UserLevel < TRIGGER_LEVEL)
                 return;
 
-            if (UserData.Data.magicStreakEventStartTimeTicks == 0)
+            if (_save.EventStartTimeTicks == 0)
             {
                 _remainingTime = TimeSpan.Zero;
                 // Try auto-activate on Friday (weekly schedule)
@@ -156,7 +157,7 @@ namespace BallSort.MagicStreak
             if (IsEventCompleted)
                 return false;
 
-            if (UserData.Data.magicStreakEventStartTimeTicks != 0)
+            if (_save.EventStartTimeTicks != 0)
                 return false;
 
             if (UserLevel < TRIGGER_LEVEL)
@@ -183,18 +184,18 @@ namespace BallSort.MagicStreak
         /// </summary>
         private void TryResetForNewWeek()
         {
-            if (UserData.Data.magicStreakActivationWeek == 0)
+            if (_save.ActivationWeek == 0)
                 return;
 
-            if (UserData.Data.magicStreakActivationWeek == GetISOWeekNumber(DateTime.UtcNow))
+            if (_save.ActivationWeek == GetISOWeekNumber(DateTime.UtcNow))
                 return;
 
             if (GetTimeRemaining() > TimeSpan.Zero)
                 return;
 
-            UserData.Data.magicStreakEventStartTimeTicks = 0;
-            UserData.Data.magicStreakEventCompleted = false;
-            UserData.Save();
+            _save.EventStartTimeTicks = 0;
+            _save.EventCompleted = false;
+            _save.Save();
 
             _remainingTime = TimeSpan.Zero;
         }
@@ -216,7 +217,7 @@ namespace BallSort.MagicStreak
         /// </summary>
         private bool IsFirstTriggerAtLevel()
         {
-            return UserLevel == TRIGGER_LEVEL && UserData.Data.magicStreakActivationWeek == 0;
+            return UserLevel == TRIGGER_LEVEL && _save.ActivationWeek == 0;
         }
 
         /// <summary>
@@ -224,11 +225,11 @@ namespace BallSort.MagicStreak
         /// </summary>
         private bool IsAlreadyActivatedThisWeek()
         {
-            if (UserData.Data.magicStreakActivationWeek == 0)
+            if (_save.ActivationWeek == 0)
                 return false;
 
             int currentWeek = GetISOWeekNumber(DateTime.UtcNow);
-            return UserData.Data.magicStreakActivationWeek == currentWeek;
+            return _save.ActivationWeek == currentWeek;
         }
 
         /// <summary>
@@ -255,14 +256,14 @@ namespace BallSort.MagicStreak
             DateTime eventEnd = CalculateEventEndTime(now);
             DateTime eventStart = eventEnd.AddHours(-EVENT_DURATION_HOURS);
 
-            UserData.Data.magicStreakEventStartTimeTicks = eventStart.Ticks;
-            UserData.Data.magicStreakCount = 1;
-            UserData.Data.magicStreakProgress = 0;
-            UserData.Data.magicStreakClaimedMilestones = 0;
-            UserData.Data.magicStreakEventCompleted = false;
-            UserData.Data.magicStreakActivationWeek = GetISOWeekNumber(now);
-            UserData.Data.magicStreakIntroScrolled = false;
-            UserData.Save();
+            _save.EventStartTimeTicks = eventStart.Ticks;
+            _save.Count = 1;
+            _save.Progress = 0;
+            _save.ClaimedMilestones = 0;
+            _save.EventCompleted = false;
+            _save.ActivationWeek = GetISOWeekNumber(now);
+            _save.IntroScrolled = false;
+            _save.Save();
 
             // Event mới reset progress về 0 → pending của event cũ không còn nghĩa lý.
             PendingProgress = 0;
@@ -311,9 +312,9 @@ namespace BallSort.MagicStreak
 
         private void EndEvent()
         {
-            UserData.Data.magicStreakEventCompleted = true;
-            UserData.Data.magicStreakCount = 0;
-            UserData.Save();
+            _save.EventCompleted = true;
+            _save.Count = 0;
+            _save.Save();
 
             PendingProgress = 0;
 
@@ -321,7 +322,7 @@ namespace BallSort.MagicStreak
 
             // Chỉ show complete popup khi còn reward chưa nhận (còn mốc claimable).
             bool hasUnclaimedReward =
-                RewardController.GetClaimableMilestones(UserData.Data.magicStreakProgress).Count > 0;
+                RewardController.GetClaimableMilestones(_save.Progress).Count > 0;
             PendingCompletePopup = hasUnclaimedReward;
         }
 
@@ -334,18 +335,18 @@ namespace BallSort.MagicStreak
             if (!IsEventActive)
                 return;
 
-            int currentStreak = UserData.Data.magicStreakCount;
+            int currentStreak = _save.Count;
             int multiplier = GetMultiplier(currentStreak);
 
-            UserData.Data.magicStreakProgress += multiplier;
+            _save.Progress += multiplier;
             PendingProgress += multiplier;
 
             if (currentStreak < MAX_STREAK)
             {
-                UserData.Data.magicStreakCount++;
+                _save.Count++;
             }
 
-            UserData.Save();
+            _save.Save();
         }
 
         private void OnLevelFailed(TrackLevelFailedEvent evt)
@@ -353,8 +354,8 @@ namespace BallSort.MagicStreak
             if (!IsEventActive)
                 return;
 
-            UserData.Data.magicStreakCount = 1;
-            UserData.Save();
+            _save.Count = 1;
+            _save.Save();
         }
 
         #endregion

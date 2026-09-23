@@ -30,6 +30,7 @@ namespace BallSort.MagicStreak
         
         [Inject] private readonly IMagicStreakController _magicStreakController;
         [Inject] private readonly IGamePopup _gamePopup;
+        private readonly MagicStreakSave _save = new();
 
         private int _lastStreak = -1;
         private int _lastProgress = -1;
@@ -114,7 +115,7 @@ namespace BallSort.MagicStreak
                 return;
 
             var rewardCtrl = ctrl.RewardController;
-            int currentProgress = Mathf.Max(0, UserData.Data.magicStreakProgress - _fill.Hold);
+            int currentProgress = Mathf.Max(0, _save.Progress - _fill.Hold);
             int currentStreak = ctrl.CurrentStreak;
             int nextIdx = rewardCtrl.GetNextClaimableMilestone();
 

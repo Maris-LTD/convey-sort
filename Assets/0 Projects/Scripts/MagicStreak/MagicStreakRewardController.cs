@@ -8,6 +8,7 @@ namespace BallSort.MagicStreak
     public class MagicStreakRewardController
     {
         private readonly MagicStreakRewardConfig _config;
+        private readonly MagicStreakSave _save = new();
 
         public MagicStreakRewardController(MagicStreakRewardConfig config)
         {
@@ -16,7 +17,7 @@ namespace BallSort.MagicStreak
 
         public int GetNextClaimableMilestone()
         {
-            int claimedCount = UserData.Data.magicStreakClaimedMilestones;
+            int claimedCount = _save.ClaimedMilestones;
             if (claimedCount >= _config.GetTotalMilestones())
                 return -1;
             return claimedCount;
@@ -25,7 +26,7 @@ namespace BallSort.MagicStreak
         public List<int> GetClaimableMilestones(int currentProgress)
         {
             var claimable = new List<int>();
-            int claimedCount = UserData.Data.magicStreakClaimedMilestones;
+            int claimedCount = _save.ClaimedMilestones;
             int accumulatedProgress = currentProgress;
 
             for (int i = claimedCount; i < _config.GetTotalMilestones(); i++)
@@ -69,20 +70,20 @@ namespace BallSort.MagicStreak
 
                 allRewards.AddRange(_config.GetRewardsForMilestone(milestoneIdx));
                 usedProgress += _config.GetProgressForMilestone(milestoneIdx);
-                UserData.Data.magicStreakClaimedMilestones = milestoneIdx + 1;
+                _save.ClaimedMilestones = milestoneIdx + 1;
             }
 
-            UserData.Data.magicStreakProgress = Mathf.Max(0, currentProgress - usedProgress);
-            UserData.Save();
+            _save.Progress = Mathf.Max(0, currentProgress - usedProgress);
+            _save.Save();
 
             return allRewards;
         }
 
         public void Reset()
         {
-            UserData.Data.magicStreakClaimedMilestones = 0;
-            UserData.Data.magicStreakProgress = 0;
-            UserData.Save();
+            _save.ClaimedMilestones = 0;
+            _save.Progress = 0;
+            _save.Save();
         }
 
         public int GetTotalMilestones() => _config.GetTotalMilestones();
@@ -91,7 +92,7 @@ namespace BallSort.MagicStreak
 
         public List<RewardData> GetRewardsForMilestone(int index) => _config.GetRewardsForMilestone(index);
 
-        public bool IsClaimed(int index) => index < UserData.Data.magicStreakClaimedMilestones;
+        public bool IsClaimed(int index) => index < _save.ClaimedMilestones;
 
         public bool IsClaimable(int index, int currentProgress) =>
             GetClaimableMilestones(currentProgress).Contains(index);
@@ -105,7 +106,7 @@ namespace BallSort.MagicStreak
         /// </summary>
         public float GetSegmentFill(int towardIndex, int currentProgress)
         {
-            int claimedCount = UserData.Data.magicStreakClaimedMilestones;
+            int claimedCount = _save.ClaimedMilestones;
             var maxProgress = claimedCount;
             var current = currentProgress;
             for (var i = claimedCount; i < _config.GetTotalMilestones(); i++)
