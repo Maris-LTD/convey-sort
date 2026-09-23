@@ -78,6 +78,7 @@ namespace MNV
 
     public class WelcomeBackService
     {
+        public const string ModuleId = "welcomeback";
         private const string SaveKey = "welcome_back_save";
 
         private readonly List<WelcomeBackConfig> configs;

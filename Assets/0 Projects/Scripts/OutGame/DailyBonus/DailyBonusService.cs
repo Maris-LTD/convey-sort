@@ -10,6 +10,7 @@ namespace _0_Projects.Scripts.OutGame.DailyBonus
 {
     public class DailyBonusService
     {
+        public const string ModuleId = "dailybonus";
         private const string SaveKey = "DailyBonus";
 
         private readonly DailyBonusConfig _dailyBonusConfig;

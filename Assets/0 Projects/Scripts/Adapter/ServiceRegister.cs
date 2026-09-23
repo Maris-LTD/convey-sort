@@ -28,8 +28,10 @@ namespace BallSort
 
         public void Register(IScope scope)
         {
-            EjectService<IModuleSaveStore>.Register(new PrefsModuleSaveStore());
-            EjectService<IModulePrefs>.Register(new PrefsModulePrefs());
+            var moduleSaveStore = new PrefsModuleSaveStore();
+            EjectService<IModuleSaveStore>.Register(moduleSaveStore);
+            EjectService<IModulePrefs>.Register(new PrefsModulePrefs(ModuleSaveMigration.LegacyPrefsRules));
+            ModuleSaveMigration.Run(moduleSaveStore);
 
             var shopData = new IAPDataConfig();
             EjectService<IShopData>.Register(shopData);

@@ -7,6 +7,7 @@ namespace MNV.Monetization
 {
     public class PrefsOfferHistory : IOfferHistory
     {
+        public const string ModuleId = "offerhistory";
         private const string SaveKey = "iap_offer_history";
 
         private readonly OfferHistorySaveData _data;

@@ -6,6 +6,7 @@ namespace MNV
 {
     public class LocalBotStorage : IBotStorage
     {
+        public const string BotsKeyPrefix = "bots_";
         private const string BotPrefsKeyPrefix = "LeaderboardBots_";
 
         public async UniTask SaveBotDataAsync(long seasonId, List<BotData> bots, Dictionary<BotType, BotActivity> previousSeasonActivities)

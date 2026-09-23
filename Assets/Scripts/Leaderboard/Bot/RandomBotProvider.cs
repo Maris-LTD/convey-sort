@@ -8,6 +8,7 @@ namespace MNV
 {
     public class RandomBotProvider : IBotProvider
     {
+        public const string PlayerScoreKeyPrefix = "score_";
         private const int AvatarCount = 6;
 
         [Inject] private readonly IBotConfig botConfigField;
