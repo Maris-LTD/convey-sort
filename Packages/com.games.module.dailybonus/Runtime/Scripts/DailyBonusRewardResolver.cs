@@ -5,7 +5,7 @@ using Games.Core.Economy;
 using Games.Core.Services;
 using Random = UnityEngine.Random;
 
-namespace _0_Projects.Scripts.OutGame.DailyBonus
+namespace Games.Modules.DailyBonus
 {
     public class DailyBonusRewardResolver
     {

@@ -1,4 +1,4 @@
-namespace _0_Projects.Scripts.OutGame.DailyBonus
+namespace Games.Modules.DailyBonus
 {
     public static class DailyBonusIds
     {

@@ -10,7 +10,7 @@ namespace BallSort
             new Games.Modules.WelcomeBack.WelcomeBackModule(),
             new BallSort.MagicStreak.MagicStreakModule(),
             new BallSort.Journey.JourneyModule(),
-            new BallSort.OutGame.DailyBonusModule(),
+            new Games.Modules.DailyBonus.DailyBonusModule(),
             new MNV.LeaderboardModule(),
         };
 

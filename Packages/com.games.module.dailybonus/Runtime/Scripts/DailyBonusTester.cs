@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using Electron.Eject;
 using Games.Core.Economy;
 using Games.Core.Services;
-using MNV;
 using UnityEngine;
 
-namespace BallSort.OutGame
+namespace Games.Modules.DailyBonus
 {
     /// <summary>
     /// CHỈ ĐỂ TEST UI: bơm quà giả vào DailyBonusPopup, bỏ qua Service/tracking/level.

@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using Games.Core.Economy;
-using MNV;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
-namespace _0_Projects.Scripts.OutGame.DailyBonus
+namespace Games.Modules.DailyBonus
 {
     public class DailyBonusFiller
     {

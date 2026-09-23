@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using Games.Core.Economy;
-using MNV;
 
-namespace BallSort.OutGame
+namespace Games.Modules.DailyBonus
 {
     public class DailyBonusResult
     {

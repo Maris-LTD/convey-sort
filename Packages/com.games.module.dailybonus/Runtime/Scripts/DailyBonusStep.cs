@@ -1,11 +1,10 @@
 using System.Collections;
 using Electron.Eject;
 using UnityEngine;
-using _0_Projects.Scripts.OutGame.DailyBonus;
 using Games.Core.Services;
 using Games.Core.Ui;
 
-namespace BallSort.OutGame.HomeEntry.Steps
+namespace Games.Modules.DailyBonus
 {
     public class DailyBonusStep : HomeEntryStepComponent
     {

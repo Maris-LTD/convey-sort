@@ -1,6 +1,6 @@
 using System;
 
-namespace BallSort.OutGame
+namespace Games.Modules.DailyBonus
 {
     [Serializable]
     public class DailyBonusSaveData

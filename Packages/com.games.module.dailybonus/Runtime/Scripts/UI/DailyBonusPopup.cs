@@ -6,11 +6,10 @@ using Electron.Eject;
 using Games.Core.Economy;
 using Games.Core.Services;
 using Games.Core.Ui;
-using MNV;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace BallSort.OutGame
+namespace Games.Modules.DailyBonus
 {
     [PopupPath("UI/Popups/DailyBonusPopup")]
     public class DailyBonusPopup : PopupBase

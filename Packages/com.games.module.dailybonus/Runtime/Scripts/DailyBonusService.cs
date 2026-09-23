@@ -1,11 +1,9 @@
 using System;
-using BallSort.OutGame;
 using Electron.Eject;
 using Games.Core.Services;
-using MNV;
 using UnityEngine;
 
-namespace _0_Projects.Scripts.OutGame.DailyBonus
+namespace Games.Modules.DailyBonus
 {
     public class DailyBonusService
     {

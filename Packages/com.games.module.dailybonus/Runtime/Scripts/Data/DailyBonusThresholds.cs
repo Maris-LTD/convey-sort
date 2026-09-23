@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace BallSort.OutGame
+namespace Games.Modules.DailyBonus
 {
     [Serializable]
     public class DailyBonusThresholds

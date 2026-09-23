@@ -1,7 +1,6 @@
-using BallSort.OutGame;
 using Games.Core.Services;
 
-namespace _0_Projects.Scripts.OutGame.DailyBonus
+namespace Games.Modules.DailyBonus
 {
     public readonly struct DailyBonusEligibilityResult
     {

@@ -9,7 +9,7 @@ using Spine.Unity;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace BallSort.OutGame
+namespace Games.Modules.DailyBonus
 {
     public class DailyBonusBoxUI : MonoBehaviour
     {

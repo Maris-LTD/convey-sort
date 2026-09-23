@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
-using BallSort.OutGame;
 using Games.Core.Economy;
-using MNV;
 using UnityEngine;
 
-namespace _0_Projects.Scripts.OutGame.DailyBonus
+namespace Games.Modules.DailyBonus
 {
     /// <summary>Một mức quà trong pool. <see cref="weight"/> = số slot mà mức này chiếm trong bảng
     /// config (Coin 100 xuất hiện 3 dòng -> weight 3), thay cho việc phải khai trùng 3 lần.</summary>

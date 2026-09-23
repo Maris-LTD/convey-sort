@@ -2,13 +2,13 @@ using Electron.Eject;
 using Games.Core.Modules;
 using Games.Core.Services;
 
-namespace BallSort.OutGame
+namespace Games.Modules.DailyBonus
 {
     public class DailyBonusModule : ILiveOpsModule, IModuleSaveOwner
     {
         [Inject] private readonly IModuleSaveStore _store;
 
-        public string ModuleId => _0_Projects.Scripts.OutGame.DailyBonus.DailyBonusService.ModuleId;
+        public string ModuleId => DailyBonusService.ModuleId;
 
         public void Install()
         {

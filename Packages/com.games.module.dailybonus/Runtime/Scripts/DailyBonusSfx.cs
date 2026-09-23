@@ -1,4 +1,4 @@
-namespace BallSort.OutGame
+namespace Games.Modules.DailyBonus
 {
     public static class DailyBonusSfx
     {
