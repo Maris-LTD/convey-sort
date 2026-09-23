@@ -3,7 +3,7 @@ using Electron.Eject;
 
 namespace MNV
 {
-    public class LevelManager : Singleton<LevelManager>
+    public class LevelManager : MonoSingleton<LevelManager>
     {
         [Inject] readonly IGameLiveData _gameLiveData;
         

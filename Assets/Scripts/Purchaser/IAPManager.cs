@@ -10,7 +10,7 @@ using LoaGame = VCGames.LiveOps.Analytics.Game;
 
 namespace MNV
 {
-    public class IAPManager : Singleton<IAPManager>
+    public class IAPManager : MonoSingleton<IAPManager>
     {
         private const float ProcessingTimeout = 60f;
 

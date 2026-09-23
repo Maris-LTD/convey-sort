@@ -1,4 +1,6 @@
 using DG.Tweening;
+using Electron.Eject;
+using Games.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,6 +20,8 @@ namespace MNV
         protected System.Action _onHideComplete;
         protected bool _invokeCallbackOnHide;
 
+        [Inject] private readonly IUiAnalytics _uiAnalytics;
+
         protected virtual void Awake()
         {
             foreach (var button in closeButtons)
@@ -34,8 +38,7 @@ namespace MNV
 
         private void OnCloseButtonClicked()
         {
-            BallSort.Analytics.GameScreenAnalytics.Click(
-                VCGames.LiveOps.Analytics.Game.ElementId.BtnClose);
+            _uiAnalytics?.Click(UiElement.Close);
             Hide();
         }
 

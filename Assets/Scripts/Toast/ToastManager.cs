@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MNV
 {
-    public class ToastManager : Singleton<ToastManager>
+    public class ToastManager : MonoSingleton<ToastManager>
     {
         [SerializeField] private ToastItem toastPrefab;
         [SerializeField] private Transform toastRoot;

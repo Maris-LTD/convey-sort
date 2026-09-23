@@ -4,6 +4,7 @@ using BallSort.Common.Singleton;
 using BallSort.OutGame;
 using BallSort.UserSegment;
 using Electron.Eject;
+using Games.Core;
 using MNV.Monetization;
 using UnityEngine;
 
@@ -41,6 +42,7 @@ namespace BallSort
 
             EjectService<IAdsConfigService>.Register(CreateAdsConfigService(segmentService));
             EjectService<IGameAdsService>.Register(new GameAdsManager());
+            EjectService<IUiAnalytics>.Register(new UiAnalyticsAdapter());
         }
 
         private void Start()
@@ -181,6 +183,7 @@ namespace BallSort
             EjectService<ISegmentTrackingStore>.Unregister();
             EjectService<IAdsConfigService>.Unregister();
             EjectService<IGameAdsService>.Unregister();
+            EjectService<IUiAnalytics>.Unregister();
 
             _adsImpressionSub?.Dispose();
             _adsImpressionSub = null;

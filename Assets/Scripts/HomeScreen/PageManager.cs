@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace MNV
 {
-    public class PageManager : Singleton<PageManager>
+    public class PageManager : MonoSingleton<PageManager>
     {
         [System.Serializable]
         public class PageData

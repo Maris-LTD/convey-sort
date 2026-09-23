@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace MNV
 {
-    public class ChestRewardBubbleManager : Singleton<ChestRewardBubbleManager>, IChestRewardBubble
+    public class ChestRewardBubbleManager : MonoSingleton<ChestRewardBubbleManager>, IChestRewardBubble
     {
         [SerializeField] private RewardBubble bubblePrefab;
         [SerializeField] private Transform bubbleRoot;
