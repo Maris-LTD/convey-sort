@@ -148,6 +148,7 @@ GameObject:
   - component: {fileID: 424602511728946133}
   - component: {fileID: 7997041452219899677}
   - component: {fileID: 255473210947372335}
+  - component: {fileID: 8263618363026187171}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -204,8 +205,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: -1
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: df46672136cb006479bf874d9db7c708, type: 2}
+  m_fontAsset: {fileID: 0}
+  m_sharedMaterial: {fileID: 0}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -285,6 +286,7 @@ GameObject:
   - component: {fileID: 5300294670793475336}
   - component: {fileID: 3020371371664837760}
   - component: {fileID: 3714424489316657368}
+  - component: {fileID: 6518095994941762321}
   m_Layer: 5
   m_Name: Text (TMP) (1)
   m_TagString: Untagged
@@ -341,8 +343,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: You will lost streak!
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: a4f4ee4ddf48249488c5dfb3ff29a188, type: 2}
+  m_fontAsset: {fileID: 0}
+  m_sharedMaterial: {fileID: 0}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -411,3 +413,29 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8263618363026187171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3785286521761932450}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: red_outline_underlay_shop_num
+--- !u!114 &6518095994941762321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1441009962525837176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: no_outline_brown_popup

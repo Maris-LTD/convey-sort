@@ -370,6 +370,7 @@ GameObject:
   - component: {fileID: 4714660929878080812}
   - component: {fileID: 5065608640305688928}
   - component: {fileID: 888309873686758258}
+  - component: {fileID: 5962109632486513166}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -426,8 +427,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Best Sale
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: e6c40f686159c254c94860af26ff3476, type: 2}
+  m_fontAsset: {fileID: 0}
+  m_sharedMaterial: {fileID: 0}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -512,3 +513,16 @@ MonoBehaviour:
   arcAngle: 23
   inverted: 0
   updateEveryFrame: 0
+--- !u!114 &5962109632486513166
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7681531246667105503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: blue_outline_underline
