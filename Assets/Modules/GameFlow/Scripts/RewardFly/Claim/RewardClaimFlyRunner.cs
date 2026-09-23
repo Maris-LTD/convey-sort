@@ -41,7 +41,7 @@ namespace Games.Modules.GameFlow
         }
 
         public static void Play(IReadOnlyList<RewardData> rewards, IReadOnlyList<RewardFlySource> sources,
-            RewardSpriteConfig icons)
+            IRewardIconProvider icons)
         {
             RewardClaimFlyRunner runner = _instance;
             if (runner != null)

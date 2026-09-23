@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/NoInternetPopup")]
+    [PopupPath("GameFlow/Popups/NoInternetPopup")]
     public class NoInternetPopup : PopupBase
     {
         [SerializeField] private Button continueButton;

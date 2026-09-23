@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/RetryPopup")]
+    [PopupPath("GameFlow/Popups/RetryPopup")]
     public class RetryPopup : PopupBase
     {
         [SerializeField] private Button retryButton;

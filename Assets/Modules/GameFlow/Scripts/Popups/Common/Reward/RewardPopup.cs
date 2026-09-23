@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/RewardPopup")]
+    [PopupPath("GameFlow/Popups/RewardPopup")]
     public class RewardPopup : PopupBase
     {
         private const int maxItemPerRow = 3;
@@ -23,7 +23,7 @@ namespace Games.Modules.GameFlow
         [SerializeField] private HorizontalLayoutGroup rowMid;
         [Header("Prefab")] [SerializeField] private RewardItemUI rewardItemPrefab;
 
-        [Header("Config")] [SerializeField] private RewardSpriteConfig spriteConfig;
+        [Inject] private readonly IRewardIconProvider _icons;
 
         [Header("Animation - Background")] [SerializeField]
         private float bgFadeDuration = 0.2f;
@@ -142,7 +142,7 @@ namespace Games.Modules.GameFlow
                 return;
 
             _userDismissed = false;
-            RewardClaimFlyRunner.Play(_rewards, _flySources, spriteConfig);
+            RewardClaimFlyRunner.Play(_rewards, _flySources, _icons);
         }
 
         public void Setup(string titleString, float fontSize = 100, params RewardData[] rewards)
@@ -303,8 +303,8 @@ namespace Games.Modules.GameFlow
 
         private Sprite GetSprite(ItemType itemType)
         {
-            if (spriteConfig != null)
-                return spriteConfig.GetSprite(itemType);
+            if (_icons != null)
+                return _icons.GetIcon(itemType);
             return null;
         }
 

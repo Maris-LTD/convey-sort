@@ -8,7 +8,7 @@ using Games.Core.Services;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/EditInfoPopup")]
+    [PopupPath("GameFlow/Popups/EditInfoPopup")]
     public class EditInfoPopup : PopupBase
     {
         [SerializeField] private Image img;

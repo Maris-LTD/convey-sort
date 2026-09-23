@@ -9,7 +9,7 @@ using TMPro;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/LosePopup")]
+    [PopupPath("GameFlow/Popups/LosePopup")]
     public class LosePopup : PopupBase, IPointerDownHandler, IPointerUpHandler
     {
         [SerializeField] private Button defaultContinueButton;

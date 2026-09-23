@@ -75,7 +75,9 @@ namespace BallSort
             EjectService<IRewardIconProvider>.Register(rewardItems);
             EjectService<IPlayerActivityLog>.Register(new PlayerActivityLogAdapter(segmentStore));
             EjectService<IRewardFly>.Register(new RewardFlyAdapter());
-            EjectService<IModuleUiRegistry>.Register(new ModuleUiRegistry());
+            var moduleUi = new ModuleUiRegistry();
+            EjectService<IModuleUiRegistry>.Register(moduleUi);
+            GameSlotContents.Provide(moduleUi);
             EjectService<ModuleInstaller>.Register(_modules);
         }
 

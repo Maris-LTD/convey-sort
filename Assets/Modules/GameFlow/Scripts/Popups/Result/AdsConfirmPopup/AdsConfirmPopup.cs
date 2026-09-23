@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/AdsConfirmPopup")]
+    [PopupPath("GameFlow/Popups/AdsConfirmPopup")]
     public class AdsConfirmPopup : PopupBase
     {
         [SerializeField] private Button continueWithAdsButton;

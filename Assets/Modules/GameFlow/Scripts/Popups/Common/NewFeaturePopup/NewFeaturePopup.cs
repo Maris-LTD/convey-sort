@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/NewFeaturePopup")]
+    [PopupPath("GameFlow/Popups/NewFeaturePopup")]
     public class NewFeaturePopup : PopupBase
     {
         [SerializeField] private Image featureIcon;

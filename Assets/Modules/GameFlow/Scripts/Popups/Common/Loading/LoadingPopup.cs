@@ -10,7 +10,7 @@ using Sequence = DG.Tweening.Sequence;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/LoadingPopup")]
+    [PopupPath("GameFlow/Popups/LoadingPopup")]
     public class LoadingPopup : PopupBase
     {
         [SerializeField] private Image maskImage;

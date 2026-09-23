@@ -7,7 +7,7 @@ using Games.Core.Services;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/InGameSettings")]
+    [PopupPath("GameFlow/Popups/InGameSettings")]
     public class InGameSettingsPopup : PopupSettings
     {
         [SerializeField] private Button retryButton;

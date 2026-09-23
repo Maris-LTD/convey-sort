@@ -9,7 +9,7 @@ using Electron.Eject;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/NewWinPopup")]
+    [PopupPath("GameFlow/Popups/NewWinPopup")]
     public class NewWinPopup : PopupBase
     {
         private const int AdsMultiplier = 2;

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/RateThanksPopup")]
+    [PopupPath("GameFlow/Popups/RateThanksPopup")]
     public class RateThanksPopup : PopupBase
     {
         [SerializeField] private TextMeshProUGUI txtMessage;

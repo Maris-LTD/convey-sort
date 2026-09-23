@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/MoreLives")]
+    [PopupPath("GameFlow/Popups/MoreLives")]
     public class MoreLivesPopup : PopupBase
     {
         [SerializeField] private Button btnGetMore;

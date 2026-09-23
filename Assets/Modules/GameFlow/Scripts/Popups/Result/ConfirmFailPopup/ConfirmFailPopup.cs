@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/ConfirmFailPopup")]
+    [PopupPath("GameFlow/Popups/ConfirmFailPopup")]
     public class ConfirmFailPopup : PopupBase
     {
         [SerializeField] private TMP_Text title;

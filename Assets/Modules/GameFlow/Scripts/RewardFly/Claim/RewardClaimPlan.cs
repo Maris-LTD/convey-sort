@@ -32,7 +32,7 @@ namespace Games.Modules.GameFlow
         /// <param name="sources">Vị trí icon tương ứng trong RewardPopup (index khớp rewards) để item bay
         /// ra đúng từ chỗ nó vừa hiện. Thiếu thì service tự lùi về centerFallback.</param>
         public static RewardClaimPlan Build(IReadOnlyList<RewardData> rewards, IReadOnlyList<RewardFlySource> sources,
-            RewardSpriteConfig icons, int cachedCoin)
+            IRewardIconProvider icons, int cachedCoin)
         {
             var plan = new RewardClaimPlan();
 
@@ -119,9 +119,9 @@ namespace Games.Modules.GameFlow
             return plan;
         }
 
-        private static Sprite GetIcon(RewardSpriteConfig icons, ItemType itemType)
+        private static Sprite GetIcon(IRewardIconProvider icons, ItemType itemType)
         {
-            return icons != null ? icons.GetSprite(itemType) : null;
+            return icons != null ? icons.GetIcon(itemType) : null;
         }
 
         private static RewardFlySource GetSource(IReadOnlyList<RewardFlySource> sources, int index)

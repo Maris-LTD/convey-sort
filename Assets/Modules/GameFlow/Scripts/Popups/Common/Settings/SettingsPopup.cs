@@ -7,7 +7,7 @@ using Games.Core.Services;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/Settings")]
+    [PopupPath("GameFlow/Popups/Settings")]
     public class PopupSettings : PopupBase
     {
         [SerializeField]

@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/NoMovesPopup")]
+    [PopupPath("GameFlow/Popups/NoMovesPopup")]
     public class NoMovesPopup : PopupBase
     {
         [SerializeField] private RectTransform title;

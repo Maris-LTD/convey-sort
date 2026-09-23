@@ -6,7 +6,7 @@ using System;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/Notify")]
+    [PopupPath("GameFlow/Popups/Notify")]
     public class NotifyPopup : PopupBase
     {
         [SerializeField] private TextMeshProUGUI txtTitle;

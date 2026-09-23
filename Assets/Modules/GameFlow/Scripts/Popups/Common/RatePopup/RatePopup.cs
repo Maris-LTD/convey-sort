@@ -12,7 +12,7 @@ using UnityEngine.iOS;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/RatePopup")]
+    [PopupPath("GameFlow/Popups/RatePopup")]
     public class RatePopup : PopupBase
     {
         [SerializeField] private Button btnLowRate;

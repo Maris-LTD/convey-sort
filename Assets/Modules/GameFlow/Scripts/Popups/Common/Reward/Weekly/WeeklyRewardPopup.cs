@@ -11,7 +11,7 @@ using Games.Core.Services;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/WeeklyRewardPopup")]
+    [PopupPath("GameFlow/Popups/WeeklyRewardPopup")]
     public class WeeklyRewardPopup : PopupBase
     {
         [Header("UI")]
@@ -22,7 +22,7 @@ namespace Games.Modules.GameFlow
 
         [Header("Prefab & Config")]
         [SerializeField] private RewardItemUI rewardItemPrefab;
-        [SerializeField] private RewardSpriteConfig spriteConfig;
+        [Inject] private readonly IRewardIconProvider _icons;
 
         [Header("Animation - Reward Fly")]
         [SerializeField] private float itemFlyDuration = 0.5f;
@@ -199,7 +199,7 @@ namespace Games.Modules.GameFlow
                 return;
 
             userDismissed = false;
-            RewardClaimFlyRunner.Play(rewards, flySources, spriteConfig);
+            RewardClaimFlyRunner.Play(rewards, flySources, _icons);
         }
 
         private void KillSequence()
@@ -283,8 +283,8 @@ namespace Games.Modules.GameFlow
 
         private Sprite GetSprite(ItemType itemType)
         {
-            if (spriteConfig != null)
-                return spriteConfig.GetSprite(itemType);
+            if (_icons != null)
+                return _icons.GetIcon(itemType);
             return null;
         }
 

@@ -8,7 +8,7 @@ using TMPro;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/QuitPopup")]
+    [PopupPath("GameFlow/Popups/QuitPopup")]
     public class QuitPopup : PopupBase
     {
         [Serializable]

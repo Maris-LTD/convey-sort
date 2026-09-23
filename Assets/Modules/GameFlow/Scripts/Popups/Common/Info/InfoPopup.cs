@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/InfoPopup")]
+    [PopupPath("GameFlow/Popups/InfoPopup")]
     public class InfoPopup : PopupBase
     {
         [SerializeField] private TextMeshProUGUI txt_userName;

@@ -7,7 +7,7 @@ using Electron.Eject;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/WinPopup")]
+    [PopupPath("GameFlow/Popups/WinPopup")]
     public class WinPopup : PopupBase
     {
         [SerializeField] private Button defaultNextButton;

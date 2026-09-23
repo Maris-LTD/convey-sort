@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Games.Modules.GameFlow
 {
-    [PopupPath("UI/Popups/WarningPopup")]
+    [PopupPath("GameFlow/Popups/WarningPopup")]
     public class WarningPopup : PopupBase
     {
         [SerializeField] private CanvasGroup contentCanvasGroup;
