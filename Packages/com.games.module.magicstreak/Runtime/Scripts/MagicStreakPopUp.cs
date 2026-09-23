@@ -1,11 +1,10 @@
 using Electron.Eject;
 using Games.Core.Services;
 using Games.Core.Ui;
-using MNV;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     [PopupPath("UI/Popups/MagicStreakPopup")]
     public class MagicStreakPopUp : PopupBase

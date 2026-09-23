@@ -1,16 +1,14 @@
 using System.Collections.Generic;
-using BallSort.Gameplay;
 using DG.Tweening;
 using Electron.Eject;
 using Games.Core.Economy;
 using Games.Core.Services;
 using Games.Core.Ui;
-using MNV;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     [PopupPath("UI/Popups/MagicStreakEventPopup")]
     public class MagicStreakEventPopup : PopupBase

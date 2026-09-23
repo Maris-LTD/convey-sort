@@ -1,6 +1,6 @@
 using System;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     public interface IMagicStreakController
     {

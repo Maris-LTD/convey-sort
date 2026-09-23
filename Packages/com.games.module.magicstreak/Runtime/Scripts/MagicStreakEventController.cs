@@ -4,10 +4,9 @@ using Electron.Eject;
 using Games.Core.Events;
 using Games.Core.Services;
 using Games.Core.Singletons;
-using MNV;
 using UnityEngine;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     public class MagicStreakEventController : SingletonDontDestroy<MagicStreakEventController>, IMagicStreakController, IEjectable
     {

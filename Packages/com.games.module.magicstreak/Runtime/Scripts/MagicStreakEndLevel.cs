@@ -1,10 +1,9 @@
 using Electron.Eject;
 using Games.Core.Services;
 using Games.Core.Ui;
-using MNV;
 using UnityEngine;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     public class MagicStreakEndLevel : MonoBehaviour, ILevelResultContent
     {

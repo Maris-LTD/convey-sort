@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     public class UIHideItemStreakEvent : MonoBehaviour
     {

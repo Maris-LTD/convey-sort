@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using Games.Core.Economy;
-using MNV;
 using UnityEngine;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     public class MagicStreakRewardController
     {

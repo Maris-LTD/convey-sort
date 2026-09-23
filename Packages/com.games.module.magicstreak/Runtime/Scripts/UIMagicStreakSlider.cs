@@ -2,13 +2,12 @@ using System;
 using DG.Tweening;
 using Electron.Eject;
 using Games.Core.Services;
-using MNV;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     public class UIMagicStreakSlider : MonoBehaviour, IPointerClickHandler
     {

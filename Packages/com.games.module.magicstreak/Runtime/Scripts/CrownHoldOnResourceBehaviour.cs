@@ -1,12 +1,13 @@
 using System;
 using Games.Core.Ui;
-using BallSort.MagicStreak;
 using Electron.Eject;
 using UnityEngine;
+using UnityEngine.Scripting.APIUpdating;
 
-namespace MNV
+namespace Games.Modules.MagicStreak
 {
     [Serializable]
+    [MovedFrom(true, sourceNamespace: "MNV", sourceAssembly: "Assembly-CSharp")]
     public class CrownHoldOnResourceBehaviour : IHoldOnResourceBehaviour
     {
         [SerializeField] private UIStreak _uiStreak;

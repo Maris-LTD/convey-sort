@@ -1,9 +1,8 @@
-using BallSort.MagicStreak;
 using Electron.Eject;
 using Games.Core.Ui;
 using UnityEngine;
 
-namespace BallSort.OutGame.HomeEntry
+namespace Games.Modules.MagicStreak
 {
     public class HomeMagicStreakSliderView : MonoBehaviour, IUiSlotContent
     {

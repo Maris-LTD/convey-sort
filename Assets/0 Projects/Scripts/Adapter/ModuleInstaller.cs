@@ -8,7 +8,7 @@ namespace BallSort
         private readonly List<ILiveOpsModule> _modules = new()
         {
             new Games.Modules.WelcomeBack.WelcomeBackModule(),
-            new BallSort.MagicStreak.MagicStreakModule(),
+            new Games.Modules.MagicStreak.MagicStreakModule(),
             new Games.Modules.Journey.JourneyModule(),
             new Games.Modules.DailyBonus.DailyBonusModule(),
             new Games.Modules.Leaderboard.LeaderboardModule(),

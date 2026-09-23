@@ -1,4 +1,4 @@
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     public static class MagicStreakSfx
     {

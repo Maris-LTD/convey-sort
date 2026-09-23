@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
 
     [RequireComponent(typeof(UIStreak))]

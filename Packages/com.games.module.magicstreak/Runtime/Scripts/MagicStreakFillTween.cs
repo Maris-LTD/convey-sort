@@ -3,7 +3,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     public class MagicStreakFillTween
     {

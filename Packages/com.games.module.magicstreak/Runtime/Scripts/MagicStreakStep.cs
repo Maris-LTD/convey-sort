@@ -1,12 +1,10 @@
 using System.Collections;
-using BallSort.MagicStreak;
 using Electron.Eject;
 using Games.Core.Services;
-using MNV;
 using UnityEngine;
 using Games.Core.Ui;
 
-namespace BallSort.OutGame.HomeEntry.Steps
+namespace Games.Modules.MagicStreak
 {
     public class MagicStreakStep : HomeEntryStepComponent
     {

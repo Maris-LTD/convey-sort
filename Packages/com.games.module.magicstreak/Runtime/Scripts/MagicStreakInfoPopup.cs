@@ -2,10 +2,9 @@ using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using Games.Core.Ui;
-using MNV;
 using UnityEngine;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     [PopupPath("UI/Popups/MagicStreakInfoPopup")]
     public class MagicStreakInfoPopup : PopupBase

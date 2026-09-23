@@ -2,7 +2,7 @@ using Electron.Eject;
 using Games.Core.Modules;
 using Games.Core.Services;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     public class MagicStreakModule : ILiveOpsModule, IModuleSaveOwner
     {

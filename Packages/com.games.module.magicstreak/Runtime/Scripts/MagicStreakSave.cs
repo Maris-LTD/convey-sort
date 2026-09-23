@@ -1,7 +1,7 @@
 using Electron.Eject;
 using Games.Core.Services;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     public class MagicStreakSave
     {

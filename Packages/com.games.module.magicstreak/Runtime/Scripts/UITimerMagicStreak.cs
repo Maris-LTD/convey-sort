@@ -3,7 +3,7 @@ using Electron.Eject;
 using TMPro;
 using UnityEngine;
 
-namespace BallSort.MagicStreak
+namespace Games.Modules.MagicStreak
 {
     [RequireComponent(typeof(TextMeshProUGUI))]
     public class UITimerMagicStreak : MonoBehaviour
