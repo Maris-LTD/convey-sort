@@ -56,7 +56,7 @@ namespace MNV
         {
             KillSequences();
             
-            _gameAudio.Play(SfxId.ToolTipOpen);
+            _gameAudio.PlaySfx(ChestSfx.ToolTipOpen);
 
             if (canvasGroup != null)
                 canvasGroup.alpha = 0f;

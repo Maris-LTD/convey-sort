@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using BallSort.Adapter;
 using Cysharp.Threading.Tasks;
 using Electron.Eject;
 using Games.Core.Services;
@@ -20,7 +19,7 @@ namespace MNV
         public async UniTask<int> GetMyRankAsync(SeasonInfo season, int myScore)
         {
             var provider = Eject.GetService<IBotProvider>() ?? botProvider ?? new RandomBotProvider();
-            var opponents = await provider.GenerateOpponentsAsync(season, GameConfigAdapter.LeaderboardBotCount);
+            var opponents = await provider.GenerateOpponentsAsync(season, LeaderboardRemoteConfig.BotCount);
 
             int rank = 1;
             for (int i = 0; i < opponents.Count; i++)
@@ -40,7 +39,7 @@ namespace MNV
         private async UniTask<List<LeaderboardEntry>> BuildBoardAsync(SeasonInfo season, int myScore)
         {
             var provider = Eject.GetService<IBotProvider>() ?? botProvider ?? new RandomBotProvider();
-            var list = await provider.GenerateOpponentsAsync(season, GameConfigAdapter.LeaderboardBotCount);
+            var list = await provider.GenerateOpponentsAsync(season, LeaderboardRemoteConfig.BotCount);
 
             list.Add(new LeaderboardEntry
             {

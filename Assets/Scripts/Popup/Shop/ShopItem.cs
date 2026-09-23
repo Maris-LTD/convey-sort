@@ -7,15 +7,20 @@ using Dreamteck;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using BallSort.OutGame;
+using Electron.Eject;
+using Games.Core.Ui;
 using BallSort.Analytics;                                  // ToEventValue()
-using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
+using PurchaseWhere = Games.Core.Economy.PurchaseWhere;
 
 namespace MNV
 {
     
     
-    public class ShopItem : MonoBehaviour
+    public class ShopItem : MonoBehaviour, IShopItem
     {
+        [Inject] private readonly IIapService _iapService;
+
         [Header("Inofrmation")]
         [SerializeField] private BundleDetail bundleDetail;
         [Header("UI")]
@@ -60,6 +65,12 @@ namespace MNV
         // 'where' do container sở hữu gói khai báo (mỗi ShopItem chỉ nằm trong đúng 1 container).
         private PurchaseWhere _offerWhere = PurchaseWhere.Shop;
         private bool _offerWhereAssigned;
+
+        public void Bind(string productId, PurchaseWhere where, Action onPurchased)
+        {
+            SetOfferWhere(where);
+            SetUp(_iapService.GetBundle(productId), onPurchased);
+        }
 
         public void SetOfferWhere(PurchaseWhere where)
         {

@@ -1,4 +1,4 @@
-using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
+using PurchaseWhere = Games.Core.Economy.PurchaseWhere;
 using Games.Core.Ui;
 
 namespace MNV.Monetization

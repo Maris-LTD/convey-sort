@@ -149,7 +149,7 @@ namespace BallSort.Journey
         public virtual void OnPointerClick(PointerEventData eventData)
         {
             if (string.IsNullOrEmpty(_previewText.text)) return;
-            _gameAudio?.PlaySfx((int)SfxId.ButtonClick);
+            _gameAudio?.PlaySfx(JourneySfx.ButtonClick);
             if (!_canShowPreview) return;
             _canShowPreview = false;
             DOTween.Sequence().Append(_previewLabel.DOScale(1f, 0.3f).SetEase(Ease.OutBack).SetLink(_previewLabel.gameObject).SetTarget(_previewLabel)).AppendInterval(1f).Append(_previewLabel.DOScale(0f, 0.3f).SetEase(Ease.InBack).SetLink(_previewLabel.gameObject).SetTarget(_previewLabel)).AppendCallback(() => _canShowPreview = true);

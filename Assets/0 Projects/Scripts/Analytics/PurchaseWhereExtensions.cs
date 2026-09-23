@@ -1,16 +1,8 @@
+using Games.Core.Economy;
 using LoaGame = VCGames.LiveOps.Analytics.Game;
 
 namespace BallSort.Analytics
 {
-    public enum PurchaseWhere
-    {
-        Shop = 0,
-        OutOfMovesPopup = 1,
-        StarterPack = 2,
-        MiniShop = 3,
-        RemoveAdsOffer = 4,
-    }
-
     public static class PurchaseWhereExtensions
     {
         public static string ToEventValue(this PurchaseWhere where)

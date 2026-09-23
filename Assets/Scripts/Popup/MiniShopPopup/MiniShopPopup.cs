@@ -6,7 +6,7 @@ using Electron.Eject;
 using Games.Core.Ui;
 using UnityEngine;
 using UnityEngine.UI;
-using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
+using PurchaseWhere = Games.Core.Economy.PurchaseWhere;
 
 namespace MNV
 {

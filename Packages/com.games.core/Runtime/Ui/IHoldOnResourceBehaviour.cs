@@ -1,4 +1,4 @@
-namespace MNV
+namespace Games.Core.Ui
 {
     public interface IHoldOnResourceBehaviour
     {

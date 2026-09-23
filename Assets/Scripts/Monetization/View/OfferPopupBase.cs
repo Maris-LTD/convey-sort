@@ -1,17 +1,14 @@
 using System;
 using System.Collections.Generic;
-using BallSort.OutGame;
-using Electron.Eject;
 using Games.Core.Ui;
 using UnityEngine;
-using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
+using PurchaseWhere = Games.Core.Economy.PurchaseWhere;
 
 namespace MNV.Monetization
 {
     public abstract class OfferPopupBase : PopupBase, IOfferPopup
     {
-        [SerializeField] protected List<ShopItem> shopItems = new();
-        [Inject] private readonly IIapService _iapService;
+        [SerializeField] protected List<MonoBehaviour> shopItems = new();
 
         protected IapOfferConfig Offer { get; private set; }
 
@@ -32,14 +29,12 @@ namespace MNV.Monetization
 
         protected abstract void BuildLayout();
 
-        protected void Bind(ShopItem item, string productId)
+        protected void Bind(MonoBehaviour item, string productId)
         {
             if (item == null || string.IsNullOrEmpty(productId))
                 return;
 
-            var bundle = _iapService.GetBundle(productId);
-            item.SetOfferWhere(OfferWhere);
-            item.SetUp(bundle, () => OnItemPurchased(productId));
+            ((IShopItem)item).Bind(productId, OfferWhere, () => OnItemPurchased(productId));
             item.gameObject.SetActive(true);
         }
 

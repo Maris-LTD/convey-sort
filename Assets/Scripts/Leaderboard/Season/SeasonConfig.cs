@@ -1,5 +1,3 @@
-using BallSort.Adapter;
-
 namespace MNV
 {
     public readonly struct SeasonConfig
@@ -19,7 +17,7 @@ namespace MNV
         {
             int day = 1, duration = 7, hour = 0;
 
-            string[] parts = GameConfigAdapter.LeaderboardSeasonConfig.Split(',');
+            string[] parts = LeaderboardRemoteConfig.SeasonSchedule.Split(',');
 
             if (parts.Length > 0) int.TryParse(parts[0], out day);
             if (parts.Length > 1) int.TryParse(parts[1], out duration);

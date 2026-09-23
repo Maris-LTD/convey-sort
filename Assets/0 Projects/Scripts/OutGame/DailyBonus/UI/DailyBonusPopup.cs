@@ -50,7 +50,7 @@ namespace BallSort.OutGame
         [SerializeField] private bool flyRewardToCenter;
 
         [Tooltip("Sfx phát khi quà bay tới center xong.")] [SerializeField]
-        private SfxId moveDoneSfx = SfxId.RewardAppear;
+        private int moveDoneSfx = DailyBonusSfx.RewardAppear;
 
         [SerializeField] private float moveDuration = 0.35f;
         [SerializeField] private float moveStagger = 0.1f;
@@ -393,7 +393,7 @@ namespace BallSort.OutGame
             yield return seq.WaitForCompletion();
             _moveTween = null;
 
-            _gameAudio?.PlaySfx((int)moveDoneSfx);
+            _gameAudio?.PlaySfx(moveDoneSfx);
 
             boxesPanel.SetActive(false);
         }

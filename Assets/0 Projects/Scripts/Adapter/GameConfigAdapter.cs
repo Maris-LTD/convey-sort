@@ -188,25 +188,11 @@ namespace BallSort.Adapter
             }
         }
 
-        // Format: startDayOfWeek(1=Mon..7=Sun),durationDays,startHour
-        public static string LeaderboardSeasonConfig
-        {
-            get
-            {
-                const string defaultValue = "1,7,0";
-                string remoteValue = RemoteConfigManager.GetString("LeaderboardSeasonConfig", defaultValue);
-                return string.IsNullOrEmpty(remoteValue) ? defaultValue : remoteValue;
-            }
-        }
-
         public static int LeaderboardFirstTryScore
             => RemoteConfigManager.GetInt("LeaderboardFirstTryScore", 3);
 
         public static int LeaderboardWinScore
             => RemoteConfigManager.GetInt("LeaderboardWinScore", 1);
-
-        public static int LeaderboardBotCount
-            => RemoteConfigManager.GetInt("LeaderboardBotCount", 29);
 
         public static int QuickSpamLevel
         {
@@ -214,16 +200,6 @@ namespace BallSort.Adapter
             {
                 const int defaultValue = 5;
                 int remoteValue = RemoteConfigManager.GetInt("QuickSpamLevel", defaultValue);
-                return remoteValue;
-            }
-        }
-
-        public static int LeaderboardUnlockLevel
-        {
-            get
-            {
-                const int defaultValue = 30;
-                int remoteValue = RemoteConfigManager.GetInt("LeaderboardUnlockLevel", defaultValue);
                 return remoteValue;
             }
         }

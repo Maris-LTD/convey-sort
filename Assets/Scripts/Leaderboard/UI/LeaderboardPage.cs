@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
 using BallSort;
-using BallSort.Adapter;
 using Cysharp.Threading.Tasks;
 using Electron.Eject;
 using Games.Core.Services;
 using Games.Core.Ui;
 using Games.Core.Utils;
-using MNV.RewardFly;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,6 +24,7 @@ namespace MNV
         [Inject] private readonly ILeaderboardService leaderboard;
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameUserData _userProfile;
+        [Inject] private readonly IRewardDisplayState _rewardDisplay;
         private readonly LeaderboardSave save = new();
 
         private bool loaded;
@@ -58,7 +57,7 @@ namespace MNV
             loopCts = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(
                 this.GetCancellationTokenOnDestroy());
 
-            var leaderboardUnlock = GameConfigAdapter.LeaderboardUnlockLevel;
+            var leaderboardUnlock = LeaderboardRemoteConfig.UnlockLevel;
 
             bool isUnlocked = _userProfile.Level >= leaderboardUnlock;
 
@@ -180,12 +179,12 @@ namespace MNV
                 EnsureValidUsername();
         }
 
-        private static async UniTask WaitClaimFlyAsync(System.Threading.CancellationToken ct)
+        private async UniTask WaitClaimFlyAsync(System.Threading.CancellationToken ct)
         {
-            if (!RewardClaimFlyRunner.IsPlaying)
+            if (!_rewardDisplay.IsBusy)
                 return;
 
-            await UniTask.WaitUntil(() => !RewardClaimFlyRunner.IsPlaying, cancellationToken: ct);
+            await UniTask.WaitUntil(() => !_rewardDisplay.IsBusy, cancellationToken: ct);
         }
 
     
@@ -261,7 +260,7 @@ namespace MNV
 
         private async UniTask<List<LeaderboardEntry>> LoadWithPopupAsync(bool matchmaking,System.Threading.CancellationToken ct)
         {
-            _gamePopup?.Show<FindOpponentPopup>().Setup(GameConfigAdapter.LeaderboardBotCount + 1, matchmaking);
+            _gamePopup?.Show<FindOpponentPopup>().Setup(LeaderboardRemoteConfig.BotCount + 1, matchmaking);
             try
             {
                 List<LeaderboardEntry> board = matchmaking

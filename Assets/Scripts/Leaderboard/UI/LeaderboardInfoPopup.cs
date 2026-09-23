@@ -42,7 +42,7 @@ namespace MNV
                 {
                     seq.InsertCallback(delay, () =>
                     {
-                        _gameAudio.Play(SfxId.ToolTipOpen);
+                        _gameAudio.PlaySfx(LeaderboardSfx.ToolTipOpen);
                     });
                 }
             }

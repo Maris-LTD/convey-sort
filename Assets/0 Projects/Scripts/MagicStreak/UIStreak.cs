@@ -221,7 +221,7 @@ namespace BallSort.MagicStreak
             if (_tooltipPanel == null || _tooltipText == null) return;
             if (index < 0 || index >= _streakItems.Length) return;
 
-            _gameAudio?.PlaySfx((int)SfxId.ButtonClick);
+            _gameAudio?.PlaySfx(MagicStreakSfx.ButtonClick);
 
 
             _tooltipSeq?.Kill();

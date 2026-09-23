@@ -4,7 +4,7 @@ using System.Linq;
 using BallSort.OutGame;
 using Electron.Eject;
 using UnityEngine;
-using PurchaseWhere = BallSort.Analytics.PurchaseWhere;
+using PurchaseWhere = Games.Core.Economy.PurchaseWhere;
 
 namespace MNV
 {
