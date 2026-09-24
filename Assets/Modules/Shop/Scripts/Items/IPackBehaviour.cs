@@ -4,7 +4,8 @@ namespace Games.Modules.Shop
     {
         Standard,
         Revive,
-        OneTime
+        OneTime,
+        Featured
     }
 
     public interface IPackBehaviour

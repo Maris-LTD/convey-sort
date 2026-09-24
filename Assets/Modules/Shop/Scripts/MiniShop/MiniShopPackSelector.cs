@@ -27,6 +27,23 @@ namespace Games.Modules.Shop
             if (validPacks.Count == 0)
                 return new List<string>();
 
+            var featuredIds = validPacks
+                .Where(p => p.Category == PackCategory.Featured)
+                .Take(MaxPacks)
+                .Select(p => p.Id)
+                .ToList();
+            validPacks.RemoveAll(p => featuredIds.Contains(p.Id));
+
+            var result = SelectByLastPurchase(validPacks, MaxPacks - featuredIds.Count);
+            featuredIds.AddRange(result);
+            return featuredIds;
+        }
+
+        private List<string> SelectByLastPurchase(List<ShopItem> validPacks, int maxPacks)
+        {
+            if (maxPacks <= 0 || validPacks.Count == 0)
+                return new List<string>();
+
             var coinPacks = validPacks.Where(p => p.Pack.productId.Contains("coin")).ToList();
 
             // Chưa mua gì (hoặc pack mua cuối đã bị ẩn/không có trong shop) -> mốc giá 0,
@@ -37,7 +54,7 @@ namespace Games.Modules.Shop
 
             var result = coinPacks
                 .OrderBy(p => Mathf.Abs(p.Pack.price - lastPrice))
-                .Take(CoinPackCount)
+                .Take(Mathf.Min(CoinPackCount, maxPacks))
                 .Select(p => p.Id)
                 .ToList();
 
@@ -45,7 +62,7 @@ namespace Games.Modules.Shop
             result.AddRange(validPacks
                 .Where(p => !result.Contains(p.Id))
                 .OrderBy(p => Mathf.Abs(p.Pack.price - lastPrice))
-                .Take(MaxPacks - result.Count)
+                .Take(maxPacks - result.Count)
                 .Select(p => p.Id));
 
             return result;

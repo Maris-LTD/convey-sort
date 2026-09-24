@@ -44,12 +44,12 @@ namespace Games.Modules.Shop
 
         private void OnEnable()
         {
-            _items ??=  GetComponentsInChildren<ShopItem>().ToList();
+            _items ??= GetComponentsInChildren<ShopItem>(true).ToList();
             foreach (var item in _items)
             {
                 item.SetUp(item.Id, RefreshItems);
             }
-            
+
             foreach (var spacingGroup in spacingGroups)
             {
                 spacingGroup.spacingObject.SetActive(spacingGroup.conditionObjects.Any(x => x.activeSelf));
@@ -62,14 +62,23 @@ namespace Games.Modules.Shop
             {
                 scrollRect.verticalNormalizedPosition = 1;
             }
-            
+
             _isInitialize = true;
             base.Show(fromRight);
-            _items ??= GetComponentsInChildren<ShopItem>().ToList();
-            for (int i = 0; i < _items.Count; i++)
+            _items ??= GetComponentsInChildren<ShopItem>(true).ToList();
+            PlaySweepAnimation();
+        }
+
+        private void PlaySweepAnimation()
+        {
+            int shown = 0;
+            foreach (var item in _items)
             {
-                var iDelay = i * delay;
-                _items[i].OnSweepAnimation(xOffset, iDelay, sweepDuration, curve);
+                if (!item.gameObject.activeSelf)
+                    continue;
+
+                item.OnSweepAnimation(xOffset, shown * delay, sweepDuration, curve);
+                shown++;
             }
         }
 
@@ -80,12 +89,7 @@ namespace Games.Modules.Shop
                 item.Refresh();
             }
             scrollRect.verticalNormalizedPosition = 1;
-            _items = GetComponentsInChildren<ShopItem>(false).ToList();
-            for (int i = 0; i < _items.Count; i++)
-            {
-                var iDelay = i * delay;
-                _items[i].OnSweepAnimation(xOffset, iDelay, sweepDuration, curve);
-            }
+            PlaySweepAnimation();
 
             foreach (var spacingGroup in spacingGroups)
             {
