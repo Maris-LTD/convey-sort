@@ -7,8 +7,14 @@ namespace BallSort
     public interface IGamePurchasedData
     {
         bool IsRemoveAdsPurchased();
+        void RecordPurchase(string productId, float price, string receipt);
         double LTV { get; }
         double MaxPurchase { get; }
+    }
+
+    public interface IUserDataDebug
+    {
+        void SetLevel(int level);
     }
 
     public interface IBallSortBoosterData : IGameBoosterData

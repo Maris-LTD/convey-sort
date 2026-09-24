@@ -6,7 +6,6 @@ using Electron.Eject;
 using Games.Core.Events;
 using Games.Core.Services;
 using Games.Modules.GameFlow;
-using MNV;
 
 namespace BallSort.Adapter
 {
@@ -15,6 +14,7 @@ namespace BallSort.Adapter
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IGameLiveData _gameLiveData;
+        [Inject] private readonly IGameUserData _gameUserData;
 
         private bool _hasTrackedLevel;
         private int _trackedLevel;
@@ -31,7 +31,7 @@ namespace BallSort.Adapter
         public void OnLevelFailed(int level, LevelType levelType)
         {
             if (TestSession.HasPendingLevel) return;
-            UserData.LevelResult(false, _isFirstTry);
+            _gameUserData.LevelResult(false, _isFirstTry);
             _eventBus.Publish(new LevelFailedEvent { Level = level });
             _eventBus.Publish(new TrackLevelFailedEvent { Level = level, Type = levelType });
         }
@@ -44,8 +44,8 @@ namespace BallSort.Adapter
                 return;
             }
             // Save level result and progress to the next level
-            UserData.LevelResult(true, _isFirstTry);
-            UserData.AddLife(1, source: VCGames.LiveOps.Analytics.Game.Source.LevelWin);
+            _gameUserData.LevelResult(true, _isFirstTry);
+            _gameLiveData.AddLife(1, source: VCGames.LiveOps.Analytics.Game.Source.LevelWin);
             _eventBus.Publish(new LevelCompletedEvent { Level = level, FirstTry = _isFirstTry });
 
             var winCoins = GameFlowConfig.WinCoin * GameFlowConfig.CoinMultiplier(levelType.ToDifficulty());

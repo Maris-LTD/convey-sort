@@ -1,6 +1,5 @@
 using Electron.Eject;
 using Games.Core.Services;
-using MNV;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -32,7 +31,7 @@ namespace BallSort.Gameplay
             target = Mathf.Max(0, target);
 
             _coinData.ReleaseCache(_coinData.CachedCoin);
-            _coinData.AddCoin(target - UserData.Data.coin);
+            _coinData.AddCoin(target - _coinData.Coin);
         }
     }
 }

@@ -1,4 +1,6 @@
 using System.Text;
+using Electron.Eject;
+using Games.Core.Services;
 using UnityEngine;
 
 namespace BallSort.Analytics.Amore
@@ -26,7 +28,7 @@ namespace BallSort.Analytics.Amore
             var sb = new StringBuilder(256);
             sb.Append("[Amore] ").Append(eventName).Append(' ');
 
-            Append(sb, "level_display", MNV.UserData.Level);
+            Append(sb, "level_display", Eject.GetService<IGameUserData>()?.Level ?? 0);
             Append(sb, "days_played", AmoreCoreLog.DayPlayed);
             Append(sb, "play_index", AmoreCoreLog.PlayIndex);
             sb.Append("| ");

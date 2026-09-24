@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using BallSort.Gameplay;
-using MNV;
+using Electron.Eject;
+using Games.Core.Services;
 using VCGames.LiveOps.Analytics;
 using VCGames.LiveOps.Analytics.Game;
 
@@ -61,13 +62,18 @@ namespace BallSort.Analytics
         // Số dư sau giao dịch để anti-cheat/economy soi bất thường.
         private static long BalanceOf(string resourceType)
         {
-            if (resourceType == ResourceType.Coin) return UserData.Data.coin;
-            if (resourceType == ResourceType.Life) return UserData.Data.life;
-            if (resourceType == ResourceType.BoosterUndo) return UserData.GetBoosterAmount(BoosterType.Undo);
-            if (resourceType == ResourceType.BoosterShuffle) return UserData.GetBoosterAmount(BoosterType.Shuffle);
-            if (resourceType == ResourceType.BoosterAddSlot) return UserData.GetBoosterAmount(BoosterType.AddSlot);
-            if (resourceType == ResourceType.BoosterRemoveColor) return UserData.GetBoosterAmount(BoosterType.RemoveColor);
+            if (resourceType == ResourceType.Coin) return Eject.GetService<IGameCoinData>()?.Coin ?? 0;
+            if (resourceType == ResourceType.Life) return Eject.GetService<IGameLiveData>()?.Life ?? 0;
+            if (resourceType == ResourceType.BoosterUndo) return BoosterAmount(BoosterType.Undo);
+            if (resourceType == ResourceType.BoosterShuffle) return BoosterAmount(BoosterType.Shuffle);
+            if (resourceType == ResourceType.BoosterAddSlot) return BoosterAmount(BoosterType.AddSlot);
+            if (resourceType == ResourceType.BoosterRemoveColor) return BoosterAmount(BoosterType.RemoveColor);
             return 0;
+        }
+
+        private static int BoosterAmount(BoosterType type)
+        {
+            return Eject.GetService<IBallSortBoosterData>()?.GetBoosterAmount(type) ?? 0;
         }
     }
 }

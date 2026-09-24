@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Games.Core.Services;
 using MNV;
@@ -25,6 +26,12 @@ namespace BallSort
         {
             var bought = UserData.Data.productBuyeds;
             return bought != null && bought.Any(x => x.productId.Contains(productIdPart));
+        }
+
+        public void RecordPurchase(string productId, float price, string receipt)
+        {
+            UserData.Data.productBuyeds ??= new List<ProductBuyed>();
+            UserData.AddProductBuyed(productId, price, 1, receipt);
         }
 
         public float HighestPurchasePrice => UserData.GetHighestPurchasedPrice()?.price ?? 0f;

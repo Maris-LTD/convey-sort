@@ -16,6 +16,7 @@ namespace BallSort.Gameplay
 
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly ILevelFlowService _levelFlowService;
+        [Inject] private readonly IUserDataDebug _userDataDebug;
         
         private LoadingPopup _loadingPopup;
         
@@ -27,7 +28,7 @@ namespace BallSort.Gameplay
         private void HandleGoToSpecificLevel()
         {
             var level = int.Parse(inputField.text);
-            UserData.Data.level = level;
+            _userDataDebug?.SetLevel(level);
             _loadingPopup = _gamePopup.Get<LoadingPopup>();
             if (_loadingPopup != null)
             {

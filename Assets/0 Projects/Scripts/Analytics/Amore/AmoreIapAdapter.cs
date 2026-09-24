@@ -1,4 +1,5 @@
-using MNV;
+using Electron.Eject;
+using Games.Core.Services;
 using LoaGame = VCGames.LiveOps.Analytics.Game;
 
 namespace BallSort.Analytics.Amore
@@ -23,7 +24,7 @@ namespace BallSort.Analytics.Amore
 
             var position = AmorePosition.ForPurchase(purchaseWhere);   // thêm giá trị shop
             var isFirst = AmoreAdsCounters.BuyIapCount <= 0;
-            var coinBefore = UserData.Data.coin;
+            var coinBefore = Eject.GetService<IGameCoinData>()?.Coin ?? 0;
 
             AmoreDebug.Event("IapSuccess",
                 ("position", position), ("pack_id", productId), ("is_first", isFirst),

@@ -1,5 +1,7 @@
 using System;
 using BallSort.Global;
+using Electron.Eject;
+using Games.Core.Services;
 using Firebase.Crashlytics;
 using Firebase.Extensions;
 using Firebase.Installations;
@@ -65,7 +67,11 @@ namespace MNV
 
             try
             {
-                level = UserData.Level;
+                IGameUserData userData = Eject.GetService<IGameUserData>();
+                if (userData == null)
+                    return;
+
+                level = userData.Level;
             }
             catch (Exception e)
             {

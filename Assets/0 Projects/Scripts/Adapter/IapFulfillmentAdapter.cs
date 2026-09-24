@@ -12,24 +12,17 @@ namespace BallSort
     {
         [Inject] private readonly IIapStore _store;
         [Inject] private readonly IGameContextService _context;
+        [Inject] private readonly IGamePurchasedData _purchases;
 
         public void Grant(string productId, IReadOnlyList<RewardData> rewards, string receipt, IapGrantReason reason)
         {
             if (_store == null || !_store.TryGetPack(productId, out IapPackInfo pack))
                 return;
 
-            if (reason == IapGrantReason.OwnedSync)
-            {
-                if (UserData.Data == null)
-                    return;
-
-                UserData.Data.productBuyeds ??= new List<ProductBuyed>();
-            }
-
             if (rewards != null && rewards.Count > 0)
                 RewardGranter.GrantAll(rewards, LoaGame.Source.Iap, addToCache: AddToCache(reason));
 
-            UserData.AddProductBuyed(productId, pack.Price, 1, receipt);
+            _purchases?.RecordPurchase(productId, pack.Price, receipt);
         }
 
         private bool AddToCache(IapGrantReason reason)
