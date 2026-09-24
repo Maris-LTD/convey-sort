@@ -367,10 +367,10 @@ namespace Games.Modules.MagicStreak
 
         private void InitTexts()
         {
-            int textCount = Mathf.Min(_streakTexts.Length, MagicStreakEventController.StreakMultipliers.Length);
+            int textCount = Mathf.Min(_streakTexts.Length, MagicStreakSettings.Config.StreakMultipliers.Count);
             for (var i = 0; i < textCount; i++)
             {
-                _streakTexts[i].text = "x" + MagicStreakEventController.StreakMultipliers[i];
+                _streakTexts[i].text = "x" + MagicStreakSettings.Config.StreakMultipliers[i];
             }
         }
 

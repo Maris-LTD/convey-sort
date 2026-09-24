@@ -12,9 +12,11 @@ namespace Games.Modules.WelcomeBack
         [Inject] private readonly IRewardDisplayState _rewardDisplay;
 
         private WelcomeBackService _service;
+        private WelcomeBackConfigTable _table;
 
-        private WelcomeBackService Service =>
-            _service ??= new WelcomeBackService(new WelcomeBackConfigFactory().Create());
+        private WelcomeBackConfigTable Table => _table != null ? _table : _table = WelcomeBackConfigTable.Load();
+
+        private WelcomeBackService Service => _service ??= new WelcomeBackService(Table.Tiers);
 
         public IEnumerator Run()
         {
@@ -27,7 +29,7 @@ namespace Games.Modules.WelcomeBack
 
             RewardData[] rewards = currentConfig.ToRewards();
             Service.Claim(currentConfig);
-            _rewardPresenter.ShowRewards("Welcome back!", 100, rewards);
+            _rewardPresenter.ShowRewards(Table.RewardTitle, 100, rewards);
 
             yield return null;
             yield return PopupWaits.RewardPopupDone(_rewardDisplay);

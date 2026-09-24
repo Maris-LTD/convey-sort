@@ -30,7 +30,7 @@ namespace Games.Modules.DailyBonus
             _activity = activity;
 
             _eligibility = new DailyBonusEligibility(activity);
-            _resolver = new DailyBonusRewardResolver();
+            _resolver = new DailyBonusRewardResolver(dailyBonusConfig.RewardRules);
             _filler = new DailyBonusFiller();
 
             Load();

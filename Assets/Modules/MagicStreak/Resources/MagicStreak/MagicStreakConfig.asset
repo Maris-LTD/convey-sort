@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6287ce6970e4dabb614e31e0dbb643e, type: 3}
+  m_Name: MagicStreakConfig
+  m_EditorClassIdentifier: Games.Modules.MagicStreak::Games.Modules.MagicStreak.MagicStreakConfig
+  triggerLevel: 20
+  eventDurationHours: 72
+  streakMultipliers: 01000000050000000a0000001900000064000000
+  milestones:
+  - requiredProgress: 5
+    rewards:
+    - itemType: 2
+      amount: 30
+  - requiredProgress: 200
+    rewards:
+    - itemType: 1
+      amount: 100
+  - requiredProgress: 300
+    rewards:
+    - itemType: 2
+      amount: 30
+  - requiredProgress: 300
+    rewards:
+    - itemType: 1
+      amount: 200
+  - requiredProgress: 500
+    rewards:
+    - itemType: 2
+      amount: 60
+  - requiredProgress: 500
+    rewards:
+    - itemType: 3
+      amount: 1
+  - requiredProgress: 600
+    rewards:
+    - itemType: 1
+      amount: 300
+  - requiredProgress: 600
+    rewards:
+    - itemType: 2
+      amount: 60
+  - requiredProgress: 800
+    rewards:
+    - itemType: 1
+      amount: 400
+  - requiredProgress: 500
+    rewards:
+    - itemType: 2
+      amount: 120
+  - requiredProgress: 600
+    rewards:
+    - itemType: 4
+      amount: 2
+  - requiredProgress: 600
+    rewards:
+    - itemType: 2
+      amount: 120
+  - requiredProgress: 800
+    rewards:
+    - itemType: 5
+      amount: 2
+  - requiredProgress: 1000
+    rewards:
+    - itemType: 1
+      amount: 2000
+  - requiredProgress: 600
+    rewards:
+    - itemType: 2
+      amount: 180
+  - requiredProgress: 600
+    rewards:
+    - itemType: 1
+      amount: 500
+  - requiredProgress: 800
+    rewards:
+    - itemType: 6
+      amount: 1
+  - requiredProgress: 800
+    rewards:
+    - itemType: 1
+      amount: 600
+  - requiredProgress: 1000
+    rewards:
+    - itemType: 2
+      amount: 360
+  - requiredProgress: 1200
+    rewards:
+    - itemType: 1
+      amount: 10000

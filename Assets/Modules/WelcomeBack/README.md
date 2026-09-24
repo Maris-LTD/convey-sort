@@ -19,6 +19,9 @@ Tháo: xoá thư mục `Assets/Modules/WelcomeBack/`, compiler báo lỗi đúng
 Đặt `UiSlot` (hoặc `HomeEntryStepSlot` cho `home.entry.*`) với các id sau; thiếu slot thì phần UI đó không hiện, không lỗi:
 - `home.entry.welcomeback`
 
+## Cấu hình
+`Resources/WelcomeBack/WelcomeBackConfig.asset` (`WelcomeBackConfigTable`): tiêu đề popup thưởng và danh sách tier (khoảng giờ offline, giới hạn nhận trọn đời/theo tháng, coin, phút mạng, booster 1–4). Thiếu asset thì không tier nào khớp và module không phát thưởng.
+
 ## Đổi art theo game
 Art mặc định (bản BallSort) nằm trong `Art/`, prefab trong `Prefabs/` và `Resources/`; sửa thẳng tại chỗ. `Art/Common` và `Prefabs/Common` là phần mang từ game sang.
 Khi cần nhận bản sửa lỗi: import lại gói nhưng chỉ tích các file `.cs`, để không đè art đã sửa.

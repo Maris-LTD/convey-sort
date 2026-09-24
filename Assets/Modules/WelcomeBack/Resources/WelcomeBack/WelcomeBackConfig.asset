@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3e175acd3f14678bd9c799dfb0566e7, type: 3}
+  m_Name: WelcomeBackConfig
+  m_EditorClassIdentifier: Games.Modules.WelcomeBack::Games.Modules.WelcomeBack.WelcomeBackConfigTable
+  rewardTitle: Welcome back!
+  tiers:
+  - id: 6h_24h
+    minOfflineHours: 6
+    maxOfflineHours: 24
+    limitType: 0
+    maxClaimCount: 1
+    coin: 100
+    liveMinutes: 60
+    booster1: 0
+    booster2: 0
+    booster3: 0
+    booster4: 0
+  - id: 1d_3d
+    minOfflineHours: 24
+    maxOfflineHours: 72
+    limitType: 1
+    maxClaimCount: 3
+    coin: 150
+    liveMinutes: 60
+    booster1: 1
+    booster2: 0
+    booster3: 0
+    booster4: 0
+  - id: 3d_7d
+    minOfflineHours: 72
+    maxOfflineHours: 168
+    limitType: 1
+    maxClaimCount: 2
+    coin: 300
+    liveMinutes: 60
+    booster1: 1
+    booster2: 1
+    booster3: 0
+    booster4: 0
+  - id: 7d_14d
+    minOfflineHours: 168
+    maxOfflineHours: 336
+    limitType: 1
+    maxClaimCount: 1
+    coin: 500
+    liveMinutes: 60
+    booster1: 1
+    booster2: 1
+    booster3: 0
+    booster4: 0
+  - id: over_14d
+    minOfflineHours: 336
+    maxOfflineHours: -1
+    limitType: 0
+    maxClaimCount: 1
+    coin: 1000
+    liveMinutes: 60
+    booster1: 1
+    booster2: 1
+    booster3: 1
+    booster4: 1

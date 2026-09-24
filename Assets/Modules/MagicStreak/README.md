@@ -35,6 +35,9 @@ Tháo: xoá thư mục `Assets/Modules/MagicStreak/`, compiler báo lỗi đúng
 ## Resources
 Mọi đường dẫn `Resources.Load` / `[PopupPath]` của module bắt đầu bằng `MagicStreak/`. Không đổi tên hay dời file trong `Resources/MagicStreak/`.
 
+## Cấu hình
+`Resources/MagicStreak/MagicStreakConfig.asset` (`MagicStreakConfig`): level mở event (`triggerLevel`), thời lượng event (`eventDurationHours`), hệ số nhân theo chuỗi thắng (`streakMultipliers`, độ dài mảng = chuỗi tối đa) và bảng mốc thưởng (`milestones`: điểm cần + danh sách quà). Editor và bản build dùng chung một bảng. Thiếu asset thì module chạy với bảng rỗng.
+
 ## Đổi art theo game
 Art mặc định (bản BallSort) nằm trong `Art/`, prefab trong `Prefabs/` và `Resources/`; sửa thẳng tại chỗ. `Art/Common` và `Prefabs/Common` là phần mang từ game sang.
 Khi cần nhận bản sửa lỗi: import lại gói nhưng chỉ tích các file `.cs`, để không đè art đã sửa.

@@ -17,10 +17,6 @@ namespace Games.Modules.MagicStreak
 
         public event Action OnRewardClaim;
 
-        private const int TRIGGER_LEVEL = 20;
-        private const int MAX_STREAK = 5;
-        private const int EVENT_DURATION_HOURS = 72;
-
         private List<IDisposable> _subscriptions = new();
         private MagicStreakRewardController _rewardController;
 
@@ -33,11 +29,13 @@ namespace Games.Modules.MagicStreak
 
         public int CurrentStreak => _save.Count;
 
-        public int TriggerLevel => TRIGGER_LEVEL;
+        public int TriggerLevel => Config.TriggerLevel;
 
         private int UserLevel => _userData?.Level ?? 0;
 
-        public MagicStreakRewardController RewardController => _rewardController ??= new MagicStreakRewardController(new MagicStreakRewardConfigFactory().Create());
+        private static MagicStreakConfig Config => MagicStreakSettings.Config;
+
+        public MagicStreakRewardController RewardController => _rewardController ??= new MagicStreakRewardController(new MagicStreakRewardConfig(Config.Milestones));
 
         private TimeSpan _remainingTime;
         public TimeSpan RemainingTime => _remainingTime > TimeSpan.Zero ? _remainingTime : TimeSpan.Zero;
@@ -80,7 +78,7 @@ namespace Games.Modules.MagicStreak
         {
             get
             {
-                if (UserLevel < TRIGGER_LEVEL) return false;
+                if (UserLevel < Config.TriggerLevel) return false;
                 if (_save.EventCompleted)
                     return false;
 
@@ -117,7 +115,7 @@ namespace Games.Modules.MagicStreak
 
         private void CheckEventExpired()
         {
-            if (UserLevel < TRIGGER_LEVEL)
+            if (UserLevel < Config.TriggerLevel)
                 return;
 
             if (_save.EventStartTimeTicks == 0)
@@ -137,13 +135,7 @@ namespace Games.Modules.MagicStreak
             }
         }
 
-        public static readonly int[] StreakMultipliers = { 1, 5, 10, 25, 100 };
-
-        public static int GetMultiplier(int streak)
-        {
-            int index = Mathf.Clamp(streak - 1, 0, StreakMultipliers.Length - 1);
-            return StreakMultipliers[index];
-        }
+        public static int GetMultiplier(int streak) => Config.GetMultiplier(streak);
 
         public bool TryStartEvent()
         {
@@ -158,7 +150,7 @@ namespace Games.Modules.MagicStreak
             if (_save.EventStartTimeTicks != 0)
                 return false;
 
-            if (UserLevel < TRIGGER_LEVEL)
+            if (UserLevel < Config.TriggerLevel)
                 return false;
 
             // Chỉ activate khi: đang trong window Fri-Sun, HOẶC là lần đầu tiên user chạm level 30.
@@ -215,7 +207,7 @@ namespace Games.Modules.MagicStreak
         /// </summary>
         private bool IsFirstTriggerAtLevel()
         {
-            return UserLevel == TRIGGER_LEVEL && _save.ActivationWeek == 0;
+            return UserLevel == Config.TriggerLevel && _save.ActivationWeek == 0;
         }
 
         /// <summary>
@@ -252,7 +244,7 @@ namespace Games.Modules.MagicStreak
         {
             DateTime now = DateTime.UtcNow;
             DateTime eventEnd = CalculateEventEndTime(now);
-            DateTime eventStart = eventEnd.AddHours(-EVENT_DURATION_HOURS);
+            DateTime eventStart = eventEnd.AddHours(-Config.EventDurationHours);
 
             _save.EventStartTimeTicks = eventStart.Ticks;
             _save.Count = 1;
@@ -304,7 +296,7 @@ namespace Games.Modules.MagicStreak
             else
             {
                 // Outside Fri-Sun: end at now + 72h
-                return activationTime.AddHours(EVENT_DURATION_HOURS);
+                return activationTime.AddHours(Config.EventDurationHours);
             }
         }
 
@@ -339,7 +331,7 @@ namespace Games.Modules.MagicStreak
             _save.Progress += multiplier;
             PendingProgress += multiplier;
 
-            if (currentStreak < MAX_STREAK)
+            if (currentStreak < Config.MaxStreak)
             {
                 _save.Count++;
             }

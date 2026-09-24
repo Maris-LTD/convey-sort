@@ -37,7 +37,8 @@ namespace Games.Modules.DailyBonus
         }
     }
 
-    public class DailyBonusConfig : MonoBehaviour
+    [CreateAssetMenu(fileName = nameof(DailyBonusConfig), menuName = "Games/DailyBonus/" + nameof(DailyBonusConfig))]
+    public class DailyBonusConfig : ScriptableObject
     {
         [Header("Config")] [SerializeField] private int startAtLevel = 15;
 
@@ -48,6 +49,8 @@ namespace Games.Modules.DailyBonus
 
         [Tooltip("Pool quà cho 8 ô thua. Mỗi group = 1 cột trong bảng config.")]
         [SerializeField] private List<DailyBonusRewardGroup> fillerPool = new();
+
+        [SerializeField] private DailyBonusRewardRules rewardRules = new();
 
         [Header("Debug")]
         [SerializeField] private bool debugAlwaysShow;
@@ -60,8 +63,9 @@ namespace Games.Modules.DailyBonus
 
         // = 0 thì HasClaimedAllDays luôn true -> popup không bao giờ hiện và chết âm thầm.
         public int MaxClaimDays => Mathf.Max(1, maxClaimDays);
-        public bool DebugAlwaysShow => debugAlwaysShow;
-        public bool DebugForceExceptionCase => debugForceExceptionCase;
+        public bool DebugAlwaysShow => debugAlwaysShow && Debug.isDebugBuild;
+        public bool DebugForceExceptionCase => debugForceExceptionCase && Debug.isDebugBuild;
+        public DailyBonusRewardRules RewardRules => rewardRules;
         
         public DailyBonusThresholds GetThresholds(bool isD0)=> isD0? d0Thresholds : d1PlusThresholds;
 

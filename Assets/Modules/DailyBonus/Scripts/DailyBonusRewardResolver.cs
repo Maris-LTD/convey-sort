@@ -9,22 +9,7 @@ namespace Games.Modules.DailyBonus
 {
     public class DailyBonusRewardResolver
     {
-        private const int LowLifeThreshold = 3;
-        private const int LowCoinThreshold = 900;
-        private const int CoinFloor = 300;
-        private const int BoosterOverThreshold = 5;
-        private const int BoosterGiftAmount = 1;
-
-        private const int ExceptionCoin = 300;
-        private const int ExceptionTotalBooster = 2;
-
-        private static readonly ItemType[] BoosterItems =
-        {
-            ItemType.Booster1,
-            ItemType.Booster2,
-            ItemType.Booster3,
-            ItemType.Booster4
-        };
+        private readonly DailyBonusRewardRules _rules;
 
         [Inject] private readonly IGameCoinData _coinData;
         [Inject] private readonly IGameLiveData _liveData;
@@ -33,6 +18,11 @@ namespace Games.Modules.DailyBonus
         private int Life => _liveData?.Life ?? 0;
         private bool IsUnlimitedLife => _liveData?.IsUnlimitedLive ?? false;
 
+        public DailyBonusRewardResolver(DailyBonusRewardRules rules)
+        {
+            _rules = rules ?? new DailyBonusRewardRules();
+        }
+
         /// <param name="forceException">Debug: ép vào nhánh exception để test, không cần thoả điều kiện.</param>
         public List<RewardData> Resolve(bool isLoseCase, bool forceException = false)
         {
@@ -40,7 +30,7 @@ namespace Games.Modules.DailyBonus
             int totalBoosters = GetTotalBoosters();
 
             // Exception: spec §3 bắt buộc luôn có unlimited life -> nhánh này KHÔNG random.
-            if (forceException || (isLoseCase && coin < ExceptionCoin && totalBoosters < ExceptionTotalBooster))
+            if (forceException || (isLoseCase && coin < _rules.ExceptionCoin && totalBoosters < _rules.ExceptionTotalBooster))
             {
                 LogPick(coin, totalBoosters, "exception -> Live + booster/coin");
 
@@ -58,17 +48,17 @@ namespace Games.Modules.DailyBonus
             }
             
             // 1. Unlimit live: số live còn lại < 3.
-            if (!IsUnlimitedLife && Life < LowLifeThreshold)
+            if (!IsUnlimitedLife && Life < _rules.LowLifeThreshold)
             {
-                LogPick(coin, totalBoosters, $"rule 1: life < {LowLifeThreshold} -> Live");
+                LogPick(coin, totalBoosters, $"rule 1: life < {_rules.LowLifeThreshold} -> Live");
                 return One(UnlimitedLife());
             }
 
             // 2. Coin: coin < 900, lấy mức NHỎ NHẤT trong {100,200,300} sao cho coin sau khi nhận > 300.
-            if (coin < LowCoinThreshold)
+            if (coin < _rules.LowCoinThreshold)
             {
                 int amount = CoinToFloor(coin);
-                LogPick(coin, totalBoosters, $"rule 2: coin < {LowCoinThreshold} -> Coin x{amount}");
+                LogPick(coin, totalBoosters, $"rule 2: coin < {_rules.LowCoinThreshold} -> Coin x{amount}");
                 return One(RewardData.Coin(amount));
             }
 
@@ -80,9 +70,9 @@ namespace Games.Modules.DailyBonus
             }
 
             // 4. Booster: có loại nào đang có > 5.
-            if (TryFindBooster(amount => amount > BoosterOverThreshold, out var overBooster))
+            if (TryFindBooster(amount => amount > _rules.BoosterOverThreshold, out var overBooster))
             {
-                LogPick(coin, totalBoosters, $"rule 4: {overBooster} > {BoosterOverThreshold} -> booster");
+                LogPick(coin, totalBoosters, $"rule 4: {overBooster} > {_rules.BoosterOverThreshold} -> booster");
                 return One(BoosterReward(overBooster));
             }
 
@@ -100,29 +90,32 @@ namespace Games.Modules.DailyBonus
                 $"coin={coin} totalBoosters={totalBoosters} => {picked}");
         }
 
-        private static RewardData UnlimitedLife()
+        private RewardData UnlimitedLife()
         {
-            int minutes = Random.value < 0.5f ? 15 : 30;
+            int[] options = _rules.UnlimitedLifeMinutes;
+            int minutes = options is { Length: > 0 } ? options[Random.Range(0, options.Length)] : 15;
             return RewardData.Live(minutes);
         }
 
-        private static readonly int[] CoinSteps = { 100, 200, 300 };
-
-        private static int CoinToFloor(int currentCoin)
+        private int CoinToFloor(int currentCoin)
         {
-            foreach (int amount in CoinSteps)
+            int[] steps = _rules.CoinSteps;
+            if (steps == null || steps.Length == 0)
+                return _rules.CoinFloor;
+
+            foreach (int amount in steps)
             {
-                if (currentCoin + amount > CoinFloor)
+                if (currentCoin + amount > _rules.CoinFloor)
                     return amount;
             }
 
-            return 300;
+            return steps[steps.Length - 1];
         }
 
         private int GetTotalBoosters()
         {
             int total = 0;
-            foreach (ItemType booster in BoosterItems)
+            foreach (ItemType booster in _rules.BoosterItems)
                 total += GetBoosterAmount(booster);
             return total;
         }
@@ -136,12 +129,12 @@ namespace Games.Modules.DailyBonus
         private bool TryFindBooster(Func<int, bool> predicate, out ItemType booster)
         {
             List<ItemType> matches = null;
-            foreach (var type in BoosterItems)
+            foreach (var type in _rules.BoosterItems)
             {
                 if (!predicate(GetBoosterAmount(type)))
                     continue;
 
-                matches ??= new List<ItemType>(BoosterItems.Length);
+                matches ??= new List<ItemType>(_rules.BoosterItems.Length);
                 matches.Add(type);
             }
 
@@ -155,9 +148,9 @@ namespace Games.Modules.DailyBonus
             return true;
         }
 
-        private static RewardData BoosterReward(ItemType booster)
+        private RewardData BoosterReward(ItemType booster)
         {
-            return new RewardData(booster, BoosterGiftAmount);
+            return new RewardData(booster, _rules.BoosterGiftAmount);
         }
 
         private static List<RewardData> One(RewardData reward) => new() { reward };
