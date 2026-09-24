@@ -1,68 +1,57 @@
-using System.Linq;
-using UnityEngine.Purchasing;
+using Games.Modules.Iap;
 using LiveOpsSdk = VCGames.LiveOps.Analytics;
 
 namespace MNV
 {
     public static class IapPurchaseAnalytics
     {
-        public static void Purchase(string productId, string where, Order order)
+        public static void Purchase(string where, IapOrder order)
         {
-            var product = order.CartOrdered.Items().FirstOrDefault()?.Product;
-            var meta = product?.metadata;
-
             // Dùng giá THẬT từ store (micros tiền tệ bản địa) + TransactionID store, KHÔNG dùng
             // bundle.price nội bộ. SDK tự dedup theo transaction_id + set purchase_number.
             BallSort.Analytics.AnalyticsDebug.Log(
-                $"iap_purchase product={productId} price={meta?.localizedPrice} {meta?.isoCurrencyCode} " +
-                $"txn={order.Info?.TransactionID}");
+                $"iap_purchase product={order.ProductId} price={order.LocalizedPrice} {order.Currency} " +
+                $"txn={order.TransactionId}");
 
             LiveOpsSdk.LiveOpsAnalytics.Iap.Purchase(new LiveOpsSdk.IapTransaction
             {
-                TransactionId = order.Info?.TransactionID,
-                ProductId = productId,
-                ProductType = product != null && product.definition.type == ProductType.NonConsumable
+                TransactionId = order.TransactionId,
+                ProductId = order.ProductId,
+                ProductType = order.NonConsumable
                     ? LiveOpsSdk.ProductType.NonConsumable
                     : LiveOpsSdk.ProductType.Consumable,
-                PriceLocalMicros = meta != null ? LiveOpsSdk.IapAnalytics.Micros(meta.localizedPrice) : 0,
-                CurrencyLocal = meta?.isoCurrencyCode,
+                PriceLocalMicros = LiveOpsSdk.IapAnalytics.Micros(order.LocalizedPrice),
+                CurrencyLocal = order.Currency,
                 Quantity = 1,
                 Where = where,
             });
 
-            BallSort.Analytics.Amore.AmoreIapAdapter.Purchased(where, productId,
-                meta != null ? (float)meta.localizedPrice : 0f,
-                meta?.isoCurrencyCode ?? "USD");
+            BallSort.Analytics.Amore.AmoreIapAdapter.Purchased(where, order.ProductId,
+                (float)order.LocalizedPrice,
+                order.Currency ?? "USD");
         }
 
-        public static void Failed(string productId, string where, PurchaseFailureReason reason)
+        public static void Failed(string where, IapFailure failure)
         {
-            var failReason = MapFailReason(reason);
+            var failReason = MapFailReason(failure.Reason);
 
             BallSort.Analytics.AnalyticsDebug.Log(
-                $"iap_purchase_failed product={productId} reason={failReason} (unity={reason})");
-            LiveOpsSdk.LiveOpsAnalytics.Iap.PurchaseFailed(productId, where, failReason);
+                $"iap_purchase_failed product={failure.ProductId} reason={failReason} (unity={failure.BackendReason})");
+            LiveOpsSdk.LiveOpsAnalytics.Iap.PurchaseFailed(failure.ProductId, where, failReason);
         }
 
-        private static string MapFailReason(PurchaseFailureReason reason)
+        private static string MapFailReason(IapFailReason reason)
         {
             switch (reason)
             {
-                case PurchaseFailureReason.UserCancelled:
+                case IapFailReason.UserCancelled:
                     return LiveOpsSdk.IapFailReason.UserCancel;
-                case PurchaseFailureReason.PaymentDeclined:
+                case IapFailReason.PaymentDeclined:
                     return LiveOpsSdk.IapFailReason.PaymentDeclined;
-
-                // Store báo đã có giao dịch thành công cho đúng product này.
-                case PurchaseFailureReason.DuplicateTransaction:
+                case IapFailReason.AlreadyOwned:
                     return LiveOpsSdk.IapFailReason.AlreadyOwned;
-
-                case PurchaseFailureReason.PurchasingUnavailable:
-                case PurchaseFailureReason.ProductUnavailable:
-                case PurchaseFailureReason.StoreNotConnected:
+                case IapFailReason.StoreUnavailable:
                     return LiveOpsSdk.IapFailReason.StoreUnavailable;
-
-                // ExistingPurchasePending / SignatureInvalid / ValidationFailure / PurchaseMissing:
                 default:
                     return LiveOpsSdk.IapFailReason.Unknown;
             }

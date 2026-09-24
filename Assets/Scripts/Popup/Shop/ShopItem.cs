@@ -9,8 +9,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using BallSort.OutGame;
 using Electron.Eject;
+using Games.Core.Services;
 using Games.Core.Ui;
-using BallSort.Analytics;                                  // ToEventValue()
 using PurchaseWhere = Games.Core.Economy.PurchaseWhere;
 
 namespace MNV
@@ -20,6 +20,7 @@ namespace MNV
     public class ShopItem : MonoBehaviour, IShopItem
     {
         [Inject] private readonly IIapService _iapService;
+        [Inject] private readonly IIapStore _store;
 
         [Header("Inofrmation")]
         [SerializeField] private BundleDetail bundleDetail;
@@ -89,13 +90,13 @@ namespace MNV
         {
             _offerShownRoutine = null;
             _offerShownLogged = false;
-            IapPriceCatalog.OnPricesUpdated -= RefreshPrice;
+            _store.PricesUpdated -= RefreshPrice;
         }
 
         private void OnEnable()
         {
             ScheduleOfferShown();
-            IapPriceCatalog.OnPricesUpdated += RefreshPrice;
+            _store.PricesUpdated += RefreshPrice;
         }
         
 
@@ -130,17 +131,16 @@ namespace MNV
                 yield break;
 
             _offerShownLogged = true;
-            var where = ResolveOfferWhere();
-            BallSort.Analytics.GameIapAnalytics.OfferShown(bundleDetail.productId, where);
+            _store.ReportOfferShown(bundleDetail.productId, ResolveOfferWhere());
         }
 
-        private string ResolveOfferWhere()
+        private PurchaseWhere ResolveOfferWhere()
         {
             // Chưa gán = container mới quên gọi SetOfferWhere -> cảnh báo thay vì âm thầm ghi sai 'where'.
             if (!_offerWhereAssigned)
                 Debug.LogWarning($"[Analytics] ShopItem '{name}' chưa được container gán where -> mặc định shop.");
 
-            return _offerWhere.ToEventValue();
+            return _offerWhere;
         }
 
         public void Refresh()
@@ -171,15 +171,14 @@ namespace MNV
             if (txtPrice == null || bundleDetail == null)
                 return;
 
-            txtPrice.text = IapPriceCatalog.TryGet(bundleDetail.productId, out var localizedPrice)
+            txtPrice.text = _store.TryGetLocalizedPrice(bundleDetail.productId, out var localizedPrice)
                 ? localizedPrice
                 : bundleDetail.price.ToString("0.##", CultureInfo.InvariantCulture) + "$";
         }
 
         private void OnClickBuy()
         {
-            BallSort.Analytics.GameScreenAnalytics.Click(VCGames.LiveOps.Analytics.Game.ElementId.BtnPurchase);
-            IAPManager.Instance.BuyIAP(bundleDetail, OnBuySuccess, ResolveOfferWhere());
+            _store.Purchase(bundleDetail.productId, ResolveOfferWhere(), OnBuySuccess);
         }
 
 

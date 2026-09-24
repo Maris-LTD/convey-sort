@@ -26,6 +26,7 @@ namespace BallSort
 
         private readonly GameEventRelay _eventRelay = new();
         private readonly ModuleInstaller _modules = new();
+        private readonly IapComposition _iap = new();
         private LevelAnalyticsTracker _levelAnalytics;
         private System.IDisposable _adsImpressionSub;
         private bool _adShowing;
@@ -41,7 +42,9 @@ namespace BallSort
 
             var shopData = new IAPDataConfig();
             EjectService<IShopData>.Register(shopData);
-            EjectService<IIapService>.Register(new IapService(shopData));
+            var iapService = new IapService(shopData);
+            EjectService<IIapService>.Register(iapService);
+            _iap.Register(shopData, iapService);
 
             var segmentStore = new SegmentTrackingStore();
             segmentStore.Load();
@@ -57,7 +60,6 @@ namespace BallSort
             EjectService<IGameAds>.Register(new GameAdsAdapter());
             EjectService<INotificationPermission>.Register(new NotificationPermissionAdapter());
             EjectService<IShopEntry>.Register(new ShopEntryAdapter());
-            EjectService<IPurchaseRestorer>.Register(new PurchaseRestorerAdapter());
             EjectService<ILevelSession>.Register(new LevelSessionAdapter());
             EjectService<IUiAnalytics>.Register(new UiAnalyticsAdapter());
             EjectService<IGameAnalytics>.Register(new GameAnalyticsAdapter());
@@ -66,7 +68,6 @@ namespace BallSort
             EjectService<IAvatarProvider>.Register(new AvatarProviderAdapter());
             EjectService<IUiFeedback>.Register(new UiFeedbackAdapter());
             EjectService<IFeedbackSettings>.Register(new FeedbackSettingsService());
-            EjectService<IIapStore>.Register(new IapStoreAdapter());
             EjectService<IRewardDisplayState>.Register(new RewardDisplayStateAdapter());
             EjectService<IPageNavigator>.Register(new PageNavigatorAdapter());
             EjectService<IRewardPresenter>.Register(new RewardPresenterAdapter());
@@ -85,6 +86,7 @@ namespace BallSort
         {
             _eventRelay.Install();
             _modules.Install();
+            _iap.Start();
 
             if (!Global.AppBuildVariant.TrackingEnabled)
             {
@@ -184,6 +186,7 @@ namespace BallSort
         {
             _modules.Uninstall();
             _eventRelay.Uninstall();
+            _iap.Unregister();
 
             EjectService<IIapService>.Unregister();
             EjectService<IShopData>.Unregister();
@@ -195,7 +198,6 @@ namespace BallSort
             EjectService<IGameAds>.Unregister();
             EjectService<INotificationPermission>.Unregister();
             EjectService<IShopEntry>.Unregister();
-            EjectService<IPurchaseRestorer>.Unregister();
             EjectService<ILevelSession>.Unregister();
             EjectService<IUiAnalytics>.Unregister();
             EjectService<IGameAnalytics>.Unregister();
@@ -204,7 +206,6 @@ namespace BallSort
             EjectService<IAvatarProvider>.Unregister();
             EjectService<IUiFeedback>.Unregister();
             EjectService<IFeedbackSettings>.Unregister();
-            EjectService<IIapStore>.Unregister();
             EjectService<IRewardDisplayState>.Unregister();
             EjectService<IPageNavigator>.Unregister();
             EjectService<IRewardPresenter>.Unregister();
