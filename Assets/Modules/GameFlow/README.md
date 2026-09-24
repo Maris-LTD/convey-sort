@@ -34,7 +34,7 @@ Slot nằm trong popup của module, game hoặc module khác lấp bằng `IMod
 - `losepopup.streak`, `holdon.crown`, `winpopup.extra`, `winpopup.legacy_extra` — dành cho module live-ops
 
 ## Bố cục Home
-Script Home/HUD nằm trong module, còn prefab bố cục Home là của game (BallSort: `Prefabs/OutGame/OutGameManager.prefab`, `HomePage.prefab`, `TabButton.prefab`, `LevelChain.prefab`, `Prefabs/UI/Coin.prefab`, `Life.prefab`, `Avatar.prefab`). Id trang dùng `PageIds` (`Home`, `Shop`, `Leaderboard`, `Journey`).
+Script Home/HUD nằm trong module, còn prefab bố cục Home là của game (BallSort: `Prefabs/OutGame/OutGameManager.prefab`, `HomePage.prefab`, `TabButton.prefab`, `LevelChain.prefab`, `Prefabs/UI/Avatar.prefab`). Khối HUD coin/mạng có sẵn trong module: `Prefabs/Hud/Coin.prefab` (`UICoin`, anchor RewardFly id 1) và `Prefabs/Hud/Life.prefab` (`UILife`, anchor RewardFly id 4). Id trang dùng `PageIds` (`Home`, `Shop`, `Leaderboard`, `Journey`).
 
 ## Resources
 Mọi `[PopupPath]` của module bắt đầu bằng `GameFlow/Popups/`. Không đổi tên hay dời file trong `Resources/GameFlow/`.
