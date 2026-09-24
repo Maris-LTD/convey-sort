@@ -96,12 +96,6 @@ namespace MNV
             PlayerPrefs.Save();
         }
 
-        public static void ResetData()
-        {
-            _data = new UserDataModel();
-            Save();
-        }
-
         #endregion
 
         #region Coin
@@ -333,18 +327,6 @@ namespace MNV
             OnLifeChange?.Invoke();
         }
 
-        public static void ClearUnlimitedLife()
-        {
-            if (Data.unlimitedLifeEndTimeTicks == 0)
-                return;
-
-            Data.unlimitedLifeEndTimeTicks = 0;
-
-            Save();
-
-            OnLifeChange?.Invoke();
-        }
-
         public static TimeSpan GetUnlimitedLifeRemaining()
         {
             if (!IsUnlimitedLife)
@@ -417,15 +399,6 @@ namespace MNV
             return true;
         }
 
-        public static void UnlockAvatar(int avatarId)
-        {
-            if (IsAvatarUnlocked(avatarId))
-                return;
-            Data.unlockedAvatarIds.Add(avatarId);
-            dicAvatarUnlocked.Add(avatarId, avatarId);
-            Save();
-        }
-
         public static void UserChange(int avatarId, Sprite spr, string playerName)
         {
             Data.avatarId = avatarId;
@@ -489,106 +462,6 @@ namespace MNV
             }
 
             return highest;
-        }
-
-        /// <summary>
-        /// Returns a purchase whose price is the most frequently purchased.
-        /// If multiple purchases share the same price,
-        /// the latest purchase is returned.
-        /// Returns null if no purchases exist.
-        /// </summary>
-        public static ProductBuyed GetMostPurchasedPriceProduct()
-        {
-            if (Data.productBuyeds == null ||
-                Data.productBuyeds.Count == 0)
-            {
-                return null;
-            }
-
-            Dictionary<float, int> priceCounts = new Dictionary<float, int>();
-
-            float bestPrice = 0;
-            int bestCount = 0;
-
-            for (int i = 0; i < Data.productBuyeds.Count; i++)
-            {
-                float price = Data.productBuyeds[i].price;
-
-                if (priceCounts.ContainsKey(price))
-                {
-                    priceCounts[price]++;
-                }
-                else
-                {
-                    priceCounts.Add(price, 1);
-                }
-
-                if (priceCounts[price] > bestCount)
-                {
-                    bestCount = priceCounts[price];
-                    bestPrice = price;
-                }
-            }
-
-            for (int i = Data.productBuyeds.Count - 1; i >= 0; i--)
-            {
-                if (Data.productBuyeds[i].price == bestPrice)
-                {
-                    return Data.productBuyeds[i];
-                }
-            }
-
-            return null;
-        }
-
-        /// <summary>
-        /// Returns the most frequently purchased product.
-        /// If multiple products have the same count,
-        /// the latest purchased one is returned.
-        /// Returns null if no purchases exist.
-        /// </summary>
-        public static ProductBuyed GetMostPurchasedProduct()
-        {
-            if (Data.productBuyeds == null ||
-                Data.productBuyeds.Count == 0)
-            {
-                return null;
-            }
-
-            Dictionary<string, int> counts = new Dictionary<string, int>();
-
-            string bestProductId = null;
-            int bestCount = 0;
-
-            for (int i = 0; i < Data.productBuyeds.Count; i++)
-            {
-                string productId = Data.productBuyeds[i].productId;
-
-                if (counts.ContainsKey(productId))
-                {
-                    counts[productId]++;
-                }
-                else
-                {
-                    counts.Add(productId, 1);
-                }
-
-                if (counts[productId] > bestCount)
-                {
-                    bestCount = counts[productId];
-                    bestProductId = productId;
-                }
-            }
-
-            for (int i = Data.productBuyeds.Count - 1; i >= 0; i--)
-            {
-                if (Data.productBuyeds[i].productId == bestProductId)
-                {
-                    return Data.productBuyeds[i];
-                }
-            }
-
-            return null;
         }
 
         private static bool HasReceipt(string receipt)

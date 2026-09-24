@@ -14,18 +14,25 @@ namespace BallSort.Adapter
     {
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameCoinData _gameCoinData;
+        [Inject] private readonly IGameLiveData _gameLiveData;
+
+        private bool _hasTrackedLevel;
+        private int _trackedLevel;
+        private bool _isFirstTry = true;
         
         public void OnLevelStart(int level, LevelType levelType, string entry = null)
         {
             if (TestSession.HasPendingLevel) return;
-            LevelManager.Instance.OnLevelStarted(level);
+            TrackAttempt(level);
+            _gameLiveData.UseLife();
             _eventBus.Publish(new TrackLevelStartedEvent { Level = level, Type = levelType, Entry = entry });
         }
 
         public void OnLevelFailed(int level, LevelType levelType)
         {
             if (TestSession.HasPendingLevel) return;
-            LevelManager.Instance.OnLevelFailed(level);
+            UserData.LevelResult(false, _isFirstTry);
+            _eventBus.Publish(new LevelFailedEvent { Level = level });
             _eventBus.Publish(new TrackLevelFailedEvent { Level = level, Type = levelType });
         }
 
@@ -36,12 +43,28 @@ namespace BallSort.Adapter
                 Analytics.AnalyticsDebug.Log("OnLevelComplete BỎ QUA (HasPendingLevel = test/preview) -> không cộng reward, không log.");
                 return;
             }
-            LevelManager.Instance.OnLevelCompleted(level);
+            // Save level result and progress to the next level
+            UserData.LevelResult(true, _isFirstTry);
+            UserData.AddLife(1, source: VCGames.LiveOps.Analytics.Game.Source.LevelWin);
+            _eventBus.Publish(new LevelCompletedEvent { Level = level, FirstTry = _isFirstTry });
 
             var winCoins = GameFlowConfig.WinCoin * GameFlowConfig.CoinMultiplier(levelType.ToDifficulty());
             _gameCoinData.AddCoin(winCoins, isEventCallLater: true, addToCache: true,
                 source: VCGames.LiveOps.Analytics.Game.Source.LevelWin);
             _eventBus.Publish(new TrackLevelCompletedEvent { Level = level, Type = levelType });
+        }
+
+        private void TrackAttempt(int level)
+        {
+            if (_hasTrackedLevel && level == _trackedLevel)
+            {
+                _isFirstTry = false;
+                return;
+            }
+
+            _hasTrackedLevel = true;
+            _trackedLevel = level;
+            _isFirstTry = true;
         }
     }
 }
