@@ -19,6 +19,7 @@ namespace Games.Modules.Leaderboard
         [SerializeField] private GameObject meHighlight;
         [SerializeField] private Color myTextColor;
         [SerializeField] private GameObject cursorHighlight;
+        [SerializeField] private GoldenProfileView goldenProfile;
 
         public int DataIndex { get; set; } = -1;
 
@@ -65,6 +66,9 @@ namespace Games.Modules.Leaderboard
             if (meHighlight != null)
                 meHighlight.SetActive(data.IsMe);
 
+            if (goldenProfile != null)
+                goldenProfile.SetIsPlayer(false);
+
             if (txtName != null)
             {
                 txtName.color = data.IsMe ? myTextColor : Color.white;
@@ -74,7 +78,10 @@ namespace Games.Modules.Leaderboard
             {
                 cursorHighlight.SetActive(data.IsMe);
             }
-            
+
+            if (goldenProfile != null)
+                goldenProfile.SetIsPlayer(data.IsMe);
+
             UpdateChestReward(data.Rank);
 
             if (userData == null)
