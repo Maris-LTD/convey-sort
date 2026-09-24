@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Games.Modules.Iap
 {
-    [PopupPath("UI/Popups/PurchaseProcessingPopup")]
+    [PopupPath("Iap/Popups/PurchaseProcessingPopup")]
     public class PurchaseProcessingPopup : PopupBase
     {
         [SerializeField] private RectTransform spinner;

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Games.Modules.Iap
 {
-    [PopupPath("UI/Popups/PurchaseFailedPopup")]
+    [PopupPath("Iap/Popups/PurchaseFailedPopup")]
     public class PurchaseFailedPopup : PopupBase
     {
         [SerializeField] private TextMeshProUGUI txtMessage;
