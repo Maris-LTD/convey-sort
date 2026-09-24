@@ -141,12 +141,12 @@ namespace MNV.Advertising
         /// <returns>
         /// True if a rewarded ad was successfully shown; otherwise, false.
         /// </returns>
-        public bool ShowInterstitial(Action rewardCallback = null)
+        public bool ShowInterstitial(Action rewardCallback = null, Action failCallback = null)
         {
             if (!IsInitialized)
                 return false;
 
-            return interstitialAd.Show(rewardCallback);
+            return interstitialAd.Show(rewardCallback, failCallback);
         }
 
         /// <summary>
@@ -162,19 +162,19 @@ namespace MNV.Advertising
         /// <returns>
         /// True if an advertisement was successfully shown; otherwise, false.
         /// </returns>
-        public bool ShowRewarded(Action rewardCallback)
+        public bool ShowRewarded(Action rewardCallback, Action failCallback = null)
         {
             if (!IsInitialized)
                 return false;
 
             if (rewardedAd.IsReady)
             {
-                return rewardedAd.Show(rewardCallback);
+                return rewardedAd.Show(rewardCallback, failCallback);
             }
 
             if (interstitialAd.IsReady)
             {
-                return interstitialAd.Show(rewardCallback);
+                return interstitialAd.Show(rewardCallback, failCallback);
             }
 
             return false;

@@ -83,6 +83,15 @@ namespace BallSort
                             isInter =  true,
                             isOpen =  false
                         });
+                    }, () =>
+                    {
+                        _eventBus.Publish(new TrackAdsImpressionEvent()
+                        {
+                            interPlacement = placement,
+                            isInter =  true,
+                            isOpen =  false
+                        });
+                        onFail?.Invoke();
                     }))
                 {
                     _eventBus.Publish(new TrackAdsImpressionEvent()
@@ -154,6 +163,15 @@ namespace BallSort
                             isInter =  false,
                             isOpen =  false
                         });
+                    }, () =>
+                    {
+                        _eventBus.Publish(new TrackAdsImpressionEvent()
+                        {
+                            rewardPlacement = placement,
+                            isInter =  false,
+                            isOpen =  false
+                        });
+                        onFail?.Invoke();
                     }))
                 {
                     _eventBus.Publish(new TrackAdsImpressionEvent()

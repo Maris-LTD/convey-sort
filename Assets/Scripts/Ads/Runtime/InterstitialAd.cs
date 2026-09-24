@@ -7,6 +7,8 @@ namespace MNV.Advertising
     public class InterstitialAd : BaseFullscreenAd
     {
         private Action pendingReward;
+        private Action pendingFailure;
+        private string showingAdUnitId;
 
         public IReadOnlyList<AdUnit> GetUnits()
         {
@@ -44,7 +46,7 @@ namespace MNV.Advertising
             MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent -= OnInterstitialRevenuePaidEvent;
         }
 
-        public bool Show(Action rewardCallback = null)
+        public bool Show(Action rewardCallback = null, Action failCallback = null)
         {
             if (isShowing)
                 return false;
@@ -59,10 +61,12 @@ namespace MNV.Advertising
             unit.MarkNotReady();
 
             pendingReward = rewardCallback;
-
-            MaxSdk.ShowInterstitial(unit.AdUnitId);
+            pendingFailure = failCallback;
+            showingAdUnitId = unit.AdUnitId;
 
             unit.MarkShowing();
+
+            MaxSdk.ShowInterstitial(unit.AdUnitId);
 
             return true;
         }
@@ -81,23 +85,30 @@ namespace MNV.Advertising
 
         private void OnInterstitialLoadFailedEvent(string adUnitId, MaxSdkBase.ErrorInfo errorInfo)
         {
-            pendingReward = null;
-
             OnLoadFailedInternal(adUnitId, errorInfo);
         }
 
         private void OnInterstitialHiddenEvent(string adUnitId, MaxSdkBase.AdInfo adInfo)
         {
-            pendingReward?.Invoke();
-
+            if (!isShowing || showingAdUnitId != adUnitId) return;
+            Action callback = pendingReward;
             pendingReward = null;
+            pendingFailure = null;
+            showingAdUnitId = null;
 
             OnHiddenInternal(adUnitId);
+            callback?.Invoke();
         }
 
         private void OnInterstitialDisplayFailedEvent(string adUnitId, MaxSdkBase.ErrorInfo errorInfo, MaxSdkBase.AdInfo adInfo)
         {
+            if (!isShowing || showingAdUnitId != adUnitId) return;
+            Action callback = pendingFailure;
+            pendingReward = null;
+            pendingFailure = null;
+            showingAdUnitId = null;
             OnDisplayFailedInternal(adUnitId);
+            callback?.Invoke();
         }
 
         private void OnInterstitialRevenuePaidEvent(string adUnitId, MaxSdkBase.AdInfo adInfo)

@@ -8,6 +8,7 @@ namespace MNV.Advertising
     {
         private Action pendingReward;
         private Action failReward;
+        private string showingAdUnitId;
 
         private bool rewardGranted;
         public IReadOnlyList<AdUnit> GetUnits()
@@ -66,6 +67,7 @@ namespace MNV.Advertising
             pendingReward = rewardCallback;
 
             failReward = failCallback;
+            showingAdUnitId = unit.AdUnitId;
 
             isShowing = true;
 
@@ -96,29 +98,29 @@ namespace MNV.Advertising
 
         private void OnRewardedAdHiddenEvent(string adUnitId, MaxSdkBase.AdInfo adInfo)
         {
-            if (rewardGranted)
-            {
-                pendingReward?.Invoke();
-            }
-            else
-            {
-                failReward?.Invoke();
-            }
+            if (!isShowing || showingAdUnitId != adUnitId) return;
+            Action callback = rewardGranted ? pendingReward : failReward;
+            showingAdUnitId = null;
 
             failReward = null;
             pendingReward = null;
             rewardGranted = false;
 
             OnHiddenInternal(adUnitId);
+            callback?.Invoke();
         }
 
         private void OnRewardedAdDisplayFailedEvent(string adUnitId, MaxSdkBase.ErrorInfo errorInfo, MaxSdkBase.AdInfo adInfo)
         {
+            if (!isShowing || showingAdUnitId != adUnitId) return;
+            Action callback = failReward;
+            showingAdUnitId = null;
             failReward = null;
             pendingReward = null;
             rewardGranted = false;
 
             OnDisplayFailedInternal(adUnitId);
+            callback?.Invoke();
         }
 
         private void OnRewardedAdRevenuePaidEvent(string adUnitId, MaxSdkBase.AdInfo adInfo)
@@ -128,7 +130,8 @@ namespace MNV.Advertising
 
         private void OnRewardedAdReceivedRewardEvent(string adUnitId, MaxSdkBase.Reward reward, MaxSdkBase.AdInfo adInfo)
         {
-            rewardGranted = true;
+            if (isShowing && showingAdUnitId == adUnitId)
+                rewardGranted = true;
         }
     }
 }
