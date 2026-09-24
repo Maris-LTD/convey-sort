@@ -57,7 +57,7 @@ namespace BallSort
 
         public int Life => UserData.Data.life;
         public bool IsUnlimitedLive => UserData.IsUnlimitedLife;
-        public bool IsMaxLive => UserData.Data.life >= UserData.MAX_LIFE;
+        public bool IsMaxLive => UserData.Data.life >= UserData.MaxLife;
 
         private readonly List<(BoosterType type, int quantity, string source)> _pendingBoosters = new();
         private int _pendingLifeMinutes;

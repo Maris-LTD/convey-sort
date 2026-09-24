@@ -7,7 +7,7 @@ namespace BallSort
 {
     public partial class GameUserData
     {
-        public int MaxLife => UserData.MAX_LIFE;
+        public int MaxLife => UserData.MaxLife;
 
         public TimeSpan GetUnlimitedLifeRemaining()
         {

@@ -5,11 +5,11 @@ using BallSort.Gameplay;
 
 namespace MNV
 {
-    public static class UserData
+    public static partial class UserData
     {
         private static string SAVE_KEY = "USER_DATA_" + Application.identifier;
 
-        public const int MAX_LIFE = 5;
+        public const int BASE_MAX_LIFE = 5;
         public const int LIFE_RECOVER_MINUTES = 30;
 
         private static UserDataModel _data;
@@ -169,7 +169,7 @@ namespace MNV
                 VCGames.LiveOps.Analytics.Game.ResourceType.Life, 1,
                 VCGames.LiveOps.Analytics.Game.Sink.PlayLevel);
 
-            if (Data.life == MAX_LIFE - 1)
+            if (Data.life == MaxLife - 1)
             {
                 Data.nextLifeRecoverTimeTicks =
                     DateTime.UtcNow
@@ -192,9 +192,9 @@ namespace MNV
             RefreshLife();
 
             int lifeBefore = Data.life;
-            Data.life = Mathf.Min(MAX_LIFE, Data.life + amount);
+            Data.life = Mathf.Min(MaxLife, Data.life + amount);
 
-            if (Data.life >= MAX_LIFE)
+            if (Data.life >= MaxLife)
             {
                 Data.nextLifeRecoverTimeTicks = 0;
             }
@@ -230,10 +230,16 @@ namespace MNV
             _refreshingLife = true;
             try
             {
-                if (_data.life >= MAX_LIFE)
+                if (_data.life >= MaxLife)
                 {
-                    _data.life = MAX_LIFE;
+                    bool exceededCap = _data.life > MaxLife;
+                    _data.life = MaxLife;
                     _data.nextLifeRecoverTimeTicks = 0;
+                    if (exceededCap)
+                    {
+                        Save();
+                        OnLifeChange?.Invoke();
+                    }
                     return;
                 }
 
@@ -255,9 +261,9 @@ namespace MNV
 
                 int lifeBefore = _data.life;
                 _data.life =
-                    Mathf.Min(MAX_LIFE, _data.life + recoveredLives);
+                    Mathf.Min(MaxLife, _data.life + recoveredLives);
 
-                if (_data.life >= MAX_LIFE)
+                if (_data.life >= MaxLife)
                 {
                     _data.nextLifeRecoverTimeTicks = 0;
                 }
@@ -297,7 +303,7 @@ namespace MNV
         {
             RefreshLife();
 
-            if (Data.life >= MAX_LIFE)
+            if (Data.life >= MaxLife)
                 return TimeSpan.Zero;
 
             return new DateTime(Data.nextLifeRecoverTimeTicks)

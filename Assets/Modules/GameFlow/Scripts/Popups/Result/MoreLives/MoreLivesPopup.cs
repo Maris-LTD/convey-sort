@@ -57,7 +57,7 @@ namespace Games.Modules.GameFlow
             if (_gameCoinData.SpendCoin(_refillCoin, GameFlowAnalytics.SinkRefillLife))
             {
                 // AddLife tự log phần thực nhận (chặn trần MAX_LIFE) với source truyền vào.
-                _gameLiveData.AddLife(5, source: GameFlowAnalytics.SourceCoin);
+                _gameLiveData.AddLife(_gameLiveData.MaxLife, source: GameFlowAnalytics.SourceCoin);
                 RefreshBtn();
                 if (_onHideComplete != null)
                     HideAndInvokeCallback();

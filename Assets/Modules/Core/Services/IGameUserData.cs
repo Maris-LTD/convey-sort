@@ -18,6 +18,9 @@ namespace Games.Core.Services
         void ChangeProfile(int avatarId, Sprite avatar, string userName);
         event Action<Sprite> OnAvatarChange;
         event Action<string> OnNameChange;
+        bool HasGoldenProfile { get; }
+        void SetGoldenProfile(DateTime endTime);
+        event Action OnProfileStyleChange;
     }
 
     public interface IGameCoinData
@@ -41,6 +44,7 @@ namespace Games.Core.Services
         bool HasLife();
         void AddLife(int amount, bool isEventCallLater = false, string source = null);
         void SetUnlimitedLife(int minutes, bool addToCache = false);
+        void SetMaxLifeBonus(int bonus, DateTime endTime);
         TimeSpan GetLifeCountdown();
         TimeSpan GetUnlimitedLifeRemaining();
         event Action OnLifeChange;

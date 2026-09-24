@@ -14,6 +14,9 @@ namespace MNV
         // UTC Ticks
         public long nextLifeRecoverTimeTicks;
         public long unlimitedLifeEndTimeTicks;
+        public int maxLifeBonus;
+        public long maxLifeBonusEndTimeTicks;
+        public long goldenProfileEndTimeTicks;
 
         public string playerName;
         public int matchFail;
