@@ -12,10 +12,15 @@ namespace BallSort
 
         public void Register(IShopData shopData, IIapService iapService)
         {
-            _store = new IapStore(new UnityIapBackend(), new IapCatalogAdapter(shopData, iapService),
+            _store = new IapStore(CreateBackend(), new IapCatalogAdapter(shopData, iapService),
                 new IapFulfillmentAdapter(), new IapPurchaseObserverAdapter());
             EjectService<IIapStore>.Register(_store);
             EjectService<IPurchaseRestorer>.Register(_store);
+        }
+
+        private static IIapBackend CreateBackend()
+        {
+            return new UnityIapBackend();
         }
 
         public void Start()
