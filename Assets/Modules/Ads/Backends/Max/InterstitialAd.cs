@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using System;
 
-namespace MNV.Advertising
+namespace Games.Modules.Ads.Max
 {
     public class InterstitialAd : BaseFullscreenAd
     {

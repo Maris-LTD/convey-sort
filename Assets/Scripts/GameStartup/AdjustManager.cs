@@ -1,4 +1,5 @@
 using AdjustSdk;
+using Games.Modules.Ads;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -85,16 +86,16 @@ namespace MNV
             Adjust.TrackEvent(adjustEvent);
         }
 
-        public static void TrackAdRevenue(MaxSdkBase.AdInfo adInfo)
+        public static void TrackAdRevenue(AdEventInfo adInfo)
         {
             if (!isInitialized)
                 return;
 
-            AdjustAdRevenue adjustAdRevenue = new AdjustAdRevenue("applovin_max_sdk");
+            AdjustAdRevenue adjustAdRevenue = new AdjustAdRevenue(adInfo.MediationSource);
 
             adjustAdRevenue.SetRevenue(adInfo.Revenue, "USD");
-            adjustAdRevenue.AdRevenueNetwork = adInfo.NetworkName;
-            adjustAdRevenue.AdRevenueUnit = adInfo.AdUnitIdentifier;
+            adjustAdRevenue.AdRevenueNetwork = adInfo.Network;
+            adjustAdRevenue.AdRevenueUnit = adInfo.AdUnitId;
             adjustAdRevenue.AdRevenuePlacement = adInfo.Placement;
 
             Adjust.TrackAdRevenue(adjustAdRevenue);

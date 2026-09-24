@@ -9703,7 +9703,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 970174802}
-  - component: {fileID: 970174801}
   m_Layer: 0
   m_Name: AdsManager
   m_TagString: Untagged
@@ -9711,18 +9710,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &970174801
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 970174800}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 098eb98324851cd4abe2f54d7eb0c891, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AdsManager
 --- !u!4 &970174802
 Transform:
   m_ObjectHideFlags: 0

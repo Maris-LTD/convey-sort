@@ -27,6 +27,7 @@ namespace BallSort
         private readonly GameEventRelay _eventRelay = new();
         private readonly ModuleInstaller _modules = new();
         private readonly IapComposition _iap = new();
+        private readonly AdsComposition _ads = new();
         private LevelAnalyticsTracker _levelAnalytics;
         private System.IDisposable _adsImpressionSub;
         private bool _adShowing;
@@ -56,7 +57,7 @@ namespace BallSort
             EjectService<SegmentHook>.Register(new SegmentHook(segmentStore));
 
             EjectService<IAdsConfigService>.Register(CreateAdsConfigService(segmentService));
-            EjectService<IGameAdsService>.Register(new GameAdsManager());
+            EjectService<IGameAdsService>.Register(new GameAdsManager(_ads.Register()));
             EjectService<IGameAds>.Register(new GameAdsAdapter());
             EjectService<INotificationPermission>.Register(new NotificationPermissionAdapter());
             EjectService<IShopEntry>.Register(new Games.Modules.Shop.ShopEntry());
@@ -187,6 +188,7 @@ namespace BallSort
             _modules.Uninstall();
             _eventRelay.Uninstall();
             _iap.Unregister();
+            _ads.Unregister();
 
             EjectService<IIapService>.Unregister();
             EjectService<IShopData>.Unregister();

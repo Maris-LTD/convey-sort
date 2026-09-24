@@ -4,7 +4,7 @@ using System.Text;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using Games.Core.Events;
-using MNV.Advertising;
+using Games.Modules.Ads;
 using VCGames.LiveOps.Analytics;
 
 namespace BallSort
@@ -14,6 +14,13 @@ namespace BallSort
         [Inject] private readonly IGamePurchasedData _purchasedData;
         [Inject] private readonly IAdsConfigService _adsConfigService;
         [Inject] private readonly IEventBus _eventBus;
+
+        private readonly IAdsBackend _backend;
+
+        public GameAdsManager(IAdsBackend backend)
+        {
+            _backend = backend;
+        }
 
 
         public bool IsAdsEnabled
@@ -69,29 +76,23 @@ namespace BallSort
             LiveOpsAnalytics.Ads.Requested(reqId, AdFormat.Interstitial, pl);
             Analytics.Amore.AmoreAdsTracker.LogIntOffer(placement);
 
-            var interReady = AdsManager.Instance.IsInterstitialReady;
+            var interReady = _backend.IsInterstitialReady;
 
             if (interReady && interAllowed)
             {
                 Analytics.AdsAnalyticsTracker.Instance?.BeginShow(reqId, AdFormat.Interstitial, pl);
-                if (AdsManager.Instance.ShowInterstitial(() =>
+                if (_backend.ShowInterstitial(placement.ToString(), completed =>
                     {
-                        onComplete?.Invoke();
+                        if (completed)
+                            onComplete?.Invoke();
                         _eventBus.Publish(new TrackAdsImpressionEvent()
                         {
                             interPlacement = placement,
                             isInter =  true,
                             isOpen =  false
                         });
-                    }, () =>
-                    {
-                        _eventBus.Publish(new TrackAdsImpressionEvent()
-                        {
-                            interPlacement = placement,
-                            isInter =  true,
-                            isOpen =  false
-                        });
-                        onFail?.Invoke();
+                        if (!completed)
+                            onFail?.Invoke();
                     }))
                 {
                     _eventBus.Publish(new TrackAdsImpressionEvent()
@@ -148,30 +149,24 @@ namespace BallSort
             LiveOpsAnalytics.Ads.Requested(reqId, AdFormat.Rewarded, pl);
             Analytics.AnalyticsDebug.Log($"ad_requested rewarded placement={pl} reqId={reqId}");
 
-            var rewardReady = AdsManager.Instance.IsRewardedReady;
+            var rewardReady = _backend.IsRewardedReady;
 
             if (rewardReady && rewardAllowed)
             {
                 // Shown/Finished (kèm isRewardGranted THẬT, cả khi đóng sớm)/Clicked -> AdsAnalyticsTracker.
                 Analytics.AdsAnalyticsTracker.Instance?.BeginShow(reqId, AdFormat.Rewarded, pl);
-                if (AdsManager.Instance.ShowRewarded(() =>
+                if (_backend.ShowRewarded(placement.ToString(), completed =>
                     {
-                        onComplete?.Invoke();
+                        if (completed)
+                            onComplete?.Invoke();
                         _eventBus.Publish(new TrackAdsImpressionEvent()
                         {
                             rewardPlacement = placement,
                             isInter =  false,
                             isOpen =  false
                         });
-                    }, () =>
-                    {
-                        _eventBus.Publish(new TrackAdsImpressionEvent()
-                        {
-                            rewardPlacement = placement,
-                            isInter =  false,
-                            isOpen =  false
-                        });
-                        onFail?.Invoke();
+                        if (!completed)
+                            onFail?.Invoke();
                     }))
                 {
                     _eventBus.Publish(new TrackAdsImpressionEvent()
@@ -195,11 +190,11 @@ namespace BallSort
             return false;
         }
 
-        public bool CanShowReward(RewardPlacement placement) => _isAdsEnabled && _adsConfigService.CanShowReward(placement) && AdsManager.Instance.IsRewardedReady;
+        public bool CanShowReward(RewardPlacement placement) => _isAdsEnabled && _adsConfigService.CanShowReward(placement) && _backend.IsRewardedReady;
 
 
         public bool CanShowInter(InterPlacement placement) =>
-            _isAdsEnabled && !_purchasedData.IsRemoveAdsPurchased() && _adsConfigService.CanShowInter(placement) &&  AdsManager.Instance.IsInterstitialReady;
+            _isAdsEnabled && !_purchasedData.IsRemoveAdsPurchased() && _adsConfigService.CanShowInter(placement) &&  _backend.IsInterstitialReady;
 
         // Placement là enum OPEN của registry -> chuẩn hoá tên game về snake_case, ghi nguyên văn.
         private static string Snake(string pascal)

@@ -3,7 +3,8 @@ using BallSort.Adapter;
 using BallSort.Global;
 using Firebase;
 using Firebase.Extensions;
-using MNV.Advertising;
+using Electron.Eject;
+using Games.Modules.Ads;
 using MNV.Notification;
 using System.Collections;
 using UnityEngine;
@@ -14,6 +15,8 @@ namespace MNV
 {
     public class HomeInitializer : MonoBehaviour
     {
+        [Inject] private readonly IAdsInitializer _adsInitializer;
+
         public static bool FirebaseReady { get; private set; }
         public static bool AdjustReady { get; private set; }
         public static bool CMPReady { get; private set; }
@@ -126,8 +129,6 @@ namespace MNV
         {
             AdjustManager.Initialize();
 
-            // Subscribe MaxSdkCallbacks trực tiếp (static, không cần MAX init xong) để không phụ
-            // thuộc thứ tự Adjust/MAX trong chuỗi init.
             AdjustAdRevenueReporter.Enable();
 
             AdjustReady = true;
@@ -153,48 +154,20 @@ namespace MNV
                 yield break;
             }
 
-            if (AdsManager.Instance == null)
-            {
-                Debug.LogError("AdsManager.Instance is null. MAX/CMP/ATT skipped.");
-
-                PrivacyFlowCompleted = true;
-
-                yield break;
-            }
-
             bool done = false;
 
-            void OnMaxInitialized(MaxSdkBase.SdkConfiguration config)
+            _adsInitializer.Initialize(result =>
             {
-                MaxSdkCallbacks.OnSdkInitializedEvent -= OnMaxInitialized;
-
-                MAXReady = true;
-                CMPReady = true;
+                MAXReady = result.Initialized;
+                CMPReady = result.Initialized;
+                ATTReady = result.TrackingResolved;
                 done = true;
 
-                // SdkConfiguration.AppTrackingStatus chỉ tồn tại khi target iOS (MaxSdkBase.cs:182).
-#if UNITY_IOS
-                // Unavailable = iOS < 14: không có gì để hỏi, vẫn tính là xong.
-                ATTReady = config.AppTrackingStatus != MaxSdkBase.AppTrackingStatus.NotDetermined;
-
-                string attStatus = config.AppTrackingStatus.ToString();
-#else
-                ATTReady = true;
-
-                string attStatus = "N/A";
-#endif
-
-                Debug.Log($"MAX Ready: {MAXReady} · Geography: {config.ConsentFlowUserGeography} · ATT: {attStatus}");
-            }
-
-            MaxSdkCallbacks.OnSdkInitializedEvent += OnMaxInitialized;
-
-            AdsManager.Instance.Init();
+                Debug.Log($"MAX Ready: {MAXReady} · Geography: {result.Geography} · ATT: {result.TrackingStatus}");
+            });
 
             // 30s vì flow có dialog chờ user bấm, không chỉ là network.
             yield return WaitUntilOrTimeout(() => done, 30f);
-
-            MaxSdkCallbacks.OnSdkInitializedEvent -= OnMaxInitialized;
 
             // Set cả khi timeout: consent hỏng không được phép treo Loading scene mãi.
             PrivacyFlowCompleted = true;

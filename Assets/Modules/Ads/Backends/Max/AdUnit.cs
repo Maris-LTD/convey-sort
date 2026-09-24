@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace MNV.Advertising
+namespace Games.Modules.Ads.Max
 {
     public class AdUnit
     {

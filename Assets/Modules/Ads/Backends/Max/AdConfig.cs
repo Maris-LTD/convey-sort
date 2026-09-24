@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MNV.Advertising
+namespace Games.Modules.Ads.Max
 {
     [CreateAssetMenu(
     fileName = "AdConfig",

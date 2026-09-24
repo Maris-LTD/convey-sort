@@ -5,7 +5,7 @@ using System.Linq;
 using UnityEngine;
 using static MaxSdkBase;
 
-namespace MNV.Advertising
+namespace Games.Modules.Ads.Max
 {
     public abstract class BaseFullscreenAd
     {

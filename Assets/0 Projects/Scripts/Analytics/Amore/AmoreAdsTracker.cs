@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using BallSort.Adapter;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
 using Games.Core.Events;
+using Games.Modules.Ads;
 using UnityEngine;
 
 namespace BallSort.Analytics.Amore
@@ -15,6 +17,8 @@ namespace BallSort.Analytics.Amore
             Inter,
             Rewarded,
         }
+
+        [Inject] private readonly IAdsEvents _adsEvents;
 
         private readonly List<IDisposable> _subs = new();
 
@@ -45,10 +49,8 @@ namespace BallSort.Analytics.Amore
         {
             _subs.Add(EventBusAdapter.Instance.SubscribeAsDisposable<TrackAdsImpressionEvent>(OnAdsImpression));
 
-            MaxSdkCallbacks.Interstitial.OnAdDisplayedEvent += OnInterDisplayed;
-            MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent += OnInterRevenue;
-            MaxSdkCallbacks.Rewarded.OnAdDisplayedEvent += OnRewardDisplayed;
-            MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent += OnRewardRevenue;
+            _adsEvents.Displayed += OnDisplayed;
+            _adsEvents.RevenuePaid += OnRevenue;
         }
 
         private void OnDestroy()
@@ -56,39 +58,39 @@ namespace BallSort.Analytics.Amore
             foreach (var s in _subs) s.Dispose();
             _subs.Clear();
 
-            MaxSdkCallbacks.Interstitial.OnAdDisplayedEvent -= OnInterDisplayed;
-            MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent -= OnInterRevenue;
-            MaxSdkCallbacks.Rewarded.OnAdDisplayedEvent -= OnRewardDisplayed;
-            MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent -= OnRewardRevenue;
+            if (_adsEvents != null)
+            {
+                _adsEvents.Displayed -= OnDisplayed;
+                _adsEvents.RevenuePaid -= OnRevenue;
+            }
         }
 
-        private void OnInterDisplayed(string adUnitId, MaxSdkBase.AdInfo info)
+        private void OnDisplayed(AdEventInfo info)
         {
-            _shownFormat = ShownFormat.Inter;
-            _displayStart = Time.realtimeSinceStartup;
-            _interRevenue = RevenueOf(info);
+            if (info.Format == AdFormatKind.Interstitial)
+            {
+                _shownFormat = ShownFormat.Inter;
+                _displayStart = Time.realtimeSinceStartup;
+                _interRevenue = RevenueOf(info);
+            }
+            else if (info.Format == AdFormatKind.Rewarded)
+            {
+                _shownFormat = ShownFormat.Rewarded;
+                _displayStart = Time.realtimeSinceStartup;
+                _rewardRevenue = RevenueOf(info);
+            }
         }
 
-        private void OnRewardDisplayed(string adUnitId, MaxSdkBase.AdInfo info)
-        {
-            _shownFormat = ShownFormat.Rewarded;
-            _displayStart = Time.realtimeSinceStartup;
-            _rewardRevenue = RevenueOf(info);
-        }
-
-        private void OnInterRevenue(string adUnitId, MaxSdkBase.AdInfo info)
-        {
-            var revenue = RevenueOf(info);
-            if (revenue > 0f) _interRevenue = revenue;
-        }
-
-        private void OnRewardRevenue(string adUnitId, MaxSdkBase.AdInfo info)
+        private void OnRevenue(AdEventInfo info)
         {
             var revenue = RevenueOf(info);
-            if (revenue > 0f) _rewardRevenue = revenue;
+            if (revenue <= 0f) return;
+
+            if (info.Format == AdFormatKind.Interstitial) _interRevenue = revenue;
+            else if (info.Format == AdFormatKind.Rewarded) _rewardRevenue = revenue;
         }
 
-        private static float RevenueOf(MaxSdkBase.AdInfo info) =>
+        private static float RevenueOf(AdEventInfo info) =>
             info != null && info.Revenue > 0 ? (float)info.Revenue : 0f;
 
         public static void LogRvOffer(RewardPlacement placement)

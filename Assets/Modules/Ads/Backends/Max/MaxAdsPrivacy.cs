@@ -1,20 +1,20 @@
 using System;
 using UnityEngine;
 
-namespace MNV
+namespace Games.Modules.Ads.Max
 {
-    public static class ConsentManager
+    public class MaxAdsPrivacy : IAdsPrivacy
     {
-        public static bool IsGeographyKnown =>
+        public bool IsGeographyKnown =>
             MaxSdk.IsInitialized() &&
             MaxSdk.GetSdkConfiguration().ConsentFlowUserGeography != MaxSdkBase.ConsentFlowUserGeography.Unknown;
 
-        public static bool CanShowConsent => MaxSdk.IsInitialized() && MaxSdk.CmpService.HasSupportedCmp;
+        public bool CanShowConsent => MaxSdk.IsInitialized() && MaxSdk.CmpService.HasSupportedCmp;
 
         // CHỈ gắn vào nút Privacy Settings trong menu. ShowCmpForExistingUser reset consent hiện tại
         // trước khi mở dialog, nên gọi lúc boot là hỏi lại user mỗi session. Consent lần đầu do MAX
         // Terms Flow tự show trong InitializeSdk.
-        public static void ShowConsent(Action onCompleted)
+        public void ShowConsent(Action onCompleted)
         {
             if (!CanShowConsent)
             {

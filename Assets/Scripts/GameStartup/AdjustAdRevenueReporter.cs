@@ -1,34 +1,32 @@
+using Electron.Eject;
+using Games.Modules.Ads;
+
 namespace MNV
 {
     public static class AdjustAdRevenueReporter
     {
-        private static bool isEnabled;
+        private static IAdsEvents adsEvents;
 
         public static void Enable()
         {
-            if (isEnabled)
+            if (adsEvents != null)
                 return;
 
-            MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent += OnAdRevenuePaid;
-            MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent += OnAdRevenuePaid;
-            MaxSdkCallbacks.Banner.OnAdRevenuePaidEvent += OnAdRevenuePaid;
-
-            isEnabled = true;
+            adsEvents = Eject.GetService<IAdsEvents>();
+            if (adsEvents != null)
+                adsEvents.RevenuePaid += OnAdRevenuePaid;
         }
 
         public static void Disable()
         {
-            if (!isEnabled)
+            if (adsEvents == null)
                 return;
 
-            MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent -= OnAdRevenuePaid;
-            MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent -= OnAdRevenuePaid;
-            MaxSdkCallbacks.Banner.OnAdRevenuePaidEvent -= OnAdRevenuePaid;
-
-            isEnabled = false;
+            adsEvents.RevenuePaid -= OnAdRevenuePaid;
+            adsEvents = null;
         }
 
-        private static void OnAdRevenuePaid(string adUnitId, MaxSdkBase.AdInfo adInfo)
+        private static void OnAdRevenuePaid(AdEventInfo adInfo)
         {
             AdjustManager.TrackAdRevenue(adInfo);
         }

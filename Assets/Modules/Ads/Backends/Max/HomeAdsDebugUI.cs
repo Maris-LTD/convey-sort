@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using System.Text;
 
-namespace MNV.Advertising
+namespace Games.Modules.Ads.Max
 {
     public class HomeAdsDebugUI : MonoBehaviour
     {
@@ -11,11 +11,13 @@ namespace MNV.Advertising
         [SerializeField] private Button rewardButton;
         [SerializeField] private Text debugText;
         private readonly StringBuilder sb = new();
+        private MaxAdsBackend backend;
 
         private void Start()
         {
             interButton.onClick.AddListener(OnClickInter);
             rewardButton.onClick.AddListener(OnClickReward);
+            ResolveBackend();
         }
 
         private void Update()
@@ -25,16 +27,17 @@ namespace MNV.Advertising
 
         private void OnClickInter()
         {
-            bool success = AdsManager.Instance.ShowInterstitial();
+            bool success = ResolveBackend() && backend.ShowInterstitial(null, null);
 
             debugText.text = success ? "Show Interstitial" : "Interstitial NOT READY";
         }
 
         private void OnClickReward()
         {
-            bool success = AdsManager.Instance.ShowRewarded(() =>
+            bool success = ResolveBackend() && backend.ShowRewarded(null, rewarded =>
                 {
-                    debugText.text = "Reward Granted!";
+                    if (rewarded)
+                        debugText.text = "Reward Granted!";
                 });
 
             if (!success)
@@ -49,14 +52,14 @@ namespace MNV.Advertising
 
         private void UpdateDebugInfo()
         {
-            if (AdsManager.Instance == null)
+            if (backend == null)
                 return;
 
             sb.Clear();
 
             sb.AppendLine("=== INTERSTITIAL ===");
 
-            foreach (var unit in AdsManager.Instance.GetInterstitialUnits())
+            foreach (var unit in backend.InterstitialUnits)
             {
                 sb.AppendLine($"{unit.Name} ({unit.AdUnitId})");
                 sb.AppendLine($"Network : {unit.NetworkName}");
@@ -78,7 +81,7 @@ namespace MNV.Advertising
 
             sb.AppendLine("=== REWARDED ===");
 
-            foreach (var unit in AdsManager.Instance.GetRewardedUnits())
+            foreach (var unit in backend.RewardedUnits)
             {
                 sb.AppendLine($"{unit.Name} ({unit.AdUnitId})");
                 sb.AppendLine($"Network : {unit.NetworkName}");
@@ -102,28 +105,15 @@ namespace MNV.Advertising
             debugText.text = sb.ToString();
         }
 
-        private void AppendInterStatus(StringBuilder sb)
+        private bool ResolveBackend()
         {
-            sb.AppendLine("--- INTERSTITIAL ---");
-
-            var inter = AdsManager.Instance.GetInterstitialDebug();
-
-            foreach (var i in inter)
+            if (backend == null)
             {
-                sb.AppendLine($"{i.adUnitId} | Ready: {i.isReady}");
+                var host = FindAnyObjectByType<MaxAdsHost>();
+                backend = host != null ? host.Backend : null;
             }
-        }
 
-        private void AppendRewardStatus(StringBuilder sb)
-        {
-            sb.AppendLine("--- REWARDED ---");
-
-            var reward = AdsManager.Instance.GetRewardedDebug();
-
-            foreach (var r in reward)
-            {
-                sb.AppendLine($"{r.adUnitId} | Ready: {r.isReady}");
-            }
+            return backend != null;
         }
     }
 }

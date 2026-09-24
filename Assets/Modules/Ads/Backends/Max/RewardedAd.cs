@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace MNV.Advertising
+namespace Games.Modules.Ads.Max
 {
     public class RewardedAd : BaseFullscreenAd
     {
