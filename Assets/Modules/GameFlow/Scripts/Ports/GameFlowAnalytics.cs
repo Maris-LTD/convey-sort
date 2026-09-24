@@ -18,6 +18,11 @@ namespace Games.Modules.GameFlow
         public const string BtnRefillLife = "btn_refill_life";
         public const string BtnRateUs = "btn_rate_us";
 
+        public const string ScreenHome = "home";
+        public const string ScreenInGame = "in_game";
+
+        public const string EntryReplay = "replay";
+
         public const string SinkRefillLife = "refill_life";
         public const string SinkRevive = "revive";
 

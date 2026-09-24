@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace BallSort.GameFlow
+namespace Games.Modules.GameFlow
 {
     public class InvokeCallbackStep : ABaseWinSequenceStep
     {

@@ -1,42 +1,38 @@
+using System;
 using System.Collections;
-using BallSort.Adapter;
-using BallSort.GameData;
-using BallSort.GameFlow.LevelTransition;
-using BallSort.Gameplay.Events;
+using System.Collections.Generic;
 using Electron.Eject;
-using Games.Core.Events;
 using Games.Core.Services;
-using MNV;
 using UnityEngine;
-using Games.Modules.GameFlow;
+using UnityEngine.Serialization;
 
-namespace BallSort.GameFlow
+namespace Games.Modules.GameFlow
 {
     public class InGameManager : MonoBehaviour, IGameNavigationService, IEjectable
     {
         [Inject] readonly IGamePopup _gamePopup;
-        [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGameAudio _gameAudio;
-        [Inject] private readonly ILevelMusic _levelMusic;
-        
+        [Inject] private readonly IGameplayHost _host;
+        [Inject] private readonly ILevelSession _levelSession;
+
         private int _currentLevelIndex;
-        private LosePopup _losePopupInstance;
         private PlaySceneController _playSceneController;
-        private readonly ILevelTrackerManager _levelTrackerManager = new LevelManagerAdapter();
+        private IDisposable _resultSubscription;
         [SerializeField] private WinSequenceController winSequenceController;
         [SerializeField] private WinSequenceController quickSpamWinSequenceController;
-        [SerializeField] private LevelSlideController slideController;
-        
+        [FormerlySerializedAs("slideController")]
+        [SerializeField] private MonoBehaviour nextLevelTransition;
+
+        private ILevelTransition NextLevelTransition => nextLevelTransition as ILevelTransition;
+
         public void Register(IScope scope)
         {
             scope.Register<IGameNavigationService>(this);
-            scope.Register<ILevelTrackerManager>(_levelTrackerManager);
         }
 
         public void Unregister(IScope scope)
         {
             scope.Unregister<IGameNavigationService>();
-            scope.Unregister<ILevelTrackerManager>();
         }
 
         public void StartLevel(int levelIndex, string entry = null)
@@ -48,25 +44,19 @@ namespace BallSort.GameFlow
             // retry, và ToggleInGame (public — đường vào màn mới có thể quên gate).
             // Gọi lặp cùng position là vô hại: SetPlayerPosition chỉ set ambient + kick prefetch,
             // không bắn analytics event, và BlobStore single-flight theo hash nên không tải đôi.
-            LevelLoader.NotifyPlayerAt(levelIndex);
-            _eventBus.Publish(new PlayLevelEvent { LevelIndex = levelIndex });
-            _levelTrackerManager.OnLevelStart(levelIndex, LevelLoader.LoadLevelType(_currentLevelIndex), entry);
-            _levelMusic.PlayLvMusic(LevelLoader.LoadLevelType(_currentLevelIndex));
+            _host.NotifyPlayerAt(levelIndex);
+            _host.OnLevelStarted(levelIndex, entry);
         }
 
         public void QuitToHome()
         {
-            _eventBus.Publish(new TrackLevelQuitEvent
-            {
-                Level = _currentLevelIndex,
-                Type = LevelLoader.LoadLevelType(_currentLevelIndex)
-            });
+            _host.OnLevelQuit(_currentLevelIndex);
             _playSceneController?.GotoHome();
         }
 
         public void RetryLevel()
         {
-            StartLevel(_currentLevelIndex, VCGames.LiveOps.Analytics.Game.EntryPoint.Replay);
+            StartLevel(_currentLevelIndex, GameFlowAnalytics.EntryReplay);
         }
 
         public void LoadNextLevel()
@@ -82,34 +72,31 @@ namespace BallSort.GameFlow
 
         private void Start()
         {
-            _eventBus.Subscribe<GameWonEvent>(HandleGameWonEvent);
-            _eventBus.Subscribe<GameLostEvent>(HandleGameLostEvent);
-            _eventBus.Subscribe<GameRetryEvent>(HandleGameRetryEvent);
-        }
-        
-        private void OnDestroy()
-        {
-            _eventBus.Unsubscribe<GameWonEvent>(HandleGameWonEvent);
-            _eventBus.Unsubscribe<GameLostEvent>(HandleGameLostEvent);
-            _eventBus.Unsubscribe<GameRetryEvent>(HandleGameRetryEvent);
+            _resultSubscription = _host.SubscribeLevelResults(HandleGameWon, HandleGameLost, HandleGameRetry);
         }
 
-        private void HandleGameRetryEvent(GameRetryEvent evt)
+        private void OnDestroy()
+        {
+            _resultSubscription?.Dispose();
+            _resultSubscription = null;
+        }
+
+        private void HandleGameRetry()
         {
             RetryLevel();
         }
-        
-        private void HandleGameWonEvent(GameWonEvent evt)
+
+        private void HandleGameWon()
         {
-            _levelTrackerManager?.OnLevelComplete(_currentLevelIndex, LevelLoader.LoadLevelType(_currentLevelIndex));
+            _host.OnLevelWon(_currentLevelIndex);
             _gameAudio.StopMusic();
-            
-            if (_currentLevelIndex < GameConfigAdapter.QuickSpamLevel)
+
+            if (_currentLevelIndex < _host.QuickSpamLevel)
             {
                 quickSpamWinSequenceController.StartSequence();
                 return;
             }
-            
+
             if (winSequenceController != null)
             {
                 winSequenceController.StartSequence();
@@ -122,16 +109,17 @@ namespace BallSort.GameFlow
 
         public void ShowWinPopup()
         {
-            if (_currentLevelIndex < GameConfigAdapter.QuickSpamLevel)
+            if (_currentLevelIndex < _host.QuickSpamLevel)
             {
                 int nextLevel = _currentLevelIndex + 1;
                 // Cổng phải xong trước Play(): slide tính framing camera từ kích thước board của
                 // level kế, phải cùng nguồn dữ liệu với board dựng sau đó.
-                StartCoroutine(LevelLoader.EnsureReady(nextLevel, () =>
+                StartCoroutine(_host.EnsureLevelReady(nextLevel, () =>
                 {
-                    if (slideController != null)
+                    ILevelTransition transition = NextLevelTransition;
+                    if (transition != null)
                     {
-                        slideController.Play(nextLevel, LoadNextLevel);
+                        transition.Play(nextLevel, LoadNextLevel);
                     }
                     else
                     {
@@ -140,20 +128,20 @@ namespace BallSort.GameFlow
                 }));
                 return;
             }
-            _gameAudio.Play(SfxId.Win);
-            _gamePopup.Get<NewWinPopup>()?.Setup(_currentLevelIndex, LevelLoader.LoadLevelType(_currentLevelIndex).ToDifficulty());
+            _gameAudio.PlaySfx(GameFlowSfx.Win);
+            _gamePopup.Get<NewWinPopup>()?.Setup(_currentLevelIndex, _levelSession.GetDifficulty(_currentLevelIndex));
             _gamePopup.Show<NewWinPopup>();
         }
-        
-        private void HandleGameLostEvent(GameLostEvent evt)
+
+        private void HandleGameLost(List<string> reasonIds)
         {
-            StartCoroutine(CoShowLoseGamePopup(evt));
+            StartCoroutine(CoShowLoseGamePopup(reasonIds));
         }
 
-        private IEnumerator CoShowLoseGamePopup(GameLostEvent evt)
+        private IEnumerator CoShowLoseGamePopup(List<string> reasonIds)
         {
             yield return new WaitForSeconds(1f);
-            _gamePopup.Get<NoMovesPopup>()?.Init(evt.ReasonIds);
+            _gamePopup.Get<NoMovesPopup>()?.Init(reasonIds);
 
             _gamePopup.Show<NoMovesPopup>();
         }

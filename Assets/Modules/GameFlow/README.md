@@ -16,9 +16,11 @@ Contract Core (`Games.Core.Services`): `IGameUserData`, `IGameCoinData`, `IGameL
 
 Port riêng của module (`Games.Modules.GameFlow`), game cài:
 - `ILevelSession`: level kế/chơi lại/về Home/hồi sinh, độ khó của level (`LevelDifficulty`), cờ tutorial, báo thua, và `NextContinueBonus` — số hiện trên nút hồi sinh của `NoMovesPopup` ("+N"), phải khớp đúng lượng game cộng ở lượt hồi sinh kế tiếp. BallSort: `LevelSessionAdapter` (3 lượt đầu +4, sau đó +2).
+- `IGameplayHost`: phần gameplay mà luồng màn chơi cần — cổng tải level (`EnsureLevelReady`, `NotifyPlayerAt`), cờ build (`OutGameEnabled`), level test đang chờ (`HasPendingTestLevel`), mốc quick-spam (`QuickSpamLevel`), báo bắt đầu/thắng/thoát level (tracking, nhạc level) và `SubscribeLevelResults` để `InGameManager` nghe thắng/thua/chơi lại từ event gameplay của game. BallSort: `GameplayHostAdapter`.
+- `ILevelTransition` (tuỳ chọn): hiệu ứng chuyển sang level kế ở các level quick-spam; gán component cài interface này vào `InGameManager.nextLevelTransition`, để trống thì vào thẳng level kế. BallSort: `LevelSlideController`.
 - `ILoseOfferContent` (Core `Games.Core.Ui`, tuỳ chọn): component nằm trong slot `losepopup.offer`/`quitpopup.offer`, popup thua gọi `OnShown()` và nghe `OnRevivePurchased`. module **Shop**: `LoseGameShop`.
 
-Module tự cung cấp: `IGamePopup` (component `GamePopup` + `PopupManager` đặt cạnh `EjectScope` ở scene khởi động), `IRewardFly` (`EjectService<IRewardFly>.Register(new RewardFlyAdapter())` trong composition root). Scene có Home cần `RewardFlyBootstrap` + `RewardFlyAnimator`.
+Module tự cung cấp: `ILevelFlowService` + `IGameContextService` (`PlaySceneController`), `IGameNavigationService` (`InGameManager`), `IGamePopup` (component `GamePopup` + `PopupManager` đặt cạnh `EjectScope` ở scene khởi động), `IRewardFly` (`EjectService<IRewardFly>.Register(new RewardFlyAdapter())` trong composition root). Scene có Home cần `RewardFlyBootstrap` + `RewardFlyAnimator`.
 
 ## Hằng số module tự giữ
 - `GameFlowConfig`: đọc remote config qua `IGameRemoteConfig` với các key `WinCoin`, `HardMultiplier`, `SuperHardMultiplier`, `LevelTox2WinReward`, `CoinContinue`, `CoinRefillLives`, `LevelForcePlay`, `DefaultCoin`, `BlockNoInternet`, `AdsConfirmLevel` (level hiện `AdsConfirmPopup`, mặc định 15), `RemoveAdsProductKey` (chuỗi con của product id gói bỏ quảng cáo, mặc định `remove_ads`). Game đọc các giá trị này qua `GameFlowConfig`, không định nghĩa lại.
@@ -32,6 +34,9 @@ Slot nằm trong popup của module, game hoặc module khác lấp bằng `IMod
 - `losepopup.offer`, `quitpopup.offer` — gói bán trong màn thua (module **Shop** tự lắp `Shop/Slots/LoseGameShop_*`)
 - `ingamesettings.tools` — nút mở bảng test (BallSort: `Resources/UI/Slots/InGameSettingsTestButton`)
 - `losepopup.streak`, `holdon.crown`, `winpopup.extra`, `winpopup.legacy_extra` — dành cho module live-ops
+
+## Luồng màn chơi
+`Scripts/Level`: `PlaySceneController` chuyển Home ↔ màn chơi và giữ cổng force-play (`GameFlowConfig.LevelForcePlay`); `InGameManager` bắt đầu/chơi lại/thoát level, chọn chuỗi thắng (`WinSequenceController` thường hoặc quick-spam) và mở `NoMovesPopup` khi thua; `WinSequence/*` là các bước dựng chuỗi thắng trong prefab (delay, VFX + âm thanh `[SfxId]`, animation, UnityEvent, hiện popup thắng). Hai component này đặt trong scene/prefab của game (BallSort: `Play.unity`, `Prefabs/InGame/InGameManager.prefab`, `InGameCanvas.prefab`).
 
 ## Bố cục Home
 Script Home/HUD nằm trong module, còn prefab bố cục Home là của game (BallSort: `Prefabs/OutGame/OutGameManager.prefab`, `HomePage.prefab`, `TabButton.prefab`, `LevelChain.prefab`, `Prefabs/UI/Avatar.prefab`). Khối HUD coin/mạng có sẵn trong module: `Prefabs/Hud/Coin.prefab` (`UICoin`, anchor RewardFly id 1) và `Prefabs/Hud/Life.prefab` (`UILife`, anchor RewardFly id 4). Id trang dùng `PageIds` (`Home`, `Shop`, `Leaderboard`, `Journey`).

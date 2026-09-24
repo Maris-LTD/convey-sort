@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using BallSort.Adapter;
 using BallSort.Analytics;
+using BallSort.GameFlow;
 using BallSort.OutGame;
 using BallSort.UserSegment;
 using Electron.Eject;
@@ -60,6 +62,8 @@ namespace BallSort
             EjectService<INotificationPermission>.Register(new NotificationPermissionAdapter());
             EjectService<IShopEntry>.Register(new Games.Modules.Shop.ShopEntry());
             EjectService<ILevelSession>.Register(new LevelSessionAdapter());
+            EjectService<ILevelTrackerManager>.Register(new LevelManagerAdapter());
+            EjectService<IGameplayHost>.Register(new GameplayHostAdapter());
             EjectService<IUiAnalytics>.Register(new UiAnalyticsAdapter());
             EjectService<IGameAnalytics>.Register(new GameAnalyticsAdapter());
             EjectService<IRewardGranter>.Register(new RewardGranterAdapter());
@@ -183,6 +187,8 @@ namespace BallSort
             EjectService<INotificationPermission>.Unregister();
             EjectService<IShopEntry>.Unregister();
             EjectService<ILevelSession>.Unregister();
+            EjectService<ILevelTrackerManager>.Unregister();
+            EjectService<IGameplayHost>.Unregister();
             EjectService<IUiAnalytics>.Unregister();
             EjectService<IGameAnalytics>.Unregister();
             EjectService<IRewardGranter>.Unregister();

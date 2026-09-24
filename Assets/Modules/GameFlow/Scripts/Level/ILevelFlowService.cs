@@ -1,6 +1,6 @@
 using System;
 
-namespace BallSort.GameFlow
+namespace Games.Modules.GameFlow
 {
     public interface ILevelFlowService
     {

@@ -8,6 +8,7 @@ namespace Games.Modules.GameFlow
 
         private static GameFlowSfxConfig _config;
 
+        public static int Win => Config.Win;
         public static int Lose => Config.Lose;
         public static int FailLevel => Config.FailLevel;
         public static int RewardAppear => Config.RewardAppear;

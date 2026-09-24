@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace BallSort.GameFlow
+namespace Games.Modules.GameFlow
 {
     public class WinShowPopupStep : ABaseWinSequenceStep
     {

@@ -2,15 +2,16 @@ using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using Games.Core.Services;
+using Games.Core.Ui;
 using UnityEngine;
-using MNV;
 using Electron.Eject;
 
-namespace BallSort.GameFlow
+namespace Games.Modules.GameFlow
 {
     public class WinPlayVfxStep : ABaseWinSequenceStep
     {
         [SerializeField] private bool playAudio;
+        [SerializeField, SfxId] private int fireworkSfx = 23;
         [SerializeField] private List<ParticleSystem> vfxPrefab;
         [Inject] private readonly IGameAudio _gameAudio;
         [Inject] private readonly IGameHaptic _gameHaptic;
@@ -25,7 +26,7 @@ namespace BallSort.GameFlow
             }
             if (playAudio)
             {
-                _gameAudio.Play(SfxId.Firework);
+                _gameAudio.PlaySfx(fireworkSfx);
                 _gameHaptic.Play(HapticType.Success);
             }
             

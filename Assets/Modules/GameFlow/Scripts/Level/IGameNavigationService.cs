@@ -1,4 +1,4 @@
-namespace BallSort.GameFlow
+namespace Games.Modules.GameFlow
 {
     public interface IGameNavigationService
     {

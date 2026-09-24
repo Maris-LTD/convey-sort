@@ -1,13 +1,9 @@
 using System;
-using BallSort.GameData;
-using BallSort.Global;
-using BallSort.OutGame;
 using Electron.Eject;
 using Games.Core.Services;
 using UnityEngine;
-using Games.Modules.GameFlow;
 
-namespace BallSort.GameFlow
+namespace Games.Modules.GameFlow
 {
     public class PlaySceneController : MonoBehaviour, ILevelFlowService, IGameContextService, IEjectable
     {
@@ -17,6 +13,8 @@ namespace BallSort.GameFlow
 
         [Inject] private readonly IGameUserData _gameUserData;
         [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IGameplayHost _host;
+        [Inject] private readonly IUiAnalytics _uiAnalytics;
         
         public bool IsInGame { get; private set; }
 
@@ -58,7 +56,7 @@ namespace BallSort.GameFlow
         private void HandlePlayClicked()
         {
             int currentLevel = _gameUserData.Level;
-            AmoreCoreEvents.GameLoadingFromHome();
+            _host.OnPlayFromHome();
             GotoInGame(currentLevel, outGameManager.FinishPlayLoading);
         }
 
@@ -68,9 +66,9 @@ namespace BallSort.GameFlow
 
             int currentLevel = _gameUserData.Level;
             // Kick prefetch cả khi rẽ ra Home, để thời gian ngồi Home cũng tải trước.
-            LevelLoader.NotifyPlayerAt(currentLevel);
+            _host.NotifyPlayerAt(currentLevel);
 
-            if (!AppBuildVariant.OutGameEnabled || currentLevel < forcePlayLevel || TestSession.HasPendingLevel)
+            if (!_host.OutGameEnabled || currentLevel < forcePlayLevel || _host.HasPendingTestLevel)
             {
                 GotoInGame(currentLevel);
             }
@@ -83,7 +81,7 @@ namespace BallSort.GameFlow
         public bool GotoInGame(int levelIndex, Action onEntered = null)
         {
             // Level test từ MapTool/preview đã cầm sẵn LevelData — không qua cổng, vào thẳng.
-            if (TestSession.HasPendingLevel)
+            if (_host.HasPendingTestLevel)
             {
                 ToggleInGame(levelIndex);
                 onEntered?.Invoke();
@@ -98,7 +96,7 @@ namespace BallSort.GameFlow
             if (_isEnteringGame) return false;
             _isEnteringGame = true;
 
-            StartCoroutine(LevelLoader.EnsureReady(levelIndex, () =>
+            StartCoroutine(_host.EnsureLevelReady(levelIndex, () =>
             {
                 _isEnteringGame = false;
                 ToggleInGame(levelIndex);
@@ -109,14 +107,14 @@ namespace BallSort.GameFlow
 
         private void GotoOutGame()
         {
-            Analytics.GameScreenAnalytics.ScreenBase(VCGames.LiveOps.Analytics.Game.ScreenName.Home);
+            _uiAnalytics?.ScreenBase(GameFlowAnalytics.ScreenHome);
             ToggleOutGame();
             _gameAudio.PlayHomeMusic();
         }
 
         public void GotoHome()
         {
-            if (!AppBuildVariant.OutGameEnabled)
+            if (!_host.OutGameEnabled)
             {
                 GotoInGame(_gameUserData.Level);
                 return;
@@ -128,7 +126,7 @@ namespace BallSort.GameFlow
         public void ToggleInGame(int levelIndex)
         {
             IsInGame = true;
-            Analytics.GameScreenAnalytics.ScreenBase(VCGames.LiveOps.Analytics.Game.ScreenName.InGame);
+            _uiAnalytics?.ScreenBase(GameFlowAnalytics.ScreenInGame);
 
             if (outGameManager != null)
             {

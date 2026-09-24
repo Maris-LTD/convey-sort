@@ -1,8 +1,7 @@
 using System;
 using UnityEngine;
-using Games.Modules.GameFlow;
 
-namespace BallSort.GameFlow
+namespace Games.Modules.GameFlow
 {
     public class AnimationSequenceStep : ABaseWinSequenceStep
     {

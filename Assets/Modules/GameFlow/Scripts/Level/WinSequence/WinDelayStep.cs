@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-namespace BallSort.GameFlow
+namespace Games.Modules.GameFlow
 {
     public class WinDelayStep : ABaseWinSequenceStep
     {
