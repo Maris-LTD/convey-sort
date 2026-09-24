@@ -61,7 +61,7 @@ namespace Games.Modules.Iap
 
             if (!HasProducts())
             {
-                Debug.LogError("[IAPManager] IIapService has no bundle after wait - shop disabled");
+                Debug.LogError("[IAPManager] IIapCatalog has no product after wait - shop disabled");
                 return;
             }
 

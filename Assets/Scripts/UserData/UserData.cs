@@ -439,7 +439,7 @@ namespace MNV
         #endregion
 
         #region IAP Data
-        public static void AddProductBuyed(string productId, float price, int quantity, string receipt, float ev)
+        public static void AddProductBuyed(string productId, float price, int quantity, string receipt)
         {
             if (string.IsNullOrEmpty(receipt))
             {
@@ -461,36 +461,9 @@ namespace MNV
                     price,
                     quantity,
                     DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                    receipt,
-                    ev));
+                    receipt));
 
             Save();
-        }
-
-        /// <summary>
-        /// Gets the highest event ID from all purchased products.
-        /// Returns 0 if the user has not purchased any products.
-        /// </summary>
-        /// <returns>The highest purchased event ID.</returns>
-        public static float GetMaxPurchasedEv()
-        {
-            if (Data.productBuyeds == null ||
-                Data.productBuyeds.Count == 0)
-            {
-                return 0;
-            }
-
-            float maxEv = Data.productBuyeds[0].ev;
-
-            for (int i = 1; i < Data.productBuyeds.Count; i++)
-            {
-                if (Data.productBuyeds[i].ev > maxEv)
-                {
-                    maxEv = Data.productBuyeds[i].ev;
-                }
-            }
-
-            return maxEv;
         }
 
         /// <summary>

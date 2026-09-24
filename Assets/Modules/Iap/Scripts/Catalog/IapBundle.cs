@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using Games.Core.Economy;
 
-namespace MNV
+namespace Games.Modules.Iap
 {
     [Serializable]
-    public class BundleDetail
+    public class IapBundle
     {
         public string productId;
         public int levelUnlock;
@@ -21,13 +21,6 @@ namespace MNV
         private List<RewardData> _rewards;
 
         public IReadOnlyList<RewardData> Rewards => _rewards ??= BuildRewards();
-
-        public float GetEV()
-        {
-            float realValue = coinAmount + (GameConstant.Booster1_price +  GameConstant.Booster2_price + GameConstant.Booster3_price + GameConstant.Booster4_price) * boostersAmount;
-            float saleValue = price * GameConstant.UsdToCoinRate;
-            return (float)Math.Round(realValue/saleValue * 100, 2) ;
-        }
 
         private List<RewardData> BuildRewards()
         {

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using BallSort.Adapter;
 using BallSort.Analytics;
 using BallSort.GameFlow;
-using BallSort.OutGame;
 using BallSort.UserSegment;
 using Electron.Eject;
 using Games.Core.Economy;
@@ -43,11 +42,7 @@ namespace BallSort
             EjectService<IModulePrefs>.Register(new PrefsModulePrefs(ModuleSaveMigration.LegacyPrefsRules));
             ModuleSaveMigration.Run(moduleSaveStore);
 
-            var shopData = new IAPDataConfig();
-            EjectService<IShopData>.Register(shopData);
-            var iapService = new IapService(shopData);
-            EjectService<IIapService>.Register(iapService);
-            _iap.Register(shopData, iapService);
+            _iap.Register();
 
             var segmentStore = new SegmentTrackingStore();
             segmentStore.Load();
@@ -179,8 +174,6 @@ namespace BallSort
             _iap.Unregister();
             _ads.Unregister();
 
-            EjectService<IIapService>.Unregister();
-            EjectService<IShopData>.Unregister();
             EjectService<SegmentHook>.Unregister();
             EjectService<ISegmentService>.Unregister();
             EjectService<ISegmentTrackingStore>.Unregister();

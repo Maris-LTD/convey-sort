@@ -123,16 +123,14 @@ namespace MNV
         public int quantity;
         public long date;
         public string reciept;
-        public float ev;
 
-        public ProductBuyed(string productId, float price, int quantity, long date, string reciept, float ev)
+        public ProductBuyed(string productId, float price, int quantity, long date, string reciept)
         {
             this.productId = productId;
             this.price = price;
             this.quantity = quantity;
             this.date = date;
             this.reciept = reciept;
-            this.ev = ev;
         }
     }
 }

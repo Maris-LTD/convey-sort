@@ -1,4 +1,3 @@
-using BallSort.OutGame;
 using Electron.Eject;
 using Games.Core.Services;
 using Games.Modules.Iap;
@@ -8,11 +7,16 @@ namespace BallSort
 {
     public class IapComposition
     {
+        private const string CatalogRemoteKey = "SHOP";
+
+        private const string DefaultCatalog =
+            "H4sIAAAAAAAA/23QWwrDIBAF0BVNcSaa1NWIJBJCY1Py+nLx1dE+LEXw53D1zvTLdDcP298MGq0BL/ESgAChf0uXpMuiKkHJIVlSokLSCUlnpDqpOKlKUtVJzUmtX88mXZ1fTmfssH31QfghzFNgRoIGwrbbdXerEUlEBj5h83ae84/cppQhRu+G6fClD9fJKqNTmO06urIDVix8jRtqY3i05WFW+VkCKiAZjnmfvN3dv3lbAY2AjuJc5xTn4m6UrUndnm2Sa9S0AQAA";
+
         private IapStore _store;
 
-        public void Register(IShopData shopData, IIapService iapService)
+        public void Register()
         {
-            _store = new IapStore(CreateBackend(), new IapCatalogAdapter(shopData, iapService),
+            _store = new IapStore(CreateBackend(), new RemoteIapCatalog(CatalogRemoteKey, DefaultCatalog),
                 new IapFulfillmentAdapter(), new IapPurchaseObserverAdapter());
             EjectService<IIapStore>.Register(_store);
             EjectService<IPurchaseRestorer>.Register(_store);

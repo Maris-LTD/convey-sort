@@ -1,5 +1,6 @@
-using BallSort.OutGame;
 using Electron.Eject;
+using Games.Core.Economy;
+using Games.Core.Services;
 using VCGames.LiveOps.Analytics;
 
 namespace BallSort.Analytics
@@ -19,8 +20,8 @@ namespace BallSort.Analytics
         private static string ResolveProductType(string productId)
         {
             // Eject trả default (null) khi service chưa register -> chỉ fallback, không nổ.
-            var bundle = Eject.GetService<IIapService>()?.GetBundle(productId);
-            return bundle != null && bundle.oneTime
+            IIapStore store = Eject.GetService<IIapStore>();
+            return store != null && store.TryGetPack(productId, out IapPackInfo pack) && pack.OneTime
                 ? ProductType.NonConsumable
                 : ProductType.Consumable;
         }

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using BallSort.OutGame;
 using Electron.Eject;
 using Games.Core.Economy;
 using Games.Core.Services;
@@ -11,13 +10,12 @@ namespace BallSort
 {
     public class IapFulfillmentAdapter : IIapFulfillment
     {
-        [Inject] private readonly IIapService _iapService;
+        [Inject] private readonly IIapStore _store;
         [Inject] private readonly IGameContextService _context;
 
         public void Grant(string productId, IReadOnlyList<RewardData> rewards, string receipt, IapGrantReason reason)
         {
-            BundleDetail bundle = _iapService.GetBundle(productId);
-            if (bundle == null)
+            if (_store == null || !_store.TryGetPack(productId, out IapPackInfo pack))
                 return;
 
             if (reason == IapGrantReason.OwnedSync)
@@ -31,7 +29,7 @@ namespace BallSort
             if (rewards != null && rewards.Count > 0)
                 RewardGranter.GrantAll(rewards, LoaGame.Source.Iap, addToCache: AddToCache(reason));
 
-            UserData.AddProductBuyed(productId, bundle.price, 1, receipt, bundle.GetEV());
+            UserData.AddProductBuyed(productId, pack.Price, 1, receipt);
         }
 
         private bool AddToCache(IapGrantReason reason)
