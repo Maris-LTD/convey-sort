@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace MNV
+namespace Games.Modules.GameFlow
 {
     public static class AvatarDatabase
     {
@@ -17,7 +17,7 @@ namespace MNV
 
             initialized = true;
 
-            Sprite[] sprites = Resources.LoadAll<Sprite>("UI/Avatars");
+            Sprite[] sprites = Resources.LoadAll<Sprite>("GameFlow/Avatars");
 
             for (int i = 0; i < sprites.Length; i++)
             {

@@ -37,7 +37,7 @@ Slot nằm trong popup của module, game hoặc module khác lấp bằng `IMod
 Script Home/HUD nằm trong module, còn prefab bố cục Home là của game (BallSort: `Prefabs/OutGame/OutGameManager.prefab`, `HomePage.prefab`, `TabButton.prefab`, `LevelChain.prefab`, `Prefabs/UI/Avatar.prefab`). Khối HUD coin/mạng có sẵn trong module: `Prefabs/Hud/Coin.prefab` (`UICoin`, anchor RewardFly id 1) và `Prefabs/Hud/Life.prefab` (`UILife`, anchor RewardFly id 4). Id trang dùng `PageIds` (`Home`, `Shop`, `Leaderboard`, `Journey`).
 
 ## Resources
-Mọi `[PopupPath]` của module bắt đầu bằng `GameFlow/Popups/`. Không đổi tên hay dời file trong `Resources/GameFlow/`.
+Mọi `[PopupPath]` của module bắt đầu bằng `GameFlow/Popups/`. Avatar nằm ở `Resources/GameFlow/Avatars/<id>.png` (tên file là id số), `AvatarDatabase` load cả thư mục; game bọc nó thành `IAvatarProvider` (BallSort: `AvatarProviderAdapter`). Không đổi tên hay dời file trong `Resources/GameFlow/`.
 
 ## Đổi art theo game
 Art mặc định (bản BallSort) nằm trong `Art/`, prefab trong `Prefabs/` và `Resources/`; sửa thẳng tại chỗ. `Art/Common` và `Prefabs/Common` là phần mang từ game sang. `Data/FeatureDatabase.asset` là danh sách tính năng mở theo level của BallSort.
