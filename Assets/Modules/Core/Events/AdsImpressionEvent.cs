@@ -4,5 +4,6 @@ namespace Games.Core.Events
     {
         public bool IsInterstitial;
         public bool IsOpen;
+        public string Placement;
     }
 }

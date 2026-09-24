@@ -49,7 +49,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IGameNavigationService _gameNavigation;
         [Inject] private readonly ILevelTrackerManager _levelTrackerManager;
         [Inject] private readonly IGameStatusService _gameStatusService;
-        [Inject] private readonly IGameAdsService _gameAdsService;
+        [Inject] private readonly IGameAds _gameAdsService;
 
         private LoadingPopup _loadingPopup;
         private bool _isTutorialActive;
@@ -280,7 +280,7 @@ namespace BallSort.Gameplay
 
         private void ShowQuitInterThenLoading()
         {
-            _gameAdsService.TryShowInter(InterPlacement.QuitLevel, ShowQuitLoading, ShowQuitLoading);
+            _gameAdsService.TryShowInter(AdPlacementIds.QuitLevel, ShowQuitLoading, ShowQuitLoading);
         }
 
         private void ShowQuitLoading()

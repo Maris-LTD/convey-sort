@@ -9,7 +9,7 @@ namespace BallSort.Analytics
     /// <summary>
     /// Toàn bộ log ads nằm ở đây:
     /// - Funnel (Shown/Finished/Failed/Clicked) bám IAdsEvents của backend (sự thật của SDK), không
-    ///   suy từ giá trị trả về của Show(). GameAdsManager làm Offered+Requested rồi gọi
+    ///   suy từ giá trị trả về của Show(). AdsAnalyticsAdapter làm Offered+Requested rồi gọi
     ///   <see cref="BeginShow"/>; tracker khớp callback qua MỘT lượt _active (chỉ 1 fullscreen 1 lúc).
     /// - Impression/revenue từ IAdsEvents.RevenuePaid. SDK tự khớp
     ///   impression với lượt funnel theo format+adUnitId -> không rơi vào antipattern
@@ -46,7 +46,7 @@ namespace BallSort.Analytics
 
         // ------------------------------------------------------------------ funnel
 
-        /// <summary>GameAdsManager gọi NGAY TRƯỚC khi MAX show (sau Offered+Requested).</summary>
+        /// <summary>AdsAnalyticsAdapter gọi NGAY TRƯỚC khi MAX show (sau Offered+Requested).</summary>
         public void BeginShow(string requestId, string adFormat, string placement)
         {
             _reqId = requestId;
@@ -57,7 +57,7 @@ namespace BallSort.Analytics
             _clearLastAtFrame = -1;   // huỷ lệnh dọn còn treo của lượt trước
         }
 
-        /// <summary>Show không khởi động được -> huỷ lượt chờ (GameAdsManager tự bắn ad_failed).</summary>
+        /// <summary>Show không khởi động được -> huỷ lượt chờ (AdsAnalyticsAdapter tự bắn ad_failed).</summary>
         public void CancelShow()
         {
             _active = false;

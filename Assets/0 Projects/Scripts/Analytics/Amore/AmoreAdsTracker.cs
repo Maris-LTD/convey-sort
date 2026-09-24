@@ -101,7 +101,7 @@ namespace BallSort.Analytics.Amore
             AmoreCoreLog.AdsRvOffer(pos, adId);
         }
 
-        /// <summary>AdsIntOffer — gọi từ `GameAdsManager.TryShowInter` lúc game quyết định offer inter.</summary>
+        /// <summary>AdsIntOffer — gọi từ `AdsAnalyticsAdapter.Offered` lúc game quyết định offer inter.</summary>
         public static void LogIntOffer(InterPlacement placement)
         {
             var adId = InterAdId(placement);

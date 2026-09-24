@@ -60,7 +60,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameToast _toast;
-        [Inject] private readonly IGameAdsService _gameAdsService;
+        [Inject] private readonly IGameAds _gameAdsService;
         [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IBallSortBoosterData _gameBoosterData;
         
@@ -257,7 +257,7 @@ namespace BallSort.Gameplay
 
             if (_isUnlocked && !_isFree && _quantity <= 0)
             {
-                if (_gameAdsService.CanShowReward(ToRewardPlacement(_type)))
+                if (_gameAdsService.CanShowReward(AdPlacementIds.Of(ToRewardPlacement(_type))))
                 {
                     OpenBuyPopup();
                 }
@@ -294,7 +294,7 @@ namespace BallSort.Gameplay
 
         private void RefreshPlusContent()
         {
-            bool canShowReward = _gameAdsService.CanShowReward(ToRewardPlacement(_type));
+            bool canShowReward = _gameAdsService.CanShowReward(AdPlacementIds.Of(ToRewardPlacement(_type)));
             if (plusImage != null) plusImage.SetActive(canShowReward);
             if (priceText != null) priceText.transform.parent.gameObject.SetActive(!canShowReward);
         }

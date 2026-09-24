@@ -23,7 +23,7 @@ namespace MNV
         [SerializeField] private Image boosterIcon;
         [SerializeField] private BoosterConfigData boosterConfigData;
 
-        [Inject] private readonly IGameAdsService _gameAdsService;
+        [Inject] private readonly IGameAds _gameAdsService;
         [Inject] private readonly IGameCoinData _gameCoinData;
         [Inject] private readonly IEventBus _eventBus;
 
@@ -71,12 +71,12 @@ namespace MNV
             // ad_offered đúng lúc NÚT HIỆN RA (docs). Chỉ bắn ở OnEnable — RefreshAdsButton còn được
             // gọi từ Setup() nên đặt trong đó sẽ đếm dư 2 lần mỗi lần mở popup.
             if (btnGetMore.gameObject.activeSelf)
-                _gameAdsService.NotifyRewardOffered(ToRewardPlacement(_boosterType));
+                _gameAdsService.NotifyRewardOffered(AdPlacementIds.Of(ToRewardPlacement(_boosterType)));
         }
 
         private void RefreshAdsButton()
         {
-            btnGetMore.gameObject.SetActive(_gameAdsService.CanShowReward(ToRewardPlacement(_boosterType)));
+            btnGetMore.gameObject.SetActive(_gameAdsService.CanShowReward(AdPlacementIds.Of(ToRewardPlacement(_boosterType))));
         }
 
         private void OnBuyCoin()
@@ -97,7 +97,7 @@ namespace MNV
             BallSort.Analytics.GameScreenAnalytics.Click(
                 VCGames.LiveOps.Analytics.Game.ElementId.BtnWatchAd);
             _gameAdsService.TryShowReward(
-                ToRewardPlacement(_boosterType),
+                AdPlacementIds.Of(ToRewardPlacement(_boosterType)),
                 () => GrantBooster(1, VCGames.LiveOps.Analytics.Game.Source.RewardedAd),
                 null);
         }

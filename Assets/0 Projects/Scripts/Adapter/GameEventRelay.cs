@@ -13,7 +13,7 @@ namespace BallSort
 
         public void Install()
         {
-            _adsImpressionSub ??= GameEventBus.SubscribeAsDisposable<TrackAdsImpressionEvent>(OnAdsImpression);
+            _adsImpressionSub ??= GameEventBus.SubscribeAsDisposable<AdsImpressionEvent>(OnAdsImpression);
             _levelSetUpSub ??= GameEventBus.SubscribeAsDisposable<LevelSetUpEvent>(OnLevelSetUp);
             _pageOpenedSub ??= GameEventBus.SubscribeAsDisposable<PageOpenedEvent>(OnPageOpened);
         }
@@ -28,9 +28,14 @@ namespace BallSort
             _pageOpenedSub = null;
         }
 
-        private static void OnAdsImpression(TrackAdsImpressionEvent evt)
+        private static void OnAdsImpression(AdsImpressionEvent evt)
         {
-            GameEventBus.Publish(new AdsImpressionEvent { IsInterstitial = evt.isInter, IsOpen = evt.isOpen });
+            var track = new TrackAdsImpressionEvent { isInter = evt.IsInterstitial, isOpen = evt.IsOpen };
+            if (evt.IsInterstitial)
+                AdPlacementIds.TryInter(evt.Placement, out track.interPlacement);
+            else
+                AdPlacementIds.TryReward(evt.Placement, out track.rewardPlacement);
+            GameEventBus.Publish(track);
         }
 
         private static void OnLevelSetUp(LevelSetUpEvent evt)

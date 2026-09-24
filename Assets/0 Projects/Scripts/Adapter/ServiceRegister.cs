@@ -56,9 +56,7 @@ namespace BallSort
             EjectService<ISegmentService>.Register(segmentService);
             EjectService<SegmentHook>.Register(new SegmentHook(segmentStore));
 
-            EjectService<IAdsConfigService>.Register(CreateAdsConfigService(segmentService));
-            EjectService<IGameAdsService>.Register(new GameAdsManager(_ads.Register()));
-            EjectService<IGameAds>.Register(new GameAdsAdapter());
+            _ads.Register(segmentService);
             EjectService<INotificationPermission>.Register(new NotificationPermissionAdapter());
             EjectService<IShopEntry>.Register(new Games.Modules.Shop.ShopEntry());
             EjectService<ILevelSession>.Register(new LevelSessionAdapter());
@@ -170,19 +168,6 @@ namespace BallSort
             };
         }
 
-        private static IAdsConfigService CreateAdsConfigService(ISegmentService segmentService)
-        {
-            return new AdsConfigService(
-                new RemoteAdsConfigSource(),
-                new SemicolonAdsConfigParser(),
-                new SegmentMatcher(),
-                new AdsConfigSelector(),
-                new GamePlacementMap(),
-                new GameAdsUserContext(segmentService),
-                new InterCadenceTracker(),
-                new RewardLimitTracker());
-        }
-
         public void Unregister(IScope scope)
         {
             _modules.Uninstall();
@@ -195,9 +180,6 @@ namespace BallSort
             EjectService<SegmentHook>.Unregister();
             EjectService<ISegmentService>.Unregister();
             EjectService<ISegmentTrackingStore>.Unregister();
-            EjectService<IAdsConfigService>.Unregister();
-            EjectService<IGameAdsService>.Unregister();
-            EjectService<IGameAds>.Unregister();
             EjectService<INotificationPermission>.Unregister();
             EjectService<IShopEntry>.Unregister();
             EjectService<ILevelSession>.Unregister();
