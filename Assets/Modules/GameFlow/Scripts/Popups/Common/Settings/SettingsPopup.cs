@@ -33,7 +33,7 @@ namespace Games.Modules.GameFlow
         
         [Inject] private readonly IGameToast _toast;
         [Inject] private readonly IFeedbackSettings _feedbackSettings;
-        [Inject] private readonly IGameAudio _gameAudio;
+        [Inject] private readonly IUiFeedback _uiFeedback;
         [Inject] private readonly IGameHaptic _haptic;
         [Inject] private readonly INotificationPermission _notifications;
         [Inject] private readonly IPurchaseRestorer _purchaseRestorer;
@@ -138,8 +138,7 @@ namespace Games.Modules.GameFlow
 
             if (value)
             {
-                _gameAudio.PlaySfx(
-                    GameFlowSfx.ButtonClick);
+                _uiFeedback.PlayClickSound();
             }
         }
 

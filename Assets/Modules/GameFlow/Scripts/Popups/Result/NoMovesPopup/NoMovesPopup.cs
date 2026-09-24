@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using Electron.Eject;
-using Games.Core.Events;
 using Games.Core.Services;
 using Games.Core.Ui;
 using TMPro;
@@ -16,13 +15,8 @@ namespace Games.Modules.GameFlow
         [SerializeField] private RectTransform title;
         [SerializeField] private Button continueButton;
         [SerializeField] private Button giveUpButton;
-        [SerializeField] private TMP_Text addSlotText;
+        [SerializeField] private TMP_Text continueBonusText;
 
-        [Header("Add Slot Value")]
-        [SerializeField] private int firstAddSlotAmount = 4;
-        [SerializeField] private int laterAddSlotAmount = 2;
-        [SerializeField] private int firstAddSlotShowCount = 3;
-        
         [SerializeField] private CanvasGroup contentCanvasGroup;
 
         [Header("Title Anim")]
@@ -53,7 +47,6 @@ namespace Games.Modules.GameFlow
 
         private int _continueCoinCost;
         private List<string> _reasons;
-        private int _showCount;
 
         private Vector2 _titleEndPosition;
         private Sequence _showSequence;
@@ -64,21 +57,15 @@ namespace Games.Modules.GameFlow
             _titleEndPosition = title.anchoredPosition;
             continueButton.onClick.AddListener(OnContinueClicked);
             giveUpButton.onClick.AddListener(OnGiveUpClicked);
-            GameEventBus.Subscribe<LevelStartedEvent>(HandleLevelSetUp);
         }
 
-        private void HandleLevelSetUp(LevelStartedEvent evt)
+        private void RefreshContinueBonusText()
         {
-            _showCount = 0;
-        }
-
-        private void RefreshAddSlotText()
-        {
-            if (addSlotText == null)
+            if (continueBonusText == null)
                 return;
 
-            int amount = _showCount <= firstAddSlotShowCount ? firstAddSlotAmount : laterAddSlotAmount;
-            addSlotText.text = $"+{amount}";
+            int bonus = _levelSession.NextContinueBonus;
+            continueBonusText.text = $"+{bonus}";
         }
 
         public void Init(List<string> reasons)
@@ -93,9 +80,8 @@ namespace Games.Modules.GameFlow
                 return;
 
             IsShowing = true;
-            _showCount++;
             gameObject.SetActive(true);
-            RefreshAddSlotText();
+            RefreshContinueBonusText();
             Refresh();
             PlayShowAnimation();
         }
@@ -190,7 +176,6 @@ namespace Games.Modules.GameFlow
 
         private void OnDestroy()
         {
-            GameEventBus.Unsubscribe<LevelStartedEvent>(HandleLevelSetUp);
             _showSequence?.Kill();
         }
     }

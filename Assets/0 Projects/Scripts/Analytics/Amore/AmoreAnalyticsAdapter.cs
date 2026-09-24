@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using BallSort.Adapter;
 using BallSort.Gameplay;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
 using Games.Core.Events;
+using Games.Modules.GameFlow;
 using UnityEngine;
 
 namespace BallSort.Analytics.Amore
@@ -186,13 +186,7 @@ namespace BallSort.Analytics.Amore
 
         private static int CoinReward(BallSort.GameData.LevelType type)
         {
-            var multiplier = type switch
-            {
-                BallSort.GameData.LevelType.Hard => GameConfigAdapter.HardMultiplier,
-                BallSort.GameData.LevelType.SuperHard => GameConfigAdapter.SuperHardMultiplier,
-                _ => 1,
-            };
-            return GameConfigAdapter.WinCoin * multiplier;
+            return GameFlowConfig.WinCoin * GameFlowConfig.CoinMultiplier(type.ToDifficulty());
         }
 
         /// <summary>object_total / object_unsolve của ball-sort: tổng mover và số mover chưa vào ống hoàn thành.</summary>

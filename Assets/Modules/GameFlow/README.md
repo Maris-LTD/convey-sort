@@ -12,20 +12,20 @@ Khung app ngoài gameplay: hệ popup (`PopupManager`), Home (trang, tab, vuốt
 - Không phụ thuộc module nào khác. Âm thanh/rung/toast đi qua contract Core; module **Feedback** là một bản cài sẵn nhưng không bắt buộc.
 
 ## Game phải đăng ký (Eject)
-Contract Core (`Games.Core.Services`): `IGameUserData`, `IGameCoinData`, `IGameLiveData`, `IGameAds`, `IGameAudio`, `IGameHaptic`, `IGameToast`, `IFeedbackSettings`, `IUiAnalytics`, `IGameRemoteConfig`, `IAvatarProvider`, `IPlayerActivityLog`, `IGamePurchaseHistory`, `IRemoveAdsGate`, `IRewardDisplayState`, `IRewardIconProvider`, `IGameRewardCache`, `IGameContextService`, `IShopEntry`, `INotificationPermission`, `IPurchaseRestorer`, `IModuleUiRegistry`.
+Contract Core (`Games.Core.Services`): `IGameUserData`, `IGameCoinData`, `IGameLiveData`, `IGameAds`, `IGameAudio`, `IGameHaptic`, `IGameToast`, `IFeedbackSettings`, `IUiFeedback`, `IUiAnalytics`, `IGameRemoteConfig`, `IAvatarProvider`, `IPlayerActivityLog`, `IGamePurchaseHistory`, `IRemoveAdsGate`, `IRewardDisplayState`, `IRewardIconProvider`, `IGameRewardCache`, `IGameContextService`, `IShopEntry`, `INotificationPermission`, `IPurchaseRestorer`, `IModuleUiRegistry`.
 
 Port riêng của module (`Games.Modules.GameFlow`), game cài:
-- `ILevelSession`: level kế/chơi lại/về Home/hồi sinh, độ khó của level (`LevelDifficulty`), cờ tutorial, báo thua. BallSort: `LevelSessionAdapter`.
+- `ILevelSession`: level kế/chơi lại/về Home/hồi sinh, độ khó của level (`LevelDifficulty`), cờ tutorial, báo thua, và `NextContinueBonus` — số hiện trên nút hồi sinh của `NoMovesPopup` ("+N"), phải khớp đúng lượng game cộng ở lượt hồi sinh kế tiếp. BallSort: `LevelSessionAdapter` (3 lượt đầu +4, sau đó +2).
 - `ILoseOfferContent` (Core `Games.Core.Ui`, tuỳ chọn): component nằm trong slot `losepopup.offer`/`quitpopup.offer`, popup thua gọi `OnShown()` và nghe `OnRevivePurchased`. module **Shop**: `LoseGameShop`.
 
 Module tự cung cấp: `IGamePopup` (component `GamePopup` + `PopupManager` đặt cạnh `EjectScope` ở scene khởi động), `IRewardFly` (`EjectService<IRewardFly>.Register(new RewardFlyAdapter())` trong composition root). Scene có Home cần `RewardFlyBootstrap` + `RewardFlyAnimator`.
 
 ## Hằng số module tự giữ
-- `GameFlowConfig`: đọc remote config qua `IGameRemoteConfig` với các key `WinCoin`, `HardMultiplier`, `SuperHardMultiplier`, `LevelTox2WinReward`, `CoinContinue`, `CoinRefillLives`, `LevelForcePlay`, `DefaultCoin`, `BlockNoInternet`.
+- `GameFlowConfig`: đọc remote config qua `IGameRemoteConfig` với các key `WinCoin`, `HardMultiplier`, `SuperHardMultiplier`, `LevelTox2WinReward`, `CoinContinue`, `CoinRefillLives`, `LevelForcePlay`, `DefaultCoin`, `BlockNoInternet`, `AdsConfirmLevel` (level hiện `AdsConfirmPopup`, mặc định 15), `RemoveAdsProductKey` (chuỗi con của product id gói bỏ quảng cáo, mặc định `remove_ads`). Game đọc các giá trị này qua `GameFlowConfig`, không định nghĩa lại.
 - `GameFlowAds`: tên placement quảng cáo gửi cho `IGameAds` (`Victory`, `PlayOnContinue`, `RefillLives`, `WinLevel`, `LoseLevel`, `TryLevelAgain`, `ResumeLevel`, `QuitLevel`).
-- `GameFlowSfx`: id âm thanh (int) gửi cho `IGameAudio.PlaySfx`.
+- `GameFlowSfx`: id âm thanh (int) gửi cho `IGameAudio.PlaySfx`, đọc từ `Resources/GameFlow/GameFlowSfxConfig.asset` — mỗi game sửa asset này cho khớp bảng âm thanh của mình (field có `[SfxId]`). Thiếu asset thì dùng id mặc định của BallSort. Tiếng click nút đi qua `IUiFeedback.PlayClickSound`.
 - `GameFlowAnalytics`: element id/source/sink gửi cho `IUiAnalytics` và `IGameCoinData`.
-- Sự kiện Core: nghe `LevelStartedEvent`, phát `PageOpenedEvent` mỗi lần mở trang Home.
+- Sự kiện Core: phát `PageOpenedEvent` mỗi lần mở trang Home.
 
 ## Slot
 Slot nằm trong popup của module, game hoặc module khác lấp bằng `IModuleUiRegistry.Provide`; thiếu thì phần đó không hiện, không lỗi:
@@ -38,6 +38,7 @@ Script Home/HUD nằm trong module, còn prefab bố cục Home là của game (
 
 ## Resources
 Mọi `[PopupPath]` của module bắt đầu bằng `GameFlow/Popups/`. Avatar nằm ở `Resources/GameFlow/Avatars/<id>.png` (tên file là id số), `AvatarDatabase` load cả thư mục; game bọc nó thành `IAvatarProvider` (BallSort: `AvatarProviderAdapter`). Không đổi tên hay dời file trong `Resources/GameFlow/`.
+`RewardPopup` xếp các loại thưởng trong danh sách `secondRowItems` (prefab, mặc định `Booster1..4`) xuống hàng thứ hai.
 
 ## Đổi art theo game
 Art mặc định (bản BallSort) nằm trong `Art/`, prefab trong `Prefabs/` và `Resources/`; sửa thẳng tại chỗ. `Art/Common` và `Prefabs/Common` là phần mang từ game sang. `Data/FeatureDatabase.asset` là danh sách tính năng mở theo level của BallSort.

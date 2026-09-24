@@ -21,6 +21,8 @@ namespace Games.Modules.GameFlow
         [Header("Parents")] [SerializeField] private HorizontalLayoutGroup row1;
         [SerializeField] private HorizontalLayoutGroup row2;
         [SerializeField] private HorizontalLayoutGroup rowMid;
+        [SerializeField] private List<ItemType> secondRowItems = new()
+            { ItemType.Booster1, ItemType.Booster2, ItemType.Booster3, ItemType.Booster4 };
         [Header("Prefab")] [SerializeField] private RewardItemUI rewardItemPrefab;
 
         [Inject] private readonly IRewardIconProvider _icons;
@@ -160,10 +162,10 @@ namespace Games.Modules.GameFlow
             ItemSize size = GetItemSize(merged.Length);
             SetSpacing(size);
 
-            var boosterCount = merged.Count(r => IsBooster(r.itemType));
+            var secondRowCount = merged.Count(r => IsSecondRowItem(r.itemType));
 
-            var defaultSize = GetItemSize(merged.Length - boosterCount);
-            var boosterSize = ClampSize(GetItemSize(boosterCount), defaultSize);
+            var defaultSize = GetItemSize(merged.Length - secondRowCount);
+            var secondRowSize = ClampSize(GetItemSize(secondRowCount), defaultSize);
 
             bool isLessThan3 = merged.Length < 3;
             for (int i = 0; i < merged.Length; i++)
@@ -176,10 +178,10 @@ namespace Games.Modules.GameFlow
                 }
                 else
                 {
-                    item.transform.SetParent(IsBooster(merged[i].itemType) ? row2.transform : row1.transform, false);
+                    item.transform.SetParent(IsSecondRowItem(merged[i].itemType) ? row2.transform : row1.transform, false);
                 }
 
-                SetupItem(item, merged[i], IsBooster(merged[i].itemType) ? boosterSize : defaultSize);
+                SetupItem(item, merged[i], IsSecondRowItem(merged[i].itemType) ? secondRowSize : defaultSize);
 
                 item.gameObject.SetActive(true);
                 _itemRects.Add(item.IconRect);
@@ -187,7 +189,7 @@ namespace Games.Modules.GameFlow
 
             rowMid.gameObject.SetActive(isLessThan3);
             row1.gameObject.SetActive(!isLessThan3);
-            row2.gameObject.SetActive(!isLessThan3 && HasBooster(merged));
+            row2.gameObject.SetActive(!isLessThan3 && HasSecondRowItem(merged));
 
             PlayShowElements();
         }
@@ -268,13 +270,12 @@ namespace Games.Modules.GameFlow
             }
         }
 
-        private static bool IsBooster(ItemType type) =>
-            type is ItemType.Booster1 or ItemType.Booster2 or ItemType.Booster3 or ItemType.Booster4;
+        private bool IsSecondRowItem(ItemType type) => secondRowItems.Contains(type);
 
-        private static bool HasBooster(RewardData[] rewards)
+        private bool HasSecondRowItem(RewardData[] rewards)
         {
             foreach (var r in rewards)
-                if (IsBooster(r.itemType))
+                if (IsSecondRowItem(r.itemType))
                     return true;
             return false;
         }

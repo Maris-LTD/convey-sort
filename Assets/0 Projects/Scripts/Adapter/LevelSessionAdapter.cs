@@ -1,5 +1,6 @@
 using BallSort.GameData;
 using BallSort.GameFlow;
+using BallSort.Gameplay;
 using BallSort.Gameplay.Events;
 using BallSort.Tutorial;
 using Electron.Eject;
@@ -10,11 +11,25 @@ namespace BallSort
 {
     public class LevelSessionAdapter : ILevelSession
     {
+        private const int FullBonusContinues = 3;
+        private const int FullContinueBonus = 4;
+        private const int LateContinueBonus = 2;
+
         [Inject] private readonly ILevelFlowService _levelFlow;
         [Inject] private readonly IGameNavigationService _navigation;
         [Inject] private readonly ILevelTrackerManager _levelTracker;
+        [Inject] private readonly IHolderService _holders;
 
         public bool IsTutorialEnabled => TutorialManager.IsTutorialEnabled;
+
+        public int NextContinueBonus
+        {
+            get
+            {
+                int usedContinues = _holders?.ContinueCount ?? 0;
+                return usedContinues < FullBonusContinues ? FullContinueBonus : LateContinueBonus;
+            }
+        }
 
         public LevelDifficulty GetDifficulty(int level)
         {

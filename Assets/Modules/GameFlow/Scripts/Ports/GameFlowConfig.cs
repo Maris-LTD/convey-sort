@@ -19,6 +19,8 @@ namespace Games.Modules.GameFlow
         public static int SuperHardMultiplier => GetInt("SuperHardMultiplier", 5);
         public static int CoinRefillLives => GetInt("CoinRefillLives", 900);
         public static int CoinContinue => GetInt("CoinContinue", 900);
+        public static int AdsConfirmLevel => GetInt("AdsConfirmLevel", 15);
+        public static string RemoveAdsProductKey => GetString("RemoveAdsProductKey", "remove_ads");
 
         public static bool BlockNoInternet
         {
@@ -54,6 +56,13 @@ namespace Games.Modules.GameFlow
         {
             IGameRemoteConfig remote = Eject.GetService<IGameRemoteConfig>();
             return remote != null ? remote.GetInt(key, defaultValue) : defaultValue;
+        }
+
+        private static string GetString(string key, string defaultValue)
+        {
+            IGameRemoteConfig remote = Eject.GetService<IGameRemoteConfig>();
+            string value = remote?.GetString(key, defaultValue);
+            return string.IsNullOrEmpty(value) ? defaultValue : value;
         }
     }
 }

@@ -1,5 +1,4 @@
 using System;
-using BallSort.Adapter;
 using BallSort.GameData;
 using BallSort.Global;
 using BallSort.OutGame;
@@ -65,7 +64,7 @@ namespace BallSort.GameFlow
 
         public void CheckNextLevel()
         {
-            forcePlayLevel = GameConfigAdapter.LevelForcePlay;
+            forcePlayLevel = GameFlowConfig.LevelForcePlay;
 
             int currentLevel = _gameUserData.Level;
             // Kick prefetch cả khi rẽ ra Home, để thời gian ngồi Home cũng tải trước.

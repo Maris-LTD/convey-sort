@@ -5,6 +5,7 @@ using BallSort.Global;
 using Electron.Eject;
 using Games.Core.Events;
 using Games.Core.Services;
+using Games.Modules.GameFlow;
 using MNV;
 
 namespace BallSort.Adapter
@@ -37,17 +38,7 @@ namespace BallSort.Adapter
             }
             LevelManager.Instance.OnLevelCompleted(level);
 
-            var coinMultiplier = 1;
-            if (levelType == LevelType.Hard)
-            {
-                coinMultiplier = GameConfigAdapter.HardMultiplier;
-            }
-            else if (levelType == LevelType.SuperHard)
-            {
-                coinMultiplier = GameConfigAdapter.SuperHardMultiplier;
-            }
-            
-            var winCoins = GameConfigAdapter.WinCoin * coinMultiplier;
+            var winCoins = GameFlowConfig.WinCoin * GameFlowConfig.CoinMultiplier(levelType.ToDifficulty());
             _gameCoinData.AddCoin(winCoins, isEventCallLater: true, addToCache: true,
                 source: VCGames.LiveOps.Analytics.Game.Source.LevelWin);
             _eventBus.Publish(new TrackLevelCompletedEvent { Level = level, Type = levelType });
