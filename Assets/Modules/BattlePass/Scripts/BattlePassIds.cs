@@ -1,0 +1,15 @@
+namespace Games.Modules.BattlePass
+{
+    public static class BattlePassIds
+    {
+        public const string ModuleId = "battlepass";
+        public const string Source = "battle_pass";
+        public const string PremiumProductId = "battle_pass_premium";
+
+        public const string UnlockLevelKey = "BattlePassUnlockLevelConfig";
+        public const string LevelKeysKey = "BattlePassLevelKeysConfig";
+        public const string StageCostsKey = "BattlePassKeyConfig";
+        public const string CoinBankKey = "BattlePassCoinBankConfig";
+        public const string RewardsKey = "BattlePassRewardConfig";
+    }
+}
