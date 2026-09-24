@@ -88,7 +88,7 @@ namespace MNV
             }
             else
             {
-                PopupManager.Instance.Show<MiniShopPopup>();
+                PopupManager.Instance.Show<Games.Modules.Shop.MiniShopPopup>();
             }
         }
 

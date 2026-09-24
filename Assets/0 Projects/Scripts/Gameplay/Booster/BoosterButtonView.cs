@@ -303,7 +303,7 @@ namespace BallSort.Gameplay
         {
             if (!_gameCoinData.SpendCoin(_totalCoinCost, VCGames.LiveOps.Analytics.Game.Sink.BuyBooster))
             {
-                PopupManager.Instance.Show<MiniShopPopup>();
+                PopupManager.Instance.Show<Games.Modules.Shop.MiniShopPopup>();
                 return;
             }
 

@@ -74,7 +74,7 @@ namespace BallSort.Gameplay
             EjectService<ICamouflageRevealService>.Register(new CamouflageRevealService());
             EjectService<IGlassConveyorService>.Register(new GlassConveyorManager(_eventBus));
             EjectService<IBoosterInventory>.Register(new DefaultBoosterInventory(_eventBus));
-            EjectService<MNV.IReviveOfferService>.Register(new MNV.ReviveOfferService());
+            EjectService<Games.Modules.Shop.IReviveOfferService>.Register(new Games.Modules.Shop.ReviveOfferService());
             LevelBalanceLog.Enabled = logLevelBalance;
             var levelBalanceStore = new PlayerPrefsLevelBalanceStore();
             _levelBalanceContext = new GameLevelBalanceContext(levelBalanceStore);
@@ -92,7 +92,7 @@ namespace BallSort.Gameplay
             DisposeAndUnregister<ICamouflageRevealService>();
             DisposeAndUnregister<IGlassConveyorService>();
             DisposeAndUnregister<IBoosterInventory>();
-            DisposeAndUnregister<MNV.IReviveOfferService>();
+            DisposeAndUnregister<Games.Modules.Shop.IReviveOfferService>();
             DisposeAndUnregister<ILevelBalanceService>();
         }
 

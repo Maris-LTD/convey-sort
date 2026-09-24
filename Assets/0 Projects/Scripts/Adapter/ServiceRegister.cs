@@ -59,7 +59,7 @@ namespace BallSort
             EjectService<IGameAdsService>.Register(new GameAdsManager());
             EjectService<IGameAds>.Register(new GameAdsAdapter());
             EjectService<INotificationPermission>.Register(new NotificationPermissionAdapter());
-            EjectService<IShopEntry>.Register(new ShopEntryAdapter());
+            EjectService<IShopEntry>.Register(new Games.Modules.Shop.ShopEntry());
             EjectService<ILevelSession>.Register(new LevelSessionAdapter());
             EjectService<IUiAnalytics>.Register(new UiAnalyticsAdapter());
             EjectService<IGameAnalytics>.Register(new GameAnalyticsAdapter());

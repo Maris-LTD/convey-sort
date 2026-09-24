@@ -15,7 +15,7 @@ Các interface trong `Services/`, `Ui/` và `Economy/` mà module dùng: `IUiThe
 ## Có sẵn trong Core
 - Nút: `MyButton` (âm click qua `IUiFeedback`), `ButtonAnimator` (rung qua `IUiFeedback`), prefab `GreenButton`, `BlueButton`.
 - Phần thưởng: `RewardItemUI` + prefab `RewardItem` + `RewardItemSizeData`.
-- Slot/trang: `UiSlot`, `HomeEntryStepSlot`, `PageInputGate`, `PageSwipeGate`, `SafeArea`, `ThemedText`, `TMPArchText`, `SfxPlay`, `FXSpawner`, `HoldOnResourceItem`.
+- Slot/trang: `UiSlot`, `HomeEntryStepSlot`, `PageInputGate`, `PageSwipeGate`, `SafeArea`, `ThemedText`, `TMPArchText`, `SfxPlay`, `FXSpawner`, `HoldOnResourceItem`, `HoldToBoardButton` (giữ nút để làm mờ popup cha; tự tìm CanvasGroup của `PopupBase` gần nhất nếu chưa gán).
 
 ## Đổi art theo game
 Art mặc định (bản BallSort) nằm trong `Art/`, prefab trong `Prefabs/` và `Resources/`; sửa thẳng tại chỗ. `Art/Common` và `Prefabs/Common` là phần mang từ game sang.

@@ -16,7 +16,7 @@ Contract Core (`Games.Core.Services`): `IGameUserData`, `IGameCoinData`, `IGameL
 
 Port riêng của module (`Games.Modules.GameFlow`), game cài:
 - `ILevelSession`: level kế/chơi lại/về Home/hồi sinh, độ khó của level (`LevelDifficulty`), cờ tutorial, báo thua. BallSort: `LevelSessionAdapter`.
-- `ILoseOfferContent` (tuỳ chọn): component nằm trong slot `losepopup.offer`/`quitpopup.offer`, popup thua gọi `OnShown()` và nghe `OnRevivePurchased`. BallSort: `LoseGameShop`.
+- `ILoseOfferContent` (Core `Games.Core.Ui`, tuỳ chọn): component nằm trong slot `losepopup.offer`/`quitpopup.offer`, popup thua gọi `OnShown()` và nghe `OnRevivePurchased`. module **Shop**: `LoseGameShop`.
 
 Module tự cung cấp: `IGamePopup` (component `GamePopup` + `PopupManager` đặt cạnh `EjectScope` ở scene khởi động), `IRewardFly` (`EjectService<IRewardFly>.Register(new RewardFlyAdapter())` trong composition root). Scene có Home cần `RewardFlyBootstrap` + `RewardFlyAnimator`.
 
@@ -29,7 +29,7 @@ Module tự cung cấp: `IGamePopup` (component `GamePopup` + `PopupManager` đ�
 
 ## Slot
 Slot nằm trong popup của module, game hoặc module khác lấp bằng `IModuleUiRegistry.Provide`; thiếu thì phần đó không hiện, không lỗi:
-- `losepopup.offer`, `quitpopup.offer` — gói bán trong màn thua (BallSort: `Resources/UI/Slots/LoseGameShop_*`)
+- `losepopup.offer`, `quitpopup.offer` — gói bán trong màn thua (module **Shop** tự lắp `Shop/Slots/LoseGameShop_*`)
 - `ingamesettings.tools` — nút mở bảng test (BallSort: `Resources/UI/Slots/InGameSettingsTestButton`)
 - `losepopup.streak`, `holdon.crown`, `winpopup.extra`, `winpopup.legacy_extra` — dành cho module live-ops
 
