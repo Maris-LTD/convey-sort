@@ -415,7 +415,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 25449307}
-  - component: {fileID: 25449306}
   m_Layer: 0
   m_Name: CoinTester
   m_TagString: Untagged
@@ -423,19 +422,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &25449306
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 25449305}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68b4be41d397b784ba92b882d2a6b4aa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CoinFlyTester
-  spawnPoint: {fileID: 511022183}
 --- !u!4 &25449307
 Transform:
   m_ObjectHideFlags: 0
@@ -4939,7 +4925,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 456104466}
-  - component: {fileID: 456104467}
   m_Layer: 5
   m_Name: UIEffect
   m_TagString: Untagged
@@ -4966,22 +4951,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &456104467
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 456104465}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 78461598f23dc5e4a875805f7e745a2f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIEffectService
-  coinTarget: {fileID: 1969413592}
-  punchCoinTarget: {fileID: 2991361}
-  boosterTarget: {fileID: 1523295606}
-  flyController: {fileID: 737651539}
 --- !u!1 &458903712
 GameObject:
   m_ObjectHideFlags: 0
@@ -7511,7 +7480,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 737651538}
-  - component: {fileID: 737651539}
   m_Layer: 5
   m_Name: CurrencyFlyController
   m_TagString: Untagged
@@ -7538,28 +7506,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &737651539
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 737651537}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3c8afbe88198a14458f206595eeb0234, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CurrencyFlyController
-  canvas: {fileID: 1520495782}
-  flyRoot: {fileID: 1431038638}
-  configs:
-  - type: 0
-    prefab: {fileID: 6204921392102323927, guid: 22c1c72888419c445849c7aeb00ad069, type: 3}
-  - type: 1
-    prefab: {fileID: 6204921392102323927, guid: 22c1c72888419c445849c7aeb00ad069, type: 3}
-  scatterRadius: 120
-  scatterDuration: 0.15
-  flyDuration: 0.6
 --- !u!1 &745805872
 GameObject:
   m_ObjectHideFlags: 0
@@ -14717,19 +14663,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1523295608}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 25449306}
-        m_TargetAssemblyTypeName: MNV.CoinFlyTester, Assembly-CSharp
-        m_MethodName: ShowPopupRate
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1523295608
 MonoBehaviour:
   m_ObjectHideFlags: 0
