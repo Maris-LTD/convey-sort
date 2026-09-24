@@ -14,7 +14,7 @@ namespace BallSort
 
         public void Purchased(IapOrder order, PurchaseWhere where)
         {
-            IapPurchaseAnalytics.Purchase(where.ToEventValue(), order);
+            GameIapAnalytics.Purchase(where.ToEventValue(), order);
         }
 
         public void PurchaseConfirmed(IapOrder order)
@@ -25,7 +25,7 @@ namespace BallSort
 
         public void PurchaseFailed(IapFailure failure, PurchaseWhere where)
         {
-            IapPurchaseAnalytics.Failed(where.ToEventValue(), failure);
+            GameIapAnalytics.Failed(where.ToEventValue(), failure);
         }
     }
 }
