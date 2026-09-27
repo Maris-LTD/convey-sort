@@ -6,9 +6,22 @@ namespace Games.Modules.BattlePass.Tests
     public class PremiumPassTests : PremiumFixture
     {
         [Test]
-        public void NullLifecycle_Throws()
+        public void NullDependencies_Throw()
         {
-            Assert.Throws<ArgumentNullException>(() => new PremiumPassEffect(null));
+            Assert.Throws<ArgumentNullException>(() => new PremiumPassEffect(null, Perks));
+            Assert.Throws<ArgumentNullException>(() => new PremiumPassEffect(Lifecycle, null));
+        }
+
+        [Test]
+        public void Purchase_GrantsPerksImmediately()
+        {
+            JoinCurrentSeason();
+
+            Router.OnPurchased(BattlePassIds.PremiumProductId);
+
+            Assert.AreEqual(BattlePassPerks.MaxLifeBonus, PerkTarget.LifeBonus);
+            Assert.AreEqual(new DateTime(2026, 10, 1), PerkTarget.GoldenEnd);
+            Assert.AreEqual(202609, new BattlePassSaveRepository(Store).Load().perksSeasonId);
         }
 
         [Test]

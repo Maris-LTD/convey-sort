@@ -11,7 +11,10 @@ namespace Games.Modules.BattlePass.Tests
         protected FakeClock Clock { get; private set; }
         protected BattlePassLifecycle Lifecycle { get; private set; }
         protected InMemorySaveStore Store { get; private set; }
+        protected FixedConfigSource ConfigSource { get; private set; }
         protected BattlePassSession Session { get; private set; }
+        protected FakePerkTarget PerkTarget { get; private set; }
+        protected BattlePassPerks Perks { get; private set; }
         protected PremiumPassEffect Premium { get; private set; }
         protected BattlePassProductRouter Router { get; private set; }
         protected int ChangedCount { get; private set; }
@@ -22,10 +25,13 @@ namespace Games.Modules.BattlePass.Tests
             Clock = new FakeClock(new DateTime(2026, 9, 20));
             Lifecycle = new BattlePassLifecycle(new SeasonCalendar(Clock));
             Store = new InMemorySaveStore();
-            Session = new BattlePassSession(new BattlePassSaveRepository(Store), new FixedConfigSource(Config));
+            ConfigSource = new FixedConfigSource(Config);
+            Session = new BattlePassSession(new BattlePassSaveRepository(Store), ConfigSource);
             Session.Changed += () => ChangedCount++;
             ChangedCount = 0;
-            Premium = new PremiumPassEffect(Lifecycle);
+            PerkTarget = new FakePerkTarget();
+            Perks = new BattlePassPerks(Lifecycle, PerkTarget);
+            Premium = new PremiumPassEffect(Lifecycle, Perks);
             Router = new BattlePassProductRouter(Session, Premium);
         }
 

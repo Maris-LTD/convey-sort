@@ -26,6 +26,12 @@ namespace Games.Modules.BattlePass
             NotifyChanged();
         }
 
+        public void Reload()
+        {
+            _save = null;
+            NotifyChanged();
+        }
+
         public void NotifyChanged() => Changed?.Invoke();
     }
 }

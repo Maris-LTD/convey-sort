@@ -3,7 +3,7 @@ namespace Games.Modules.BattlePass
     public static class BattlePassIds
     {
         public const string ModuleId = "battlepass";
-        public const string Source = "battle_pass";
+        public const string Source = "liveops_event";
         public const string PremiumProductId = "battle_pass_premium";
 
         public const string UnlockLevelKey = "BattlePassUnlockLevelConfig";
