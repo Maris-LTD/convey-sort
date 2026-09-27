@@ -4,5 +4,6 @@ namespace Games.Core.Events
     {
         public int Level;
         public bool FirstTry;
+        public int Difficulty;
     }
 }

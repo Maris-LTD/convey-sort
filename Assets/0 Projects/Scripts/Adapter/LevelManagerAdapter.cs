@@ -46,7 +46,10 @@ namespace BallSort.Adapter
             // Save level result and progress to the next level
             _gameUserData.LevelResult(true, _isFirstTry);
             _gameLiveData.AddLife(1, source: VCGames.LiveOps.Analytics.Game.Source.LevelWin);
-            _eventBus.Publish(new LevelCompletedEvent { Level = level, FirstTry = _isFirstTry });
+            _eventBus.Publish(new LevelCompletedEvent
+            {
+                Level = level, FirstTry = _isFirstTry, Difficulty = (int)levelType.ToDifficulty()
+            });
 
             var winCoins = GameFlowConfig.WinCoin * GameFlowConfig.CoinMultiplier(levelType.ToDifficulty());
             _gameCoinData.AddCoin(winCoins, isEventCallLater: true, addToCache: true,
