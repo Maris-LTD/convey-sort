@@ -887,6 +887,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5447719888394086795}
+  - component: {fileID: 360117702300475027}
   m_Layer: 5
   m_Name: BattlePassInfoPopup
   m_TagString: Untagged
@@ -2039,3 +2040,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
   style: default
+--- !u!114 &360117702300475027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4042241247528341732}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d793a5ef6940045b86dc16f5f152d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Modules.BattlePass::Games.Modules.BattlePass.BattlePassInfoPopup
+  bgCanvasGroup: {fileID: 569642207650583035}
+  content: {fileID: 7893541593027960654}
+  closeButtons:
+  - {fileID: 3098011293866845029}
+  alphaPanel: 253

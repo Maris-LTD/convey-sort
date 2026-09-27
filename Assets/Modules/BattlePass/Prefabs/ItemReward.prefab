@@ -1780,6 +1780,7 @@ GameObject:
   - component: {fileID: 2258948177272631518}
   - component: {fileID: 1859081361134783953}
   - component: {fileID: 686742720055438107}
+  - component: {fileID: 4113765439153265387}
   m_Layer: 5
   m_Name: ItemReward
   m_TagString: Untagged
@@ -5912,6 +5913,7 @@ GameObject:
   - component: {fileID: 4083725572276285177}
   - component: {fileID: 2077186043486117086}
   - component: {fileID: 5589302357374665235}
+  - component: {fileID: 8958362648818570617}
   m_Layer: 5
   m_Name: Reward
   m_TagString: Untagged
@@ -8713,6 +8715,7 @@ GameObject:
   - component: {fileID: 3390741857040730653}
   - component: {fileID: 7608819530982026846}
   - component: {fileID: 6220944560492516349}
+  - component: {fileID: 2161379739084055751}
   m_Layer: 5
   m_Name: Vip Reward
   m_TagString: Untagged
@@ -8948,3 +8951,89 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Games.Core::Games.Core.Ui.RewardIconImage
   itemType: 3
+--- !u!114 &8958362648818570617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6501514133156649634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 039f26818e68bed43a932bf0fc0d0bd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Modules.BattlePass::Games.Modules.BattlePass.BattlePassTrackView
+  lockObject: {fileID: 708397307116078735}
+  doneObject: {fileID: 5246325491053456506}
+  claimButton: {fileID: 7653037755015480167}
+  rewardItems:
+  - {fileID: 3159376322307263199}
+  - {fileID: 7960723262828984306}
+  - {fileID: 9218606401324980745}
+  - {fileID: 7387601702221900473}
+  - {fileID: 1773695267062501674}
+  - {fileID: 3465675163139906953}
+  rewardTexts:
+  - {fileID: 3146094846980138756}
+  - {fileID: 1411343965083065198}
+  - {fileID: 5144380556771542707}
+  - {fileID: 113731560305738735}
+  - {fileID: 4598591557021782159}
+  - {fileID: 1765457153362756978}
+  unusedObjects:
+  - {fileID: 5490860290203472297}
+  - {fileID: 8648745441510979931}
+  - {fileID: 6489172113601725084}
+  - {fileID: 3142100552494298209}
+--- !u!114 &2161379739084055751
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8934782772620476724}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 039f26818e68bed43a932bf0fc0d0bd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Modules.BattlePass::Games.Modules.BattlePass.BattlePassTrackView
+  lockObject: {fileID: 949651830098979770}
+  doneObject: {fileID: 7629172647601171431}
+  claimButton: {fileID: 2043051613866714864}
+  rewardItems:
+  - {fileID: 773069058194251148}
+  - {fileID: 5648723282397042726}
+  - {fileID: 4772176965674025702}
+  - {fileID: 3546245528280919424}
+  - {fileID: 8612458689185617523}
+  - {fileID: 7840296668679163120}
+  rewardTexts:
+  - {fileID: 715448329512823168}
+  - {fileID: 3627448487447303741}
+  - {fileID: 3610494063175588456}
+  - {fileID: 8476968825963805526}
+  - {fileID: 9071312564207983093}
+  - {fileID: 6040326588516608897}
+  unusedObjects:
+  - {fileID: 8319659581953368692}
+  - {fileID: 8506119885068487264}
+  - {fileID: 6498688313974913325}
+  - {fileID: 7357647820309683466}
+--- !u!114 &4113765439153265387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1667135599635061482}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de70df701e5ac4641822e6e9c3ae3c59, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Modules.BattlePass::Games.Modules.BattlePass.BattlePassStageItem
+  stageText: {fileID: 4223477399621515568}
+  progressImage: {fileID: 2006738767373778612}
+  progressBackground: {fileID: 3116688882778786386}
+  currentMarker: {fileID: 1099674273309543332}
+  freeTrack: {fileID: 8958362648818570617}
+  premiumTrack: {fileID: 2161379739084055751}
