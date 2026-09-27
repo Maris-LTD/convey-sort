@@ -116,9 +116,9 @@ namespace Games.Modules.BattlePass
 
         public SeasonSettlementResult ComputeSettlement() => _settlement.Compute(Save, Config);
 
-        public SeasonSettlementResult CommitSettlement()
+        public SeasonSettlementResult CommitSettlement(bool addToCache = false)
         {
-            SeasonSettlementResult result = _settlement.Commit(Save, Config);
+            SeasonSettlementResult result = _settlement.Commit(Save, Config, addToCache);
             if (!result.HasSeason)
                 return result;
 

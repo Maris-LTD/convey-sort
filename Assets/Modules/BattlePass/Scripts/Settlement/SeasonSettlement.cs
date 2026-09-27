@@ -29,7 +29,8 @@ namespace Games.Modules.BattlePass
             return new SeasonSettlementResult(save.seasonId, unclaimed, bankKeys, config.CoinBank.CoinsFor(bankKeys));
         }
 
-        public SeasonSettlementResult Commit(BattlePassSaveData save, BattlePassConfig config)
+        public SeasonSettlementResult Commit(BattlePassSaveData save, BattlePassConfig config,
+            bool addToCache = false)
         {
             SeasonSettlementResult result = Compute(save, config);
             if (!result.HasSeason)
@@ -42,7 +43,7 @@ namespace Games.Modules.BattlePass
 
             List<RewardData> grant = result.CollectGrant();
             if (grant.Count > 0)
-                _granter.GrantAll(grant, BattlePassIds.Source);
+                _granter.GrantAll(grant, BattlePassIds.Source, addToCache);
 
             return result;
         }

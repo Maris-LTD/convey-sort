@@ -2,15 +2,26 @@ using Electron.Eject;
 using Games.Core.Ui;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Games.Modules.BattlePass
 {
     public class BattlePassHomeButton : MonoBehaviour, IUiSlotContent
     {
+        [SerializeField] private Button button;
         [SerializeField] private GameObject numberBase;
         [SerializeField] private TextMeshProUGUI numberText;
 
         [Inject] private readonly BattlePassService _service;
+        [Inject] private readonly BattlePassNavigator _navigator;
+
+        private void Awake()
+        {
+            if (button == null)
+                button = GetComponent<Button>();
+            if (button != null)
+                button.onClick.AddListener(() => _navigator?.OpenFromHome());
+        }
 
         private void OnEnable()
         {
