@@ -147,6 +147,19 @@ namespace Games.Modules.BattlePass.Tests
         }
 
         [Test]
+        public void CollectClaimable_MatchesClaimAllWithoutMarking()
+        {
+            BattlePassSaveData save = TestConfigs.ActiveSave(anchorStage: 3, premium: true);
+            StageClaims.TryClaim(save, Config, 0, BattlePassTrack.Premium, out _);
+
+            List<RewardData> peeked = StageClaims.CollectClaimable(save, Config);
+
+            RewardAssert.Track("C:100 L:15 B1:1 B3:2", peeked);
+            Assert.AreEqual(4, StageClaims.ClaimableCount(save, Config));
+            RewardAssert.Track("C:100 L:15 B1:1 B3:2", StageClaims.ClaimAll(save, Config));
+        }
+
+        [Test]
         public void ClaimAll_WithoutPremium_TakesFreeOnly()
         {
             BattlePassSaveData save = TestConfigs.ActiveSave(anchorStage: 4);

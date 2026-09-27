@@ -60,6 +60,22 @@ namespace Games.Modules.BattlePass
             return count;
         }
 
+        public static List<RewardData> CollectClaimable(BattlePassSaveData save, BattlePassConfig config)
+        {
+            var rewards = new List<RewardData>();
+            int reached = KeyProgression.CurrentStage(save, config);
+            for (int stage = 0; stage < reached; stage++)
+            {
+                foreach (BattlePassTrack track in Tracks)
+                {
+                    if (GetState(save, config, stage, track) == StageState.Claimable)
+                        rewards.AddRange(config.GetRewards(stage, track));
+                }
+            }
+
+            return rewards;
+        }
+
         public static List<RewardData> ClaimAll(BattlePassSaveData save, BattlePassConfig config)
         {
             var rewards = new List<RewardData>();
