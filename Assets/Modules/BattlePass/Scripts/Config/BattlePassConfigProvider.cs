@@ -2,7 +2,7 @@ using Games.Core.Services;
 
 namespace Games.Modules.BattlePass
 {
-    public sealed class BattlePassConfigProvider
+    public sealed class BattlePassConfigProvider : IBattlePassConfigSource
     {
         private readonly IGameRemoteConfig _remote;
         private BattlePassConfig _current;
