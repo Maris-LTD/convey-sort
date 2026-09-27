@@ -15,6 +15,7 @@ namespace BallSort
             new Games.Modules.Chest.ChestModule(),
             new Games.Modules.Monetization.MonetizationModule(),
             new Games.Modules.Shop.ShopModule(),
+            new Games.Modules.BattlePass.BattlePassModule(),
         };
 
         public IReadOnlyList<ILiveOpsModule> Modules => _modules;
