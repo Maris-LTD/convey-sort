@@ -32,8 +32,23 @@ Tháo: xoá thư mục `Assets/Modules/BattlePass/`, compiler báo lỗi đúng 
 | `Locked` | chưa đủ level mở | ẩn |
 | `Eligible` | đủ level, chưa join season hiện tại | Join popup |
 | `Active` | đã join season hiện tại | hiện event, cộng key khi thắng |
-| `Ended` | season đã join đã hết, chưa settle | Finished → Unclaimed → Bank, rồi `CommitSettlement` |
+| `Ended` | season đã join đã hết, chưa settle | Finished popup ⇒ Reward Popup (quà chưa nhận + coin bank), `CommitSettlement` |
 | `Suspended` | đồng hồ máy bị lùi về trước season đã join/đã settle | ẩn event, giữ nguyên save |
+
+## Slot game phải có
+Đặt `UiSlot` (hoặc `HomeEntryStepSlot` cho `home.entry.*`) với các id sau; thiếu slot thì phần UI đó không hiện, không lỗi:
+- `home.left_rail`: nút Battle Pass (`Resources/BattlePass/BattlePassButton`), badge = số quà claim được, chỉ hiện khi `Eligible`/`Active`. Bấm: `Eligible` ⇒ Join popup, `Active` ⇒ popup chính.
+- `home.entry.battlepass`: step vào Home. `Ended` ⇒ Finished popup ⇒ đóng/Continue ⇒ settle + Reward Popup. `Eligible` ⇒ Join popup ⇒ Play ⇒ join + Info popup ⇒ popup chính.
+- `holdon.crown`: hold-on màn thua (`Resources/BattlePass/HoldOnKey`), hiện `-N` key sẽ mất khi season đang Active.
+
+## Resources
+Mọi đường dẫn `Resources.Load` / `[PopupPath]` của module bắt đầu bằng `BattlePass/`: `BattlePassPopup` (Join + Finished), `BattlePassInfoPopup`, `BattlePassEventPopup` (list stage dựng từ `Prefabs/ItemReward`), `BattlePassButton`, `HoldOnKey`. Không đổi tên hay dời file trong `Resources/BattlePass/`.
+
+## Smoke test trong Editor
+Trong Play Mode, chọn object `DataView` (`ViewUserData`):
+- Mở khoá: sửa `userData` level ≥ `BattlePassUnlockLevelConfig` (mặc định 30) ⇒ `SaveUserData` ⇒ về Home.
+- Cuối season: trong `Modules/battlepass` sửa `seasonId` về tháng trước (vd `202608`) ⇒ `SaveUserData` ⇒ vào lại Home ⇒ Finished popup ⇒ Reward Popup.
+- Premium (thiếu product `battle_pass_premium` trong catalog thì mua không bật): sửa `premium = true` ⇒ `SaveUserData` (perks mạng 8 + khung vàng áp ngay).
 
 ## Remote config
 | Key | Kiểu | Mặc định | Ý nghĩa |

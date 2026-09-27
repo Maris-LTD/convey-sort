@@ -92,6 +92,7 @@ namespace Games.Modules.BattlePass
         {
             _store.Save(ModuleId, (BattlePassSaveData)data);
             _session?.Reload();
+            _service?.Refresh(refreshPerks: true);
         }
 
         private int PlayerLevel() => _userData?.Level ?? 0;
