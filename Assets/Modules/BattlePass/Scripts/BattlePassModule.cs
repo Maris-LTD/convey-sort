@@ -3,11 +3,16 @@ using Electron.Eject;
 using Games.Core.Events;
 using Games.Core.Modules;
 using Games.Core.Services;
+using Games.Core.Ui;
+using UnityEngine;
 
 namespace Games.Modules.BattlePass
 {
     public class BattlePassModule : ILiveOpsModule, IModuleSaveOwner
     {
+        private const string HoldOnSlot = "holdon.crown";
+        private const string HoldOnPath = "BattlePass/HoldOnKey";
+
         [Inject] private readonly IModuleSaveStore _store;
         [Inject] private readonly IGameRemoteConfig _remoteConfig;
         [Inject] private readonly IGameUserData _userData;
@@ -15,11 +20,14 @@ namespace Games.Modules.BattlePass
         [Inject] private readonly IRewardGranter _granter;
         [Inject] private readonly IIapStore _iapStore;
         [Inject] private readonly IIapProductHandlerRegistry _productHandlers;
+        [Inject] private readonly IModuleUiRegistry _ui;
 
         private BattlePassSession _session;
         private BattlePassService _service;
         private BattlePassProductRouter _router;
         private IDisposable _levelCompletedSub;
+        private IDisposable _levelStartedSub;
+        private GameObject _holdOn;
         private IGameRemoteConfig _subscribedRemoteConfig;
 
         public string ModuleId => BattlePassIds.ModuleId;
@@ -39,7 +47,9 @@ namespace Games.Modules.BattlePass
             EjectService<IBattlePassOfferGate>.Register(new BattlePassOfferGate(_session, _router));
             _productHandlers?.Register(_router);
             _levelCompletedSub ??= GameEventBus.SubscribeAsDisposable<LevelCompletedEvent>(OnLevelCompleted);
+            _levelStartedSub ??= GameEventBus.SubscribeAsDisposable<LevelStartedEvent>(OnLevelStarted);
             SubscribeRemoteConfig();
+            _holdOn = Provide(HoldOnSlot, HoldOnPath);
 
             _service.Refresh(refreshPerks: true);
         }
@@ -48,7 +58,10 @@ namespace Games.Modules.BattlePass
         {
             _levelCompletedSub?.Dispose();
             _levelCompletedSub = null;
+            _levelStartedSub?.Dispose();
+            _levelStartedSub = null;
             UnsubscribeRemoteConfig();
+            Withdraw(HoldOnSlot, ref _holdOn);
             _productHandlers?.Unregister(_router);
 
             EjectService<IBattlePassOfferGate>.Unregister();
@@ -71,7 +84,24 @@ namespace Games.Modules.BattlePass
 
         private void OnLevelCompleted(LevelCompletedEvent evt) => _service?.HandleWin(evt.Difficulty);
 
+        private void OnLevelStarted(LevelStartedEvent evt) => _service?.OnLevelStarted(evt.Difficulty);
+
         private void OnRemoteConfigFetched() => _service?.Refresh();
+
+        private GameObject Provide(string slotId, string path)
+        {
+            GameObject prefab = Resources.Load<GameObject>(path);
+            if (prefab != null)
+                _ui?.Provide(slotId, prefab);
+            return prefab;
+        }
+
+        private void Withdraw(string slotId, ref GameObject prefab)
+        {
+            if (prefab != null)
+                _ui?.Withdraw(slotId, prefab);
+            prefab = null;
+        }
 
         private void SubscribeRemoteConfig()
         {

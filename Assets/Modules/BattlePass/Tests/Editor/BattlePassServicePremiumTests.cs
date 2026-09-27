@@ -162,5 +162,30 @@ namespace Games.Modules.BattlePass.Tests
 
             Assert.AreEqual(2, Service.Snapshot.CurrentStage);
         }
+
+        [Test]
+        public void KeysAtRisk_FollowsStartedLevelWhileActive()
+        {
+            Assert.AreEqual(0, Service.KeysAtRisk);
+
+            Service.OnLevelStarted(2);
+            Assert.AreEqual(0, Service.KeysAtRisk);
+
+            Service.Join();
+            Assert.AreEqual(5, Service.KeysAtRisk);
+
+            Service.OnLevelStarted(0);
+            Assert.AreEqual(1, Service.KeysAtRisk);
+        }
+
+        [Test]
+        public void KeysAtRisk_ZeroOutsideActiveSeason()
+        {
+            Service.Join();
+            Service.OnLevelStarted(1);
+            Clock.Now = new DateTime(2026, 10, 1);
+
+            Assert.AreEqual(0, Service.KeysAtRisk);
+        }
     }
 }

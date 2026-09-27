@@ -25,6 +25,7 @@ namespace BallSort.Adapter
             if (TestSession.HasPendingLevel) return;
             TrackAttempt(level);
             _gameLiveData.UseLife();
+            _eventBus.Publish(new LevelStartedEvent { Level = level, Difficulty = (int)levelType.ToDifficulty() });
             _eventBus.Publish(new TrackLevelStartedEvent { Level = level, Type = levelType, Entry = entry });
         }
 

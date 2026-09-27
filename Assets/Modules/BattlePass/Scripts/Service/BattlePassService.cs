@@ -15,6 +15,7 @@ namespace Games.Modules.BattlePass
         private readonly IRewardGranter _granter;
         private readonly IIapStore _store;
         private readonly Func<int> _playerLevel;
+        private int _levelDifficulty = -1;
 
         public BattlePassService(BattlePassSession session, BattlePassLifecycle lifecycle,
             SeasonSettlement settlement, BattlePassPerks perks, BattlePassProductRouter router,
@@ -56,6 +57,10 @@ namespace Games.Modules.BattlePass
         public int KeysFor(int difficulty) => Config.KeysFor(difficulty);
 
         public int KeysForWin(int difficulty) => IsActive ? KeysFor(difficulty) : 0;
+
+        public int KeysAtRisk => KeysForWin(_levelDifficulty);
+
+        public void OnLevelStarted(int difficulty) => _levelDifficulty = difficulty;
 
         public StageState GetStageState(int stage, BattlePassTrack track) =>
             StageClaims.GetState(Save, Config, stage, track);

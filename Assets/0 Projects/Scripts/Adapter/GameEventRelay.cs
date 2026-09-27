@@ -8,13 +8,11 @@ namespace BallSort
     public class GameEventRelay
     {
         private IDisposable _adsImpressionSub;
-        private IDisposable _levelSetUpSub;
         private IDisposable _pageOpenedSub;
 
         public void Install()
         {
             _adsImpressionSub ??= GameEventBus.SubscribeAsDisposable<AdsImpressionEvent>(OnAdsImpression);
-            _levelSetUpSub ??= GameEventBus.SubscribeAsDisposable<LevelSetUpEvent>(OnLevelSetUp);
             _pageOpenedSub ??= GameEventBus.SubscribeAsDisposable<PageOpenedEvent>(OnPageOpened);
         }
 
@@ -22,8 +20,6 @@ namespace BallSort
         {
             _adsImpressionSub?.Dispose();
             _adsImpressionSub = null;
-            _levelSetUpSub?.Dispose();
-            _levelSetUpSub = null;
             _pageOpenedSub?.Dispose();
             _pageOpenedSub = null;
         }
@@ -36,11 +32,6 @@ namespace BallSort
             else
                 AdPlacementIds.TryReward(evt.Placement, out track.rewardPlacement);
             GameEventBus.Publish(track);
-        }
-
-        private static void OnLevelSetUp(LevelSetUpEvent evt)
-        {
-            GameEventBus.Publish(new LevelStartedEvent());
         }
 
         private static void OnPageOpened(PageOpenedEvent evt)
