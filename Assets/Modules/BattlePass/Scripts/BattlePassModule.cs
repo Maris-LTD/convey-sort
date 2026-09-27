@@ -12,6 +12,8 @@ namespace Games.Modules.BattlePass
     {
         private const string HoldOnSlot = "holdon.crown";
         private const string HoldOnPath = "BattlePass/HoldOnKey";
+        private const string HomeButtonSlot = "home.left_rail";
+        private const string HomeButtonPath = "BattlePass/BattlePassButton";
 
         [Inject] private readonly IModuleSaveStore _store;
         [Inject] private readonly IGameRemoteConfig _remoteConfig;
@@ -28,6 +30,7 @@ namespace Games.Modules.BattlePass
         private IDisposable _levelCompletedSub;
         private IDisposable _levelStartedSub;
         private GameObject _holdOn;
+        private GameObject _homeButton;
         private IGameRemoteConfig _subscribedRemoteConfig;
 
         public string ModuleId => BattlePassIds.ModuleId;
@@ -50,6 +53,7 @@ namespace Games.Modules.BattlePass
             _levelStartedSub ??= GameEventBus.SubscribeAsDisposable<LevelStartedEvent>(OnLevelStarted);
             SubscribeRemoteConfig();
             _holdOn = Provide(HoldOnSlot, HoldOnPath);
+            _homeButton = Provide(HomeButtonSlot, HomeButtonPath);
 
             _service.Refresh(refreshPerks: true);
         }
@@ -62,6 +66,7 @@ namespace Games.Modules.BattlePass
             _levelStartedSub = null;
             UnsubscribeRemoteConfig();
             Withdraw(HoldOnSlot, ref _holdOn);
+            Withdraw(HomeButtonSlot, ref _homeButton);
             _productHandlers?.Unregister(_router);
 
             EjectService<IBattlePassOfferGate>.Unregister();
