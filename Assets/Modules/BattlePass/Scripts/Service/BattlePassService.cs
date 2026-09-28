@@ -60,6 +60,10 @@ namespace Games.Modules.BattlePass
 
         public int KeysAtRisk => KeysForWin(_levelDifficulty);
 
+        public int PendingKeys { get; private set; }
+
+        public void ConsumePendingKeys() => PendingKeys = 0;
+
         public void OnLevelStarted(int difficulty) => _levelDifficulty = difficulty;
 
         public StageState GetStageState(int stage, BattlePassTrack track) =>
@@ -83,6 +87,7 @@ namespace Games.Modules.BattlePass
             if (!_lifecycle.TryAwardWin(Save, Config, difficulty, out _))
                 return false;
 
+            PendingKeys += KeysFor(difficulty);
             _session.Commit();
             return true;
         }

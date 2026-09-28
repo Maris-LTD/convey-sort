@@ -11,9 +11,11 @@ namespace Games.Modules.BattlePass
         [SerializeField] private Button button;
         [SerializeField] private GameObject numberBase;
         [SerializeField] private TextMeshProUGUI numberText;
+        [SerializeField] private RectTransform keyFlySource;
 
         [Inject] private readonly BattlePassService _service;
         [Inject] private readonly BattlePassNavigator _navigator;
+        [Inject] private readonly BattlePassKeyFlyStep _keyFlyStep;
 
         private void Awake()
         {
@@ -21,6 +23,13 @@ namespace Games.Modules.BattlePass
                 button = GetComponent<Button>();
             if (button != null)
                 button.onClick.AddListener(() => _navigator?.OpenFromHome());
+            if (keyFlySource != null)
+                _keyFlyStep?.SetSource(keyFlySource);
+        }
+
+        private void OnDestroy()
+        {
+            _keyFlyStep?.ClearSource(keyFlySource);
         }
 
         private void OnEnable()

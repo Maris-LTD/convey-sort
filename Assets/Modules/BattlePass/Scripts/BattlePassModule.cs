@@ -15,6 +15,7 @@ namespace Games.Modules.BattlePass
         private const string HomeButtonSlot = "home.left_rail";
         private const string HomeButtonPath = "BattlePass/BattlePassButton";
         private const string HomeEntrySlot = "home.entry.battlepass";
+        private const string KeyFlyEntrySlot = "home.entry.battlepass_fly";
 
         [Inject] private readonly IModuleSaveStore _store;
         [Inject] private readonly IGameRemoteConfig _remoteConfig;
@@ -33,6 +34,7 @@ namespace Games.Modules.BattlePass
         private GameObject _holdOn;
         private GameObject _homeButton;
         private BattlePassHomeStep _homeStep;
+        private BattlePassKeyFlyStep _keyFlyStep;
         private IGameRemoteConfig _subscribedRemoteConfig;
 
         public string ModuleId => BattlePassIds.ModuleId;
@@ -51,6 +53,8 @@ namespace Games.Modules.BattlePass
             EjectService<BattlePassService>.Register(_service);
             EjectService<IBattlePassOfferGate>.Register(new BattlePassOfferGate(_session, _router));
             EjectService<BattlePassNavigator>.Register(new BattlePassNavigator());
+            _keyFlyStep = new BattlePassKeyFlyStep();
+            EjectService<BattlePassKeyFlyStep>.Register(_keyFlyStep);
             _productHandlers?.Register(_router);
             _levelCompletedSub ??= GameEventBus.SubscribeAsDisposable<LevelCompletedEvent>(OnLevelCompleted);
             _levelStartedSub ??= GameEventBus.SubscribeAsDisposable<LevelStartedEvent>(OnLevelStarted);
@@ -59,6 +63,7 @@ namespace Games.Modules.BattlePass
             _homeButton = Provide(HomeButtonSlot, HomeButtonPath);
             _homeStep = new BattlePassHomeStep();
             _ui?.RegisterHomeEntryStep(HomeEntrySlot, _homeStep);
+            _ui?.RegisterHomeEntryStep(KeyFlyEntrySlot, _keyFlyStep);
 
             _service.Refresh(refreshPerks: true);
         }
@@ -75,6 +80,10 @@ namespace Games.Modules.BattlePass
             if (_homeStep != null)
                 _ui?.UnregisterHomeEntryStep(HomeEntrySlot, _homeStep);
             _homeStep = null;
+            if (_keyFlyStep != null)
+                _ui?.UnregisterHomeEntryStep(KeyFlyEntrySlot, _keyFlyStep);
+            _keyFlyStep = null;
+            EjectService<BattlePassKeyFlyStep>.Unregister();
             _productHandlers?.Unregister(_router);
 
             EjectService<BattlePassNavigator>.Unregister();
