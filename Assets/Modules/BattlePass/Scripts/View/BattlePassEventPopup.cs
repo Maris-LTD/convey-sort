@@ -25,6 +25,7 @@ namespace Games.Modules.BattlePass
         [SerializeField] private RectTransform _stageContainer;
         [SerializeField] private BattlePassStageItem _stagePrefab;
         [SerializeField] private float _itemHeight = 350f;
+        [SerializeField] private BattlePassBonusBankView _bonusBank;
 
         [Inject] private readonly BattlePassService _service;
         [Inject] private readonly BattlePassNavigator _navigator;
@@ -62,6 +63,8 @@ namespace Games.Modules.BattlePass
             BattlePassSnapshot snapshot = _service.Snapshot;
             BuildItems(snapshot.StageCount);
             RefreshHeader(snapshot);
+            if (_bonusBank != null)
+                _bonusBank.Refresh(snapshot, _service.CanPurchasePremium, PurchasePremium);
             foreach (BattlePassStageItem item in _items)
                 item.Refresh(_service, snapshot);
             ScrollTo(snapshot.CurrentStage, snapshot.StageCount);
@@ -85,11 +88,13 @@ namespace Games.Modules.BattlePass
                 if (!used)
                     continue;
 
-                ((RectTransform)_items[i].transform).anchoredPosition = new Vector2(0f, SlotOf(i, stageCount) * _itemHeight);
+                ((RectTransform)_items[i].transform).anchoredPosition =
+                    new Vector2(0f, BankHeight + SlotOf(i, stageCount) * _itemHeight);
                 _items[i].Bind(_service, i, Claim);
             }
 
-            _stageContainer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _itemHeight * stageCount);
+            _stageContainer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+                BankHeight + _itemHeight * stageCount);
         }
 
         private void RefreshHeader(BattlePassSnapshot snapshot)
@@ -122,10 +127,13 @@ namespace Games.Modules.BattlePass
             if (scrollable <= 0f)
                 return;
 
-            float centerY = (SlotOf(stage, stageCount) + 0.5f) * _itemHeight - _scrollRect.viewport.rect.height * 0.5f;
+            float centerY = BankHeight + (SlotOf(stage, stageCount) + 0.5f) * _itemHeight -
+                            _scrollRect.viewport.rect.height * 0.5f;
             _scrollRect.StopMovement();
             _scrollRect.verticalNormalizedPosition = Mathf.Clamp01(centerY / scrollable);
         }
+
+        private float BankHeight => _bonusBank != null && _bonusBank.gameObject.activeSelf ? _bonusBank.Height : 0f;
 
         private static int SlotOf(int stage, int stageCount)
         {

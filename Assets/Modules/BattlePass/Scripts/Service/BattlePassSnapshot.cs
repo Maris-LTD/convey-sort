@@ -20,6 +20,7 @@ namespace Games.Modules.BattlePass
         public bool IsPremium { get; }
         public int BankKeys { get; }
         public int BankCoins { get; }
+        public int BankKeysPerPayout { get; }
 
         private BattlePassSnapshot(BattlePassState state, BattlePassSaveData save, BattlePassConfig config,
             TimeSpan remaining, bool isActive)
@@ -38,6 +39,7 @@ namespace Games.Modules.BattlePass
             IsPremium = isActive && save.premium;
             BankKeys = IsPremium ? save.bankKeys : 0;
             BankCoins = config.CoinBank.CoinsFor(BankKeys);
+            BankKeysPerPayout = config.CoinBank.KeysPerPayout;
         }
 
         public static BattlePassSnapshot Create(BattlePassState state, BattlePassSaveData save,
