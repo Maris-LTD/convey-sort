@@ -1,14 +1,24 @@
 using BallSort.UserSegment;
 using Electron.Eject;
 using Games.Core.Services;
+using BallSort.Analytics.Amore;
 using Games.Modules.Ads;
+using Games.Modules.Ads.Amobear;
 using Games.Modules.Ads.Max;
 using UnityEngine;
 
 namespace BallSort
 {
+    public enum AdsBackendKind
+    {
+        Max,
+        Amobear
+    }
+
     public class AdsComposition
     {
+        private const AdsBackendKind Backend = AdsBackendKind.Max;
+
         private const string AdConfigPath = "AdConfig";
         private const string AdsConfigKey = "CONFIG_IAA";
 
@@ -64,7 +74,13 @@ namespace BallSort
 
         private static IAdsBackend CreateBackend()
         {
-            return new MaxAdsBackend(Resources.Load<AdConfig>(AdConfigPath));
+            AmoreAdsTracker.UseBackendCoreLogging(Backend == AdsBackendKind.Amobear);
+
+            return Backend switch
+            {
+                AdsBackendKind.Amobear => new AmobearAdsBackend(new AmobearAdPlacementMap()),
+                _ => new MaxAdsBackend(Resources.Load<AdConfig>(AdConfigPath))
+            };
         }
 
         public void Unregister()

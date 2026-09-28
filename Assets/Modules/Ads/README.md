@@ -3,6 +3,7 @@
 Lớp quảng cáo của game, tách khỏi SDK mediation. Nội dung nằm ở `Assets/Modules/Ads/`, cài bằng `Module.Ads.unitypackage`.
 - `Games.Modules.Ads`: policy quyết định có được show hay không (remote config theo segment/level/IAP), funnel, gate remove-ads, bật/tắt ads.
 - `Backends/Max`: backend AppLovin MAX (waterfall 3 unit High/Medium/Low cho inter/rewarded + banner, CMP/ATT qua MAX Terms Flow).
+- `Backends/Amobear`: backend bọc `AdsManager`/`MaxAdsManager` trong `Amobear.Core.dll` (ad unit id bake trong DLL, dùng lại `MaxAdsEvents`/`MaxAdsPrivacy` của backend Max).
 
 Không dùng backend nào thì xoá thư mục backend đó.
 
@@ -57,3 +58,13 @@ Khởi tạo SDK: gọi `IAdsInitializer.Initialize(result => ...)` một lần 
 - `MaxAdsHost` là GameObject `DontDestroyOnLoad` tạo lúc `Initialize`, chạy coroutine load/retry cho các unit.
 - `IAdsPrivacy.ShowConsent` chỉ gắn vào nút Privacy Settings. Consent lần đầu do MAX Terms Flow tự hiện trong lúc init.
 - `HomeAdsDebugUI`: panel debug trạng thái từng unit, tự tìm `MaxAdsHost`.
+
+## Backend Amobear
+- `AmobearAdsHost` tạo `AdsManager` + `MaxAdsManager` (internal, tạo bằng reflection) trên GameObject đang tắt, gán `MaxSdkAdapter` rồi mới bật, vì `MaxAdsManager.Awake` có thể init ngay.
+- Mọi lệnh MaxSdk của DLL đi qua `MaxSdkAdapter` do backend cấp, nên `ShowInterstitial/ShowRewarded` biết chắc DLL có gọi MAX show hay không để trả `true/false`.
+- DLL không gọi callback khi bị chặn, đóng rewarded sớm hoặc display failed: backend tự chốt `onClosed(false)` sau event Hidden/DisplayFailed (chờ 2 frame vì DLL gọi callback ở cuối frame).
+- Editor: DLL bắn `OnShowAdSimulationPopup`, backend cho qua ngay frame sau.
+- Cần `AmobearLicense.IsLicensed` (bundle id nằm trong whitelist bake của DLL) và `AmobearBridge.Init` đã chạy; không có license thì `Initialize` trả `AdsInitResult.Failed`.
+- DLL tự log Amore `AdsIntOffer/IntComplete/RvComplete`, Firebase `ad_impression`, tự hiện inter khi hết rewarded và tự đặt `Time.timeScale = 0` lúc ad hiện.
+- Game cài `IAmobearAdPlacements` (placement → ad id + position dạng string, backend parse ra enum Amobear).
+
