@@ -10,7 +10,7 @@ namespace BallSort
         private const string CatalogRemoteKey = "SHOP";
 
         private const string DefaultCatalog =
-            "H4sIAAAAAAAA/23QWwrDIBAF0BVNcSaa1NWIJBJCY1Py+nLx1dE+LEXw53D1zvTLdDcP298MGq0BL/ESgAChf0uXpMuiKkHJIVlSokLSCUlnpDqpOKlKUtVJzUmtX88mXZ1fTmfssH31QfghzFNgRoIGwrbbdXerEUlEBj5h83ae84/cppQhRu+G6fClD9fJKqNTmO06urIDVix8jRtqY3i05WFW+VkCKiAZjnmfvN3dv3lbAY2AjuJc5xTn4m6UrUndnm2Sa9S0AQAA";
+            "H4sIAAAAAAAA/23Q0W7DIAwF0C/yhB1oxtcglqIqGqwV0D7x8QWbbss0IeXl5MK1t+v+5W5++3TorAV86x8FCNC2b1mHrCLmIKg5pGdKHZDsQLKCdEwaTpqZNMek5aS1r2uH5pCuj+D8ufzqg/CHUKZAQYIFWqk+15CdGqIE+LSSfIzyIreZZYgxhfN+T7MP1xHV3alFny9h7oAVJ7/3DZ16+OLnxaz6ZwlogHS7x7onX8N/854ULApWah++1jh+KcXd+pC9z6ujDJDDY++Dc3kSWAY8AaJgh4XVAQAA";
 
         private readonly IapProductHandlerRegistry _productHandlers = new();
         private IapStore _store;
