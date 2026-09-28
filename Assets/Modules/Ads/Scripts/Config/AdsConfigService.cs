@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Games.Modules.Ads
 {
-    public class AdsConfigService : IAdsConfigService
+    public class AdsConfigService : IAdsConfigService, IAdsConfigInspector
     {
         private readonly IAdsConfigSource _source;
         private readonly IAdsConfigParser _parser;
@@ -36,6 +36,8 @@ namespace Games.Modules.Ads
             _rewardLimit = rewardLimit;
         }
 
+        public AdsConfig CurrentConfig => Resolve();
+
         public bool CanShowInter(string placement) => CanShowInter(placement, out _);
 
         public bool CanShowInter(string placement, out AdsBlockReason reason)
@@ -54,9 +56,9 @@ namespace Games.Modules.Ads
                 return Reject(AdsBlockReason.FlagOff, out reason,
                     AdsConfigLog.Enabled ? $"Inter[{placement}] cờ đang TẮT" : null);
 
-            if (!_interCadence.IsReady(config.inter, level))
+            if (!_interCadence.IsReady(config.inter, _userContext))
                 return Reject(AdsBlockReason.Cadence, out reason,
-                    AdsConfigLog.Enabled ? $"Inter[{placement}] chưa tới hạn (mỗi {config.inter.intervalInSeconds}s / {config.inter.intervalInLevel} level)" : null);
+                    AdsConfigLog.Enabled ? $"Inter[{placement}] chưa tới hạn (mỗi {config.inter.intervalInSeconds}s / {config.inter.intervalInLevel} level, session {_userContext.SessionOfDay} trong ngày, đã chơi {_userContext.SessionSeconds:0}s)" : null);
 
             if (AdsConfigLog.Enabled)
                 AdsConfigLog.Log($"Inter[{placement}] ĐƯỢC PHÉP (level {level})");
@@ -101,7 +103,7 @@ namespace Games.Modules.Ads
 
         public void NotifyInterShown()
         {
-            _interCadence.NotifyShown(_userContext.Level);
+            _interCadence.NotifyShown(_userContext);
             if (AdsConfigLog.Enabled)
                 AdsConfigLog.Log($"Đã hiển thị Inter -> reset cadence tại level {_userContext.Level}");
         }

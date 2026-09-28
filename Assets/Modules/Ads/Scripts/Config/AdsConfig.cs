@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Games.Modules.Ads
 {
@@ -21,6 +22,7 @@ namespace Games.Modules.Ads
         public float intervalInSeconds;
         public int intervalInLevel;
         public int levelUnlock;
+        public Dictionary<int, float> specialFirstWaitBySessions;
         public bool[] flags = Array.Empty<bool>();
     }
 }

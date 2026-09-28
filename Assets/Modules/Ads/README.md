@@ -37,9 +37,12 @@ Khởi tạo SDK: gọi `IAdsInitializer.Initialize(result => ...)` một lần 
 - Hết rewarded thì làm gì là việc riêng của backend. Backend Max show inter thay thế và vẫn trao thưởng.
 - `IAdsEvents` báo format **thật** đang hiển thị, analytics lấy format từ đây chứ không suy từ hàm được gọi.
 
+## Debug overlay
+`AdsDebugOverlay.Spawn(new AdsDebugReport(...), config, interCadence)` tạo overlay IMGUI (nút "ADS" góc trên phải) hiện gate, user/session, config inter/reward đang resolve, thời gian còn phải chờ và lý do chặn của từng placement; có nút giả lập đã hiện inter và reset cadence. Game tự quyết khi nào spawn (ballsort: `AppBuildVariant.TestToolsEnabled` trong `AdsComposition`).
+
 ## Port game phải cài
 - `IAdsPlacementCatalog`: placement id → cột cờ trong remote config (inter/reward riêng). Id không có trong catalog: inter coi như xong (`onComplete`), rewarded coi như thất bại (`onFail`).
-- `IAdsUserContext`: segment key, là user IAP hay không, level hiện tại.
+- `IAdsUserContext`: segment key, là user IAP hay không, level hiện tại, session hiện tại (`SessionId` đổi khi sang session mới, `SessionOfDay` là session thứ mấy trong ngày, bắt đầu từ 1, `SessionSeconds` là số giây đã chơi trong session). Lần inter đầu tiên của mỗi session phải chờ `SessionSeconds` >= `specialFirstWaitBySessions[SessionOfDay]`, không có key thì chờ `intervalInSeconds`.
 - `IAdsEntitlement.IsAdsRemoved`: đã mua gỡ quảng cáo thì không show inter.
 - `IAdsAnalytics`: funnel offered/requested/blocked/show started/cancelled/unavailable.
 - Core cần có sẵn: `IEventBus` (module bắn `AdsImpressionEvent` lúc mở/đóng ad, kèm `Placement`), `IGameRemoteConfig` nếu dùng `RemoteAdsConfigSource`.

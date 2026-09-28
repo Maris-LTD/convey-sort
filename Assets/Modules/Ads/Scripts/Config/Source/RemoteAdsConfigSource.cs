@@ -20,6 +20,7 @@ namespace Games.Modules.Ads
 
         public string GetRawConfig()
         {
+            return GzipStringHelper.Decompress(_defaultConfig);
             var config = _remoteConfig.GetString(_configKey);
             if (string.IsNullOrEmpty(config))
                 config = _defaultConfig;

@@ -2,7 +2,7 @@ namespace Games.Modules.Ads
 {
     public interface IInterCadenceTracker
     {
-        bool IsReady(InterAdsConfig config, int level);
-        void NotifyShown(int level);
+        bool IsReady(InterAdsConfig config, IAdsUserContext user);
+        void NotifyShown(IAdsUserContext user);
     }
 }
