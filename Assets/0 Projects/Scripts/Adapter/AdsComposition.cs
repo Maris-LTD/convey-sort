@@ -13,23 +13,46 @@ namespace BallSort
         private const string AdsConfigKey = "CONFIG_IAA";
 
         private const string DefaultAdsConfig =
-            "H4sIAAAAAAAA/43OwQnAMAwDwIVckFxCQ5fJIhq+TvVo84vBEgd++D4o6IKYtR3KhkHMYWy23rKCpJNOOkcpEk7N4zgXJf+qTwKf2qK0Hpe6MKG7AAAA";
+            "H4sIAAAAAAAA/32MQQqAMBADP7TFZKVS/Uw/ksfbdbHUizkkDAy5CgXtUIUaREcnIrS5/F09WtpvM5vZZB9rHjQMhWb7h5wrscEw6VzhSOjGUoHNS7yO3AKKpHHIAAAA";
+
+        private static readonly string[] DebugInterPlacements =
+        {
+            AdPlacementIds.WinLevel, AdPlacementIds.LoseLevel, AdPlacementIds.TryLevelAgain,
+            AdPlacementIds.ResumeLevel, AdPlacementIds.QuitLevel
+        };
+
+        private static readonly string[] DebugRewardPlacements =
+        {
+            AdPlacementIds.Victory, AdPlacementIds.PlayOnContinue, AdPlacementIds.BoosterUndo,
+            AdPlacementIds.BoosterShuffle, AdPlacementIds.BoosterAddSlot, AdPlacementIds.BoosterRemoveColor,
+            AdPlacementIds.RefillLives
+        };
 
         public void Register(ISegmentService segmentService)
         {
             var backend = CreateBackend();
             var placements = new GamePlacementMap();
+            var userContext = new GameAdsUserContext(segmentService);
+            var interCadence = new InterCadenceTracker();
+            var rewardLimit = new RewardLimitTracker();
+            var entitlement = new AdsEntitlementAdapter();
             var config = new AdsConfigService(
                 new RemoteAdsConfigSource(new GameRemoteConfigAdapter(), AdsConfigKey, DefaultAdsConfig),
                 new SemicolonAdsConfigParser(),
                 new SegmentMatcher(),
                 new AdsConfigSelector(),
                 placements,
-                new GameAdsUserContext(segmentService),
-                new InterCadenceTracker(),
-                new RewardLimitTracker());
-            var ads = new GameAds(backend, config, placements, new AdsEntitlementAdapter(), new AdsAnalyticsAdapter(),
+                userContext,
+                interCadence,
+                rewardLimit);
+            var ads = new GameAds(backend, config, placements, entitlement, new AdsAnalyticsAdapter(),
                 Global.AppBuildVariant.AdsEnabledByDefault);
+
+            if (Global.AppBuildVariant.TestToolsEnabled)
+                AdsDebugOverlay.Spawn(
+                    new AdsDebugReport(config, config, interCadence, rewardLimit, userContext, backend, ads, entitlement,
+                        DebugInterPlacements, DebugRewardPlacements),
+                    config, interCadence);
 
             EjectService<IGameAds>.Register(ads);
             EjectService<IAdsSwitch>.Register(ads);
