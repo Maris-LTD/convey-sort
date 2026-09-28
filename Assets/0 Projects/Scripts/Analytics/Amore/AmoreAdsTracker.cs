@@ -29,6 +29,10 @@ namespace BallSort.Analytics.Amore
 
         private static int _rewardCoinGranted;
 
+        public static bool BackendLogsCoreAds { get; private set; }
+
+        public static void UseBackendCoreLogging(bool enabled) => BackendLogsCoreAds = enabled;
+
         public static void ReportRewardCoin(int coin)
         {
             if (coin > 0) _rewardCoinGranted += coin;
@@ -95,7 +99,7 @@ namespace BallSort.Analytics.Amore
 
         public static void LogRvOffer(RewardPlacement placement)
         {
-            var adId = RewardAdId(placement);
+            var adId = AmoreAdIds.Reward(placement);
             var pos = AmorePosition.Current;
             AmoreDebug.Event("AdsRvOffer", ("position", pos), ("ad_id", adId), ("placement_game", placement));
             AmoreCoreLog.AdsRvOffer(pos, adId);
@@ -104,7 +108,10 @@ namespace BallSort.Analytics.Amore
         /// <summary>AdsIntOffer — gọi từ `AdsAnalyticsAdapter.Offered` lúc game quyết định offer inter.</summary>
         public static void LogIntOffer(InterPlacement placement)
         {
-            var adId = InterAdId(placement);
+            if (BackendLogsCoreAds)
+                return;
+
+            var adId = AmoreAdIds.Inter(placement);
             AmoreDebug.Event("AdsIntOffer", ("ad_id", adId), ("placement_game", placement));
             AmoreCoreLog.AdsIntOffer(adId);
         }
@@ -117,12 +124,18 @@ namespace BallSort.Analytics.Amore
                 return;
             }
 
+            if (BackendLogsCoreAds)
+            {
+                ResetImpression();
+                return;
+            }
+
             var servedAsInter = e.isInter || _shownFormat == ShownFormat.Inter;
             var duration = DisplayDuration();
 
             if (servedAsInter)
             {
-                var adId = e.isInter ? InterAdId(e.interPlacement) : "reward_fallback";
+                var adId = e.isInter ? AmoreAdIds.Inter(e.interPlacement) : AmoreAdIds.RewardFallback;
                 var isFirst = AmoreAdsCounters.FirstIntView;
                 AmoreAdsCounters.DailyIntView += 1;
                 if (isFirst) AmoreAdsCounters.FirstIntView = false;
@@ -136,7 +149,7 @@ namespace BallSort.Analytics.Amore
             }
             else
             {
-                var adId = RewardAdId(e.rewardPlacement);
+                var adId = AmoreAdIds.Reward(e.rewardPlacement);
                 var pos = AmorePosition.Current;
                 var isFirst = AmoreAdsCounters.FirstRvView;
                 AmoreAdsCounters.DailyRvView += 1;
@@ -171,29 +184,5 @@ namespace BallSort.Analytics.Amore
             _rewardRevenue = 0f;
             _rewardCoinGranted = 0;
         }
-
-        // ── Map placement của ballsort -> ad_id của Amore ──────────────────────
-
-        private static string RewardAdId(RewardPlacement p) => p switch
-        {
-            RewardPlacement.Victory => "x2_win_level",
-            RewardPlacement.RefillLives => "more_life",
-            RewardPlacement.PlayOnContinue => "revival",
-            RewardPlacement.BoosterUndo => "buy_booster",
-            RewardPlacement.BoosterShuffle => "buy_booster",
-            RewardPlacement.BoosterAddSlot => "buy_booster",
-            RewardPlacement.BoosterRemoveColor => "buy_booster",
-            _ => "unknown",
-        };
-
-        private static string InterAdId(InterPlacement p) => p switch
-        {
-            InterPlacement.WinLevel => "next_level",
-            InterPlacement.LoseLevel => "lose",
-            InterPlacement.TryLevelAgain => "try_again",
-            InterPlacement.ResumeLevel => "resume_level",
-            InterPlacement.QuitLevel => "quit_level",
-            _ => "next_level",
-        };
     }
 }

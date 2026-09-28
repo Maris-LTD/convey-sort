@@ -1,6 +1,6 @@
 namespace Games.Modules.Ads
 {
-    public class RewardLimitTracker : IRewardLimitTracker
+    public class RewardLimitTracker : IRewardLimitTracker, IRewardLimitInspector
     {
         private int _trackedLevel = int.MinValue;
         private int _count;
@@ -16,6 +16,8 @@ namespace Games.Modules.Ads
             SyncLevel(level);
             _count++;
         }
+
+        public int ShownInLevel(int level) => level == _trackedLevel ? _count : 0;
 
         private void SyncLevel(int level)
         {
