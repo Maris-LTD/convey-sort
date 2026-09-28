@@ -460,8 +460,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: x10
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1490,8 +1490,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: x10
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1641,8 +1641,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: x10
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1869,6 +1869,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eada39a799bc21b42b689ff0c9cd5c76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.MyButton
+--- !u!114 &4113765439153265387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1667135599635061482}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de70df701e5ac4641822e6e9c3ae3c59, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Modules.BattlePass::Games.Modules.BattlePass.BattlePassStageItem
+  stageText: {fileID: 4223477399621515568}
+  progressImage: {fileID: 2006738767373778612}
+  progressBackground: {fileID: 3116688882778786386}
+  currentMarker: {fileID: 1099674273309543332}
+  freeTrack: {fileID: 8958362648818570617}
+  premiumTrack: {fileID: 2161379739084055751}
 --- !u!1 &1711080982534682462
 GameObject:
   m_ObjectHideFlags: 0
@@ -1937,8 +1955,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: x10
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3506,6 +3524,7 @@ GameObject:
   - component: {fileID: 1198510135768460915}
   - component: {fileID: 4892585555175626269}
   - component: {fileID: 543604028293017680}
+  - component: {fileID: 2883035813322665045}
   m_Layer: 5
   m_Name: Preview
   m_TagString: Untagged
@@ -5983,6 +6002,41 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8958362648818570617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6501514133156649634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 039f26818e68bed43a932bf0fc0d0bd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Modules.BattlePass::Games.Modules.BattlePass.BattlePassTrackView
+  lockObject: {fileID: 708397307116078735}
+  doneObject: {fileID: 5246325491053456506}
+  claimButton: {fileID: 7653037755015480167}
+  rewardItems:
+  - {fileID: 3159376322307263199}
+  - {fileID: 7960723262828984306}
+  - {fileID: 9218606401324980745}
+  - {fileID: 7387601702221900473}
+  - {fileID: 1773695267062501674}
+  - {fileID: 3465675163139906953}
+  rewardTexts:
+  - {fileID: 3146094846980138756}
+  - {fileID: 1411343965083065198}
+  - {fileID: 5144380556771542707}
+  - {fileID: 113731560305738735}
+  - {fileID: 4598591557021782159}
+  - {fileID: 1765457153362756978}
+  preview: {fileID: 2883035813322665045}
+  unusedObjects: []
+  chestItems:
+  - {fileID: 5490860290203472297}
+  - {fileID: 8648745441510979931}
+  - {fileID: 6489172113601725084}
 --- !u!1 &7014113458888033951
 GameObject:
   m_ObjectHideFlags: 0
@@ -6374,6 +6428,7 @@ GameObject:
   - component: {fileID: 7327287372203710779}
   - component: {fileID: 330764246243260648}
   - component: {fileID: 7436860046011636154}
+  - component: {fileID: 725164395498375563}
   m_Layer: 5
   m_Name: Preview
   m_TagString: Untagged
@@ -7066,8 +7121,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: x10
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -8154,8 +8209,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Reach this level to unlock new chapter.
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -8380,8 +8435,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: x10
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -8785,6 +8840,41 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2161379739084055751
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8934782772620476724}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 039f26818e68bed43a932bf0fc0d0bd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Modules.BattlePass::Games.Modules.BattlePass.BattlePassTrackView
+  lockObject: {fileID: 949651830098979770}
+  doneObject: {fileID: 7629172647601171431}
+  claimButton: {fileID: 2043051613866714864}
+  rewardItems:
+  - {fileID: 773069058194251148}
+  - {fileID: 5648723282397042726}
+  - {fileID: 4772176965674025702}
+  - {fileID: 3546245528280919424}
+  - {fileID: 8612458689185617523}
+  - {fileID: 7840296668679163120}
+  rewardTexts:
+  - {fileID: 715448329512823168}
+  - {fileID: 3627448487447303741}
+  - {fileID: 3610494063175588456}
+  - {fileID: 8476968825963805526}
+  - {fileID: 9071312564207983093}
+  - {fileID: 6040326588516608897}
+  preview: {fileID: 725164395498375563}
+  unusedObjects: []
+  chestItems:
+  - {fileID: 8319659581953368692}
+  - {fileID: 8506119885068487264}
+  - {fileID: 6498688313974913325}
 --- !u!1 &9106735918377565594
 GameObject:
   m_ObjectHideFlags: 0
@@ -8951,89 +9041,61 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Games.Core::Games.Core.Ui.RewardIconImage
   itemType: 3
---- !u!114 &8958362648818570617
+--- !u!114 &2883035813322665045
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6501514133156649634}
+  m_GameObject: {fileID: 3142100552494298209}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 039f26818e68bed43a932bf0fc0d0bd8, type: 3}
+  m_Script: {fileID: 11500000, guid: e8d564b35ced4437a87e7ddcf425e9f8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Games.Modules.BattlePass::Games.Modules.BattlePass.BattlePassTrackView
-  lockObject: {fileID: 708397307116078735}
-  doneObject: {fileID: 5246325491053456506}
-  claimButton: {fileID: 7653037755015480167}
+  m_EditorClassIdentifier: Games.Modules.BattlePass::Games.Modules.BattlePass.BattlePassRewardPreview
   rewardItems:
-  - {fileID: 3159376322307263199}
-  - {fileID: 7960723262828984306}
-  - {fileID: 9218606401324980745}
-  - {fileID: 7387601702221900473}
-  - {fileID: 1773695267062501674}
-  - {fileID: 3465675163139906953}
+  - {fileID: 3415500021141145498}
+  - {fileID: 6376955502215643197}
+  - {fileID: 5247986001382808197}
+  - {fileID: 4330999152988087154}
+  - {fileID: 5544261608309827929}
+  - {fileID: 1762206259168264891}
   rewardTexts:
-  - {fileID: 3146094846980138756}
-  - {fileID: 1411343965083065198}
-  - {fileID: 5144380556771542707}
-  - {fileID: 113731560305738735}
-  - {fileID: 4598591557021782159}
-  - {fileID: 1765457153362756978}
-  unusedObjects:
-  - {fileID: 5490860290203472297}
-  - {fileID: 8648745441510979931}
-  - {fileID: 6489172113601725084}
-  - {fileID: 3142100552494298209}
---- !u!114 &2161379739084055751
+  - {fileID: 2392583305911353881}
+  - {fileID: 4738290299994694127}
+  - {fileID: 890136513093607345}
+  - {fileID: 5046056594115739304}
+  - {fileID: 5697078950564327882}
+  - {fileID: 7989594124789610406}
+  messageObject: {fileID: 5057814509433973319}
+  popDuration: 0.3
+  holdDuration: 1.5
+--- !u!114 &725164395498375563
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8934782772620476724}
+  m_GameObject: {fileID: 7357647820309683466}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 039f26818e68bed43a932bf0fc0d0bd8, type: 3}
+  m_Script: {fileID: 11500000, guid: e8d564b35ced4437a87e7ddcf425e9f8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Games.Modules.BattlePass::Games.Modules.BattlePass.BattlePassTrackView
-  lockObject: {fileID: 949651830098979770}
-  doneObject: {fileID: 7629172647601171431}
-  claimButton: {fileID: 2043051613866714864}
+  m_EditorClassIdentifier: Games.Modules.BattlePass::Games.Modules.BattlePass.BattlePassRewardPreview
   rewardItems:
-  - {fileID: 773069058194251148}
-  - {fileID: 5648723282397042726}
-  - {fileID: 4772176965674025702}
-  - {fileID: 3546245528280919424}
-  - {fileID: 8612458689185617523}
-  - {fileID: 7840296668679163120}
+  - {fileID: 8332423830454857885}
+  - {fileID: 8621803650931559339}
+  - {fileID: 8256098099886799825}
+  - {fileID: 5086853286583705283}
+  - {fileID: 9106735918377565594}
+  - {fileID: 8073833215705210033}
   rewardTexts:
-  - {fileID: 715448329512823168}
-  - {fileID: 3627448487447303741}
-  - {fileID: 3610494063175588456}
-  - {fileID: 8476968825963805526}
-  - {fileID: 9071312564207983093}
-  - {fileID: 6040326588516608897}
-  unusedObjects:
-  - {fileID: 8319659581953368692}
-  - {fileID: 8506119885068487264}
-  - {fileID: 6498688313974913325}
-  - {fileID: 7357647820309683466}
---- !u!114 &4113765439153265387
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1667135599635061482}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de70df701e5ac4641822e6e9c3ae3c59, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Games.Modules.BattlePass::Games.Modules.BattlePass.BattlePassStageItem
-  stageText: {fileID: 4223477399621515568}
-  progressImage: {fileID: 2006738767373778612}
-  progressBackground: {fileID: 3116688882778786386}
-  currentMarker: {fileID: 1099674273309543332}
-  freeTrack: {fileID: 8958362648818570617}
-  premiumTrack: {fileID: 2161379739084055751}
+  - {fileID: 4766262374138222144}
+  - {fileID: 1970221158662963460}
+  - {fileID: 1722169169323296594}
+  - {fileID: 476333484865979861}
+  - {fileID: 2171807338516162085}
+  - {fileID: 7610033769515127612}
+  messageObject: {fileID: 8504507845817971107}
+  popDuration: 0.3
+  holdDuration: 1.5
