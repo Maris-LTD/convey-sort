@@ -16,6 +16,7 @@ namespace Games.Modules.BattlePass
         private readonly IIapStore _store;
         private readonly Func<int> _playerLevel;
         private int _levelDifficulty = -1;
+        private int _claimableBeforePending;
 
         public BattlePassService(BattlePassSession session, BattlePassLifecycle lifecycle,
             SeasonSettlement settlement, BattlePassPerks perks, BattlePassProductRouter router,
@@ -62,7 +63,17 @@ namespace Games.Modules.BattlePass
 
         public int PendingKeys { get; private set; }
 
-        public void ConsumePendingKeys() => PendingKeys = 0;
+        public int DisplayedClaimableCount =>
+            PendingKeys > 0 ? Math.Min(_claimableBeforePending, ClaimableCount) : ClaimableCount;
+
+        public void ConsumePendingKeys()
+        {
+            if (PendingKeys <= 0)
+                return;
+
+            PendingKeys = 0;
+            _session.NotifyChanged();
+        }
 
         public void OnLevelStarted(int difficulty) => _levelDifficulty = difficulty;
 
@@ -84,9 +95,12 @@ namespace Games.Modules.BattlePass
 
         public bool HandleWin(int difficulty)
         {
+            int claimableBefore = ClaimableCount;
             if (!_lifecycle.TryAwardWin(Save, Config, difficulty, out _))
                 return false;
 
+            if (PendingKeys <= 0)
+                _claimableBeforePending = claimableBefore;
             PendingKeys += KeysFor(difficulty);
             _session.Commit();
             return true;

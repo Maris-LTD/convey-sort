@@ -60,7 +60,7 @@ namespace Games.Modules.BattlePass
 
         private void RefreshNumber()
         {
-            int claimable = _service.ClaimableCount;
+            int claimable = _service.DisplayedClaimableCount;
             if (numberBase != null)
                 numberBase.SetActive(claimable > 0);
             if (numberText != null)
