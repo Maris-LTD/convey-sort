@@ -36,6 +36,13 @@ namespace Games.Modules.BattlePass
         private BattlePassHomeStep _homeStep;
         private BattlePassKeyFlyStep _keyFlyStep;
         private IGameRemoteConfig _subscribedRemoteConfig;
+        private readonly bool _debugTools;
+        private BattlePassDebugOverlay _debugOverlay;
+
+        public BattlePassModule(bool debugTools = false)
+        {
+            _debugTools = debugTools;
+        }
 
         public string ModuleId => BattlePassIds.ModuleId;
 
@@ -49,10 +56,11 @@ namespace Games.Modules.BattlePass
             var settlement = new SeasonSettlement(lifecycle, repository, _granter);
             _service = new BattlePassService(_session, lifecycle, settlement, perks, _router, _granter, _iapStore,
                 PlayerLevel);
+            var navigator = new BattlePassNavigator();
 
             EjectService<BattlePassService>.Register(_service);
             EjectService<IBattlePassOfferGate>.Register(new BattlePassOfferGate(_session, _router));
-            EjectService<BattlePassNavigator>.Register(new BattlePassNavigator());
+            EjectService<BattlePassNavigator>.Register(navigator);
             _keyFlyStep = new BattlePassKeyFlyStep();
             EjectService<BattlePassKeyFlyStep>.Register(_keyFlyStep);
             _productHandlers?.Register(_router);
@@ -66,10 +74,17 @@ namespace Games.Modules.BattlePass
             _ui?.RegisterHomeEntryStep(KeyFlyEntrySlot, _keyFlyStep);
 
             _service.Refresh(refreshPerks: true);
+
+            if (_debugTools && _debugOverlay == null)
+                _debugOverlay = BattlePassDebugOverlay.Spawn(
+                    new BattlePassDebugActions(_session, lifecycle, _service, navigator));
         }
 
         public void Uninstall()
         {
+            if (_debugOverlay != null)
+                UnityEngine.Object.Destroy(_debugOverlay.gameObject);
+            _debugOverlay = null;
             _levelCompletedSub?.Dispose();
             _levelCompletedSub = null;
             _levelStartedSub?.Dispose();
