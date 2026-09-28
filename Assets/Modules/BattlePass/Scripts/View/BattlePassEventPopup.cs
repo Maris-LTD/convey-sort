@@ -64,7 +64,7 @@ namespace Games.Modules.BattlePass
             RefreshHeader(snapshot);
             foreach (BattlePassStageItem item in _items)
                 item.Refresh(_service, snapshot);
-            ScrollTo(snapshot.CurrentStage);
+            ScrollTo(snapshot.CurrentStage, snapshot.StageCount);
         }
 
         private void OnServiceChanged()
@@ -85,7 +85,7 @@ namespace Games.Modules.BattlePass
                 if (!used)
                     continue;
 
-                ((RectTransform)_items[i].transform).anchoredPosition = new Vector2(0f, i * _itemHeight);
+                ((RectTransform)_items[i].transform).anchoredPosition = new Vector2(0f, SlotOf(i, stageCount) * _itemHeight);
                 _items[i].Bind(_service, i, Claim);
             }
 
@@ -113,7 +113,7 @@ namespace Games.Modules.BattlePass
                 _premiumText.text = _service.TryGetPremiumPrice(out string price) ? price : _premiumDefaultText;
         }
 
-        private void ScrollTo(int stage)
+        private void ScrollTo(int stage, int stageCount)
         {
             if (_scrollRect == null || _scrollRect.viewport == null)
                 return;
@@ -122,9 +122,14 @@ namespace Games.Modules.BattlePass
             if (scrollable <= 0f)
                 return;
 
-            float centerY = (stage + 0.5f) * _itemHeight - _scrollRect.viewport.rect.height * 0.5f;
+            float centerY = (SlotOf(stage, stageCount) + 0.5f) * _itemHeight - _scrollRect.viewport.rect.height * 0.5f;
             _scrollRect.StopMovement();
             _scrollRect.verticalNormalizedPosition = Mathf.Clamp01(centerY / scrollable);
+        }
+
+        private static int SlotOf(int stage, int stageCount)
+        {
+            return stageCount - 1 - stage;
         }
 
         private void Claim(int stage, BattlePassTrack track)
