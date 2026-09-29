@@ -20,6 +20,7 @@ namespace Games.Modules.MagicStreak
             if (sliderView == null)
                 yield break;
 
+            sliderView.Refresh();
             int pending = sliderView.PendingProgress;
 
             if (pending <= 0)

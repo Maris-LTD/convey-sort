@@ -47,7 +47,10 @@ namespace Games.Modules.MagicStreak
             yield return null;
             yield return PopupWaits.Closed<MagicStreakPopUp>(_gamePopup);
             yield return PopupWaits.Closed<MagicStreakInfoPopup>(_gamePopup);
+            yield return new WaitUntil(() => !_gamePopup.IsVisible<MagicStreakInfoPopup>());
+            yield return null;
             yield return PopupWaits.Closed<MagicStreakEventPopup>(_gamePopup);
+            yield return PopupWaits.RewardPopupDone(_rewardDisplay);
         }
 
         private IEnumerator GrantLeftoverRewards()
