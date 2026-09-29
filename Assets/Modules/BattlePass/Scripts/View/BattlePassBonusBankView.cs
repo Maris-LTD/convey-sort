@@ -56,7 +56,7 @@ namespace Games.Modules.BattlePass
 
             SetActive(coinsBadge, snapshot.BankCoins > 0);
             if (coinsText != null)
-                coinsText.text = snapshot.BankCoins.ToString();
+                coinsText.text = "+" + snapshot.BankCoins;
         }
 
         private static void SetActive(GameObject target, bool active)

@@ -7,7 +7,10 @@ namespace Games.Modules.BattlePass
 {
     public class BattlePassStageItem : MonoBehaviour
     {
+        [SerializeField] private GameObject lockedNumber;
         [SerializeField] private TextMeshProUGUI stageText;
+        [SerializeField] private GameObject openNumber;
+        [SerializeField] private TextMeshProUGUI openStageText;
         [SerializeField] private Image progressImage;
         [SerializeField] private GameObject progressBackground;
         [SerializeField] private GameObject currentMarker;
@@ -19,8 +22,11 @@ namespace Games.Modules.BattlePass
         public void Bind(BattlePassService service, int stage, Action<int, BattlePassTrack> onClaim)
         {
             Stage = stage;
+            string label = (stage + 1).ToString();
             if (stageText != null)
-                stageText.text = (stage + 1).ToString();
+                stageText.text = label;
+            if (openStageText != null)
+                openStageText.text = label;
 
             freeTrack.Bind(service.GetRewards(stage, BattlePassTrack.Free), () => onClaim(stage, BattlePassTrack.Free));
             premiumTrack.Bind(service.GetRewards(stage, BattlePassTrack.Premium),
@@ -32,13 +38,18 @@ namespace Games.Modules.BattlePass
             freeTrack.SetState(service.GetStageState(Stage, BattlePassTrack.Free));
             premiumTrack.SetState(service.GetStageState(Stage, BattlePassTrack.Premium));
 
-            bool isLast = Stage >= snapshot.StageCount - 1;
+            bool reached = Stage <= snapshot.CurrentStage || snapshot.IsCompleted;
+            if (lockedNumber != null)
+                lockedNumber.SetActive(!reached);
+            if (openNumber != null)
+                openNumber.SetActive(reached);
+
             if (progressBackground != null)
-                progressBackground.SetActive(!isLast);
+                progressBackground.SetActive(true);
             if (progressImage != null)
-                progressImage.fillAmount = isLast ? 0f : FillFor(snapshot);
+                progressImage.fillAmount = FillFor(snapshot);
             if (currentMarker != null)
-                currentMarker.SetActive(Stage == snapshot.CurrentStage && !snapshot.IsCompleted);
+                currentMarker.SetActive(Stage == Mathf.Min(snapshot.CurrentStage, snapshot.StageCount - 1));
         }
 
         private float FillFor(BattlePassSnapshot snapshot)

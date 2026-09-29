@@ -19,6 +19,7 @@ namespace Games.Modules.BattlePass
         [SerializeField] private TextMeshProUGUI _stageText;
         [SerializeField] private Button _premiumButton;
         [SerializeField] private TextMeshProUGUI _premiumText;
+        [SerializeField] private GameObject _premiumTick;
 
         [Header("Stages")]
         [SerializeField] private ScrollRect _scrollRect;
@@ -26,6 +27,8 @@ namespace Games.Modules.BattlePass
         [SerializeField] private BattlePassStageItem _stagePrefab;
         [SerializeField] private float _itemHeight = 350f;
         [SerializeField] private BattlePassBonusBankView _bonusBank;
+        [SerializeField] private RectTransform _header;
+        [SerializeField] private Button _headerPremiumButton;
 
         [Inject] private readonly BattlePassService _service;
         [Inject] private readonly BattlePassNavigator _navigator;
@@ -39,6 +42,8 @@ namespace Games.Modules.BattlePass
         {
             _infoButton.onClick.AddListener(() => _navigator.ShowInfo(null));
             _premiumButton.onClick.AddListener(PurchasePremium);
+            if (_headerPremiumButton != null)
+                _headerPremiumButton.onClick.AddListener(PurchasePremium);
             if (_premiumText != null)
                 _premiumDefaultText = _premiumText.text;
         }
@@ -94,7 +99,7 @@ namespace Games.Modules.BattlePass
             }
 
             _stageContainer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
-                BankHeight + _itemHeight * stageCount);
+                BankHeight + _itemHeight * stageCount + HeaderHeight);
         }
 
         private void RefreshHeader(BattlePassSnapshot snapshot)
@@ -113,7 +118,13 @@ namespace Games.Modules.BattlePass
             if (_stageText != null)
                 _stageText.text = Mathf.Min(snapshot.CurrentStage + 1, snapshot.StageCount).ToString();
 
-            _premiumButton.gameObject.SetActive(_service.CanPurchasePremium);
+            bool premium = snapshot.IsPremium;
+            bool canPurchase = _service.CanPurchasePremium;
+            _premiumButton.interactable = canPurchase;
+            if (_headerPremiumButton != null)
+                _headerPremiumButton.interactable = canPurchase;
+            if (_premiumTick != null)
+                _premiumTick.SetActive(premium);
             if (_premiumText != null)
                 _premiumText.text = _service.TryGetPremiumPrice(out string price) ? price : _premiumDefaultText;
         }
@@ -134,6 +145,8 @@ namespace Games.Modules.BattlePass
         }
 
         private float BankHeight => _bonusBank != null && _bonusBank.gameObject.activeSelf ? _bonusBank.Height : 0f;
+
+        private float HeaderHeight => _header != null && _header.gameObject.activeSelf ? _header.rect.height : 0f;
 
         private static int SlotOf(int stage, int stageCount)
         {
