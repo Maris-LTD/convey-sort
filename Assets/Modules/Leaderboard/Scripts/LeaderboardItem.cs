@@ -20,6 +20,7 @@ namespace Games.Modules.Leaderboard
         [SerializeField] private Color myTextColor;
         [SerializeField] private GameObject cursorHighlight;
         [SerializeField] private GoldenProfileView goldenProfile;
+        [SerializeField] private TMP_Text txtGoldenName;
 
         public int DataIndex { get; set; } = -1;
 
@@ -58,6 +59,8 @@ namespace Games.Modules.Leaderboard
         {
             txtRank.text = data.Rank.ToString();
             txtName.text = data.UserName;
+            if (txtGoldenName != null)
+                txtGoldenName.text = data.UserName;
             txtScore.text = data.Score.ToString();
 
             if (imgAvatar != null)
@@ -134,6 +137,9 @@ namespace Games.Modules.Leaderboard
             {
                 txtName.text = playerName;
             }
+
+            if (txtGoldenName != null)
+                txtGoldenName.text = playerName;
         }
     }
 }
