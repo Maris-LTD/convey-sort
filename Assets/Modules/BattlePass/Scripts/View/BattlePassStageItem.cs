@@ -1,7 +1,6 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Games.Modules.BattlePass
 {
@@ -11,7 +10,7 @@ namespace Games.Modules.BattlePass
         [SerializeField] private TextMeshProUGUI stageText;
         [SerializeField] private GameObject openNumber;
         [SerializeField] private TextMeshProUGUI openStageText;
-        [SerializeField] private Image progressImage;
+        [SerializeField] private BattlePassSlicedFill progressFill;
         [SerializeField] private GameObject progressBackground;
         [SerializeField] private GameObject currentMarker;
         [SerializeField] private BattlePassTrackView freeTrack;
@@ -46,18 +45,18 @@ namespace Games.Modules.BattlePass
 
             if (progressBackground != null)
                 progressBackground.SetActive(true);
-            if (progressImage != null)
-                progressImage.fillAmount = FillFor(snapshot);
+            if (progressFill != null)
+                progressFill.SetFill(FillFor(snapshot));
             if (currentMarker != null)
                 currentMarker.SetActive(Stage == Mathf.Min(snapshot.CurrentStage, snapshot.StageCount - 1));
         }
 
         private float FillFor(BattlePassSnapshot snapshot)
         {
-            if (Stage + 1 < snapshot.CurrentStage)
+            if (Stage < snapshot.CurrentStage)
                 return 1f;
 
-            if (Stage + 1 > snapshot.CurrentStage || snapshot.KeysNeeded <= 0)
+            if (Stage > snapshot.CurrentStage || snapshot.KeysNeeded <= 0)
                 return snapshot.IsCompleted ? 1f : 0f;
 
             return Mathf.Clamp01((float)snapshot.KeysInStage / snapshot.KeysNeeded);
