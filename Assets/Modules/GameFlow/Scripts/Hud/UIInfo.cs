@@ -28,8 +28,6 @@ namespace Games.Modules.GameFlow
             _gameUserData.OnProfileStyleChange += RefreshProfileStyle;
             imgAvatar.sprite = _avatars.GetAvatar(_gameUserData.AvatarId);
             RefreshName();
-            if (tMP_Input != null)
-                tMP_Input.text = _gameUserData.UserName;
             RefreshProfileStyle();
         }
 

@@ -547,17 +547,17 @@ GameObject:
   - component: {fileID: 3319398263098172315}
   - component: {fileID: 8435674901918114555}
   - component: {fileID: 4125515125222598062}
-  - component: {fileID: 8917471146891905915}
   - component: {fileID: 6487171393311725433}
   - component: {fileID: 981476299919173605}
   - component: {fileID: 5062103584849654733}
+  - component: {fileID: 2451080862196875559}
   m_Layer: 5
   m_Name: username (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &3319398263098172315
 RectTransform:
   m_ObjectHideFlags: 0
@@ -601,7 +601,7 @@ MonoBehaviour:
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
+  m_Maskable: 0
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -677,27 +677,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!114 &8917471146891905915
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3310028729501079913}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 35fc49e13720d6c4fb056bc4d105e6af, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ChocDino.UIFX.TMP::ChocDino.UIFX.FilterStackTextMeshPro
-  _applyToSprites: 1
-  _updateOnTransform: 0
-  _relativeToTransformScale: 0
-  _renderSpace: 0
-  _relativeFontSize: 0
-  _filters:
-  - {fileID: 6487171393311725433}
-  - {fileID: 981476299919173605}
-  - {fileID: 5062103584849654733}
 --- !u!114 &6487171393311725433
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -839,7 +818,7 @@ MonoBehaviour:
     m_NumAlphaKeys: 2
   _reverseTexture: 0
   _offset: 0.5
-  _animationTrigger: 0
+  _animationTrigger: 1
   _scrollDeltaTime: 0
   _scrollSpeed: 350
   _scrollDelay: 10
@@ -847,6 +826,27 @@ MonoBehaviour:
   _blendMode: 1
   _advancedBlendMode: 23
   _advancedBlendModeGammaSpace: 0
+--- !u!114 &2451080862196875559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3310028729501079913}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35fc49e13720d6c4fb056bc4d105e6af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChocDino.UIFX.TMP::ChocDino.UIFX.FilterStackTextMeshPro
+  _applyToSprites: 1
+  _updateOnTransform: 0
+  _relativeToTransformScale: 0
+  _renderSpace: 0
+  _relativeFontSize: 0
+  _filters:
+  - {fileID: 6487171393311725433}
+  - {fileID: 981476299919173605}
+  - {fileID: 5062103584849654733}
 --- !u!1 &3679483523463721314
 GameObject:
   m_ObjectHideFlags: 0
