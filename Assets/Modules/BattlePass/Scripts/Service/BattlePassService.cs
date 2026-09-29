@@ -155,6 +155,9 @@ namespace Games.Modules.BattlePass
             return true;
         }
 
+        public void ReportPremiumShown(PurchaseWhere where) =>
+            _store?.ReportOfferShown(BattlePassIds.PremiumProductId, where);
+
         public SeasonSettlementResult ComputeSettlement() => _settlement.Compute(Save, Config);
 
         public SeasonSettlementResult CommitSettlement(bool addToCache = false)

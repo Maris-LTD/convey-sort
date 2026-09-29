@@ -42,7 +42,7 @@ Tháo: xoá thư mục `Assets/Modules/BattlePass/`, compiler báo lỗi đúng 
 - `holdon.crown`: hold-on màn thua (`Resources/BattlePass/HoldOnKey`), hiện `-N` key sẽ mất khi season đang Active.
 
 ## Resources
-Mọi đường dẫn `Resources.Load` / `[PopupPath]` của module bắt đầu bằng `BattlePass/`: `BattlePassPopup` (Join + Finished), `BattlePassInfoPopup`, `BattlePassEventPopup` (list stage dựng từ `Prefabs/ItemReward`), `BattlePassButton`, `HoldOnKey`. Không đổi tên hay dời file trong `Resources/BattlePass/`.
+Mọi đường dẫn `Resources.Load` / `[PopupPath]` của module bắt đầu bằng `BattlePass/`: `BattlePassPopup` (Join + Finished), `BattlePassInfoPopup`, `BattlePassEventPopup` (list stage dựng từ `Prefabs/ItemReward`), `BattlePassPremiumPopup` (giới thiệu + nút mua premium, mở từ mọi nút Active), `BattlePassButton`, `HoldOnKey`. Không đổi tên hay dời file trong `Resources/BattlePass/`.
 
 ## Smoke test trong Editor
 Trong Play Mode, chọn object `DataView` (`ViewUserData`):

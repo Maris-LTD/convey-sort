@@ -30,6 +30,12 @@ namespace Games.Modules.BattlePass
 
         public void ShowEvent() => _popup?.Show<BattlePassEventPopup>();
 
+        public void ShowPremium(Action onPurchased)
+        {
+            BattlePassPremiumPopup premium = _popup?.Show<BattlePassPremiumPopup>();
+            premium?.SetOnPurchased(onPurchased);
+        }
+
         public void ShowInfo(Action onHidden)
         {
             BattlePassInfoPopup info = _popup?.Show<BattlePassInfoPopup>();

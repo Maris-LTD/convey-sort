@@ -169,7 +169,7 @@ namespace Games.Modules.BattlePass
 
         private void PurchasePremium()
         {
-            _service.PurchasePremium(PurchaseWhere.Shop, Refresh);
+            _navigator.ShowPremium(Refresh);
         }
     }
 }
