@@ -116,7 +116,7 @@ namespace Games.Modules.BattlePass
                     ? BattlePassFormat.CompletedText
                     : $"{snapshot.KeysInStage}/{snapshot.KeysNeeded}";
             if (_stageText != null)
-                _stageText.text = Mathf.Min(snapshot.CurrentStage + 1, snapshot.StageCount).ToString();
+                _stageText.text = Mathf.Min(snapshot.CurrentStage, snapshot.StageCount - 1).ToString();
 
             bool premium = snapshot.IsPremium;
             bool canPurchase = _service.CanPurchasePremium;

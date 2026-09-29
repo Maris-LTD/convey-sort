@@ -66,15 +66,17 @@ namespace Games.Modules.BattlePass
             if (!CsvIntParser.TryParseRequired(raw, out int[] values))
                 return false;
 
-            foreach (int value in values)
+            for (int stage = 0; stage < values.Length; stage++)
             {
-                if (value <= 0)
+                if (values[stage] < MinStageCost(stage))
                     return false;
             }
 
             costs = values;
             return true;
         }
+
+        private static int MinStageCost(int stage) => stage == SpecialReward.Stage ? 0 : 1;
 
         public static bool TryParseCoinBank(string raw, out BattlePassCoinBank bank)
         {

@@ -20,7 +20,7 @@ namespace Games.Modules.BattlePass.Tests
             BattlePassConfig config = new BattlePassConfigProvider(null).Current;
 
             Assert.AreEqual(30, config.UnlockLevel);
-            Assert.AreEqual(30, config.StageCount);
+            Assert.AreEqual(31, config.StageCount);
             Assert.AreEqual(5, config.KeysFor(2));
         }
 
@@ -30,7 +30,7 @@ namespace Games.Modules.BattlePass.Tests
             BattlePassConfig config = _provider.Current;
 
             Assert.AreEqual(30, config.UnlockLevel);
-            Assert.AreEqual(30, config.StageCount);
+            Assert.AreEqual(31, config.StageCount);
             Assert.AreEqual(10, config.CoinBank.KeysPerPayout);
             RewardAssert.Track("L:15", config.GetRewards(0, BattlePassTrack.Free));
         }
@@ -63,7 +63,7 @@ namespace Games.Modules.BattlePass.Tests
 
             BattlePassConfig config = _provider.Current;
 
-            Assert.AreEqual(30, config.StageCount);
+            Assert.AreEqual(31, config.StageCount);
             RewardAssert.Track("L:15", config.GetRewards(0, BattlePassTrack.Free));
         }
 
@@ -78,7 +78,7 @@ namespace Games.Modules.BattlePass.Tests
 
             Assert.AreSame(first, second);
             Assert.AreEqual(reads, _remote.StringReads);
-            Assert.AreEqual(30, second.StageCount);
+            Assert.AreEqual(31, second.StageCount);
         }
 
         [Test]

@@ -182,13 +182,13 @@ namespace Games.Modules.BattlePass.Tests
         }
 
         [Test]
-        public void DefaultConfig_ThirtyStagesNeed465Keys()
+        public void DefaultConfig_ThirtyOneStagesNeed465Keys()
         {
             BattlePassConfig config = BattlePassConfigParser.CreateDefault();
             BattlePassSaveData save = TestConfigs.ActiveSave();
 
             KeyProgression.AddKeys(save, config, 464);
-            Assert.AreEqual(29, save.anchorStage);
+            Assert.AreEqual(30, save.anchorStage);
             Assert.AreEqual(29, save.keysSinceAnchor);
 
             KeyProgression.AddKeys(save, config, 1);

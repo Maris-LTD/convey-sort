@@ -97,6 +97,10 @@ namespace Games.Modules.BattlePass
         public IReadOnlyList<RewardData> GetRewards(int stage, BattlePassTrack track) =>
             Config.GetRewards(stage, track);
 
+        public bool HasSpecialReward(int stage) => SpecialReward.IsShownAt(Config, stage);
+
+        public StageState SpecialRewardState => SpecialReward.GetState(Save);
+
         public bool Join()
         {
             if (!_lifecycle.TryJoin(Save, Config, _playerLevel()))

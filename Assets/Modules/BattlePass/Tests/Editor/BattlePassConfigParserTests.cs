@@ -55,13 +55,20 @@ namespace Games.Modules.BattlePass.Tests
         }
 
         [Test]
-        public void StageCosts_DefaultIsOneToThirty()
+        public void StageCosts_DefaultIsZeroToThirty()
         {
             int[] costs = BattlePassConfigParser.ParseStageCosts(BattlePassConfigDefaults.StageCosts);
 
-            Assert.AreEqual(30, costs.Length);
+            Assert.AreEqual(31, costs.Length);
             for (int i = 0; i < costs.Length; i++)
-                Assert.AreEqual(i + 1, costs[i]);
+                Assert.AreEqual(i, costs[i]);
+        }
+
+        [Test]
+        public void StageCosts_ZeroAllowedOnlyAtStageZero()
+        {
+            Assert.IsTrue(BattlePassConfigParser.TryParseStageCosts("0,2,3", out int[] costs));
+            CollectionAssert.AreEqual(new[] { 0, 2, 3 }, costs);
         }
 
         [TestCase(null)]
@@ -74,7 +81,7 @@ namespace Games.Modules.BattlePass.Tests
         public void StageCosts_BrokenFallsBackToDefault(string raw)
         {
             Assert.IsFalse(BattlePassConfigParser.TryParseStageCosts(raw, out _));
-            Assert.AreEqual(30, BattlePassConfigParser.ParseStageCosts(raw).Length);
+            Assert.AreEqual(31, BattlePassConfigParser.ParseStageCosts(raw).Length);
         }
 
         [Test]
@@ -117,7 +124,7 @@ namespace Games.Modules.BattlePass.Tests
         {
             BattlePassStageRewards[] stages = BattlePassConfigParser.ParseRewards("abc");
 
-            Assert.AreEqual(30, stages.Length);
+            Assert.AreEqual(31, stages.Length);
             RewardAssert.Track("L:15", stages[0].Free);
         }
 
@@ -137,7 +144,7 @@ namespace Games.Modules.BattlePass.Tests
 
             Assert.AreEqual(30, config.UnlockLevel);
             Assert.AreEqual(4, config.KeysFor(1));
-            Assert.AreEqual(30, config.StageCount);
+            Assert.AreEqual(31, config.StageCount);
             Assert.AreEqual(5, config.CoinBank.KeysPerPayout);
             Assert.AreEqual(20, config.CoinBank.CoinsPerPayout);
             RewardAssert.Track("L:15", config.GetRewards(0, BattlePassTrack.Free));
@@ -149,7 +156,7 @@ namespace Games.Modules.BattlePass.Tests
             BattlePassConfig config = BattlePassConfigParser.CreateDefault();
 
             Assert.AreEqual(30, config.UnlockLevel);
-            Assert.AreEqual(30, config.StageCount);
+            Assert.AreEqual(31, config.StageCount);
             Assert.AreEqual(1, config.KeysFor(0));
             Assert.AreEqual(3, config.KeysFor(1));
             Assert.AreEqual(5, config.KeysFor(2));

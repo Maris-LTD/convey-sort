@@ -16,6 +16,7 @@ namespace Games.Modules.BattlePass
         [SerializeField] private GameObject[] rewardItems;
         [SerializeField] private TextMeshProUGUI[] rewardTexts;
         [SerializeField] private GameObject[] chestItems;
+        [SerializeField] private GameObject specialItem;
         [SerializeField] private BattlePassRewardPreview preview;
         [SerializeField] private GameObject[] unusedObjects;
 
@@ -33,9 +34,8 @@ namespace Games.Modules.BattlePass
         public void Bind(IReadOnlyList<RewardData> rewards, Action onClaim)
         {
             _onClaim = onClaim;
-            foreach (GameObject unused in unusedObjects)
-                if (unused != null)
-                    unused.SetActive(false);
+            HideUnused();
+            SetActive(specialItem, false);
 
             _chestIndex = ChestIndexFor(BattlePassRewardSlots.CountTypes(rewards));
             for (int i = 0; i < chestItems.Length; i++)
@@ -51,6 +51,18 @@ namespace Games.Modules.BattlePass
 
             if (preview != null)
                 preview.Bind(rewards);
+        }
+
+        public void BindSpecial()
+        {
+            _onClaim = null;
+            HideUnused();
+            _chestIndex = -1;
+            foreach (GameObject chest in chestItems)
+                SetActive(chest, false);
+            foreach (GameObject item in rewardItems)
+                SetActive(item, false);
+            SetActive(specialItem, true);
         }
 
         public void SetState(StageState state)
@@ -103,6 +115,12 @@ namespace Games.Modules.BattlePass
             item.SetActive(found);
             if (found && slot < rewardTexts.Length && rewardTexts[slot] != null)
                 rewardTexts[slot].text = BattlePassFormat.Amount(reward);
+        }
+
+        private void HideUnused()
+        {
+            foreach (GameObject unused in unusedObjects)
+                SetActive(unused, false);
         }
 
         private static void SetActive(GameObject target, bool active)

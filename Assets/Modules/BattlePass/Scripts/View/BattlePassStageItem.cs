@@ -18,24 +18,32 @@ namespace Games.Modules.BattlePass
 
         public int Stage { get; private set; }
 
+        private bool _hasSpecialReward;
+
         public void Bind(BattlePassService service, int stage, Action<int, BattlePassTrack> onClaim)
         {
             Stage = stage;
-            string label = (stage + 1).ToString();
+            string label = stage.ToString();
             if (stageText != null)
                 stageText.text = label;
             if (openStageText != null)
                 openStageText.text = label;
 
             freeTrack.Bind(service.GetRewards(stage, BattlePassTrack.Free), () => onClaim(stage, BattlePassTrack.Free));
-            premiumTrack.Bind(service.GetRewards(stage, BattlePassTrack.Premium),
-                () => onClaim(stage, BattlePassTrack.Premium));
+            _hasSpecialReward = service.HasSpecialReward(stage);
+            if (_hasSpecialReward)
+                premiumTrack.BindSpecial();
+            else
+                premiumTrack.Bind(service.GetRewards(stage, BattlePassTrack.Premium),
+                    () => onClaim(stage, BattlePassTrack.Premium));
         }
 
         public void Refresh(BattlePassService service, BattlePassSnapshot snapshot)
         {
             freeTrack.SetState(service.GetStageState(Stage, BattlePassTrack.Free));
-            premiumTrack.SetState(service.GetStageState(Stage, BattlePassTrack.Premium));
+            premiumTrack.SetState(_hasSpecialReward
+                ? service.SpecialRewardState
+                : service.GetStageState(Stage, BattlePassTrack.Premium));
 
             bool reached = Stage <= snapshot.CurrentStage || snapshot.IsCompleted;
             if (lockedNumber != null)

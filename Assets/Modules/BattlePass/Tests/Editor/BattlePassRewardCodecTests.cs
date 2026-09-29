@@ -7,6 +7,7 @@ namespace Games.Modules.BattlePass.Tests
         private static readonly string[,] UserTable =
         {
             { "L:15", "" },
+            { "L:15", "B1:1 B2:1" },
             { "B1:1", "B3:1" },
             { "B2:1", "L:30" },
             { "L:15", "B1:1" },
@@ -46,8 +47,8 @@ namespace Games.Modules.BattlePass.Tests
 
             for (int i = 0; i < stages.Length; i++)
             {
-                RewardAssert.Track(UserTable[i, 0], stages[i].Free, $"stage {i + 1} free");
-                RewardAssert.Track(UserTable[i, 1], stages[i].Premium, $"stage {i + 1} premium");
+                RewardAssert.Track(UserTable[i, 0], stages[i].Free, $"stage {i} free");
+                RewardAssert.Track(UserTable[i, 1], stages[i].Premium, $"stage {i} premium");
             }
         }
 

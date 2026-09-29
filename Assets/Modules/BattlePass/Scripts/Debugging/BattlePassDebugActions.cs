@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 
 namespace Games.Modules.BattlePass
@@ -34,8 +35,8 @@ namespace Games.Modules.BattlePass
                 .Append(')').AppendLine();
             _builder.Append("<b>Joined:</b> ").Append(Save.joined).Append("   <b>Settled:</b> ")
                 .Append(Save.settledSeasonId).AppendLine();
-            _builder.Append("<b>Stage:</b> ").Append(s.IsCompleted ? s.StageCount : s.CurrentStage + 1).Append('/')
-                .Append(s.StageCount).Append("   <b>Key:</b> ").Append(s.KeysInStage).Append('/').Append(s.KeysNeeded)
+            _builder.Append("<b>Stage:</b> ").Append(Math.Min(s.CurrentStage, s.StageCount - 1)).Append('/')
+                .Append(s.StageCount - 1).Append("   <b>Key:</b> ").Append(s.KeysInStage).Append('/').Append(s.KeysNeeded)
                 .AppendLine();
             _builder.Append("<b>Premium:</b> ").Append(Save.premium).Append("   <b>Bank:</b> ").Append(Save.bankKeys)
                 .Append(" key = ").Append(s.BankCoins).Append(" coin").AppendLine();

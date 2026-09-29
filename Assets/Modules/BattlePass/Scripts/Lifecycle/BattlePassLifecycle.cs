@@ -39,6 +39,7 @@ namespace Games.Modules.BattlePass
                 return false;
 
             save.StartSeason(_calendar.CurrentId);
+            KeyProgression.Reconcile(save, config);
             return true;
         }
 
