@@ -132,7 +132,7 @@ namespace Games.Modules.GameFlow
                 seq.Join(item.DOSizeDelta(startSize * 1.15f, def.ScatterDuration));
             }
 
-            AppendFly(seq, def, item, scatterPos, targetPos);
+            seq.Append(RewardFlyMotion.Create(def, item, scatterPos, targetPos));
 
             Tweener sizeTween = item.DOSizeDelta(targetSize, def.FlyDuration);
             if (flyItem != null)
@@ -145,49 +145,6 @@ namespace Games.Modules.GameFlow
                 Release(def.Prefab, item);
                 onComplete?.Invoke();
             });
-        }
-
-        private void AppendFly(
-            Sequence seq,
-            RewardDefinition def,
-            RectTransform item,
-            Vector2 startPos,
-            Vector2 targetPos)
-        {
-            if (def.Motion == FlyMotionType.Linear)
-            {
-                seq.Append(ApplyFlyEase(item.DOAnchorPos(targetPos, def.FlyDuration), def));
-                return;
-            }
-
-            Vector2 control1 = startPos + new Vector2(-600f, 50f);
-            Vector2 control2 = targetPos - new Vector2(0f, 400f);
-
-            float progress = 0f;
-            Tweener tween = DOTween.To(() => progress, x => progress = x, 1f, def.FlyDuration)
-                .OnUpdate(() =>
-                {
-                    float u = 1f - progress;
-                    float tt = progress * progress;
-                    float uu = u * u;
-
-                    item.anchoredPosition =
-                        (uu * u * startPos) +
-                        (3f * uu * progress * control1) +
-                        (3f * u * tt * control2) +
-                        (tt * progress * targetPos);
-                });
-
-            seq.Append(ApplyFlyEase(tween, def));
-        }
-
-        private static Tweener ApplyFlyEase(Tweener tween, RewardDefinition def)
-        {
-            AnimationCurve curve = def.FlyCurve;
-            if (curve != null && curve.length > 1)
-                return tween.SetEase(curve);
-
-            return tween.SetEase(Ease.InOutQuad);
         }
 
         private Queue<RectTransform> GetPool(RectTransform prefab)

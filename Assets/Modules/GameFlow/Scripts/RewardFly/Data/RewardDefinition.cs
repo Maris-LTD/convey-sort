@@ -20,6 +20,7 @@ namespace Games.Modules.GameFlow
         [SerializeField] private float flyDuration = 0.9f;
         [SerializeField] private float perItemDelay = 0.05f;
         [SerializeField] private AnimationCurve flyCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+        [SerializeField] private float parabolaHeight = 300f;
 
         public string Id => id;
         public RectTransform Prefab => prefab;
@@ -32,5 +33,6 @@ namespace Games.Modules.GameFlow
         public float FlyDuration => flyDuration;
         public float PerItemDelay => perItemDelay;
         public AnimationCurve FlyCurve => flyCurve;
+        public float ParabolaHeight => parabolaHeight;
     }
 }
