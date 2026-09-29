@@ -12,6 +12,7 @@ namespace Games.Modules.BattlePass
         [SerializeField] private GameObject numberBase;
         [SerializeField] private TextMeshProUGUI numberText;
         [SerializeField] private RectTransform keyFlySource;
+        [SerializeField] private BattlePassRingProgress stageProgress;
 
         [Inject] private readonly BattlePassService _service;
         [Inject] private readonly BattlePassNavigator _navigator;
@@ -25,11 +26,14 @@ namespace Games.Modules.BattlePass
                 button.onClick.AddListener(() => _navigator?.OpenFromHome());
             if (keyFlySource != null)
                 _keyFlyStep?.SetSource(keyFlySource);
+            if (stageProgress != null)
+                _keyFlyStep?.SetProgressView(stageProgress);
         }
 
         private void OnDestroy()
         {
             _keyFlyStep?.ClearSource(keyFlySource);
+            _keyFlyStep?.ClearProgressView(stageProgress);
         }
 
         private void OnEnable()
@@ -50,12 +54,20 @@ namespace Games.Modules.BattlePass
             BattlePassState state = _service?.State ?? BattlePassState.Locked;
             bool visible = state == BattlePassState.Active || state == BattlePassState.Eligible;
             gameObject.SetActive(visible);
-            if (visible)
-                RefreshNumber();
+            if (!visible)
+                return;
+            RefreshNumber();
+            RefreshProgress();
         }
 
         void IUiSlotContent.PlayEnter()
         {
+        }
+
+        private void RefreshProgress()
+        {
+            if (stageProgress != null)
+                stageProgress.SetProgress(_service.DisplayedStageProgress, true);
         }
 
         private void RefreshNumber()

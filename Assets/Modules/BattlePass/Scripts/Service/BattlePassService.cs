@@ -17,6 +17,7 @@ namespace Games.Modules.BattlePass
         private readonly Func<int> _playerLevel;
         private int _levelDifficulty = -1;
         private int _claimableBeforePending;
+        private float _stageProgressBeforePending;
 
         public BattlePassService(BattlePassSession session, BattlePassLifecycle lifecycle,
             SeasonSettlement settlement, BattlePassPerks perks, BattlePassProductRouter router,
@@ -66,6 +67,19 @@ namespace Games.Modules.BattlePass
         public int DisplayedClaimableCount =>
             PendingKeys > 0 ? Math.Min(_claimableBeforePending, ClaimableCount) : ClaimableCount;
 
+        public float StageProgress
+        {
+            get
+            {
+                int needed = KeyProgression.KeysNeeded(Save, Config);
+                if (KeyProgression.IsCompleted(Save, Config) || needed <= 0)
+                    return 1f;
+                return Math.Min(1f, (float)KeyProgression.KeysInStage(Save, Config) / needed);
+            }
+        }
+
+        public float DisplayedStageProgress => PendingKeys > 0 ? _stageProgressBeforePending : StageProgress;
+
         public void ConsumePendingKeys()
         {
             if (PendingKeys <= 0)
@@ -96,11 +110,15 @@ namespace Games.Modules.BattlePass
         public bool HandleWin(int difficulty)
         {
             int claimableBefore = ClaimableCount;
+            float stageProgressBefore = StageProgress;
             if (!_lifecycle.TryAwardWin(Save, Config, difficulty, out _))
                 return false;
 
             if (PendingKeys <= 0)
+            {
                 _claimableBeforePending = claimableBefore;
+                _stageProgressBeforePending = stageProgressBefore;
+            }
             PendingKeys += KeysFor(difficulty);
             _session.Commit();
             return true;

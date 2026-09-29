@@ -14,8 +14,17 @@ namespace Games.Modules.BattlePass
         [Inject] private readonly IRewardFly _rewardFly;
 
         private RectTransform _source;
+        private BattlePassRingProgress _progressView;
 
         public void SetSource(RectTransform source) => _source = source;
+
+        public void SetProgressView(BattlePassRingProgress progressView) => _progressView = progressView;
+
+        public void ClearProgressView(BattlePassRingProgress progressView)
+        {
+            if (_progressView == progressView)
+                _progressView = null;
+        }
 
         public void ClearSource(RectTransform source)
         {
@@ -49,6 +58,7 @@ namespace Games.Modules.BattlePass
 
             yield return new WaitUntil(() => arrived);
             _service.ConsumePendingKeys();
+            yield return new WaitWhile(() => _progressView != null && _progressView.IsAnimating);
         }
 
         public void Abort()
