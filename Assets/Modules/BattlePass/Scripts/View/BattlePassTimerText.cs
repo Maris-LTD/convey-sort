@@ -30,7 +30,7 @@ namespace Games.Modules.BattlePass
 
         private void Tick()
         {
-            bool running = _service != null && _service.IsActive;
+            bool running = _service != null && (_service.IsActive || _service.State == BattlePassState.Eligible);
             timerText.text = running ? BattlePassFormat.Remaining(_service.Remaining) : BattlePassFormat.CompletedText;
         }
     }
