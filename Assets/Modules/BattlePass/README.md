@@ -2,6 +2,8 @@
 
 Cài: import `Module.BattlePass.unitypackage`, nội dung nằm ở `Assets/Modules/BattlePass/`.
 
+Mang sang dự án khác: làm theo `INTEGRATION.md` (từng bước + những thứ nằm ngoài module).
+
 ## Cần có trước khi import
 - `com.electron.eject` (git electron-game-kit, `?path=com.electron.eject`)
 - module **Core** (`Module.Core.unitypackage`)
@@ -11,7 +13,7 @@ Cài: import `Module.BattlePass.unitypackage`, nội dung nằm ở `Assets/Modu
 Thêm vào danh sách trong `ModuleInstaller.cs` của game:
 
 ```csharp
-new Games.Modules.BattlePass.BattlePassModule(),
+new Games.Modules.BattlePass.BattlePassModule(debugTools: Global.AppBuildVariant.TestToolsEnabled),
 ```
 
 Tháo: xoá thư mục `Assets/Modules/BattlePass/`, compiler báo lỗi đúng dòng trên, xoá dòng đó.
@@ -38,6 +40,7 @@ Tháo: xoá thư mục `Assets/Modules/BattlePass/`, compiler báo lỗi đúng 
 ## Slot game phải có
 Đặt `UiSlot` (hoặc `HomeEntryStepSlot` cho `home.entry.*`) với các id sau; thiếu slot thì phần UI đó không hiện, không lỗi:
 - `home.left_rail`: nút Battle Pass (`Resources/BattlePass/BattlePassButton`), badge = số quà claim được, chỉ hiện khi `Eligible`/`Active`. Bấm: `Eligible` ⇒ Join popup, `Active` ⇒ popup chính.
+- `home.entry.battlepass_fly`: step vào Home bay key thắng được về nút (cần entry `battle_pass_key` trong reward catalog của game), đặt trước `home.entry.battlepass`.
 - `home.entry.battlepass`: step vào Home. `Ended` ⇒ Finished popup ⇒ đóng/Continue ⇒ settle + Reward Popup. `Eligible` ⇒ Join popup ⇒ Play ⇒ join + Info popup ⇒ popup chính.
 - `holdon.crown`: hold-on màn thua (`Resources/BattlePass/HoldOnKey`), hiện `-N` key sẽ mất khi season đang Active.
 
@@ -55,9 +58,9 @@ Trong Play Mode, chọn object `DataView` (`ViewUserData`):
 |---|---|---|---|
 | `BattlePassUnlockLevelConfig` | int | `30` | level mở |
 | `BattlePassLevelKeysConfig` | string | `1,3,5` | key mỗi trận thắng theo Normal,Hard,SuperHard |
-| `BattlePassKeyConfig` | string | `1,2,…,30` | key của từng stage (không cộng dồn), số phần tử = số stage |
+| `BattlePassKeyConfig` | string | `0,1,2,…,30` | key của từng stage (không cộng dồn), số phần tử = số stage; chỉ stage 0 được bằng 0 |
 | `BattlePassCoinBankConfig` | string | `10,50` | đủ 10 key vào bank ⇒ 50 coin, trả cuối season |
-| `BattlePassRewardConfig` | string | bảng 30 stage | `\|` tách stage, `/` tách Free/Premium, `,` tách 6 cột `Coin,Live(phút),Booster1..4`; ô trống = không có quà |
+| `BattlePassRewardConfig` | string | bảng 31 stage | `\|` tách stage, `/` tách Free/Premium, `,` tách 6 cột `Coin,Live(phút),Booster1..4`; ô trống = không có quà |
 
 Config hỏng ⇒ key đó quay về mặc định, key khác giữ nguyên.
 
