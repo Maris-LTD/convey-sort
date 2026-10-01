@@ -1,11 +1,13 @@
 using BallSort.Gameplay;
-using MNV;
+using Electron.Eject;
 
 namespace BallSort.UserSegment
 {
     public class BoosterUsageTracker
     {
         private readonly ISegmentTrackingStore _store;
+
+        [Inject] private readonly IBallSortBoosterData _boosters;
 
         public BoosterUsageTracker(ISegmentTrackingStore store)
         {
@@ -41,12 +43,15 @@ namespace BallSort.UserSegment
             data.boosterUseAfterFail++;
         }
 
-        private static int TotalInventory()
+        private int TotalInventory()
         {
-            return UserData.GetBoosterAmount(BoosterType.Undo)
-                + UserData.GetBoosterAmount(BoosterType.Shuffle)
-                + UserData.GetBoosterAmount(BoosterType.AddSlot)
-                + UserData.GetBoosterAmount(BoosterType.RemoveColor);
+            if (_boosters == null)
+                return 0;
+
+            return _boosters.GetBoosterAmount(BoosterType.Undo)
+                + _boosters.GetBoosterAmount(BoosterType.Shuffle)
+                + _boosters.GetBoosterAmount(BoosterType.AddSlot)
+                + _boosters.GetBoosterAmount(BoosterType.RemoveColor);
         }
     }
 }

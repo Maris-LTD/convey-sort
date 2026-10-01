@@ -2,11 +2,12 @@ using System;
 using BallSort.GameData;
 using BallSort.Gameplay.GameCamera;
 using DG.Tweening;
+using Games.Modules.GameFlow;
 using UnityEngine;
 
 namespace BallSort.GameFlow.LevelTransition
 {
-    public class LevelSlideController : MonoBehaviour
+    public class LevelSlideController : MonoBehaviour, ILevelTransition
     {
         [SerializeField] private CameraController cameraController;
         [SerializeField] private LevelVisualBuilder visualBuilder;

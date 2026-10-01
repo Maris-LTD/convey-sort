@@ -1,4 +1,5 @@
-using MNV;
+using Electron.Eject;
+using Games.Core.Services;
 
 namespace BallSort.UserSegment
 {
@@ -16,6 +17,8 @@ namespace BallSort.UserSegment
 
         private readonly Thresholds _t;
 
+        [Inject] private readonly IGameUserData _userData;
+
         public SkillDimension(ISegmentConfig config)
         {
             _t = new Thresholds(config);
@@ -26,7 +29,7 @@ namespace BallSort.UserSegment
             if (data.matchPlayNum == 0)
                 return Unknown;
 
-            int level = UserData.Level;
+            int level = _userData?.Level ?? 0;
 
             double failRate = Ratio(data.failNum, data.matchPlayNum);
             double avgTryAgain = Ratio(data.tryAgainNum, level - data.firstTryWinNum);

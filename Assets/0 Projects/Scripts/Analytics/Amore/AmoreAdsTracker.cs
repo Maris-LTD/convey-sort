@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using BallSort.Adapter;
 using BallSort.Gameplay.Events;
+using Electron.Eject;
+using Games.Core.Events;
+using Games.Modules.Ads;
 using UnityEngine;
 
 namespace BallSort.Analytics.Amore
@@ -15,6 +18,8 @@ namespace BallSort.Analytics.Amore
             Rewarded,
         }
 
+        [Inject] private readonly IAdsEvents _adsEvents;
+
         private readonly List<IDisposable> _subs = new();
 
         private ShownFormat _shownFormat;
@@ -23,6 +28,10 @@ namespace BallSort.Analytics.Amore
         private float _rewardRevenue;
 
         private static int _rewardCoinGranted;
+
+        public static bool BackendLogsCoreAds { get; private set; }
+
+        public static void UseBackendCoreLogging(bool enabled) => BackendLogsCoreAds = enabled;
 
         public static void ReportRewardCoin(int coin)
         {
@@ -44,10 +53,8 @@ namespace BallSort.Analytics.Amore
         {
             _subs.Add(EventBusAdapter.Instance.SubscribeAsDisposable<TrackAdsImpressionEvent>(OnAdsImpression));
 
-            MaxSdkCallbacks.Interstitial.OnAdDisplayedEvent += OnInterDisplayed;
-            MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent += OnInterRevenue;
-            MaxSdkCallbacks.Rewarded.OnAdDisplayedEvent += OnRewardDisplayed;
-            MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent += OnRewardRevenue;
+            _adsEvents.Displayed += OnDisplayed;
+            _adsEvents.RevenuePaid += OnRevenue;
         }
 
         private void OnDestroy()
@@ -55,53 +62,56 @@ namespace BallSort.Analytics.Amore
             foreach (var s in _subs) s.Dispose();
             _subs.Clear();
 
-            MaxSdkCallbacks.Interstitial.OnAdDisplayedEvent -= OnInterDisplayed;
-            MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent -= OnInterRevenue;
-            MaxSdkCallbacks.Rewarded.OnAdDisplayedEvent -= OnRewardDisplayed;
-            MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent -= OnRewardRevenue;
+            if (_adsEvents != null)
+            {
+                _adsEvents.Displayed -= OnDisplayed;
+                _adsEvents.RevenuePaid -= OnRevenue;
+            }
         }
 
-        private void OnInterDisplayed(string adUnitId, MaxSdkBase.AdInfo info)
+        private void OnDisplayed(AdEventInfo info)
         {
-            _shownFormat = ShownFormat.Inter;
-            _displayStart = Time.realtimeSinceStartup;
-            _interRevenue = RevenueOf(info);
+            if (info.Format == AdFormatKind.Interstitial)
+            {
+                _shownFormat = ShownFormat.Inter;
+                _displayStart = Time.realtimeSinceStartup;
+                _interRevenue = RevenueOf(info);
+            }
+            else if (info.Format == AdFormatKind.Rewarded)
+            {
+                _shownFormat = ShownFormat.Rewarded;
+                _displayStart = Time.realtimeSinceStartup;
+                _rewardRevenue = RevenueOf(info);
+            }
         }
 
-        private void OnRewardDisplayed(string adUnitId, MaxSdkBase.AdInfo info)
-        {
-            _shownFormat = ShownFormat.Rewarded;
-            _displayStart = Time.realtimeSinceStartup;
-            _rewardRevenue = RevenueOf(info);
-        }
-
-        private void OnInterRevenue(string adUnitId, MaxSdkBase.AdInfo info)
-        {
-            var revenue = RevenueOf(info);
-            if (revenue > 0f) _interRevenue = revenue;
-        }
-
-        private void OnRewardRevenue(string adUnitId, MaxSdkBase.AdInfo info)
+        private void OnRevenue(AdEventInfo info)
         {
             var revenue = RevenueOf(info);
-            if (revenue > 0f) _rewardRevenue = revenue;
+            if (revenue <= 0f) return;
+
+            if (info.Format == AdFormatKind.Interstitial) _interRevenue = revenue;
+            else if (info.Format == AdFormatKind.Rewarded) _rewardRevenue = revenue;
         }
 
-        private static float RevenueOf(MaxSdkBase.AdInfo info) =>
+        private static float RevenueOf(AdEventInfo info) =>
             info != null && info.Revenue > 0 ? (float)info.Revenue : 0f;
 
         public static void LogRvOffer(RewardPlacement placement)
         {
-            var adId = RewardAdId(placement);
+            var adId = AmoreAdIds.Reward(placement);
             var pos = AmorePosition.Current;
             AmoreDebug.Event("AdsRvOffer", ("position", pos), ("ad_id", adId), ("placement_game", placement));
             AmoreCoreLog.AdsRvOffer(pos, adId);
         }
 
-        /// <summary>AdsIntOffer — gọi từ `GameAdsManager.TryShowInter` lúc game quyết định offer inter.</summary>
+        /// <summary>AdsIntOffer — gọi từ `AdsAnalyticsAdapter.Offered` lúc game quyết định offer inter.</summary>
         public static void LogIntOffer(InterPlacement placement)
         {
-            var adId = InterAdId(placement);
+            if (BackendLogsCoreAds)
+                return;
+
+            var adId = AmoreAdIds.Inter(placement);
             AmoreDebug.Event("AdsIntOffer", ("ad_id", adId), ("placement_game", placement));
             AmoreCoreLog.AdsIntOffer(adId);
         }
@@ -114,12 +124,18 @@ namespace BallSort.Analytics.Amore
                 return;
             }
 
+            if (BackendLogsCoreAds)
+            {
+                ResetImpression();
+                return;
+            }
+
             var servedAsInter = e.isInter || _shownFormat == ShownFormat.Inter;
             var duration = DisplayDuration();
 
             if (servedAsInter)
             {
-                var adId = e.isInter ? InterAdId(e.interPlacement) : "reward_fallback";
+                var adId = e.isInter ? AmoreAdIds.Inter(e.interPlacement) : AmoreAdIds.RewardFallback;
                 var isFirst = AmoreAdsCounters.FirstIntView;
                 AmoreAdsCounters.DailyIntView += 1;
                 if (isFirst) AmoreAdsCounters.FirstIntView = false;
@@ -133,7 +149,7 @@ namespace BallSort.Analytics.Amore
             }
             else
             {
-                var adId = RewardAdId(e.rewardPlacement);
+                var adId = AmoreAdIds.Reward(e.rewardPlacement);
                 var pos = AmorePosition.Current;
                 var isFirst = AmoreAdsCounters.FirstRvView;
                 AmoreAdsCounters.DailyRvView += 1;
@@ -168,29 +184,5 @@ namespace BallSort.Analytics.Amore
             _rewardRevenue = 0f;
             _rewardCoinGranted = 0;
         }
-
-        // ── Map placement của ballsort -> ad_id của Amore ──────────────────────
-
-        private static string RewardAdId(RewardPlacement p) => p switch
-        {
-            RewardPlacement.Victory => "x2_win_level",
-            RewardPlacement.RefillLives => "more_life",
-            RewardPlacement.PlayOnContinue => "revival",
-            RewardPlacement.BoosterUndo => "buy_booster",
-            RewardPlacement.BoosterShuffle => "buy_booster",
-            RewardPlacement.BoosterAddSlot => "buy_booster",
-            RewardPlacement.BoosterRemoveColor => "buy_booster",
-            _ => "unknown",
-        };
-
-        private static string InterAdId(InterPlacement p) => p switch
-        {
-            InterPlacement.WinLevel => "next_level",
-            InterPlacement.LoseLevel => "lose",
-            InterPlacement.TryLevelAgain => "try_again",
-            InterPlacement.ResumeLevel => "resume_level",
-            InterPlacement.QuitLevel => "quit_level",
-            _ => "next_level",
-        };
     }
 }

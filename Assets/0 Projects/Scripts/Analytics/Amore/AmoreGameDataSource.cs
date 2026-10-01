@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Electron.Eject;
-using MNV;
+using Games.Core.Services;
 
 namespace BallSort.Analytics.Amore
 {
@@ -9,9 +9,13 @@ namespace BallSort.Analytics.Amore
     {
         private static readonly int[] EmptyCounts = new int[4];
 
-        public int CurrentLevelId => UserData.Level;
+        [Inject] private readonly IGameUserData _userData;
+        [Inject] private readonly IGameLiveData _liveData;
+        [Inject] private readonly IGameCoinData _coinData;
 
-        public int LevelDisplay => UserData.Level;
+        public int CurrentLevelId => _userData?.Level ?? 0;
+
+        public int LevelDisplay => _userData?.Level ?? 0;
 
         public DateTime FirstOpenUtc
         {
@@ -22,13 +26,13 @@ namespace BallSort.Analytics.Amore
             }
         }
 
-        public bool IsLifeInfinity => UserData.IsUnlimitedLife;
+        public bool IsLifeInfinity => _liveData?.IsUnlimitedLive ?? false;
 
-        public int Heart => UserData.Data?.life ?? 0;
+        public int Heart => _liveData?.Life ?? 0;
 
-        public int TotalHeart => UserData.MAX_LIFE;
+        public int TotalHeart => _liveData?.MaxLife ?? 0;
 
-        public int Gold => UserData.Data?.coin ?? 0;
+        public int Gold => _coinData?.Coin ?? 0;
 
         public bool IsCheating => false;
 

@@ -338,65 +338,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 073440214b0e47eda9742e291dd96225, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Electron.Eject::Electron.Eject.EjectScope
---- !u!1 &391027029
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 391027032}
-  - component: {fileID: 391027031}
-  - component: {fileID: 391027030}
-  m_Layer: 0
-  m_Name: JourneyController
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &391027030
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 391027029}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 75d92f1c80b54783a59a3798167012c2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BallSort.Journey.JourneyController
-  _data: {fileID: 11400000, guid: 90595920e9b1d904eb77535392ce0b26, type: 2}
-  _dataLoop: {fileID: 11400000, guid: 4c00b7f277639dc4385c14018cb9c038, type: 2}
---- !u!114 &391027031
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 391027029}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 073440214b0e47eda9742e291dd96225, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Electron.Eject::Electron.Eject.EjectScope
---- !u!4 &391027032
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 391027029}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &624324455
 GameObject:
   m_ObjectHideFlags: 0
@@ -549,7 +490,6 @@ GameObject:
   m_Component:
   - component: {fileID: 746518756}
   - component: {fileID: 746518755}
-  - component: {fileID: 746518757}
   m_Layer: 0
   m_Name: SegmentTracking
   m_TagString: Untagged
@@ -584,18 +524,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &746518757
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 746518754}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6a72b60d7066ec945b2b71fde9a440e2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MNV.Monetization.InterstitialWatchRelay
 --- !u!1 &771907294 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4286433009467771512, guid: 1f8e7311f3d3b6a46a23b6a4609710e5, type: 3}
@@ -965,63 +893,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 073440214b0e47eda9742e291dd96225, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Electron.Eject::Electron.Eject.EjectScope
---- !u!1 &958960401
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 958960404}
-  - component: {fileID: 958960403}
-  - component: {fileID: 958960402}
-  m_Layer: 0
-  m_Name: MagicStreakController
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &958960402
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 958960401}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e28cbf2950e9430b8ec1d527f28cef1c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BallSort.MagicStreak.MagicStreakEventController
---- !u!114 &958960403
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 958960401}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 073440214b0e47eda9742e291dd96225, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Electron.Eject::Electron.Eject.EjectScope
---- !u!4 &958960404
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 958960401}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &977070009
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1162,7 +1033,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 22400762, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0.0000038146973
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 22426080, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_AnchorMax.x
@@ -1454,7 +1325,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2369662702609791303, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_fontSize
-      value: 8.55
+      value: 6.2
       objectReference: {fileID: 0}
     - target: {fileID: 2369662702609791303, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_fontAsset
@@ -1562,7 +1433,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8949468901311314302, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_fontSize
-      value: 16
+      value: 13.95
       objectReference: {fileID: 0}
     - target: {fileID: 8949468901311314302, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_fontAsset
@@ -1863,46 +1734,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c6732e9e01f4e7994de0e9b664ee48c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.ViewUserData
-  userData:
-    coin: 0
-    level: 1
-    life: 5
-    nextLifeRecoverTimeTicks: 0
-    unlimitedLifeEndTimeTicks: 0
-    playerName: Player_8a7gN
-    matchFail: 0
-    firstTryWin: 0
-    winStreakCount: 0
-    highestWinStreak: 0
-    avatarId: 1
-    undoBooster:
-      isCollectDefault: 0
-      quantity: 0
-    shuffleBooster:
-      isCollectDefault: 0
-      quantity: 0
-    addSlotBooster:
-      isCollectDefault: 0
-      quantity: 0
-    removeColorBooster:
-      isCollectDefault: 0
-      quantity: 0
-    unlockedAvatarIds: 0100000002000000030000000400000005000000
-    productBuyeds: []
-    leaderboardScore: 0
-    leaderboardSeasonId: 0
-    lastEndedSeasonId: 0
-    lastEndedScore: 0
-    magicStreakCount: 1
-    magicStreakProgress: 0
-    magicStreakClaimedMilestones: 0
-    magicStreakEventStartTimeTicks: 0
-    magicStreakEventCompleted: 0
-    magicStreakActivationWeek: 0
-    magicStreakIntroScrolled: 0
-    journeyRewardClaimed: -1
-    journeyImageIndex: -1
-    isCollectDefaultCoin: 0
 --- !u!4 &1379399220
 Transform:
   m_ObjectHideFlags: 0
@@ -2393,7 +2224,6 @@ GameObject:
   - component: {fileID: 1860573727}
   - component: {fileID: 1860573726}
   - component: {fileID: 1860573728}
-  - component: {fileID: 1860573729}
   m_Layer: 0
   m_Name: Services
   m_TagString: Untagged
@@ -2429,7 +2259,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd013c6495f3456c8c1d662a4079a6fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.ServiceRegister
-  offerCatalog: {fileID: 11400000, guid: c2faae81d27363546801f1842dabb813, type: 2}
+  rewardItems:
+    defaultPrefab: {fileID: -8200199125021493731, guid: 4bd8d8f037491de48951f591ce8a23fb, type: 3}
+    compactPrefab: {fileID: -8200199125021493731, guid: 3432c2bc0f8b0c248a9c713f0404e3f8, type: 3}
+    sprites: {fileID: 11400000, guid: cd852bcff0dca1e4780bd1d0635d0ae9, type: 2}
+  uiTheme: {fileID: 11400000, guid: 3af4b4ca40024084b4ce78db57e478f5, type: 2}
 --- !u!114 &1860573727
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2454,18 +2288,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3d0c232843adf54099ea54ed1ab2270, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.HomeInitializer
---- !u!114 &1860573729
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1860573724}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 098eb98324851cd4abe2f54d7eb0c891, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Manh.ads::MNV.Advertising.AdsManager
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -2482,8 +2304,6 @@ SceneRoots:
   - {fileID: 1315333201}
   - {fileID: 746518756}
   - {fileID: 1170387174}
-  - {fileID: 391027032}
-  - {fileID: 958960404}
   - {fileID: 942683696}
   - {fileID: 1755090821}
   - {fileID: 1662298814}

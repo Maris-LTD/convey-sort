@@ -1,22 +1,34 @@
 using System.Collections.Generic;
+using BallSort.Adapter;
 using BallSort.Analytics;
-using BallSort.Common.Singleton;
-using BallSort.OutGame;
+using BallSort.GameFlow;
 using BallSort.UserSegment;
 using Electron.Eject;
-using MNV.Monetization;
+using Games.Core.Economy;
+using Games.Core.Services;
+using Games.Core.Events;
+using Games.Core.Singletons;
+using Games.Core.Ui;
+using Games.Modules.Feedback;
+using Games.Modules.GameFlow;
+using MNV;
 using UnityEngine;
 
 namespace BallSort
 {
     public class ServiceRegister : PersistentMonoBehaviourSingleton<ServiceRegister>, IEjectable
     {
-        [SerializeField] private OfferCatalogConfig offerCatalog;
+        [SerializeField] private RewardItemFactory rewardItems = new();
+        [SerializeField] private UiThemeConfig uiTheme;
 
         // Backstop cho ca không có callback nào về (crash/ANR trong lúc ad đang mở): quá ngưỡng này
         // thì coi như không còn ad, thà flush level_fail hơi sớm còn hơn mất hẳn phần còn lại session.
         private const float AdShowingTimeoutSeconds = 180f;
 
+        private readonly GameEventRelay _eventRelay = new();
+        private readonly ModuleInstaller _modules = new();
+        private readonly IapComposition _iap = new();
+        private readonly AdsComposition _ads = new();
         private LevelAnalyticsTracker _levelAnalytics;
         private System.IDisposable _adsImpressionSub;
         private bool _adShowing;
@@ -24,11 +36,13 @@ namespace BallSort
 
         public void Register(IScope scope)
         {
-            var shopData = new IAPDataConfig();
-            EjectService<IShopData>.Register(shopData);
-            EjectService<IIapService>.Register(new IapService(shopData));
+            EjectService<IUiTheme>.Register(uiTheme);
+            var moduleSaveStore = new PrefsModuleSaveStore();
+            EjectService<IModuleSaveStore>.Register(moduleSaveStore);
+            EjectService<IModulePrefs>.Register(new PrefsModulePrefs(ModuleSaveMigration.LegacyPrefsRules));
+            ModuleSaveMigration.Run(moduleSaveStore);
 
-            RegisterOfferServices();
+            _iap.Register();
 
             var segmentStore = new SegmentTrackingStore();
             segmentStore.Load();
@@ -39,12 +53,39 @@ namespace BallSort
             EjectService<ISegmentService>.Register(segmentService);
             EjectService<SegmentHook>.Register(new SegmentHook(segmentStore));
 
-            EjectService<IAdsConfigService>.Register(CreateAdsConfigService(segmentService));
-            EjectService<IGameAdsService>.Register(new GameAdsManager());
+            _ads.Register(segmentService);
+            EjectService<INotificationPermission>.Register(new NotificationPermissionAdapter());
+            EjectService<IShopEntry>.Register(new Games.Modules.Shop.ShopEntry());
+            EjectService<ILevelSession>.Register(new LevelSessionAdapter());
+            EjectService<ILevelTrackerManager>.Register(new LevelManagerAdapter());
+            EjectService<IGameplayHost>.Register(new GameplayHostAdapter());
+            EjectService<IUiAnalytics>.Register(new UiAnalyticsAdapter());
+            EjectService<IGameAnalytics>.Register(new GameAnalyticsAdapter());
+            EjectService<IRewardGranter>.Register(new RewardGranterAdapter());
+            EjectService<IGameRemoteConfig>.Register(new GameRemoteConfigAdapter());
+            EjectService<IAvatarProvider>.Register(new AvatarProviderAdapter());
+            EjectService<IUiFeedback>.Register(new UiFeedbackAdapter());
+            EjectService<IFeedbackSettings>.Register(new FeedbackSettingsService());
+            EjectService<IRewardDisplayState>.Register(new RewardDisplayStateAdapter());
+            EjectService<IPageNavigator>.Register(new PageNavigatorAdapter());
+            EjectService<IRewardPresenter>.Register(new RewardPresenterAdapter());
+            EjectService<IProfileEditor>.Register(new ProfileEditorAdapter());
+            EjectService<IRewardItemFactory>.Register(rewardItems);
+            EjectService<IRewardIconProvider>.Register(rewardItems);
+            EjectService<IPlayerActivityLog>.Register(new PlayerActivityLogAdapter(segmentStore));
+            EjectService<IRewardFly>.Register(new RewardFlyAdapter());
+            var moduleUi = new ModuleUiRegistry();
+            EjectService<IModuleUiRegistry>.Register(moduleUi);
+            GameSlotContents.Provide(moduleUi);
+            EjectService<ModuleInstaller>.Register(_modules);
         }
 
         private void Start()
         {
+            _eventRelay.Install();
+            _modules.Install();
+            _iap.Start();
+
             if (!Global.AppBuildVariant.TrackingEnabled)
             {
                 return;
@@ -111,29 +152,6 @@ namespace BallSort
             _levelAnalytics?.FlushPendingFail();
         }
 
-        private void RegisterOfferServices()
-        {
-            var history = new PrefsOfferHistory();
-            var session = new OfferSessionTracker();
-            var interstitial = new InterstitialWatchTracker();
-            var context = new OfferContext(history, session, interstitial);
-            var provider = new OfferEligibilityService(offerCatalog);
-            var queue = new PopupQueueService();
-            var router = new OfferPopupRouter();
-            var offerService = new OfferService(offerCatalog, context, history, session, router, queue);
-            var presenter = new HomeOfferPresenter(provider, queue, context, history, session, router, offerService);
-
-            EjectService<IOfferHistory>.Register(history);
-            EjectService<IOfferSessionTracker>.Register(session);
-            EjectService<IInterstitialWatchTracker>.Register(interstitial);
-            EjectService<IOfferContext>.Register(context);
-            EjectService<IOfferProvider>.Register(provider);
-            EjectService<IPopupQueue>.Register(queue);
-            EjectService<IOfferPopupRouter>.Register(router);
-            EjectService<IOfferService>.Register(offerService);
-            EjectService<HomeOfferPresenter>.Register(presenter);
-        }
-
         private static IReadOnlyList<ISegmentDimension> CreateSegmentDimensions(ISegmentConfig config)
         {
             var device = new UnityDeviceInfoProvider();
@@ -149,38 +167,41 @@ namespace BallSort
             };
         }
 
-        private static IAdsConfigService CreateAdsConfigService(ISegmentService segmentService)
-        {
-            return new AdsConfigService(
-                new RemoteAdsConfigSource(),
-                new SemicolonAdsConfigParser(),
-                new SegmentMatcher(),
-                new AdsConfigSelector(),
-                new GamePlacementMap(),
-                new GameAdsUserContext(segmentService),
-                new InterCadenceTracker(),
-                new RewardLimitTracker());
-        }
-
         public void Unregister(IScope scope)
         {
-            EjectService<HomeOfferPresenter>.Unregister();
-            EjectService<IOfferService>.Unregister();
-            EjectService<IOfferPopupRouter>.Unregister();
-            EjectService<IPopupQueue>.Unregister();
-            EjectService<IOfferProvider>.Unregister();
-            EjectService<IOfferContext>.Unregister();
-            EjectService<IInterstitialWatchTracker>.Unregister();
-            EjectService<IOfferSessionTracker>.Unregister();
-            EjectService<IOfferHistory>.Unregister();
+            _modules.Uninstall();
+            _eventRelay.Uninstall();
+            _iap.Unregister();
+            _ads.Unregister();
 
-            EjectService<IIapService>.Unregister();
-            EjectService<IShopData>.Unregister();
             EjectService<SegmentHook>.Unregister();
             EjectService<ISegmentService>.Unregister();
             EjectService<ISegmentTrackingStore>.Unregister();
-            EjectService<IAdsConfigService>.Unregister();
-            EjectService<IGameAdsService>.Unregister();
+            EjectService<INotificationPermission>.Unregister();
+            EjectService<IShopEntry>.Unregister();
+            EjectService<ILevelSession>.Unregister();
+            EjectService<ILevelTrackerManager>.Unregister();
+            EjectService<IGameplayHost>.Unregister();
+            EjectService<IUiAnalytics>.Unregister();
+            EjectService<IGameAnalytics>.Unregister();
+            EjectService<IRewardGranter>.Unregister();
+            EjectService<IGameRemoteConfig>.Unregister();
+            EjectService<IAvatarProvider>.Unregister();
+            EjectService<IUiFeedback>.Unregister();
+            EjectService<IFeedbackSettings>.Unregister();
+            EjectService<IRewardDisplayState>.Unregister();
+            EjectService<IPageNavigator>.Unregister();
+            EjectService<IRewardPresenter>.Unregister();
+            EjectService<IProfileEditor>.Unregister();
+            EjectService<IRewardItemFactory>.Unregister();
+            EjectService<IRewardIconProvider>.Unregister();
+            EjectService<IPlayerActivityLog>.Unregister();
+            EjectService<IRewardFly>.Unregister();
+            EjectService<IModuleUiRegistry>.Unregister();
+            EjectService<ModuleInstaller>.Unregister();
+            EjectService<IModulePrefs>.Unregister();
+            EjectService<IModuleSaveStore>.Unregister();
+            EjectService<IUiTheme>.Unregister();
 
             _adsImpressionSub?.Dispose();
             _adsImpressionSub = null;

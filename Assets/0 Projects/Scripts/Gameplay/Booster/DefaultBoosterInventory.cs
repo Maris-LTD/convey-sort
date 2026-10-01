@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using BallSort.Adapter;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
+using Games.Core.Events;
+using Games.Core.Services;
 
 namespace BallSort.Gameplay
 {
@@ -13,7 +15,7 @@ namespace BallSort.Gameplay
 
         private int _unlockLevelsVersion = -1;
 
-        [Inject] private readonly IGameBoosterData _boosterData;
+        [Inject] private readonly IBallSortBoosterData _boosterData;
         [Inject] private readonly IGameUserData _userData;
         private readonly IEventBus _eventBus;
 

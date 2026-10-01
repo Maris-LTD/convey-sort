@@ -1,7 +1,9 @@
 using System.Collections;
 using Electron.Eject;
+using Games.Core.Services;
 using UnityEngine;
 using MNV;
+using Games.Modules.GameFlow;
 
 namespace BallSort.GameFlow
 {
@@ -11,7 +13,7 @@ namespace BallSort.GameFlow
         [SerializeField] private float privacyFlowTimeout = 35f;
 
         [Inject] readonly IGamePopup _gamePopup;
-        [Inject] readonly IGameAdsService _gameAdsService;
+        [Inject] readonly IGameAds _gameAdsService;
 
         private void Awake()
         {
@@ -33,7 +35,7 @@ namespace BallSort.GameFlow
 
             StartCoroutine(CoLoadAfterPrivacyFlow(loadingPopup));
 
-            _gameAdsService.CanShowReward(RewardPlacement.Victory);
+            _gameAdsService.CanShowReward(AdPlacementIds.Victory);
         }
 
         private IEnumerator CoLoadAfterPrivacyFlow(LoadingPopup loadingPopup)

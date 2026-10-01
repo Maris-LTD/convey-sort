@@ -1,66 +1,46 @@
 using BallSort.GameData;
 using Electron.Eject;
+using Games.Core.Services;
+using Games.Modules.Feedback;
 using MNV;
 
 namespace BallSort
 {
     using UnityEngine;
 
-    public interface IGameAudio
+    public interface ILevelMusic
     {
-        void Play(AudioClip clip);
-        void Play(SfxId sfxId, float volume = 1);
-        void PlayHomeMusic();
         void PlayLvMusic(LevelType levelType);
-        void StopMusic();
     }
 
-    public class GameAudio : MonoBehaviour, IGameAudio, IEjectable
+    public static class GameAudioExtensions
     {
-        private AudioManager _audioManager;
+        public static void Play(this IGameAudio audio, SfxId sfxId, float volume = 1f)
+        {
+            audio.PlaySfx((int)sfxId, volume);
+        }
+    }
 
-        [SerializeField] private AudioClip homeMusicClip;
+    public class GameAudio : AudioService, ILevelMusic
+    {
         [SerializeField] private AudioClip lvMusicClip;
         [SerializeField] private AudioClip lvHardMusicClip;
 
-        private void Awake()
+        public override void Register(IScope scope)
         {
-            _audioManager = AudioManager.Instance;
+            base.Register(scope);
+            scope.Register<ILevelMusic>(this);
         }
 
-        public void Register(IScope scope)
+        public override void Unregister(IScope scope)
         {
-            scope.Register<IGameAudio>(this);
-        }
-
-        public void Unregister(IScope scope)
-        {
-            scope.Unregister<IGameAudio>();
-        }
-
-        public void Play(AudioClip clip)
-        {
-            _audioManager.PlayMusic(clip);
-        }
-
-        public void Play(SfxId sfxId, float volume = 1f)
-        {
-            _audioManager.PlaySfx(sfxId, volume);
-        }
-
-        public void PlayHomeMusic()
-        {
-            _audioManager.PlayMusic(homeMusicClip);
+            base.Unregister(scope);
+            scope.Unregister<ILevelMusic>();
         }
 
         public void PlayLvMusic(LevelType levelType)
         {
-            _audioManager.PlayMusic(levelType == LevelType.Normal ? lvMusicClip : lvHardMusicClip);
-        }
-
-        public void StopMusic()
-        {
-            _audioManager.StopMusic();
+            Play(levelType == LevelType.Normal ? lvMusicClip : lvHardMusicClip);
         }
     }
 }

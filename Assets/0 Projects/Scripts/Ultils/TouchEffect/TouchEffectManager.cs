@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Games.Core.Singletons;
 using MNV;
 using UnityEngine;
 using UnityEngine.InputSystem;

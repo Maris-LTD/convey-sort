@@ -1,0 +1,35 @@
+using System.Collections.Generic;
+using Games.Core.Modules;
+
+namespace BallSort
+{
+    public class ModuleInstaller
+    {
+        private readonly List<ILiveOpsModule> _modules = new()
+        {
+            new Games.Modules.WelcomeBack.WelcomeBackModule(),
+            new Games.Modules.MagicStreak.MagicStreakModule(),
+            new Games.Modules.Journey.JourneyModule(),
+            new Games.Modules.DailyBonus.DailyBonusModule(),
+            new Games.Modules.Leaderboard.LeaderboardModule(),
+            new Games.Modules.Chest.ChestModule(),
+            new Games.Modules.Monetization.MonetizationModule(),
+            new Games.Modules.Shop.ShopModule(),
+            new Games.Modules.BattlePass.BattlePassModule(Global.AppBuildVariant.TestToolsEnabled),
+        };
+
+        public IReadOnlyList<ILiveOpsModule> Modules => _modules;
+
+        public void Install()
+        {
+            for (int i = 0; i < _modules.Count; i++)
+                _modules[i].Install();
+        }
+
+        public void Uninstall()
+        {
+            for (int i = _modules.Count - 1; i >= 0; i--)
+                _modules[i].Uninstall();
+        }
+    }
+}

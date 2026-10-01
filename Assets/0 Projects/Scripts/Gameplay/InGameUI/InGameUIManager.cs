@@ -8,11 +8,13 @@ using BallSort.Gameplay.Services;
 using BallSort.Global;
 using DG.Tweening;
 using Electron.Eject;
+using Games.Core.Events;
+using Games.Core.Services;
 using MNV;
-using MNV.InGameSetting;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Games.Modules.GameFlow;
 
 namespace BallSort.Gameplay
 {
@@ -47,7 +49,7 @@ namespace BallSort.Gameplay
         [Inject] private readonly IGameNavigationService _gameNavigation;
         [Inject] private readonly ILevelTrackerManager _levelTrackerManager;
         [Inject] private readonly IGameStatusService _gameStatusService;
-        [Inject] private readonly IGameAdsService _gameAdsService;
+        [Inject] private readonly IGameAds _gameAdsService;
 
         private LoadingPopup _loadingPopup;
         private bool _isTutorialActive;
@@ -130,8 +132,8 @@ namespace BallSort.Gameplay
 
             if (levelType == LevelType.Hard || levelType == LevelType.SuperHard)
             {
-                _gamePopup.Get<MNV.WarningPopup.WarningPopup>()?.Setup(levelType);
-                _gamePopup.Show<MNV.WarningPopup.WarningPopup>();
+                _gamePopup.Get<WarningPopup>()?.Setup(levelType.ToDifficulty());
+                _gamePopup.Show<WarningPopup>();
             }
             
             settingButton.gameObject.SetActive(true);
@@ -278,7 +280,7 @@ namespace BallSort.Gameplay
 
         private void ShowQuitInterThenLoading()
         {
-            _gameAdsService.TryShowInter(InterPlacement.QuitLevel, ShowQuitLoading, ShowQuitLoading);
+            _gameAdsService.TryShowInter(AdPlacementIds.QuitLevel, ShowQuitLoading, ShowQuitLoading);
         }
 
         private void ShowQuitLoading()

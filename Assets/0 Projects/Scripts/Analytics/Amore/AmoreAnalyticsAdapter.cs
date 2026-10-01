@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using BallSort.Adapter;
 using BallSort.Gameplay;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
+using Games.Core.Events;
+using Games.Core.Services;
+using Games.Modules.GameFlow;
 using UnityEngine;
 
 namespace BallSort.Analytics.Amore
@@ -16,6 +18,10 @@ namespace BallSort.Analytics.Amore
         private const bool IsLoop = false;
 
         private readonly List<IDisposable> _subs = new();
+
+        [Inject] private readonly IGameUserData _userData;
+        [Inject] private readonly IGameLiveData _liveData;
+        [Inject] private readonly IGameCoinData _coinData;
 
         private float _startRealtime;
         private bool _failLogged;   // chặn đếm trùng fail trong 1 lượt
@@ -107,17 +113,18 @@ namespace BallSort.Analytics.Amore
             _levelRunning = true;
             SnapshotBlocks();
 
-            var levelMax = Mathf.Max(0, MNV.UserData.Level - 1);
-            AmoreDebug.Log($"Profile level_max={levelMax} level_display={MNV.UserData.Level}");
-            AmoreCoreLog.ProfileLevel(levelMax, MNV.UserData.Level);
+            int level = _userData?.Level ?? 0;
+            var levelMax = Mathf.Max(0, level - 1);
+            AmoreDebug.Log($"Profile level_max={levelMax} level_display={level}");
+            AmoreCoreLog.ProfileLevel(levelMax, level);
 
             // is_first: level này chưa fail lần nào (counter core reset khi qua level).
             var isFirst = AmoreCoreLog.LevelFailed == 0;
 
             AmoreDebug.Event("LevelStart",
-                ("is_life_infinity", MNV.UserData.IsUnlimitedLife), ("is_loop", IsLoop), ("is_first", isFirst),
+                ("is_life_infinity", _liveData?.IsUnlimitedLive ?? false), ("is_loop", IsLoop), ("is_first", isFirst),
                 ("bc_1..4", AmoreBoosterMap.Counts()),
-                ("coin_balance", MNV.UserData.Data.coin), ("life_balance", MNV.UserData.Data.life));
+                ("coin_balance", _coinData?.Coin ?? 0), ("life_balance", _liveData?.Life ?? 0));
             AmoreCoreLog.LevelStart();
         }
 
@@ -185,13 +192,7 @@ namespace BallSort.Analytics.Amore
 
         private static int CoinReward(BallSort.GameData.LevelType type)
         {
-            var multiplier = type switch
-            {
-                BallSort.GameData.LevelType.Hard => GameConfigAdapter.HardMultiplier,
-                BallSort.GameData.LevelType.SuperHard => GameConfigAdapter.SuperHardMultiplier,
-                _ => 1,
-            };
-            return GameConfigAdapter.WinCoin * multiplier;
+            return GameFlowConfig.WinCoin * GameFlowConfig.CoinMultiplier(type.ToDifficulty());
         }
 
         /// <summary>object_total / object_unsolve của ball-sort: tổng mover và số mover chưa vào ống hoàn thành.</summary>

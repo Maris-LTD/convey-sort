@@ -1,4 +1,5 @@
 using Electron.Eject;
+using Games.Modules.Ads;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,7 +9,7 @@ namespace BallSort.Gameplay
     {
         [SerializeField] private Toggle toggle;
 
-        [Inject] private readonly IGameAdsService _gameAdsService;
+        [Inject] private readonly IAdsSwitch _gameAdsService;
 
         private void Start()
         {

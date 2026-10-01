@@ -1,4 +1,5 @@
-using MNV;
+using Electron.Eject;
+using Games.Core.Services;
 using LoaGame = VCGames.LiveOps.Analytics.Game;
 
 namespace BallSort.Analytics.Amore
@@ -75,7 +76,7 @@ namespace BallSort.Analytics.Amore
         {
             if (!AmoreCoreBridge.IsInitialized) return;
             if (amount == 0 || string.IsNullOrEmpty(source)) return;
-            var balance = UserData.Data.coin;   // gọi SAU khi số dư đã đổi
+            var balance = Eject.GetService<IGameCoinData>()?.Coin ?? 0;   // gọi SAU khi số dư đã đổi
             AmoreDebug.Event("CoinTransaction",
                 ("amount", amount), ("balance", balance), ("source", source));
             AmoreCoreLog.CoinTransaction(amount, balance, source);
@@ -87,8 +88,9 @@ namespace BallSort.Analytics.Amore
         {
             if (!AmoreCoreBridge.IsInitialized) return;
             if (amount == 0 || string.IsNullOrEmpty(source)) return;
-            var infinity = UserData.IsUnlimitedLife;
-            var balance = infinity ? -1 : UserData.Data.life;   // infinity -> gửi -1 (theo sheet)
+            IGameLiveData liveData = Eject.GetService<IGameLiveData>();
+            var infinity = liveData?.IsUnlimitedLive ?? false;
+            var balance = infinity ? -1 : liveData?.Life ?? 0;   // infinity -> gửi -1 (theo sheet)
             AmoreDebug.Event("LifeTransaction",
                 ("amount", amount), ("balance", balance),
                 ("is_life_infinity", infinity), ("source", source));

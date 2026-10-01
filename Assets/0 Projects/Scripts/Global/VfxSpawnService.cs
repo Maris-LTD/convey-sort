@@ -1,7 +1,8 @@
+using Games.Core.Services;
 using System.Collections;
 using BallSort.Common.Pooling;
-using BallSort.Common.Singleton;
 using Electron.Eject;
+using Games.Core.Singletons;
 using UnityEngine;
 
 namespace BallSort.Global

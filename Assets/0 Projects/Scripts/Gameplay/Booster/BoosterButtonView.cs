@@ -6,10 +6,13 @@ using BallSort.Common.Command;
 using BallSort.Gameplay.Events;
 using BallSort.Gameplay.Services;
 using Electron.Eject;
+using Games.Core.Events;
+using Games.Core.Services;
 using MNV;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Games.Modules.GameFlow;
 
 namespace BallSort.Gameplay
 {
@@ -57,9 +60,9 @@ namespace BallSort.Gameplay
         [Inject] private readonly IEventBus _eventBus;
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameToast _toast;
-        [Inject] private readonly IGameAdsService _gameAdsService;
+        [Inject] private readonly IGameAds _gameAdsService;
         [Inject] private readonly IGameCoinData _gameCoinData;
-        [Inject] private readonly IGameBoosterData _gameBoosterData;
+        [Inject] private readonly IBallSortBoosterData _gameBoosterData;
         
         private int _quantityPerPurchase;
         private int _totalCoinCost;
@@ -254,7 +257,7 @@ namespace BallSort.Gameplay
 
             if (_isUnlocked && !_isFree && _quantity <= 0)
             {
-                if (_gameAdsService.CanShowReward(ToRewardPlacement(_type)))
+                if (_gameAdsService.CanShowReward(AdPlacementIds.Of(ToRewardPlacement(_type))))
                 {
                     OpenBuyPopup();
                 }
@@ -291,7 +294,7 @@ namespace BallSort.Gameplay
 
         private void RefreshPlusContent()
         {
-            bool canShowReward = _gameAdsService.CanShowReward(ToRewardPlacement(_type));
+            bool canShowReward = _gameAdsService.CanShowReward(AdPlacementIds.Of(ToRewardPlacement(_type)));
             if (plusImage != null) plusImage.SetActive(canShowReward);
             if (priceText != null) priceText.transform.parent.gameObject.SetActive(!canShowReward);
         }
@@ -300,7 +303,7 @@ namespace BallSort.Gameplay
         {
             if (!_gameCoinData.SpendCoin(_totalCoinCost, VCGames.LiveOps.Analytics.Game.Sink.BuyBooster))
             {
-                PopupManager.Instance.Show<MiniShopPopup>();
+                PopupManager.Instance.Show<Games.Modules.Shop.MiniShopPopup>();
                 return;
             }
 

@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
-using BallSort.Common.Singleton;
 using BallSort.Gameplay.Events;
 using Electron.Eject;
+using Games.Core.Events;
+using Games.Core.Singletons;
 
 namespace BallSort.UserSegment
 {
@@ -13,6 +14,7 @@ namespace BallSort.UserSegment
         
         private List<IDisposable>  _subscriptions = new();
         private bool _adShowing;
+        private bool _sessionActive;
 
         private void Start()
         {
@@ -63,9 +65,23 @@ namespace BallSort.UserSegment
         }
 
 
-        private void TrackSessionStart() => _hook.OnSessionStart();
+        private void TrackSessionStart()
+        {
+            if (_sessionActive)
+                return;
 
-        private void TrackSessionEnd() => _hook.OnSessionEnd();
+            _sessionActive = true;
+            _hook.OnSessionStart();
+        }
+
+        private void TrackSessionEnd()
+        {
+            if (!_sessionActive)
+                return;
+
+            _sessionActive = false;
+            _hook.OnSessionEnd();
+        }
 
         private void OnLevelContinue(ContinueGameEvent evt) => _hook.OnLevelContinue(evt.isReward);
 

@@ -1,6 +1,6 @@
-using System.Collections;
 using BallSort.Global;
-using MNV.Advertising;
+using Electron.Eject;
+using Games.Modules.Ads;
 using UnityEngine;
 using VCGames.LiveOps.Analytics;
 
@@ -8,10 +8,10 @@ namespace BallSort.Analytics
 {
     /// <summary>
     /// Toàn bộ log ads nằm ở đây:
-    /// - Funnel (Shown/Finished/Failed/Clicked) bám thẳng MaxSdkCallbacks (sự thật của MAX), không
-    ///   suy từ giá trị trả về của Show(). GameAdsManager làm Offered+Requested rồi gọi
+    /// - Funnel (Shown/Finished/Failed/Clicked) bám IAdsEvents của backend (sự thật của SDK), không
+    ///   suy từ giá trị trả về của Show(). AdsAnalyticsAdapter làm Offered+Requested rồi gọi
     ///   <see cref="BeginShow"/>; tracker khớp callback qua MỘT lượt _active (chỉ 1 fullscreen 1 lúc).
-    /// - Impression/revenue từ AdsManager.OnAdRevenuePaid (init async nên phải chờ). SDK tự khớp
+    /// - Impression/revenue từ IAdsEvents.RevenuePaid. SDK tự khớp
     ///   impression với lượt funnel theo format+adUnitId -> không rơi vào antipattern
     ///   "offered+impression only".
     /// </summary>
@@ -19,7 +19,7 @@ namespace BallSort.Analytics
     {
         public static AdsAnalyticsTracker Instance { get; private set; }
 
-        private const float MaxWaitSeconds = 60f;
+        [Inject] private readonly IAdsEvents _adsEvents;
 
         private string _reqId;
         private string _format;
@@ -27,7 +27,6 @@ namespace BallSort.Analytics
         private double _shownRealtime;
         private bool _rewardGranted;
         private bool _active;   // đang có 1 lượt show chờ callback
-        private bool _revenueSubscribed;
         private int _clearLastAtFrame = -1;
 
 
@@ -37,23 +36,17 @@ namespace BallSort.Analytics
         {
             Instance = this;
 
-            MaxSdkCallbacks.Rewarded.OnAdDisplayedEvent += OnDisplayed;
-            MaxSdkCallbacks.Rewarded.OnAdHiddenEvent += OnHidden;
-            MaxSdkCallbacks.Rewarded.OnAdClickedEvent += OnClicked;
-            MaxSdkCallbacks.Rewarded.OnAdDisplayFailedEvent += OnDisplayFailed;
-            MaxSdkCallbacks.Rewarded.OnAdReceivedRewardEvent += OnReceivedReward;
-
-            MaxSdkCallbacks.Interstitial.OnAdDisplayedEvent += OnDisplayed;
-            MaxSdkCallbacks.Interstitial.OnAdHiddenEvent += OnHidden;
-            MaxSdkCallbacks.Interstitial.OnAdClickedEvent += OnClicked;
-            MaxSdkCallbacks.Interstitial.OnAdDisplayFailedEvent += OnDisplayFailed;
-
-            StartCoroutine(WaitAndSubscribeRevenue());
+            _adsEvents.Displayed += OnDisplayed;
+            _adsEvents.Hidden += OnHidden;
+            _adsEvents.Clicked += OnClicked;
+            _adsEvents.DisplayFailed += OnDisplayFailed;
+            _adsEvents.RewardEarned += OnReceivedReward;
+            _adsEvents.RevenuePaid += OnRevenue;
         }
 
         // ------------------------------------------------------------------ funnel
 
-        /// <summary>GameAdsManager gọi NGAY TRƯỚC khi MAX show (sau Offered+Requested).</summary>
+        /// <summary>AdsAnalyticsAdapter gọi NGAY TRƯỚC khi MAX show (sau Offered+Requested).</summary>
         public void BeginShow(string requestId, string adFormat, string placement)
         {
             _reqId = requestId;
@@ -64,7 +57,7 @@ namespace BallSort.Analytics
             _clearLastAtFrame = -1;   // huỷ lệnh dọn còn treo của lượt trước
         }
 
-        /// <summary>Show không khởi động được -> huỷ lượt chờ (GameAdsManager tự bắn ad_failed).</summary>
+        /// <summary>Show không khởi động được -> huỷ lượt chờ (AdsAnalyticsAdapter tự bắn ad_failed).</summary>
         public void CancelShow()
         {
             _active = false;
@@ -82,29 +75,29 @@ namespace BallSort.Analytics
             _placement = null;
         }
 
-        private void OnDisplayed(string adUnitId, MaxSdkBase.AdInfo info)
+        private void OnDisplayed(AdEventInfo info)
         {
-            if (!_active) return;
+            if (!_active || !IsFullscreen(info.Format)) return;
             _shownRealtime = Time.realtimeSinceStartupAsDouble;
-            AnalyticsDebug.Log($"ad_shown {_format} placement={_placement} network={info.NetworkName}");
-            LiveOpsAnalytics.Ads.Shown(_reqId, _format, _placement, info.NetworkName, info.AdUnitIdentifier);
+            AnalyticsDebug.Log($"ad_shown {_format} placement={_placement} network={info.Network}");
+            LiveOpsAnalytics.Ads.Shown(_reqId, _format, _placement, info.Network, info.AdUnitId);
         }
 
-        private void OnReceivedReward(string adUnitId, MaxSdkBase.Reward reward, MaxSdkBase.AdInfo info)
+        private void OnReceivedReward(AdFormatKind format)
         {
             if (_active) _rewardGranted = true;
         }
 
-        private void OnClicked(string adUnitId, MaxSdkBase.AdInfo info)
+        private void OnClicked(AdEventInfo info)
         {
-            if (!_active) return;
+            if (!_active || !IsFullscreen(info.Format)) return;
             AnalyticsDebug.Log($"ad_click {_format} placement={_placement}");
-            LiveOpsAnalytics.Ads.Clicked(_format, _placement, info.NetworkName, _reqId);
+            LiveOpsAnalytics.Ads.Clicked(_format, _placement, info.Network, _reqId);
         }
 
-        private void OnHidden(string adUnitId, MaxSdkBase.AdInfo info)
+        private void OnHidden(AdEventInfo info)
         {
-            if (!_active) return;
+            if (!_active || !IsFullscreen(info.Format)) return;
             var watchedMs = (long)((Time.realtimeSinceStartupAsDouble - _shownRealtime) * 1000.0);
             bool isReward = _format == AdFormat.Rewarded;
             bool completed = !isReward || _rewardGranted; // inter: coi như xem xong; reward: xong khi có thưởng
@@ -114,106 +107,58 @@ namespace BallSort.Analytics
             ClearLast();
         }
 
-        private void OnDisplayFailed(string adUnitId, MaxSdkBase.ErrorInfo error, MaxSdkBase.AdInfo info)
+        private void OnDisplayFailed(AdFormatKind format, AdDisplayError error)
         {
-            if (!_active) return;
+            if (!_active || !IsFullscreen(format)) return;
             var reason = MapDisplayError(error);
-            AnalyticsDebug.Log($"ad_failed (display) {_format} placement={_placement} reason={reason} code={error?.Code}");
+            AnalyticsDebug.Log($"ad_failed (display) {_format} placement={_placement} reason={reason} error={error}");
             LiveOpsAnalytics.Ads.Failed(_reqId, _format, _placement, reason);
             _active = false;
             ClearLast();
         }
 
 
-        private static string MapDisplayError(MaxSdkBase.ErrorInfo error)
+        private static string MapDisplayError(AdDisplayError error)
         {
-            if (error == null) return AdFailReason.LoadError;
-
-            return error.Code switch
+            return error switch
             {
-                MaxSdkBase.ErrorCode.NoFill => AdFailReason.NoFill,
-                MaxSdkBase.ErrorCode.NetworkError => AdFailReason.Network,
-                MaxSdkBase.ErrorCode.NetworkTimeout => AdFailReason.Timeout,
+                AdDisplayError.NoFill => AdFailReason.NoFill,
+                AdDisplayError.Network => AdFailReason.Network,
+                AdDisplayError.Timeout => AdFailReason.Timeout,
                 _ => AdFailReason.LoadError,
             };
         }
 
         // ------------------------------------------------------- impression / revenue
 
-        private IEnumerator WaitAndSubscribeRevenue()
+        private void OnRevenue(AdEventInfo info)
         {
-            var waited = 0f;
-            while (AdsManager.Instance == null)
-            {
-                if (waited >= MaxWaitSeconds)
-                {
-                    GameLogger.LogWarning("[Analytics] AdsManager chưa sẵn sàng sau 60s; bỏ theo dõi ad impression/revenue.");
-                    yield break;
-                }
-                waited += Time.unscaledDeltaTime;
-                yield return null;
-            }
-
-            AdsManager.Instance.OnAdRevenuePaid += OnRevenue;
-            _revenueSubscribed = true;
-        }
-
-        private void OnRevenue(string adUnitId, MaxSdkBase.AdInfo info)
-        {
-            if (info == null) return;
-
-            var format = MapFormat(info.AdFormat);
-            if (format == null)
-            {
-
-                GameLogger.LogError($"[Analytics] ad_format lạ từ MAX: '{info.AdFormat}' — chưa map sang hằng SDK. " +
-                                    "Hàng ad_impression này sẽ về 'unknown' và không nối được ad_request_id.");
-                format = info.AdFormat;
-            }
-
+            var format = MapFormat(info.Format);
             var placement = ResolvePlacement(format, info.Placement);
 
-            AnalyticsDebug.Log($"ad_impression format={format} (max='{info.AdFormat}') network={info.NetworkName} rev={info.Revenue} placement={placement}");
+            AnalyticsDebug.Log($"ad_impression format={format} network={info.Network} rev={info.Revenue} placement={placement}");
             LiveOpsAnalytics.Ads.Impression(new AdImpression
             {
                 Format = format,
-                AdUnitId = info.AdUnitIdentifier,
-                Network = info.NetworkName,
+                AdUnitId = info.AdUnitId,
+                Network = info.Network,
                 Placement = placement,
                 RevenueUsd = info.Revenue,
                 RevenuePrecision = info.RevenuePrecision,
-                WaterfallName = info.WaterfallInfo != null ? info.WaterfallInfo.Name : null,
-                CreativeId = info.CreativeIdentifier,
+                WaterfallName = info.WaterfallName,
+                CreativeId = info.CreativeId,
             });
         }
 
 
-        private static string MapFormat(string maxFormat)
+        private static string MapFormat(AdFormatKind format)
         {
-            var k = Normalize(maxFormat);
-            if (k.Length == 0) return null;
-
-            // REWARDEDINTER phải xét TRƯỚC REWARDED và INTER (nó chứa cả hai).
-            if (k.Contains("REWARDEDINTER")) return AdFormat.RewardedInterstitial;
-            if (k.Contains("REWARDED")) return AdFormat.Rewarded;
-            if (k.Contains("INTER")) return AdFormat.Interstitial;
-            if (k.Contains("APPOPEN")) return AdFormat.AppOpen;
-            if (k.Contains("NATIVE")) return AdFormat.Native;
-            if (k.Contains("BANNER") || k.Contains("LEADER")) return AdFormat.Banner;
-
-            // MREC không có hằng tương ứng trong SDK -> để null, đừng map bừa sang Banner.
-            return null;
-        }
-
-        private static string Normalize(string s)
-        {
-            if (string.IsNullOrEmpty(s)) return string.Empty;
-            var sb = new System.Text.StringBuilder(s.Length);
-            foreach (var c in s)
+            return format switch
             {
-                if (char.IsLetter(c)) sb.Append(char.ToUpperInvariant(c));
-            }
-            return sb.ToString();
+                AdFormatKind.Interstitial => AdFormat.Interstitial,
+                AdFormatKind.Rewarded => AdFormat.Rewarded,
+                _ => AdFormat.Banner,
+            };
         }
 
         private string ResolvePlacement(string format, string maxPlacement)
@@ -235,6 +180,11 @@ namespace BallSort.Analytics
             return string.IsNullOrEmpty(format) ? "unknown" : format;
         }
 
+        private static bool IsFullscreen(AdFormatKind format)
+        {
+            return format == AdFormatKind.Interstitial || format == AdFormatKind.Rewarded;
+        }
+
         private static bool IsFullscreen(string format)
         {
             return format == AdFormat.Rewarded
@@ -244,19 +194,15 @@ namespace BallSort.Analytics
 
         private void OnDestroy()
         {
-            MaxSdkCallbacks.Rewarded.OnAdDisplayedEvent -= OnDisplayed;
-            MaxSdkCallbacks.Rewarded.OnAdHiddenEvent -= OnHidden;
-            MaxSdkCallbacks.Rewarded.OnAdClickedEvent -= OnClicked;
-            MaxSdkCallbacks.Rewarded.OnAdDisplayFailedEvent -= OnDisplayFailed;
-            MaxSdkCallbacks.Rewarded.OnAdReceivedRewardEvent -= OnReceivedReward;
-
-            MaxSdkCallbacks.Interstitial.OnAdDisplayedEvent -= OnDisplayed;
-            MaxSdkCallbacks.Interstitial.OnAdHiddenEvent -= OnHidden;
-            MaxSdkCallbacks.Interstitial.OnAdClickedEvent -= OnClicked;
-            MaxSdkCallbacks.Interstitial.OnAdDisplayFailedEvent -= OnDisplayFailed;
-
-            if (_revenueSubscribed && AdsManager.Instance != null)
-                AdsManager.Instance.OnAdRevenuePaid -= OnRevenue;
+            if (_adsEvents != null)
+            {
+                _adsEvents.Displayed -= OnDisplayed;
+                _adsEvents.Hidden -= OnHidden;
+                _adsEvents.Clicked -= OnClicked;
+                _adsEvents.DisplayFailed -= OnDisplayFailed;
+                _adsEvents.RewardEarned -= OnReceivedReward;
+                _adsEvents.RevenuePaid -= OnRevenue;
+            }
 
             if (Instance == this) Instance = null;
         }

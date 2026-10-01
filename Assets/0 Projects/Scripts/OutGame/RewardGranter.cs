@@ -3,6 +3,8 @@ using BallSort;
 using BallSort.Analytics;
 using BallSort.Gameplay;
 using Electron.Eject;
+using Games.Core.Economy;
+using Games.Core.Services;
 using VCGames.LiveOps.Analytics.Game;
 
 namespace MNV
@@ -51,42 +53,20 @@ namespace MNV
             }
         }
 
-        // Scene gameplay/bootstrap có thể chưa register GameUserData → fallback thẳng UserData
-        // để không nuốt quà, đổi lại lần đó không có cache.
         private static void AddCoin(int amount, string source, bool addToCache)
         {
-            IGameCoinData coinData = Eject.GetService<IGameCoinData>();
-            if (coinData == null)
-            {
-                UserData.AddCoin(amount, true, source: source);
-                return;
-            }
-
-            coinData.AddCoin(amount, isEventCallLater: true, addToCache: addToCache, source: source);
+            Eject.GetService<IGameCoinData>()
+                ?.AddCoin(amount, isEventCallLater: true, addToCache: addToCache, source: source);
         }
 
         private static void AddBooster(BoosterType boosterType, int amount, string source, bool addToCache)
         {
-            IGameBoosterData boosterData = Eject.GetService<IGameBoosterData>();
-            if (boosterData == null)
-            {
-                UserData.AddQuantity(boosterType, amount, source);
-                return;
-            }
-
-            boosterData.AddQuantity(boosterType, amount, source, addToCache);
+            Eject.GetService<IBallSortBoosterData>()?.AddQuantity(boosterType, amount, source, addToCache);
         }
 
         private static void AddUnlimitedLife(int minutes, bool addToCache)
         {
-            IGameLiveData liveData = Eject.GetService<IGameLiveData>();
-            if (liveData == null)
-            {
-                UserData.SetUnlimitedLife(minutes);
-                return;
-            }
-
-            liveData.SetUnlimitedLife(minutes, addToCache);
+            Eject.GetService<IGameLiveData>()?.SetUnlimitedLife(minutes, addToCache);
         }
     }
 }

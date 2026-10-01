@@ -1,0 +1,232 @@
+using System;
+using System.Collections.Generic;
+using Electron.Eject;
+using Games.Core.Economy;
+using Games.Core.Services;
+using UnityEngine;
+
+namespace Games.Modules.WelcomeBack
+{
+    public enum WelcomeBackLimitType
+    {
+        Lifetime,
+        Monthly
+    }
+
+    [Serializable]
+    public class WelcomeBackConfig
+    {
+        public string id;
+
+        public int minOfflineHours;
+        public int maxOfflineHours; // -1 = không giới hạn
+
+        public WelcomeBackLimitType limitType;
+        public int maxClaimCount;
+
+        public int coin;
+        public int liveMinutes;
+
+        public int booster1;
+        public int booster2;
+        public int booster3;
+        public int booster4;
+
+        public RewardData[] ToRewards()
+        {
+            List<RewardData> rewards = new();
+
+            if (coin > 0)
+                rewards.Add(RewardData.Coin(coin));
+
+            if (liveMinutes > 0)
+                rewards.Add(RewardData.Live(liveMinutes));
+
+            if (booster1 > 0)
+                rewards.Add(RewardData.Booster1(booster1));
+
+            if (booster2 > 0)
+                rewards.Add(RewardData.Booster2(booster2));
+
+            if (booster3 > 0)
+                rewards.Add(RewardData.Booster3(booster3));
+
+            if (booster4 > 0)
+                rewards.Add(RewardData.Booster4(booster4));
+
+            return rewards.ToArray();
+        }
+    }
+
+    [Serializable]
+    public class WelcomeBackSaveData
+    {
+        public long lastLoginUtcTicks;
+        public List<WelcomeBackClaimData> claims = new();
+    }
+
+    [Serializable]
+    public class WelcomeBackClaimData
+    {
+        public string id;
+        public int totalClaim;
+        public int monthClaim;
+        public int month;
+        public int year;
+    }
+
+    public class WelcomeBackService
+    {
+        public const string ModuleId = "welcomeback";
+
+        private readonly List<WelcomeBackConfig> configs;
+        private WelcomeBackSaveData save;
+
+        [Inject] private readonly IRewardGranter rewardGranter;
+        [Inject] private readonly IModuleSaveStore saveStore;
+
+        private DateTime NowUtc
+        {
+            get
+            {
+                // Sau này đổi sang server time ở đây
+                // return ServerTimeService.NowUtc;
+                return DateTime.UtcNow;
+            }
+        }
+
+        public WelcomeBackService(List<WelcomeBackConfig> configs)
+        {
+            this.configs = configs;
+            Load();
+        }
+
+        public WelcomeBackConfig GetAvailableReward()
+        {
+            DateTime now = NowUtc;
+
+            if (save.lastLoginUtcTicks <= 0)
+            {
+                MarkLoginNow();
+                return null;
+            }
+
+            double offlineHours = GetOfflineHours(now);
+
+            foreach (var config in configs)
+            {
+                if (!IsInRange(config, offlineHours))
+                    continue;
+
+                if (!CanClaim(config, now))
+                    continue;
+
+                return config;
+            }
+
+            return null;
+        }
+
+        public void Claim(WelcomeBackConfig config)
+        {
+            if (config == null)
+                return;
+
+            GiveReward(config.ToRewards());
+            MarkClaimed(config, NowUtc);
+            MarkLoginNow();
+        }
+
+        public void MarkLoginNow()
+        {
+            save.lastLoginUtcTicks = NowUtc.Ticks;
+            Save();
+        }
+
+        private double GetOfflineHours(DateTime now)
+        {
+            DateTime lastLogin = new DateTime(save.lastLoginUtcTicks, DateTimeKind.Utc);
+            return (now - lastLogin).TotalHours;
+        }
+
+        private bool IsInRange(WelcomeBackConfig config, double offlineHours)
+        {
+            bool passMin = offlineHours >= config.minOfflineHours;
+            bool passMax = config.maxOfflineHours < 0 || offlineHours < config.maxOfflineHours;
+
+            return passMin && passMax;
+        }
+
+        private bool CanClaim(WelcomeBackConfig config, DateTime now)
+        {
+            WelcomeBackClaimData claim = GetClaim(config.id);
+
+            if (config.limitType == WelcomeBackLimitType.Lifetime)
+                return claim.totalClaim < config.maxClaimCount;
+
+            ResetMonthIfNeeded(claim, now);
+            return claim.monthClaim < config.maxClaimCount;
+        }
+
+        private void MarkClaimed(WelcomeBackConfig config, DateTime now)
+        {
+            WelcomeBackClaimData claim = GetClaim(config.id);
+
+            ResetMonthIfNeeded(claim, now);
+
+            claim.totalClaim++;
+            claim.monthClaim++;
+
+            Save();
+        }
+
+        private void ResetMonthIfNeeded(WelcomeBackClaimData claim, DateTime now)
+        {
+            if (claim.month == now.Month && claim.year == now.Year)
+                return;
+
+            claim.month = now.Month;
+            claim.year = now.Year;
+            claim.monthClaim = 0;
+        }
+
+        private WelcomeBackClaimData GetClaim(string id)
+        {
+            foreach (var claim in save.claims)
+            {
+                if (claim.id == id)
+                    return claim;
+            }
+
+            var newClaim = new WelcomeBackClaimData
+            {
+                id = id,
+                month = NowUtc.Month,
+                year = NowUtc.Year
+            };
+
+            save.claims.Add(newClaim);
+            return newClaim;
+        }
+
+        private void GiveReward(RewardData[] rewards)
+        {
+            // addToCache: HomePage.ClaimWelcomeBack mở RewardPopup ngay sau đó → quà chỉ hiện ra
+            // khi item bay tới đích.
+            rewardGranter?.GrantAll(rewards, WelcomeBackIds.Source, true);
+        }
+
+        private void Load()
+        {
+            save = saveStore.Load<WelcomeBackSaveData>(ModuleId);
+
+            if (save.claims == null)
+                save.claims = new List<WelcomeBackClaimData>();
+        }
+
+        private void Save()
+        {
+            saveStore.Save(ModuleId, save);
+        }
+    }
+}
