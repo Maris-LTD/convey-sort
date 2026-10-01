@@ -7,6 +7,8 @@ Lớp quảng cáo của game, tách khỏi SDK mediation. Nội dung nằm ở 
 
 Không dùng backend nào thì xoá thư mục backend đó.
 
+Mang sang dự án khác: làm theo `INTEGRATION.md` (từng bước, định dạng remote config, những thứ nằm ngoài module).
+
 ## Cần có trước khi import
 - `com.electron.eject`, module **Core**
 - Backend Max: AppLovin MAX SDK (asmdef `MaxSdk.Scripts`), `UnityEngine.UI` (cho `HomeAdsDebugUI`)
