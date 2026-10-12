@@ -118,10 +118,14 @@ namespace BallSort.Analytics
         }
 
         // LevelRef 1-based, kèm LevelId/Rev từ LiveOps (cần cho difficulty khi Console reorder level).
-        // Vượt trần content thì board thật là màn LevelLoader bốc lại, nên LevelId phải đọc theo position
-        // ĐÓ; số position vẫn giữ level thật của player để funnel không bị gãy.
+        // Position LUÔN là level người chơi thấy. Theo slot SDK đã chốt: lượt vượt trần lineup (luật loop của
+        // Console) không mang LevelId — dữ liệu của level 400 không bao giờ trộn vào level nội dung nó mượn.
+        // Unmanaged = mapping cũ của game: như trước, LevelId đọc theo position LevelLoader bốc lại.
         private static LevelRef Ref(int position)
         {
+            var slot = LevelLoader.SlotFor(position);
+            if (slot.Kind != LevelSlotKind.Unmanaged) return LevelRef.From(slot);
+
             var info = LiveOps.Levels.GetInfo(LevelLoader.ToPlayablePosition(position));
             return new LevelRef(position, info?.LevelId, info?.Rev ?? 0);
         }
