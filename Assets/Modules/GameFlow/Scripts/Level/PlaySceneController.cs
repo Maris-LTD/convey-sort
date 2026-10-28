@@ -120,6 +120,9 @@ namespace Games.Modules.GameFlow
                 return;
             }
 
+            // Như CheckNextLevel: về Home cũng báo level sắp chơi — game tải trước, và kiểm bản level mới trong lúc người
+            // chơi ngồi Home để lần bấm Play nhận được nó.
+            _host.NotifyPlayerAt(_gameUserData.Level);
             GotoOutGame();
         }
 

@@ -86,6 +86,29 @@ namespace BallSort.GameData
 
         public static LevelType LoadLevelType(int levelIndex) => Load(levelIndex)?.levelType ?? LevelType.Normal;
 
+        /// <summary>
+        /// levelType cho UI đứng NGOÀI màn chơi (nút Play ở Home) — KHÔNG lấy level ra chơi. Load ở đây là
+        /// TryGetCached, tức bắn exposure + báo SDK người chơi đã vào lineup (đóng van giữa phiên): Home đọc lúc Init
+        /// còn chờ mạng thì config/A-B mới về sau đó phải chờ phiên sau.
+        /// Phân giải position y như Load (SlotFor → PositionOf, chỉ hỏi). Thứ tự: Levels.TryPeekCached (content mà cổng
+        /// KẾ TIẾP sẽ chọn: lineup đang sống, gồm nội dung Console chọn riêng cho máy này nếu blob đã về; không side
+        /// effect, không mạng) > đoán theo file bundled như nhánh fallback của Load. Không ưu tiên content cổng đã chốt:
+        /// Home không dựng board nào, và nút Play nói về lượt SẮP chơi — cổng của lượt đó phân giải lại từ đầu (sau một
+        /// lượt thua, Console có thể đã chọn nội dung khác cho chính level này). Kết quả chỉ để hiển thị.
+        /// </summary>
+        public static LevelType PeekLevelType(int levelIndex)
+        {
+            LevelSlot slot = SlotFor(levelIndex);
+            int pos = PositionOf(slot);
+            if (pos > 0 && LiveOps.Levels.TryPeekCached(pos, out LevelData peeked) && peeked != null) return peeked.levelType;
+
+            // Nhánh LoadLegacy chỉ còn phần bundled: phần TryGetCached của nó cũng là đọc content.
+            LevelData bundled = slot.Kind == LevelSlotKind.Unmanaged
+                ? LoadBundled(ToPlayablePosition(levelIndex))
+                : LoadBundled(pos) ?? LoadBundled(ToPlayablePosition(levelIndex));
+            return bundled?.levelType ?? LevelType.Normal;
+        }
+
         // Điểm vào level (Home, vào màn, chơi lại): báo SDK người chơi đang ở level này — prefetch quanh nội
         // dung, và slot có ý kiến thì KHOÁ theo level (Home và màn chơi cùng một board; level lớn hơn lần trước
         // = level trước đã thắng). Chỉ gọi cho level người chơi sắp chơi, không cho ô xem trước.
@@ -115,6 +138,8 @@ namespace BallSort.GameData
         // Một lời gọi cổng SDK thay cho IsInitialized + TryGetCached + GetAsync ghép tay: cách cũ để
         // activation chen vào khe giữa cổng và Load, board dựng bằng lineup này còn level_rev stamp theo
         // lineup kia. Cổng SDK chờ nốt activation rồi CHỐT nội dung của position đó lại.
+        // Mỗi lần gọi phân giải LẠI từ đầu trên lineup đang sống (SDK 2.11) — chơi lại cũng phải qua đây mới nhận
+        // bản mới. Board luôn dựng SAU cổng (Load lúc PlayLevelEvent), nên luôn là bản vừa chốt.
         public static IEnumerator EnsureReady(int levelIndex, Action onReady)
         {
             float deadline = Time.realtimeSinceStartup + ReadyTimeoutSeconds;
