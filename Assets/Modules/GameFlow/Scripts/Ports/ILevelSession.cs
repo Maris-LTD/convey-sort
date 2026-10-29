@@ -23,6 +23,13 @@ namespace Games.Modules.GameFlow
         /// </summary>
         event Action LevelsChanged;
 
+        /// <summary>
+        /// Nội dung level đã sẵn sàng để xem trước: false = PeekDifficulty mới là đoán (vd SDK LiveOps chưa Init xong) —
+        /// UI đã vẽ lúc đó tự vẽ lại một lần khi thành true. Cần riêng vì LevelsChanged KHÔNG bắn cho lần kích hoạt nằm
+        /// trong Init. Game không có nguồn level từ xa thì luôn true.
+        /// </summary>
+        bool LevelsReady { get; }
+
         void NextLevel();
         void QuitToHome();
         void RetryLevel();

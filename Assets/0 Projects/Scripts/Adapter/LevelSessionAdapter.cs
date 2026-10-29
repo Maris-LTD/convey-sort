@@ -53,6 +53,9 @@ namespace BallSort
             remove => LiveOps.OnActivated -= value;
         }
 
+        // SDK Init xong (HomeInitializer.InitLiveOps) — trước đó PeekDifficulty chỉ đoán theo bundled.
+        public bool LevelsReady => LiveOps.IsInitialized;
+
         public void NextLevel()
         {
             _levelFlow?.CheckNextLevel();

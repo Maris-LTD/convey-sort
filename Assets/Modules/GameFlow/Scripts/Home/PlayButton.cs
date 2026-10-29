@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Electron.Eject;
 using Games.Core.Services;
@@ -14,7 +15,7 @@ namespace Games.Modules.GameFlow
         public LevelDifficulty levelType;
         public GameObject group;
     }
-    
+
     public sealed class PlayButton : MonoBehaviour
     {
         private static readonly int _setUp = Animator.StringToHash("SetUp");
@@ -22,7 +23,7 @@ namespace Games.Modules.GameFlow
         [SerializeField] private List<PlayButtonGroup> playButtonGroups;
         [SerializeField] private List<TMP_Text> levelTexts;
         [SerializeField] private Animator animator;
-        
+
         public event Action OnButtonClick;
 
         [Inject] private readonly IGameUserData _gameUserData;
@@ -41,12 +42,17 @@ namespace Games.Modules.GameFlow
 
         // Nút chỉ XEM TRƯỚC level sắp chơi (PeekDifficulty), mà nội dung đó đổi được cả lúc Home ẩn (bản level mới, nội
         // dung chọn riêng cho người chơi sau một lượt thua) lẫn lúc Home đang hiện: vẽ lại mỗi lần hiện, và theo
-        // LevelsChanged trong lúc hiện.
+        // LevelsChanged trong lúc hiện. Nội dung chưa sẵn sàng (Home hiện trước khi SDK Init xong) thì chờ tới lúc sẵn
+        // sàng rồi vẽ lại một lần — LevelsChanged không bắn cho lần kích hoạt nằm trong Init.
         private void OnEnable()
         {
             _listening = _levelSession;
             if (_listening != null)
+            {
                 _listening.LevelsChanged += RefreshDifficulty;
+                if (!_listening.LevelsReady)
+                    StartCoroutine(RefreshWhenLevelsReady(_listening));
+            }
             RefreshDifficulty();
         }
 
@@ -55,6 +61,14 @@ namespace Games.Modules.GameFlow
             if (_listening != null)
                 _listening.LevelsChanged -= RefreshDifficulty;
             _listening = null;
+        }
+
+        // Không trần thời gian: coroutine chết theo OnDisable, hiện lại thì OnEnable tự kiểm lại.
+        private IEnumerator RefreshWhenLevelsReady(ILevelSession session)
+        {
+            while (!session.LevelsReady)
+                yield return null;
+            RefreshDifficulty();
         }
 
         private void OnDestroy()
@@ -129,7 +143,7 @@ namespace Games.Modules.GameFlow
             foreach (Button button in playButton)
                 button.interactable = interact;
         }
-        
+
         // Xem trước, KHÔNG GetDifficulty: Home đứng ngoài màn chơi — xem ILevelSession.PeekDifficulty.
         private LevelDifficulty GetLevelType(int levelIndex)
         {
