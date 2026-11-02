@@ -31,6 +31,7 @@ ExportedObj/
 *.csproj
 *.unityproj
 *.sln
+*.slnx
 *.suo
 *.tmp
 *.user
@@ -79,7 +80,9 @@ firebase-debug.log
 
 # End of https://mrkandreev.name/snippets/gitignore-generator/#Unity
 docs
-.claude
+!/[Dd]ocs/
+.claude/*
+!.claude/memory/
 unity_compile_check.log
 unity_compile_output.log
-memory
+/memory/

@@ -1,0 +1,40 @@
+{
+  "language": "vi",
+  "compileTimeoutSec": 180,
+  "testTimeoutSec": 300,
+  "testAssemblies": [
+    "Games.Modules.Ads.Tests",
+    "Games.Modules.BattlePass.Tests"
+  ],
+  "rules": {
+    "maxLines": 250,
+    "noComments": true,
+    "noDebugLog": true,
+    "compareTag": true,
+    "includePaths": [
+      "Assets/"
+    ]
+  },
+  "smoke": {
+    "scene": "Assets/0 Projects/Scenes/Loading.unity",
+    "waitForScene": "Play",
+    "maxWaitSec": 45,
+    "settleSec": 3,
+    "runInBackground": true,
+    "keepFocus": false,
+    "focusIntervalMs": 1000,
+    "expectTypes": [],
+    "failOnMissingScripts": true,
+    "capturePath": "Temp/harness/smoke.png",
+    "ignoreErrorPatterns": [
+      "Failed to handle /api/exec request"
+    ]
+  },
+  "stopGate": {
+    "enabled": true,
+    "rules": true,
+    "compile": true,
+    "tests": false,
+    "maxBlocks": 3
+  }
+}
