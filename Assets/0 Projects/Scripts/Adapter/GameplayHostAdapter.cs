@@ -26,7 +26,7 @@ namespace BallSort.Adapter
 
         public IEnumerator EnsureLevelReady(int level, Action onReady) => LevelLoader.EnsureReady(level, onReady);
 
-        public void OnPlayFromHome() => AmoreCoreEvents.GameLoadingFromHome();
+        public void OnPlayFromHome() {}
 
         public void OnLevelStarted(int level, string entry)
         {

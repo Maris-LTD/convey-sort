@@ -1,7 +1,7 @@
 using Electron.Eject;
 using Games.Core.Services;
 using Games.Modules.Iap;
-using Games.Modules.Iap.UnityPurchasing;
+using Games.Modules.Iap.Mock;
 
 namespace BallSort
 {
@@ -26,7 +26,7 @@ namespace BallSort
 
         private static IIapBackend CreateBackend()
         {
-            return new UnityIapBackend();
+            return new MockIapBackend();
         }
 
         public void Start()

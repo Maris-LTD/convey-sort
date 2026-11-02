@@ -1,7 +1,6 @@
 using BallSort.Analytics;
 using Games.Core.Economy;
 using Games.Modules.Iap;
-using MNV;
 
 namespace BallSort
 {
@@ -19,8 +18,6 @@ namespace BallSort
 
         public void PurchaseConfirmed(IapOrder order)
         {
-            IapVerificationReporter.Report(order.ProductId, order.TransactionId, (double)order.LocalizedPrice,
-                order.Currency);
         }
 
         public void PurchaseFailed(IapFailure failure, PurchaseWhere where)

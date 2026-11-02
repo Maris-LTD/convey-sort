@@ -13,8 +13,6 @@ namespace BallSort
             new Games.Modules.DailyBonus.DailyBonusModule(),
             new Games.Modules.Leaderboard.LeaderboardModule(),
             new Games.Modules.Chest.ChestModule(),
-            new Games.Modules.Monetization.MonetizationModule(),
-            new Games.Modules.Shop.ShopModule(),
             new Games.Modules.BattlePass.BattlePassModule(Global.AppBuildVariant.TestToolsEnabled),
         };
 

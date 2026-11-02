@@ -17,7 +17,7 @@
   },
   "smoke": {
     "scene": "Assets/0 Projects/Scenes/Loading.unity",
-    "waitForScene": "Play",
+    "waitForScene": "Loading",
     "maxWaitSec": 45,
     "settleSec": 3,
     "runInBackground": true,
@@ -26,9 +26,7 @@
     "expectTypes": [],
     "failOnMissingScripts": true,
     "capturePath": "Temp/harness/smoke.png",
-    "ignoreErrorPatterns": [
-      "Failed to handle /api/exec request"
-    ]
+    "ignoreErrorPatterns": []
   },
   "stopGate": {
     "enabled": true,

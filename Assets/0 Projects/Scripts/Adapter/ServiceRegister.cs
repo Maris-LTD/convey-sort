@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using BallSort.Adapter;
-using BallSort.Analytics;
 using BallSort.GameFlow;
 using BallSort.UserSegment;
 using Electron.Eject;
@@ -11,7 +10,6 @@ using Games.Core.Singletons;
 using Games.Core.Ui;
 using Games.Modules.Feedback;
 using Games.Modules.GameFlow;
-using MNV;
 using UnityEngine;
 
 namespace BallSort
@@ -21,15 +19,10 @@ namespace BallSort
         [SerializeField] private RewardItemFactory rewardItems = new();
         [SerializeField] private UiThemeConfig uiTheme;
 
-        // Backstop cho ca không có callback nào về (crash/ANR trong lúc ad đang mở): quá ngưỡng này
-        // thì coi như không còn ad, thà flush level_fail hơi sớm còn hơn mất hẳn phần còn lại session.
-        private const float AdShowingTimeoutSeconds = 180f;
-
         private readonly GameEventRelay _eventRelay = new();
         private readonly ModuleInstaller _modules = new();
         private readonly IapComposition _iap = new();
         private readonly AdsComposition _ads = new();
-        private LevelAnalyticsTracker _levelAnalytics;
         private System.IDisposable _adsImpressionSub;
         private bool _adShowing;
         private float _adShowingSince;
@@ -85,71 +78,6 @@ namespace BallSort
             _eventRelay.Install();
             _modules.Install();
             _iap.Start();
-
-            if (!Global.AppBuildVariant.TrackingEnabled)
-            {
-                return;
-            }
-
-            BallSort.Analytics.AnalyticsDebug.Log("ServiceRegister.Start(): khởi tạo analytics trackers.");
-            _levelAnalytics = new LevelAnalyticsTracker(EventBusAdapter.Instance);
-            _levelAnalytics.Initialize();
-
-         
-            var adsAnalyticsGo = new GameObject("AdsAnalyticsTracker");
-            DontDestroyOnLoad(adsAnalyticsGo);
-            adsAnalyticsGo.AddComponent<AdsAnalyticsTracker>().Init();
-
-            // Ad fullscreen gây OnApplicationPause(true) giả -> phải biết để không flush nhầm level_fail.
-            _adsImpressionSub = EventBusAdapter.Instance
-                .SubscribeAsDisposable<Gameplay.Events.TrackAdsImpressionEvent>(OnAdsImpression);
-        }
-
-        private void OnAdsImpression(Gameplay.Events.TrackAdsImpressionEvent e)
-        {
-            _adShowing = e.isOpen;
-            if (e.isOpen)
-                _adShowingSince = Time.realtimeSinceStartup;
-        }
-        private bool IsAdShowing()
-        {
-            if (!_adShowing) return false;
-
-            var funnel = AdsAnalyticsTracker.Instance;
-            if (funnel != null && !funnel.IsShowing)
-            {
-                _adShowing = false;
-                return false;
-            }
-
-            if (Time.realtimeSinceStartup - _adShowingSince >= AdShowingTimeoutSeconds)
-            {
-                AnalyticsDebug.Log(
-                    $"Cờ ad-đang-mở treo quá {AdShowingTimeoutSeconds}s -> hạ cờ, tiếp tục flush level_fail.");
-                _adShowing = false;
-                return false;
-            }
-
-            return true;
-        }
-
-        // Kill app ở màn thua = mất hẳn level_fail: _lossPending chỉ được flush lúc retry hoặc quit.
-        // SDK đã persist queue xuống disk nên bắn ở đây là sống qua session-kill.
-        //
-        // Bỏ qua khi đang có ad fullscreen: rewarded revive mở từ màn thua cũng đẩy app sang
-        // pause, flush ở đó sẽ ra CẢ level_fail lẫn level_complete cho cùng một lượt.
-        private void OnApplicationPause(bool pauseStatus)
-        {
-            if (IsAdShowing()) return;
-
-            if (pauseStatus)
-                _levelAnalytics?.FlushPendingFail();
-        }
-
-        protected override void OnApplicationQuit()
-        {
-            base.OnApplicationQuit();
-            _levelAnalytics?.FlushPendingFail();
         }
 
         private static IReadOnlyList<ISegmentDimension> CreateSegmentDimensions(ISegmentConfig config)
@@ -205,8 +133,6 @@ namespace BallSort
 
             _adsImpressionSub?.Dispose();
             _adsImpressionSub = null;
-            _levelAnalytics?.Dispose();
-            _levelAnalytics = null;
         }
     }
 }

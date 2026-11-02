@@ -1,22 +1,14 @@
 using System.Collections.Generic;
 using BallSort;
-using BallSort.Analytics;
 using BallSort.Gameplay;
 using Electron.Eject;
 using Games.Core.Economy;
 using Games.Core.Services;
-using VCGames.LiveOps.Analytics.Game;
 
 namespace MNV
 {
     public static class RewardGranter
     {
-        // source = hằng Source.* (registry): iap / daily_bonus / leaderboard / rewarded_ad /
-        // level_win / liveops_event. Truyền để analytics phân tách nguồn coin/booster.
-        // addToCache = true khi sau đó có màn reward fly: coin cộng vào data ngay nhưng bị giữ khỏi
-        // DisplayCoin, còn booster/life thì HOÃN cộng — cả hai chỉ hiện ra khi item bay tới đích
-        // (RewardClaimFlyRunner gọi ReleaseCache/FlushPending).
-        // Chỉ bật khi chắc chắn có fly, không thì cache không ai nhả và UI hụt quà.
         public static void GrantAll(IEnumerable<RewardData> rewards, string source, bool addToCache = false)
         {
             foreach (var reward in rewards)
@@ -27,10 +19,7 @@ namespace MNV
         {
             switch (reward.itemType)
             {
-                // Entitlement remove_ads suy từ danh sách boughtProduct (GameUserData.IsRemoveAdsPurchased),
-                // không có state riêng để set — ở đây chỉ ghi nhận vào economy cho đúng dòng tài nguyên.
                 case ItemType.RemoveAds:
-                    GameEconomyAnalytics.Earn(ResourceType.RemoveAds, 1, source);
                     break;
                 case ItemType.Coin:
                     AddCoin(reward.amount, source, addToCache);
