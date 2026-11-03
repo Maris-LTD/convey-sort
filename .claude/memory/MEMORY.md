@@ -1,0 +1,4 @@
+- [Project overview](project-overview.md) — ball-sort puzzle (SheepSort), WebGL, 314 levels, boosters
+- [Tech setup](tech-setup.md) — Unity 6000.3.11f1, URP/Addressables/UniTask, harness config, git remote
+- [Architecture](architecture.md) — Assembly-CSharp game code + 16 module asmdefs, mock SDK backends
+- [Current work](current-work.md) — WebGL migration done 2026-11-02, SDK leftovers, studio chưa onboard
