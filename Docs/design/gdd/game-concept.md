@@ -191,6 +191,13 @@ Juice 3D + post-processing nhưng tôn trọng budget WebGL (60fps, 100 draw cal
 - Reskin toàn bộ, liveops mới (Daily Tasks / Daily Reward / Leaderboard — cần backend, đưa vào tier sau), IAP tiền thật, hash-loop content mới, mechanics mới.
 - Lưu ý quyết định booster: mở khoá booster bằng **xem quảng cáo + mua coin** (thay mốc level Lv4/8/15/18 hiện tại) — thuộc scope liveops mới, không vào MVP core.
 
+### Sprint 0 — Đơn giản hóa luồng game (user chốt 2026-11-03)
+1. **Ẩn tab, giữ code**: `PageIds` chỉ còn hoạt động `Home (Play)` + `Leaderboard`; Shop/Journey/Other ẩn khỏi UI (node disabled, không xóa scene).
+2. **Module OFF**: `ModuleInstaller` flag-off WelcomeBack, MagicStreak, Journey, DailyBonus, Chest, BattlePass; **Leaderboard giữ** với dữ liệu mock/local làm placeholder (backend thật ở tier Alpha).
+3. **Luồng phẳng**: Home → Play → in-game → win/lose → Home; không còn popup chặn (WelcomeBack/chest intro/journey nudge) sau bước 2.
+4. **Booster giữ nguyên** mốc Lv4/8/15/18 + giá coin/ad hiện tại (`GameConfigAdapter.cs:43–81`) — đổi sang mở-khoá-by-ad/coin làm cùng liveops mới, sau spike SDK.
+5. Không đụng: core loop, economy coin/life, 303 level.
+
 ### Scope Tiers
 | Tier | Content | Features | Timeline |
 |---|---|---|---|

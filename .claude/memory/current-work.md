@@ -7,7 +7,15 @@ metadata:
 
 Status 2026-11-03: dự án đã di trú sang **WebGL** và gỡ SDK bên thứ ba (commit `d4198e67`), nền harness đã init (`8379c206`), ProjectVersion chốt 6000.3.11f1 (`be928782`, đã push lên `develop`). Compile sạch, Editor ready.
 
-Studio pipeline: **đã onboard 2026-11-03** — rigor=standard, automation=guided, stage=concept, setup đã ghi. **Concept doc: `Docs/design/gdd/game-concept.md`** — 5 pillars; MVP = WebGL đo được (Lv1/150/300) cho **303 level** + story sửa **bug Lv304** (id 304–314 thiếu file, `LevelLoader` không skip → dead-end mềm). Review: `Docs/design/gdd/reviews/game-concept-review-2026-11-03.md`. ** QUYẾT ĐỊNH LIVEOPS 2026-11-03 (user)**: TẮT TOÀN BỘ module liveops cũ; làm mới **Daily Tasks + Daily Reward + Leaderboard + booster mở khoá bằng rewarded ad/coin** (chưa có trong code; Leaderboard cần backend). Bước tiếp theo: `game-systems` — CHẶN bởi spike ad SDK web (Poki/CrazyGames).
+Studio pipeline: **đã onboard 2026-11-03** — rigor=standard, automation=guided, stage=concept, setup đã ghi. **Concept doc APPROVED (5 rounds): `Docs/design/gdd/game-concept.md`** — 5 pillars; MVP = WebGL đo được (Lv1/150/300) cho **303 level** + story sửa **bug Lv304** (id 304–314 thiếu file, `LevelLoader` không skip → dead-end mềm). Review: `Docs/design/gdd/reviews/game-concept-review-2026-11-03.md`. **QUYẾT ĐỊNH LIVEOPS (user 2026-11-03)**: TẮT TOÀN BỘ module liveops cũ; liveops mới = **Daily Tasks + Daily Reward + Leaderboard + booster mở khoá bằng rewarded ad/coin** (chưa có code; Leaderboard cần backend).
+
+## Sprint 0 — ĐƠN GIẢN HÓA LUỒNG (user chốt 2026-11-03; chi tiết trong game-concept.md mục "Sprint 0")
+1. Ẩn tab Shop/Journey/Other (`PageIds.cs`), giữ Home(Play) + Leaderboard (mock placeholder); ẩn bằng disabled, không xóa scene/code.
+2. `ModuleInstaller.cs:10–16` flag-off WelcomeBack/MagicStreak/Journey/DailyBonus/Chest/BattlePass; giữ Leaderboard.
+3. Luồng phẳng Home→Play→in-game→Home, hết popup chặn.
+4. Booster giữ nguyên mốc Lv4/8/15/18 + giá coin/ad (`GameConfigAdapter.cs:43–81`).
+5. Không đụng core loop/economy/303 level.
+Trạng thái: đang chạy pipeline `game-epics` → `game-tasks` → `game-dev`. User cho phép tự chạy tiếp không cần hỏi.
 
 Known gaps / việc tồn:
 - Rác SDK cũ còn trong repo: `.csproj` stale ở root (AdjustSdk, Firebase, Xsolla, MaxSdk, Amobear, Google.Play...), `Assets\Firebase\`, `Assets\Editor\DisableBitcode.cs` (namespace Facebook.Unity), `BallSortKeyStore.keystore`, `Tools\upload-crashlytics-symbols.ps1`.
