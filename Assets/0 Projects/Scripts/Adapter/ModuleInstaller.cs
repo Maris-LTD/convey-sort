@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Games.Core.Modules;
+using Games.Modules.GameFlow;
 
 namespace BallSort
 {
@@ -21,13 +22,19 @@ namespace BallSort
         public void Install()
         {
             for (int i = 0; i < _modules.Count; i++)
+            {
+                if (!LiveOpsModuleGate.IsEnabled(_modules[i])) continue;
                 _modules[i].Install();
+            }
         }
 
         public void Uninstall()
         {
             for (int i = _modules.Count - 1; i >= 0; i--)
+            {
+                if (!LiveOpsModuleGate.IsEnabled(_modules[i])) continue;
                 _modules[i].Uninstall();
+            }
         }
     }
 }
