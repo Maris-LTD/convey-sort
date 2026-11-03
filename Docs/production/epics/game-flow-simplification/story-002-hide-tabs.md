@@ -1,11 +1,11 @@
 # Story 002: Ẩn tab Shop/Journey/Other trên Home
 
 > **Epic**: Đơn giản hóa luồng game (Sprint 0)
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: UI
 > **Estimate**: 1 ngày
-> **Last Updated**: —
+> **Last Updated**: 2026-11-03
 > **Manifest Version**: N/A (no control manifest)
 
 ## Context

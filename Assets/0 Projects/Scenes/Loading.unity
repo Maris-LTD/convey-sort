@@ -593,11 +593,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 918ca40b034884306acbb096b1d56bd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.Adapter.BallSortLevelPreviewRenderer
-  playSceneController: {fileID: 0}
-  boardCamera: {fileID: 0}
-  width: 360
-  settleSeconds: 1
-  playSceneReadyTimeout: 30
 --- !u!4 &942683696
 Transform:
   m_ObjectHideFlags: 0
@@ -1033,7 +1028,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 22400762, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: -0.0000076293945
       objectReference: {fileID: 0}
     - target: {fileID: 22426080, guid: 67117722a812a2e46ab8cb8eafbf5f5e, type: 3}
       propertyPath: m_AnchorMax.x
@@ -2211,7 +2206,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a741c80f4689b642956361ff8c4f5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MNV.HapticManager
-  minInterval: 0.03
 --- !u!1 &1860573724
 GameObject:
   m_ObjectHideFlags: 0

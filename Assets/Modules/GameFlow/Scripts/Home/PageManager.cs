@@ -62,6 +62,15 @@ namespace Games.Modules.GameFlow
                 if (modulePage != null)
                     Adopt(pages[i].pageId, modulePage);
             }
+
+            ApplyTabGate();
+        }
+
+        private void ApplyTabGate()
+        {
+            for (int i = 0; i < pages.Count && i < (tabVisuals?.Length ?? 0); i++)
+                if (!HomeTabsGate.IsTabEnabled(pages[i].pageId) && tabVisuals[i] != null)
+                    tabVisuals[i].gameObject.SetActive(false);
         }
 
         protected override void OnDestroy()
@@ -101,7 +110,8 @@ namespace Games.Modules.GameFlow
 
         private void SetTabSelected(int index, bool selected, float tweenTime = 0.2f)
         {
-            if (tabVisuals == null || index < 0 || index >= tabVisuals.Length)
+            if (tabVisuals == null || index < 0 || index >= tabVisuals.Length ||
+                !HomeTabsGate.IsTabEnabled(pages[index].pageId))
                 return;
 
             if (tabVisuals[index] != null)
@@ -120,6 +130,9 @@ namespace Games.Modules.GameFlow
                  targetIndex >= 0 && targetIndex < pages.Count;
                  targetIndex += direction)
             {
+                if (!HomeTabsGate.IsTabEnabled(pages[targetIndex].pageId))
+                    continue;
+
                 if (!pageDict.TryGetValue(pages[targetIndex].pageId, out page) || page == null)
                     continue;
 
@@ -188,6 +201,9 @@ namespace Games.Modules.GameFlow
         // luôn đi qua gate. Mọi đường do user bấm phải để force = false.
         public bool Open(string targetId, bool force = false)
         {
+            if (!HomeTabsGate.IsTabEnabled(targetId))
+                return false;
+
             if (string.IsNullOrEmpty(targetId) || !pageDict.TryGetValue(targetId, out SlidePage nextPage) || nextPage == null)
                 return false;
 
