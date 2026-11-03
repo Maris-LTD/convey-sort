@@ -41,7 +41,7 @@ This epic is complete when:
 
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
-| 001 | [Tắt module liveops cũ bằng gate dữ liệu](story-001-module-gate.md) | Integration | Ready | N/A |
+| 001 | [Tắt module liveops cũ bằng gate dữ liệu](story-001-module-gate.md) | Integration | **Complete** | N/A |
 | 002 | [Ẩn tab Shop/Journey/Other trên Home](story-002-hide-tabs.md) | UI | Ready | N/A |
 | 003 | [Leaderboard placeholder hoạt động offline](story-003-leaderboard-placeholder.md) | Logic | Ready | N/A |
 | 004 | [Regression luồng phẳng Home↔In-game + smoke](story-004-flow-regression.md) | Integration | Ready | N/A |

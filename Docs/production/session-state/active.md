@@ -1,11 +1,10 @@
 <!-- CHECKPOINT -->
 Updated: 2026-11-03
 Branch: develop
-Current story: Docs/production/epics/game-flow-simplification/story-001-module-gate.md
-Current task: game-dev xong — chờ game-done
-Next step: game-done Docs/production/epics/game-flow-simplification/story-001-module-gate.md
+Current story: none
+Current task: game-done - Docs/production/epics/game-flow-simplification/story-001-module-gate.md closed: COMPLETE
+Next step: game-readiness Docs/production/epics/game-flow-simplification/story-002-hide-tabs.md rồi game-dev story 002
 Blocked on: nothing
-Files in progress: Assets/Modules/GameFlow/Scripts/LiveOpsModuleGate.cs (+meta), Assets/Modules/GameFlow/Tests/Editor/{Games.Modules.GameFlow.Tests.asmdef,LiveOpsModuleGateTests.cs}(+metas), Assets/0 Projects/Scripts/Adapter/ModuleInstaller.cs, .unity-harness/config.json
-Run result: N/A - story 001 không có surface quan sát được; popup/tab thật mắt kiểm ở story 002/004
-Open questions: none
+Files in progress: none
+Open questions: none (tech debt logged: 0 — deviations chấp nhận khi đóng story 001)
 <!-- /CHECKPOINT -->

@@ -1,7 +1,7 @@
 # Story 001: Tắt module liveops cũ bằng gate dữ liệu
 
 > **Epic**: Đơn giản hóa luồng game (Sprint 0)
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: 1–2 ngày
@@ -66,3 +66,15 @@ Gate là data-driven: một collection module-id/type bị disable; `Install()` 
 
 - Depends on: None
 - Unlocks: Story 002, 003
+
+## Completion Notes
+**Completed**: 2026-11-03
+**Criteria**: 3/3 passing (không deferred)
+**Harness**: unity-harness all PASS — rules 0 files, compile OK, tests 409/409 (Ads 38/38, BattlePass 367/367, GameFlow 4/4)
+**Run result**: N/A - story không có surface quan sát được; popup/tab kiểm ở story 002/004
+**Deviations**: (1) test assert gate-level thay vì ModuleInstaller.Install() (Assembly-CSharp không test được từ asmdef); (2) gate key dùng GetType().Name thay vì ModuleId; (3) danh sách key lặp ở gate + test — user chấp nhận khi đóng story
+**Test Evidence**: Assets/Modules/GameFlow/Tests/Editor/LiveOpsModuleGateTests.cs — 4/4 pass, asmdef đã đăng ký testAssemblies
+**Visual sign-off**: n/a (không phải Visual/Feel hay UI)
+**Code Review**: reviewer độc lập tại game-dev — 0 BLOCKER, 5 MINOR (đã ghi ở Deviations); LP-CODE-REVIEW skipped (lean)
+**Untested criteria**: none
+**Closed over**: none
