@@ -12,7 +12,8 @@
     "noDebugLog": true,
     "compareTag": true,
     "includePaths": [
-      "Assets/"
+      "Assets/0 Projects/Scripts/",
+      "Assets/Modules/"
     ]
   },
   "smoke": {
@@ -34,5 +35,19 @@
     "compile": true,
     "tests": false,
     "maxBlocks": 3
+  },
+  "studio": {
+    "stage": "concept",
+    "rigor": "standard",
+    "automation": "guided",
+    "unityVersion": "6000.3.11f1",
+    "renderPipeline": "URP",
+    "inputSystem": "new",
+    "targetPlatforms": [
+      "webgl"
+    ],
+    "targetFps": 60,
+    "drawCallBudget": 100,
+    "memoryBudgetMb": 1024
   }
 }

@@ -7,7 +7,7 @@ metadata:
 
 Ball-sort (repo "sheepsort"/convey-sort), folder `C:\Users\PC\CodingProgram\VCGames\ball-sort`.
 
-- Genre: puzzle xếp bi màu vào ống (tube/ball sort). Platform hiện tại: **WebGL** (di trú từ mobile 2026-11-02).
+- Genre: puzzle xếp bi màu vào ống (tube/ball sort), **dự án 3D**. Platform hiện tại: **WebGL** (di trú từ mobile 2026-11-02).
 - Hook: kéo bi giữa các ống, xếp mỗi ống một màu để thắng level.
 - 314 level nạp từ Resources qua `LevelLoader.cs`.
 - Boosters trong `Assets/0 Projects/Scripts/Gameplay/Booster/`; các module monetization (Ads, Iap, Shop, BattlePass, Chest, DailyBonus...) đang chạy backend Mock sau khi gỡ SDK.
