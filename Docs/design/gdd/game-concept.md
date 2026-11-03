@@ -1,7 +1,7 @@
 # Game Concept: Ball Sort 3D (SheepSort)
 
 *Created: 2026-11-03*
-*Status: Approved (review 2026-11-03: round 1 NEEDS REVISION → round 2 NEEDS REVISION → round 3 APPROVED, reviewer độc lập)*
+*Status: Approved (review 2026-11-03: round 1–2 NEEDS REVISION → round 3 APPROVED → round 4 NEEDS REVISION (blocker liveops) → round 5 APPROVED; reviewer độc lập mỗi round)*
 *Gates: CD-PILLARS skipped (lean) · AD-CONCEPT-VISUAL skipped (lean) · TD-FEASIBILITY skipped (lean) · PR-SCOPE skipped (lean)*
 *Doc viết ngược từ code hiện có (~1.800 file .cs toàn dự án, trong đó 493 thuộc `Assets/0 Projects`), commit `d4198e67`; số liệu dẫn chiếu file trong repo.*
 *Revised 2026-11-03 theo review `Docs/design/gdd/reviews/game-concept-review-2026-11-03.md`.*
@@ -77,14 +77,14 @@ Chạm bi đỉnh ống → bi rơi xuống road và chạy theo spline → khi 
 ### Short-Term (5-15 phút)
 Win level → nhận coin → (mua booster / refill life) → level kế; thua → continue ad/900 coin → thắng trở lại. "One more run" nằm ở chu kỳ thua-tại-thắng-ngay này.
 ### Session-Level (10–30 phút)
-5–15 level + 1 lần mở DailyBonus/streak; điểm dừng tự nhiên hết life hoặc hết band level; hook quay lại: streak ngày và level mới chưa lộ mechanic.
+5–15 level + 1 lần mở DailyBonus/streak (các module này sẽ flag OFF sau MVP — hook tương lai là Daily Tasks/Daily Reward); điểm dừng tự nhiên hết life hoặc hết band level; hook quay lại: streak ngày và level mới chưa lộ mechanic.
 ### Long-Term Progression
-303 level đóng gói thực tế (file 1–303). **BUG xác nhận bằng code 2026-11-03** (user chốt hướng "ghi bug + story sửa"): id 304–314 khai báo trong `MaxBundledLevels=314` nhưng thiếu file, `LevelLoader.ToPlayablePosition` KHÔNG skip (`LevelLoader.cs:20–33`) → `GameplayBoostrap` log lỗi, không dựng board (`GameplayBoostrap.cs:160–164`): người chơi tới Lv304 là dead-end mềm; hash-loop >314 rút id trong pool 20–314 cũng có xác suất trúng id thiếu → cùng lỗi. File mồ côi ngoài dãy: `340–344, 360, 374` + 3 file hard-variant `(s.hardlv01/02, "(not named s.hard level)")` — `340–344` chứa mechanic Chained, band bị cut (Open Question). Tăng trưởng: số mechanic thuần thục, coin tích lũy, chiều dài streak. "Done" = cá nhân, không có ending.
+303 level đóng gói thực tế (file 1–303). **BUG xác nhận bằng code 2026-11-03** (user chốt hướng "ghi bug + story sửa"): id 304–314 khai báo trong `MaxBundledLevels=314` nhưng thiếu file, `LevelLoader.ToPlayablePosition` KHÔNG skip (`LevelLoader.cs:20–33`) → `GameplayBoostrap` log lỗi, không dựng board (`GameplayBoostrap.cs:160–164`): người chơi tới Lv304 là dead-end mềm; hash-loop >314 rút id trong pool 20–314 cũng có xác suất trúng id thiếu → cùng lỗi. File mồ côi ngoài dãy: `0.txt, 340–344, 360, 374` + 3 file hard-variant `(s.hardlv01/02, "(not named s.hard level)")` — Chained (type 13) chỉ có trong `340–343`; `344` không chứa mechanic nào; band bị cut (Open Question). Tăng trưởng: số mechanic thuần thục, coin tích lũy, chiều dài streak. "Done" = cá nhân, không có ending.
 ### Retention Hooks
 - **Curiosity**: mechanic tiếp theo xuất hiện khi nào (Camouflage, Chained về sau).
-- **Investment**: streak/DailyBonus/Journey progress không muốn đứt.
-- **Social**: leaderboard (thụ động, yếu).
-- **Mastery**: frame Hard/SuperHard, speed bi 7–7.7 tăng nhẹ.
+- **Investment**: streak/DailyBonus/Journey progress không muốn đứt (các module này sẽ TẮT theo quyết định 2026-11-03; hook thay thế = Daily Tasks + Daily Reward mới).
+- **Social**: leaderboard (thụ động, yếu — bản mới thuộc liveops mới, cần backend).
+- **Mastery**: frame Hard/SuperHard, speed bi 7.0–8.0 (8.0 là default `LevelData.cs:21`) tăng nhẹ.
 
 ## Game Pillars
 ### Pillar 1: Mỗi chạm là tiến độ
@@ -94,8 +94,8 @@ Thao tác một chạm, không kéo-thả phức tạp; phản hồi tức thì 
 Mọi thông tin ẩn (Hidden, Camouflage, GlassRoom) phải suy luận hợp lý được từ những gì đã lộ.
 *Design test*: người chơi thua vì thông tin không thể đoán → bỏ hoặc redesign mechanic đó.
 ### Pillar 3: Không có đường cụt không cửa thoát
-Mọi trạng thái thua hiển thị ít nhất một cách đi tiếp miễn phí (ad rewarded, undo, continue).
-*Design test*: thêm fail state mới phải kèm route tiếp tục không tốn tiền thật.
+Mọi trạng thái **không chơi tiếp được** (thua, kẹt, hoặc level không khởi động được như bug Lv304) phải có ít nhất một cách đi tiếp miễn phí hoặc sửa dứt điểm trong MVP.
+*Design test*: thêm fail state mới phải kèm route tiếp tục không tốn tiền thật; mọi id level trong phạm vi khai báo phải dựng được board.
 ### Pillar 4: Meta đổ về board
 Mọi thưởng (daily, streak, pass, chest) chỉ tiêu trong core loop (coin/life/booster).
 *Design test*: tính năng meta giữ người chơi ngoài màn puzzle → cắt hoặc đổi phần thưởng về vòng coin.
@@ -148,15 +148,15 @@ Juice 3D + post-processing nhưng tôn trọng budget WebGL (60fps, 100 draw cal
 | **Art style** | 3D stylized (mesh ball/tube FBX, camera perspective, URP post-fx) |
 | **Art pipeline complexity** | Medium (asset 3D có sẵn; reskin cần model/texture mới theo Anchor) |
 | **Audio needs** | Moderate (Sensation priority 1 — cần bộ click/thành công/continue) |
-| **Networking** | None (leaderboard mock; chọn liveops web sẽ cần backend nhẹ) |
+| **Networking** | Hiện không có; **Leaderboard trong liveops mới (chốt 2026-11-03) cần backend nhẹ** — chọn solution (portal SDK có sẵn leaderboard? tự build?) ở `game-systems`; Daily Tasks/Daily Reward có thể pure-client |
 | **Content volume** | 303 level (file 1–303; id 304–314 khai nhưng thiếu file), hash-loop từ >314, 12 mechanic có nội dung + Chained đang ngủ, 4 boosters |
-| **Procedural systems** | LevelBalance re-shuffle theo segment; hash-loop level >314 — giữ hay bỏ quyết ở liveops review |
+| **Procedural systems** | LevelBalance re-shuffle theo segment; hash-loop level >314 — giữ hay đóng, quyết ở OQ#4 (owner: user, sau playtest segment cuối) |
 
 ## Risks and Open Questions
 ### Design Risks
 - Road/spline làm game **khác** ball-sort quen thuộc — người chơi tìm "Ball Sort" trên portal có thể thấy lạ 3 level đầu.
 - GuaranteedWin tự diễn có thể cảm giác "game tự chơi" nếu người chơi để ý sớm (đo ở playtest).
-- Liveops cũ (BattlePass, Leaderboard, Journey...) thiết kế cho mobile-retention, Pillar 4 chưa được kiểm lại trên web.
+- ~~Liveops cũ chưa kiểm trên web~~ **đã chốt 2026-11-03**: tắt toàn bộ; hướng mới Daily Tasks + Daily Reward + Leaderboard + booster-mở-khoá-by-ad/coin. Rủi ro còn lại: 4 tính năng mới đều **chưa có trong code** và Leaderboard cần backend — scope thật phải estimate ở `game-tasks`, đừng mặc định "sửa chút là xong".
 
 ### Technical Risks
 - Không có ad SDK web → mọi rewarded-ad/continue đang chạy Mock; phải chốt nhà cung cấp (Poki SDK / CrazyGames SDK) trước khi làm liveops.
@@ -165,15 +165,16 @@ Juice 3D + post-processing nhưng tôn trọng budget WebGL (60fps, 100 draw cal
 
 ### Market Risks
 - Thể loại ball-sort bão hòa trên web; khác biệt hóa dựa vào conveyor hook + reskin, chưa kiểm chứng CTR/retention trên portal.
+- **Rủi ro tên/marks**: tên nội bộ "SheepSort" + tham chiếu 羊了个羊/Sheep-Game — nếu publish portal, tên và art phải tránh gợi nhớ trực tiếp IP người khác (check trước khi reskin chốt).
 
 ### Scope Risks
-- "Bỏ liveops không phù hợp + thêm liveops phù hợp" chưa phải danh sách cụ thể — cần duyệt từng module ở `game-systems`.
+- ~~Danh sách liveops mơ hồ~~ **đã chốt 2026-11-03** (tắt hết, làm mới: Daily Tasks/Daily Reward/Leaderboard/booster-by-ad+coin) — việc còn lại là spec + estimate 4 tính năng mới, nằm ở `game-systems`→`game-tasks`.
 - Reskin toàn bộ 303 level + asset 3D mới là phần lớn 2–3 tháng ước lượng; tier Vertical Slice đã gồm reskin 1 band — nếu timebox trượt, hạ tầng còn lại (Alpha/Full Vision) chứ không phải MVP.
 
 ### Open Questions
 - **BUG (user chốt 2026-11-03: ghi bug + story sửa)**: id 304–314 thiếu file, `LevelLoader.ToPlayablePosition` không skip → dead-end mềm tại Lv304 và hash-loop có xác suất rút id thiếu. Story MVP: hạ `MaxBundledLevels` về số file thật HOẶC thêm skip an toàn.
-- File mồ côi `340–344, 360, 374` + 3 file hard-variant `(s.hardlv01/02…)` — `340–344` chứa mechanic Chained (type 13): band level bị cut khỏi số thứ tự? owner: user; phương án: phục hồi làm content Lv304+ hay bỏ vĩnh viễn. Không chặn MVP.
-- Danh sách liveops web: giữ DailyBonus + MagicStreak? bỏ BattlePass/Leaderboard/Journey/WelcomeBack/Monetization-offer? — **owner: user, chốt tại `game-systems`**; không chặn spike.
+- File mồ côi `0.txt, 340–344, 360, 374` + 3 hard-variant — Chained (type 13) chỉ trong `340–343` (344 rỗng mechanic): band level bị cut? owner: user; phương án: phục hồi làm content Lv304+ hay bỏ vĩnh viễn. Không chặn MVP.
+- ~~Danh sách liveops web~~ **ĐÃ CHỐT 2026-11-03 (user)**: TẮT TOÀN BỘ module liveops cũ; liveops mới = **Daily Tasks + Daily Reward + Leaderboard** + **booster mở khoá bằng rewarded ad / coin** (không phải mốc level). OQ còn lại: spec từng tính năng mới (dt/gdd từng system), backend leaderboard web (không có networking hiện tại), nguồn lực build 4 tính năng này ở tier nào.
 - Sau fix bug: giữ hash-loop (pool biến thể 20–303) làm content vô hạn hay đóng ở 303? — owner: user, sau playtest segment cuối; không chặn.
 - **CHẶN `game-systems`:** Ad provider web nào (Poki/CrazyGames SDK)? — spike tích hợp 1–2 ngày; MVP #3 phụ thuộc.
 
@@ -181,20 +182,21 @@ Juice 3D + post-processing nhưng tôn trọng budget WebGL (60fps, 100 draw cal
 **Core hypothesis**: "Puzzle conveyor-ball-sort giữ người chơi casual trên web qua 10 level đầu mà không cần meta mobile."
 
 **Required for MVP**:
-1. Build WebGL ổn định, load <10s, 60fps, 100 draw calls — **cách đo phải định nghĩa rõ** (harness hiện chỉ rules/compile/test/smoke+capture): build size từ WebGL output + draw call/fps đo bằng Frame Debugger + Profiler chạy tay trên 3 band representative; mỗi con số ghi kèm lệnh đo.
+1. Build WebGL đạt ngưỡng đo được, load <10s, 60fps, 100 draw calls — **cách đo** (harness hiện chỉ rules/compile/test/smoke+capture): build size từ WebGL output; load<10s tính từ cold-request đầu tới input được ở build Poki/CrazyGames; fps + draw call lấy **max trong 60s Frame Debugger/Profiler chạy tay trên đúng 3 band Lv1 / Lv150 / Lv300**; mỗi con số ghi kèm lệnh đo.
 2. Core loop đầy đủ cho **303 level thực tế** (tap-release-road-auto-capture, continue +4/+2, undo) **kèm story sửa bug Lv304**: hạ `MaxBundledLevels=314` về 303 hoặc thêm skip id thiếu trong `LevelLoader` (user chốt 2026-11-03).
 3. Coin + life cơ bản trong UI web; rewarded ad **một** nguồn (provider chốt ở spike).
-4. Bỏ/chặn mọi module liveops mobile không phù hợp (feature-flag phía UI, không xóa code vội).
+4. **Tắt toàn bộ module liveops cũ** (DailyBonus, MagicStreak, Journey, Chest, BattlePass, Leaderboard, WelcomeBack, Feedback, Monetization) bằng flag mặc định OFF trong `ModuleInstaller` — không xóa code vội. **Hướng liveops mới (user chốt 2026-11-03): Daily Tasks + Daily Reward (thay DailyBonus) + Leaderboard + Booster mở khoá bằng rewarded ad / coin** — thiết kế ở `game-systems`/`game-design`, chưa có trong code hiện tại.
 
 **Explicitly NOT in MVP**:
-- Reskin toàn bộ, battle pass, leaderboard, IAP web, hash-loop content mới, mechanics mới.
+- Reskin toàn bộ, liveops mới (Daily Tasks / Daily Reward / Leaderboard — cần backend, đưa vào tier sau), IAP tiền thật, hash-loop content mới, mechanics mới.
+- Lưu ý quyết định booster: mở khoá booster bằng **xem quảng cáo + mua coin** (thay mốc level Lv4/8/15/18 hiện tại) — thuộc scope liveops mới, không vào MVP core.
 
 ### Scope Tiers
 | Tier | Content | Features | Timeline |
 |---|---|---|---|
 | MVP | 303 level (file 1–303) | Core loop + ad continue + đo budget | ~3–4 tuần |
-| Vertical Slice | 1 band level (vd 50–100) reskin hoàn chỉnh | Core loop + DailyBonus + MagicStreak theo Anchor | +3–4 tuần |
-| Alpha | Toàn bộ 303 level reskin placeholder→final | Liveops web đã chốt (danh sách từ game-systems) | +4 tuần |
+| Vertical Slice | 1 band level (vd Lv50–100) reskin hoàn chỉnh | Core loop + 1 liveops mới đầu tiên (Daily Tasks hoặc Daily Reward — chọn ở game-systems) theo Anchor | +3–4 tuần |
+| Alpha | Toàn bộ 303 level reskin placeholder→final | Đủ bộ liveops mới: Daily Tasks + Daily Reward + Leaderboard (backend web) + booster mở khoá by ad/coin | +4 tuần |
 | Full Vision | 303 level polished + liveops mới hoàn chỉnh (+ id 304–314 nếu quyết bù content) | Tất cả features, audio polish, portal-ready | 2–3 tháng, team 1–2 người |
 
 ## Next Steps

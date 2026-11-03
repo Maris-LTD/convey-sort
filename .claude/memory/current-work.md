@@ -7,7 +7,7 @@ metadata:
 
 Status 2026-11-03: dự án đã di trú sang **WebGL** và gỡ SDK bên thứ ba (commit `d4198e67`), nền harness đã init (`8379c206`), ProjectVersion chốt 6000.3.11f1 (`be928782`, đã push lên `develop`). Compile sạch, Editor ready.
 
-Studio pipeline: **đã onboard 2026-11-03** — rigor=standard, automation=guided, stage=concept, setup đã ghi. **Concept doc APPROVED (review round 3, reviewer độc lập): `Docs/design/gdd/game-concept.md`** — 5 pillars; MVP = WebGL ổn định **303 level** + story sửa **bug Lv304** (id 304–314 thiếu file, `LevelLoader` không skip → dead-end mềm); file mồ côi 340–344 chứa Chained (Open Question). Review report: `Docs/design/gdd/reviews/game-concept-review-2026-11-03.md`. Bước tiếp theo: `game-systems` — CHẶN bởi spike ad SDK web (Poki/CrazyGames).
+Studio pipeline: **đã onboard 2026-11-03** — rigor=standard, automation=guided, stage=concept, setup đã ghi. **Concept doc: `Docs/design/gdd/game-concept.md`** — 5 pillars; MVP = WebGL đo được (Lv1/150/300) cho **303 level** + story sửa **bug Lv304** (id 304–314 thiếu file, `LevelLoader` không skip → dead-end mềm). Review: `Docs/design/gdd/reviews/game-concept-review-2026-11-03.md`. ** QUYẾT ĐỊNH LIVEOPS 2026-11-03 (user)**: TẮT TOÀN BỘ module liveops cũ; làm mới **Daily Tasks + Daily Reward + Leaderboard + booster mở khoá bằng rewarded ad/coin** (chưa có trong code; Leaderboard cần backend). Bước tiếp theo: `game-systems` — CHẶN bởi spike ad SDK web (Poki/CrazyGames).
 
 Known gaps / việc tồn:
 - Rác SDK cũ còn trong repo: `.csproj` stale ở root (AdjustSdk, Firebase, Xsolla, MaxSdk, Amobear, Google.Play...), `Assets\Firebase\`, `Assets\Editor\DisableBitcode.cs` (namespace Facebook.Unity), `BallSortKeyStore.keystore`, `Tools\upload-crashlytics-symbols.ps1`.

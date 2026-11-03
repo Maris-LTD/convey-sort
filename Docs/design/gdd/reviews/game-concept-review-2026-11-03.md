@@ -1,6 +1,12 @@
-# Review — game-concept — 2026-11-03 — Verdict: APPROVED (round 3)
+# Review — game-concept — 2026-11-03 — Verdict: APPROVED (final, round 5)
 > Round 1: NEEDS REVISION (3 blockers) · Round 2: NEEDS REVISION (1 new blocker: claim "hash-loop skip an toàn" trái code) · Round 3: **APPROVED** — mọi blocker đã sửa, 2 RECOMMENDED cuối đã áp. Document hash round 3: c8ac472250663c8a0e812d3043cf81204f8ce814 (+ sửa nhỏ sau review, chưa hash lại).
 > BUG ghi nhận có chủ đích: id 304–314 thiếu file, LevelLoader không skip → dead-end Lv304 — user chốt "ghi bug + story sửa" 2026-11-03; file mồ côi 340–344 (Chained), 360, 374 + hard-variants đưa vào Open Question.
+
+# Review — game-concept — 2026-11-03 — Verdict: APPROVED (round 5, final)
+Document hash cuối: b77bc51afcd9717f28d19b19ee58ded473f70499 (Status: Approved trong header doc)
+> Round 5: APPROVED — a/b/c/d đều Yes; 2 RECOMMENDED cuối (chú thích DailyBonus ở Session-Level, trỏ venue hash-loop về OQ#4) đã áp. Scope signal S.
+
+> Round 4 (doc hash ed90c9f9, sau 2 fix round 3): **NEEDS REVISION** — 1 blocker mới: MVP#4 "liveops không phù hợp" phụ thuộc danh sách chưa chốt trong khi OQ ghi "không chặn". **Đã giải quyết bằng quyết định user 2026-11-03**: TẮT TOÀN BỘ liveops cũ (flag OFF trong ModuleInstaller); liveops MỚI = Daily Tasks + Daily Reward + Leaderboard + booster mở khoá bằng rewarded ad/coin. 6 RECOMMENDED đã áp: 0.txt vào danh sách mồ côi; Chained chỉ 340–343; speed 7.0–8.0; MVP#1 nêu Lv1/Lv150/Lv300 + định nghĩa load/fps đo được; Pillar 3 mở rộng "mọi trạng thái không chơi tiếp được" (phủ bug Lv304); thêm market risk tên SheepSort/羊了个羊; memory sync 303 + hook chạm-thả.
 
 ## Lịch sử round 1 (giữ nguyên findings bên dưới)
 Document: Docs/design/gdd/game-concept.md (git hash-object a38c83ec2bb4dc36ccdf5712f78b295eceea94f6)
