@@ -16,7 +16,7 @@ Studio pipeline: **đã onboard 2026-11-03** — rigor=standard, automation=guid
 4. Tab Leaderboard hoạt động offline không backend. [Hoàn thành Story 003]
 5. Booster giữ nguyên mốc Lv4/8/15/18 + giá coin/ad (`GameConfigAdapter.cs:43–81`).
 6. Không đụng core loop/economy/303 level.
-Trạng thái: Epic `game-flow-simplification` đã COMPLETE (4/4 stories). Epic `level-content-integrity` đã COMPLETE (2/2 stories: sửa bug Lv304 + 9/9 unit tests pass). Tiếp theo: Epic `webgl-build-budget` hoặc `rewarded-ads-web`.
+Trạng thái: Epic `game-flow-simplification` đã COMPLETE (4/4 stories). Epic `level-content-integrity` đã COMPLETE (2/2 stories: sửa bug Lv304 + 9/9 unit tests pass). Đã tạo 7 Epics mới theo chỉ thị user (2026-11-04): home-navigation-settings, booster-streamlining, outgame-ui-leaderboard, ingame-ui-redesign, gameflow-popups-redesign, daily-reward-system, daily-tasks-system. Sẵn sàng bóc tách stories cho Epic đầu tiên: home-navigation-settings.
 
 Known gaps / việc tồn:
 - Rác SDK cũ còn trong repo: `.csproj` stale ở root (AdjustSdk, Firebase, Xsolla, MaxSdk, Amobear, Google.Play...), `Assets\Firebase\`, `Assets\Editor\DisableBitcode.cs` (namespace Facebook.Unity), `BallSortKeyStore.keystore`, `Tools\upload-crashlytics-symbols.ps1`.

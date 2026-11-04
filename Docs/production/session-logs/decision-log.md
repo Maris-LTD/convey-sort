@@ -14,3 +14,11 @@
 - **Story 004 CLOSED & Epic Sprint 0 COMPLETE**: Regression luồng phẳng Home ↔ In-game + smoke. Dọn sạch missing prefab `AnalyticManager` trong `Loading.unity`, `unity-harness all` (414 tests PASS), `unity-harness smoke` PASS (0 errors). User xác nhận luồng game chạy ổn định. Hoàn thành 4/4 stories của Epic `game-flow-simplification`.
 - **Epic level-content-integrity (Story 001 CLOSED)**: Đã sửa `LevelLoader.MaxBundledLevels = 303` (khớp với tài nguyên 1..303 thật), bổ sung cơ chế fallback Level 1 an toàn và bộ unit test `LevelLoaderTests.cs` (8/8 pass) quét toàn diện từ level 1 đến 1000. `unity-harness all` đạt 422 tests PASS, `smoke` PASS.
 - **Epic level-content-integrity (Story 002 CLOSED & EPIC COMPLETE)**: Kiểm tra hồi quy Gameplay & Level 304+. Thêm assert cấu trúc holders cho Level 304 và 1000, 423/423 test PASS, `unity-harness smoke` PASS 0 errors. Toàn bộ 2/2 stories của Epic `level-content-integrity` đã hoàn thành.
+- **Tạo 7 Epics mới theo yêu cầu user (2026-11-04)**:
+  1. `home-navigation-settings`: Home 3 tab (Leaderboard -> Home -> Settings).
+  2. `booster-streamlining`: Tắt Undo & Shuffle, giữ AddSlot & RemoveColor.
+  3. `outgame-ui-leaderboard`: Redesign UI Outgame & Logic Leaderboard.
+  4. `ingame-ui-redesign`: Redesign UI InGame.
+  5. `gameflow-popups-redesign`: Redesign Popup Victory/Lose/Pause.
+  6. `daily-reward-system`: Tính năng điểm danh hàng ngày 7 ngày.
+  7. `daily-tasks-system`: Tính năng nhiệm vụ hàng ngày.
