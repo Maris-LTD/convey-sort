@@ -2,10 +2,10 @@
 Updated: 2026-11-04
 Branch: develop
 Current story: none
-Current task: game-done - Docs/production/epics/game-flow-simplification/story-004-flow-regression.md closed: COMPLETE (Epic game-flow-simplification COMPLETE)
-Next step: game-tasks Docs/production/epics/level-content-integrity/EPIC.md
+Current task: game-done - Epic level-content-integrity COMPLETE (2/2 stories Complete)
+Next step: game-tasks Docs/production/epics/webgl-build-budget/EPIC.md (hoặc rewarded-ads-web)
 Blocked on: nothing
 Files in progress: none
-Run result: OBSERVED - unity-harness all PASS (414 tests), smoke PASS (0 errors), user playtest confirmed flat flow
+Run result: OBSERVED - unity-harness all PASS (423 tests), smoke PASS (0 errors)
 Open questions: none
 <!-- /CHECKPOINT -->

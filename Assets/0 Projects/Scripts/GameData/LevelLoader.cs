@@ -8,13 +8,18 @@ namespace BallSort.GameData
 {
     public static class LevelLoader
     {
-        public const int MaxBundledLevels = 314;
+        public const int MaxBundledLevels = 303;
         public const int RepeatMinLevelIndex = 20;
 
         public static LevelData Load(int levelIndex)
         {
             int playable = ToPlayablePosition(levelIndex);
-            return LoadBundled(playable);
+            var data = LoadBundled(playable);
+            if (data == null && playable != 1)
+            {
+                data = LoadBundled(1);
+            }
+            return data;
         }
 
         public static int ToPlayablePosition(int levelIndex)

@@ -3,8 +3,8 @@
 > **Layer**: Core
 > **GDD**: none yet (scope từ `Docs/design/gdd/game-concept.md`: bug Lv304 + hash-loop)
 > **Code area**: `Assets/0 Projects/Scripts/GameData/LevelLoader.cs`, `Assets/0 Projects/Scripts/Gameplay/Boostrap/GameplayBoostrap.cs`, `Assets/0 Projects/Resources/Levels/`
-> **Status**: Ready
-> **Stories**: Not yet created — run `game-tasks level-content-integrity`
+> **Status**: Complete
+> **Stories**: 2 — see table
 
 ## Overview
 
@@ -33,6 +33,13 @@ This epic is complete when:
 - `unity-harness all` passes.
 - Gap: GDD level-data chưa viết; LevelBalance re-shuffle chưa xét tương tác (nhắc trong story).
 
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Sửa ranh giới MaxBundledLevels và cơ chế lặp level an toàn trong LevelLoader](story-001-fix-level-bounds.md) | Logic | **Complete** | N/A |
+| 002 | [Kiểm tra hồi quy Gameplay & xác thực Level 304+ với unity-harness](story-002-gameplay-regression.md) | Integration | **Complete** | N/A |
+
 ## Next Step
 
-Run `game-tasks level-content-integrity` to break this epic into implementable stories.
+`game-dev Docs/production/epics/level-content-integrity/story-001-fix-level-bounds.md`
