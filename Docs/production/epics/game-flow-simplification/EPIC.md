@@ -3,7 +3,7 @@
 > **Layer**: Feature
 > **GDD**: none yet (scope từ `Docs/design/gdd/game-concept.md` mục "Sprint 0" — user chốt 2026-11-03)
 > **Code area**: `Assets/Modules/GameFlow/` (Home tabs), `Assets/0 Projects/Scripts/Adapter/ModuleInstaller.cs`, `Assets/Scenes/Home.unity`
-> **Status**: Ready
+> **Status**: Complete
 > **Stories**: 4 — see table
 
 ## Overview
@@ -42,9 +42,9 @@ This epic is complete when:
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
 | 001 | [Tắt module liveops cũ bằng gate dữ liệu](story-001-module-gate.md) | Integration | **Complete** | N/A |
-| 002 | [Ẩn tab Shop/Journey/Other trên Home](story-002-hide-tabs.md) | UI | Ready | N/A |
-| 003 | [Leaderboard placeholder hoạt động offline](story-003-leaderboard-placeholder.md) | Logic | Ready | N/A |
-| 004 | [Regression luồng phẳng Home↔In-game + smoke](story-004-flow-regression.md) | Integration | Ready | N/A |
+| 002 | [Ẩn tab Shop/Journey/Other trên Home](story-002-hide-tabs.md) | UI | **Complete** | N/A |
+| 003 | [Leaderboard placeholder hoạt động offline](story-003-leaderboard-placeholder.md) | Logic | **Complete** | N/A |
+| 004 | [Regression luồng phẳng Home↔In-game + smoke](story-004-flow-regression.md) | Integration | **Complete** | N/A |
 
 ## Next Step
 

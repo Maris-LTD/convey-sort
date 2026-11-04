@@ -9,13 +9,14 @@ Status 2026-11-03: dự án đã di trú sang **WebGL** và gỡ SDK bên thứ 
 
 Studio pipeline: **đã onboard 2026-11-03** — rigor=standard, automation=guided, stage=concept, setup đã ghi. **Concept doc APPROVED (5 rounds): `Docs/design/gdd/game-concept.md`** — 5 pillars; MVP = WebGL đo được (Lv1/150/300) cho **303 level** + story sửa **bug Lv304** (id 304–314 thiếu file, `LevelLoader` không skip → dead-end mềm). Review: `Docs/design/gdd/reviews/game-concept-review-2026-11-03.md`. **QUYẾT ĐỊNH LIVEOPS (user 2026-11-03)**: TẮT TOÀN BỘ module liveops cũ; liveops mới = **Daily Tasks + Daily Reward + Leaderboard + booster mở khoá bằng rewarded ad/coin** (chưa có code; Leaderboard cần backend).
 
-## Sprint 0 — ĐƠN GIẢN HÓA LUỒNG (user chốt 2026-11-03; chi tiết trong game-concept.md mục "Sprint 0")
-1. Ẩn tab Shop/Journey/Other (`PageIds.cs`), giữ Home(Play) + Leaderboard (mock placeholder); ẩn bằng disabled, không xóa scene/code.
-2. `ModuleInstaller.cs:10–16` flag-off WelcomeBack/MagicStreak/Journey/DailyBonus/Chest/BattlePass; giữ Leaderboard.
-3. Luồng phẳng Home→Play→in-game→Home, hết popup chặn.
-4. Booster giữ nguyên mốc Lv4/8/15/18 + giá coin/ad (`GameConfigAdapter.cs:43–81`).
-5. Không đụng core loop/economy/303 level.
-Trạng thái: đang chạy pipeline `game-epics` → `game-tasks` → `game-dev`. User cho phép tự chạy tiếp không cần hỏi.
+## Sprint 0 — ĐƠN GIẢN HÓA LUỒNG (HOÀN THÀNH 2026-11-04)
+1. Ẩn tab Shop/Journey/Other (`PageIds.cs`), giữ Home(Play) + Leaderboard (mock placeholder); ẩn bằng disabled, không xóa scene/code. [Hoàn thành Story 002 ngày 2026-11-04 qua HomeTabsGate + HomeTabsGateTests]
+2. `ModuleInstaller.cs:10–16` flag-off WelcomeBack/MagicStreak/Journey/DailyBonus/Chest/BattlePass; giữ Leaderboard. [Hoàn thành Story 001]
+3. Luồng phẳng Home→Play→in-game→Home, hết popup chặn. [Hoàn thành Story 004]
+4. Tab Leaderboard hoạt động offline không backend. [Hoàn thành Story 003]
+5. Booster giữ nguyên mốc Lv4/8/15/18 + giá coin/ad (`GameConfigAdapter.cs:43–81`).
+6. Không đụng core loop/economy/303 level.
+Trạng thái: Epic `game-flow-simplification` đã COMPLETE (4/4 stories). Bước tiếp theo: Epic `level-content-integrity` (sửa bug Lv304 thiếu file content).
 
 Known gaps / việc tồn:
 - Rác SDK cũ còn trong repo: `.csproj` stale ở root (AdjustSdk, Firebase, Xsolla, MaxSdk, Amobear, Google.Play...), `Assets\Firebase\`, `Assets\Editor\DisableBitcode.cs` (namespace Facebook.Unity), `BallSortKeyStore.keystore`, `Tools\upload-crashlytics-symbols.ps1`.
@@ -26,6 +27,8 @@ Known gaps / việc tồn:
 
 Verification tricks learned: harness smoke chạy scene `Loading` với `runInBackground: true`, không cần Editor focus.
 
-User preferences: chưa ghi nhận gì thêm (project language: vi).
+User preferences:
+- Project language: vi.
+- QA & Verification: User tự nghiệm thu trực tiếp trên Editor / Play mode; miễn chụp ảnh evidence; agent chỉ báo cáo kết quả cuối cùng và danh sách thay đổi.
 
 **How to apply:** update file này mỗi khi milestone xong hoặc user feedback. Related: [[architecture]], [[tech-setup]].

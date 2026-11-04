@@ -6,3 +6,9 @@
 - **Liveops**: TẮT TOÀN BỘ module cũ (WelcomeBack, MagicStreak, Journey, DailyBonus, Chest, BattlePass); liveops mới = Daily Tasks + Daily Reward + Leaderboard + booster mở khoá bằng rewarded ad/coin (tier sau, chặn bởi spike ad SDK web).
 - **Sprint 0 (đơn giản hóa luồng)**: ẩn tab Shop/Journey/Other (giữ code, không xóa scene), giữ tab Leaderboard chạy mock placeholder; luồng Home→Play→in-game phẳng; booster giữ nguyên mốc level/giá hiện tại. Không đụng core loop, economy, 303 level.
 - Automation=guided, rigor=standard, stage=concept (settings đã lưu `.unity-harness/config.json`).
+
+## 2026-11-04
+- **Verification & QA rule (User directive)**: User trực tiếp nghiệm thu trên Editor / Play mode. Miễn chụp file ảnh screenshot bằng chứng (evidence screenshots waived); agent chỉ cần báo cáo kết quả cuối cùng và danh sách thay đổi.
+- **Story 002 CLOSED**: Ẩn tab Shop/Journey/Other trên Home, chỉ giữ Home + Leaderboard bằng `HomeTabsGate`, unit tests 9/9 passed, user đã kiểm tra thực tế.
+- **Story 003 CLOSED**: Leaderboard placeholder offline — user kiểm tra thực tế xác nhận tab Leaderboard đã hoạt động bình thường, không crash, không cần viết thêm code.
+- **Story 004 CLOSED & Epic Sprint 0 COMPLETE**: Regression luồng phẳng Home ↔ In-game + smoke. Dọn sạch missing prefab `AnalyticManager` trong `Loading.unity`, `unity-harness all` (414 tests PASS), `unity-harness smoke` PASS (0 errors). User xác nhận luồng game chạy ổn định. Hoàn thành 4/4 stories của Epic `game-flow-simplification`.
