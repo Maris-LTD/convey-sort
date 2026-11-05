@@ -55,7 +55,7 @@ namespace Games.Modules.GameFlow
             if (elementId != null)
                 GameFlowAnalytics.Click(elementId);
 
-            PageManager.Instance.Open(targetPage);
+            PageManager.Instance.Open(targetPage, force: true);
         }
     }
 }

@@ -3,8 +3,8 @@
 > **Layer**: Feature
 > **GDD**: none yet
 > **Code area**: `Assets/Modules/GameFlow/`, `Assets/Scenes/Home.unity`
-> **Status**: In Progress
-> **Stories**: 1 complete, 1 draft — see table
+> **Status**: Complete
+> **Stories**: 2 complete — see table
 
 ## Overview
 
@@ -14,7 +14,7 @@ Thiết lập thanh điều hướng bottom tab bar trên màn hình Home với 
 
 | ADR | Decision summary | Engine risk |
 |-----|------------------|-------------|
-| none yet | Đổi thứ tự tab thành Leaderboard, Home, Settings qua HomeTabsGate | LOW |
+| none yet | Đổi thứ tự tab thành Leaderboard, Home, Settings qua HomeTabsGate và tích hợp SettingsPage | LOW |
 
 ## Requirements
 
@@ -36,8 +36,8 @@ This epic is complete when:
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
 | 001 | [Cập nhật thứ tự 3 tab Home (Leaderboard -> Home -> Settings) và logic Gate](story-001-three-tabs-order.md) | Logic | Complete | N/A |
-| 002 | [Tích hợp trang Settings vào tab thứ 3 trên Home](story-002-settings-page-integration.md) | Integration | Ready | N/A |
+| 002 | [Tích hợp trang Settings vào tab thứ 3 trên Home](story-002-settings-page-integration.md) | Integration | Complete | N/A |
 
 ## Next Step
 
-`game-dev Docs/production/epics/home-navigation-settings/story-002-settings-page-integration.md`
+Epic hoàn thành. Chuyển sang Epic tiếp theo: `booster-streamlining` (Tắt booster undo và shuffle).

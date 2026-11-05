@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!1 &167133679114518511
 GameObject:
@@ -468,7 +468,7 @@ MonoBehaviour:
     page: {fileID: 7660192446603941137}
   - pageId: Journey
     page: {fileID: 0}
-  - pageId: SomethingIdkReplaceLater
+  - pageId: Settings
     page: {fileID: 8306696273735512279}
   tabVisuals:
   - {fileID: 9093028840080254332}
@@ -766,9 +766,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 4720419129203928246}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 98d601927f3c0b44cb04e77850a882f3, type: 3}
+  m_Script: {fileID: 11500000, guid: be4771567fcd6dd408978584f5a834a4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MNV.SlidePage
+  m_EditorClassIdentifier: Games.Modules.GameFlow::SettingsPage
   duration: 0.25
 --- !u!1 &5017127567467060401
 GameObject:

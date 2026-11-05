@@ -1,7 +1,7 @@
 # Story 002: Tích hợp trang Settings vào tab thứ 3 trên Home
 
 > **Epic**: Cấu hình Navigation Home 3 Tabs & Trang Settings
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: 1 ngày
@@ -10,20 +10,21 @@
 
 ## Context
 
-**Design source**: Yêu cầu người dùng (Tab 3 là Settings: âm thanh, nhạc nền, rung/haptic)
+**Design source**: Yêu cầu người dùng (Tab 3 là Settings: âm thanh, nhạc nền, rung/haptic, thông tin game)
 **Requirement**: AC-3 của EPIC `home-navigation-settings`
 
 **ADR Governing Implementation**: N/A
-**ADR Decision Summary**: Tích hợp màn hình/trang Settings vào page thứ 3 (`PageIds.Settings`), liên kết với các dịch vụ âm thanh (`IGameAudio`), rung (`IGameHaptic`) và hiển thị thông tin phiên bản.
+**ADR Decision Summary**: Tích hợp màn hình/trang Settings vào page thứ 3 (`PageIds.Settings`), liên kết với các dịch vụ âm thanh (`IFeedbackSettings`), rung (`IGameHaptic`), thông báo (`INotificationPermission`) và hiển thị thông tin phiên bản. Cập nhật nhãn tab: Trái = Leaderboard, Phải = Settings.
 
 **Engine**: Unity 6000.3.11f1 | **Risk**: LOW
 
 ## Acceptance Criteria
 
-- [ ] Page thứ 3 hiển thị đầy đủ giao diện Settings khi chuyển sang tab Settings.
-- [ ] Các toggle Sound, Music, Haptic điều khiển đúng trạng thái và lưu trữ vào save data/player prefs.
-- [ ] Nút hoặc giao diện chuyển đổi giữa các tab hoạt động mượt mà.
-- [ ] `unity-harness all` (rules, compile, tests) và `smoke` đạt PASS 100%.
+- [x] Page thứ 3 hiển thị đầy đủ giao diện Settings khi chuyển sang tab Settings qua component `SettingsPage : SlidePage`.
+- [x] Các toggle Sound, Music, Haptic điều khiển đúng trạng thái và lưu trữ qua `IFeedbackSettings`.
+- [x] Nhãn Text của bottom tabs được cập nhật chính xác: Trái = `Leaderboard`, Giữa = `Home`, Phải = `Settings`.
+- [x] Unit/Integration test trong `SettingsPageTests.cs` đạt 100% PASS (4/4 tests).
+- [x] `unity-harness all` (rules, compile, tests: 428/428 total) và `smoke` đạt PASS 100% (0 errors).
 
 ## Out of Scope
 
@@ -34,8 +35,12 @@
 **Story Type**: Integration
 **Required evidence**: Unit/Integration test và kiểm tra Play mode không lỗi.
 
+**Evidence**:
+- `unity-harness all`: PASS (rules 2 files, compile OK, 428 tests PASS bao gồm 14/14 Games.Modules.GameFlow.Tests).
+- `unity-harness smoke`: PASS (target scene Play sau 11s, 0 console errors, 0 missing scripts).
+- User tự nghiệm thu trực tiếp trên Editor / Play mode theo thỏa thuận.
+
 ## Dependencies
 
 - Depends on: Story 001 (Đã hoàn thành)
 - Unlocks: Đóng epic `home-navigation-settings`
-

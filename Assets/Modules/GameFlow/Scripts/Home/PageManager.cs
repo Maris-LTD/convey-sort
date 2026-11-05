@@ -84,7 +84,7 @@ namespace Games.Modules.GameFlow
         {
             if (page == null || !pageIndexes.ContainsKey(pageId)) return;
             pageDict[pageId] = page;
-            if (page != currentPage) page.gameObject.SetActive(false);
+            if (page != currentPage && !page.IsActivating) page.gameObject.SetActive(false);
         }
 
         private void Start()
