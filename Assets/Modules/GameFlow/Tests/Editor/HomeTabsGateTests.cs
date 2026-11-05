@@ -11,14 +11,27 @@ namespace Games.Modules.GameFlow.Tests
             PageIds.Shop,
             PageIds.Leaderboard,
             PageIds.Journey,
+            PageIds.Settings,
             PageIds.Other,
         };
 
         [Test]
-        public void HomeAndLeaderboard_AreEnabled()
+        public void ActiveTabOrder_IsLeaderboardHomeSettings()
+        {
+            IReadOnlyList<string> order = HomeTabsGate.ActiveTabOrder;
+
+            Assert.AreEqual(3, order.Count);
+            Assert.AreEqual(PageIds.Leaderboard, order[0]);
+            Assert.AreEqual(PageIds.Home, order[1]);
+            Assert.AreEqual(PageIds.Settings, order[2]);
+        }
+
+        [Test]
+        public void HomeLeaderboardSettings_AreEnabled()
         {
             Assert.IsTrue(HomeTabsGate.IsTabEnabled(PageIds.Home));
             Assert.IsTrue(HomeTabsGate.IsTabEnabled(PageIds.Leaderboard));
+            Assert.IsTrue(HomeTabsGate.IsTabEnabled(PageIds.Settings));
         }
 
         [Test]
@@ -30,13 +43,14 @@ namespace Games.Modules.GameFlow.Tests
         }
 
         [Test]
-        public void EnabledSetFromKnownPageIds_IsExactlyHomeAndLeaderboard()
+        public void EnabledSetFromKnownPageIds_IsExactlyHomeLeaderboardSettings()
         {
             List<string> enabled = HomeTabsGate.FilterEnabled(KnownPageIds);
 
-            Assert.AreEqual(2, enabled.Count);
+            Assert.AreEqual(3, enabled.Count);
             Assert.Contains(PageIds.Home, enabled);
             Assert.Contains(PageIds.Leaderboard, enabled);
+            Assert.Contains(PageIds.Settings, enabled);
         }
 
         [Test]
@@ -49,6 +63,7 @@ namespace Games.Modules.GameFlow.Tests
         public void DisabledCheck_IsCaseInsensitive()
         {
             Assert.IsFalse(HomeTabsGate.IsTabEnabled("shop"));
+            Assert.IsFalse(HomeTabsGate.IsTabEnabled("JOURNEY"));
         }
     }
 }

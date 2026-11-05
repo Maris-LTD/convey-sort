@@ -2,9 +2,9 @@
 
 > **Layer**: Feature
 > **GDD**: none yet
-> **Code area**: `Assets/Modules/GameFlow/`, `Assets/0 Projects/Scenes/Home.unity`
-> **Status**: Ready
-> **Stories**: Not yet created — run `game-tasks home-navigation-settings`
+> **Code area**: `Assets/Modules/GameFlow/`, `Assets/Scenes/Home.unity`
+> **Status**: In Progress
+> **Stories**: 1 complete, 1 draft — see table
 
 ## Overview
 
@@ -31,7 +31,13 @@ This epic is complete when:
 - 3 tab hoạt động đúng thứ tự, không lỗi console.
 - `unity-harness all` passes.
 
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Cập nhật thứ tự 3 tab Home (Leaderboard -> Home -> Settings) và logic Gate](story-001-three-tabs-order.md) | Logic | Complete | N/A |
+| 002 | [Tích hợp trang Settings vào tab thứ 3 trên Home](story-002-settings-page-integration.md) | Integration | Ready | N/A |
+
 ## Next Step
 
-Run `game-tasks home-navigation-settings` to break this epic into implementable stories.
-
+`game-dev Docs/production/epics/home-navigation-settings/story-002-settings-page-integration.md`
