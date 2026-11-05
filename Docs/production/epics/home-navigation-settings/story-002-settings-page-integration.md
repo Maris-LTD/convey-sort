@@ -44,3 +44,14 @@
 
 - Depends on: Story 001 (Đã hoàn thành)
 - Unlocks: Đóng epic `home-navigation-settings`
+
+## Completion Notes
+**Completed**: 2026-11-05
+**Criteria**: 5/5 passing
+**Harness**: unity-harness all PASS (rules, compile, 428/428 tests); smoke PASS (0 console errors, 0 missing scripts)
+**Run result**: OBSERVED - Loading→Play: first open of Settings tab renders baked Settings content (`Temp/harness/debug_final_first_open.png`); second open also OK
+**Deviations**: None (scope note: `Assets/Modules/Core/Ui/SlidePage.cs` touched, required for the first-open fix)
+**Test Evidence**: `Assets/Modules/GameFlow/Tests/Editor/SettingsPageTests.cs` 4/4 passed
+**Visual sign-off**: n/a (Integration; user confirmed 3 tabs + Settings content in Editor/Play mode)
+**Code Review**: inline review (unity-reviewer subagent unavailable: Windows EINVAL on agent id) 0 blocker / 0 major / 2 minor (notification toggle path untested; hardcoded "Ver : " label) LP-CODE-REVIEW skipped (lean)
+**Untested criteria**: none
