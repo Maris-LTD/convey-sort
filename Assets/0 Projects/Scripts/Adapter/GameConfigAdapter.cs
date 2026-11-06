@@ -120,7 +120,7 @@ namespace BallSort.Adapter
         {
             get
             {
-                const int defaultValue = LightViewModeUi;
+                const int defaultValue = LightViewModeWorld;
                 var remoteValue = RemoteConfigManager.GetInt("LightViewMode", defaultValue);
                 return remoteValue;
             }
