@@ -33,14 +33,18 @@ namespace BallSort.Gameplay
 
         private void HandleSetBooster()
         {
+            if (inputField == null || _boosterData == null)
+                return;
+
             if (!int.TryParse(inputField.text, out int target))
                 return;
 
             target = Mathf.Max(0, target);
 
-            for (int i = 0; i < AllBoosterTypes.Length; i++)
+            var activeBoosters = BoosterAvailability.ActiveBoosters;
+            for (int i = 0; i < activeBoosters.Count; i++)
             {
-                BoosterType type = AllBoosterTypes[i];
+                BoosterType type = activeBoosters[i];
                 int current = _boosterData.GetBoosterAmount(type);
 
                 if (target > current)

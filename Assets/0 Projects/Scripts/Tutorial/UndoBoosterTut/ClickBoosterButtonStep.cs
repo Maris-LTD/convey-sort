@@ -25,9 +25,12 @@ namespace BallSort.Tutorial
 
         private Coroutine _setupMaskCoroutine;
 
+        public BoosterType BoosterType => boosterType;
+
         public override void Initialize()
         {
-            _maskCanvasGroup = maskRect.GetComponent<CanvasGroup>();
+            if (maskRect != null)
+                _maskCanvasGroup = maskRect.GetComponent<CanvasGroup>();
         }
 
         public override void Dispose()
@@ -37,24 +40,42 @@ namespace BallSort.Tutorial
 
         public override void Run()
         {
+            if (!BoosterAvailability.IsEnabled(boosterType))
+            {
+                if (_gameStatusService != null)
+                    _gameStatusService.IsInputLocked = false;
+
+                _eventBus?.Publish(new HolderFocusEvent { holderId = -1 });
+                gameObject.SetActive(false);
+                onNextStep?.Invoke();
+                return;
+            }
+
             this.gameObject.SetActive(true);
 
-            _gameStatusService.IsInputLocked = true;
-            _eventBus.Publish(new HolderFocusEvent { holderId = -2 });
+            if (_gameStatusService != null)
+                _gameStatusService.IsInputLocked = true;
 
-            _setupMaskCoroutine  = StartCoroutine(SetUpMaskCoroutine());
+            _eventBus?.Publish(new HolderFocusEvent { holderId = -2 });
+
+            _setupMaskCoroutine = StartCoroutine(SetUpMaskCoroutine());
         }
 
         public override void End()
         {
             this.gameObject.SetActive(false);
-            StopCoroutine(_setupMaskCoroutine);
-            _setupMaskCoroutine = null;
+            if (_setupMaskCoroutine != null)
+            {
+                StopCoroutine(_setupMaskCoroutine);
+                _setupMaskCoroutine = null;
+            }
             _boosterClickSubscription?.Dispose();
+            _boosterClickSubscription = null;
 
-            _eventBus.Publish(new BoosterFocusEvent { BoosterType = boosterType, Focused = false });
-            _eventBus.Publish(new HolderFocusEvent { holderId = -1 });
-            _gameStatusService.IsInputLocked = false;
+            _eventBus?.Publish(new BoosterFocusEvent { BoosterType = boosterType, Focused = false });
+            _eventBus?.Publish(new HolderFocusEvent { holderId = -1 });
+            if (_gameStatusService != null)
+                _gameStatusService.IsInputLocked = false;
 
             HideUI();
         }
@@ -62,19 +83,28 @@ namespace BallSort.Tutorial
         private IEnumerator SetUpMaskCoroutine()
         {
             yield return new WaitForSeconds(delayTime);
-            var response = _requestBus.Request<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(
-                new GetBoosterButtonRectRequest { BoosterType = boosterType });
+            var response = _requestBus != null
+                ? _requestBus.Request<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(
+                    new GetBoosterButtonRectRequest { BoosterType = boosterType })
+                : new BoosterButtonRectResponse { Found = false };
 
             if (!response.Found)
+            {
+                if (_gameStatusService != null)
+                    _gameStatusService.IsInputLocked = false;
+
+                _eventBus?.Publish(new HolderFocusEvent { holderId = -1 });
+                onNextStep?.Invoke();
                 yield break;
+            }
 
             SetupMaskPosition(response.WorldPosition, response.SizeDelta);
             ShowUI();
 
-            _eventBus.Publish(new BoosterFocusEvent { BoosterType = boosterType, Focused = true });
+            _eventBus?.Publish(new BoosterFocusEvent { BoosterType = boosterType, Focused = true });
 
             _boosterClickSubscription =
-                _eventBus.SubscribeAsDisposable<RequestUseBoosterEvent>(OnBoosterButtonClick);
+                _eventBus?.SubscribeAsDisposable<RequestUseBoosterEvent>(OnBoosterButtonClick);
         }
 
         private void SetupMaskPosition(Vector3 buttonWorldPos, Vector2 buttonSizeDelta)
@@ -102,7 +132,8 @@ namespace BallSort.Tutorial
 
         private void ShowUI()
         {
-            maskRect.gameObject.SetActive(true);
+            if (maskRect != null)
+                maskRect.gameObject.SetActive(true);
 
             if (_maskCanvasGroup != null)
                 _maskCanvasGroup.DOFade(1, 0.2f);
@@ -110,7 +141,8 @@ namespace BallSort.Tutorial
 
         private void HideUI()
         {
-            maskRect.gameObject.SetActive(false);
+            if (maskRect != null)
+                maskRect.gameObject.SetActive(false);
             
             if (_maskCanvasGroup != null)
                 _maskCanvasGroup.alpha = 0f;

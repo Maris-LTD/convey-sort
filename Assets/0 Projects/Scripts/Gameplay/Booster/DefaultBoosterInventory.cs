@@ -52,7 +52,7 @@ namespace BallSort.Gameplay
 
         public void InitialBoosterData()
         {
-            foreach (BoosterType boosterType in Enum.GetValues(typeof(BoosterType)))
+            foreach (BoosterType boosterType in BoosterAvailability.ActiveBoosters)
             {
                 var boosterData = _boosterData.GetBoosterData(boosterType);
                 if (boosterData is { isCollectDefault: false })

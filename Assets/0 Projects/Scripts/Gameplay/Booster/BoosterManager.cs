@@ -10,17 +10,11 @@ namespace BallSort.Gameplay
 {
     public class BoosterManager : MonoBehaviour, IBoosterContext
     {
-        private enum State
-        {
-            Idle,
-            PreUse,
-            Applying
-        }
+        private enum State { Idle, PreUse, Applying }
 
         private State _state;
         private ABaseBooster _active;
         private readonly Dictionary<BoosterType, BoosterPreUseUI> _preUseUIs = new();
-
         private Dictionary<BoosterType, ABaseBooster> _boosters;
         
         [Inject] private readonly IBoosterInventory _inventory;
@@ -33,7 +27,6 @@ namespace BallSort.Gameplay
         private RectTransform _sourceRect;
 
         public IHolderService HolderService => _holderService;
-
         public IBoosterInventory Inventory => _inventory;
         public bool IsPreUse => _state == State.PreUse;
         public ABaseBooster ActiveBooster => _active;
@@ -43,9 +36,7 @@ namespace BallSort.Gameplay
             if (_boosters != null) return;
 
             _inventory.InitialBoosterData();
-            
             _state = State.Idle;
-        
             _boosters = new Dictionary<BoosterType, ABaseBooster>
             {
                 { BoosterType.Undo, new UndoBooster() },
@@ -55,9 +46,7 @@ namespace BallSort.Gameplay
             };
 
             foreach (var kvp in _boosters)
-            {
                 kvp.Value.Initialize(this);
-            }
 
             _eventBus.Subscribe<RequestUseBoosterEvent>(OnRequestUseBooster);
             _eventBus.Subscribe<MoverPointerDownEvent>(OnMoverPointerDown);
@@ -66,6 +55,8 @@ namespace BallSort.Gameplay
 
         private void OnRequestUseBooster(RequestUseBoosterEvent evt)
         {
+            if (!BoosterAvailability.IsEnabled(evt.type)) return;
+
             _isFreeBooster = evt.isFreeBooster;
             _sourceRect = evt.sourceRect;
             UseBooster(evt.type, _isFreeBooster);
@@ -78,9 +69,7 @@ namespace BallSort.Gameplay
 
             var target = new BoosterTarget(evt.Holder);
             if (_active.IsValidTarget(target))
-            {
                 ApplyActiveBooster(target, _isFreeBooster);
-            }
         }
 
         private void OnMoverPointerDown(MoverPointerDownEvent evt)
@@ -93,22 +82,20 @@ namespace BallSort.Gameplay
 
             var target = new BoosterTarget(holder);
             if (_active.IsValidTarget(target))
-            {
                 ApplyActiveBooster(target, _isFreeBooster);
-            }
         }
 
         public void RegisterPreUseUI(BoosterType type, BoosterPreUseUI preUseUI)
         {
             _preUseUIs[type] = preUseUI;
             if (preUseUI != null)
-            {
                 preUseUI.Hide();
-            }
         }
 
         public void UseBooster(BoosterType type, bool isFreeUse)
         {
+            if (!BoosterAvailability.IsEnabled(type)) return;
+
             if (_state != State.Idle)
             {
                 Debug.LogWarning($"[BoosterManager] Cannot use booster in current state: {_state}");
@@ -149,22 +136,16 @@ namespace BallSort.Gameplay
             if (_preUseUIs.TryGetValue(type, out var preUseUI) && preUseUI != null)
             {
                 if (booster.TargetKind == BoosterTargetKind.None)
-                {
                     preUseUI.Show(isFreeUse, CancelBooster, () => ApplyActiveBooster(BoosterTarget.None, isFreeUse));
-                }
                 else
-                {
                     preUseUI.Show(isFreeUse, CancelBooster);
-                }
             }
             else
             {
                 Debug.LogWarning($"[BoosterManager] PreUse UI for booster {type} is not registered!");
                 // Fallback to direct apply if UI is missing
                 if (booster.TargetKind == BoosterTargetKind.None)
-                {
                     ApplyActiveBooster(BoosterTarget.None, isFreeUse);
-                }
             }
         }
 
@@ -194,12 +175,8 @@ namespace BallSort.Gameplay
         {
             if (_state != State.PreUse || _active == null) return;
 
-        
             _state = State.Applying;
-
             var type = _active.BoosterType;
-
-            _state = State.Applying;
 
             if (_preUseUIs.TryGetValue(type, out var preUseUI) && preUseUI != null)
             {

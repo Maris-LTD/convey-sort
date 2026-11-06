@@ -26,38 +26,81 @@ namespace BallSort.Gameplay
         [Inject] private readonly IBoosterInventory _inventory;
         [Inject] private readonly BoosterManager _boosterManager;
         
+        private bool _isHandlerRegistered;
+
         private void Awake()
         {
-            _requestBus.RegisterHandler<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(HandleGetBoosterButtonRect);
+            ApplyButtonAvailability();
+            EnsureRequestHandlerRegistered();
         }
 
         private void OnDestroy()
         {
-            _requestBus.UnregisterHandler<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(HandleGetBoosterButtonRect);
+            if (_isHandlerRegistered && _requestBus != null)
+            {
+                _requestBus.UnregisterHandler<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(HandleGetBoosterButtonRect);
+                _isHandlerRegistered = false;
+            }
         }
 
         public void Initialize()
         {
-            if (buttonMappings == null || configData == null) return;
+            EnsureRequestHandlerRegistered();
+            if (buttonMappings == null) return;
+
+            ApplyButtonAvailability();
 
             foreach (var buttonMapping in buttonMappings)
             {
+                if (buttonMapping == null || !BoosterAvailability.IsEnabled(buttonMapping.type))
+                {
+                    continue;
+                }
+
                 var button = buttonMapping.buttonView;
-                if (button != null)
+                if (button != null && configData != null)
                 {
                     var data = configData.GetConfig(buttonMapping.type);
                     int quantity = _inventory?.GetDisplayQuantity(buttonMapping.type) ?? 0;
                     int levelUnlock = _inventory?.GetUnlockLevel(buttonMapping.type) ?? 0;
-                    bool isUnlocked = levelUnlock <= _gameUserData.Level;
-                    bool isFree = levelUnlock == _gameUserData.Level;
+                    int currentLevel = _gameUserData?.Level ?? 0;
+                    bool isUnlocked = levelUnlock <= currentLevel;
+                    bool isFree = levelUnlock == currentLevel;
                     
                     button.Initialize(buttonMapping.type, data, levelUnlock, quantity, isUnlocked, isFree);
                 }
 
-                if (_boosterManager != null)
+                if (_boosterManager != null && _gamePopup != null)
                 {
                     _boosterManager.RegisterPreUseUI(buttonMapping.type, GetBoosterPreUseUI(buttonMapping.type));
                 }
+            }
+        }
+
+        private void EnsureRequestHandlerRegistered()
+        {
+            if (_isHandlerRegistered || _requestBus == null)
+            {
+                return;
+            }
+
+            _requestBus.RegisterHandler<GetBoosterButtonRectRequest, BoosterButtonRectResponse>(HandleGetBoosterButtonRect);
+            _isHandlerRegistered = true;
+        }
+
+        private void ApplyButtonAvailability()
+        {
+            if (buttonMappings == null) return;
+
+            foreach (var buttonMapping in buttonMappings)
+            {
+                if (buttonMapping?.buttonView == null)
+                {
+                    continue;
+                }
+
+                bool isEnabled = BoosterAvailability.IsEnabled(buttonMapping.type);
+                buttonMapping.buttonView.gameObject.SetActive(isEnabled);
             }
         }
 
@@ -75,9 +118,17 @@ namespace BallSort.Gameplay
 
         private BoosterButtonRectResponse HandleGetBoosterButtonRect(GetBoosterButtonRectRequest request)
         {
+            if (!BoosterAvailability.IsEnabled(request.BoosterType) || buttonMappings == null)
+            {
+                return new BoosterButtonRectResponse { Found = false };
+            }
+
             foreach (var mapping in buttonMappings)
             {
-                if (mapping.type == request.BoosterType && mapping.buttonView != null)
+                if (mapping != null
+                    && mapping.type == request.BoosterType
+                    && mapping.buttonView != null
+                    && mapping.buttonView.gameObject.activeSelf)
                 {
                     var rectTransform = mapping.buttonView.GetComponent<RectTransform>();
                     if (rectTransform != null)
