@@ -1,0 +1,25 @@
+{
+  "name": "Games.Modules.DailyReward.Tests",
+  "rootNamespace": "Games.Modules.DailyReward.Tests",
+  "references": [
+    "Games.Modules.DailyReward",
+    "Games.Core",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
