@@ -18,6 +18,8 @@ Studio pipeline: **đã onboard 2026-11-03** — rigor=standard, automation=guid
 6. Không đụng core loop/economy/303 level.
 Trạng thái: Epic `game-flow-simplification` đã COMPLETE (4/4 stories). Epic `level-content-integrity` đã COMPLETE (2/2 stories: sửa bug Lv304 + 9/9 unit tests pass). Đã tạo 7 Epics mới theo chỉ thị user (2026-11-04): home-navigation-settings, booster-streamlining, outgame-ui-leaderboard, ingame-ui-redesign, gameflow-popups-redesign, daily-reward-system, daily-tasks-system. Sẵn sàng bóc tách stories cho Epic đầu tiên: home-navigation-settings.
 
+2026-11-07: Scaffold module **DailyReward** tại `Assets\Modules\DailyReward\` (asmdef `Games.Modules.DailyReward`, module + save owner, `DailyRewardConfig` SO, `DailyRewardSaveData`, ids, test asmdef, README), đã thêm vào `ModuleInstaller.cs`; `Install/Uninstall` đang rỗng chờ code logic/UI.
+
 Known gaps / việc tồn:
 - Rác SDK cũ còn trong repo: `.csproj` stale ở root (AdjustSdk, Firebase, Xsolla, MaxSdk, Amobear, Google.Play...), `Assets\Firebase\`, `Assets\Editor\DisableBitcode.cs` (namespace Facebook.Unity), `BallSortKeyStore.keystore`, `Tools\upload-crashlytics-symbols.ps1`.
 - Asset config cũ còn trong `Assets\Resources` (AdConfig, IAP catalog) — module Mock đang dùng hay cần dọn?

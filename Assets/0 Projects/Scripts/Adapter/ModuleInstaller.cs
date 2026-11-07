@@ -12,6 +12,7 @@ namespace BallSort
             new Games.Modules.MagicStreak.MagicStreakModule(),
             new Games.Modules.Journey.JourneyModule(),
             new Games.Modules.DailyBonus.DailyBonusModule(),
+            new Games.Modules.DailyReward.DailyRewardModule(),
             new Games.Modules.Leaderboard.LeaderboardModule(),
             new Games.Modules.Chest.ChestModule(),
             new Games.Modules.BattlePass.BattlePassModule(Global.AppBuildVariant.TestToolsEnabled),
