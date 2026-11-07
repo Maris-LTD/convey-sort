@@ -54,11 +54,25 @@ namespace BallSort.Gameplay
 
             foreach (var feature in featureDatabase.Features)
             {
-                if (feature != null && feature.unlockAtLevel + 1 == levelIndex)
+                if (feature != null && feature.unlockAtLevel + 1 == levelIndex && IsFeatureSupported(feature))
                     return feature;
             }
 
             return null;
+        }
+
+        private static bool IsFeatureSupported(FeatureEntry feature)
+        {
+            if (string.IsNullOrEmpty(feature.featureName))
+                return true;
+
+            if (feature.featureName.IndexOf("Undo", StringComparison.OrdinalIgnoreCase) >= 0)
+                return BoosterAvailability.IsEnabled(BoosterType.Undo);
+
+            if (feature.featureName.IndexOf("Shuffle", StringComparison.OrdinalIgnoreCase) >= 0)
+                return BoosterAvailability.IsEnabled(BoosterType.Shuffle);
+
+            return true;
         }
     }
 }

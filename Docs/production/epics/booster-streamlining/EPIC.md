@@ -3,8 +3,8 @@
 > **Layer**: Core
 > **GDD**: none yet
 > **Code area**: `Assets/0 Projects/Scripts/Gameplay/Boosters/`, `Assets/0 Projects/Scripts/Gameplay/InGameUI/`, `Assets/0 Projects/Scripts/Adapter/`
-> **Status**: Ready
-> **Stories**: Not yet created — run `game-tasks booster-streamlining`
+> **Status**: Complete
+> **Stories**: 3 — see table
 
 ## Overview
 
@@ -31,7 +31,15 @@ This epic is complete when:
 - Thanh booster hiển thị chuẩn 2 nút, chức năng booster hoạt động ổn định.
 - `unity-harness all` passes.
 
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Vô hiệu hóa Undo & Shuffle ở tầng booster logic](story-001-disable-undo-shuffle-logic.md) | Logic | Complete | N/A |
+| 002 | [Booster bar chỉ còn AddSlot & RemoveColor, tutorial level 4/8 không chặn](story-002-booster-bar-two-buttons.md) | UI | Complete | N/A |
+| 003 | [Xác thực mua, mở khóa và sử dụng AddSlot & RemoveColor](story-003-verify-remaining-boosters.md) | Integration | Complete | N/A |
+
 ## Next Step
 
-Run `game-tasks booster-streamlining` to break this epic into implementable stories.
+Epic `booster-streamlining` đã hoàn tất (3/3 stories Complete). Chuyển sang epic tiếp theo.
 

@@ -11,6 +11,8 @@ namespace Games.Core.Ui
 
         public RectTransform RectTransform => (RectTransform)transform;
 
+        public bool IsActivating { get; private set; }
+
         private float Width =>
             ((RectTransform)Rect.parent).rect.width;
 
@@ -50,7 +52,9 @@ namespace Games.Core.Ui
         // tránh việc drag đầu tiên kích lại OnShowComplete và chạy trùng hiệu ứng entry.
         public void ShowImmediate()
         {
+            IsActivating = true;
             gameObject.SetActive(true);
+            IsActivating = false;
             showCompleted = true;
         }
 
@@ -74,7 +78,9 @@ namespace Games.Core.Ui
 
             showCompleted = false;
 
+            IsActivating = true;
             gameObject.SetActive(true);
+            IsActivating = false;
 
             Rect.anchoredPosition = fromRight
                 ? new Vector2(Width, 0)

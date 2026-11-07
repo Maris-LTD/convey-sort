@@ -1,6 +1,6 @@
 # Epics Index
 
-Last Updated: 2026-11-04
+Last Updated: 2026-11-06
 Engine: Unity 6000.3.11f1
 
 | Epic | Layer | System | GDD | Stories | Status |
@@ -8,7 +8,7 @@ Engine: Unity 6000.3.11f1
 | [Đơn giản hóa luồng game (Sprint 0)](game-flow-simplification/EPIC.md) | Feature | game-flow / outgame UI | none yet | 4 stories (4/4 Complete) | Complete |
 | [Level Content Integrity](level-content-integrity/EPIC.md) | Core | level data | none yet | 2 stories (2/2 Complete) | Complete |
 | [Cấu hình Navigation Home 3 Tabs & Trang Settings](home-navigation-settings/EPIC.md) | Feature | game-flow / navigation | none yet | Not yet created | Ready — **Ưu tiên 1** |
-| [Tinh giản Hệ thống Booster (Giữ AddSlot & RemoveColor)](booster-streamlining/EPIC.md) | Core | booster / gameplay | none yet | Not yet created | Ready — **Ưu tiên 2** |
+| [Tinh giản Hệ thống Booster (Giữ AddSlot & RemoveColor)](booster-streamlining/EPIC.md) | Core | booster / gameplay | none yet | 3 stories | Ready — **Ưu tiên 2** |
 | [Thiết kế lại UI Outgame & Logic Leaderboard](outgame-ui-leaderboard/EPIC.md) | Presentation | ui / leaderboard | none yet | Not yet created | Ready |
 | [Thiết kế lại UI Ingame](ingame-ui-redesign/EPIC.md) | Presentation | ui / ingame | none yet | Not yet created | Ready |
 | [Thiết kế lại UI Các Popup Game Flow](gameflow-popups-redesign/EPIC.md) | Presentation | ui / popups | none yet | Not yet created | Ready |

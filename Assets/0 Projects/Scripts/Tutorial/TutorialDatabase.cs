@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BallSort.Gameplay;
 using UnityEngine;
 
 namespace BallSort.Tutorial
@@ -17,7 +18,26 @@ namespace BallSort.Tutorial
 
         public TutorialInstance GetInstance(int level)
         {
-            return tutorialsData.Find(x => x.level == level)?.tutorialInstance;
+            if (tutorialsData == null)
+                return null;
+
+            var instance = tutorialsData.Find(x => x != null && x.level == level)?.tutorialInstance;
+            if (instance == null || !IsTutorialSupported(instance))
+                return null;
+
+            return instance;
+        }
+
+        private static bool IsTutorialSupported(TutorialInstance instance)
+        {
+            var boosterSteps = instance.GetComponentsInChildren<ClickBoosterButtonStep>(true);
+            for (int i = 0; i < boosterSteps.Length; i++)
+            {
+                if (boosterSteps[i] != null && !BoosterAvailability.IsEnabled(boosterSteps[i].BoosterType))
+                    return false;
+            }
+
+            return true;
         }
     }
 }

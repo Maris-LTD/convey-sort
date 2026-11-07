@@ -8,18 +8,45 @@ namespace Games.Modules.GameFlow
         [SerializeField]
         private string pageId;
 
-        Button btn;
+        [SerializeField]
+        private int pageType = -1;
 
-        void Awake()
+        private Button btn;
+
+        public string PageId
         {
-            btn = GetComponent<Button>();
-
-            btn.onClick.AddListener(OnClick);
+            get => ResolvePageId();
+            set => pageId = value;
         }
 
-        void OnClick()
+        public string ResolvePageId()
         {
-            var elementId = pageId switch
+            if (!string.IsNullOrEmpty(pageId))
+                return pageId;
+
+            return pageType switch
+            {
+                0 => PageIds.Home,
+                1 => PageIds.Leaderboard,
+                2 => PageIds.Settings,
+                _ => string.Empty,
+            };
+        }
+
+        private void Awake()
+        {
+            btn = GetComponent<Button>();
+            if (btn != null)
+                btn.onClick.AddListener(OnClick);
+        }
+
+        private void OnClick()
+        {
+            string targetPage = ResolvePageId();
+            if (string.IsNullOrEmpty(targetPage))
+                return;
+
+            var elementId = targetPage switch
             {
                 PageIds.Shop => GameFlowAnalytics.BtnShop,
                 PageIds.Leaderboard => GameFlowAnalytics.BtnLeaderboard,
@@ -28,7 +55,7 @@ namespace Games.Modules.GameFlow
             if (elementId != null)
                 GameFlowAnalytics.Click(elementId);
 
-            PageManager.Instance.Open(pageId);
+            PageManager.Instance.Open(targetPage, force: true);
         }
     }
 }

@@ -6,6 +6,7 @@ namespace Games.Modules.GameFlow
         public const string Shop = "Shop";
         public const string Leaderboard = "Leaderboard";
         public const string Journey = "Journey";
+        public const string Settings = "Settings";
         public const string Other = "SomethingIdkReplaceLater";
     }
 }
