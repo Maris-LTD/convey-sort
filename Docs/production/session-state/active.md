@@ -17,4 +17,5 @@ Open questions: none
   - Story 002: Task Tracker lắng nghe gameplay events (`LevelCompletedEvent` -> WinLevels, `BoosterUsedEvent` -> UseBoosters, `BallSortedEvent` -> SortBalls) qua `GameEventRelay`, cập nhật tiến độ, logic nhận thưởng `TryClaimTask` và `TryClaimChest` an toàn, chống duplicate claim.
   - Story 003: UI `DailyTasksPopup` (`PopupBase`, `[PopupPath("DailyTasks/DailyTasksPopup")]`), `DailyTaskItemView`, `DailyChestMilestoneView`, prefab `Resources/DailyTasks/DailyTasksPopup.prefab` và `DailyTasksConfig.asset`.
   - Story 004: `DailyTasksButton` gắn vào slot `home.left_rail`, mở khóa theo level, notification badge khi có quà claimable, chống mở trùng popup, đăng ký `DailyTasksModule` trong `ModuleInstaller`.
+- Bổ sung GUI debug panel `DailyTasksDebugOverlay` + `DailyTasksDebugActions` (nút `TASKS` ở góc trên bên trái) phục vụ test tương tác, cheat tiến độ, giả lập qua ngày trực tiếp trong Play mode.
 - `unity-harness all`: PASS (20/20 tests `Games.Modules.DailyTasks.Tests`, tổng cộng 490/490 EditMode tests pass).
