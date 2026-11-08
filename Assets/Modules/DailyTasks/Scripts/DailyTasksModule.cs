@@ -20,13 +20,16 @@ namespace Games.Modules.DailyTasks
         [Inject] private readonly IEventBus _eventBus;
 
         private readonly DailyTasksConfig _injectedConfig;
+        private readonly bool _debugTools;
         private DailyTasksConfig _fallbackConfig;
         private GameObject _homeButtonPrefab;
         private DailyTasksController _controller;
+        private DailyTasksDebugOverlay _debugOverlay;
 
-        public DailyTasksModule(DailyTasksConfig config = null)
+        public DailyTasksModule(DailyTasksConfig config = null, bool debugTools = false)
         {
             _injectedConfig = config;
+            _debugTools = debugTools;
         }
 
         public string ModuleId => DailyTasksIds.ModuleId;
@@ -53,10 +56,26 @@ namespace Games.Modules.DailyTasks
             _homeButtonPrefab = Resources.Load<GameObject>(HomeButtonResourcePath);
             if (_homeButtonPrefab != null)
                 ui?.Provide(HomeButtonSlot, _homeButtonPrefab);
+
+            bool showDebug = _debugTools || (Application.isPlaying && (Application.isEditor || Debug.isDebugBuild));
+            if (showDebug && _debugOverlay == null)
+            {
+                var actions = new DailyTasksDebugActions(_controller, store, eventBus);
+                _debugOverlay = DailyTasksDebugOverlay.Spawn(actions);
+            }
         }
 
         public void Uninstall()
         {
+            if (_debugOverlay != null)
+            {
+                if (Application.isPlaying)
+                    UnityEngine.Object.Destroy(_debugOverlay.gameObject);
+                else
+                    UnityEngine.Object.DestroyImmediate(_debugOverlay.gameObject);
+                _debugOverlay = null;
+            }
+
             IModuleUiRegistry ui = _ui ?? EjectService<IModuleUiRegistry>.Value;
             if (_homeButtonPrefab != null)
             {
