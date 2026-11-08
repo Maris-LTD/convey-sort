@@ -25,3 +25,4 @@
 
 ## 2026-11-08
 - 2026-11-08 session: Hoàn thành Epic `daily-reward-system` (5/5 stories CLOSED, commit `37f1ef10`) — tính ngày theo giờ local (`ToLocalTime().Date`), mark save trước khi grant qua `IRewardGranter`, gắn `DailyRewardButton` vào `home.left_rail` và `DailyRewardStep` sau `ReleaseInputStep` trên `HomePage.prefab`, đạt 19/19 EditMode tests pass.
+- 2026-11-08 session: Triển khai trực tiếp trên nhánh `develop` (theo chỉ thị user), phân rã và hoàn thành trọn vẹn 4/4 stories của Epic `daily-tasks-system` (commit `acf9331a`, `428d791b`, `9d3c03f2`) — kiến trúc Task Tracker lắng nghe `LevelCompletedEvent`, `BoosterUsedEvent`, `BallSortedEvent` bridge qua `GameEventRelay`, tự động reset theo ngày lịch local, popup uGUI kèm rương năng động, nút `DailyTasksButton` trên `home.left_rail`, và GUI debug panel `DailyTasksDebugOverlay` hỗ trợ test Play mode, đạt 20/20 EditMode tests (tổng 490/490 tests pass). Đã push `origin/develop`.
