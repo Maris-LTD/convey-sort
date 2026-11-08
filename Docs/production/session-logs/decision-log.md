@@ -22,3 +22,6 @@
   5. `gameflow-popups-redesign`: Redesign Popup Victory/Lose/Pause.
   6. `daily-reward-system`: Tính năng điểm danh hàng ngày 7 ngày.
   7. `daily-tasks-system`: Tính năng nhiệm vụ hàng ngày.
+
+## 2026-11-08
+- 2026-11-08 session: Hoàn thành Epic `daily-reward-system` (5/5 stories CLOSED, commit `37f1ef10`) — tính ngày theo giờ local (`ToLocalTime().Date`), mark save trước khi grant qua `IRewardGranter`, gắn `DailyRewardButton` vào `home.left_rail` và `DailyRewardStep` sau `ReleaseInputStep` trên `HomePage.prefab`, đạt 19/19 EditMode tests pass.

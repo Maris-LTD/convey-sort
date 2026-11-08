@@ -13,7 +13,7 @@ Engine: Unity 6000.3.11f1
 | [Thiết kế lại UI Ingame](ingame-ui-redesign/EPIC.md) | Presentation | ui / ingame | none yet | Not yet created | Ready |
 | [Thiết kế lại UI Các Popup Game Flow](gameflow-popups-redesign/EPIC.md) | Presentation | ui / popups | none yet | Not yet created | Ready |
 | [Tính năng Daily Reward (Điểm danh hàng ngày)](daily-reward-system/EPIC.md) | Feature | liveops / daily reward | none yet | 5 stories (5/5 Complete) | Complete |
-| [Tính năng Daily Tasks (Nhiệm vụ hàng ngày)](daily-tasks-system/EPIC.md) | Feature | liveops / daily tasks | none yet | Not yet created | Ready |
+| [Tính năng Daily Tasks (Nhiệm vụ hàng ngày)](daily-tasks-system/EPIC.md) | Feature | liveops / daily tasks | none yet | 4 stories (4/4 Complete) | Complete |
 | [WebGL Build & Budget Gates](webgl-build-budget/EPIC.md) | Foundation | build/perf | none yet | Not yet created | Ready (hậu kỳ) |
 | [Rewarded Ads on Web](rewarded-ads-web/EPIC.md) | Feature | ads | none yet | Not yet created | Blocked (chờ chốt ad provider) |
 

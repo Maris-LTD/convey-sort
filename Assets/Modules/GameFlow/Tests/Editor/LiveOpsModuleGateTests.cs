@@ -55,6 +55,12 @@ namespace Games.Modules.GameFlow.Tests
         }
 
         [Test]
+        public void DailyTasks_IsEnabled()
+        {
+            Assert.IsTrue(LiveOpsModuleGate.IsEnabled("DailyTasksModule"));
+        }
+
+        [Test]
         public void UnknownKey_IsEnabled()
         {
             Assert.IsTrue(LiveOpsModuleGate.IsEnabled("SomeFutureModule"));

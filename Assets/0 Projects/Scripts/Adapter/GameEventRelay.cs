@@ -9,11 +9,15 @@ namespace BallSort
     {
         private IDisposable _adsImpressionSub;
         private IDisposable _pageOpenedSub;
+        private IDisposable _boosterConsumedSub;
+        private IDisposable _holderCompletedSub;
 
         public void Install()
         {
             _adsImpressionSub ??= GameEventBus.SubscribeAsDisposable<AdsImpressionEvent>(OnAdsImpression);
             _pageOpenedSub ??= GameEventBus.SubscribeAsDisposable<PageOpenedEvent>(OnPageOpened);
+            _boosterConsumedSub ??= GameEventBus.SubscribeAsDisposable<BoosterConsumedEvent>(OnBoosterConsumed);
+            _holderCompletedSub ??= GameEventBus.SubscribeAsDisposable<HolderCompletedEvent>(OnHolderCompleted);
         }
 
         public void Uninstall()
@@ -22,6 +26,10 @@ namespace BallSort
             _adsImpressionSub = null;
             _pageOpenedSub?.Dispose();
             _pageOpenedSub = null;
+            _boosterConsumedSub?.Dispose();
+            _boosterConsumedSub = null;
+            _holderCompletedSub?.Dispose();
+            _holderCompletedSub = null;
         }
 
         private static void OnAdsImpression(AdsImpressionEvent evt)
@@ -45,6 +53,16 @@ namespace BallSort
             if (evt.PageId == PageIds.Leaderboard)
                 Analytics.GameFunnelAnalytics.EventJoin(
                     VCGames.LiveOps.Analytics.Game.LiveopsEventId.WeeklyReward, oncePerSession: true);
+        }
+
+        private static void OnBoosterConsumed(BoosterConsumedEvent evt)
+        {
+            GameEventBus.Publish(new BoosterUsedEvent());
+        }
+
+        private static void OnHolderCompleted(HolderCompletedEvent evt)
+        {
+            GameEventBus.Publish(new BallSortedEvent { Count = 1 });
         }
     }
 }

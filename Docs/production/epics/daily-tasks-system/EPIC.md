@@ -3,8 +3,8 @@
 > **Layer**: Feature
 > **GDD**: none yet
 > **Code area**: `Assets/Modules/DailyTasks/` (hoặc `Assets/Modules/GameFlow/Tasks/`)
-> **Status**: Ready
-> **Stories**: Not yet created — run `game-tasks daily-tasks-system`
+> **Status**: Complete
+> **Stories**: 4 — see table
 
 ## Overview
 
@@ -25,6 +25,15 @@ Hệ thống nhiệm vụ hàng ngày (Daily Tasks): sinh danh sách các nhiệ
 | AC-3 | UI Danh sách nhiệm vụ và thanh tiến độ rương thưởng tích hợp gọn gàng tại Home hoặc Popup | n/a |
 | AC-4 | Tự động reset danh sách nhiệm vụ và tiến độ sang ngày mới | n/a |
 
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Danh sách nhiệm vụ hàng ngày, trạng thái điểm năng động & tự động reset qua ngày | Logic | Complete | N/A |
+| 002 | Task Tracker cập nhật tiến độ từ Gameplay Events & nhận thưởng nhiệm vụ/rương | Integration | Complete | N/A |
+| 003 | Popup UI Daily Tasks & thanh tiến độ rương thưởng ngày | UI | Complete | N/A |
+| 004 | Nút Daily Tasks trên Home, mở khóa theo level & tích hợp ModuleInstaller | UI | Complete | N/A |
+
 ## Definition of Done
 
 This epic is complete when:
@@ -34,5 +43,5 @@ This epic is complete when:
 
 ## Next Step
 
-Run `game-tasks daily-tasks-system` to break this epic into implementable stories.
+All 4 stories in `daily-tasks-system` are Complete. Proceed to the next epic (`outgame-ui-leaderboard`, `ingame-ui-redesign`, or `gameflow-popups-redesign`).
 

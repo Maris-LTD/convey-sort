@@ -1,10 +1,20 @@
 <!-- CHECKPOINT -->
 Updated: 2026-11-08
-Branch: feature/daily-reward
-Current story: none (story-005-auto-show-popup Complete — epic daily-reward-system Complete 5/5)
-Current task: Hoàn thành story-005-auto-show-popup (DailyRewardStep, lastAutoShowUtcTicks trong DailyRewardSaveData, gắn step vào HomePage.prefab sau ReleaseInputStep, và DailyRewardAutoShowTests 4/4 pass)
-Next step: Chuyển sang epic tiếp theo (game-tasks cho daily-tasks-system hoặc outgame-ui-leaderboard)
+Branch: develop
+Current story: none
+Current task: Hoàn tất 4/4 stories của epic daily-tasks-system bằng game-batch-dev
+Next step: game-tasks Docs/production/epics/outgame-ui-leaderboard/EPIC.md
 Blocked on: nothing
 Files in progress: none
+Run result: PASS rules, compile, tests (490/490 EditMode tests pass; Games.Modules.DailyTasks.Tests 20/20)
 Open questions: none
 <!-- /CHECKPOINT -->
+
+## Session 2026-11-08
+- Hoàn tất 5/5 stories của epic `daily-reward-system` (nhánh `feature/daily-reward`), đã merge fast-forward vào nhánh `develop`.
+- Triển khai và đóng trọn vẹn 4/4 stories của epic `daily-tasks-system` qua `game-batch-dev` trên nhánh `develop`:
+  - Story 001: Module `DailyTasks`, `DailyTasksConfig`, `DailyTasksController`, trạng thái Task / Chest, tự động reset theo ngày lịch local mới và chống lùi đồng hồ.
+  - Story 002: Task Tracker lắng nghe gameplay events (`LevelCompletedEvent` -> WinLevels, `BoosterUsedEvent` -> UseBoosters, `BallSortedEvent` -> SortBalls) qua `GameEventRelay`, cập nhật tiến độ, logic nhận thưởng `TryClaimTask` và `TryClaimChest` an toàn, chống duplicate claim.
+  - Story 003: UI `DailyTasksPopup` (`PopupBase`, `[PopupPath("DailyTasks/DailyTasksPopup")]`), `DailyTaskItemView`, `DailyChestMilestoneView`, prefab `Resources/DailyTasks/DailyTasksPopup.prefab` và `DailyTasksConfig.asset`.
+  - Story 004: `DailyTasksButton` gắn vào slot `home.left_rail`, mở khóa theo level, notification badge khi có quà claimable, chống mở trùng popup, đăng ký `DailyTasksModule` trong `ModuleInstaller`.
+- `unity-harness all`: PASS (20/20 tests `Games.Modules.DailyTasks.Tests`, tổng cộng 490/490 EditMode tests pass).
