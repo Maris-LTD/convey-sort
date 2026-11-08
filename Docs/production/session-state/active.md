@@ -2,7 +2,7 @@
 Updated: 2026-11-08
 Branch: develop
 Current story: none
-Current task: Hoàn tất 4/4 stories của epic daily-tasks-system bằng game-batch-dev
+Current task: Hoàn tất 4/4 stories của epic daily-tasks-system và bổ sung DailyTasksDebugOverlay
 Next step: game-tasks Docs/production/epics/outgame-ui-leaderboard/EPIC.md
 Blocked on: nothing
 Files in progress: none
