@@ -10,6 +10,8 @@ namespace Games.Modules.DailyReward
     {
         public ItemType itemType;
         [Min(1)] public int amount = 1;
+        public Sprite icon;
+        public string rewardName;
     }
 
     [CreateAssetMenu(fileName = nameof(DailyRewardConfig), menuName = "Games/DailyReward/" + nameof(DailyRewardConfig))]
@@ -25,5 +27,16 @@ namespace Games.Modules.DailyReward
         public int CycleDays => Mathf.Max(1, cycleDays);
         public int StartAtLevel => Mathf.Max(0, startAtLevel);
         public IReadOnlyList<DailyRewardEntry> Rewards => rewards;
+
+        public void SetCycleConfig(int days, int unlockLevel)
+        {
+            cycleDays = Mathf.Max(1, days);
+            startAtLevel = Mathf.Max(0, unlockLevel);
+        }
+
+        public void SetRewards(IEnumerable<DailyRewardEntry> entries)
+        {
+            rewards = entries != null ? new List<DailyRewardEntry>(entries) : new List<DailyRewardEntry>();
+        }
     }
 }

@@ -10,32 +10,45 @@ namespace Games.Modules.DailyReward
         [SerializeField] private TMP_Text rewardAmountText;
         [SerializeField] private TMP_Text rewardNameText;
         [SerializeField] private TMP_Text rewardDayText;
+        [SerializeField] private GameObject lockedState;
+        [SerializeField] private GameObject claimableState;
+        [SerializeField] private GameObject claimedState;
 
-        private int _rewardState;
-        
-        public void SetReward(Sprite icon, string amount, string rewardName, int day, int rewardState)
+        private int _day;
+        private DailyRewardDayState _rewardState;
+
+        public int Day => _day;
+        public DailyRewardDayState State => _rewardState;
+        public Sprite Icon => rewardIcon != null ? rewardIcon.sprite : null;
+        public string AmountText => rewardAmountText != null ? rewardAmountText.text : string.Empty;
+        public string NameText => rewardNameText != null ? rewardNameText.text : string.Empty;
+        public string DayText => rewardDayText != null ? rewardDayText.text : string.Empty;
+
+        public void SetReward(Sprite icon, string amount, string rewardName, int day, DailyRewardDayState rewardState)
         {
-            rewardIcon.sprite = icon;
-            rewardAmountText.text = amount;
-            rewardNameText.text = rewardName;
-            rewardDayText.text = $"Day {day}";
+            if (rewardIcon != null)
+                rewardIcon.sprite = icon;
+
+            if (rewardAmountText != null)
+                rewardAmountText.text = amount ?? string.Empty;
+
+            if (rewardNameText != null)
+                rewardNameText.text = rewardName ?? string.Empty;
+
+            if (rewardDayText != null)
+                rewardDayText.text = $"Day {day}";
+
+            _day = day;
             _rewardState = rewardState;
-        }
 
-        public void OnRewardClick()
-        {
-            if (_rewardState == 0) // state is locked
-            {
-                
-            }
-            else if (_rewardState == 1) // state is can claimed
-            {
-                
-            }
-            else // state is already claimed
-            {
-                
-            }
+            if (lockedState != null)
+                lockedState.SetActive(rewardState == DailyRewardDayState.Locked);
+
+            if (claimableState != null)
+                claimableState.SetActive(rewardState == DailyRewardDayState.Claimable);
+
+            if (claimedState != null)
+                claimedState.SetActive(rewardState == DailyRewardDayState.Claimed);
         }
     }
 }

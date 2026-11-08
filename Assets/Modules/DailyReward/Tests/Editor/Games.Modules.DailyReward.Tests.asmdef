@@ -2,8 +2,11 @@
   "name": "Games.Modules.DailyReward.Tests",
   "rootNamespace": "Games.Modules.DailyReward.Tests",
   "references": [
+    "Electron.Eject",
     "Games.Modules.DailyReward",
     "Games.Core",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

@@ -8,5 +8,6 @@ namespace Games.Modules.DailyReward
         public int claimedDays;
         public long lastClaimUtcTicks;
         public long cycleStartUtcTicks;
+        public long lastAutoShowUtcTicks;
     }
 }

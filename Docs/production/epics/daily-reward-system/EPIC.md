@@ -2,9 +2,9 @@
 
 > **Layer**: Feature
 > **GDD**: none yet
-> **Code area**: `Assets/Modules/DailyBonus/`, `Assets/Modules/GameFlow/`
-> **Status**: Ready
-> **Stories**: Not yet created — run `game-tasks daily-reward-system`
+> **Code area**: `Assets/Modules/DailyReward/`, `Assets/Modules/GameFlow/`
+> **Status**: Complete
+> **Stories**: 5 — see table
 
 ## Overview
 
@@ -24,6 +24,16 @@ Hệ thống điểm danh nhận thưởng hàng ngày (Daily Reward): chu kỳ 
 | AC-2 | Logic DateTime kiểm tra chính xác trạng thái qua ngày (chưa nhận, đã nhận hôm nay, reset chu kỳ sau 7 ngày) | n/a |
 | AC-3 | Popup UI Daily Reward đẹp mắt, nút Claim nhận thưởng cộng trực tiếp vào inventory của người chơi | n/a |
 
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Chu kỳ 7 ngày & trạng thái theo ngày lịch | Logic | Complete | N/A |
+| 002 | Claim trao quà qua IRewardGranter & chống nhận trùng | Integration | Complete | N/A |
+| 003 | Popup 7 ngày với 3 trạng thái locked / claimable / claimed | UI | Complete | N/A |
+| 004 | Nút Daily Reward trên Home — mở khóa theo level & mở popup | UI | Complete | N/A |
+| 005 | Tự động hiện popup lần đầu vào Home trong ngày | Integration | Complete | N/A |
+
 ## Definition of Done
 
 This epic is complete when:
@@ -33,5 +43,4 @@ This epic is complete when:
 
 ## Next Step
 
-Run `game-tasks daily-reward-system` to break this epic into implementable stories.
-
+All stories in `daily-reward-system` are Complete. Proceed to the next epic (`daily-tasks-system` or `outgame-ui-leaderboard`).

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0939e85ce21546a0536a9be7e91ede2, type: 3}
+  m_Name: DailyRewardConfig
+  m_EditorClassIdentifier: Games.Modules.DailyReward::Games.Modules.DailyReward.DailyRewardConfig
+  cycleDays: 7
+  startAtLevel: 1
+  rewards:
+  - itemType: 1
+    amount: 50
+    icon: {fileID: 21300000, guid: 6ffaeffefb4a1cb4eb92f8e1f5abdf49, type: 3}
+    rewardName: Coins
+  - itemType: 5
+    amount: 1
+    icon: {fileID: 21300000, guid: 3c85d1d7f3c6d504593950c202b2fd2c, type: 3}
+    rewardName: Add Slot
+  - itemType: 1
+    amount: 100
+    icon: {fileID: 21300000, guid: 6ffaeffefb4a1cb4eb92f8e1f5abdf49, type: 3}
+    rewardName: Coins
+  - itemType: 6
+    amount: 2
+    icon: {fileID: 21300000, guid: 3cb7d6e8142132842b9eadf3b903d021, type: 3}
+    rewardName: Remove Color
+  - itemType: 1
+    amount: 150
+    icon: {fileID: 21300000, guid: 6ffaeffefb4a1cb4eb92f8e1f5abdf49, type: 3}
+    rewardName: Coins
+  - itemType: 5
+    amount: 3
+    icon: {fileID: 21300000, guid: 3c85d1d7f3c6d504593950c202b2fd2c, type: 3}
+    rewardName: Add Slot
+  - itemType: 1
+    amount: 300
+    icon: {fileID: 21300000, guid: 6ffaeffefb4a1cb4eb92f8e1f5abdf49, type: 3}
+    rewardName: Coins
