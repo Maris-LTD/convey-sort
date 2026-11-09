@@ -9,6 +9,7 @@ namespace Games.Modules.Leaderboard
         public string UserName;
         public int Score;
         public Sprite Avatar;
+        public string CountryCode;
         public bool IsMe;
     }
 }

@@ -1,0 +1,28 @@
+{
+  "name": "Games.Modules.Leaderboard.Tests",
+  "rootNamespace": "Games.Modules.Leaderboard.Tests",
+  "references": [
+    "Games.Modules.Leaderboard",
+    "Electron.Eject",
+    "Games.Core",
+    "UniTask",
+    "Unity.TextMeshPro",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

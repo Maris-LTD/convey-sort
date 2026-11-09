@@ -25,7 +25,7 @@ namespace Games.Modules.Leaderboard
         {
             _levelCompletedSub ??= GameEventBus.SubscribeAsDisposable<LevelCompletedEvent>(OnLevelCompleted);
             _page = Resources.Load<GameObject>(PagePath);
-            _ui.Provide(PagesSlot, _page);
+            _ui?.Provide(PagesSlot, _page);
         }
 
         public void Uninstall()
@@ -36,13 +36,13 @@ namespace Games.Modules.Leaderboard
             _page = null;
         }
 
-        public object LoadSave() => _store.Load<LeaderboardSaveData>(ModuleId);
+        public object LoadSave() => _store?.Load<LeaderboardSaveData>(ModuleId);
 
-        public void WriteSave(object data) => _store.Save(ModuleId, (LeaderboardSaveData)data);
+        public void WriteSave(object data) => _store?.Save(ModuleId, (LeaderboardSaveData)data);
 
         private static void OnLevelCompleted(LevelCompletedEvent evt)
         {
-            LeaderboardScore.AddWin(evt.FirstTry);
+            LeaderboardScore.SetScore(evt.Level);
         }
     }
 }

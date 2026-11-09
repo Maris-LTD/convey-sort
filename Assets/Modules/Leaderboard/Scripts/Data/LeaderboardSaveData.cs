@@ -6,6 +6,7 @@ namespace Games.Modules.Leaderboard
     public class LeaderboardSaveData
     {
         public int score;
+        public string countryCode;
         public long seasonId;
         public long lastEndedSeasonId;
         public int lastEndedScore;

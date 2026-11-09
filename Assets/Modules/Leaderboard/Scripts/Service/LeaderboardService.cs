@@ -12,84 +12,49 @@ namespace Games.Modules.Leaderboard
         private ISeasonProvider provider;
         private ILeaderboardRepository repository;
 
-        private IBotConfig config;
-
         [Inject] private readonly IRewardGranter rewardGranter;
         [Inject] private readonly IGameAnalytics analytics;
         [Inject] private readonly IGameRemoteConfig remoteConfig;
         private static readonly LeaderboardSave save = new();
 
-        public SeasonInfo CurrentSeason => provider.GetCurrentSeason();
-
-        public async UniTask<SeasonIntro> PrepareSeasonAsync()
+        public string PlayerCountry
         {
-            config.GetDifficultyConfig();
-            
-            LeaderboardScore.EnsureSeason();
+            get => save.CountryCode;
+            set => save.CountryCode = value;
+        }
 
-            var intro = new SeasonIntro();
-            var data = save;
+        public int PlayerScore => LeaderboardScore.Current;
 
-            if (data.LastEndedSeasonId == 0)
-                return intro;
+        public void SetPlayerScore(int score)
+        {
+            LeaderboardScore.SetScore(score);
+        }
 
-            intro.IsNewSeason = true;
+        public SeasonInfo CurrentSeason => provider != null ? provider.GetCurrentSeason() : new SeasonInfo();
 
-            SeasonInfo ended = provider.GetSeasonById(data.LastEndedSeasonId);
-            int rank = await repository.GetMyRankAsync(ended, data.LastEndedScore);
-            intro.RewardRank = rank;
+        public UniTask<List<LeaderboardEntry>> LoadBoardAsync(LeaderboardScope scope = LeaderboardScope.Global)
+        {
+            var repo = repository ?? new LocalLeaderboardRepository();
+            return repo.LoadAsync(scope, PlayerScore, PlayerCountry);
+        }
 
-            if (LeaderboardRewardConfig.HasReward(remoteConfig, rank))
+        public UniTask<int> GetMyRankAsync(LeaderboardScope scope = LeaderboardScope.Global)
+        {
+            var repo = repository ?? new LocalLeaderboardRepository();
+            return repo.GetMyRankAsync(scope, PlayerScore, PlayerCountry);
+        }
+
+        public UniTask<SeasonIntro> PrepareSeasonAsync()
+        {
+            return UniTask.FromResult(new SeasonIntro
             {
-                intro.HasReward = true;
-                intro.Rewards = LeaderboardRewardConfig.GetReward(remoteConfig, rank).ToRewardDataArray();
-            }
-            else
-            {
-                ClearPending();
-            }
-
-            return intro;
+                IsNewSeason = false,
+                HasReward = false,
+                RewardRank = 0
+            });
         }
 
         public void ClaimSeasonReward(RewardData[] rewards)
-        {
-
-            var data = save;
-            bool hadPendingSeason = data != null && data.LastEndedSeasonId != 0;
-
-            if (rewards != null)
-                rewardGranter?.GrantAll(rewards, LeaderboardIds.Source, true);
-
-            ClearPending();
-
-
-            if (hadPendingSeason && rewards != null && rewards.Length > 0)
-                analytics?.EventComplete(LeaderboardIds.WeeklyRewardEvent);
-        }
-
-        public UniTask<List<LeaderboardEntry>> LoadBoardAsync()
-        {
-            return repository.LoadAsync(provider.GetCurrentSeason(), LeaderboardScore.Current);
-        }
-
-        public async UniTask<List<LeaderboardEntry>> FindOpponentsAsync()
-        {
-            await UniTask.Delay(1200);
-            return await repository.LoadAsync(provider.GetCurrentSeason(), LeaderboardScore.Current);
-        }
-
-        public UniTask<List<LeaderboardEntry>> LoadEndedBoardAsync()
-        {
-            var data = save;
-            if (data == null || data.LastEndedSeasonId == 0)
-                return LoadBoardAsync();
-
-            SeasonInfo ended = provider.GetSeasonById(data.LastEndedSeasonId);
-            return repository.LoadAsync(ended, data.LastEndedScore);
-        }
-
-        private static void ClearPending()
         {
             var data = save;
             data.LastEndedSeasonId = 0;
@@ -97,16 +62,25 @@ namespace Games.Modules.Leaderboard
             data.Save();
         }
 
+        public UniTask<List<LeaderboardEntry>> FindOpponentsAsync()
+        {
+            return LoadBoardAsync(LeaderboardScope.Global);
+        }
+
+        public UniTask<List<LeaderboardEntry>> LoadEndedBoardAsync()
+        {
+            return LoadBoardAsync(LeaderboardScope.Global);
+        }
+
         public void Register(IScope scope)
         {
-            // Construct here (not Awake): EjectScope.Awake runs Register before this component's Awake.
             provider = new WeeklySeasonProvider();
             repository = new LocalLeaderboardRepository();
-            config = new BotConfig();
-            
+
             scope.Register<IBotProvider>(new RandomBotProvider());
-            scope.Register<IBotConfig>(config);
+            scope.Register<IBotConfig>(new BotConfig());
             scope.Register<IBotStorage>(new LocalBotStorage());
+            scope.Register<ILeaderboardRepository>(repository);
             scope.Register<ILeaderboardService>(this);
             scope.Register<ISeasonProvider>(provider);
         }
@@ -114,6 +88,7 @@ namespace Games.Modules.Leaderboard
         public void Unregister(IScope scope)
         {
             scope.Unregister<ILeaderboardService>();
+            scope.Unregister<ILeaderboardRepository>();
             scope.Unregister<ISeasonProvider>();
             scope.Unregister<IBotProvider>();
             scope.Unregister<IBotConfig>();

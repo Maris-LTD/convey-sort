@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Electron.Eject;
@@ -14,26 +13,33 @@ namespace Games.Modules.Leaderboard
     public class LeaderboardPage : SlidePage
     {
         [SerializeField] private LoopLeaderboard loop;
-        [SerializeField] private WeeklyRewardClaimer weeklyRewardClaimer;
         [SerializeField] private Button infoButton;
         [SerializeField] private GameObject lockObject;
         [SerializeField] private GameObject leaderboardContent;
         [SerializeField] private TMP_Text openRankText;
 
+        [Header("Sub Tabs")]
+        [SerializeField] private Button nationTabButton;
+        [SerializeField] private Button globalTabButton;
+        [SerializeField] private Image nationTabBg;
+        [SerializeField] private Image globalTabBg;
+        [SerializeField] private TMP_Text nationTabText;
+        [SerializeField] private TMP_Text globalTabText;
+        [SerializeField] private Color activeTabColor = new Color(0.24f, 0.65f, 0.95f, 1f);
+        [SerializeField] private Color inactiveTabColor = new Color(0.2f, 0.25f, 0.35f, 0.8f);
+        [SerializeField] private Color activeTextColor = Color.white;
+        [SerializeField] private Color inactiveTextColor = new Color(0.75f, 0.75f, 0.8f, 1f);
+
         [Inject] private readonly ILeaderboardService leaderboard;
         [Inject] private readonly IGamePopup _gamePopup;
         [Inject] private readonly IGameUserData _userProfile;
-        [Inject] private readonly IRewardDisplayState _rewardDisplay;
-        [Inject] private readonly IRewardPresenter _rewardPresenter;
         [Inject] private readonly IProfileEditor _profileEditor;
         [Inject] private readonly IModuleUiRegistry _moduleUi;
-        private readonly LeaderboardSave save = new();
 
-        private bool loaded;
-        private bool seasonFlowRunning;
-        private bool pendingOpponentSearch;
-        private CanvasGroup contentBlocker;
+        private LeaderboardScope currentScope = LeaderboardScope.Nation;
         private System.Threading.CancellationTokenSource loopCts;
+
+        public LeaderboardScope CurrentScope => currentScope;
 
         protected override void Awake()
         {
@@ -42,11 +48,27 @@ namespace Games.Modules.Leaderboard
 
             if (infoButton != null)
                 infoButton.onClick.AddListener(ShowInfoPopup);
+
+            if (nationTabButton != null)
+                nationTabButton.onClick.AddListener(OnNationTabClicked);
+
+            if (globalTabButton != null)
+                globalTabButton.onClick.AddListener(OnGlobalTabClicked);
         }
 
         private void ShowInfoPopup()
         {
-            _gamePopup.Show<LeaderboardInfoPopup>();
+            _gamePopup?.Show<LeaderboardInfoPopup>();
+        }
+
+        private void OnNationTabClicked()
+        {
+            SwitchTabAsync(LeaderboardScope.Nation).Forget();
+        }
+
+        private void OnGlobalTabClicked()
+        {
+            SwitchTabAsync(LeaderboardScope.Global).Forget();
         }
 
         public override void Show(bool fromRight)
@@ -54,18 +76,14 @@ namespace Games.Modules.Leaderboard
             base.Show(fromRight);
 
             loopCts?.Cancel();
-            loopCts = new System.Threading.CancellationTokenSource();
-
-            // link lifetime cua GameObject de destroy cung tu cancel
             loopCts = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(
                 this.GetCancellationTokenOnDestroy());
 
             var leaderboardUnlock = LeaderboardRemoteConfig.UnlockLevel;
-
-            bool isUnlocked = _userProfile.Level >= leaderboardUnlock;
+            bool isUnlocked = _userProfile != null && _userProfile.Level >= leaderboardUnlock;
 
             if (openRankText != null)
-                openRankText.text = $"Reach <color=yellow>Level {leaderboardUnlock}</color> to \njoin weekly contest";
+                openRankText.text = $"Reach <color=yellow>Level {leaderboardUnlock}</color> to \njoin ranking";
 
             if (lockObject != null)
                 lockObject.SetActive(!isUnlocked);
@@ -75,22 +93,13 @@ namespace Games.Modules.Leaderboard
 
             if (isUnlocked)
             {
-                RunSeasonFlow(loopCts.Token, true).Forget();
-                StartSeasonCheckLoop(loopCts.Token).Forget();
+                SwitchTabAsync(currentScope, true).Forget();
             }
         }
 
         private void OnDisable()
         {
             loopCts?.Cancel();
-
-            if (_gamePopup != null)
-            {
-                if(_gamePopup.IsShowing<FindOpponentPopup>())
-                    _gamePopup.Hide<FindOpponentPopup>();
-                _rewardPresenter?.HideRewards();
-                _rewardPresenter?.HideChestRewards();
-            }
         }
 
         private void OnDestroy()
@@ -101,112 +110,52 @@ namespace Games.Modules.Leaderboard
 
             if (infoButton != null)
                 infoButton.onClick.RemoveAllListeners();
+
+            if (nationTabButton != null)
+                nationTabButton.onClick.RemoveAllListeners();
+
+            if (globalTabButton != null)
+                globalTabButton.onClick.RemoveAllListeners();
         }
 
-        private async UniTaskVoid StartSeasonCheckLoop(System.Threading.CancellationToken cancellationToken)
+        public async UniTask SwitchTabAsync(LeaderboardScope scope, bool forceReload = false)
         {
-            while (!cancellationToken.IsCancellationRequested && gameObject.activeInHierarchy)
-            {
-                await UniTask.Delay(1000, cancellationToken: cancellationToken);
-
-                if (save.SeasonId != 0)
-                {
-                    long activeSeasonId = leaderboard.CurrentSeason.Id;
-                    if (save.SeasonId != activeSeasonId)
-                    {
-                        await RunSeasonFlow(cancellationToken, false);
-                    }
-                }
-            }
-        }
-
-        private async UniTask RunSeasonFlow(System.Threading.CancellationToken ct, bool fromPageEnter)
-        {
-
-            if (seasonFlowRunning)
+            if (currentScope == scope && !forceReload)
                 return;
 
-            seasonFlowRunning = true;
-            try
-            {
-                if (pendingOpponentSearch)
-                {
-                    if (!fromPageEnter)
-                        return;
+            currentScope = scope;
+            UpdateTabVisuals();
 
-                    pendingOpponentSearch = false;
-                    await WaitClaimFlyAsync(ct);
-                    await LoadCurrentBoardAsync(ct);
-                    return;
-                }
+            if (leaderboard == null)
+                return;
 
-                SeasonIntro intro = await leaderboard.PrepareSeasonAsync().AttachExternalCancellation(ct);
-
-                if (intro.IsNewSeason && intro.HasReward)
-                {
-                    await RunRewardSeasonFlow(intro, ct);
-                    return;
-                }
-
-                await LoadCurrentBoardAsync(ct);
-            }
-            finally
-            {
-                seasonFlowRunning = false;
-            }
-        }
-
-        private async UniTask LoadCurrentBoardAsync(System.Threading.CancellationToken ct)
-        {
-            long seasonId = leaderboard.CurrentSeason.Id;
-            bool matchmaking = seasonId == 0 || save.MatchmakingSeasonId != seasonId;
-            bool showPopup = matchmaking || !loaded;
-
-            List<LeaderboardEntry> board = showPopup
-                ? await LoadWithPopupAsync(matchmaking, ct)
-                : await leaderboard.LoadBoardAsync().AttachExternalCancellation(ct);
-
-            loaded = true;
-
-            if (matchmaking && seasonId != 0)
-            {
-                save.MatchmakingSeasonId = seasonId;
-                save.Save();
-            }
+            var ct = loopCts != null ? loopCts.Token : this.GetCancellationTokenOnDestroy();
+            List<LeaderboardEntry> board = await leaderboard.LoadBoardAsync(scope).AttachExternalCancellation(ct);
 
             if (loop != null)
+            {
                 loop.SetData(board);
+                loop.ScrollToTop();
+            }
 
-            if (showPopup)
-                EnsureValidUsername();
+            EnsureValidUsername();
         }
 
-        private async UniTask WaitClaimFlyAsync(System.Threading.CancellationToken ct)
+        private void UpdateTabVisuals()
         {
-            if (!_rewardDisplay.IsBusy)
-                return;
+            bool isNation = currentScope == LeaderboardScope.Nation;
 
-            await UniTask.WaitUntil(() => !_rewardDisplay.IsBusy, cancellationToken: ct);
-        }
+            if (nationTabBg != null)
+                nationTabBg.color = isNation ? activeTabColor : inactiveTabColor;
 
-    
-        private async UniTask RunRewardSeasonFlow(SeasonIntro intro, System.Threading.CancellationToken ct)
-        {
-            SetInputBlocked(true);
-            try
-            {
-                List<LeaderboardEntry> endedBoard = await leaderboard.LoadEndedBoardAsync().AttachExternalCancellation(ct);
-                if (loop != null)
-                    loop.SetData(endedBoard);
-                
-                await PlayRewardAsync(intro, ct);
+            if (globalTabBg != null)
+                globalTabBg.color = !isNation ? activeTabColor : inactiveTabColor;
 
-                pendingOpponentSearch = true;
-            }
-            finally
-            {
-                SetInputBlocked(false);
-            }
+            if (nationTabText != null)
+                nationTabText.color = isNation ? activeTextColor : inactiveTextColor;
+
+            if (globalTabText != null)
+                globalTabText.color = !isNation ? activeTextColor : inactiveTextColor;
         }
 
         private void EnsureValidUsername()
@@ -214,70 +163,7 @@ namespace Games.Modules.Leaderboard
             if (_userProfile == null || !UsernameValidator.IsDefaultName(_userProfile.UserName))
                 return;
 
-            _profileEditor.Open();
-        }
-
-        private void SetInputBlocked(bool blocked)
-        {
-            if (leaderboardContent != null)
-            {
-                if (contentBlocker == null)
-                {
-                    contentBlocker = leaderboardContent.GetComponent<CanvasGroup>();
-                    if (contentBlocker == null)
-                        contentBlocker = leaderboardContent.AddComponent<CanvasGroup>();
-                }
-
-                contentBlocker.blocksRaycasts = !blocked;
-                contentBlocker.interactable = !blocked;
-            }
-
-            if (infoButton != null)
-                infoButton.interactable = !blocked;
-        }
-
-        private async UniTask PlayRewardAsync(SeasonIntro intro, System.Threading.CancellationToken ctx)
-        {
-            if (weeklyRewardClaimer == null)
-            {
-                leaderboard.ClaimSeasonReward(intro.Rewards);
-                return;
-            }
-
-            bool claimed = false;
-            try
-            {
-                await weeklyRewardClaimer.ClaimWeeklyRewardAsync(intro).AttachExternalCancellation(ctx);
-                claimed = true;
-            }
-            finally
-            {
-                if (!claimed)
-                    leaderboard.ClaimSeasonReward(intro.Rewards);
-            }
-        }
-
-        private async UniTask<List<LeaderboardEntry>> LoadWithPopupAsync(bool matchmaking,System.Threading.CancellationToken ct)
-        {
-            _gamePopup?.Show<FindOpponentPopup>().Setup(LeaderboardRemoteConfig.BotCount + 1, matchmaking);
-            try
-            {
-                List<LeaderboardEntry> board = matchmaking
-                    ? await leaderboard.FindOpponentsAsync()
-                    : await leaderboard.LoadBoardAsync();
-                if (matchmaking)
-                {
-                    await UniTask.Delay(TimeSpan.FromSeconds(2.5f));
-                }
-
-                _gamePopup?.Hide<FindOpponentPopup>();
-                return board;
-            }
-            finally
-            {
-                if (_gamePopup != null && _gamePopup.IsShowing<FindOpponentPopup>())
-                    _gamePopup.Hide<FindOpponentPopup>();
-            }
+            _profileEditor?.Open();
         }
     }
 }

@@ -13,6 +13,7 @@ namespace Games.Modules.Leaderboard
                 UserName = entry.UserName,
                 Score = entry.Score,
                 Avatar = avatars?.GetAvatar(entry.AvatarId),
+                CountryCode = entry.CountryCode,
                 IsMe = entry.IsMe
             };
         }

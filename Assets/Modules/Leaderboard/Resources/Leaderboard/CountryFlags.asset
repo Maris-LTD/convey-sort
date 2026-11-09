@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57fba9954364f6c488a1d89c4c8c7fd8, type: 3}
+  m_Name: CountryFlags
+  m_EditorClassIdentifier: Games.Modules.Leaderboard::Games.Modules.Leaderboard.CountryFlagDatabase
+  flags:
+  - countryCode: US
+    flagSprite: {fileID: 21300000, guid: 3d72431b3df674fbfb379dfce8131f5c, type: 3}
+  - countryCode: USA
+    flagSprite: {fileID: 21300000, guid: 3d72431b3df674fbfb379dfce8131f5c, type: 3}
+  - countryCode: BR
+    flagSprite: {fileID: 21300000, guid: 490c5c458e8e04cfa8486249df4e160c, type: 3}
+  - countryCode: BRA
+    flagSprite: {fileID: 21300000, guid: 490c5c458e8e04cfa8486249df4e160c, type: 3}
+  - countryCode: CN
+    flagSprite: {fileID: 21300000, guid: 320c295b317444da09ecf6caa4a8cc56, type: 3}
+  - countryCode: CHN
+    flagSprite: {fileID: 21300000, guid: 320c295b317444da09ecf6caa4a8cc56, type: 3}
+  - countryCode: CZ
+    flagSprite: {fileID: 21300000, guid: de17ac607f8b14d0db3a9b9a6f727259, type: 3}
+  - countryCode: CZE
+    flagSprite: {fileID: 21300000, guid: de17ac607f8b14d0db3a9b9a6f727259, type: 3}
+  - countryCode: DE
+    flagSprite: {fileID: 21300000, guid: 17672a106a6194a6d9afbe4783c7ef59, type: 3}
+  - countryCode: DEU
+    flagSprite: {fileID: 21300000, guid: 17672a106a6194a6d9afbe4783c7ef59, type: 3}
+  - countryCode: GER
+    flagSprite: {fileID: 21300000, guid: 17672a106a6194a6d9afbe4783c7ef59, type: 3}
+  - countryCode: EN
+    flagSprite: {fileID: 21300000, guid: e37a1b798d748421f9f1c615a180e1d9, type: 3}
+  - countryCode: ENG
+    flagSprite: {fileID: 21300000, guid: e37a1b798d748421f9f1c615a180e1d9, type: 3}
+  - countryCode: ES
+    flagSprite: {fileID: 21300000, guid: 27113a28144814c42823638cf2383db8, type: 3}
+  - countryCode: ESP
+    flagSprite: {fileID: 21300000, guid: 27113a28144814c42823638cf2383db8, type: 3}
+  - countryCode: SPA
+    flagSprite: {fileID: 21300000, guid: 27113a28144814c42823638cf2383db8, type: 3}
+  - countryCode: FR
+    flagSprite: {fileID: 21300000, guid: 264a4faffba7e4527ac3e13b43ecc117, type: 3}
+  - countryCode: FRA
+    flagSprite: {fileID: 21300000, guid: 264a4faffba7e4527ac3e13b43ecc117, type: 3}
+  - countryCode: GB
+    flagSprite: {fileID: 21300000, guid: 27a32d62f83ba49d1b63015d5c0cb72e, type: 3}
+  - countryCode: GBR
+    flagSprite: {fileID: 21300000, guid: 27a32d62f83ba49d1b63015d5c0cb72e, type: 3}
+  - countryCode: UK
+    flagSprite: {fileID: 21300000, guid: 27a32d62f83ba49d1b63015d5c0cb72e, type: 3}
+  - countryCode: GR
+    flagSprite: {fileID: 21300000, guid: d0a7dbf3f2b7642f5acb4ae33f136361, type: 3}
+  - countryCode: GRE
+    flagSprite: {fileID: 21300000, guid: d0a7dbf3f2b7642f5acb4ae33f136361, type: 3}
+  - countryCode: IN
+    flagSprite: {fileID: 21300000, guid: 7d44abb62b42843aeba13fb314f85086, type: 3}
+  - countryCode: IND
+    flagSprite: {fileID: 21300000, guid: 7d44abb62b42843aeba13fb314f85086, type: 3}
+  - countryCode: IT
+    flagSprite: {fileID: 21300000, guid: f018b29f2e23144f8ac2a27758f4a4b2, type: 3}
+  - countryCode: ITA
+    flagSprite: {fileID: 21300000, guid: f018b29f2e23144f8ac2a27758f4a4b2, type: 3}
+  - countryCode: JP
+    flagSprite: {fileID: 21300000, guid: 1b5e1761bdb794e1a8e4b7acad20c675, type: 3}
+  - countryCode: JPN
+    flagSprite: {fileID: 21300000, guid: 1b5e1761bdb794e1a8e4b7acad20c675, type: 3}
+  - countryCode: KR
+    flagSprite: {fileID: 21300000, guid: b1827533868cc420584ca192703fd9a6, type: 3}
+  - countryCode: KOR
+    flagSprite: {fileID: 21300000, guid: b1827533868cc420584ca192703fd9a6, type: 3}
+  - countryCode: PL
+    flagSprite: {fileID: 21300000, guid: 5e2784886196045c2b62c9d9f5694c1b, type: 3}
+  - countryCode: POL
+    flagSprite: {fileID: 21300000, guid: 5e2784886196045c2b62c9d9f5694c1b, type: 3}
+  - countryCode: PT
+    flagSprite: {fileID: 21300000, guid: c69fcce7f1af14a0aabe348dc3a64d5a, type: 3}
+  - countryCode: PRT
+    flagSprite: {fileID: 21300000, guid: c69fcce7f1af14a0aabe348dc3a64d5a, type: 3}
+  - countryCode: RO
+    flagSprite: {fileID: 21300000, guid: b7a5b29a8090e41038b44c43733f50aa, type: 3}
+  - countryCode: ROU
+    flagSprite: {fileID: 21300000, guid: b7a5b29a8090e41038b44c43733f50aa, type: 3}
+  - countryCode: ZA
+    flagSprite: {fileID: 21300000, guid: 05f74366331f14f2c9ffde04ab55437f, type: 3}
+  - countryCode: RSA
+    flagSprite: {fileID: 21300000, guid: 05f74366331f14f2c9ffde04ab55437f, type: 3}
+  - countryCode: RU
+    flagSprite: {fileID: 21300000, guid: 34aa7bd5a54604942b136ff4b2b4ef23, type: 3}
+  - countryCode: RUS
+    flagSprite: {fileID: 21300000, guid: 34aa7bd5a54604942b136ff4b2b4ef23, type: 3}
+  - countryCode: SE
+    flagSprite: {fileID: 21300000, guid: 7272a798d556a46fdb77eb10ffabc649, type: 3}
+  - countryCode: SWE
+    flagSprite: {fileID: 21300000, guid: 7272a798d556a46fdb77eb10ffabc649, type: 3}
+  - countryCode: TH
+    flagSprite: {fileID: 21300000, guid: 64c50f531a17e49b8a1753eee5e578b9, type: 3}
+  - countryCode: THA
+    flagSprite: {fileID: 21300000, guid: 64c50f531a17e49b8a1753eee5e578b9, type: 3}
+  - countryCode: TR
+    flagSprite: {fileID: 21300000, guid: ddbb2b8fc7fbc47dbb429b4b3440d0eb, type: 3}
+  - countryCode: TUR
+    flagSprite: {fileID: 21300000, guid: ddbb2b8fc7fbc47dbb429b4b3440d0eb, type: 3}
+  - countryCode: TW
+    flagSprite: {fileID: 21300000, guid: f56116e2aa5cc404e8922fca51fb057f, type: 3}
+  - countryCode: TWN
+    flagSprite: {fileID: 21300000, guid: f56116e2aa5cc404e8922fca51fb057f, type: 3}
+  - countryCode: UA
+    flagSprite: {fileID: 21300000, guid: 79e05928f0bf745d086c7555589cafb6, type: 3}
+  - countryCode: UKR
+    flagSprite: {fileID: 21300000, guid: 79e05928f0bf745d086c7555589cafb6, type: 3}

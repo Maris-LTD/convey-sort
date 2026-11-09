@@ -3,9 +3,10 @@ using Cysharp.Threading.Tasks;
 
 namespace Games.Modules.Leaderboard
 {
-    // Swappable backend gateway (local now, server later). All backend I/O goes through here.
     public interface ILeaderboardRepository
     {
+        UniTask<List<LeaderboardEntry>> LoadAsync(LeaderboardScope scope, int myScore, string playerCountry);
+        UniTask<int> GetMyRankAsync(LeaderboardScope scope, int myScore, string playerCountry);
         UniTask<List<LeaderboardEntry>> LoadAsync(SeasonInfo season, int myScore);
         UniTask<int> GetMyRankAsync(SeasonInfo season, int myScore);
         UniTask SyncAsync(SeasonInfo season, int myScore);

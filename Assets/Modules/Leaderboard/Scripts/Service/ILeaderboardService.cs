@@ -6,17 +6,17 @@ namespace Games.Modules.Leaderboard
 {
     public interface ILeaderboardService
     {
-        SeasonInfo CurrentSeason { get; }
+        string PlayerCountry { get; set; }
+        int PlayerScore { get; }
+        void SetPlayerScore(int score);
 
+        UniTask<List<LeaderboardEntry>> LoadBoardAsync(LeaderboardScope scope = LeaderboardScope.Global);
+        UniTask<int> GetMyRankAsync(LeaderboardScope scope = LeaderboardScope.Global);
+
+        SeasonInfo CurrentSeason { get; }
         UniTask<SeasonIntro> PrepareSeasonAsync();
         void ClaimSeasonReward(RewardData[] rewards);
-
-        UniTask<List<LeaderboardEntry>> LoadBoardAsync();
         UniTask<List<LeaderboardEntry>> FindOpponentsAsync();
-
-        /// <summary>
-        /// Bảng xếp hạng của mùa vừa kết thúc
-        /// </summary>
         UniTask<List<LeaderboardEntry>> LoadEndedBoardAsync();
     }
 }

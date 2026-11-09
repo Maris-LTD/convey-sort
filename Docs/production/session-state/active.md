@@ -1,21 +1,25 @@
 <!-- CHECKPOINT -->
-Updated: 2026-11-08
+Updated: 2026-11-09
 Branch: develop
 Current story: none
-Current task: Hoàn tất 4/4 stories của epic daily-tasks-system và bổ sung DailyTasksDebugOverlay
-Next step: game-tasks Docs/production/epics/outgame-ui-leaderboard/EPIC.md
+Current task: Hoàn thành trọn vẹn cả 3/3 stories của epic outgame-ui-leaderboard qua game-batch-dev
+Next step: Chọn epic tiếp theo (ingame-ui-redesign hoặc gameflow-popups-redesign)
 Blocked on: nothing
 Files in progress: none
-Run result: PASS rules, compile, tests (490/490 EditMode tests pass; Games.Modules.DailyTasks.Tests 20/20)
+Run result: PASS rules, compile, tests (505/505 EditMode tests pass; Games.Modules.Leaderboard.Tests 15/15)
 Open questions: none
 <!-- /CHECKPOINT -->
 
-## Session 2026-11-08
-- Hoàn tất 5/5 stories của epic `daily-reward-system` (nhánh `feature/daily-reward`), đã merge fast-forward vào nhánh `develop`.
-- Triển khai và đóng trọn vẹn 4/4 stories của epic `daily-tasks-system` qua `game-batch-dev` trên nhánh `develop`:
-  - Story 001: Module `DailyTasks`, `DailyTasksConfig`, `DailyTasksController`, trạng thái Task / Chest, tự động reset theo ngày lịch local mới và chống lùi đồng hồ.
-  - Story 002: Task Tracker lắng nghe gameplay events (`LevelCompletedEvent` -> WinLevels, `BoosterUsedEvent` -> UseBoosters, `BallSortedEvent` -> SortBalls) qua `GameEventRelay`, cập nhật tiến độ, logic nhận thưởng `TryClaimTask` và `TryClaimChest` an toàn, chống duplicate claim.
-  - Story 003: UI `DailyTasksPopup` (`PopupBase`, `[PopupPath("DailyTasks/DailyTasksPopup")]`), `DailyTaskItemView`, `DailyChestMilestoneView`, prefab `Resources/DailyTasks/DailyTasksPopup.prefab` và `DailyTasksConfig.asset`.
-  - Story 004: `DailyTasksButton` gắn vào slot `home.left_rail`, mở khóa theo level, notification badge khi có quà claimable, chống mở trùng popup, đăng ký `DailyTasksModule` trong `ModuleInstaller`.
-- Bổ sung GUI debug panel `DailyTasksDebugOverlay` + `DailyTasksDebugActions` (nút `TASKS` ở góc trên bên trái) phục vụ test tương tác, cheat tiến độ, giả lập qua ngày trực tiếp trong Play mode.
-- `unity-harness all`: PASS (20/20 tests `Games.Modules.DailyTasks.Tests`, tổng cộng 490/490 EditMode tests pass).
+## Session 2026-11-09
+- Thống nhất mục tiêu và thiết kế tinh gọn cho Epic `outgame-ui-leaderboard`:
+  - 1 ScrollView duy nhất hiển thị thứ hạng, không tách riêng vùng Top 1-2-3.
+  - 2 sub-tabs: Nation (quốc gia của người chơi) & Global (toàn cầu).
+  - Tự động nhận diện quốc gia theo ngôn ngữ hệ điều hành (`Application.systemLanguage`).
+  - Điểm số xếp hạng tính trực tiếp theo số Level đã vượt qua (`levels completed`).
+  - Dòng trôi nổi Floating Player Row ở cạnh trên/dưới khi người chơi cuộn ra ngoài viewport, tự ẩn khi người chơi visible.
+  - Loại bỏ hoàn toàn các luồng cũ không cần thiết (quà tặng mùa/tuần, season intro, popup tìm đối thủ).
+- Triển khai và đóng trọn vẹn 3/3 stories qua `game-batch-dev` trên nhánh `develop`:
+  - Story 001: [Logic & Service Leaderboard Tinh gọn (Nation & Global)](Docs/production/epics/outgame-ui-leaderboard/story-001-streamlined-leaderboard-logic.md) - Service 2 tab, lưu mã quốc gia ISO, tính điểm theo level hoàn thành, sinh bot tự nhiên.
+  - Story 002: [UI Leaderboard 1 ScrollView & 2 Sub-Tabs Nation/Global](Docs/production/epics/outgame-ui-leaderboard/story-002-single-scrollview-ui-two-tabs.md) - Prefab tái cấu trúc 1 ScrollView duy nhất, 2 nút tab, huy hiệu top #1-#3, database 51 sprite cờ quốc gia, highlight dòng người chơi.
+  - Story 003: [Floating Player Row (Top/Bottom Sticky Indicator)](Docs/production/epics/outgame-ui-leaderboard/story-003-floating-player-row.md) - Thanh trôi nổi ghim ở Top/Bottom khi scroll ngoài viewport, tự ẩn khi hiển thị, click auto-scroll mượt mà về vị trí người chơi.
+- `unity-harness all`: PASS rules (25 files), PASS compile, PASS 505/505 tests toàn dự án.

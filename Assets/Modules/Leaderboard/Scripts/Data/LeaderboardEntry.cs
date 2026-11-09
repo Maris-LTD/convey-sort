@@ -6,6 +6,7 @@ namespace Games.Modules.Leaderboard
         public string UserName;
         public int Score;
         public int AvatarId;
+        public string CountryCode;
         public bool IsMe;
     }
 }

@@ -11,14 +11,14 @@ namespace Games.Modules.Leaderboard
         {
             get
             {
-                string remoteValue = Config.GetString("LeaderboardSeasonConfig", DefaultSeasonSchedule);
+                string remoteValue = Config != null ? Config.GetString("LeaderboardSeasonConfig", DefaultSeasonSchedule) : DefaultSeasonSchedule;
                 return string.IsNullOrEmpty(remoteValue) ? DefaultSeasonSchedule : remoteValue;
             }
         }
 
-        public static int BotCount => Config.GetInt("LeaderboardBotCount", 29);
+        public static int BotCount => Config != null ? Config.GetInt("LeaderboardBotCount", 29) : 29;
 
-        public static int UnlockLevel => Config.GetInt("LeaderboardUnlockLevel", 30);
+        public static int UnlockLevel => Config != null ? Config.GetInt("LeaderboardUnlockLevel", 30) : 30;
 
         private static IGameRemoteConfig Config => Eject.GetService<IGameRemoteConfig>();
     }

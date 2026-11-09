@@ -1,6 +1,6 @@
 # Epics Index
 
-Last Updated: 2026-11-08
+Last Updated: 2026-11-09
 Engine: Unity 6000.3.11f1
 
 | Epic | Layer | System | GDD | Stories | Status |
@@ -9,7 +9,7 @@ Engine: Unity 6000.3.11f1
 | [Level Content Integrity](level-content-integrity/EPIC.md) | Core | level data | none yet | 2 stories (2/2 Complete) | Complete |
 | [Cấu hình Navigation Home 3 Tabs & Trang Settings](home-navigation-settings/EPIC.md) | Feature | game-flow / navigation | none yet | 2 stories (2/2 Complete) | Complete |
 | [Tinh giản Hệ thống Booster (Giữ AddSlot & RemoveColor)](booster-streamlining/EPIC.md) | Core | booster / gameplay | none yet | 3 stories (3/3 Complete) | Complete |
-| [Thiết kế lại UI Outgame & Logic Leaderboard](outgame-ui-leaderboard/EPIC.md) | Presentation | ui / leaderboard | none yet | Not yet created | Ready |
+| [Tinh gọn UI & Logic Leaderboard (Nation & Global)](outgame-ui-leaderboard/EPIC.md) | Feature | ui / leaderboard | none yet | 3 stories (3/3 Complete) | Complete |
 | [Thiết kế lại UI Ingame](ingame-ui-redesign/EPIC.md) | Presentation | ui / ingame | none yet | Not yet created | Ready |
 | [Thiết kế lại UI Các Popup Game Flow](gameflow-popups-redesign/EPIC.md) | Presentation | ui / popups | none yet | Not yet created | Ready |
 | [Tính năng Daily Reward (Điểm danh hàng ngày)](daily-reward-system/EPIC.md) | Feature | liveops / daily reward | none yet | 5 stories (5/5 Complete) | Complete |
