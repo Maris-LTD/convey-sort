@@ -39,7 +39,6 @@ namespace Games.Modules.GameFlow
         [SerializeField] private float buttonStagger = 0.1f;
 
         [Inject] private readonly IGameCoinData _gameCoinData;
-        [Inject] private readonly IGameAds _gameAdsService;
         [Inject] private readonly IGameAudio _gameAudio;
         [Inject] private readonly IGameHaptic _haptic;
         [Inject] private readonly ILevelSession _levelSession;
@@ -142,9 +141,6 @@ namespace Games.Modules.GameFlow
                 continueButton.transform.DOScale(1f, buttonScaleDuration).SetEase(buttonScaleEase));
             _showSequence.Insert(buttonStart + buttonStagger,
                 giveUpButton.transform.DOScale(1f, buttonScaleDuration).SetEase(buttonScaleEase));
-
-            _showSequence.OnComplete(() =>
-                _gameAdsService.TryShowInter(GameFlowAds.LoseLevel, null, null));
         }
 
         [ContextMenu("Preview Show Animation")]

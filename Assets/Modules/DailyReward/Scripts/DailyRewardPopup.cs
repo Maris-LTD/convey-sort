@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Electron.Eject;
 using Games.Core.Economy;
+using Games.Core.Services;
 using Games.Core.Ui;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,20 +13,30 @@ namespace Games.Modules.DailyReward
     {
         [SerializeField] private List<DailyRewardItem> items = new();
         [SerializeField] private Button claimButton;
+        [SerializeField] private Button claimDoubleButton;
 
         [Inject] private readonly IDailyRewardController _injectedController;
         [Inject] private readonly IRewardIconProvider _iconProvider;
+        [Inject] private readonly IGameAds _injectedGameAds;
 
         private IDailyRewardController _overrideController;
+        private IGameAds _overrideGameAds;
 
         public IReadOnlyList<DailyRewardItem> Items => items;
         public Button ClaimButton => claimButton;
+        public Button ClaimDoubleButton => claimDoubleButton;
 
         private IDailyRewardController Controller => _overrideController ?? _injectedController;
+        private IGameAds GameAds => _overrideGameAds ?? _injectedGameAds;
 
         public void SetController(IDailyRewardController controller)
         {
             _overrideController = controller;
+        }
+
+        public void SetGameAds(IGameAds gameAds)
+        {
+            _overrideGameAds = gameAds;
         }
 
         public override void Init()
@@ -35,6 +46,12 @@ namespace Games.Modules.DailyReward
             {
                 claimButton.onClick.RemoveListener(OnClaimClicked);
                 claimButton.onClick.AddListener(OnClaimClicked);
+            }
+
+            if (claimDoubleButton != null)
+            {
+                claimDoubleButton.onClick.RemoveListener(OnClaimDoubleClicked);
+                claimDoubleButton.onClick.AddListener(OnClaimDoubleClicked);
             }
 
             Refresh();
@@ -47,6 +64,8 @@ namespace Games.Modules.DailyReward
             {
                 if (claimButton != null)
                     claimButton.interactable = false;
+                if (claimDoubleButton != null)
+                    claimDoubleButton.interactable = false;
                 return;
             }
 
@@ -73,8 +92,18 @@ namespace Games.Modules.DailyReward
                 item.SetReward(icon, amount, rewardName, i + 1, state);
             }
 
+            bool canClaim = controller.CanClaimToday();
             if (claimButton != null)
-                claimButton.interactable = controller.CanClaimToday();
+                claimButton.interactable = canClaim;
+
+            if (claimDoubleButton != null)
+            {
+                bool canShowReward = GameAds == null || GameAds.CanShowReward(DailyRewardIds.DailyRewardDouble);
+                claimDoubleButton.gameObject.SetActive(canClaim);
+                claimDoubleButton.interactable = canClaim && canShowReward;
+                if (canClaim && canShowReward)
+                    GameAds?.NotifyRewardOffered(DailyRewardIds.DailyRewardDouble);
+            }
         }
 
         private void OnClaimClicked()
@@ -84,14 +113,62 @@ namespace Games.Modules.DailyReward
             {
                 if (claimButton != null)
                     claimButton.interactable = false;
+                if (claimDoubleButton != null)
+                    claimDoubleButton.interactable = false;
                 return;
             }
 
             if (claimButton != null)
                 claimButton.interactable = false;
+            if (claimDoubleButton != null)
+                claimDoubleButton.interactable = false;
 
             controller.TryClaim();
             Refresh();
+        }
+
+        private void OnClaimDoubleClicked()
+        {
+            IDailyRewardController controller = Controller;
+            if (controller == null || !controller.CanClaimToday())
+            {
+                if (claimButton != null)
+                    claimButton.interactable = false;
+                if (claimDoubleButton != null)
+                    claimDoubleButton.interactable = false;
+                return;
+            }
+
+            IGameAds ads = GameAds;
+            if (ads == null)
+            {
+                controller.TryClaimDouble();
+                Refresh();
+                return;
+            }
+
+            if (!ads.CanShowReward(DailyRewardIds.DailyRewardDouble))
+                return;
+
+            if (claimButton != null)
+                claimButton.interactable = false;
+            if (claimDoubleButton != null)
+                claimDoubleButton.interactable = false;
+
+            bool shown = ads.TryShowReward(
+                DailyRewardIds.DailyRewardDouble,
+                onComplete: () =>
+                {
+                    controller.TryClaimDouble();
+                    Refresh();
+                },
+                onFail: () =>
+                {
+                    Refresh();
+                });
+
+            if (!shown)
+                Refresh();
         }
 
         private Sprite ResolveIcon(DailyRewardEntry entry)

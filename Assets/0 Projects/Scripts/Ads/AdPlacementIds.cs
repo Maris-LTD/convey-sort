@@ -12,6 +12,8 @@ namespace BallSort
         public const string BoosterAddSlot = "BoosterAddSlot";
         public const string BoosterRemoveColor = "BoosterRemoveColor";
         public const string RefillLives = "RefillLives";
+        public const string DailyRewardDouble = "DailyRewardDouble";
+        public const string HomeFloatingChest = "HomeFloatingChest";
 
         public const string WinLevel = "WinLevel";
         public const string LoseLevel = "LoseLevel";
@@ -31,6 +33,8 @@ namespace BallSort
             RewardPlacement.BoosterAddSlot => BoosterAddSlot,
             RewardPlacement.BoosterRemoveColor => BoosterRemoveColor,
             RewardPlacement.RefillLives => RefillLives,
+            RewardPlacement.DailyRewardDouble => DailyRewardDouble,
+            RewardPlacement.HomeFloatingChest => HomeFloatingChest,
             _ => placement.ToString()
         };
 

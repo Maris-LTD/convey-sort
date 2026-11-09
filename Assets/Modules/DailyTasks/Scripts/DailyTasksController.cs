@@ -138,6 +138,8 @@ namespace Games.Modules.DailyTasks
             return changed;
         }
 
+        public bool TrackProgress(DailyTaskType taskType, int amount = 1) => AddProgress(taskType, amount);
+
         public bool TryClaimTask(int taskIndex)
         {
             IReadOnlyList<DailyTaskConfigEntry> tasks = GetTasks();

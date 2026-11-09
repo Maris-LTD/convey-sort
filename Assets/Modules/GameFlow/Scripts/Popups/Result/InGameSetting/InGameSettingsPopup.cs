@@ -19,9 +19,6 @@ namespace Games.Modules.GameFlow
         public Action OnClickRetry;
         public Action OnClickHome;
 
-        [Inject] private readonly IGameAds _gameAdsService;
-
-        private bool _skipResumeAds;
         private SettingsControlSet _defaultControls;
 
         protected override void Awake()
@@ -79,13 +76,7 @@ namespace Games.Modules.GameFlow
             if (!IsShowing)
                 return;
 
-            bool showResumeAds = !_skipResumeAds;
-            _skipResumeAds = false;
-
             base.Hide();
-
-            if (showResumeAds)
-                _gameAdsService.TryShowInter(GameFlowAds.ResumeLevel, null, null);
         }
 
         private void OnDestroy()
@@ -98,7 +89,6 @@ namespace Games.Modules.GameFlow
         {
             GameFlowAnalytics.Click(
                 GameFlowAnalytics.BtnRetry);
-            _skipResumeAds = true;
             OnClickRetry?.Invoke();
             PopupManager.Instance.Hide( this);
         }
@@ -107,7 +97,6 @@ namespace Games.Modules.GameFlow
         {
             GameFlowAnalytics.Click(
                 GameFlowAnalytics.BtnQuit);
-            _skipResumeAds = true;
             OnClickHome?.Invoke();
             PopupManager.Instance.Hide( this);
         }

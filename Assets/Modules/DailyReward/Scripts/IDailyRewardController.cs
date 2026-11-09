@@ -11,5 +11,7 @@ namespace Games.Modules.DailyReward
         bool HasAutoShownToday();
         void MarkAutoShownToday();
         bool TryClaim();
+        bool TryClaimDouble();
+        bool TryClaim(int multiplier);
     }
 }

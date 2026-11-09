@@ -89,8 +89,15 @@ namespace Games.Modules.DailyReward
             _store?.Save(DailyRewardIds.ModuleId, _save);
         }
 
-        public bool TryClaim()
+        public bool TryClaim() => TryClaim(1);
+
+        public bool TryClaimDouble() => TryClaim(2);
+
+        public bool TryClaim(int multiplier)
         {
+            if (multiplier < 1)
+                multiplier = 1;
+
             _save = Load();
 
             if (!CanClaimToday())
@@ -102,7 +109,7 @@ namespace Games.Modules.DailyReward
                 claimedDays = 0;
 
             int dayIndex = claimedDays;
-            if (!TryGetValidReward(dayIndex, out RewardData reward))
+            if (!TryGetValidReward(dayIndex, multiplier, out RewardData reward))
                 return false;
 
             DateTime nowUtc = _nowUtc();
@@ -124,7 +131,7 @@ namespace Games.Modules.DailyReward
             return true;
         }
 
-        private bool TryGetValidReward(int dayIndex, out RewardData reward)
+        private bool TryGetValidReward(int dayIndex, int multiplier, out RewardData reward)
         {
             reward = default;
 
@@ -135,7 +142,7 @@ namespace Games.Modules.DailyReward
             if (!Enum.IsDefined(typeof(ItemType), entry.itemType))
                 return false;
 
-            reward = new RewardData(entry.itemType, entry.amount);
+            reward = new RewardData(entry.itemType, entry.amount * multiplier);
             return true;
         }
 

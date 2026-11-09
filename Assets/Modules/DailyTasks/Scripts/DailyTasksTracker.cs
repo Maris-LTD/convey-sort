@@ -30,6 +30,7 @@ namespace Games.Modules.DailyTasks
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<LevelCompletedEvent>(OnLevelCompleted));
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<BoosterUsedEvent>(OnBoosterUsed));
             _subscriptions.Add(_eventBus.SubscribeAsDisposable<BallSortedEvent>(OnBallSorted));
+            _subscriptions.Add(_eventBus.SubscribeAsDisposable<RewardAdCompletedEvent>(OnRewardAdCompleted));
         }
 
         private void Unbind()
@@ -54,6 +55,11 @@ namespace Games.Modules.DailyTasks
         {
             int count = evt.Count > 0 ? evt.Count : 1;
             _controller.AddProgress(DailyTaskType.SortBalls, count);
+        }
+
+        private void OnRewardAdCompleted(RewardAdCompletedEvent evt)
+        {
+            _controller.AddProgress(DailyTaskType.WatchAd, 1);
         }
     }
 }

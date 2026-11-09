@@ -14,6 +14,7 @@ namespace BallSort
             Provide(ui, GameFlowSlots.InGameSettingsTools, "InGameSettingsTestButton");
             Provide(ui, ShopSlots.ShopCoinHud, "ShopPageCoin");
             Provide(ui, ShopSlots.MiniShopCoinHud, "MiniShopCoin");
+            Provide(ui, "home.offer_rail", "FloatingChestButton");
         }
 
         private static void Provide(IModuleUiRegistry ui, string slotId, string prefabName)

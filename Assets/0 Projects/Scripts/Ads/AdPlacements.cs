@@ -8,7 +8,9 @@ namespace BallSort
         BoosterShuffle,
         BoosterAddSlot,
         BoosterRemoveColor,
-        RefillLives
+        RefillLives,
+        DailyRewardDouble,
+        HomeFloatingChest
     }
 
     public enum InterPlacement

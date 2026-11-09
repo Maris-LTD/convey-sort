@@ -4,6 +4,7 @@ namespace Games.Modules.DailyTasks
     {
         WinLevels = 0,
         UseBoosters = 1,
-        SortBalls = 2
+        SortBalls = 2,
+        WatchAd = 3
     }
 }

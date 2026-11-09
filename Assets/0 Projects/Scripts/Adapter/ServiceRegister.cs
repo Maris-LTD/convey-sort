@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using BallSort.Adapter;
 using BallSort.GameFlow;
+using BallSort.Gameplay.FloatingChest;
 using BallSort.UserSegment;
 using Electron.Eject;
 using Games.Core.Economy;
@@ -67,6 +68,8 @@ namespace BallSort
             EjectService<IRewardIconProvider>.Register(rewardItems);
             EjectService<IPlayerActivityLog>.Register(new PlayerActivityLogAdapter(segmentStore));
             EjectService<IRewardFly>.Register(new RewardFlyAdapter());
+            var chestConfig = Resources.Load<FloatingChestConfig>("FloatingChestConfig");
+            EjectService<IFloatingChestService>.Register(new FloatingChestService(chestConfig, moduleSaveStore, new RewardGranterAdapter()));
             var moduleUi = new ModuleUiRegistry();
             EjectService<IModuleUiRegistry>.Register(moduleUi);
             GameSlotContents.Provide(moduleUi);
@@ -125,6 +128,7 @@ namespace BallSort
             EjectService<IRewardIconProvider>.Unregister();
             EjectService<IPlayerActivityLog>.Unregister();
             EjectService<IRewardFly>.Unregister();
+            EjectService<IFloatingChestService>.Unregister();
             EjectService<IModuleUiRegistry>.Unregister();
             EjectService<ModuleInstaller>.Unregister();
             EjectService<IModulePrefs>.Unregister();

@@ -133,7 +133,11 @@ namespace Games.Modules.Ads
         private void OnClosed(bool isInter, string placement, bool completed, Action onComplete, Action onFail)
         {
             if (completed)
+            {
                 onComplete?.Invoke();
+                if (!isInter)
+                    _eventBus?.Publish(new RewardAdCompletedEvent { Placement = placement });
+            }
 
             PublishImpression(isInter, placement, false);
 

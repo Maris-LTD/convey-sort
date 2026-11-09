@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using Electron.Eject;
 using Games.Core.Services;
@@ -139,21 +140,37 @@ namespace Games.Modules.GameFlow
 
         private void OpenQuitPopup()
         {
-            PopupManager.Instance.Hide<LosePopup>();
-
-            var quitPopup = PopupManager.Instance.Get<QuitPopup>();
-            if (quitPopup != null)
+            void ProceedToQuit()
             {
-                int level = _gameUserData.Level;
-                quitPopup.Init(
-                    _levelSession.QuitToHome,
-                    _levelSession.RetryLevel,
-                    level,
-                    _levelSession.GetDifficulty(level)
-                );
+                if (PopupManager.Instance != null)
+                {
+                    PopupManager.Instance.Hide<LosePopup>();
+
+                    var quitPopup = PopupManager.Instance.Get<QuitPopup>();
+                    if (quitPopup != null)
+                    {
+                        int level = _gameUserData != null ? _gameUserData.Level : 0;
+                        quitPopup.Init(
+                            _levelSession != null ? _levelSession.QuitToHome : null,
+                            _levelSession != null ? _levelSession.RetryLevel : null,
+                            level,
+                            _levelSession != null ? _levelSession.GetDifficulty(level) : LevelDifficulty.Normal
+                        );
+                    }
+
+                    PopupManager.Instance.Show<QuitPopup>();
+                }
             }
 
-            PopupManager.Instance.Show<QuitPopup>();
+            Action onProceed = ProceedToQuit;
+            if (_gameAdsService != null)
+            {
+                _gameAdsService.TryShowInter(GameFlowAds.LoseLevel, onProceed, onProceed);
+            }
+            else
+            {
+                onProceed();
+            }
         }
 
         public void OnPointerDown(PointerEventData eventData)

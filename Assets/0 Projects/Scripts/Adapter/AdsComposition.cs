@@ -24,7 +24,7 @@ namespace BallSort
         {
             AdPlacementIds.Victory, AdPlacementIds.PlayOnContinue, AdPlacementIds.BoosterUndo,
             AdPlacementIds.BoosterShuffle, AdPlacementIds.BoosterAddSlot, AdPlacementIds.BoosterRemoveColor,
-            AdPlacementIds.RefillLives
+            AdPlacementIds.RefillLives, AdPlacementIds.DailyRewardDouble
         };
 
         public void Register(ISegmentService segmentService)

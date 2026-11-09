@@ -15,6 +15,7 @@ namespace Games.Modules.DailyTasks
         DailyChestMilestone GetChestMilestone(string milestoneId);
         DailyChestState GetChestState(string milestoneId);
         bool AddProgress(DailyTaskType taskType, int amount = 1);
+        bool TrackProgress(DailyTaskType taskType, int amount = 1);
         bool TryClaimTask(int taskIndex);
         bool TryClaimTask(string taskId);
         bool TryClaimChest(int chestIndex);

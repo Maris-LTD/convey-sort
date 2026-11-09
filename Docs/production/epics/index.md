@@ -16,5 +16,6 @@ Engine: Unity 6000.3.11f1
 | [Tính năng Daily Tasks (Nhiệm vụ hàng ngày)](daily-tasks-system/EPIC.md) | Feature | liveops / daily tasks | none yet | 4 stories (4/4 Complete) | Complete |
 | [WebGL Build & Budget Gates](webgl-build-budget/EPIC.md) | Foundation | build/perf | none yet | Not yet created | Ready (hậu kỳ) |
 | [Rewarded Ads on Web](rewarded-ads-web/EPIC.md) | Feature | ads | none yet | Not yet created | Blocked (chờ chốt ad provider) |
+| [Tối ưu Luồng Ads & Bổ sung Placements Mới](ads-flow-and-placements/EPIC.md) | Feature | ads | none yet | 5 stories (5/5 Complete) | Complete |
 
 Ghi chú: Cập nhật lộ trình theo yêu cầu user 2026-11-04: tập trung hoàn thiện UI, tinh giản booster và thêm các tính năng liveops mới.

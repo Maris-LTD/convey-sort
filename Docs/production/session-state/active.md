@@ -1,14 +1,25 @@
 <!-- CHECKPOINT -->
-Updated: 2026-11-09
+Updated: 2026-11-10
 Branch: develop
 Current story: none
-Current task: Hoàn thành trọn vẹn epic outgame-ui-leaderboard (3/3 stories) và commit vào nhánh develop
+Current task: Hoàn thành trọn vẹn epic ads-flow-and-placements (5/5 stories Complete)
 Next step: game-tasks Docs/production/epics/ingame-ui-redesign/EPIC.md
 Blocked on: nothing
 Files in progress: none
-Run result: PASS rules (25 files), compile, tests (505/505 EditMode tests pass; Games.Modules.Leaderboard.Tests 15/15)
+Run result: PASS (540/540 EditMode tests pass)
 Open questions: none
 <!-- /CHECKPOINT -->
+
+## Session 2026-11-10
+- Rà soát toàn bộ hệ thống Ads hiện có (Module Ads, placements, tần suất, remote config, call sites).
+- Thống nhất các cải tiến:
+  1. Loại bỏ Interstitial `ResumeLevel` khỏi Settings.
+  2. Dời Interstitial `LoseLevel` từ `NoMovesPopup` sang khi người chơi Give Up tại `LosePopup` (tránh chèn trước Rewarded `PlayOnContinue`).
+  3. Bổ sung Rewarded Ad x2 quà điểm danh trong `DailyRewardPopup`.
+  4. Bổ sung nhiệm vụ xem ad nhận điểm hoạt động trong `DailyTasks`.
+  5. Bổ sung tính năng Rương quà bay (Floating Ad Chest) trên màn hình chính (Home).
+- Tạo thành công Epic `ads-flow-and-placements` với 5 stories sẵn sàng triển khai (Ready).
+- Cập nhật chỉ mục `Docs/production/epics/index.md`.
 
 ## Session 2026-11-09
 - Thống nhất phương án tinh gọn Leaderboard: 1 ScrollView duy nhất, 2 sub-tabs Nation/Global, phát hiện quốc gia theo `Application.systemLanguage`, điểm số tính bằng level đã hoàn thành, thanh trôi nổi Floating Player Row ở cạnh trên/dưới.

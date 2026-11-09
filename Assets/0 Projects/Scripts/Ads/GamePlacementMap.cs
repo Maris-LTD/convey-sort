@@ -25,6 +25,8 @@ namespace BallSort
             RewardPlacement.BoosterAddSlot => 4,
             RewardPlacement.BoosterRemoveColor => 5,
             RewardPlacement.RefillLives => 6,
+            RewardPlacement.DailyRewardDouble => 7,
+            RewardPlacement.HomeFloatingChest => 8,
             _ => -1
         };
 
