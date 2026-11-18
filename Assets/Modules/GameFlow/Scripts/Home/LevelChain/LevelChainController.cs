@@ -57,7 +57,7 @@ namespace Games.Modules.GameFlow
                     : _dequeueLevelNodes.Dequeue();
                 levelNode.gameObject.SetActive(false);
                 _levelNodes.Add(levelNode);
-                levelNode.Setup(i, i <= levelIndex);
+                levelNode.Setup(i, levelIndex);
             }
 
             Reposition();

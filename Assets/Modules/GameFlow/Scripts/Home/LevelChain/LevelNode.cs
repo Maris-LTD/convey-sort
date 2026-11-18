@@ -11,7 +11,8 @@ namespace Games.Modules.GameFlow
         [SerializeField] private Sprite defaultSprite;
         [SerializeField] private Sprite nextSprite;
         [SerializeField] private RectTransform rect;
-
+        [SerializeField] private GameObject highlightObject;
+        
         public RectTransform Rect => rect;
 
         public void Clear()
@@ -19,10 +20,12 @@ namespace Games.Modules.GameFlow
             
         }
         
-        public void Setup(int levelIndex, bool isNextOrPassed)
+        public void Setup(int levelIndex, int currentLevel)
         {
+            bool isNextOrPassed = levelIndex <= currentLevel;
             levelText.text = levelIndex.ToString();
             backgroundImage.sprite = isNextOrPassed ? nextSprite : defaultSprite;
+            highlightObject.SetActive(levelIndex == currentLevel);
         }
     }
 }

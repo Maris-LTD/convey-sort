@@ -117,7 +117,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VcGame.GameFlow.InGameManager
   winSequenceController: {fileID: 268994570539691407}
   quickSpamWinSequenceController: {fileID: 3858641789303114011}
-  slideController: {fileID: 1258515110088410106}
+  nextLevelTransition: {fileID: 1258515110088410106}
 --- !u!114 &3382234386505102167
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -332,6 +332,22 @@ PrefabInstance:
     - target: {fileID: 5468192528376623415, guid: 4646d3e5e9504a84ba79066cfb9220eb, type: 3}
       propertyPath: m_SizeDelta.x
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7585826677277540537, guid: 4646d3e5e9504a84ba79066cfb9220eb, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7585826677277540537, guid: 4646d3e5e9504a84ba79066cfb9220eb, type: 3}
+      propertyPath: m_Color.b
+      value: 0.9433962
+      objectReference: {fileID: 0}
+    - target: {fileID: 7585826677277540537, guid: 4646d3e5e9504a84ba79066cfb9220eb, type: 3}
+      propertyPath: m_Color.g
+      value: 0.53526926
+      objectReference: {fileID: 0}
+    - target: {fileID: 7585826677277540537, guid: 4646d3e5e9504a84ba79066cfb9220eb, type: 3}
+      propertyPath: m_Color.r
+      value: 0.4672481
       objectReference: {fileID: 0}
     - target: {fileID: 7800857752892718268, guid: 4646d3e5e9504a84ba79066cfb9220eb, type: 3}
       propertyPath: m_Pivot.x
