@@ -168,8 +168,8 @@ namespace BallSort.Gameplay
             _type = type;
             if (config != null)
             {
-                if (lockedMainIcon != null) lockedMainIcon.sprite = config.lockedIconSprite;
-                if (unlockedMainIcon != null) unlockedMainIcon.sprite = config.unlockedIconSprite;
+                if (lockedMainIcon != null && config.lockedIconSprite != null) lockedMainIcon.sprite = config.lockedIconSprite;
+                if (unlockedMainIcon != null && config.unlockedIconSprite != null) unlockedMainIcon.sprite = config.unlockedIconSprite;
 
                 _iconEnabledSprite = config.unlockedIconSprite;
                 _iconDisabledSprite = config.lockedIconSprite;
@@ -203,7 +203,7 @@ namespace BallSort.Gameplay
                 if (unlockedLevelText != null)
                 {
                     // By default, set unlock level visual
-                    unlockedLevelText.text = "Lvl " + levelUnlock;
+                    unlockedLevelText.text = "LV. " + levelUnlock;
                 }
             }
             else

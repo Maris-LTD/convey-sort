@@ -8,7 +8,7 @@
 
 ## Overview
 
-Thiết kế lại toàn bộ visual và animation của các popup trong luồng chơi cốt lõi: Victory Popup (hoàn thành màn chơi, nhận thưởng coin), Lose/Continue Popup (hết lượt/không còn nước đi, thêm ống bằng ad/coin), Pause/Settings Popup trong trận.
+Thiết kế lại toàn bộ visual và cấu trúc của các popup trong luồng chơi cốt lõi bằng cách nối các component prefab từ `Assets/0 Projects/UIKit/Prefabs/` (`Popup_Base_Styled`, `Button_Primary_*`, `Button_Ad_CTA`, `Control_Setting_Row`, `Progress_Feature_Bar`, `HUD_Resource_Coin`, `HUD_Lives`) vào các prefab popup hiện có theo Penpot (`Screen - Win Game`, `Screen - Lose Game`, `Screen - Lose Game Final`, `Screen - Booster Popup`, `Screen - Settings Popup`, `Screen - Confirm Exit`, `Screen - Lives Popup`, `Screen - Out of Lives`, `Screen - Watch Ad Coins`).
 
 ## Governing ADRs
 

@@ -3,12 +3,12 @@
 > **Layer**: Presentation
 > **GDD**: none yet
 > **Code area**: `Assets/0 Projects/Scripts/Gameplay/InGameUI/`, `Assets/0 Projects/Scenes/Play.unity`
-> **Status**: Ready
-> **Stories**: Not yet created — run `game-tasks ingame-ui-redesign`
+> **Status**: Complete
+> **Stories**: 3 — see table
 
 ## Overview
 
-Thiết kế lại toàn bộ giao diện Ingame trong màn chơi: Top bar (Level text, nút Pause/Settings, hiển thị số lượt đi hoặc thời gian nếu có), căn chỉnh vị trí thanh booster ở đáy màn hình, tối ưu không gian cho các ống nghiệm ball sort.
+Thiết kế lại toàn bộ giao diện Ingame trong màn chơi bằng cách nối các component prefab từ `Assets/0 Projects/UIKit/Prefabs/` (`Button_Icon_Settings`, `Booster_Button`, `ListFrame04_Demo_f_Blue/Yellow`) vào `InGameCanvas.prefab` theo `Screen - Ingame` & `Screen - Ingame Boosters` trên Penpot, tối ưu không gian cho các ống nghiệm ball sort.
 
 ## Governing ADRs
 
@@ -31,7 +31,15 @@ This epic is complete when:
 - Ingame UI mới hiển thị chuẩn xác, không lỗi anchor/scaling.
 - `unity-harness all` passes.
 
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Nối UIKit Top Bar Ingame (Level Pill & Settings Button)](story-001-ingame-top-bar.md) | UI | Complete | N/A |
+| 002 | [Nối UIKit Booster Button Prefab vào Thanh Booster Đáy Màn Hình](story-002-ingame-booster-bar.md) | UI | Complete | N/A |
+| 003 | [Kiểm tra Bố cục Ingame Đa Độ Phân Giải & Vùng Ống Nghiệm 3D](story-003-ingame-multi-res-layout.md) | UI | Complete | N/A |
+
 ## Next Step
 
-Run `game-tasks ingame-ui-redesign` to break this epic into implementable stories.
+Run `game-readiness Docs/production/epics/ingame-ui-redesign/story-001-ingame-top-bar.md` then `game-dev`.
 
