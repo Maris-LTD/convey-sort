@@ -1,4 +1,4 @@
-- [Project overview](project-overview.md) — ball-sort puzzle 3D (SheepSort), WebGL, 303 level, liveops mới: Daily Tasks/Reward + Leaderboard + booster-by-ad
-- [Tech setup](tech-setup.md) — Unity 6000.3.11f1, URP/Addressables/UniTask, harness config, git remote
-- [Architecture](architecture.md) — Assembly-CSharp game code + 16 module asmdefs, mock SDK backends
-- [Current work](current-work.md) — WebGL migration done 2026-11-02, SDK leftovers, studio chưa onboard
+- [Project overview](project-overview.md) — ball-sort puzzle 3D (SheepSort), WebGL, 303 level, liveops mới: Daily Tasks/Reward + Leaderboard + Booster/Ads
+- [Tech setup](tech-setup.md) — Unity 6000.3.11f1, URP/Addressables/UniTask, harness config (7 test assemblies), git remote
+- [Architecture](architecture.md) — Assembly-CSharp game code + Penpot UIKit + 16 module asmdefs, mock SDK backends
+- [Current work](current-work.md) — 9/13 epics (31/31 stories) Complete tính đến 2026-11-18, UIKit & ingame-ui-redesign xong, tiếp theo: gameflow-popups-redesign
