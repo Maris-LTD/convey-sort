@@ -18,7 +18,7 @@ namespace Games.Modules.Leaderboard
 
         public static int BotCount => Config != null ? Config.GetInt("LeaderboardBotCount", 29) : 29;
 
-        public static int UnlockLevel => Config != null ? Config.GetInt("LeaderboardUnlockLevel", 30) : 30;
+        public static int UnlockLevel => Config != null ? Config.GetInt("LeaderboardUnlockLevel", 5) : 5;
 
         private static IGameRemoteConfig Config => Eject.GetService<IGameRemoteConfig>();
     }
