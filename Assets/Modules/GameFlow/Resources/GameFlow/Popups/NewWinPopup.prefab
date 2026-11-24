@@ -3988,7 +3988,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 450, y: -1260}
+  m_AnchoredPosition: {x: 450, y: -1159}
   m_SizeDelta: {x: 900, y: 0}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &7907717003526159422
@@ -7104,19 +7104,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1442867944970454469, guid: 423847d06f5598440a37bca964c7511a, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1442867944970454469, guid: 423847d06f5598440a37bca964c7511a, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1442867944970454469, guid: 423847d06f5598440a37bca964c7511a, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1442867944970454469, guid: 423847d06f5598440a37bca964c7511a, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1442867944970454469, guid: 423847d06f5598440a37bca964c7511a, type: 3}
       propertyPath: m_SizeDelta.x
@@ -7177,6 +7177,10 @@ PrefabInstance:
     - target: {fileID: 1998827713044066252, guid: 423847d06f5598440a37bca964c7511a, type: 3}
       propertyPath: m_Name
       value: Button_Ad_CTA
+      objectReference: {fileID: 0}
+    - target: {fileID: 8883936453768621109, guid: 423847d06f5598440a37bca964c7511a, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8231,19 +8235,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2261752657187321748, guid: c448c35b4c8ebf64798b47fa1fa6bbc3, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2261752657187321748, guid: c448c35b4c8ebf64798b47fa1fa6bbc3, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2261752657187321748, guid: c448c35b4c8ebf64798b47fa1fa6bbc3, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2261752657187321748, guid: c448c35b4c8ebf64798b47fa1fa6bbc3, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2261752657187321748, guid: c448c35b4c8ebf64798b47fa1fa6bbc3, type: 3}
       propertyPath: m_SizeDelta.x
@@ -8319,7 +8323,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6991027357719295182, guid: c448c35b4c8ebf64798b47fa1fa6bbc3, type: 3}
       propertyPath: m_fontSize
-      value: 36
+      value: 38
       objectReference: {fileID: 0}
     - target: {fileID: 6991027357719295182, guid: c448c35b4c8ebf64798b47fa1fa6bbc3, type: 3}
       propertyPath: m_fontSizeMax
@@ -8702,6 +8706,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Button_Primary_Green
       objectReference: {fileID: 0}
+    - target: {fileID: 2569220900082099809, guid: 3a6b8fd95304e214db46093c8e6e633f, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 8409229904701079609, guid: 3a6b8fd95304e214db46093c8e6e633f, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -8712,19 +8720,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8409229904701079609, guid: 3a6b8fd95304e214db46093c8e6e633f, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8409229904701079609, guid: 3a6b8fd95304e214db46093c8e6e633f, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8409229904701079609, guid: 3a6b8fd95304e214db46093c8e6e633f, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8409229904701079609, guid: 3a6b8fd95304e214db46093c8e6e633f, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8409229904701079609, guid: 3a6b8fd95304e214db46093c8e6e633f, type: 3}
       propertyPath: m_SizeDelta.x
@@ -9216,6 +9224,10 @@ PrefabInstance:
     - target: {fileID: 7428693226713605553, guid: ccd263fb0a7f8cc4f952441d2ef1fd93, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8070456153769869985, guid: ccd263fb0a7f8cc4f952441d2ef1fd93, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
