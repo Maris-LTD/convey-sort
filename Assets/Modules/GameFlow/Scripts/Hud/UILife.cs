@@ -12,6 +12,7 @@ namespace Games.Modules.GameFlow
     {
         [SerializeField] private TMP_Text txtLife;
         [SerializeField] private TMP_Text txtTimer;
+        [SerializeField] private TMP_Text txtUnlimitedTimer;
         [SerializeField] private bool isPopup;
         [SerializeField] private GameObject timeLives;
         [SerializeField] private GameObject numberLives;
@@ -97,15 +98,14 @@ namespace Games.Modules.GameFlow
             {
                 TimeSpan remain = _lives.GetUnlimitedLifeRemaining();
 
-                if (isPopup)
-                {
-                    txtTimer.text =
-                        $"Unlimited Lives:\n{FormatRemain(remain)}";
-                }
-                else
-                {
-                    txtTimer.text = FormatRemain(remain);
-                }
+                string formatted = isPopup
+                    ? $"Unlimited Lives:\n{FormatRemain(remain)}"
+                    : FormatRemain(remain);
+
+                if (txtTimer != null)
+                    txtTimer.text = formatted;
+                if (txtUnlimitedTimer != null)
+                    txtUnlimitedTimer.text = formatted;
 
                 return;
             }

@@ -1,14 +1,23 @@
 <!-- CHECKPOINT -->
-Updated: 2026-11-18
+Updated: 2026-11-24
 Branch: develop
 Current story: none
-Current task: Hoàn thành trọn vẹn epic ingame-ui-redesign (3/3 stories Complete) + toàn bộ Penpot UIKit Component Prefabs (Sections 1-5)
+Current task: Hoàn thành trọn vẹn epic outgame-ui-redesign (5/5 stories Complete) nối Penpot UIKit vào Loading, Home, Settings/Profile, Leaderboard và Daily Reward/Daily Tasks
 Next step: game-tasks Docs/production/epics/gameflow-popups-redesign/EPIC.md
 Blocked on: nothing
-Files in progress: Assets/0 Projects/Prefabs/InGame/InGameCanvas.prefab, Assets/0 Projects/Prefabs/UI/Booster/BoosterButton.prefab, Assets/0 Projects/Scripts/Gameplay/Booster/BoosterButtonView.cs
-Run result: PASS (539/539 EditMode tests pass)
+Files in progress: Assets/Modules/GameFlow/Resources/GameFlow/Popups/LoadingPopup.prefab, Assets/Prefabs/OutGame/HomePage.prefab, Assets/Modules/GameFlow/Resources/GameFlow/Popups/Settings.prefab, Assets/Modules/Leaderboard/Prefabs/Leaderboard.prefab, Assets/Modules/DailyReward/Resources/DailyReward/DailyRewardPopup.prefab, Assets/Modules/DailyTasks/Resources/DailyTasks/DailyTasksPopup.prefab
+Run result: PASS (rules + compile PASS; GameFlow 19/19, Leaderboard 15/15, DailyReward 28/28, DailyTasks 24/24 PASS; 4 pre-existing failures ở RemainingBoostersIntegrationTests)
 Open questions: none
 <!-- /CHECKPOINT -->
+
+## Session 2026-11-24
+- Đồng bộ project memory (`.claude/memory/`) và commit sạch sẽ trên `develop` (`4b2f3d34`, `f841ed29`).
+- Chia 5 story và hoàn thành trọn vẹn 5/5 stories của epic `outgame-ui-redesign` qua `game-batch-dev` (đối chiếu trực tiếp Penpot & chụp ảnh Play Mode):
+  - Story 001: Nối `Progress_Loading_Bar.prefab` & `LilitaOne-Regular SDF` vào `LoadingPopup.prefab` (dùng bởi `Loading.unity`).
+  - Story 002: Nối `HUD_Resource_Coin`, `HUD_Lives`, `Play_Button` (3 trạng thái), `Level_Chain`/`Level_Node`, `Nav_Bottom_Navbar` vào `HomePage.prefab`, `MainLevel.prefab`, `BottomMenu.prefab`, `OutGameManager.prefab` (+ `UILife.cs`, `LevelNode.cs`).
+  - Story 003: Nối `Popup_Base_Styled`, `Control_Setting_Row`, `Control_Toggle`, `HUD_Avatar_Frame`, `Control_Input_Field` vào `Settings.prefab`, `InfoPopup.prefab`, `EditInfoPopup.prefab` (+ `SettingToggle.cs`).
+  - Story 004: Nối `Leaderboard_Tab_Switch`, `Leaderboard_Rank_Row`, `Leaderboard_My_Row` vào `Leaderboard.prefab` & `leaderboardItem.prefab` (+ `LeaderboardPage.cs`, `LoopLeaderboard.cs`, `LeaderboardItem.cs`, `LeaderboardUiTests.cs`).
+  - Story 005: Nối `Popup_Base_Styled`, `Card_Daily_Reward_Slot*`, `Card_Daily_Task_Row`, `Button_Ad_CTA`, `Progress_Feature_Bar` vào `DailyRewardPopup.prefab` & `DailyTasksPopup.prefab` (+ `DailyRewardItem.cs`, `DailyTaskItemView.cs`).
 
 ## Session 2026-11-18
 - Chuẩn hóa toàn bộ 5 sections từ trang **Components** của Penpot thành **UIKit Prefabs** trong `Assets/0 Projects/UIKit/Prefabs/` (`Buttons/`, `HUD/`, `Popups/`, `Controls/`, `Cards/`), kèm `LilitaOne-Regular` SDF + Material Presets outline/shadow và các liên kết nested prefab (`Button_Icon_Plus`, `Control_Toggle`, `HUD_Avatar_Frame`, `Level_Node`, `Progress_Loading_Bar`, v.v.).

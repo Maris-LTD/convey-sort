@@ -29,6 +29,8 @@ namespace Games.Modules.Leaderboard
         [SerializeField] private Color inactiveTabColor = new Color(0.2f, 0.25f, 0.35f, 0.8f);
         [SerializeField] private Color activeTextColor = Color.white;
         [SerializeField] private Color inactiveTextColor = new Color(0.75f, 0.75f, 0.8f, 1f);
+        [SerializeField] private Sprite activeTabSprite;
+        [SerializeField] private Sprite inactiveTabSprite;
 
         [Inject] private readonly ILeaderboardService leaderboard;
         [Inject] private readonly IGamePopup _gamePopup;
@@ -144,18 +146,39 @@ namespace Games.Modules.Leaderboard
         private void UpdateTabVisuals()
         {
             bool isNation = currentScope == LeaderboardScope.Nation;
+            bool useSprites = activeTabSprite != null && inactiveTabSprite != null;
 
             if (nationTabBg != null)
-                nationTabBg.color = isNation ? activeTabColor : inactiveTabColor;
+            {
+                if (useSprites)
+                {
+                    nationTabBg.sprite = isNation ? activeTabSprite : inactiveTabSprite;
+                    nationTabBg.color = Color.white;
+                }
+                else
+                {
+                    nationTabBg.color = isNation ? activeTabColor : inactiveTabColor;
+                }
+            }
 
             if (globalTabBg != null)
-                globalTabBg.color = !isNation ? activeTabColor : inactiveTabColor;
+            {
+                if (useSprites)
+                {
+                    globalTabBg.sprite = !isNation ? activeTabSprite : inactiveTabSprite;
+                    globalTabBg.color = Color.white;
+                }
+                else
+                {
+                    globalTabBg.color = !isNation ? activeTabColor : inactiveTabColor;
+                }
+            }
 
             if (nationTabText != null)
-                nationTabText.color = isNation ? activeTextColor : inactiveTextColor;
+                nationTabText.color = useSprites ? Color.white : (isNation ? activeTextColor : inactiveTextColor);
 
             if (globalTabText != null)
-                globalTabText.color = !isNation ? activeTextColor : inactiveTextColor;
+                globalTabText.color = useSprites ? Color.white : (!isNation ? activeTextColor : inactiveTextColor);
         }
 
         private void EnsureValidUsername()

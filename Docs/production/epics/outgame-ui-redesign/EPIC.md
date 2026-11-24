@@ -3,8 +3,8 @@
 > **Layer**: Presentation
 > **GDD**: none yet
 > **Code area**: `Assets/Prefabs/OutGame/`, `Assets/Modules/GameFlow/Resources/GameFlow/Popups/`, `Assets/Modules/Leaderboard/Prefabs/`, `Assets/Modules/DailyReward/Resources/DailyReward/`, `Assets/Modules/DailyTasks/Resources/DailyTasks/`
-> **Status**: Ready
-> **Stories**: Not yet created — run `game-tasks outgame-ui-redesign`
+> **Status**: Complete
+> **Stories**: 5 — see table
 
 ## Overview
 
@@ -25,6 +25,16 @@ Nối các component prefab chuẩn hóa từ `Assets/0 Projects/UIKit/Prefabs/`
 | AC-3 | `Screen - Settings` & `Screen - Profile` nối `Popup_Base_Styled`, `Control_Setting_Row`, `Control_Toggle`, `HUD_Avatar_Frame`, `Control_Input_Field` | n/a |
 | AC-4 | `Screen - Leaderboard` nối `Leaderboard_Tab_Switch`, `Leaderboard_Rank_Row`, `Leaderboard_My_Row` | n/a |
 | AC-5 | `Screen - Daily Reward Popup` & `Screen - Daily Tasks Popup` nối `Popup_Base_Styled`, `Card_Daily_Reward_Slot*`, `Card_Daily_Task_Row`, `Button_Ad_CTA` | n/a |
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Nối UIKit Screen - Loading | UI | Complete | N/A |
+| 002 | Nối UIKit Screen - Home & Bottom Navigation | UI | Complete | N/A |
+| 003 | Nối UIKit Screen - Settings & Profile | UI | Complete | N/A |
+| 004 | Nối UIKit Screen - Leaderboard | UI | Complete | N/A |
+| 005 | Nối UIKit Screen - Daily Reward & Daily Tasks Popups | UI | Complete | N/A |
 
 ## Definition of Done
 

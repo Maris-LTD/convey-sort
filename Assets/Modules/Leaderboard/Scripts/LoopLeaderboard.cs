@@ -23,12 +23,12 @@ namespace Games.Modules.Leaderboard
 
         [Header("Settings")]
         [SerializeField] private float bottomOffset = 0f;
+        [SerializeField] private float spacing = 0f;
 
         [Inject] private readonly IAvatarProvider avatars;
 
         private readonly List<LeaderboardItem> visibleItems = new();
         private List<LeaderboardData> datas;
-        private float spacing = 0;
         private float itemHeight;
         private int poolSize;
         private int myRankIndex = -1;

@@ -17,6 +17,11 @@ namespace Games.Modules.DailyTasks
         [SerializeField] private GameObject inProgressState;
         [SerializeField] private GameObject claimableState;
         [SerializeField] private GameObject claimedState;
+        [SerializeField] private TMP_Text[] additionalTitleTexts;
+        [SerializeField] private TMP_Text[] additionalProgressTexts;
+        [SerializeField] private Slider[] additionalProgressBars;
+        [SerializeField] private Image[] additionalRewardIcons;
+        [SerializeField] private TMP_Text[] additionalRewardAmountTexts;
 
         private Action<string> _onClaim;
 
@@ -54,27 +59,44 @@ namespace Games.Modules.DailyTasks
             _onClaim = onClaim;
             AttachClickListener();
 
+            string safeTitle = config.taskTitle ?? string.Empty;
+            string progressLabel = $"{currentProgress}/{config.targetProgress}";
+            int maxProgress = config.targetProgress > 0 ? config.targetProgress : 1;
+            string rewardAmount = config.reward != null ? config.reward.amount.ToString() : string.Empty;
+
             if (titleText != null)
-                titleText.text = config.taskTitle ?? string.Empty;
+                titleText.text = safeTitle;
+            SetTexts(additionalTitleTexts, safeTitle);
 
             if (progressText != null)
-                progressText.text = $"{currentProgress}/{config.targetProgress}";
+                progressText.text = progressLabel;
+            SetTexts(additionalProgressTexts, progressLabel);
 
             if (progressBar != null)
+                ApplySlider(progressBar, currentProgress, maxProgress);
+            if (additionalProgressBars != null)
             {
-                progressBar.minValue = 0;
-                progressBar.maxValue = config.targetProgress > 0 ? config.targetProgress : 1;
-                progressBar.value = currentProgress;
+                for (int i = 0; i < additionalProgressBars.Length; i++)
+                    ApplySlider(additionalProgressBars[i], currentProgress, maxProgress);
             }
 
             if (rewardAmountText != null)
-                rewardAmountText.text = config.reward != null ? config.reward.amount.ToString() : string.Empty;
+                rewardAmountText.text = rewardAmount;
+            SetTexts(additionalRewardAmountTexts, rewardAmount);
 
             if (iconImage != null && icon != null)
                 iconImage.sprite = icon;
 
             if (rewardIconImage != null && rewardIcon != null)
                 rewardIconImage.sprite = rewardIcon;
+            if (additionalRewardIcons != null && rewardIcon != null)
+            {
+                for (int i = 0; i < additionalRewardIcons.Length; i++)
+                {
+                    if (additionalRewardIcons[i] != null)
+                        additionalRewardIcons[i].sprite = rewardIcon;
+                }
+            }
 
             if (inProgressState != null)
                 inProgressState.SetActive(state == DailyTaskState.InProgress);
@@ -102,6 +124,28 @@ namespace Games.Modules.DailyTasks
         {
             if (State == DailyTaskState.Claimable && !string.IsNullOrEmpty(TaskId))
                 _onClaim?.Invoke(TaskId);
+        }
+
+        private static void SetTexts(TMP_Text[] targets, string value)
+        {
+            if (targets == null)
+                return;
+
+            for (int i = 0; i < targets.Length; i++)
+            {
+                if (targets[i] != null)
+                    targets[i].text = value;
+            }
+        }
+
+        private static void ApplySlider(Slider slider, int value, int max)
+        {
+            if (slider == null)
+                return;
+
+            slider.minValue = 0;
+            slider.maxValue = max;
+            slider.value = value;
         }
     }
 }

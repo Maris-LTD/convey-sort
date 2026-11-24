@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -174,6 +174,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UICoin
   txtCoin: {fileID: 1947448586}
+  plusIcon: {fileID: 0}
   isOpenShop: 1
 --- !u!114 &2991363
 MonoBehaviour:
@@ -1696,6 +1697,7 @@ MonoBehaviour:
     boostersAmount: 0
     timeLimitMin: 0
     price: 0
+    oneTime: 0
   txtCoin: {fileID: 442154415}
   txtBoosters:
   - {fileID: 103401685}
@@ -1704,7 +1706,15 @@ MonoBehaviour:
   - {fileID: 9735174}
   txtLive: {fileID: 297852479}
   txtPrice: {fileID: 560122349}
-  btnBuy: {fileID: 1153887334}
+  buttonsBuy: []
+  mainContainer: {fileID: 0}
+  packBehaviour:
+    rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
 --- !u!114 &182217611
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1803,11 +1813,20 @@ MonoBehaviour:
     boostersAmount: 0
     timeLimitMin: 0
     price: 54.99
+    oneTime: 0
   txtCoin: {fileID: 221179343}
   txtBoosters: []
   txtLive: {fileID: 0}
   txtPrice: {fileID: 596193503}
-  btnBuy: {fileID: 343192846}
+  buttonsBuy: []
+  mainContainer: {fileID: 0}
+  packBehaviour:
+    rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
 --- !u!114 &192731335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1905,8 +1924,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 5
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2876,9 +2895,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BottomTabVisual
   rect: {fileID: 312261048}
-  icon: {fileID: 153598881}
-  label: {fileID: 453205054}
   fakeImg: {fileID: 448172175}
+  content: {fileID: 0}
+  layout: []
 --- !u!114 &312261054
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2951,11 +2970,20 @@ MonoBehaviour:
     boostersAmount: 0
     timeLimitMin: 0
     price: 1.99
+    oneTime: 0
   txtCoin: {fileID: 2047080517}
   txtBoosters: []
   txtLive: {fileID: 0}
   txtPrice: {fileID: 435631421}
-  btnBuy: {fileID: 413490229}
+  buttonsBuy: []
+  mainContainer: {fileID: 0}
+  packBehaviour:
+    rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
 --- !u!114 &328489841
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4702,8 +4730,8 @@ MonoBehaviour:
 
 '
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6919,10 +6947,9 @@ MonoBehaviour:
   itemPrefab: {fileID: 2959129572712525892, guid: 2af6f6575492d0d4f807f8e5295196c4, type: 3}
   myRankTop: {fileID: 2037101352}
   myRankBottom: {fileID: 446899778}
-  top_leaderboard:
-  - {fileID: 8734749847813727813}
-  - {fileID: 1155682524}
-  - {fileID: 809703132}
+  useFakeDataOnStart: 0
+  bottomOffset: 0
+  spacing: 0
 --- !u!1 &641114705
 GameObject:
   m_ObjectHideFlags: 0
@@ -7913,7 +7940,24 @@ MonoBehaviour:
   txtName: {fileID: 1318626921}
   txtScore: {fileID: 1055386968}
   imgAvatar: {fileID: 1478251198}
+  chestReward: {fileID: 0}
+  imgRankBadge: {fileID: 0}
+  badgeRank1: {fileID: 0}
+  badgeRank2: {fileID: 0}
+  badgeRank3: {fileID: 0}
+  colorRank1: {r: 1, g: 0.84, b: 0, a: 1}
+  colorRank2: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+  colorRank3: {r: 0.8, g: 0.5, b: 0.2, a: 1}
+  colorRankDefault: {r: 1, g: 1, b: 1, a: 1}
+  imgFlag: {fileID: 0}
+  txtCountryCode: {fileID: 0}
   meHighlight: {fileID: 0}
+  myTextColor: {r: 0, g: 0, b: 0, a: 0}
+  applyMyColorToRankAndScore: 0
+  defaultScoreColor: {r: 1, g: 1, b: 1, a: 1}
+  cursorHighlight: {fileID: 0}
+  goldenProfile: {fileID: 0}
+  txtGoldenName: {fileID: 0}
 --- !u!114 &809703133
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8012,11 +8056,20 @@ MonoBehaviour:
     boostersAmount: 0
     timeLimitMin: 0
     price: 29.99
+    oneTime: 0
   txtCoin: {fileID: 1770262414}
   txtBoosters: []
   txtLive: {fileID: 0}
   txtPrice: {fileID: 974246004}
-  btnBuy: {fileID: 1076560506}
+  buttonsBuy: []
+  mainContainer: {fileID: 0}
+  packBehaviour:
+    rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
 --- !u!114 &813007403
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8153,8 +8206,8 @@ MonoBehaviour:
 
 '
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -8287,6 +8340,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd28ee4f1e36f4409222d506b9b8c59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BottomTabButton
+  pageId: 
   pageType: 0
 --- !u!114 &822410726
 MonoBehaviour:
@@ -8383,9 +8437,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BottomTabVisual
   rect: {fileID: 822410724}
-  icon: {fileID: 560929203}
-  label: {fileID: 1822216489}
   fakeImg: {fileID: 448172175}
+  content: {fileID: 0}
+  layout: []
 --- !u!114 &822410730
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8941,11 +8995,20 @@ MonoBehaviour:
     boostersAmount: 0
     timeLimitMin: 0
     price: 7.99
+    oneTime: 0
   txtCoin: {fileID: 2145370513}
   txtBoosters: []
   txtLive: {fileID: 0}
   txtPrice: {fileID: 641114707}
-  btnBuy: {fileID: 850593843}
+  buttonsBuy: []
+  mainContainer: {fileID: 0}
+  packBehaviour:
+    rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
 --- !u!114 &858735090
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9324,8 +9387,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: MAX
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -10135,11 +10198,20 @@ MonoBehaviour:
     boostersAmount: 0
     timeLimitMin: 0
     price: 99.99
+    oneTime: 0
   txtCoin: {fileID: 525669357}
   txtBoosters: []
   txtLive: {fileID: 0}
   txtPrice: {fileID: 78497433}
-  btnBuy: {fileID: 625411363}
+  buttonsBuy: []
+  mainContainer: {fileID: 0}
+  packBehaviour:
+    rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
 --- !u!114 &1048200257
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10573,6 +10645,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PopupManager
   popupRoot: {fileID: 1089373377}
+  canvas: {fileID: 0}
 --- !u!1 &1094947674
 GameObject:
   m_ObjectHideFlags: 0
@@ -10747,6 +10820,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MusicManager
   sourceA: {fileID: 1198624500}
   sourceB: {fileID: 862551631}
+  musicVolume: 0.7
 --- !u!114 &1100260937
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11307,7 +11381,24 @@ MonoBehaviour:
   txtName: {fileID: 30415195}
   txtScore: {fileID: 1004741933}
   imgAvatar: {fileID: 1322766733}
+  chestReward: {fileID: 0}
+  imgRankBadge: {fileID: 0}
+  badgeRank1: {fileID: 0}
+  badgeRank2: {fileID: 0}
+  badgeRank3: {fileID: 0}
+  colorRank1: {r: 1, g: 0.84, b: 0, a: 1}
+  colorRank2: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+  colorRank3: {r: 0.8, g: 0.5, b: 0.2, a: 1}
+  colorRankDefault: {r: 1, g: 1, b: 1, a: 1}
+  imgFlag: {fileID: 0}
+  txtCountryCode: {fileID: 0}
   meHighlight: {fileID: 0}
+  myTextColor: {r: 0, g: 0, b: 0, a: 0}
+  applyMyColorToRankAndScore: 0
+  defaultScoreColor: {r: 1, g: 1, b: 1, a: 1}
+  cursorHighlight: {fileID: 0}
+  goldenProfile: {fileID: 0}
+  txtGoldenName: {fileID: 0}
 --- !u!114 &1155682525
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11682,6 +11773,7 @@ MonoBehaviour:
     boostersAmount: 0
     timeLimitMin: 0
     price: 0
+    oneTime: 0
   txtCoin: {fileID: 1158578566}
   txtBoosters:
   - {fileID: 127295612}
@@ -11690,7 +11782,15 @@ MonoBehaviour:
   - {fileID: 854783776}
   txtLive: {fileID: 368057535}
   txtPrice: {fileID: 1543921182}
-  btnBuy: {fileID: 246157529}
+  buttonsBuy: []
+  mainContainer: {fileID: 0}
+  packBehaviour:
+    rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
 --- !u!114 &1176192569
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11881,9 +11981,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BottomTabVisual
   rect: {fileID: 1195504618}
-  icon: {fileID: 2138609256}
-  label: {fileID: 820491589}
   fakeImg: {fileID: 448172175}
+  content: {fileID: 0}
+  layout: []
 --- !u!114 &1195504624
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13177,7 +13277,6 @@ MonoBehaviour:
   toastPrefab: {fileID: 5504705706021843638, guid: feddba6e6efb1a8479f4a1f29a4a688d, type: 3}
   toastRoot: {fileID: 1333368259}
   preloadCount: 5
-  maxVisibleToast: 5
 --- !u!1 &1335726029
 GameObject:
   m_ObjectHideFlags: 0
@@ -13237,8 +13336,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Setting
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -13511,8 +13610,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: reward
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -14042,6 +14141,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Games.Modules.GameFlow::SettingsPage
   duration: 0.25
+  musicToggle: {fileID: 0}
+  sfxToggle: {fileID: 0}
+  vibrationToggle: {fileID: 0}
+  notificationToggle: {fileID: 0}
+  privacyButton: {fileID: 0}
+  versionText: {fileID: 0}
 --- !u!1 &1473236286
 GameObject:
   m_ObjectHideFlags: 0
@@ -14388,8 +14493,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: PLAY
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -14501,7 +14606,7 @@ MonoBehaviour:
   m_BlockingObjects: 0
   m_BlockingMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 1015
 --- !u!114 &1520495781
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15130,6 +15235,9 @@ MonoBehaviour:
   txtName: {fileID: 0}
   tMP_Input: {fileID: 0}
   isClickable: 1
+  goldenFrame: {fileID: 0}
+  normalFrame: {fileID: 0}
+  txtGoldenName: {fileID: 0}
 --- !u!114 &1570579288
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15199,7 +15307,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UILife
   txtLife: {fileID: 196582749}
   txtTimer: {fileID: 904406112}
+  txtUnlimitedTimer: {fileID: 0}
   isPopup: 0
+  timeLives: {fileID: 0}
+  numberLives: {fileID: 0}
+  plusIcon: {fileID: 0}
 --- !u!114 &1579948469
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15780,11 +15892,20 @@ MonoBehaviour:
     boostersAmount: 0
     timeLimitMin: 0
     price: 14.99
+    oneTime: 0
   txtCoin: {fileID: 2142070667}
   txtBoosters: []
   txtLive: {fileID: 0}
   txtPrice: {fileID: 685076126}
-  btnBuy: {fileID: 1634008167}
+  buttonsBuy: []
+  mainContainer: {fileID: 0}
+  packBehaviour:
+    rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
 --- !u!114 &1626861057
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16917,9 +17038,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83c7f31d77629fb408f8cb72bc34699c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HomeAdsDebugUI
-  interButton: {fileID: 1289190154}
-  rewardButton: {fileID: 2098874492}
-  debugText: {fileID: 375836368}
 --- !u!1 &1780391593
 GameObject:
   m_ObjectHideFlags: 0
@@ -16982,6 +17100,7 @@ MonoBehaviour:
     boostersAmount: 0
     timeLimitMin: 0
     price: 0
+    oneTime: 0
   txtCoin: {fileID: 1224078821}
   txtBoosters:
   - {fileID: 1678195480}
@@ -16990,7 +17109,15 @@ MonoBehaviour:
   - {fileID: 170752103}
   txtLive: {fileID: 1320982283}
   txtPrice: {fileID: 88623439}
-  btnBuy: {fileID: 2057332135}
+  buttonsBuy: []
+  mainContainer: {fileID: 0}
+  packBehaviour:
+    rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
 --- !u!114 &1780391596
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17163,8 +17290,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: intertitial
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -17337,8 +17464,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Home
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -18191,8 +18318,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 9999
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -18406,6 +18533,7 @@ MonoBehaviour:
     boostersAmount: 0
     timeLimitMin: 0
     price: 0
+    oneTime: 0
   txtCoin: {fileID: 1875427184}
   txtBoosters:
   - {fileID: 448192250}
@@ -18414,7 +18542,15 @@ MonoBehaviour:
   - {fileID: 745805874}
   txtLive: {fileID: 926042412}
   txtPrice: {fileID: 1159993517}
-  btnBuy: {fileID: 206470268}
+  buttonsBuy: []
+  mainContainer: {fileID: 0}
+  packBehaviour:
+    rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
 --- !u!114 &1990175857
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18972,11 +19108,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PageManager
   pages:
-  - pageType: 1
+  - pageId: 
+    pageType: 1
     page: {fileID: 691939143}
-  - pageType: 0
+  - pageId: 
+    pageType: 0
     page: {fileID: 598247450}
-  - pageType: 2
+  - pageId: 
+    pageType: 2
     page: {fileID: 1457781738}
   tabVisuals:
   - {fileID: 1195504623}
@@ -20268,7 +20407,24 @@ MonoBehaviour:
   txtName: {fileID: 6527567223809573466}
   txtScore: {fileID: 3613760985170174731}
   imgAvatar: {fileID: 68863055079536012}
+  chestReward: {fileID: 0}
+  imgRankBadge: {fileID: 0}
+  badgeRank1: {fileID: 0}
+  badgeRank2: {fileID: 0}
+  badgeRank3: {fileID: 0}
+  colorRank1: {r: 1, g: 0.84, b: 0, a: 1}
+  colorRank2: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+  colorRank3: {r: 0.8, g: 0.5, b: 0.2, a: 1}
+  colorRankDefault: {r: 1, g: 1, b: 1, a: 1}
+  imgFlag: {fileID: 0}
+  txtCountryCode: {fileID: 0}
   meHighlight: {fileID: 0}
+  myTextColor: {r: 0, g: 0, b: 0, a: 0}
+  applyMyColorToRankAndScore: 0
+  defaultScoreColor: {r: 1, g: 1, b: 1, a: 1}
+  cursorHighlight: {fileID: 0}
+  goldenProfile: {fileID: 0}
+  txtGoldenName: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

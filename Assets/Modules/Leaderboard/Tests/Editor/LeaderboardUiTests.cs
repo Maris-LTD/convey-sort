@@ -178,11 +178,14 @@ namespace Games.Modules.Leaderboard.Tests
             var subTabs = prefab.transform.Find("2/Page/Leaderboard/SubTabs");
             Assert.IsNotNull(subTabs, "SubTabs container must exist");
 
-            var nationTab = subTabs.Find("NationTab");
-            Assert.IsNotNull(nationTab, "NationTab button must exist");
+            var tabSwitch = subTabs.Find("Leaderboard_Tab_Switch");
+            Assert.IsNotNull(tabSwitch, "Leaderboard_Tab_Switch nested prefab must exist");
 
-            var globalTab = subTabs.Find("GlobalTab");
-            Assert.IsNotNull(globalTab, "GlobalTab button must exist");
+            var nationTab = tabSwitch.Find("Tab_Global");
+            Assert.IsNotNull(nationTab, "Nation tab button must exist");
+
+            var globalTab = tabSwitch.Find("Tab_Friends");
+            Assert.IsNotNull(globalTab, "Global tab button must exist");
 
             var scrollview = prefab.transform.Find("2/Page/Leaderboard/Scrollview");
             Assert.IsNotNull(scrollview, "ScrollView must exist");

@@ -18,6 +18,8 @@ namespace Games.Modules.GameFlow
         [SerializeField] private Sprite inBgOff;
         [SerializeField] private Sprite iconOn;
         [SerializeField] private Sprite iconOff;
+        [SerializeField] private GameObject onState;
+        [SerializeField] private GameObject offState;
 
         private bool isOn;
 
@@ -60,6 +62,16 @@ namespace Games.Modules.GameFlow
             if (icon != null)
             {
                 icon.sprite = IsOn ? iconOn : iconOff;
+            }
+
+            if (onState != null)
+            {
+                onState.SetActive(IsOn);
+            }
+
+            if (offState != null)
+            {
+                offState.SetActive(!IsOn);
             }
         }
     }

@@ -13,6 +13,10 @@ namespace Games.Modules.DailyReward
         [SerializeField] private GameObject lockedState;
         [SerializeField] private GameObject claimableState;
         [SerializeField] private GameObject claimedState;
+        [SerializeField] private Image[] additionalRewardIcons;
+        [SerializeField] private TMP_Text[] additionalAmountTexts;
+        [SerializeField] private TMP_Text[] additionalNameTexts;
+        [SerializeField] private TMP_Text[] additionalDayTexts;
 
         private int _day;
         private DailyRewardDayState _rewardState;
@@ -26,17 +30,26 @@ namespace Games.Modules.DailyReward
 
         public void SetReward(Sprite icon, string amount, string rewardName, int day, DailyRewardDayState rewardState)
         {
-            if (rewardIcon != null)
+            string safeAmount = amount ?? string.Empty;
+            string safeName = rewardName ?? string.Empty;
+            string dayLabel = $"Day {day}";
+
+            if (rewardIcon != null && icon != null)
                 rewardIcon.sprite = icon;
+            if (icon != null)
+                SetImages(additionalRewardIcons, icon);
 
             if (rewardAmountText != null)
-                rewardAmountText.text = amount ?? string.Empty;
+                rewardAmountText.text = safeAmount;
+            SetTexts(additionalAmountTexts, safeAmount);
 
             if (rewardNameText != null)
-                rewardNameText.text = rewardName ?? string.Empty;
+                rewardNameText.text = safeName;
+            SetTexts(additionalNameTexts, safeName);
 
             if (rewardDayText != null)
-                rewardDayText.text = $"Day {day}";
+                rewardDayText.text = dayLabel;
+            SetTexts(additionalDayTexts, dayLabel);
 
             _day = day;
             _rewardState = rewardState;
@@ -49,6 +62,30 @@ namespace Games.Modules.DailyReward
 
             if (claimedState != null)
                 claimedState.SetActive(rewardState == DailyRewardDayState.Claimed);
+        }
+
+        private static void SetImages(Image[] targets, Sprite sprite)
+        {
+            if (targets == null)
+                return;
+
+            for (int i = 0; i < targets.Length; i++)
+            {
+                if (targets[i] != null)
+                    targets[i].sprite = sprite;
+            }
+        }
+
+        private static void SetTexts(TMP_Text[] targets, string value)
+        {
+            if (targets == null)
+                return;
+
+            for (int i = 0; i < targets.Length; i++)
+            {
+                if (targets[i] != null)
+                    targets[i].text = value;
+            }
         }
     }
 }

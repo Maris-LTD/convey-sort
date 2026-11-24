@@ -32,6 +32,8 @@ namespace Games.Modules.Leaderboard
         [Header("MyRows")]
         [SerializeField] private GameObject meHighlight;
         [SerializeField] private Color myTextColor;
+        [SerializeField] private bool applyMyColorToRankAndScore;
+        [SerializeField] private Color defaultScoreColor = Color.white;
         [SerializeField] private GameObject cursorHighlight;
         [SerializeField] private GoldenProfileView goldenProfile;
         [SerializeField] private TMP_Text txtGoldenName;
@@ -64,7 +66,8 @@ namespace Games.Modules.Leaderboard
             if (txtRank != null)
             {
                 txtRank.text = data.Rank.ToString();
-                if (data.Rank == 1) txtRank.color = colorRank1;
+                if (applyMyColorToRankAndScore && data.IsMe && data.Rank > 3) txtRank.color = myTextColor;
+                else if (data.Rank == 1) txtRank.color = colorRank1;
                 else if (data.Rank == 2) txtRank.color = colorRank2;
                 else if (data.Rank == 3) txtRank.color = colorRank3;
                 else txtRank.color = colorRankDefault;
@@ -98,7 +101,11 @@ namespace Games.Modules.Leaderboard
                 txtGoldenName.text = data.UserName;
 
             if (txtScore != null)
+            {
                 txtScore.text = data.Score.ToString();
+                if (applyMyColorToRankAndScore)
+                    txtScore.color = data.IsMe ? myTextColor : defaultScoreColor;
+            }
 
             if (imgAvatar != null)
                 imgAvatar.sprite = data.Avatar;

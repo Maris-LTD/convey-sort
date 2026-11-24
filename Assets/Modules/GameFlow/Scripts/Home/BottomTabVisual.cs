@@ -33,7 +33,7 @@ namespace Games.Modules.GameFlow
                 fakeImg.SetParent(rect, true);
                 fakeImg.SetSiblingIndex(1);
                 fakeImg.DOLocalMove(new Vector3(0, fakeImg.transform.localPosition.y, 0), tweenTime).SetEase(Ease.OutCubic);
-                fakeImg.DOSizeDelta(new Vector2( 42 , fakeImg.sizeDelta.y), tweenTime).SetEase(Ease.OutCubic);
+                fakeImg.DOSizeDelta(new Vector2( 0 , fakeImg.sizeDelta.y), tweenTime).SetEase(Ease.OutCubic);
                 _isSetFirstTime = true;
             }
             
