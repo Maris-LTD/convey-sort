@@ -128,7 +128,7 @@ namespace Games.Modules.GameFlow
                 _levelResultContents[i].Setup(_levelIndex);
 
             _activeFace.defaultCoin.text = $"+{_coin * _coinMultiplier}";
-            _activeFace.adsCoin.text = $"<sprite=0>{_coin * _coinMultiplier * AdsMultiplier}";
+            _activeFace.adsCoin.text = $"x2 (+{_coin * _coinMultiplier * AdsMultiplier})";
 
             _activeFace.animationHelper?.StartAnimation();
             _activeFace.perfectAnimator?.Play("perfect");

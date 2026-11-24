@@ -25,6 +25,7 @@ namespace Games.Modules.GameFlow
         [SerializeField] private QuitFace normalFace;
         [SerializeField] private QuitFace hardFace;
         [SerializeField] private QuitFace superHardFace;
+        [SerializeField] private Button closeHomeButton;
 
         private Action _onHome;
         private Action _onRetry;
@@ -48,6 +49,9 @@ namespace Games.Modules.GameFlow
             BindFace(normalFace);
             BindFace(hardFace);
             BindFace(superHardFace);
+
+            if (closeHomeButton != null)
+                closeHomeButton.onClick.AddListener(OnHomeButtonClicked);
         }
 
         private void BindFace(QuitFace face)

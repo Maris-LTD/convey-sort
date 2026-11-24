@@ -75,8 +75,8 @@ namespace Games.Modules.GameFlow
 
             animationHelper.StartAnimation();
 
-            defaultCoin.text = $"+{_coin * _coinMultiplier}<sprite=0>";
-            adsCoin.text = $"+{_coin * _coinMultiplier * adsGroupDetector.GetCurrentMultiplier()}<sprite=0>";
+            defaultCoin.text = $"+{_coin * _coinMultiplier}";
+            adsCoin.text = $"+{_coin * _coinMultiplier * adsGroupDetector.GetCurrentMultiplier()}";
             
             DisableButton();
         }
@@ -183,7 +183,7 @@ namespace Games.Modules.GameFlow
 
         private void OnMultiplierChange(float multiplier)
         {
-            adsCoin.text = $"+{multiplier * _coin * _coinMultiplier}<sprite=0>";
+            adsCoin.text = $"+{multiplier * _coin * _coinMultiplier}";
         }
 
         private void DisableButton()

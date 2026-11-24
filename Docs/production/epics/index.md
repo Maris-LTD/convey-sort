@@ -11,7 +11,7 @@ Engine: Unity 6000.3.11f1
 | [Tinh giản Hệ thống Booster (Giữ AddSlot & RemoveColor)](booster-streamlining/EPIC.md) | Core | booster / gameplay | none yet | 3 stories (3/3 Complete) | Complete |
 | [Tinh gọn UI & Logic Leaderboard (Nation & Global)](outgame-ui-leaderboard/EPIC.md) | Feature | ui / leaderboard | none yet | 3 stories (3/3 Complete) | Complete |
 | [Thiết kế lại UI Ingame](ingame-ui-redesign/EPIC.md) | Presentation | ui / ingame | none yet | 3 stories (3/3 Complete) | Complete |
-| [Thiết kế lại UI Các Popup Game Flow](gameflow-popups-redesign/EPIC.md) | Presentation | ui / popups | none yet | Not yet created | Ready |
+| [Thiết kế lại UI Các Popup Game Flow](gameflow-popups-redesign/EPIC.md) | Presentation | ui / popups | none yet | 4 stories (4/4 Complete) | Complete |
 | [Thiết kế lại UI Outgame & LiveOps theo Penpot UIKit](outgame-ui-redesign/EPIC.md) | Presentation | ui / outgame & liveops | none yet | 5 stories (5/5 Complete) | Complete |
 | [Tính năng Daily Reward (Điểm danh hàng ngày)](daily-reward-system/EPIC.md) | Feature | liveops / daily reward | none yet | 5 stories (5/5 Complete) | Complete |
 | [Tính năng Daily Tasks (Nhiệm vụ hàng ngày)](daily-tasks-system/EPIC.md) | Feature | liveops / daily tasks | none yet | 4 stories (4/4 Complete) | Complete |

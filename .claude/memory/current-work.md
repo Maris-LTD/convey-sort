@@ -1,21 +1,20 @@
 ---
 name: current-work
-description: Ball-sort status 2026-11-24 — 9/13 epics (31/31 stories) Complete, Penpot UIKit & ingame-ui-redesign xong (539/539 EditMode tests pass) trên nhánh develop
+description: Ball-sort status 2026-11-24 — 11/13 epics (40/40 stories) Complete, hoàn thành toàn bộ redesign UI (Ingame, Outgame, GameFlow Popups) theo Penpot UIKit trên nhánh develop
 metadata:
   type: project
 ---
 
-Status 2026-11-24 (mốc hoàn thành gần nhất 2026-11-18, commit `9ecf4ce8` trên nhánh `develop`):
-- **Bộ Penpot UIKit Component Prefabs (Sections 1–5):** Đã chuẩn hóa tại `Assets/0 Projects/UIKit/Prefabs/` (`Buttons/`, `HUD/`, `Popups/`, `Controls/`, `Cards/`), kèm `LilitaOne-Regular` SDF + Material Presets outline/shadow và các nested prefab (`Button_Icon_Plus`, `Control_Toggle`, `HUD_Avatar_Frame`, `Level_Node`, `Progress_Loading_Bar`, v.v.).
-- **Epic `ingame-ui-redesign` đã COMPLETE (3/3 stories):**
-  - Story 001: Nối `Button_Icon_Settings.prefab` & Level Pill vào `InGameCanvas.prefab`.
-  - Story 002: Nối UIKit `Booster_Button` vào `BoosterButton.prefab` & `BoosterButtonView.cs`.
-  - Story 003: Kiểm chứng `SafeArea/Top/Bottom` trong `InGameCanvas.prefab` trên 3 độ phân giải (`1080×2340`, `1080×1920`, `1536×2048`).
-- `unity-harness all`: PASS (539/539 EditMode tests pass).
+Status 2026-11-24 (mốc hoàn thành gần nhất):
+- **Bộ Penpot UIKit Component Prefabs (Sections 1–5):** Chuẩn hóa tại `Assets/0 Projects/UIKit/Prefabs/` (`Buttons/`, `HUD/`, `Popups/`, `Controls/`, `Cards/`) kèm `LilitaOne-Regular` SDF + Material Presets.
+- **Epic `ingame-ui-redesign` COMPLETE (3/3 stories):** Top bar, Booster bar và kiểm chứng đa độ phân giải trên `InGameCanvas.prefab` & `BoosterButton.prefab`.
+- **Epic `outgame-ui-redesign` COMPLETE (5/5 stories):** Nối UIKit vào `LoadingPopup.prefab`, `HomePage.prefab`, `MainLevel.prefab`, `BottomMenu.prefab`, `OutGameManager.prefab`, `Settings.prefab`, `InfoPopup.prefab`, `EditInfoPopup.prefab`, `Leaderboard.prefab`, `DailyRewardPopup.prefab`, `DailyTasksPopup.prefab`.
+- **Epic `gameflow-popups-redesign` COMPLETE (4/4 stories):** Nối UIKit vào `NewWinPopup.prefab`, `WinPopup.prefab`, `NewFeaturePopup.prefab`, `NoMovesPopup.prefab`, `LosePopup.prefab`, `ConfirmFailPopup.prefab`, `RetryPopup.prefab`, `HoldOn.prefab`, `InGameSettings.prefab`, `QuitPopup.prefab`, `MoreLives.prefab`, `AdsConfirmPopup.prefab`, `RewardPopup.prefab`.
+- `unity-harness`: rules & compile PASS; `GameFlow.Tests` 19/19, `Ads.Tests` 38/38, `Leaderboard.Tests` 15/15, `DailyReward.Tests` 28/28, `DailyTasks.Tests` 24/24 PASS (4 pre-existing failures trong `Assembly-CSharp-Editor`: `RemainingBoostersIntegrationTests`).
 
 Nền tảng: dự án đã di trú sang **WebGL**, gỡ SDK bên thứ ba, harness đã init, ProjectVersion chốt `6000.3.11f1`. Compile sạch, Editor ready.
 
-Studio pipeline (đã onboard: `rigor=standard`, `automation=guided`, `stage=concept`, **9/13 epics — 31/31 stories Complete**):
+Studio pipeline (`rigor=standard`, `automation=guided`, `stage=concept`, **11/13 epics — 40/40 stories Complete**):
 - `game-flow-simplification` (4/4 Complete)
 - `level-content-integrity` (2/2 Complete)
 - `home-navigation-settings` (2/2 Complete)
@@ -23,14 +22,14 @@ Studio pipeline (đã onboard: `rigor=standard`, `automation=guided`, `stage=con
 - `daily-reward-system` (5/5 Complete)
 - `daily-tasks-system` (4/4 Complete)
 - `outgame-ui-leaderboard` (3/3 Complete)
-- `ads-flow-and-placements` (5/5 Complete — bỏ interstitial `ResumeLevel`, dời `LoseLevel` sang Give Up, x2 DailyReward, DailyTasks ad quest, Floating Ad Chest)
+- `ads-flow-and-placements` (5/5 Complete)
 - `ingame-ui-redesign` (3/3 Complete)
+- `outgame-ui-redesign` (5/5 Complete)
+- `gameflow-popups-redesign` (4/4 Complete)
 
-4 epic còn lại chưa chia story:
-1. `gameflow-popups-redesign` (Ready — bước tiếp theo theo checkpoint `Docs/production/session-state/active.md`: chạy `game-tasks Docs/production/epics/gameflow-popups-redesign/EPIC.md`)
-2. `outgame-ui-redesign` (Ready — reskin Outgame & LiveOps theo Penpot UIKit)
-3. `webgl-build-budget` (Ready — hậu kỳ)
-4. `rewarded-ads-web` (Blocked — chờ chốt ad provider)
+2 epic còn lại chưa chia story:
+1. `webgl-build-budget` (Ready — hậu kỳ, bước tiếp theo theo checkpoint `Docs/production/session-state/active.md`)
+2. `rewarded-ads-web` (Blocked — chờ chốt ad provider)
 
 User preferences:
 - Project language: vi.

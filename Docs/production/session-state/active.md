@@ -2,13 +2,20 @@
 Updated: 2026-11-24
 Branch: develop
 Current story: none
-Current task: Hoàn thành trọn vẹn epic outgame-ui-redesign (5/5 stories Complete) nối Penpot UIKit vào Loading, Home, Settings/Profile, Leaderboard và Daily Reward/Daily Tasks
-Next step: game-tasks Docs/production/epics/gameflow-popups-redesign/EPIC.md
+Current task: Hoàn thành trọn vẹn epic gameflow-popups-redesign (4/4 stories Complete) nối Penpot UIKit vào toàn bộ popup luồng chơi cốt lõi (Win, Lose/Continue/Final, Pause/ConfirmExit, MoreLives/AdsConfirm/Reward)
+Next step: game-tasks Docs/production/epics/webgl-build-budget/EPIC.md
 Blocked on: nothing
-Files in progress: Assets/Modules/GameFlow/Resources/GameFlow/Popups/LoadingPopup.prefab, Assets/Prefabs/OutGame/HomePage.prefab, Assets/Modules/GameFlow/Resources/GameFlow/Popups/Settings.prefab, Assets/Modules/Leaderboard/Prefabs/Leaderboard.prefab, Assets/Modules/DailyReward/Resources/DailyReward/DailyRewardPopup.prefab, Assets/Modules/DailyTasks/Resources/DailyTasks/DailyTasksPopup.prefab
-Run result: PASS (rules + compile PASS; GameFlow 19/19, Leaderboard 15/15, DailyReward 28/28, DailyTasks 24/24 PASS; 4 pre-existing failures ở RemainingBoostersIntegrationTests)
+Files in progress: Assets/Modules/GameFlow/Resources/GameFlow/Popups/NewWinPopup.prefab, Assets/Modules/GameFlow/Resources/GameFlow/Popups/NoMovesPopup.prefab, Assets/Modules/GameFlow/Resources/GameFlow/Popups/LosePopup.prefab, Assets/Modules/GameFlow/Resources/GameFlow/Popups/InGameSettings.prefab, Assets/Modules/GameFlow/Resources/GameFlow/Popups/QuitPopup.prefab, Assets/Modules/GameFlow/Resources/GameFlow/Popups/MoreLives.prefab, Assets/Modules/GameFlow/Resources/GameFlow/Popups/AdsConfirmPopup.prefab, Assets/Modules/GameFlow/Resources/GameFlow/Popups/RewardPopup.prefab
+Run result: PASS (rules + compile PASS; Games.Modules.GameFlow.Tests 19/19, Ads.Tests 38/38 PASS; 4 pre-existing failures ở RemainingBoostersIntegrationTests)
 Open questions: none
 <!-- /CHECKPOINT -->
+
+## Session 2026-11-24 (Part 2)
+- Chia 4 story và hoàn thành trọn vẹn 4/4 stories của epic `gameflow-popups-redesign` qua `game-batch-dev` (đối chiếu Penpot & chụp ảnh Play Mode):
+  - Story 001: Nối `Popup_Base_Styled`, `Progress_Feature_Bar`, `Button_Primary_Green`, `Button_Ad_CTA`, `HUD_Resource_Coin` vào `NewWinPopup.prefab`, `WinPopup.prefab`, `NewFeaturePopup.prefab` (+ `NewWinPopup.cs`, `WinPopup.cs`).
+  - Story 002: Nối UIKit vào `NoMovesPopup.prefab`, `LosePopup.prefab`, `ConfirmFailPopup.prefab`, `RetryPopup.prefab`, `HoldOn.prefab` (giữ nguyên luồng `PlayOnContinue` & Interstitial `LoseLevel`).
+  - Story 003: Nối `Popup_Base_Styled`, `Control_Setting_Row`, `Control_Toggle` và nút UIKit vào `InGameSettings.prefab`, `QuitPopup.prefab` (+ `QuitPopup.cs`, không gọi Interstitial `ResumeLevel`).
+  - Story 004: Nối UIKit vào `MoreLives.prefab`, `AdsConfirmPopup.prefab`, `RewardPopup.prefab`.
 
 ## Session 2026-11-24
 - Đồng bộ project memory (`.claude/memory/`) và commit sạch sẽ trên `develop` (`4b2f3d34`, `f841ed29`).
