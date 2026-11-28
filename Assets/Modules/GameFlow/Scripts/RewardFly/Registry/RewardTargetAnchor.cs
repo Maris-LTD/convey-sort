@@ -27,7 +27,7 @@ namespace Games.Modules.GameFlow
         private void Awake()
         {
             foreach (var mb in arrivalHandlers)
-                if (mb.TryGetComponent<IRewardArrivalHandler>(out var arrivalHandler))
+                if (mb != null && mb.TryGetComponent<IRewardArrivalHandler>(out var arrivalHandler))
                     _handlers.Add(arrivalHandler);
         }
 
