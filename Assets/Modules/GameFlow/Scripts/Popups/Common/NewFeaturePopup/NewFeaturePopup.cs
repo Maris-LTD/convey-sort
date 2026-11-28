@@ -21,6 +21,7 @@ namespace Games.Modules.GameFlow
         [SerializeField] private CanvasGroup canvas;
         
         private Action _onContinue;
+        private Sequence _showSequence;
 
         [Inject] private readonly IGameAudio _gameAudio;
         [Inject] private readonly IGameHaptic _haptic;
@@ -65,10 +66,31 @@ namespace Games.Modules.GameFlow
 
             Refresh();
 
-            helper.StartAnimation();
-            
+            if (helper != null)
+                helper.StartAnimation();
+
+            PlayShowScaleSequence();
+
             _gameAudio.PlaySfx(GameFlowSfx.FeatureScreen);
             _haptic.Play(HapticType.MediumImpact);
+        }
+
+        private void PlayShowScaleSequence()
+        {
+            Transform root = content != null && content.childCount > 0 ? content.GetChild(0) : content;
+            if (root == null) return;
+            _showSequence?.Kill();
+            _showSequence = DOTween.Sequence();
+            float delay = 0f;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform child = root.GetChild(i);
+                if (!child.gameObject.activeSelf || child.name == "Spacer")
+                    continue;
+                child.localScale = Vector3.zero;
+                _showSequence.Insert(delay, child.DOScale(Vector3.one, 0.28f).SetEase(Ease.OutBack));
+                delay += 0.06f;
+            }
         }
 
         public override void Hide()
@@ -76,6 +98,7 @@ namespace Games.Modules.GameFlow
             if (!IsShowing)
                 return;
 
+            _showSequence?.Kill();
             IsShowing = false;
 
             bgCanvasGroup.DOKill();
@@ -90,10 +113,12 @@ namespace Games.Modules.GameFlow
             
             seq.OnComplete(() =>
             {
-                bgCanvasGroup.alpha = 1;
-                canvas.alpha = 1;
+                if (bgCanvasGroup != null) bgCanvasGroup.alpha = 1;
+                if (canvas != null) canvas.alpha = 1;
                 gameObject.SetActive(false);
             });
         }
+
+        private void OnDestroy() => _showSequence?.Kill();
     }
 }

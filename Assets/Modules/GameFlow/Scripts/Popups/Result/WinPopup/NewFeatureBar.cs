@@ -52,9 +52,15 @@ namespace Games.Modules.GameFlow
             transform.localScale = Vector3.one;
             _unlockingFeature = nextFeature;
 
-            // Icon
-            if (mainIcon != null && nextFeature.icon != null)
-                mainIcon.sprite = nextFeature.icon;
+            if (mainIcon != null)
+            {
+                mainIcon.DOKill();
+                mainIcon.transform.DOKill();
+                if (nextFeature.icon != null)
+                    mainIcon.sprite = nextFeature.icon;
+                mainIcon.color = new Color(0f, 0f, 0f, 0.35f);
+                mainIcon.transform.localScale = Vector3.one;
+            }
 
             int lastMilestone = GetLastMilestone(levelCompleted);
             int nextMilestone = nextFeature.unlockAtLevel;
@@ -94,17 +100,21 @@ namespace Games.Modules.GameFlow
             _sequence?.Kill();
             _sequence = DOTween.Sequence();
 
-            // Animate the fill bar
             _sequence.Append(
                 featureSlider.DOValue(_nextProgress, fillDuration).SetEase(fillEase)
             );
+            _sequence.AppendCallback(() =>
+            {
+                if (text != null)
+                    text.text = $"{_next}/{_range}";
+            });
 
-            // If just unlocked: bounce icon and update labels
             if (_willUnlock)
             {
                 if (mainIcon != null)
                 {
-                    _sequence.Append(
+                    _sequence.Append(mainIcon.DOColor(Color.white, 0.45f).SetEase(Ease.OutCubic));
+                    _sequence.Join(
                         mainIcon.transform
                             .DOScale(iconBounceScale, iconBounceDuration)
                             .SetEase(Ease.OutBack)
@@ -115,11 +125,11 @@ namespace Games.Modules.GameFlow
                             .SetEase(Ease.InBack)
                     );
                 }
+                _sequence.AppendInterval(0.75f);
             }
 
             _sequence.OnComplete(() =>
             {
-                text.text = $"{_next}/{_range}";
                 onComplete?.Invoke();
 
                 if (_willUnlock)
@@ -162,8 +172,12 @@ namespace Games.Modules.GameFlow
             int newRange = next.unlockAtLevel - _unlockingFeature.unlockAtLevel;
             _unlockingFeature = next;
 
-            if (mainIcon != null && next.icon != null)
-                mainIcon.sprite = next.icon;
+            if (mainIcon != null)
+            {
+                if (next.icon != null)
+                    mainIcon.sprite = next.icon;
+                mainIcon.color = new Color(0f, 0f, 0f, 0.35f);
+            }
 
             if (text != null)
                 text.text = $"0/{newRange}";
