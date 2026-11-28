@@ -80,6 +80,23 @@ namespace Games.Modules.GameFlow.Tests
 
             Object.DestroyImmediate(go);
         }
+
+        [Test]
+        public void SettingsPage_SetScreenMode_SwitchesActiveModeAndRoots()
+        {
+            var go = new GameObject("TestSettingsPage");
+            var page = go.AddComponent<SettingsPage>();
+
+            page.SetScreenMode(SettingsScreenMode.SettingsOnly);
+            Assert.AreEqual(SettingsScreenMode.SettingsOnly, page.ScreenMode);
+            Assert.AreEqual(SettingsScreenMode.SettingsOnly, SettingsPage.ActiveScreenMode);
+
+            page.SetScreenMode(SettingsScreenMode.ProfileAndSettings);
+            Assert.AreEqual(SettingsScreenMode.ProfileAndSettings, page.ScreenMode);
+            Assert.AreEqual(SettingsScreenMode.ProfileAndSettings, SettingsPage.ActiveScreenMode);
+
+            Object.DestroyImmediate(go);
+        }
     }
 }
 

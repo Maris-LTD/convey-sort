@@ -40,8 +40,21 @@ namespace Games.Modules.GameFlow
         {
             if (isClickable && TryGetComponent<Button>(out var button))
             {
-                button.onClick.AddListener(() => { PopupManager.Instance.Show<InfoPopup>(); });
+                button.onClick.AddListener(OnProfileClicked);
             }
+        }
+
+        private void OnProfileClicked()
+        {
+            if (SettingsPage.ActiveScreenMode == SettingsScreenMode.ProfileAndSettings &&
+                !PageManager.IsNullUnchecked &&
+                PageManager.Instance != null)
+            {
+                PageManager.Instance.Open(PageIds.Settings, force: true);
+                return;
+            }
+
+            PopupManager.Instance.Show<InfoPopup>();
         }
 
         private void OnAvatarChange(Sprite spr)
