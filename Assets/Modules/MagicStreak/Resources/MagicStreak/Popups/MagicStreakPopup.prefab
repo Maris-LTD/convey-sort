@@ -68,8 +68,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Win level without failing and get amazing rewards.
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -138,6 +138,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1579182569140172128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 742944763031094073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: default
 --- !u!1 &855381267256555433
 GameObject:
   m_ObjectHideFlags: 0
@@ -206,8 +219,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Event Description
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -276,6 +289,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &5835149448249230734
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 855381267256555433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: default
 --- !u!1 &966558271734900242
 GameObject:
   m_ObjectHideFlags: 0
@@ -416,6 +442,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2125361320555150775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 966558271734900242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: no_outline_brown_popup
 --- !u!1 &1519656734090054384
 GameObject:
   m_ObjectHideFlags: 0
@@ -644,6 +683,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallSort.MagicStreak.UITimerMagicStreak
   _timerText: {fileID: 8654479261540666401}
+--- !u!114 &889740814722789305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2269252135110704474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: brown_outline
 --- !u!1 &3168040923041880682
 GameObject:
   m_ObjectHideFlags: 0
@@ -712,8 +764,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Magic Streak
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -782,6 +834,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2396254113727916323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3168040923041880682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: blue_outline_underline
 --- !u!1 &3741849401434913449
 GameObject:
   m_ObjectHideFlags: 0
@@ -1076,7 +1141,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.392}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.98039216}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1336,8 +1401,6 @@ MonoBehaviour:
   _eventStart: {fileID: 4316331089386523561}
   _playButton: {fileID: 4376441302104032803}
   _hideButton: {fileID: 8074034765112993530}
-  _eventComplete: {fileID: 3965888734998808840}
-  _continueButton: {fileID: 1250115955534191186}
 --- !u!1 &8234696668689661339
 GameObject:
   m_ObjectHideFlags: 0
@@ -1651,10 +1714,58 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7207408665268807343}
     m_Modifications:
+    - target: {fileID: 2311256231223034993, guid: bf6fa073a75990549960484392393d45, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+    - target: {fileID: 2311256231223034993, guid: bf6fa073a75990549960484392393d45, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
     - target: {fileID: 5178157481002642158, guid: bf6fa073a75990549960484392393d45, type: 3}
       propertyPath: m_Name
       value: Streak
       objectReference: {fileID: 0}
+    - target: {fileID: 6282042938093342881, guid: bf6fa073a75990549960484392393d45, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+    - target: {fileID: 6282042938093342881, guid: bf6fa073a75990549960484392393d45, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+    - target: {fileID: 6745360937238537066, guid: bf6fa073a75990549960484392393d45, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+    - target: {fileID: 6745360937238537066, guid: bf6fa073a75990549960484392393d45, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+    - target: {fileID: 7064487697417592755, guid: bf6fa073a75990549960484392393d45, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+    - target: {fileID: 7064487697417592755, guid: bf6fa073a75990549960484392393d45, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+    - target: {fileID: 7064989566481964781, guid: bf6fa073a75990549960484392393d45, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+    - target: {fileID: 7064989566481964781, guid: bf6fa073a75990549960484392393d45, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+    - target: {fileID: 9140223519693307450, guid: bf6fa073a75990549960484392393d45, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+    - target: {fileID: 9140223519693307450, guid: bf6fa073a75990549960484392393d45, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
     - target: {fileID: 9141410530226660531, guid: bf6fa073a75990549960484392393d45, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -1862,17 +1973,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
---- !u!114 &1250115955534191186 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8534446548005029544, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
-  m_PrefabInstance: {fileID: 7433538895088704762}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!224 &7807594663694362809 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 825031501349598275, guid: b9ff033f6e06f20408d35d87cf30194a, type: 3}
@@ -1999,68 +2099,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
---- !u!114 &1579182569140172128
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 742944763031094073}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
-  style: default
---- !u!114 &5835149448249230734
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 855381267256555433}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
-  style: default
---- !u!114 &2125361320555150775
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 966558271734900242}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
-  style: no_outline_brown_popup
---- !u!114 &889740814722789305
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2269252135110704474}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
-  style: brown_outline
---- !u!114 &2396254113727916323
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3168040923041880682}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
-  style: blue_outline_underline

@@ -369,8 +369,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: BEST VALUE
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -439,6 +439,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &4712022462347796802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4099125940427349944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: red_outline_underline
 --- !u!1 &7013871887559876297
 GameObject:
   m_ObjectHideFlags: 0
@@ -507,8 +520,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: +
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -577,6 +590,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3511355872301259126
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7013871887559876297}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: no_outline_green
 --- !u!1001 &5574448883170263533
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -585,6 +611,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1522147625583125054, guid: 28715bbb84d94f9499b67a503ec713e7, type: 3}
+      propertyPath: m_Color.a
+      value: 0.98039216
+      objectReference: {fileID: 0}
     - target: {fileID: 3165228132660413208, guid: 28715bbb84d94f9499b67a503ec713e7, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -749,7 +779,7 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents:
+    m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 3864947774524783465, guid: 28715bbb84d94f9499b67a503ec713e7, type: 3}
     - {fileID: 3465465183758060205, guid: 28715bbb84d94f9499b67a503ec713e7, type: 3}
@@ -1196,7 +1226,7 @@ PrefabInstance:
     - target: {fileID: 8118986630511825714, guid: 42ccc57e3a7747888d3819e041c20b7f, type: 3}
       propertyPath: target
       value: 
-      objectReference: {fileID: 1967592196942838117}
+      objectReference: {fileID: 0}
     - target: {fileID: 8118986630511825714, guid: 42ccc57e3a7747888d3819e041c20b7f, type: 3}
       propertyPath: scale.multiplier.x
       value: 0.92
@@ -1274,11 +1304,6 @@ PrefabInstance:
       addedObject: {fileID: 2722650583749985107}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 42ccc57e3a7747888d3819e041c20b7f, type: 3}
---- !u!224 &1967592196942838117 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 8942800076279303762, guid: 42ccc57e3a7747888d3819e041c20b7f, type: 3}
-  m_PrefabInstance: {fileID: 7445998178210248503}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &3308063112311973919 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5385713874064432936, guid: 42ccc57e3a7747888d3819e041c20b7f, type: 3}
@@ -1471,7 +1496,7 @@ PrefabInstance:
     - target: {fileID: 5260233437961394629, guid: 124a1443415f4c5f966dce6db8a41251, type: 3}
       propertyPath: target
       value: 
-      objectReference: {fileID: 3557688595022522886}
+      objectReference: {fileID: 0}
     - target: {fileID: 5260233437961394629, guid: 124a1443415f4c5f966dce6db8a41251, type: 3}
       propertyPath: scale.multiplier.x
       value: 0.92
@@ -1524,11 +1549,6 @@ PrefabInstance:
       addedObject: {fileID: 8151361798344675169}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 124a1443415f4c5f966dce6db8a41251, type: 3}
---- !u!224 &3557688595022522886 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 5023554733590791333, guid: 124a1443415f4c5f966dce6db8a41251, type: 3}
-  m_PrefabInstance: {fileID: 8424038660322619043}
-  m_PrefabAsset: {fileID: 0}
 --- !u!224 &5438788848349983569 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4580801987459571186, guid: 124a1443415f4c5f966dce6db8a41251, type: 3}
@@ -1550,29 +1570,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e459242e9cfdc9c4d9f4f1ee6bc3d4b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Games.Modules.Monetization::Games.Modules.Monetization.OfferPackItem
---- !u!114 &4712022462347796802
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4099125940427349944}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
-  style: red_outline_underline
---- !u!114 &3511355872301259126
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7013871887559876297}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
-  style: no_outline_green

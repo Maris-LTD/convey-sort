@@ -132,14 +132,13 @@ namespace Games.Modules.GameFlow
                 return;
             }
 
-            if (winSequenceController != null)
-            {
-                winSequenceController.StartSequence();
-            }
-            else
-            {
-                ShowWinPopup();
-            }
+            StartCoroutine(CoShowWinGamePopup());
+        }
+
+        private IEnumerator CoShowWinGamePopup()
+        {
+            yield return new WaitForSeconds(2f);
+            ShowWinPopup();
         }
 
         public void ShowWinPopup()

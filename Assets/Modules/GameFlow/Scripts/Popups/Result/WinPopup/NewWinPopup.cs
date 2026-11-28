@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DG.Tweening;
 using Games.Core.Services;
 using Games.Core.Ui;
 using TMPro;
@@ -26,6 +27,8 @@ namespace Games.Modules.GameFlow
             public Button adsNextButton;
             public LayoutGroup layoutGroup;
             public Animator perfectAnimator;
+            public NewFeatureBar newFeatureBar;
+            public GameObject adsHintObject;
         }
 
         [SerializeField] private WinFace normalFace;
@@ -38,6 +41,7 @@ namespace Games.Modules.GameFlow
         private int _levelIndex;
         private WinFace _activeFace;
         private LoadingPopup _loadingPopup;
+        private Sequence _showSequence;
         private readonly List<ILevelResultContent> _levelResultContents = new();
 
         [Inject] private readonly IGameAds gameAdsService;
@@ -49,7 +53,6 @@ namespace Games.Modules.GameFlow
         protected override void Awake()
         {
             base.Awake();
-
             BindFace(normalFace);
             BindFace(hardFace);
             BindFace(superHardFace);
@@ -57,14 +60,9 @@ namespace Games.Modules.GameFlow
 
         private void BindFace(WinFace face)
         {
-            if (face == null)
-                return;
-
-            if (face.adsNextButton != null)
-                face.adsNextButton.onClick.AddListener(OnClickAdsNext);
-
-            if (face.defaultNextButton != null)
-                face.defaultNextButton.onClick.AddListener(OnClickDefaultNext);
+            if (face == null) return;
+            if (face.adsNextButton != null) face.adsNextButton.onClick.AddListener(OnClickAdsNext);
+            if (face.defaultNextButton != null) face.defaultNextButton.onClick.AddListener(OnClickDefaultNext);
         }
 
         public void Setup(int levelIndex, LevelDifficulty levelType)
@@ -101,16 +99,20 @@ namespace Games.Modules.GameFlow
                 _activeFace = normalFace;
 
             if (normalFace?.root != null)
-                normalFace.root.SetActive(_activeFace == normalFace);
+                normalFace.root.SetActive(false);
             if (hardFace?.root != null)
-                hardFace.root.SetActive(_activeFace == hardFace);
+                hardFace.root.SetActive(false);
             if (superHardFace?.root != null)
-                superHardFace.root.SetActive(_activeFace == superHardFace);
+                superHardFace.root.SetActive(false);
+            if (_activeFace.root != null)
+                _activeFace.root.SetActive(true);
 
             bool canShowReward = gameAdsService.CanShowReward(GameFlowAds.Victory);
             bool adsButtonVisible = _levelIndex >= GameFlowConfig.LevelTox2WinReward && canShowReward;
             if (_activeFace.adsNextButton != null)
                 _activeFace.adsNextButton.gameObject.SetActive(adsButtonVisible);
+            if (_activeFace.adsHintObject != null)
+                _activeFace.adsHintObject.SetActive(adsButtonVisible);
 
             // ad_offered đúng lúc NÚT HIỆN RA (docs). Show() có guard IsShowing nên chạy 1 lần/1 lần mở.
             // Điều kiện hiện nút gồm cả gate level, không chỉ CanShowReward.
@@ -120,6 +122,13 @@ namespace Games.Modules.GameFlow
             if (_activeFace.levelText != null)
                 _activeFace.levelText.text = $"Level {_levelIndex}";
 
+            if (_activeFace.newFeatureBar != null)
+            {
+                _activeFace.newFeatureBar.Initialize(_levelIndex);
+                if (_activeFace.newFeatureBar.gameObject.activeSelf)
+                    _activeFace.newFeatureBar.StartManually();
+            }
+
             // Slider magic streak phải xét theo level VỪA CHƠI (_levelIndex), không theo
             // UserData.level (đã ++ trước khi win popup hiện) -> tránh rò slider sang màn
             // win của level ngay dưới mốc trigger (vd hiện ở "Level 19").
@@ -127,33 +136,46 @@ namespace Games.Modules.GameFlow
             for (int i = 0; i < _levelResultContents.Count; i++)
                 _levelResultContents[i].Setup(_levelIndex);
 
-            _activeFace.defaultCoin.text = $"+{_coin * _coinMultiplier}";
-            _activeFace.adsCoin.text = $"x2 (+{_coin * _coinMultiplier * AdsMultiplier})";
+            _activeFace.defaultCoin.text = $"+ {_coin * _coinMultiplier}";
+            _activeFace.adsCoin.text = "CONTINUE  x2";
 
-            _activeFace.animationHelper?.StartAnimation();
-            _activeFace.perfectAnimator?.Play("perfect");
-            
+            if (_activeFace.animationHelper != null)
+                _activeFace.animationHelper.StartAnimation();
+
             RectTransform faceRect = (RectTransform)_activeFace.root.transform;
             LayoutRebuilder.ForceRebuildLayoutImmediate(faceRect);
             LayoutRebuilder.ForceRebuildLayoutImmediate(faceRect);
-            
+
+            PlayShowScaleSequence(faceRect);
+
             _haptic.Play(HapticType.LightImpact);
+        }
+
+        private void PlayShowScaleSequence(Transform root)
+        {
+            _showSequence?.Kill();
+            _showSequence = DOTween.Sequence();
+            float delay = 0f;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform child = root.GetChild(i);
+                if (!child.gameObject.activeSelf || child.name == "Spacer")
+                    continue;
+                child.localScale = Vector3.zero;
+                _showSequence.Insert(delay, child.DOScale(Vector3.one, 0.28f).SetEase(Ease.OutBack));
+                delay += 0.06f;
+            }
         }
 
         public override void Hide()
         {
-            if (!IsShowing)
-                return;
-
+            if (!IsShowing) return;
+            _showSequence?.Kill();
             IsShowing = false;
-
             gameObject.SetActive(false);
         }
 
-        public override void Refresh()
-        {
-            base.Refresh();
-        }
+        private void OnDestroy() => _showSequence?.Kill();
 
         private void OnClickAdsNext()
         {

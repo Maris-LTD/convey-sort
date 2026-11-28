@@ -268,6 +268,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Games.Modules.GameFlow::Games.Modules.GameFlow.UIInfo
   imgAvatar: {fileID: 4480982899210725917}
   txtName: {fileID: 4188134775809283204}
+  txtDays: {fileID: 0}
   tMP_Input: {fileID: 0}
   isClickable: 0
   goldenFrame: {fileID: 0}
@@ -2565,6 +2566,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1522147625583125054, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
+      propertyPath: m_Color.a
+      value: 0.98039216
+      objectReference: {fileID: 0}
     - target: {fileID: 3259913439437483036, guid: 3a180bd0b5d767d44b07b79837565e98, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0

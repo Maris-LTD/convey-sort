@@ -146,8 +146,8 @@ MonoBehaviour:
 
     OFF'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
+  m_sharedMaterial: {fileID: -8747738833669986953, guid: 21d930c2132c4a94aafd3c5da5059994, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -216,6 +216,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1968878011607101448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6800186209442526906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
+  style: red_outline_underline
 --- !u!1 &7088464351818504058
 GameObject:
   m_ObjectHideFlags: 0
@@ -418,7 +431,7 @@ PrefabInstance:
     - target: {fileID: 2225329253822290894, guid: 427a7cd24a7345b4b7c6a20c935c169d, type: 3}
       propertyPath: target
       value: 
-      objectReference: {fileID: 996577605891081604}
+      objectReference: {fileID: 0}
     - target: {fileID: 2225329253822290894, guid: 427a7cd24a7345b4b7c6a20c935c169d, type: 3}
       propertyPath: scale.multiplier.x
       value: 0.92
@@ -684,11 +697,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 427a7cd24a7345b4b7c6a20c935c169d, type: 3}
---- !u!224 &996577605891081604 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 1321436168594097838, guid: 427a7cd24a7345b4b7c6a20c935c169d, type: 3}
-  m_PrefabInstance: {fileID: 2270413706956948266}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &4283588997374629118 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2661764009800341460, guid: 427a7cd24a7345b4b7c6a20c935c169d, type: 3}
@@ -713,6 +721,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1522147625583125054, guid: 28715bbb84d94f9499b67a503ec713e7, type: 3}
+      propertyPath: m_Color.a
+      value: 0.98039216
+      objectReference: {fileID: 0}
     - target: {fileID: 3165228132660413208, guid: 28715bbb84d94f9499b67a503ec713e7, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -849,7 +861,7 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents:
+    m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 3864947774524783465, guid: 28715bbb84d94f9499b67a503ec713e7, type: 3}
     - {fileID: 3465465183758060205, guid: 28715bbb84d94f9499b67a503ec713e7, type: 3}
@@ -927,16 +939,3 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3637068426525780463, guid: 28715bbb84d94f9499b67a503ec713e7, type: 3}
   m_PrefabInstance: {fileID: 5574448883170263533}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1968878011607101448
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6800186209442526906}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f9cca4d1ac94ca4a7d097da27c58604, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Games.Core::Games.Core.Ui.ThemedText
-  style: red_outline_underline
