@@ -10,6 +10,7 @@ namespace Games.Modules.GameFlow
     {
         [SerializeField] private Image imgAvatar;
         [SerializeField] private TextMeshProUGUI txtName;
+        [SerializeField] private TextMeshProUGUI txtDays;
         [SerializeField] private TMP_InputField tMP_Input;
         public bool isClickable;
 
@@ -21,27 +22,37 @@ namespace Games.Modules.GameFlow
 
         [Inject] private readonly IGameUserData _gameUserData;
         [Inject] private readonly IAvatarProvider _avatars;
+        [Inject] private readonly IPlayerActivityLog _activityLog;
 
         private void OnEnable()
         {
             _gameUserData.OnAvatarChange += OnAvatarChange;
+            _gameUserData.OnNameChange += OnNameChange;
             _gameUserData.OnProfileStyleChange += RefreshProfileStyle;
-            imgAvatar.sprite = _avatars.GetAvatar(_gameUserData.AvatarId);
+            if (imgAvatar != null && _avatars != null)
+                imgAvatar.sprite = _avatars.GetAvatar(_gameUserData.AvatarId);
             RefreshName();
+            RefreshDays();
             RefreshProfileStyle();
         }
 
         private void Awake()
         {
-            if (isClickable)
+            if (isClickable && TryGetComponent<Button>(out var button))
             {
-                GetComponent<Button>().onClick.AddListener(() => { PopupManager.Instance.Show<InfoPopup>(); });
+                button.onClick.AddListener(() => { PopupManager.Instance.Show<InfoPopup>(); });
             }
         }
 
         private void OnAvatarChange(Sprite spr)
         {
-            imgAvatar.sprite = spr;
+            if (imgAvatar != null && spr != null)
+                imgAvatar.sprite = spr;
+            RefreshName();
+        }
+
+        private void OnNameChange(string _)
+        {
             RefreshName();
         }
 
@@ -51,6 +62,15 @@ namespace Games.Modules.GameFlow
                 txtName.text = _gameUserData.UserName;
             if (txtGoldenName != null)
                 txtGoldenName.text = _gameUserData.UserName;
+        }
+
+        private void RefreshDays()
+        {
+            if (txtDays == null)
+                return;
+
+            int days = _activityLog != null ? _activityLog.DaysSinceInstall : 0;
+            txtDays.text = $"{days} Days";
         }
 
         private void RefreshProfileStyle()
@@ -81,6 +101,7 @@ namespace Games.Modules.GameFlow
         private void OnDisable()
         {
             _gameUserData.OnAvatarChange -= OnAvatarChange;
+            _gameUserData.OnNameChange -= OnNameChange;
             _gameUserData.OnProfileStyleChange -= RefreshProfileStyle;
         }
     }
