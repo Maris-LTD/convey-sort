@@ -24,7 +24,7 @@ namespace Games.Modules.Leaderboard
             {
                 UserName = user?.UserName ?? "You",
                 Score = myScore,
-                AvatarId = user?.AvatarId ?? 0,
+                AvatarId = user?.AvatarId ?? 1,
                 CountryCode = playerCountry,
                 IsMe = true
             });

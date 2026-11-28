@@ -278,6 +278,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Games.Modules.GameFlow::Games.Modules.GameFlow.UIInfo
   imgAvatar: {fileID: 3986226986019778231}
   txtName: {fileID: 9102118995225415732}
+  txtDays: {fileID: 0}
   tMP_Input: {fileID: 3928779887127434471}
   isClickable: 0
   goldenFrame: {fileID: 0}
@@ -3368,26 +3369,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6622770029275098230}
     m_Modifications:
-    - target: {fileID: 2059930110936089945, guid: 0c48edd9220441646a1f1560c7d22f09, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4184984439748660838, guid: 0c48edd9220441646a1f1560c7d22f09, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4282067230
-      objectReference: {fileID: 0}
-    - target: {fileID: 4184984439748660838, guid: 0c48edd9220441646a1f1560c7d22f09, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 4990747841118555527, guid: 0c48edd9220441646a1f1560c7d22f09, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 580
-      objectReference: {fileID: 0}
-    - target: {fileID: 4990747841118555527, guid: 0c48edd9220441646a1f1560c7d22f09, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 116
-      objectReference: {fileID: 0}
     - target: {fileID: 5058916744129705165, guid: 0c48edd9220441646a1f1560c7d22f09, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -3471,22 +3452,6 @@ PrefabInstance:
     - target: {fileID: 5887105710939881106, guid: 0c48edd9220441646a1f1560c7d22f09, type: 3}
       propertyPath: m_Name
       value: Control_Input_Field
-      objectReference: {fileID: 0}
-    - target: {fileID: 7973952086649332282, guid: 0c48edd9220441646a1f1560c7d22f09, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 490
-      objectReference: {fileID: 0}
-    - target: {fileID: 7973952086649332282, guid: 0c48edd9220441646a1f1560c7d22f09, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 56
-      objectReference: {fileID: 0}
-    - target: {fileID: 7973952086649332282, guid: 0c48edd9220441646a1f1560c7d22f09, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -10
-      objectReference: {fileID: 0}
-    - target: {fileID: 7973952086649332282, guid: 0c48edd9220441646a1f1560c7d22f09, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

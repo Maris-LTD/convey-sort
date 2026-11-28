@@ -47,7 +47,7 @@ namespace Games.Modules.Leaderboard
                 {
                     UserName = BotHelper.GenerateName(rng),
                     Score = score,
-                    AvatarId = rng.Next(0, 6),
+                    AvatarId = rng.Next(1, 7),
                     CountryCode = botCountry,
                     IsMe = false
                 });

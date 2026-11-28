@@ -15,7 +15,7 @@ namespace Games.Modules.Leaderboard
                 {
                     UserName = $"Player {i + 1}",
                     Score = Random.Range(0, 100000),
-                    Avatar = avatars?.GetAvatar(Random.Range(1, 11))
+                    Avatar = avatars?.GetAvatar(Random.Range(1, 7))
                 });
             }
             list.Sort((a, b) => b.Score.CompareTo(a.Score));
