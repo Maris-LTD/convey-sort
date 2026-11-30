@@ -2679,6 +2679,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 6889848234862434323, guid: afdb91fbb2372f148999519ca12e962d, type: 3}
   m_PrefabInstance: {fileID: 4722174547390444412}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2247826477063287515 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6825604350124622247, guid: afdb91fbb2372f148999519ca12e962d, type: 3}
+  m_PrefabInstance: {fileID: 4722174547390444412}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!114 &2822971974894051374 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7396527655122129746, guid: afdb91fbb2372f148999519ca12e962d, type: 3}
@@ -2823,6 +2834,7 @@ MonoBehaviour:
   rewardIconImage: {fileID: 1363988737963388138}
   rewardAmountText: {fileID: 8692280750493688473}
   claimButton: {fileID: 4862541102462387227}
+  goButton: {fileID: 2247826477063287515}
   inProgressState: {fileID: 5671631619253677648}
   claimableState: {fileID: 389354120265443744}
   claimedState: {fileID: 2167674857868421999}
@@ -3047,6 +3059,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &4091409793973301416 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6825604350124622247, guid: afdb91fbb2372f148999519ca12e962d, type: 3}
+  m_PrefabInstance: {fileID: 7385605944733806863}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &4171275600055298332 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6889848234862434323, guid: afdb91fbb2372f148999519ca12e962d, type: 3}
@@ -3103,6 +3126,7 @@ MonoBehaviour:
   rewardIconImage: {fileID: 3826834026194726553}
   rewardAmountText: {fileID: 6870054912775053546}
   claimButton: {fileID: 7245533807905326696}
+  goButton: {fileID: 4091409793973301416}
   inProgressState: {fileID: 7585142776169966627}
   claimableState: {fileID: 2490836119156403155}
   claimedState: {fileID: 4171275600055298332}
@@ -3365,6 +3389,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4967412360740903644, guid: afdb91fbb2372f148999519ca12e962d, type: 3}
   m_PrefabInstance: {fileID: 7789471986391694575}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &3648102058851155272 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6825604350124622247, guid: afdb91fbb2372f148999519ca12e962d, type: 3}
+  m_PrefabInstance: {fileID: 7789471986391694575}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &3712210703137400060 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6889848234862434323, guid: afdb91fbb2372f148999519ca12e962d, type: 3}
@@ -3421,6 +3456,7 @@ MonoBehaviour:
   rewardIconImage: {fileID: 4574698158630790009}
   rewardAmountText: {fileID: 6138516737005907210}
   claimButton: {fileID: 7992337264877456264}
+  goButton: {fileID: 3648102058851155272}
   inProgressState: {fileID: 7144087605370397123}
   claimableState: {fileID: 2951556198301902387}
   claimedState: {fileID: 3712210703137400060}
@@ -3716,6 +3752,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &3172669195270056183 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6825604350124622247, guid: afdb91fbb2372f148999519ca12e962d, type: 3}
+  m_PrefabInstance: {fileID: 8268326534627944784}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &3252539407671800131 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6889848234862434323, guid: afdb91fbb2372f148999519ca12e962d, type: 3}
@@ -3804,6 +3851,7 @@ MonoBehaviour:
   rewardIconImage: {fileID: 2439731710037243590}
   rewardAmountText: {fileID: 5446919986357614773}
   claimButton: {fileID: 8092195337520258615}
+  goButton: {fileID: 3172669195270056183}
   inProgressState: {fileID: 9044311619756848252}
   claimableState: {fileID: 3913966819210687372}
   claimedState: {fileID: 3252539407671800131}
@@ -4034,6 +4082,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &2638688993615950874 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6825604350124622247, guid: afdb91fbb2372f148999519ca12e962d, type: 3}
+  m_PrefabInstance: {fileID: 8802262755139401149}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &2718559137589882286 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6889848234862434323, guid: afdb91fbb2372f148999519ca12e962d, type: 3}
@@ -4122,6 +4181,7 @@ MonoBehaviour:
   rewardIconImage: {fileID: 2973149168032672299}
   rewardAmountText: {fileID: 4831883718647964760}
   claimButton: {fileID: 8706677107878839002}
+  goButton: {fileID: 2638688993615950874}
   inProgressState: {fileID: 8438282276568574097}
   claimableState: {fileID: 4523901490521485153}
   claimedState: {fileID: 2718559137589882286}

@@ -16,17 +16,17 @@ MonoBehaviour:
   prefab: {fileID: 6570306759472385733, guid: 784c1320861df554fafa872742452987, type: 3}
   poolPreload: 20
   spawnMode: 1
-  maxSpawnCount: 30
+  maxSpawnCount: 15
   motion: 0
-  scatterRadius: 120
-  scatterDuration: 0.3
-  flyDuration: 0.8
-  perItemDelay: 0.05
+  scatterRadius: 150
+  scatterDuration: 0.35
+  flyDuration: 0.9
+  perItemDelay: 0.055
   flyCurve:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
-      time: 0.0033111572
+      time: 0
       value: 0
       inSlope: 0
       outSlope: 0
@@ -35,23 +35,15 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.8685761
-      value: 0.7150897
-      inSlope: 2.1586802
-      outSlope: 2.1586802
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.04942166
-      outWeight: 0.36889118
-    - serializedVersion: 3
       time: 1
       value: 1
-      inSlope: 0.017496143
-      outSlope: 0.017496143
+      inSlope: 0
+      outSlope: 0
       tangentMode: 0
       weightedMode: 0
-      inWeight: 1
+      inWeight: 0
       outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  parabolaHeight: 300

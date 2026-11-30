@@ -5,8 +5,8 @@ namespace Games.Modules.GameFlow
 {
     public static class RewardFlyMotion
     {
-        private static readonly Vector2 BezierStartOffset = new(-600f, 50f);
-        private static readonly Vector2 BezierTargetOffset = new(0f, 400f);
+        private static readonly Vector2 BezierStartOffset = new(-220f, -60f);
+        private static readonly Vector2 BezierTargetOffset = new(0f, 220f);
 
         public static Tweener Create(RewardDefinition def, RectTransform item, Vector2 startPos, Vector2 targetPos)
         {

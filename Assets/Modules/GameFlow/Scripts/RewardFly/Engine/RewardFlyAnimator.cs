@@ -118,10 +118,7 @@ namespace Games.Modules.GameFlow
             }
             else
             {
-                // Item đã active từ trước khi hết delay → giấu đi, không thì nó đứng chờ lộ ở điểm xuất phát.
                 item.localScale = delay > 0f ? Vector3.zero : Vector3.one;
-                if (delay > 0f)
-                    seq.AppendCallback(() => item.localScale = Vector3.one);
             }
 
             Vector2 scatterPos = startPos + UnityEngine.Random.insideUnitCircle * (def.ScatterRadius * (showAmountText ? 0 : 1));
@@ -130,6 +127,8 @@ namespace Games.Modules.GameFlow
             {
                 seq.Append(item.DOAnchorPos(scatterPos, def.ScatterDuration).SetEase(Ease.OutQuad));
                 seq.Join(item.DOSizeDelta(startSize * 1.15f, def.ScatterDuration));
+                if (delay > 0f)
+                    seq.Join(item.DOScale(1f, Mathf.Min(0.2f, def.ScatterDuration)).SetEase(Ease.OutBack));
             }
 
             seq.Append(RewardFlyMotion.Create(def, item, scatterPos, targetPos));

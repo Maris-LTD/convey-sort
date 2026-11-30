@@ -14,6 +14,7 @@ namespace Games.Modules.DailyTasks
         [SerializeField] private Image rewardIconImage;
         [SerializeField] private TMP_Text rewardAmountText;
         [SerializeField] private Button claimButton;
+        [SerializeField] private Button goButton;
         [SerializeField] private GameObject inProgressState;
         [SerializeField] private GameObject claimableState;
         [SerializeField] private GameObject claimedState;
@@ -24,12 +25,15 @@ namespace Games.Modules.DailyTasks
         [SerializeField] private TMP_Text[] additionalRewardAmountTexts;
 
         private Action<string> _onClaim;
+        private Action<DailyTaskConfigEntry> _onGo;
+        private DailyTaskConfigEntry _config;
 
         public string TaskId { get; private set; }
         public DailyTaskState State { get; private set; }
         public int CurrentProgress { get; private set; }
         public int TargetProgress { get; private set; }
         public Button ClaimButton => claimButton;
+        public Button GoButton => goButton;
         public string Title => titleText != null ? titleText.text : string.Empty;
         public string ProgressText => progressText != null ? progressText.text : string.Empty;
         public string RewardAmountText => rewardAmountText != null ? rewardAmountText.text : string.Empty;
@@ -48,16 +52,19 @@ namespace Games.Modules.DailyTasks
             DailyTaskState state,
             Sprite icon,
             Sprite rewardIcon,
-            Action<string> onClaim)
+            Action<string> onClaim,
+            Action<DailyTaskConfigEntry> onGo = null)
         {
             if (config == null)
                 return;
 
+            _config = config;
             TaskId = config.taskId;
             State = state;
             CurrentProgress = currentProgress;
             TargetProgress = config.targetProgress;
             _onClaim = onClaim;
+            _onGo = onGo;
             AttachClickListener();
 
             string safeTitle = (config.taskTitle ?? string.Empty).ToUpperInvariant();
@@ -110,21 +117,36 @@ namespace Games.Modules.DailyTasks
 
             if (claimButton != null)
                 claimButton.interactable = state == DailyTaskState.Claimable;
+
+            if (goButton != null)
+                goButton.interactable = state == DailyTaskState.InProgress && _onGo != null;
         }
 
         private void AttachClickListener()
         {
-            if (claimButton == null)
-                return;
+            if (claimButton != null)
+            {
+                claimButton.onClick.RemoveListener(OnClaimButtonClicked);
+                claimButton.onClick.AddListener(OnClaimButtonClicked);
+            }
 
-            claimButton.onClick.RemoveListener(OnClaimButtonClicked);
-            claimButton.onClick.AddListener(OnClaimButtonClicked);
+            if (goButton != null)
+            {
+                goButton.onClick.RemoveListener(OnGoButtonClicked);
+                goButton.onClick.AddListener(OnGoButtonClicked);
+            }
         }
 
         private void OnClaimButtonClicked()
         {
             if (State == DailyTaskState.Claimable && !string.IsNullOrEmpty(TaskId))
                 _onClaim?.Invoke(TaskId);
+        }
+
+        private void OnGoButtonClicked()
+        {
+            if (State == DailyTaskState.InProgress && _config != null)
+                _onGo?.Invoke(_config);
         }
 
         private static void SetTexts(TMP_Text[] targets, string value)

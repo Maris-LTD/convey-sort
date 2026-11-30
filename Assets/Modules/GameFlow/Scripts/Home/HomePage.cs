@@ -110,6 +110,8 @@ namespace Games.Modules.GameFlow
         }
 
 
+        public void TriggerPlay() => HandlePlayButtonClicked();
+
         private void HandlePlayButtonClicked()
         {
             if (AdsConfirmGate.ShouldShow(_gameUserData.Level))

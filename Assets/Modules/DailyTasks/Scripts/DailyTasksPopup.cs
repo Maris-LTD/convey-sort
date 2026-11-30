@@ -31,10 +31,12 @@ namespace Games.Modules.DailyTasks
         [Inject] private readonly IDailyTasksController _injectedController;
         [Inject] private readonly IRewardIconProvider _iconProvider;
         [Inject] private readonly IRewardClaimFlyPlayer _injectedFlyPlayer;
+        [Inject] private readonly IGameplayLauncher _injectedGameplayLauncher;
 
         private IDailyTasksController _overrideController;
         private IRewardIconProvider _overrideIconProvider;
         private IRewardClaimFlyPlayer _overrideFlyPlayer;
+        private IGameplayLauncher _overrideGameplayLauncher;
         private readonly PopupRewardFlyBuffer _flyBuffer = new();
 
         public IReadOnlyList<DailyTaskItemView> TaskItems => taskItems;
@@ -47,21 +49,13 @@ namespace Games.Modules.DailyTasks
         private IDailyTasksController Controller => _overrideController ?? _injectedController;
         private IRewardIconProvider IconProvider => _overrideIconProvider ?? _iconProvider;
         private IRewardClaimFlyPlayer FlyPlayer => _overrideFlyPlayer ?? _injectedFlyPlayer;
+        private IGameplayLauncher GameplayLauncher => _overrideGameplayLauncher ?? _injectedGameplayLauncher;
 
-        public void SetFlyPlayer(IRewardClaimFlyPlayer flyPlayer)
-        {
-            _overrideFlyPlayer = flyPlayer;
-        }
+        public void SetFlyPlayer(IRewardClaimFlyPlayer flyPlayer) => _overrideFlyPlayer = flyPlayer;
+        public void SetGameplayLauncher(IGameplayLauncher launcher) => _overrideGameplayLauncher = launcher;
+        public void SetController(IDailyTasksController controller) => _overrideController = controller;
 
-        public void SetController(IDailyTasksController controller)
-        {
-            _overrideController = controller;
-        }
-
-        public void SetIconProvider(IRewardIconProvider iconProvider)
-        {
-            _overrideIconProvider = iconProvider;
-        }
+        public void SetIconProvider(IRewardIconProvider iconProvider) => _overrideIconProvider = iconProvider;
 
         public override void Init()
         {
@@ -131,7 +125,8 @@ namespace Games.Modules.DailyTasks
 
                 int progress = controller.GetTaskProgress(task.taskId);
                 Sprite rewardIcon = ResolveRewardIcon(task.reward);
-                view.Bind(task, progress, state, null, rewardIcon, OnClaimTaskClicked);
+                System.Action<DailyTaskConfigEntry> onGo = IsIngameTask(task.taskType) ? OnGoTaskClicked : null;
+                view.Bind(task, progress, state, null, rewardIcon, OnClaimTaskClicked, onGo);
             }
 
             if (claimAllButton != null)
@@ -151,6 +146,20 @@ namespace Games.Modules.DailyTasks
         }
 
         private void OnDisable() => _flyBuffer.PlayPending(FlyPlayer, IconProvider);
+
+        private static bool IsIngameTask(DailyTaskType taskType) =>
+            taskType == DailyTaskType.WinLevels || taskType == DailyTaskType.UseBoosters || taskType == DailyTaskType.SortBalls;
+
+        private void OnGoTaskClicked(DailyTaskConfigEntry task)
+        {
+            if (task == null || !IsIngameTask(task.taskType))
+                return;
+
+            if (IsShowing)
+                Hide();
+
+            GameplayLauncher?.PlayCurrentLevel();
+        }
 
         private void OnClaimAllClicked()
         {
@@ -214,23 +223,17 @@ namespace Games.Modules.DailyTasks
 
         private void OnClaimChestClicked(string milestoneId)
         {
-            IDailyTasksController controller = Controller;
-            if (controller != null && controller.TryClaimChest(milestoneId))
-                Refresh();
+            if (Controller != null && Controller.TryClaimChest(milestoneId)) Refresh();
         }
 
         private static int CalculateMaxPoints(IReadOnlyList<DailyChestMilestone> milestones)
         {
             if (milestones == null || milestones.Count == 0)
                 return 100;
-
             int max = 0;
             for (int i = 0; i < milestones.Count; i++)
-            {
                 if (milestones[i] != null && milestones[i].requiredPoints > max)
                     max = milestones[i].requiredPoints;
-            }
-
             return max > 0 ? max : 100;
         }
 
@@ -238,11 +241,7 @@ namespace Games.Modules.DailyTasks
         {
             if (reward == null)
                 return null;
-
-            if (reward.icon != null)
-                return reward.icon;
-
-            return IconProvider != null ? IconProvider.GetIcon(reward.itemType) : null;
+            return reward.icon != null ? reward.icon : (IconProvider != null ? IconProvider.GetIcon(reward.itemType) : null);
         }
     }
 }
