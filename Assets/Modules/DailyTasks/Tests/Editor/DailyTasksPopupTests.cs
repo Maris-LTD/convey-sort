@@ -71,13 +71,9 @@ namespace Games.Modules.DailyTasks.Tests
             var prefab = Resources.Load<DailyTasksPopup>(attr.Path);
             Assert.IsNotNull(prefab);
             Assert.IsNotNull(prefab.CloseButton);
-            Assert.IsNotNull(prefab.ActivityPointsText);
-            Assert.IsNotNull(prefab.ActivitySlider);
-            Assert.AreEqual(4, prefab.ChestMilestones.Count);
+            Assert.IsNotNull(prefab.ClaimAllButton);
+            Assert.AreEqual(0, prefab.ChestMilestones.Count);
             Assert.AreEqual(5, prefab.TaskItems.Count);
-
-            for (int i = 0; i < prefab.ChestMilestones.Count; i++)
-                Assert.IsNotNull(prefab.ChestMilestones[i]);
 
             for (int i = 0; i < prefab.TaskItems.Count; i++)
                 Assert.IsNotNull(prefab.TaskItems[i]);
@@ -85,11 +81,11 @@ namespace Games.Modules.DailyTasks.Tests
             var configAsset = Resources.Load<DailyTasksConfig>("DailyTasks/DailyTasksConfig");
             Assert.IsNotNull(configAsset);
             Assert.AreEqual(5, configAsset.Tasks.Count);
-            Assert.AreEqual(4, configAsset.ChestMilestones.Count);
+            Assert.AreEqual(0, configAsset.ChestMilestones.Count);
         }
 
         [Test]
-        public void Refresh_DisplaysTasksAndMilestones_WithCorrectInitialStates()
+        public void Refresh_DisplaysTasks_WithCorrectInitialStates()
         {
             var controller = new DailyTasksController(_config, _store, () => DateTime.UtcNow, _granter);
             var prefab = Resources.Load<DailyTasksPopup>("DailyTasks/DailyTasksPopup");
@@ -97,16 +93,7 @@ namespace Games.Modules.DailyTasks.Tests
             _instance.SetController(controller);
             _instance.Init();
 
-            Assert.AreEqual("0/80", _instance.ActivityPointsText.text);
-            Assert.AreEqual(0, _instance.ActivitySlider.value);
-
-            for (int i = 0; i < 4; i++)
-            {
-                var chest = _instance.ChestMilestones[i];
-                Assert.IsTrue(chest.gameObject.activeSelf);
-                Assert.AreEqual(DailyChestState.Locked, chest.State);
-                Assert.IsFalse(chest.ChestButton.interactable);
-            }
+            Assert.IsFalse(_instance.ClaimAllButton.interactable);
 
             for (int i = 0; i < 5; i++)
             {
@@ -118,7 +105,7 @@ namespace Games.Modules.DailyTasks.Tests
         }
 
         [Test]
-        public void ClaimTask_WhenClaimable_InvokesTryClaimTask_AndUpdatesViewAndPoints()
+        public void ClaimTask_WhenClaimable_InvokesTryClaimTask_AndUpdatesView()
         {
             var controller = new DailyTasksController(_config, _store, () => DateTime.UtcNow, _granter);
             var prefab = Resources.Load<DailyTasksPopup>("DailyTasks/DailyTasksPopup");
@@ -132,6 +119,7 @@ namespace Games.Modules.DailyTasks.Tests
             var task0 = _instance.TaskItems[0];
             Assert.AreEqual(DailyTaskState.Claimable, task0.State);
             Assert.IsTrue(task0.ClaimButton.interactable);
+            Assert.IsTrue(_instance.ClaimAllButton.interactable);
             Assert.AreEqual(0, _granter.GrantCount);
 
             task0.ClaimButton.onClick.Invoke();
@@ -139,15 +127,14 @@ namespace Games.Modules.DailyTasks.Tests
             Assert.AreEqual(1, _granter.GrantCount);
             Assert.AreEqual(DailyTaskState.Claimed, task0.State);
             Assert.IsFalse(task0.ClaimButton.interactable);
-            Assert.AreEqual("10/80", _instance.ActivityPointsText.text);
-            Assert.AreEqual(10, _instance.ActivitySlider.value);
+            Assert.IsFalse(_instance.ClaimAllButton.interactable);
 
             task0.ClaimButton.onClick.Invoke();
             Assert.AreEqual(1, _granter.GrantCount);
         }
 
         [Test]
-        public void ClaimChest_WhenClaimable_InvokesTryClaimChest_AndUpdatesMilestoneView()
+        public void ClaimAll_WhenMultipleClaimable_ClaimsAllAndDisablesButton()
         {
             var controller = new DailyTasksController(_config, _store, () => DateTime.UtcNow, _granter);
             var prefab = Resources.Load<DailyTasksPopup>("DailyTasks/DailyTasksPopup");
@@ -159,25 +146,13 @@ namespace Games.Modules.DailyTasks.Tests
             controller.AddProgress(DailyTaskType.WinLevels, 1);
             _instance.Refresh();
 
-            _instance.TaskItems[0].ClaimButton.onClick.Invoke();
-            _instance.TaskItems[1].ClaimButton.onClick.Invoke();
+            Assert.IsTrue(_instance.ClaimAllButton.interactable);
+            _instance.ClaimAllButton.onClick.Invoke();
 
-            Assert.AreEqual(25, controller.GetCurrentActivityPoints());
-            Assert.AreEqual("25/80", _instance.ActivityPointsText.text);
-
-            var chest0 = _instance.ChestMilestones[0];
-            Assert.AreEqual(DailyChestState.Claimable, chest0.State);
-            Assert.IsTrue(chest0.ChestButton.interactable);
-
-            int prevGrants = _granter.GrantCount;
-            chest0.ChestButton.onClick.Invoke();
-
-            Assert.AreEqual(prevGrants + 1, _granter.GrantCount);
-            Assert.AreEqual(DailyChestState.Claimed, chest0.State);
-            Assert.IsFalse(chest0.ChestButton.interactable);
-
-            chest0.ChestButton.onClick.Invoke();
-            Assert.AreEqual(prevGrants + 1, _granter.GrantCount);
+            Assert.AreEqual(2, _granter.GrantCount);
+            Assert.AreEqual(DailyTaskState.Claimed, _instance.TaskItems[0].State);
+            Assert.AreEqual(DailyTaskState.Claimed, _instance.TaskItems[1].State);
+            Assert.IsFalse(_instance.ClaimAllButton.interactable);
         }
 
         [Test]
@@ -190,7 +165,6 @@ namespace Games.Modules.DailyTasks.Tests
             _instance = UnityEngine.Object.Instantiate(prefab);
             _instance.Init();
 
-            Assert.AreEqual("0/80", _instance.ActivityPointsText.text);
             Assert.AreEqual(5, _instance.TaskItems.Count);
         }
     }

@@ -21,6 +21,12 @@ namespace Games.Modules.DailyTasks
         [Header("Tasks")]
         [SerializeField] private List<DailyTaskItemView> taskItems = new();
 
+        [Header("Actions")]
+        [SerializeField] private Button claimAllButton;
+        [SerializeField] private Image claimAllButtonImage;
+        [SerializeField] private Sprite claimAllActiveSprite;
+        [SerializeField] private Sprite claimAllDisabledSprite;
+
         [Inject] private readonly IDailyTasksController _injectedController;
         [Inject] private readonly IRewardIconProvider _iconProvider;
 
@@ -31,6 +37,7 @@ namespace Games.Modules.DailyTasks
         public IReadOnlyList<DailyChestMilestoneView> ChestMilestones => chestMilestones;
         public TMP_Text ActivityPointsText => activityPointsText;
         public Slider ActivitySlider => activitySlider;
+        public Button ClaimAllButton => claimAllButton;
         public Button CloseButton => closeButtons != null && closeButtons.Length > 0 ? closeButtons[0] : null;
 
         private IDailyTasksController Controller => _overrideController ?? _injectedController;
@@ -49,6 +56,7 @@ namespace Games.Modules.DailyTasks
         public override void Init()
         {
             base.Init();
+            AttachClaimAllListener();
             Refresh();
         }
 
@@ -94,6 +102,7 @@ namespace Games.Modules.DailyTasks
             IReadOnlyList<DailyTaskConfigEntry> tasks = controller.GetTasks();
             int taskSlots = taskItems != null ? taskItems.Count : 0;
             int taskCount = tasks != null ? tasks.Count : 0;
+            bool hasAnyClaimable = false;
             for (int i = 0; i < taskSlots; i++)
             {
                 DailyTaskItemView view = taskItems[i];
@@ -107,10 +116,53 @@ namespace Games.Modules.DailyTasks
 
                 DailyTaskConfigEntry task = tasks[i];
                 DailyTaskState state = controller.GetTaskState(task.taskId);
+                if (state == DailyTaskState.Claimable)
+                    hasAnyClaimable = true;
+
                 int progress = controller.GetTaskProgress(task.taskId);
                 Sprite rewardIcon = ResolveRewardIcon(task.reward);
                 view.Bind(task, progress, state, null, rewardIcon, OnClaimTaskClicked);
             }
+
+            if (claimAllButton != null)
+                claimAllButton.interactable = hasAnyClaimable;
+
+            if (claimAllButtonImage != null && claimAllActiveSprite != null && claimAllDisabledSprite != null)
+                claimAllButtonImage.sprite = hasAnyClaimable ? claimAllActiveSprite : claimAllDisabledSprite;
+        }
+
+        private void AttachClaimAllListener()
+        {
+            if (claimAllButton == null)
+                return;
+
+            claimAllButton.onClick.RemoveListener(OnClaimAllClicked);
+            claimAllButton.onClick.AddListener(OnClaimAllClicked);
+        }
+
+        private void OnClaimAllClicked()
+        {
+            IDailyTasksController controller = Controller;
+            if (controller == null)
+                return;
+
+            IReadOnlyList<DailyTaskConfigEntry> tasks = controller.GetTasks();
+            if (tasks == null)
+                return;
+
+            bool claimedAny = false;
+            for (int i = 0; i < tasks.Count; i++)
+            {
+                DailyTaskConfigEntry task = tasks[i];
+                if (task != null && controller.GetTaskState(task.taskId) == DailyTaskState.Claimable)
+                {
+                    if (controller.TryClaimTask(task.taskId))
+                        claimedAny = true;
+                }
+            }
+
+            if (claimedAny)
+                Refresh();
         }
 
         private void OnClaimTaskClicked(string taskId)

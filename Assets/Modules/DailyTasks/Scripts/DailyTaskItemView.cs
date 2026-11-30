@@ -59,7 +59,7 @@ namespace Games.Modules.DailyTasks
             _onClaim = onClaim;
             AttachClickListener();
 
-            string safeTitle = config.taskTitle ?? string.Empty;
+            string safeTitle = (config.taskTitle ?? string.Empty).ToUpperInvariant();
             string progressLabel = $"{currentProgress}/{config.targetProgress}";
             int maxProgress = config.targetProgress > 0 ? config.targetProgress : 1;
             string rewardAmount = config.reward != null ? config.reward.amount.ToString() : string.Empty;
