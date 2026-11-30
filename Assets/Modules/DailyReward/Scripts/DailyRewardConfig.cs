@@ -6,12 +6,20 @@ using UnityEngine;
 namespace Games.Modules.DailyReward
 {
     [Serializable]
+    public class DailyRewardBundleItem
+    {
+        public ItemType itemType;
+        [Min(1)] public int amount = 1;
+    }
+
+    [Serializable]
     public class DailyRewardEntry
     {
         public ItemType itemType;
         [Min(1)] public int amount = 1;
         public Sprite icon;
         public string rewardName;
+        public List<DailyRewardBundleItem> extraRewards = new();
     }
 
     [CreateAssetMenu(fileName = nameof(DailyRewardConfig), menuName = "Games/DailyReward/" + nameof(DailyRewardConfig))]

@@ -109,7 +109,8 @@ namespace Games.Modules.DailyReward
                 claimedDays = 0;
 
             int dayIndex = claimedDays;
-            if (!TryGetValidReward(dayIndex, multiplier, out RewardData reward))
+            var rewards = new System.Collections.Generic.List<RewardData>();
+            if (!TryGetValidRewards(dayIndex, multiplier, rewards))
                 return false;
 
             DateTime nowUtc = _nowUtc();
@@ -122,7 +123,7 @@ namespace Games.Modules.DailyReward
 
             try
             {
-                _granter?.GrantAll(new[] { reward }, DailyRewardIds.Source);
+                _granter?.GrantAll(rewards.ToArray(), DailyRewardIds.Source);
             }
             catch (Exception)
             {
@@ -131,10 +132,8 @@ namespace Games.Modules.DailyReward
             return true;
         }
 
-        private bool TryGetValidReward(int dayIndex, int multiplier, out RewardData reward)
+        private bool TryGetValidRewards(int dayIndex, int multiplier, System.Collections.Generic.List<RewardData> rewards)
         {
-            reward = default;
-
             DailyRewardEntry entry = GetReward(dayIndex);
             if (entry == null || entry.amount <= 0)
                 return false;
@@ -142,7 +141,19 @@ namespace Games.Modules.DailyReward
             if (!Enum.IsDefined(typeof(ItemType), entry.itemType))
                 return false;
 
-            reward = new RewardData(entry.itemType, entry.amount * multiplier);
+            rewards.Add(new RewardData(entry.itemType, entry.amount * multiplier));
+
+            if (entry.extraRewards != null)
+            {
+                for (int i = 0; i < entry.extraRewards.Count; i++)
+                {
+                    DailyRewardBundleItem extra = entry.extraRewards[i];
+                    if (extra == null || extra.amount <= 0 || !Enum.IsDefined(typeof(ItemType), extra.itemType))
+                        continue;
+                    rewards.Add(new RewardData(extra.itemType, extra.amount * multiplier));
+                }
+            }
+
             return true;
         }
 

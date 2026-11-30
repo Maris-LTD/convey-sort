@@ -22,7 +22,7 @@ MonoBehaviour:
     reward:
       itemType: 1
       amount: 50
-      icon: {fileID: 21300000, guid: 6ffaeffefb4a1cb4eb92f8e1f5abdf49, type: 3}
+      icon: {fileID: 21300000, guid: da717c9d92b5e9848a09a37bba1692bc, type: 3}
       rewardName: Coins
   - taskId: task_win_levels_1
     taskType: 0
@@ -32,7 +32,7 @@ MonoBehaviour:
     reward:
       itemType: 1
       amount: 50
-      icon: {fileID: 21300000, guid: 6ffaeffefb4a1cb4eb92f8e1f5abdf49, type: 3}
+      icon: {fileID: 21300000, guid: da717c9d92b5e9848a09a37bba1692bc, type: 3}
       rewardName: Coins
   - taskId: task_use_boosters_1
     taskType: 1
@@ -40,10 +40,10 @@ MonoBehaviour:
     targetProgress: 1
     activityPoints: 15
     reward:
-      itemType: 5
-      amount: 1
-      icon: {fileID: 21300000, guid: 3c85d1d7f3c6d504593950c202b2fd2c, type: 3}
-      rewardName: Add Slot
+      itemType: 1
+      amount: 50
+      icon: {fileID: 21300000, guid: da717c9d92b5e9848a09a37bba1692bc, type: 3}
+      rewardName: Coins
   - taskId: task_watch_ad_1
     taskType: 3
     taskTitle: Watch 1 Ad
@@ -52,7 +52,7 @@ MonoBehaviour:
     reward:
       itemType: 1
       amount: 50
-      icon: {fileID: 21300000, guid: 6ffaeffefb4a1cb4eb92f8e1f5abdf49, type: 3}
+      icon: {fileID: 21300000, guid: da717c9d92b5e9848a09a37bba1692bc, type: 3}
       rewardName: Coins
   - taskId: task_win_levels_2
     taskType: 0
@@ -60,8 +60,8 @@ MonoBehaviour:
     targetProgress: 3
     activityPoints: 25
     reward:
-      itemType: 6
-      amount: 1
-      icon: {fileID: 21300000, guid: 3cb7d6e8142132842b9eadf3b903d021, type: 3}
-      rewardName: Remove Color
+      itemType: 1
+      amount: 50
+      icon: {fileID: 21300000, guid: da717c9d92b5e9848a09a37bba1692bc, type: 3}
+      rewardName: Coins
   chestMilestones: []

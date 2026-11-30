@@ -17,29 +17,40 @@ MonoBehaviour:
   rewards:
   - itemType: 1
     amount: 50
-    icon: {fileID: 21300000, guid: 6ffaeffefb4a1cb4eb92f8e1f5abdf49, type: 3}
+    icon: {fileID: 21300000, guid: da717c9d92b5e9848a09a37bba1692bc, type: 3}
     rewardName: Coins
+    extraRewards: []
   - itemType: 5
     amount: 1
-    icon: {fileID: 21300000, guid: 3c85d1d7f3c6d504593950c202b2fd2c, type: 3}
+    icon: {fileID: 0}
     rewardName: Add Slot
-  - itemType: 1
-    amount: 100
-    icon: {fileID: 21300000, guid: 6ffaeffefb4a1cb4eb92f8e1f5abdf49, type: 3}
-    rewardName: Coins
+    extraRewards: []
   - itemType: 6
-    amount: 2
-    icon: {fileID: 21300000, guid: 3cb7d6e8142132842b9eadf3b903d021, type: 3}
+    amount: 1
+    icon: {fileID: 0}
     rewardName: Remove Color
+    extraRewards: []
   - itemType: 1
-    amount: 150
-    icon: {fileID: 21300000, guid: 6ffaeffefb4a1cb4eb92f8e1f5abdf49, type: 3}
+    amount: 50
+    icon: {fileID: 21300000, guid: da717c9d92b5e9848a09a37bba1692bc, type: 3}
     rewardName: Coins
+    extraRewards: []
   - itemType: 5
-    amount: 3
-    icon: {fileID: 21300000, guid: 3c85d1d7f3c6d504593950c202b2fd2c, type: 3}
+    amount: 1
+    icon: {fileID: 0}
     rewardName: Add Slot
+    extraRewards: []
+  - itemType: 6
+    amount: 1
+    icon: {fileID: 0}
+    rewardName: Remove Color
+    extraRewards: []
   - itemType: 1
-    amount: 300
-    icon: {fileID: 21300000, guid: 6ffaeffefb4a1cb4eb92f8e1f5abdf49, type: 3}
-    rewardName: Coins
+    amount: 50
+    icon: {fileID: 21300000, guid: da717c9d92b5e9848a09a37bba1692bc, type: 3}
+    rewardName: Coins + Boosters
+    extraRewards:
+    - itemType: 5
+      amount: 1
+    - itemType: 6
+      amount: 1
