@@ -68,6 +68,7 @@ namespace BallSort
             EjectService<IRewardIconProvider>.Register(rewardItems);
             EjectService<IPlayerActivityLog>.Register(new PlayerActivityLogAdapter(segmentStore));
             EjectService<IRewardFly>.Register(new RewardFlyAdapter());
+            EjectService<IRewardClaimFlyPlayer>.Register(new RewardClaimFlyPlayerAdapter());
             var chestConfig = Resources.Load<FloatingChestConfig>("FloatingChestConfig");
             EjectService<IFloatingChestService>.Register(new FloatingChestService(chestConfig, moduleSaveStore, new RewardGranterAdapter()));
             var moduleUi = new ModuleUiRegistry();
@@ -128,6 +129,7 @@ namespace BallSort
             EjectService<IRewardIconProvider>.Unregister();
             EjectService<IPlayerActivityLog>.Unregister();
             EjectService<IRewardFly>.Unregister();
+            EjectService<IRewardClaimFlyPlayer>.Unregister();
             EjectService<IFloatingChestService>.Unregister();
             EjectService<IModuleUiRegistry>.Unregister();
             EjectService<ModuleInstaller>.Unregister();

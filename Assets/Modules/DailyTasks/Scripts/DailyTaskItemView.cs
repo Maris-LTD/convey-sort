@@ -35,6 +35,7 @@ namespace Games.Modules.DailyTasks
         public string RewardAmountText => rewardAmountText != null ? rewardAmountText.text : string.Empty;
         public Sprite Icon => iconImage != null ? iconImage.sprite : null;
         public Sprite RewardIcon => rewardIconImage != null ? rewardIconImage.sprite : null;
+        public RectTransform RewardIconRect => rewardIconImage != null ? rewardIconImage.rectTransform : transform as RectTransform;
 
         private void Awake()
         {

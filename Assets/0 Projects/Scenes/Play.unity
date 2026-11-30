@@ -2163,6 +2163,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 8.679443
       objectReference: {fileID: 0}
+    - target: {fileID: 6787587986608696070, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+      propertyPath: anchor
+      value: 
+      objectReference: {fileID: 605769816845106666}
     - target: {fileID: 6885459564707503272, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -2616,6 +2620,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+--- !u!224 &605769816845106666 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7989554182486360862, guid: 4017cd9c688f83140b1fec137914282d, type: 3}
+  m_PrefabInstance: {fileID: 605769816845106665}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &2894499269658237551
 MonoBehaviour:
   m_ObjectHideFlags: 0

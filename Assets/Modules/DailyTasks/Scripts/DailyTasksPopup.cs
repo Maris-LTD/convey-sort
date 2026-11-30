@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Electron.Eject;
 using Games.Core.Economy;
+using Games.Core.Services;
 using Games.Core.Ui;
 using TMPro;
 using UnityEngine;
@@ -29,9 +30,12 @@ namespace Games.Modules.DailyTasks
 
         [Inject] private readonly IDailyTasksController _injectedController;
         [Inject] private readonly IRewardIconProvider _iconProvider;
+        [Inject] private readonly IRewardClaimFlyPlayer _injectedFlyPlayer;
 
         private IDailyTasksController _overrideController;
         private IRewardIconProvider _overrideIconProvider;
+        private IRewardClaimFlyPlayer _overrideFlyPlayer;
+        private readonly PopupRewardFlyBuffer _flyBuffer = new();
 
         public IReadOnlyList<DailyTaskItemView> TaskItems => taskItems;
         public IReadOnlyList<DailyChestMilestoneView> ChestMilestones => chestMilestones;
@@ -42,6 +46,12 @@ namespace Games.Modules.DailyTasks
 
         private IDailyTasksController Controller => _overrideController ?? _injectedController;
         private IRewardIconProvider IconProvider => _overrideIconProvider ?? _iconProvider;
+        private IRewardClaimFlyPlayer FlyPlayer => _overrideFlyPlayer ?? _injectedFlyPlayer;
+
+        public void SetFlyPlayer(IRewardClaimFlyPlayer flyPlayer)
+        {
+            _overrideFlyPlayer = flyPlayer;
+        }
 
         public void SetController(IDailyTasksController controller)
         {
@@ -140,6 +150,8 @@ namespace Games.Modules.DailyTasks
             claimAllButton.onClick.AddListener(OnClaimAllClicked);
         }
 
+        private void OnDisable() => _flyBuffer.PlayPending(FlyPlayer, IconProvider);
+
         private void OnClaimAllClicked()
         {
             IDailyTasksController controller = Controller;
@@ -154,22 +166,50 @@ namespace Games.Modules.DailyTasks
             for (int i = 0; i < tasks.Count; i++)
             {
                 DailyTaskConfigEntry task = tasks[i];
-                if (task != null && controller.GetTaskState(task.taskId) == DailyTaskState.Claimable)
+                if (task != null && controller.GetTaskState(task.taskId) == DailyTaskState.Claimable && controller.TryClaimTask(task.taskId))
                 {
-                    if (controller.TryClaimTask(task.taskId))
-                        claimedAny = true;
+                    if (task.reward != null)
+                        _flyBuffer.Add(task.reward.itemType, task.reward.amount, FindTaskSourceRect(task.taskId));
+                    claimedAny = true;
                 }
             }
 
-            if (claimedAny)
-                Refresh();
+            if (!claimedAny)
+                return;
+
+            Refresh();
+            _flyBuffer.ClosePopupAndReserve(this, FlyPlayer);
         }
 
         private void OnClaimTaskClicked(string taskId)
         {
             IDailyTasksController controller = Controller;
-            if (controller != null && controller.TryClaimTask(taskId))
-                Refresh();
+            if (controller == null)
+                return;
+
+            DailyTaskConfigEntry task = controller.GetTask(taskId);
+            if (!controller.TryClaimTask(taskId))
+                return;
+
+            if (task?.reward != null)
+                _flyBuffer.Add(task.reward.itemType, task.reward.amount, FindTaskSourceRect(taskId));
+            Refresh();
+            _flyBuffer.ClosePopupAndReserve(this, FlyPlayer);
+        }
+
+        private RectTransform FindTaskSourceRect(string taskId)
+        {
+            if (taskItems == null)
+                return null;
+
+            for (int i = 0; i < taskItems.Count; i++)
+            {
+                DailyTaskItemView view = taskItems[i];
+                if (view != null && view.TaskId == taskId)
+                    return view.RewardIconRect;
+            }
+
+            return null;
         }
 
         private void OnClaimChestClicked(string milestoneId)
