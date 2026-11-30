@@ -16,6 +16,7 @@ namespace Games.Modules.GameFlow
         [SerializeField] private Button defaultContinueButton;
         [SerializeField] private Button adsContinueButton;
         [SerializeField] private Button monoContinueButton;
+        [SerializeField] private TMP_Text monoContinueCoinText;
         [SerializeField] private HoldOnController holdOnController;
         [SerializeField] private CanvasGroup allCanvasGroup;
         [SerializeField] private TMP_Text titleText;
@@ -86,6 +87,7 @@ namespace Games.Modules.GameFlow
             defaultContinueButton.gameObject.SetActive(canShowReward);
             
             monoContinueButton.gameObject.SetActive(!canShowReward);
+            RefreshMonoContinueCoinText();
 
             // ad_offered đúng lúc NÚT HIỆN RA (docs), không phải lúc bấm.
             if (canShowReward)
@@ -102,6 +104,17 @@ namespace Games.Modules.GameFlow
             }
         }
 
+        private void RefreshMonoContinueCoinText()
+        {
+            if (monoContinueCoinText == null)
+                return;
+
+            if (continueCoinCost <= 0)
+                continueCoinCost = GameFlowConfig.CoinContinue;
+
+            monoContinueCoinText.text = continueCoinCost.ToString();
+        }
+
         public void Init()
         {
             holdOnController.Init();
@@ -110,6 +123,7 @@ namespace Games.Modules.GameFlow
             rt.anchoredPosition = Vector2.zero;
             _reasonWidth = rt.GetChild(0).GetComponent<RectTransform>().rect.width;
             continueCoinCost = GameFlowConfig.CoinContinue;
+            RefreshMonoContinueCoinText();
         }
         
         private void OnCloseButtonClicked()

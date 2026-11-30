@@ -202,7 +202,9 @@ namespace Games.Modules.DailyReward.Tests
             Assert.IsTrue(controller.TryClaim());
             var popup = InstantiatePopup(controller);
             Assert.IsFalse(popup.ClaimButton.interactable);
+            Assert.IsFalse(popup.ClaimButton.gameObject.activeSelf);
             Assert.IsFalse(popup.ClaimDoubleButton.interactable);
+            Assert.IsTrue(popup.ComeBackTomorrowText.gameObject.activeSelf);
             Assert.AreEqual(DailyRewardDayState.Claimed, popup.Items[0].State);
         }
 

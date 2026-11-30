@@ -34,9 +34,9 @@ namespace BallSort.Global
             _runtimeOverride = enabled ? BuildVariant.QA : (BuildVariant?)null;
         }
 
-        public static bool TestToolsEnabled => Current != BuildVariant.Product;
+        public static bool TestToolsEnabled => false;
 
-        public static bool DebugConsoleEnabled => Current == BuildVariant.QA;
+        public static bool DebugConsoleEnabled => false;
 
         public static bool AdsEnabledByDefault => Current != BuildVariant.Marketing;
 

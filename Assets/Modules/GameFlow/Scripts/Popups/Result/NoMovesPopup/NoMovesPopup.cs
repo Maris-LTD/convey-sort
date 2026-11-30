@@ -16,6 +16,7 @@ namespace Games.Modules.GameFlow
         [SerializeField] private Button continueButton;
         [SerializeField] private Button giveUpButton;
         [SerializeField] private TMP_Text continueBonusText;
+        [SerializeField] private TMP_Text continueCoinText;
 
         [SerializeField] private CanvasGroup contentCanvasGroup;
 
@@ -67,10 +68,19 @@ namespace Games.Modules.GameFlow
             continueBonusText.text = $"+{bonus}";
         }
 
+        private void RefreshContinueCoinText()
+        {
+            if (continueCoinText == null)
+                return;
+
+            continueCoinText.text = _continueCoinCost.ToString();
+        }
+
         public void Init(List<string> reasons)
         {
             _reasons = reasons;
             _continueCoinCost = GameFlowConfig.CoinContinue;
+            RefreshContinueCoinText();
         }
 
         public override void Show()
@@ -81,6 +91,7 @@ namespace Games.Modules.GameFlow
             IsShowing = true;
             gameObject.SetActive(true);
             RefreshContinueBonusText();
+            RefreshContinueCoinText();
             Refresh();
             PlayShowAnimation();
         }

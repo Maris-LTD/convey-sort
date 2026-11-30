@@ -116,6 +116,7 @@ namespace Games.Modules.DailyReward.Tests
             var prefab = Resources.Load<DailyRewardPopup>(attr.Path);
             Assert.IsNotNull(prefab);
             Assert.IsNotNull(prefab.ClaimButton);
+            Assert.IsNotNull(prefab.ComeBackTomorrowText);
             Assert.AreEqual(7, prefab.Items.Count);
 
             for (int i = 0; i < prefab.Items.Count; i++)
@@ -177,6 +178,8 @@ namespace Games.Modules.DailyReward.Tests
             _instance.Init();
 
             Assert.IsTrue(_instance.ClaimButton.interactable);
+            Assert.IsTrue(_instance.ClaimButton.gameObject.activeSelf);
+            Assert.IsFalse(_instance.ComeBackTomorrowText.gameObject.activeSelf);
             Assert.AreEqual(DailyRewardDayState.Claimable, _instance.Items[0].State);
             Assert.AreEqual(0, _granter.GrantCount);
 
@@ -184,6 +187,8 @@ namespace Games.Modules.DailyReward.Tests
 
             Assert.AreEqual(1, _granter.GrantCount);
             Assert.IsFalse(_instance.ClaimButton.interactable);
+            Assert.IsFalse(_instance.ClaimButton.gameObject.activeSelf);
+            Assert.IsTrue(_instance.ComeBackTomorrowText.gameObject.activeSelf);
             Assert.IsTrue(_instance.gameObject.activeSelf);
             Assert.AreEqual(DailyRewardDayState.Claimed, _instance.Items[0].State);
 
